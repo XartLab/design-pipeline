@@ -3,6 +3,7 @@ description: Report a problem with the pipeline CLI, schemas, gates, or packaged
 title: "Bug: "
 labels:
   - bug
+  - needs-triage
 body:
   - type: markdown
     attributes:

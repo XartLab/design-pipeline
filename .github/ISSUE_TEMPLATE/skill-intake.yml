@@ -3,6 +3,7 @@ description: Propose an external design, frontend, or motion skill source. Do no
 title: "Skill intake: "
 labels:
   - skill-intake
+  - needs-triage
 body:
   - type: markdown
     attributes:

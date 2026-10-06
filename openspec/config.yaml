@@ -1,1 +1,9 @@
 schema: spec-driven
+
+context: |
+  Node.js 22 CommonJS packaged agent skill with no root package.json; the package is everything under skill/.
+  Extend the existing v1 gates, receipt schemas, target resolver and policy digest; never add a parallel one.
+  Receipt lineage is binding: an upstream receipt change recomputes or invalidates downstream evidence.
+  Gates never claim creative or visual acceptance; Component Conformance and Visual Acceptance are reported separately.
+  Project purpose and product boundary: openspec/project.md.
+  Verify with `node scripts/qa.cjs`, never bare `node --test`.

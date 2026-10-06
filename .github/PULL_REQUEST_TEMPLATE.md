@@ -2,6 +2,10 @@
 
 Describe the design outcome and the smallest pipeline change that supports it.
 
+## Linked issue
+
+`Closes #N` when this PR delivers the issue's acceptance, `Relates to #N` otherwise, or `none`.
+
 ## Observation / OpenSpec
 
 - Observation: `dpf-...` or not applicable

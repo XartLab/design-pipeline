@@ -3,6 +3,7 @@ description: Report a pipeline bug, companion gap, or missing capability after r
 title: "[pipeline] "
 labels:
   - pipeline-observation
+  - needs-triage
 body:
   - type: markdown
     attributes:
@@ -43,6 +44,13 @@ body:
       description: Include commands, capability markers, or QA evidence after redaction.
     validations:
       required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable checks that would prove the gap is closed, one per line.
+      value: |
+        - [ ] 
   - type: input
     id: source
     attributes:
