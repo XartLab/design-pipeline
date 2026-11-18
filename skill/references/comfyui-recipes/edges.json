@@ -1,0 +1,22 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "edges",
+  "version": 1,
+  "title": "Canny edge map of a still (core node, no model)",
+  "effect": "edges",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "the still to trace", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "low": { "type": "number", "min": 0.01, "max": 0.99, "default": 0.4, "description": "lower threshold (fraction): lower keeps fainter edges", "targets": [["2", "low_threshold"]] },
+    "high": { "type": "number", "min": 0.01, "max": 0.99, "default": 0.8, "description": "upper threshold (fraction)", "targets": [["2", "high_threshold"]] }
+  },
+  "outputs": { "3": { "name": "edges" } },
+  "notes": "Core nodes only, no model: the output carries the input's licence and nothing else.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "Canny", "inputs": { "image": ["1", 0], "low_threshold": 0.4, "high_threshold": 0.8 } },
+    "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "design-pipeline/edges" } }
+  }
+}

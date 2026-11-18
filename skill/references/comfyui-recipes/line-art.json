@@ -1,0 +1,24 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "line-art",
+  "version": 1,
+  "title": "Line drawing of a photo with the learned line-art model (white lines on black)",
+  "effect": "line-art",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "a photo or render to draw", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "coarse": { "type": "choice", "choices": ["disable", "enable"], "default": "disable", "description": "enable gives fewer, bolder lines", "targets": [["2", "coarse"]] },
+    "resolution": { "type": "integer", "min": 64, "max": 4096, "default": 1024, "targets": [["2", "resolution"]] }
+  },
+  "outputs": { "3": { "name": "lines" } },
+  "models": [{ "node": "2", "name": "sk_model.pth", "folder": "controlnet_aux", "note": "sk_model.pth and sk_model2.pth, downloaded by the pack from lllyasviel/Annotators on first use" }],
+  "next": ["Invert <file> for black ink on paper (materials process --effect duotone, or a multiply layer); for a licence-clean edge map use the edges recipe (core Canny, no model)."],
+  "notes": "comfyui_controlnet_aux (Fannovel16, Apache-2.0). The weights are hosted in lllyasviel/Annotators, whose card states no licence; recorded as not cleared for commercial use.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "LineArtPreprocessor", "inputs": { "image": ["1", 0], "coarse": "disable", "resolution": 1024 } },
+    "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "design-pipeline/lines" } }
+  }
+}

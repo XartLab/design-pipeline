@@ -1,0 +1,23 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "depth-map",
+  "version": 1,
+  "title": "Depth map of a still with Depth Anything V2 (near is light)",
+  "effect": "depth",
+  "kind": "texture",
+  "inputs": {
+    "image": { "description": "the still to measure", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "model": { "type": "model", "folder": "controlnet_aux", "default": "depth_anything_v2_vits.pth", "description": "depth_anything_v2_vits.pth (Apache-2.0); vitb and vitl are sharper but CC BY-NC 4.0, so their output is not for commercial work", "targets": [["2", "ckpt_name"]] },
+    "resolution": { "type": "integer", "min": 64, "max": 4096, "default": 1024, "description": "the short side the model sees (multiple of 64); higher keeps finer edges and costs memory", "targets": [["2", "resolution"]] }
+  },
+  "outputs": { "3": { "name": "depth" } },
+  "next": ["Use <file> for parallax layers, depth of field or fog in a film or page, or as a ControlNet depth hint (recipe restyle-depth); look at the edges of thin parts (hair, rails) before relying on it."],
+  "notes": "comfyui_controlnet_aux (Fannovel16, Apache-2.0) downloads the checkpoint from Hugging Face (depth-anything/Depth-Anything-V2-*) on first use into the pack's ckpts folder. The pack's own default is vitl (non-commercial); this recipe defaults to vits.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "DepthAnythingV2Preprocessor", "inputs": { "image": ["1", 0], "ckpt_name": "depth_anything_v2_vits.pth", "resolution": 1024 } },
+    "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "design-pipeline/depth" } }
+  }
+}

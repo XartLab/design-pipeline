@@ -1,0 +1,71 @@
+{
+  "schema": "design-pipeline.comfyui-catalog.v1",
+  "reviewed": "2026-11-19",
+  "server": { "default": "http://127.0.0.1:8188", "env": "COMFYUI_URL", "source": "https://github.com/Comfy-Org/ComfyUI", "license": "GPL-3.0", "reviewedCommit": "9bd16bfd844eefe33af57c54b298ac89139c15f1", "version": "0.45.0" },
+  "core": [
+    "LoadImage", "SaveImage", "ImageScale", "ImageScaleBy", "ImageBatch", "UpscaleModelLoader", "ImageUpscaleWithModel", "Canny",
+    "CheckpointLoaderSimple", "CLIPTextEncode", "VAEEncode", "VAEDecode", "KSampler", "ControlNetLoader", "ControlNetApplyAdvanced"
+  ],
+  "packs": {
+    "comfyui_controlnet_aux": {
+      "repo": "https://github.com/Fannovel16/comfyui_controlnet_aux",
+      "license": "Apache-2.0",
+      "registryId": "comfyui_controlnet_aux",
+      "managerName": "comfyui_controlnet_aux",
+      "reviewedCommit": "c2655d2970d810d8a3d71deed204cdf416b66132",
+      "classes": ["DepthAnythingV2Preprocessor", "MiDaS-DepthMapPreprocessor", "Zoe-DepthMapPreprocessor", "BAE-NormalMapPreprocessor", "MiDaS-NormalMapPreprocessor", "LineArtPreprocessor", "AIO_Preprocessor"],
+      "weights": "downloaded from Hugging Face on first use into the pack's ckpts folder"
+    },
+    "comfyui-rmbg": {
+      "repo": "https://github.com/1038lab/ComfyUI-RMBG",
+      "license": "GPL-3.0",
+      "registryId": "comfyui-rmbg",
+      "managerName": "ComfyUI-RMBG",
+      "reviewedCommit": "4d738d23aef4dbdd2951fa0fc1d454dcef19ca61",
+      "classes": ["BiRefNetRMBG", "RMBG"],
+      "weights": "downloaded from Hugging Face (1038lab mirrors) on first use into ComfyUI/models/RMBG/"
+    },
+    "comfyui-frame-interpolation": {
+      "repo": "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation",
+      "license": "MIT",
+      "registryId": "comfyui-frame-interpolation",
+      "managerName": "ComfyUI-Frame-Interpolation",
+      "reviewedCommit": "26545cc2dd95bc3d27f056016300673bdeee78f5",
+      "classes": ["RIFE VFI", "FILM VFI"],
+      "weights": "downloaded from GitHub releases on first use into the pack's ckpts folder"
+    },
+    "comfyui-ic-light": {
+      "repo": "https://github.com/kijai/ComfyUI-IC-Light",
+      "license": "Apache-2.0",
+      "registryId": "comfyui-ic-light",
+      "managerName": "ComfyUI-IC-Light",
+      "reviewedCommit": "22811d903af8a90100dccef1c4b579526649a6ab",
+      "classes": ["LoadAndApplyICLightUnet", "ICLightConditioning", "LightSource", "CalculateNormalsFromImages", "LoadHDRImage", "BackgroundScaler", "DetailTransfer"]
+    }
+  },
+  "models": {
+    "RealESRGAN_x4plus.pth": { "folder": "upscale_models", "license": "BSD-3-Clause", "commercialUse": true, "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth", "card": "https://github.com/xinntao/Real-ESRGAN" },
+    "4x-UltraSharp.pth": { "folder": "upscale_models", "license": "CC-BY-NC-SA-4.0", "commercialUse": false, "card": "https://huggingface.co/Kim2091/UltraSharp" },
+    "BiRefNet-general": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet_512x512": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet-HR": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet_HR", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet-portrait": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet-portrait", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet-matting": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet-matting", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet-HR-matting": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet_lite": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet_lite", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "BiRefNet_lite-2K": { "folder": "RMBG/BiRefNet", "license": "MIT", "commercialUse": true, "card": "https://huggingface.co/ZhengPeng7/BiRefNet_lite-2K", "autoDownload": "ComfyUI-RMBG downloads it on the first run; no step needed" },
+    "RMBG-2.0": { "folder": "RMBG/RMBG-2.0", "license": "CC-BY-NC-4.0 (BRIA RMBG-2.0)", "commercialUse": false, "card": "https://huggingface.co/briaai/RMBG-2.0", "autoDownload": "ComfyUI-RMBG downloads it on the first run" },
+    "depth_anything_v2_vits.pth": { "folder": "controlnet_aux", "license": "Apache-2.0", "commercialUse": true, "card": "https://huggingface.co/depth-anything/Depth-Anything-V2-Small", "autoDownload": "comfyui_controlnet_aux downloads it on the first run; no step needed" },
+    "depth_anything_v2_vitb.pth": { "folder": "controlnet_aux", "license": "CC-BY-NC-4.0", "commercialUse": false, "card": "https://huggingface.co/depth-anything/Depth-Anything-V2-Base", "autoDownload": "comfyui_controlnet_aux downloads it on the first run" },
+    "depth_anything_v2_vitl.pth": { "folder": "controlnet_aux", "license": "CC-BY-NC-4.0", "commercialUse": false, "card": "https://huggingface.co/depth-anything/Depth-Anything-V2-Large", "autoDownload": "comfyui_controlnet_aux downloads it on the first run" },
+    "scannet.pt": { "folder": "controlnet_aux", "license": "unstated (lllyasviel/Annotators states no licence; BAE code MIT)", "commercialUse": false, "card": "https://huggingface.co/lllyasviel/Annotators", "autoDownload": "comfyui_controlnet_aux downloads it on the first run" },
+    "sk_model.pth": { "folder": "controlnet_aux", "license": "unstated (lllyasviel/Annotators states no licence)", "commercialUse": false, "card": "https://huggingface.co/lllyasviel/Annotators", "autoDownload": "comfyui_controlnet_aux downloads it on the first run" },
+    "v1-5-pruned-emaonly-fp16.safetensors": { "folder": "checkpoints", "license": "CreativeML-OpenRAIL-M", "commercialUse": true, "url": "https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive/resolve/main/v1-5-pruned-emaonly-fp16.safetensors", "card": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5" },
+    "sd_xl_base_1.0.safetensors": { "folder": "checkpoints", "license": "CreativeML-OpenRAIL++-M", "commercialUse": true, "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors", "card": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0" },
+    "control_v11f1p_sd15_depth.pth": { "folder": "controlnet", "license": "OpenRAIL", "commercialUse": true, "url": "https://huggingface.co/lllyasviel/ControlNet-v1-1/resolve/main/control_v11f1p_sd15_depth.pth", "card": "https://huggingface.co/lllyasviel/control_v11f1p_sd15_depth" },
+    "iclight_sd15_fc.safetensors": { "folder": "unet", "license": "CreativeML-OpenRAIL-M", "commercialUse": true, "url": "https://huggingface.co/lllyasviel/ic-light/resolve/main/iclight_sd15_fc.safetensors", "card": "https://huggingface.co/lllyasviel/ic-light" },
+    "rife49.pth": { "folder": "frame-interpolation", "license": "MIT", "commercialUse": true, "card": "https://github.com/hzwer/Practical-RIFE", "autoDownload": "ComfyUI-Frame-Interpolation downloads it on the first run; no step needed" },
+    "rife47.pth": { "folder": "frame-interpolation", "license": "MIT", "commercialUse": true, "card": "https://github.com/hzwer/Practical-RIFE", "autoDownload": "ComfyUI-Frame-Interpolation downloads it on the first run; no step needed" },
+    "film_net_fp32.pt": { "folder": "frame-interpolation", "license": "Apache-2.0", "commercialUse": true, "card": "https://github.com/dajes/frame-interpolation-pytorch", "autoDownload": "ComfyUI-Frame-Interpolation downloads it on the first run; no step needed" }
+  }
+}

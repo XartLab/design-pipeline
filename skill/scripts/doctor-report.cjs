@@ -12,6 +12,7 @@ const { spawnSync } = require("node:child_process");
 const { locateBrowser } = require("./browser-locate.cjs");
 const { findBlender } = require("./blender-core.cjs");
 const { fetchCommand, installCommand } = require("./install-hints.cjs");
+const { SERVER_ENV, resolveServer } = require("./comfyui-core.cjs");
 
 const NODE_REQUIRED = "22.12.0";
 const INSTALL_DOC = "https://github.com/XartLab/design-pipeline/blob/main/docs/install.md";
@@ -60,6 +61,14 @@ function probeTool(name) {
   return String(result.stdout).match(/version\s+(\S+)/)?.[1] || "found";
 }
 
+// A ComfyUI server answers /system_stats. doctor is synchronous, so a child process makes the one
+// request with a short deadline; nothing is sent but the GET.
+function probeComfyui(url) {
+  const code = `fetch(${JSON.stringify(`${url}/system_stats`)}, { signal: AbortSignal.timeout(2500) }).then((r) => r.ok ? r.json() : null).then((b) => process.stdout.write(b && b.system ? JSON.stringify({ version: b.system.comfyui_version || "unknown" }) : "null"), () => process.stdout.write("null"))`;
+  const result = spawnSync(process.execPath, ["-e", code], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+  try { return JSON.parse(result.stdout || "null"); } catch { return null; }
+}
+
 // `fix` is a command the user can paste; `todo` is an instruction when no single command exists.
 function item(id, label, ok, detail, fix, todo) {
   return { id, label, ok, detail, ...(ok ? {} : fix ? { fix } : todo ? { todo } : {}) };
@@ -71,6 +80,7 @@ function inspectEnvironment(doctor, options = {}) {
   const locate = options.locateBrowser || locateBrowser;
   const blender = options.findBlender || findBlender;
   const probe = options.probeTool || probeTool;
+  const probeComfy = options.probeComfyui || probeComfyui;
   const install = classifyInstall(doctor.packageRoot, { ...options, env });
   const cli = path.join(doctor.packageRoot, "scripts", "designer-pipeline.cjs");
 
@@ -114,10 +124,22 @@ function inspectEnvironment(doctor, options = {}) {
     blenderItem = item("blender", "Blender 4.2 or newer (3D film templates)", false, error.code === "TOOL_MISSING" ? "not found" : String(error.message).slice(0, 160), installCommand("blender", platform));
   }
 
+  let comfyUrl;
+  try { comfyUrl = resolveServer(undefined, env).url; } catch { comfyUrl = null; }
+  const comfy = comfyUrl ? probeComfy(comfyUrl) : null;
+  const comfyItem = item(
+    "comfyui",
+    "ComfyUI server (materials comfyui: background removal, upscale, depth and normal maps, restyle, in-between frames)",
+    Boolean(comfy),
+    comfy ? `${comfyUrl}: ComfyUI ${comfy.version}` : comfyUrl ? `nothing answers at ${comfyUrl}` : `${SERVER_ENV} is not an http(s) URL`,
+    null,
+    `Start ComfyUI (comfy launch, the desktop app or the portable build) or set ${SERVER_ENV} to a running server, then run materials comfyui to see what each recipe still needs.`,
+  );
+
   return {
     install,
     agents: detectAgents({ home: options.home, env }),
-    tiers: { required, recommended: [browser], optional: [libraries, ffmpeg, blenderItem] },
+    tiers: { required, recommended: [browser], optional: [libraries, ffmpeg, blenderItem, comfyItem] },
   };
 }
 
@@ -147,4 +169,4 @@ function renderDoctor(doctor, environment) {
   return lines.join("\n");
 }
 
-module.exports = { NODE_REQUIRED, classifyInstall, detectAgents, inspectEnvironment, nodeAtLeast, renderDoctor };
+module.exports = { NODE_REQUIRED, classifyInstall, detectAgents, inspectEnvironment, nodeAtLeast, probeComfyui, renderDoctor };

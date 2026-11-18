@@ -1,0 +1,43 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "relight",
+  "version": 1,
+  "title": "Relight a subject from a chosen side with IC-Light (SD 1.5)",
+  "effect": "relight",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "the subject, best cut out (remove-background) and placed on mid grey", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "prompt": { "type": "text", "maxLength": 2000, "default": "soft window light, natural shadows, detailed", "description": "the light and setting", "targets": [["5", "text"]] },
+    "negative": { "type": "text", "maxLength": 2000, "default": "lowres, bad anatomy, blurry, watermark, text", "targets": [["6", "text"]] },
+    "light": { "type": "choice", "choices": ["Left Light", "Right Light", "Top Light", "Bottom Light", "Top Left Light", "Top Right Light", "Bottom Left Light", "Bottom Right Light"], "default": "Left Light", "targets": [["9", "light_position"]] },
+    "lightColor": { "type": "text", "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#FFFFFF", "description": "colour of the lit side (#RRGGBB)", "targets": [["9", "start_color"]] },
+    "shadowColor": { "type": "text", "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$", "default": "#000000", "description": "colour of the far side (#RRGGBB)", "targets": [["9", "end_color"]] },
+    "width": { "type": "integer", "min": 256, "max": 1536, "multipleOf": 8, "default": 768, "targets": [["2", "width"], ["9", "width"]] },
+    "height": { "type": "integer", "min": 256, "max": 1536, "multipleOf": 8, "default": 768, "targets": [["2", "height"], ["9", "height"]] },
+    "denoise": { "type": "number", "min": 0.3, "max": 1, "default": 0.9, "targets": [["11", "denoise"]] },
+    "steps": { "type": "integer", "min": 1, "max": 100, "default": 25, "targets": [["11", "steps"]] },
+    "cfg": { "type": "number", "min": 1, "max": 10, "default": 2, "targets": [["11", "cfg"]] },
+    "checkpoint": { "type": "model", "folder": "checkpoints", "default": "v1-5-pruned-emaonly-fp16.safetensors", "targets": [["3", "ckpt_name"]] },
+    "iclight": { "type": "model", "folder": "unet", "default": "iclight_sd15_fc.safetensors", "targets": [["4", "model_path"]] }
+  },
+  "seed": { "targets": [["11", "seed"]] },
+  "outputs": { "13": { "name": "relit" } },
+  "notes": "ComfyUI-IC-Light (kijai, Apache-2.0) applies the IC-Light foreground-conditioned UNet patch to an SD 1.5 checkpoint; the light map from LightSource seeds the sampler. IC-Light weights: CreativeML OpenRAIL-M. Faces and logos drift: compare with the input at 100%.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "ImageScale", "inputs": { "image": ["1", 0], "upscale_method": "lanczos", "width": 768, "height": 768, "crop": "center" } },
+    "3": { "class_type": "CheckpointLoaderSimple", "inputs": { "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors" } },
+    "4": { "class_type": "LoadAndApplyICLightUnet", "inputs": { "model": ["3", 0], "model_path": "iclight_sd15_fc.safetensors" } },
+    "5": { "class_type": "CLIPTextEncode", "inputs": { "text": "soft window light, natural shadows, detailed", "clip": ["3", 1] } },
+    "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "lowres, bad anatomy, blurry, watermark, text", "clip": ["3", 1] } },
+    "7": { "class_type": "VAEEncode", "inputs": { "pixels": ["2", 0], "vae": ["3", 2] } },
+    "8": { "class_type": "ICLightConditioning", "inputs": { "positive": ["5", 0], "negative": ["6", 0], "vae": ["3", 2], "foreground": ["7", 0], "multiplier": 0.18215 } },
+    "9": { "class_type": "LightSource", "inputs": { "light_position": "Left Light", "multiplier": 1, "start_color": "#FFFFFF", "end_color": "#000000", "width": 768, "height": 768 } },
+    "10": { "class_type": "VAEEncode", "inputs": { "pixels": ["9", 0], "vae": ["3", 2] } },
+    "11": { "class_type": "KSampler", "inputs": { "model": ["4", 0], "seed": 1, "steps": 25, "cfg": 2, "sampler_name": "dpmpp_2m", "scheduler": "karras", "positive": ["8", 0], "negative": ["8", 1], "latent_image": ["10", 0], "denoise": 0.9 } },
+    "12": { "class_type": "VAEDecode", "inputs": { "samples": ["11", 0], "vae": ["3", 2] } },
+    "13": { "class_type": "SaveImage", "inputs": { "images": ["12", 0], "filename_prefix": "design-pipeline/relit" } }
+  }
+}

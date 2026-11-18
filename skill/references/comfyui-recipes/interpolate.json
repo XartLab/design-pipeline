@@ -1,0 +1,29 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "interpolate",
+  "version": 1,
+  "title": "In-between frames from one keyframe to the next with RIFE",
+  "effect": "frame-interpolation",
+  "kind": "image",
+  "inputs": {
+    "first": { "description": "the first keyframe", "targets": [["1", "image"]] },
+    "last": { "description": "the last keyframe (resized to the first's size)", "targets": [["2", "image"]] }
+  },
+  "params": {
+    "multiplier": { "type": "integer", "min": 2, "max": 64, "default": 8, "description": "frames per step: 8 gives the two keyframes and seven in-betweens", "targets": [["4", "multiplier"]] },
+    "model": { "type": "model", "folder": "frame-interpolation", "default": "rife49.pth", "description": "rife49.pth or rife47.pth (MIT)", "targets": [["4", "ckpt_name"]] },
+    "fastMode": { "type": "boolean", "default": true, "targets": [["4", "fast_mode"]] },
+    "ensemble": { "type": "boolean", "default": true, "targets": [["4", "ensemble"]] },
+    "scale": { "type": "choice", "choices": [0.25, 0.5, 1, 2, 4], "default": 1, "description": "flow scale: 0.5 for large motion at high resolution", "targets": [["4", "scale_factor"]] }
+  },
+  "outputs": { "5": { "name": "frame" } },
+  "next": ["Play the frames in order before using them (ffmpeg -framerate 24 -i frame-%04d.png); for a loop, run again from the last keyframe back to the first and drop the repeated end frames."],
+  "notes": "ComfyUI-Frame-Interpolation (Fannovel16, MIT) downloads the RIFE checkpoint on first use into its ckpts folder. RIFE invents motion between unlike keyframes; it suits small moves (a blink, a sway, a camera drift), not new poses. ImageBatch is deprecated in current ComfyUI but still registered.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "first.png" } },
+    "2": { "class_type": "LoadImage", "inputs": { "image": "last.png" } },
+    "3": { "class_type": "ImageBatch", "inputs": { "image1": ["1", 0], "image2": ["2", 0] } },
+    "4": { "class_type": "RIFE VFI", "inputs": { "ckpt_name": "rife49.pth", "frames": ["3", 0], "clear_cache_after_n_frames": 10, "multiplier": 8, "fast_mode": true, "ensemble": true, "scale_factor": 1, "dtype": "float32", "torch_compile": false, "batch_size": 1 } },
+    "5": { "class_type": "SaveImage", "inputs": { "images": ["4", 0], "filename_prefix": "design-pipeline/frame" } }
+  }
+}

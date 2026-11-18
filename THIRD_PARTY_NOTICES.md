@@ -11,6 +11,29 @@ dependency pinned to that same revision. Upstream plugin/preflight metadata and 
 engines remain source references; their installation instructions do not grant execution or
 publication authority. Maintained invocation code lives in `skill/tools/gepa/`.
 
+## ComfyUI and the node packs its recipes call
+
+`materials comfyui` and `materials generate --engine comfyui` talk to a separately installed ComfyUI
+server over its HTTP API; no ComfyUI, ComfyUI-Manager, comfy-cli or node-pack code is bundled or
+executed by the pipeline. The recipes in `skill/references/comfyui-recipes/` are workflow JSON
+written in this repository from node class and input names; `skill/references/comfyui-catalog.json`
+stores names, repositories, licences, reviewed commits and install commands only. Reviewed
+2026-11-19:
+
+- `Comfy-Org/ComfyUI` (GPL-3.0), commit `9bd16bfd844eefe33af57c54b298ac89139c15f1`: server API and
+  core node names.
+- `Fannovel16/comfyui_controlnet_aux` (Apache-2.0), commit `c2655d2970d810d8a3d71deed204cdf416b66132`.
+- `1038lab/ComfyUI-RMBG` (GPL-3.0), commit `4d738d23aef4dbdd2951fa0fc1d454dcef19ca61`.
+- `Fannovel16/ComfyUI-Frame-Interpolation` (MIT), commit `26545cc2dd95bc3d27f056016300673bdeee78f5`.
+- `kijai/ComfyUI-IC-Light` (Apache-2.0), commit `22811d903af8a90100dccef1c4b579526649a6ab`.
+- `Comfy-Org/ComfyUI-Manager` (GPL-3.0) and `Comfy-Org/comfy-cli` (GPL-3.0): named as install routes
+  only.
+
+Model weights are not distributed. Each keeps the licence its card states, recorded per model in the
+catalog and per output in `materials/licenses.json`; several (Depth Anything V2 Base and Large,
+BRIA RMBG-2.0, 4x-UltraSharp) do not allow commercial use, and the lllyasviel/Annotators
+preprocessor weights state no licence and are recorded as not cleared for commercial use.
+
 ## Frontend stack and tool-routing metadata
 
 The inert registries and routed capability metadata credit these reviewed upstreams. No upstream

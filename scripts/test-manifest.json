@@ -169,6 +169,7 @@
     "art-motion-assets-audio.test.cjs",
     "materials.test.cjs",
     "procedural-materials.test.cjs",
+    "comfyui-materials.test.cjs",
     "composite-layers.test.cjs",
     "composition-ground.test.cjs",
     "art-motion-tools.test.cjs",

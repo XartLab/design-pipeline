@@ -1,0 +1,23 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "normal-map",
+  "version": 1,
+  "title": "Surface normal map of a still with BAE (for relighting and embossed or lit materials)",
+  "effect": "normals",
+  "kind": "texture",
+  "inputs": {
+    "image": { "description": "the still to measure", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "resolution": { "type": "integer", "min": 64, "max": 4096, "default": 1024, "targets": [["2", "resolution"]] }
+  },
+  "outputs": { "3": { "name": "normals" } },
+  "models": [{ "node": "2", "name": "scannet.pt", "folder": "controlnet_aux", "note": "downloaded by the pack from lllyasviel/Annotators on first use" }],
+  "next": ["Light <file> in a shader (WebGL, Blender) or use it as a normal ControlNet hint; its licence allows study and non-commercial use only until the owner clears the weights."],
+  "notes": "comfyui_controlnet_aux (Fannovel16, Apache-2.0). The scannet.pt weights are hosted in lllyasviel/Annotators, whose card states no licence; the BAE code is MIT. Recorded as not cleared for commercial use.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "BAE-NormalMapPreprocessor", "inputs": { "image": ["1", 0], "resolution": 1024 } },
+    "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "design-pipeline/normals" } }
+  }
+}

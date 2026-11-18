@@ -1,0 +1,39 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "restyle-depth",
+  "version": 1,
+  "title": "Restyle a still while a depth ControlNet holds its forms in place",
+  "effect": "restyle",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "the still whose forms and depth must survive", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "prompt": { "type": "text", "required": true, "maxLength": 2000, "description": "the new look (medium, material, light, palette)", "targets": [["4", "text"]] },
+    "negative": { "type": "text", "maxLength": 2000, "default": "blurry, low quality, jpeg artifacts, text, watermark, signature", "targets": [["5", "text"]] },
+    "denoise": { "type": "number", "min": 0.05, "max": 1, "default": 0.8, "description": "higher changes surfaces more; the depth hint keeps the forms", "targets": [["7", "denoise"]] },
+    "strength": { "type": "number", "min": 0, "max": 2, "default": 0.8, "description": "how strictly the depth hint is followed", "targets": [["12", "strength"]] },
+    "steps": { "type": "integer", "min": 1, "max": 100, "default": 25, "targets": [["7", "steps"]] },
+    "cfg": { "type": "number", "min": 1, "max": 20, "default": 7, "targets": [["7", "cfg"]] },
+    "width": { "type": "integer", "min": 256, "max": 2048, "multipleOf": 8, "default": 768, "targets": [["2", "width"]] },
+    "checkpoint": { "type": "model", "folder": "checkpoints", "default": "v1-5-pruned-emaonly-fp16.safetensors", "targets": [["3", "ckpt_name"]] },
+    "controlnet": { "type": "model", "folder": "controlnet", "default": "control_v11f1p_sd15_depth.pth", "targets": [["11", "control_net_name"]] }
+  },
+  "seed": { "targets": [["7", "seed"]] },
+  "outputs": { "9": { "name": "restyled" } },
+  "notes": "Core sampler nodes plus comfyui_controlnet_aux for the depth hint (Depth Anything V2 Small, Apache-2.0). ControlNet v1.1 depth is OpenRAIL; the checkpoint is SD 1.5 (CreativeML OpenRAIL-M).",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "ImageScale", "inputs": { "image": ["1", 0], "upscale_method": "lanczos", "width": 768, "height": 0, "crop": "disabled" } },
+    "3": { "class_type": "CheckpointLoaderSimple", "inputs": { "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors" } },
+    "4": { "class_type": "CLIPTextEncode", "inputs": { "text": "", "clip": ["3", 1] } },
+    "5": { "class_type": "CLIPTextEncode", "inputs": { "text": "blurry, low quality, jpeg artifacts, text, watermark, signature", "clip": ["3", 1] } },
+    "6": { "class_type": "VAEEncode", "inputs": { "pixels": ["2", 0], "vae": ["3", 2] } },
+    "10": { "class_type": "DepthAnythingV2Preprocessor", "inputs": { "image": ["2", 0], "ckpt_name": "depth_anything_v2_vits.pth", "resolution": 768 } },
+    "11": { "class_type": "ControlNetLoader", "inputs": { "control_net_name": "control_v11f1p_sd15_depth.pth" } },
+    "12": { "class_type": "ControlNetApplyAdvanced", "inputs": { "positive": ["4", 0], "negative": ["5", 0], "control_net": ["11", 0], "image": ["10", 0], "strength": 0.8, "start_percent": 0, "end_percent": 1, "vae": ["3", 2] } },
+    "7": { "class_type": "KSampler", "inputs": { "model": ["3", 0], "seed": 1, "steps": 25, "cfg": 7, "sampler_name": "dpmpp_2m", "scheduler": "karras", "positive": ["12", 0], "negative": ["12", 1], "latent_image": ["6", 0], "denoise": 0.8 } },
+    "8": { "class_type": "VAEDecode", "inputs": { "samples": ["7", 0], "vae": ["3", 2] } },
+    "9": { "class_type": "SaveImage", "inputs": { "images": ["8", 0], "filename_prefix": "design-pipeline/restyled" } }
+  }
+}

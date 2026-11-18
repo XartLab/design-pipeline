@@ -1,0 +1,25 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "upscale",
+  "version": 1,
+  "title": "Upscale a still with an upscale model, then rescale to the size you need",
+  "effect": "upscale",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "the still to enlarge (a small scan, a cut piece, a generated figure)", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "model": { "type": "model", "folder": "upscale_models", "default": "RealESRGAN_x4plus.pth", "description": "upscale model file; its factor (x2, x4) is the model's own", "targets": [["2", "model_name"]] },
+    "scale": { "type": "number", "min": 0.1, "max": 1, "default": 1, "description": "rescale after the model: 0.5 turns a x4 model into x2", "targets": [["4", "scale_by"]] },
+    "method": { "type": "choice", "choices": ["lanczos", "bicubic", "area", "bilinear", "nearest-exact"], "default": "lanczos", "description": "resampling for the rescale", "targets": [["4", "upscale_method"]] }
+  },
+  "outputs": { "5": { "name": "upscaled" } },
+  "notes": "Core nodes only. ESRGAN-family models invent texture: look at faces, type and fine line work at 100% before using the result.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "UpscaleModelLoader", "inputs": { "model_name": "RealESRGAN_x4plus.pth" } },
+    "3": { "class_type": "ImageUpscaleWithModel", "inputs": { "upscale_model": ["2", 0], "image": ["1", 0] } },
+    "4": { "class_type": "ImageScaleBy", "inputs": { "image": ["3", 0], "upscale_method": "lanczos", "scale_by": 1 } },
+    "5": { "class_type": "SaveImage", "inputs": { "images": ["4", 0], "filename_prefix": "design-pipeline/upscale" } }
+  }
+}

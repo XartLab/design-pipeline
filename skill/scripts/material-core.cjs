@@ -21,6 +21,7 @@ const textureStats = require("../tools/art-motion/texture-stats.cjs");
 const raster = require("../tools/art-motion/raster.cjs");
 const compositor = require("../tools/art-motion/composite.cjs");
 const layerContract = require("../tools/template-bank/layers.cjs");
+const comfyui = require("./comfyui-core.cjs");
 
 const SCOPE = "materials";
 const REGISTRY = path.resolve(__dirname, "../references/material-sources.json");
@@ -28,10 +29,10 @@ const MATERIALS_DIR = "materials";
 const RECORDS = "licenses.json";
 const USER_AGENT = "design-pipeline-materials/1.0 (https://github.com/2233admin/design-pipeline; low volume)";
 const OPEN_LICENSES = new Set(["CC0", "PDM", "public-domain"]);
-const KINDS = new Set(["image", "font", "scan", "photo", "texture", "generated", "other"]);
+const KINDS = new Set(["image", "font", "scan", "photo", "texture", "video", "generated", "other"]);
 const REQUESTS_DIR = "requests";
 const COMPOSITE_DIR = "composite";
-const MATERIAL_FILE = /\.(png|jpe?g|webp|gif|tiff?|svg|otf|ttf|woff2?|ttc)$/i;
+const MATERIAL_FILE = /\.(png|jpe?g|webp|gif|tiff?|svg|otf|ttf|woff2?|ttc|mp4|webm|mov|mkv)$/i;
 const PROVENANCE_FIELDS = ["source", "sourceUrl", "author", "retrieved"];
 
 function loadRegistry() {
@@ -655,6 +656,274 @@ function listProfiles(project) {
   };
 }
 
+// ---- ComfyUI recipes (comfyui-core.cjs) ------------------------------------------------------
+// A local ComfyUI server runs a recipe's workflow on recorded inputs; every output is recorded
+// here as generated material with the recipe, the exact workflow, node classes, models and their
+// licences, seed and params, and lineage to its inputs.
+
+const COMFY_INPUT = /\.(png|jpe?g|webp)$/i;
+const VIDEO_FILE = /\.(mp4|webm|mov|mkv|gif)$/i;
+
+// Synchronous half of a run: everything that can be refused without the server.
+function prepareComfyRun(project, options) {
+  if (!options.recipe) fail(SCOPE, "--recipe <id> is required with --engine comfyui (materials comfyui lists them)", { code: "OPTION_REQUIRED" });
+  const loaded = comfyui.loadRecipe(options.recipe, project), recipe = loaded.recipe;
+  const params = comfyui.resolveParams(recipe, parseParams(options.params));
+  if (options.seed !== undefined && options.seed !== null && !recipe.seed) fail(SCOPE, `recipe ${recipe.id} takes no seed (its graph has no sampler); drop --seed`, { code: "OPTION_VALUE_INVALID" });
+  const seed = recipe.seed ? parseSeed(options.seed) : null;
+  const set = options.set || {}, slots = recipe.inputs || {};
+  for (const key of Object.keys(set)) if (!Object.hasOwn(slots, key)) fail(SCOPE, `--set ${key}: recipe ${recipe.id} has no input ${key}; inputs: ${Object.keys(slots).join(", ") || "none"}`, { code: "OPTION_VALUE_INVALID" });
+  const dir = materialsDir(project), records = readRecords(dir), inputs = [];
+  for (const [slot, spec] of Object.entries(slots)) {
+    if (!set[slot]) fail(SCOPE, `--set ${slot}=materials/<file>.png is required (${spec.description || "image"})`, { code: "OPTION_REQUIRED" });
+    const rel = relativeMaterial(project, set[slot]), record = records[rel];
+    if (!record) fail(SCOPE, `--set ${slot} ${rel} has no licence record. Fix: record it with materials fetch, add, generate or cut first`, { code: "LICENSE_UNRECORDED" });
+    if (!COMFY_INPUT.test(rel)) fail(SCOPE, `--set ${slot} ${rel} is not a PNG, JPEG or WebP image`, { code: "OPTION_VALUE_INVALID" });
+    const bytes = fs.readFileSync(path.join(dir, rel));
+    if (record.sha256 && record.sha256 !== sha256(bytes)) fail(SCOPE, `--set ${slot} ${rel} changed since it was recorded. Fix: re-record it (materials add --replace) before running a recipe on it`, { code: "SOURCE_CHANGED" });
+    inputs.push({ slot, rel, record, bytes, sha: sha256(bytes), upload: comfyui.uploadName(bytes, rel) });
+  }
+  const first = inputs[0] ? path.basename(inputs[0].rel, path.extname(inputs[0].rel)) : "out";
+  const stem = slug(options.name || `${recipe.id}-${first}${seed === null ? "" : `-s${seed}`}`);
+  const outRel = `generated/${stem}`;
+  const taken = fs.existsSync(path.join(dir, outRel)) || Object.keys(records).some((key) => key.startsWith(`${outRel}/`));
+  if (taken && !options.replace) fail(SCOPE, `${MATERIALS_DIR}/${outRel} exists. Fix: pass --replace or --name <other>`, { code: "OUTPUT_EXISTS" });
+  const uploads = Object.fromEntries(inputs.map((input) => [input.slot, input.upload]));
+  const workflow = comfyui.instantiate(recipe, { params, seed, uploads, prefix: `design-pipeline/${stem}` });
+  const models = comfyui.modelsUsed(recipe, workflow, project);
+  return { loaded, recipe, params, seed, inputs, stem, outRel, workflow, uploads, models, unknownModels: models.filter((model) => !model.license) };
+}
+
+function refusedModels(plan) {
+  return {
+    status: "refused",
+    code: "model-license-unknown",
+    recipe: plan.recipe.id,
+    models: plan.unknownModels.map(({ node, class: cls, input, name, folder }) => ({ node, class: cls, input, name, folder })),
+    message: `no licence is recorded for ${plan.unknownModels.map((model) => model.name).join(", ")}`,
+    fix: `Read each model's card and record it in ${MATERIALS_DIR}/${comfyui.PROJECT_MODELS}: {"<file>": {"license": "<licence id>", "commercialUse": <true|false>, "source": "<model card URL>"}}; or pick a model the catalog records (materials comfyui lists them)`,
+  };
+}
+
+function comfyRerun(project, record, rel) {
+  const g = record.generator, stem = rel.split("/").slice(-2, -1)[0];
+  const sets = (record.derivedFrom?.inputs || []).flatMap((input) => ["--set", `${input.slot}=${MATERIALS_DIR}/${input.file}`]);
+  return ["materials", "generate", "--project-root", project, "--engine", "comfyui", "--recipe", g.recipe, ...sets, ...(g.params && Object.keys(g.params).length ? ["--params", JSON.stringify(g.params)] : []), ...(g.seed === null || g.seed === undefined ? [] : ["--seed", String(g.seed)]), "--name", stem, "--replace"].map(shellQuote).join(" ");
+}
+
+// A PNG the decoder cannot read (an unusual encoder) still gets its hash and size.
+function outputFacts(absolute) {
+  try { return fileFacts(absolute); } catch { const bytes = fs.readFileSync(absolute); return { sha256: sha256(bytes), bytes: bytes.length }; }
+}
+
+function pixelHash(bytes, label) {
+  try {
+    const image = decodePng(bytes, label);
+    return sha256(Buffer.concat([Buffer.from(`${image.width}x${image.height}:`), image.data]));
+  } catch {
+    return null;
+  }
+}
+
+// Network half: check, upload, submit, wait, download, then write the outputs and their records.
+async function generateComfyui(project, options, { fetchImpl, env, intervalMs } = {}) {
+  const plan = prepareComfyRun(project, options);
+  if (plan.unknownModels.length) return refusedModels(plan);
+  const { recipe } = plan, server = comfyui.resolveServer(options.server, env);
+  const api = comfyui.client(server, { fetchImpl });
+  let objectInfo, stats;
+  try {
+    objectInfo = await api.get("/object_info", undefined, 120000);
+    stats = await api.get("/system_stats");
+  } catch (error) {
+    if (error instanceof comfyui.ComfyError) return { ...comfyui.unreachable(server, error), recipe: recipe.id };
+    throw error;
+  }
+  const checked = comfyui.checkWorkflow(recipe, plan.workflow, objectInfo);
+  if (checked.status === "missing") {
+    return { status: "blocked", recipe: recipe.id, server: { url: server.url, loopback: server.loopback }, missing: checked.missing, installs: "nothing was installed or downloaded", fix: `Install what is missing with the listed steps (the owner's call), restart ComfyUI after a node pack, then run again; materials comfyui --recipe ${recipe.id} re-checks without running` };
+  }
+  try {
+    return await runComfyPlan(project, options, plan, { api, server, stats, intervalMs });
+  } catch (error) {
+    if (!(error instanceof comfyui.ComfyError)) throw error;
+    return { status: "failed", recipe: recipe.id, message: error.message, fix: error.status === "unreachable" || error.status === "timeout" ? "The server stopped answering during the run; nothing was written. Check that ComfyUI is still up (an out-of-memory crash restarts it) and run again" : "The server answered with an error during the run; nothing was written. Read the message, then run again" };
+  }
+}
+
+async function runComfyPlan(project, options, plan, { api, server, stats, intervalMs }) {
+  const { recipe } = plan;
+  const uploads = { ...plan.uploads };
+  for (const input of plan.inputs) {
+    const answer = await api.upload(input.bytes, input.upload);
+    const name = answer?.name ? (answer.subfolder ? `${answer.subfolder}/${answer.name}` : answer.name) : null;
+    if (!name) return { status: "failed", recipe: recipe.id, message: `the server did not accept the upload of ${input.rel}`, answer };
+    uploads[input.slot] = name;
+  }
+  const workflow = comfyui.instantiate(recipe, { params: plan.params, seed: plan.seed, uploads, prefix: `design-pipeline/${plan.stem}` });
+  const queued = await comfyui.submit(api, workflow, comfyui.clientId());
+  if (queued.status !== "queued") return { status: "rejected", recipe: recipe.id, error: queued.error, nodeErrors: queued.nodeErrors, fix: `The server refused the workflow before running it; the node errors name the input. Run materials comfyui --recipe ${recipe.id} to compare the recipe with what is installed` };
+  const done = await comfyui.wait(api, queued.promptId, { timeoutMs: options.timeoutMs || 600000, intervalMs });
+  if (done.status !== "done") {
+    return {
+      status: done.status, recipe: recipe.id, promptId: queued.promptId, ...(done.error ? { error: done.error } : {}), ...(done.message ? { message: done.message } : {}),
+      fix: done.status === "timeout" ? `Nothing was written. The prompt may still finish in ComfyUI (prompt id ${queued.promptId}); raise --timeout-ms for long graphs or a cold model load` : done.status === "failed" ? "Read the node's error (out of memory: lower the size or batch; a missing file: check the model folder), fix it and run again" : "Run again; check that ComfyUI stayed up",
+    };
+  }
+  const downloads = [];
+  for (const [nodeId, spec] of Object.entries(recipe.outputs)) {
+    const files = comfyui.outputFiles(done.entry, nodeId);
+    if (!files.length) return { status: "failed", recipe: recipe.id, promptId: queued.promptId, message: `output node ${nodeId} (${spec.name}) saved nothing`, fix: "The recipe's output node must save to the output folder (SaveImage, SaveVideo or a pack's save node); fix the recipe" };
+    for (const [index, file] of files.entries()) downloads.push({ nodeId, spec, index, count: files.length, file, bytes: await api.view(file) });
+  }
+  const dir = materialsDir(project), records = readRecords(dir), outDir = path.join(dir, plan.outRel);
+  if (fs.existsSync(outDir) || Object.keys(records).some((key) => key.startsWith(`${plan.outRel}/`))) {
+    if (!options.replace) fail(SCOPE, `${MATERIALS_DIR}/${plan.outRel} exists. Fix: pass --replace or --name <other>`, { code: "OUTPUT_EXISTS" });
+    for (const key of Object.keys(records)) if (key.startsWith(`${plan.outRel}/`)) delete records[key];
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+  fs.mkdirSync(outDir, { recursive: true });
+  const workflowBytes = Buffer.from(`${JSON.stringify(workflow, null, 2)}\n`);
+  fs.writeFileSync(path.join(outDir, "workflow.json"), workflowBytes);
+  const inputList = plan.inputs.map((input) => ({ slot: input.slot, file: input.rel, sha256: input.sha, license: input.record.license, commercialUse: input.record.commercialUse === true, uploaded: uploads[input.slot] }));
+  const licenses = [...new Set(inputList.map((input) => input.license))].sort();
+  const models = plan.models.map(({ node, class: cls, input, name, folder, license, commercialUse: ok, source }) => ({ node, class: cls, input, name, folder, license, commercialUse: ok === true, ...(source ? { source } : {}) }));
+  const commercialUse = inputList.every((input) => input.commercialUse) && models.every((model) => model.commercialUse);
+  const authors = [...new Set(plan.inputs.map((input) => input.record.author).filter(Boolean))];
+  const generator = {
+    name: "comfyui", engine: "comfyui", recipe: recipe.id, origin: plan.loaded.origin, version: recipe.version, recipeSha256: plan.loaded.sha256,
+    seed: plan.seed, params: plan.params,
+    workflow: { file: `${plan.outRel}/workflow.json`, sha256: sha256(workflowBytes) },
+    nodes: [...new Set(Object.values(workflow).map((node) => node.class_type))].sort(),
+    models,
+    server: { comfyuiVersion: stats?.system?.comfyui_version || null, loopback: server.loopback, ...(stats?.devices?.[0]?.name ? { device: stats.devices[0].name } : {}) },
+    promptId: queued.promptId,
+  };
+  const written = [];
+  for (const item of downloads) {
+    const ext = path.extname(item.file.filename).toLowerCase();
+    const file = `${item.spec.name}${item.count > 1 ? `-${String(item.index + 1).padStart(4, "0")}` : ""}${ext}`, key = `${plan.outRel}/${file}`;
+    fs.writeFileSync(path.join(outDir, file), item.bytes);
+    records[key] = {
+      license: licenses.length ? licenses.join(" + ") : GENERATED_LICENSE,
+      commercialUse,
+      kind: item.spec.kind || (VIDEO_FILE.test(ext) ? "video" : recipe.kind),
+      source: "comfyui",
+      sourceUrl: `comfyui:recipe/${recipe.id}@${recipe.version}`,
+      author: authors.length ? authors.join("; ") : `ComfyUI recipe ${recipe.id} (design-pipeline)`,
+      retrieved: today(),
+      ...(options.use ? { use: options.use } : {}),
+      ...outputFacts(path.join(outDir, file)),
+      generator: { ...generator, output: { node: item.nodeId, index: item.index, filename: item.file.filename } },
+      ...(inputList.length ? { derivedFrom: { file: inputList[0].file, sha256: inputList[0].sha256, operation: "comfyui", recipe: recipe.id, inputs: inputList } } : {}),
+    };
+    written.push({ file: `${MATERIALS_DIR}/${key}`, output: item.spec.name, kind: records[key].kind, ...(records[key].width ? { width: records[key].width, height: records[key].height } : {}) });
+  }
+  writeRecords(dir, records);
+  return {
+    status: "generated",
+    recipe: recipe.id,
+    server: generator.server,
+    promptId: queued.promptId,
+    files: written,
+    workflow: `${MATERIALS_DIR}/${plan.outRel}/workflow.json`,
+    license: licenses.length ? licenses.join(" + ") : GENERATED_LICENSE,
+    commercialUse,
+    models: models.map(({ name, license, commercialUse: ok }) => ({ name, license, commercialUse: ok })),
+    creativeAcceptance: "not-assessed",
+    next: [
+      ...(recipe.next || []).map((line) => line.replaceAll("<file>", written[0].file).replaceAll("<project>", project)),
+      "Look at every output at its use size: the run is recorded and can be repeated from its workflow; its look is not assessed.",
+      `materials check --project-root ${project}`,
+    ],
+  };
+}
+
+function isComfyuiRecord(project, file) {
+  if (!file) return false;
+  try {
+    const rel = relativeMaterial(project, file);
+    return readRecords(materialsDir(project))[rel]?.generator?.engine === "comfyui";
+  } catch {
+    return false;
+  }
+}
+
+// Re-run the recorded workflow on the recorded inputs and compare decoded pixels; never overwrites.
+async function replayComfyui(project, file, { server: rawServer, timeoutMs, fetchImpl, env, intervalMs } = {}) {
+  const dir = materialsDir(project), rel = relativeMaterial(project, file), records = readRecords(dir), record = records[rel];
+  if (record?.generator?.engine !== "comfyui") fail(SCOPE, `${rel} was not made by a ComfyUI recipe`, { code: "OPTION_VALUE_INVALID" });
+  const g = record.generator, workflowFile = path.join(dir, g.workflow?.file || "");
+  if (!g.workflow?.file || !fs.existsSync(workflowFile)) fail(SCOPE, `${rel}: its workflow ${g.workflow?.file || "(unrecorded)"} is gone, so the run cannot be repeated. Fix: ${comfyRerun(project, record, rel)}`, { code: "INPUT_MISSING" });
+  const workflowBytes = fs.readFileSync(workflowFile);
+  if (sha256(workflowBytes) !== g.workflow.sha256) return { status: "differs", reason: "workflow-changed", file: `${MATERIALS_DIR}/${rel}`, fix: `${g.workflow.file} was edited after the run; restore it, or re-run: ${comfyRerun(project, record, rel)}` };
+  let workflow = JSON.parse(workflowBytes.toString("utf8"));
+  const inputs = record.derivedFrom?.inputs || [];
+  for (const input of inputs) {
+    const at = path.join(dir, input.file);
+    if (!fs.existsSync(at) || sha256(fs.readFileSync(at)) !== input.sha256) return { status: "differs", reason: "input-changed", file: `${MATERIALS_DIR}/${rel}`, input: `${MATERIALS_DIR}/${input.file}`, fix: `The input changed or is gone since the run; re-run on it: ${comfyRerun(project, record, rel)}` };
+  }
+  const server = comfyui.resolveServer(rawServer, env), api = comfyui.client(server, { fetchImpl });
+  try {
+    for (const input of inputs) {
+      const bytes = fs.readFileSync(path.join(dir, input.file));
+      const answer = await api.upload(bytes, input.uploaded || comfyui.uploadName(bytes, input.file));
+      const name = answer?.subfolder ? `${answer.subfolder}/${answer.name}` : answer?.name;
+      if (name && input.uploaded && name !== input.uploaded) workflow = JSON.parse(JSON.stringify(workflow).split(JSON.stringify(input.uploaded)).join(JSON.stringify(name)));
+    }
+  } catch (error) {
+    if (error instanceof comfyui.ComfyError) return { ...comfyui.unreachable(server, error), file: `${MATERIALS_DIR}/${rel}` };
+    throw error;
+  }
+  const queued = await comfyui.submit(api, workflow, comfyui.clientId());
+  if (queued.status !== "queued") return { status: "rejected", file: `${MATERIALS_DIR}/${rel}`, error: queued.error, nodeErrors: queued.nodeErrors, fix: `The server no longer accepts the recorded workflow; materials comfyui --recipe ${g.recipe} shows what changed` };
+  const done = await comfyui.wait(api, queued.promptId, { timeoutMs: timeoutMs || 600000, intervalMs });
+  if (done.status !== "done") return { status: done.status, file: `${MATERIALS_DIR}/${rel}`, promptId: queued.promptId, ...(done.error ? { error: done.error } : {}), ...(done.message ? { message: done.message } : {}) };
+  const output = comfyui.outputFiles(done.entry, g.output?.node)[g.output?.index ?? 0];
+  if (!output) return { status: "failed", file: `${MATERIALS_DIR}/${rel}`, promptId: queued.promptId, message: `output node ${g.output?.node} saved no file ${g.output?.index ?? 0}` };
+  const bytes = await api.view(output), onDisk = fs.readFileSync(path.join(dir, rel));
+  const fileUnchanged = sha256(onDisk) === record.sha256;
+  const png = /\.png$/i.test(rel), regenerated = png ? pixelHash(bytes, output.filename) : sha256(bytes), current = png ? pixelHash(onDisk, rel) : sha256(onDisk);
+  const status = fileUnchanged && regenerated && regenerated === current ? "reproduced" : "differs";
+  return {
+    status, file: `${MATERIALS_DIR}/${rel}`, compared: png ? "decoded-rgba" : "bytes", recorded: record.sha256, regenerated, onDisk: current, promptId: queued.promptId,
+    ...(status === "differs" ? { fix: !fileUnchanged ? `The file was edited after the run; re-run to restore it: ${comfyRerun(project, record, rel)}` : "The same workflow, inputs and seed gave other pixels: some GPU kernels and node packs are not deterministic, or a pack or model was updated. Keep the recorded file, or re-run with --replace and look again" } : {}),
+  };
+}
+
+// materials check for one ComfyUI output.
+function comfyuiFindings(project, dir, rel, record, records, hashOf) {
+  const g = record.generator, findings = [];
+  const missing = ["recipe", "version", "recipeSha256", "workflow", "nodes", "models", "params"].filter((key) => g[key] === undefined);
+  if (!Object.hasOwn(g, "seed")) missing.push("seed");
+  if (missing.length) return [{ code: "material-generator-incomplete", severity: "error", file: rel, message: `${rel} records a ComfyUI run without ${missing.join(", ")}, so it cannot be repeated`, fix: "Re-run it with materials generate --engine comfyui (which records them) and --replace" }];
+  const again = comfyRerun(project, record, rel);
+  const workflowFile = g.workflow?.file ? path.join(dir, g.workflow.file) : null;
+  if (!workflowFile || !fs.existsSync(workflowFile)) findings.push({ code: "material-workflow-missing", severity: "error", file: rel, message: `${rel}: the workflow it was made with (${g.workflow?.file || "unrecorded"}) is gone`, fix: `Restore it, or re-run: ${again}` });
+  else if (sha256(fs.readFileSync(workflowFile)) !== g.workflow.sha256) findings.push({ code: "material-workflow-changed", severity: "error", file: rel, message: `${g.workflow.file} changed after ${rel} was made with it`, fix: `Restore the workflow the file was made with, or re-run: ${again}` });
+  for (const model of Array.isArray(g.models) ? g.models : []) {
+    if (!model.license || model.license === "unrecorded") findings.push({ code: "material-model-license-missing", severity: "error", file: rel, message: `${rel} was made with ${model.name}, which has no recorded licence`, fix: `Record the model's licence from its card in ${MATERIALS_DIR}/${comfyui.PROJECT_MODELS} and re-run: ${again}` });
+  }
+  const stale = [], gone = [];
+  for (const input of record.derivedFrom?.inputs || []) {
+    const now = hashOf(input.file);
+    if (!now || !records[input.file]) gone.push(input.file); else if (now !== input.sha256) stale.push(input.file);
+  }
+  if (gone.length) findings.push({ code: "material-derived-orphan", severity: "error", file: rel, message: `${rel} was made from ${gone.join(", ")}, which ${gone.length > 1 ? "are" : "is"} gone or unrecorded`, fix: `Restore and record ${gone.join(", ")}, or delete ${rel}` });
+  else if (stale.length) findings.push({ code: "material-derived-stale", severity: "error", file: rel, message: `${rel} was made from an earlier version of ${stale.join(", ")}`, fix: `Run the recipe again: ${again}` });
+  if (record.commercialUse === true) {
+    const blockers = [
+      ...(Array.isArray(g.models) ? g.models : []).filter((model) => model.commercialUse !== true).map((model) => `model ${model.name} (${model.license || "no licence"})`),
+      ...(record.derivedFrom?.inputs || []).filter((input) => records[input.file] && records[input.file].commercialUse !== true).map((input) => `input ${input.file} (${records[input.file].license})`),
+    ];
+    if (blockers.length) findings.push({ code: "material-commercial-use-mismatch", severity: "error", file: rel, message: `${rel} records commercialUse true, but ${blockers.join(" and ")} ${blockers.length > 1 ? "are" : "is"} not cleared for commercial use`, fix: `Set commercialUse false (re-run: ${again}), or use a model and inputs that allow commercial use` });
+  }
+  const recipeNow = comfyui.currentRecipeHash(g.recipe, project);
+  if (recipeNow !== g.recipeSha256) findings.push({ code: "material-recipe-changed", severity: "warn", file: rel, message: `the ${g.recipe} recipe ${recipeNow ? "changed" : "is gone or no longer valid"} since ${rel} was made`, fix: `The file and its workflow are recorded, so it stays usable; to pick up the recipe's changes, re-run: ${again}` });
+  if (record.sha256 && hashOf(rel) !== record.sha256) findings.push({ code: "material-changed", severity: "warn", file: rel, message: `${rel} was edited after the run`, fix: `Re-run instead of retouching an output (${again}), or save the retouch as its own file and record it with materials add` });
+  return findings;
+}
+
 // ---- check ---------------------------------------------------------------------------------
 
 function walk(dir, base = dir, out = []) {
@@ -686,6 +955,10 @@ function checkMaterials(project) {
     if (!record.license || record.license === "unrecorded") findings.push({ code: "material-license-missing", severity: "error", file: rel, message: `${rel} has no licence`, fix: `Set the licence from the source's own rights field (materials add --project-root ${project} --replace --license ...)` });
     const missing = PROVENANCE_FIELDS.filter((field) => !record[field]);
     if (missing.length) findings.push({ code: "material-provenance-incomplete", severity: "error", file: rel, message: `${rel} is missing ${missing.join(", ")}`, fix: `Re-record with materials add --project-root ${project} --replace and supply ${missing.join(", ")}` });
+    if (record.source === "comfyui" && record.generator?.engine === "comfyui") {
+      findings.push(...comfyuiFindings(project, dir, rel, record, records, hashOf));
+      continue;
+    }
     if (record.generator) {
       const g = record.generator, missingG = ["name", "version", "seed", "params"].filter((key) => g[key] === undefined);
       if (missingG.length) findings.push({ code: "material-generator-incomplete", severity: "error", file: rel, message: `${rel} records a generator without ${missingG.join(", ")}, so it cannot be reproduced`, fix: "Regenerate it with materials generate (which records name, version, params and seed) and --replace" });
@@ -1088,5 +1361,5 @@ async function probeSources({ http = httpClient(), sources } = {}) {
 
 module.exports = {
   ADAPTERS, MATERIALS_DIR, OPEN_LICENSES, SourceError, summarize,
-  addMaterial, checkMaterials, classify, compositeMaterial, cutMaterial, fetchMaterial, generateMaterial, httpClient, isOpenLicense, licenseOf, listProfiles, listSources, loadRegistry, measureMaterial, probeSources, processMaterial, readRecords, requestMaterial, replayMaterial, searchSources, writeRecords,
+  addMaterial, checkMaterials, classify, compositeMaterial, cutMaterial, fetchMaterial, generateComfyui, generateMaterial, httpClient, isComfyuiRecord, isOpenLicense, licenseOf, listProfiles, listSources, loadRegistry, measureMaterial, prepareComfyRun, probeSources, processMaterial, readRecords, refusedModels, replayComfyui, requestMaterial, replayMaterial, searchSources, writeRecords,
 };

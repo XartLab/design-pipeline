@@ -1,0 +1,30 @@
+{
+  "schema": "design-pipeline.comfyui-recipe.v1",
+  "id": "remove-background",
+  "version": 1,
+  "title": "Remove the background of a photo or figure with BiRefNet (transparent PNG)",
+  "effect": "background-removal",
+  "kind": "image",
+  "inputs": {
+    "image": { "description": "a photo, scan or generated figure; busy, gradient or shadowed backdrops are fine", "targets": [["1", "image"]] }
+  },
+  "params": {
+    "model": { "type": "model", "folder": "RMBG/BiRefNet", "default": "BiRefNet-general", "description": "BiRefNet variant: BiRefNet-general, BiRefNet-HR (large images), BiRefNet-matting or BiRefNet-HR-matting (hair, fur, soft edges), BiRefNet-portrait, BiRefNet_lite", "targets": [["2", "model"]] },
+    "sensitivity": { "type": "number", "min": 0, "max": 1, "default": 1, "description": "lower keeps more of uncertain edges", "targets": [["2", "sensitivity"]] },
+    "maskBlur": { "type": "integer", "min": 0, "max": 64, "default": 0, "targets": [["2", "mask_blur"]] },
+    "maskOffset": { "type": "integer", "min": -20, "max": 20, "default": 0, "description": "positive grows the matte, negative shrinks it (kills a fringe)", "targets": [["2", "mask_offset"]] },
+    "refineForeground": { "type": "boolean", "default": true, "description": "estimate the foreground colour at the edge, so the old backdrop does not halo", "targets": [["2", "refine_foreground"]] }
+  },
+  "outputs": {
+    "3": { "name": "cutout" },
+    "5": { "name": "matte" }
+  },
+  "next": ["Check the edge at 100% over a dark and a light ground; then place <file> or finish it with materials cut --project-root <project> --file <file> --mode none --finish sticker,outline."],
+  "notes": "ComfyUI-RMBG (1038lab, GPL-3.0) downloads the BiRefNet weights on first use into ComfyUI/models/RMBG/. BiRefNet is MIT; the pack's RMBG-2.0 model is CC BY-NC 4.0 and is not offered here.",
+  "workflow": {
+    "1": { "class_type": "LoadImage", "inputs": { "image": "input.png" } },
+    "2": { "class_type": "BiRefNetRMBG", "inputs": { "image": ["1", 0], "model": "BiRefNet-general", "sensitivity": 1, "mask_blur": 0, "mask_offset": 0, "invert_output": false, "refine_foreground": true, "unload_model": false, "background": "Alpha", "background_color": "#222222" } },
+    "3": { "class_type": "SaveImage", "inputs": { "images": ["2", 0], "filename_prefix": "design-pipeline/cutout" } },
+    "5": { "class_type": "SaveImage", "inputs": { "images": ["2", 2], "filename_prefix": "design-pipeline/matte" } }
+  }
+}

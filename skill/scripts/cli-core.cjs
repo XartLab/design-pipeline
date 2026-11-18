@@ -192,6 +192,7 @@ const KNOWN_OPTIONS = new Set([
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
+  "--recipe", "--server",
 ]);
 function parseArgs(argv) {
   const positionals = [];
@@ -523,7 +524,9 @@ function publicHelp() {
     "  materials composite --project-root <dir> --template <id> --set <layer>=materials/<file>.png ... [--mode sticker|painted] [--size WxH[,WxH]] [--params '{\"landmarks\":{...},\"grade\":{...}}'] [--name <stem>] [--replace]   (every declared size from one set of layers: grade in OKLab, light wrap, rim, shadows, outline, occluder, texture; writes materials/composite/<stem>/<WxH>{,-ground,-upper,-mask}.png and composite.json; exit 2 on a safe-area or upscale finding)",
     "  materials check --project-root <dir>   (every file recorded with licence and provenance; cut/processed pieces match their source hash; generated files carry generator, version, params and seed; exit 2 on findings)",
     "  materials generate --project-root <dir> --generator paper|halftone|print|architecture|motif [--params <json>] [--seed 1] [--name <stem>] [--reference <profile>] [--replace]   (seeded; writes materials/generated/<stem>.png|svg with generator, version, params, seed and, for textures, its measured distance to a real scan)",
-    "  materials generate --project-root <dir> --file materials/generated/<x>   (replay from the record; exit 2 if the bytes differ)",
+    "  materials generate --project-root <dir> --file materials/generated/<x>   (replay from the record; exit 2 if the bytes differ; a ComfyUI output re-runs its recorded workflow on the server)",
+    "  materials comfyui [--server <url>] [--recipe <id>] [--project-root <dir>]   (local ComfyUI server, default http://127.0.0.1:8188 or COMFYUI_URL: version, devices, node classes, models; every recipe ready or what it lacks with the install step; installs nothing; exit 2 unreachable or the named recipe cannot run)",
+    "  materials generate --project-root <dir> --engine comfyui --recipe <id> [--set <slot>=materials/<file>.png ...] [--params <json>] [--seed 1] [--name <stem>] [--use <purpose>] [--server <url>] [--timeout-ms 600000] [--replace]   (runs a ComfyUI recipe on recorded inputs; writes materials/generated/<stem>/ with workflow.json; records each output with recipe, workflow hash, nodes, models and licences, seed and params; exit 2 blocked, refused, rejected, failed or timed out)",
     "  materials process --project-root <dir> --file materials/<x>.png --effect woodcut|halftone|papercut|photocopy|duotone [--params <json>] [--seed 1] [--name <stem>] [--replace]   (writes materials/processed/<stem>.png with lineage to its source)",
     "  materials measure --project-root <dir> --file materials/<x>.png [--kind paper|print|halftone] [--params '{\"pxPerMm\":11.81,\"roi\":[x0,y0,x1,y1]}'] [--reference <profile>] [--name <profile> [--title <t>]]   (texture statistics; distance to a calibration profile, exit 2 when unlike it; --name saves an owner scan as a profile)",
     "  materials profiles [--project-root <dir>]   (built-in calibration profiles measured on public-domain scans, plus the project's own)",
@@ -1700,7 +1703,17 @@ function materialsCommand(parsed, root, action) {
     const { value, exitCode } = runKernel("fetch-materials.cjs", ["search", JSON.stringify({ query: requireOption(parsed, "--query"), sources, limit })], process.cwd(), { timeout: 5 * 60 * 1000 });
     return { result: value, exitCode };
   }
+  if (action === "comfyui") {
+    const args = { server: option(parsed, "--server") || undefined, recipe: option(parsed, "--recipe") || undefined, project: option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : undefined };
+    // Usage errors (a bad URL, an unknown or invalid recipe) exit 1 here, before the kernel.
+    const comfyui = require("./comfyui-core.cjs");
+    comfyui.resolveServer(args.server);
+    if (args.recipe) comfyui.loadRecipe(args.recipe, args.project);
+    const { value, exitCode } = runKernel("fetch-materials.cjs", ["comfyui", JSON.stringify(args)], process.cwd(), { timeout: 3 * 60 * 1000, maxBuffer: 16 * 1024 * 1024 });
+    return { result: value, exitCode };
+  }
   const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
+  if (action === "generate" && (option(parsed, "--engine") !== null || materials.isComfyuiRecord(project, option(parsed, "--file")))) return comfyuiGenerateCommand(parsed, project);
   if (action === "fetch") {
     const width = Number(option(parsed, "--width", 1200));
     let region;
@@ -1758,6 +1771,35 @@ function materialsCommand(parsed, root, action) {
   }
   const result = materials.checkMaterials(project);
   return { result, exitCode: result.status === "passed" ? 0 : 2 };
+}
+
+// `materials generate --engine comfyui` and the replay of a ComfyUI output: usage errors are raised
+// here, the server is reached in the fetch-materials kernel.
+function comfyuiGenerateCommand(parsed, project) {
+  const engine = option(parsed, "--engine");
+  if (engine !== null && engine !== "comfyui") fail("cli", `materials generate --engine takes comfyui; the procedural generators need no engine (--generator ...)`, { code: "OPTION_VALUE_INVALID" });
+  const timeoutMs = Number(option(parsed, "--timeout-ms", 600000));
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 24 * 60 * 60 * 1000) fail("cli", "--timeout-ms must be an integer from 1000 to 86400000", { code: "OPTION_VALUE_INVALID" });
+  const server = option(parsed, "--server") || undefined;
+  const kernel = { timeout: timeoutMs + 5 * 60 * 1000, maxBuffer: 16 * 1024 * 1024 };
+  if (option(parsed, "--file")) {
+    if (engine !== null || option(parsed, "--recipe")) fail("cli", "--file replays a recorded output; drop --engine and --recipe", { code: "OPTION_VALUE_INVALID" });
+    const { value, exitCode } = runKernel("fetch-materials.cjs", ["comfyui-replay", JSON.stringify({ project, file: option(parsed, "--file"), server, timeoutMs })], process.cwd(), kernel);
+    return { result: value, exitCode };
+  }
+  const set = {};
+  for (const raw of optionList(parsed, "--set")) {
+    const index = String(raw).indexOf("=");
+    if (index <= 0) fail("cli", `--set takes <slot>=materials/<file>.png, got ${raw}`, { code: "OPTION_VALUE_INVALID" });
+    const slot = raw.slice(0, index);
+    if (Object.hasOwn(set, slot)) fail("cli", `--set ${slot} is given twice`, { code: "DUPLICATE_OPTION" });
+    set[slot] = raw.slice(index + 1);
+  }
+  const args = { project, recipe: option(parsed, "--recipe") || undefined, set, params: option(parsed, "--params") || undefined, seed: option(parsed, "--seed") ?? undefined, name: option(parsed, "--name") || undefined, use: option(parsed, "--use") || undefined, server, timeoutMs, replace: option(parsed, "--replace") === true };
+  const plan = materials.prepareComfyRun(project, args);
+  if (plan.unknownModels.length) return { result: materials.refusedModels(plan), exitCode: 2 };
+  const { value, exitCode } = runKernel("fetch-materials.cjs", ["comfyui-run", JSON.stringify(args)], process.cwd(), kernel);
+  return { result: value, exitCode };
 }
 
 // MengTo and iart are downloaded on demand into the user cache (vendor-cache.cjs); the download is
@@ -3478,7 +3520,7 @@ const COMMANDS = {
     }])),
   },
   materials: {
-    actions: Object.fromEntries(["sources", "profiles", "probe", "search", "fetch", "add", "request", "generate", "process", "measure", "cut", "composite", "check"].map((name) => [name, { run: ({ parsed, root }) => materialsCommand(parsed, root, name) }])),
+    actions: Object.fromEntries(["sources", "profiles", "probe", "search", "fetch", "add", "request", "generate", "process", "measure", "cut", "composite", "check", "comfyui"].map((name) => [name, { run: ({ parsed, root }) => materialsCommand(parsed, root, name) }])),
   },
   "film-eval": {
     actions: {
