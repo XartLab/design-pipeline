@@ -9,6 +9,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { assertKeys, assertString, fail } = require("./contract-utils.cjs");
+const { loadReferenceAnalysis } = require("./film-reference-core.cjs");
 
 const SCOPE = "film storyboard";
 const CUT_SIZES = ["LONG", "FULL", "KNEE", "WAIST", "BUST", "UP", "BIGUP", "INSERT", "GRAPHIC"];
@@ -54,8 +55,6 @@ function validateCuts(cuts, board) {
       }
     }
   }
-  if (board.referenceCuts !== undefined) assertString(board.referenceCuts, "referenceCuts", SCOPE);
-  if (board.parityStrict !== undefined && typeof board.parityStrict !== "boolean") fail(SCOPE, "parityStrict must be true or false");
 }
 
 // add(code, message, subject, severity) pushes one finding; the caller decides fix text and severity.
@@ -92,15 +91,13 @@ function checkCuts(board, add) {
   }
 }
 
+// The analysis comes from storyboard.referenceAnalysis (path + sha256), shared with the render
+// comparison; a changed file is reported, never read.
 function loadReference(board, projectRoot) {
-  const file = path.resolve(projectRoot, board.referenceCuts);
-  const rel = path.relative(path.resolve(projectRoot), file);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) fail(SCOPE, `referenceCuts ${board.referenceCuts} must stay inside the project`);
-  if (!fs.existsSync(file)) return { error: `referenceCuts ${board.referenceCuts} does not exist in the project` };
-  const report = JSON.parse(fs.readFileSync(file, "utf8"));
-  const shots = (report.segments || []).filter((segment) => segment.reason === "detected-shot");
-  if (!shots.length) return { error: `referenceCuts ${board.referenceCuts} has no detected-shot segments; run reference analyze-video --shots` };
-  return { shots };
+  const loaded = loadReferenceAnalysis(board, projectRoot);
+  if (loaded.error) return loaded;
+  if (!loaded.shots.length) return { code: "parity-reference-unreadable", error: `referenceAnalysis ${board.referenceAnalysis.path} has no detected-shot segments; run reference analyze-video --shots` };
+  return loaded;
 }
 
 // Parity findings are warnings unless the board sets parityStrict. Returns the summary stored in
@@ -110,7 +107,7 @@ function checkParity(board, add, projectRoot) {
   if (!projectRoot) return { status: "skipped", reason: "no project root" };
   const loaded = loadReference(board, projectRoot);
   if (loaded.error) {
-    add("parity-reference-unreadable", loaded.error, undefined, undefined);
+    add(loaded.code === "reference-analysis-hash-mismatch" ? loaded.code : "parity-reference-unreadable", loaded.error, undefined, undefined);
     return { status: "unreadable", reason: loaded.error };
   }
   const fps = board.fps || 30;
@@ -126,7 +123,7 @@ function checkParity(board, add, projectRoot) {
     const shot = byId.get(cut.ref);
     if (!shot) {
       counts.unknownRef += 1;
-      add("parity-ref-unknown", `cut ${cut.no} ref ${cut.ref} is not a detected shot of ${board.referenceCuts}`, cut.no, severity);
+      add("parity-ref-unknown", `cut ${cut.no} ref ${cut.ref} is not a detected shot of ${board.referenceAnalysis.path}`, cut.no, severity);
       continue;
     }
     covered.add(shot.id);

@@ -165,6 +165,37 @@ composition clock, with playback and seeking kept in sync.
 Completion: the brief names the benefit, observable action, reference-backed grammar, duration,
 asset truth and sound direction. Distinguish sourced, auditioned and pending music/material.
 
+### Reusing the reference soundtrack
+
+A remake may keep the reference's own soundtrack only when the user says it may be reused (their own
+film, a licensed track, a private study). Without that statement use the ordinary sound route above.
+Record it in `sound.assets` as `{ "id": "reference-track", "source": "reference", "license": "<what the
+user stated>", "commercialUse": false, "file": "assets/reference-track.wav" }`; set `commercialUse: true`
+only when the user says the reuse is commercial, so the audio gate's `license-noncommercial` keeps a
+non-commercial track out of a commercial film. Do not compose over it, replace it or add effects on top
+unless the user asks for different sound.
+
+- Same length: use the track as it is.
+- Different length: cut the track at the reference's scene boundaries, each cut moved to the nearest
+  quiet point (the analysis `silences`, or a low point in the waveform) so no word or note is split.
+  Change each piece's tempo to fit its new scene: within 0.8–1.25x for music, within 0.95–1.05x when a
+  voice is heard (captions, an on-screen speaker, or the user says so). Join pieces with 20–50 ms
+  crossfades, fade in over 0.15 s and out over the last second, and write a new WAV.
+- A piece that would need more than its range keeps its own tempo and is trimmed, or padded with its
+  own last second faded out. Never stretch it further or swap in other music. Name in the review the
+  scenes the sound no longer lines up with.
+- A kept voice whose words no longer match the new copy (a new brand, new claims) stays as it is; say
+  in the review that the voice still says the original words.
+
+The pieces are plain ffmpeg filters, for example two scenes, the second 1.1x faster:
+
+```
+ffmpeg -i reference.wav -filter_complex "[0:a]atrim=0:6.42,asetpts=PTS-STARTPTS[a];[0:a]atrim=6.42:14.9,asetpts=PTS-STARTPTS,atempo=1.1[b];[a][b]acrossfade=d=0.03,afade=t=in:d=0.15[c];[c]areverse,afade=t=in:d=1,areverse[out]" -map "[out]" assets/reference-track.wav
+```
+
+Then run `audio master` and `verify audio` as for any score. The rules come from the replication guide
+of nexu-io/open-design (Apache-2.0); see `THIRD_PARTY_NOTICES.md`.
+
 ## 3. Write an audiovisual storyboard
 
 Each beat in the change's storyboard records:

@@ -178,6 +178,22 @@
       "fetchedTreeSha256": "d569e575d65729e9c18cecbb6bea60c02558138b41d966756373ad87780a9821"
     },
     {
+      "id": "open-design-motion",
+      "kind": "fetched-on-demand",
+      "repo": "https://github.com/nexu-io/open-design",
+      "revision": "5a0c47777975ddb91d09c1c16b423a3ef74bf572",
+      "reviewedAt": "2026-11-18",
+      "bundle": "open-design-motion",
+      "importer": [
+        "scripts/import-open-design-motion.cjs",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-02T03:25:06Z",
+      "treeSha256": "bba4f47ebcf035ef7b7f307bbeaec23896fc8e7c2154c59cff1e9398a3770df9",
+      "fetchedTreeSha256": "353a168e781eee3339c8360a9e96c9dc83e73c29e4804ab8228b6d7840bd3927"
+    },
+    {
       "id": "design-md",
       "kind": "vendored",
       "repo": "https://github.com/dimabraven/design-md",

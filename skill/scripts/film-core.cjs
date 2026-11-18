@@ -12,6 +12,7 @@ const { assertEnum, assertKeys, assertString, fail, resolveInside, sha256 } = re
 const { withFix } = require("./film-hints.cjs");
 const { installCommand } = require("./install-hints.cjs");
 const { checkCuts, checkParity, validateCuts } = require("./film-cut-core.cjs");
+const { compareRenderWithReference, validateReferenceAnalysis } = require("./film-reference-core.cjs");
 
 const STORYBOARD_SCHEMA = "design-pipeline.film-storyboard.v1";
 const RENDER_SCHEMA = "design-pipeline.film-render-evidence.v1";
@@ -257,7 +258,7 @@ function narrationFiles(board) {
 }
 
 function validateShape(board) {
-  assertKeys(board, ["schema", "id", "durationSec", "grammar", "benefit", "proofAction", "sound", "beats"], ["schema", "id", "durationSec", "fps", "grammar", "benefit", "proofAction", "reference", "sound", "beats", "endState", "rendering", "productSource", "cuts", "referenceCuts", "parityStrict"], "storyboard", SCOPE);
+  assertKeys(board, ["schema", "id", "durationSec", "grammar", "benefit", "proofAction", "sound", "beats"], ["schema", "id", "durationSec", "fps", "grammar", "benefit", "proofAction", "reference", "sound", "beats", "endState", "rendering", "productSource", "cuts", "referenceAnalysis", "parityStrict"], "storyboard", SCOPE);
   if (board.endState !== undefined) assertEnum(board.endState, ["free", "rest", "loop"], "endState", SCOPE);
   if (board.schema !== STORYBOARD_SCHEMA) fail(SCOPE, `schema must be ${STORYBOARD_SCHEMA}`);
   real(board.id, "id");
@@ -359,8 +360,10 @@ function validateShape(board) {
       for (const id of beat.source) if (!captures.has(id)) fail(SCOPE, `${label}.source references unknown capture ${id}${board.productSource?.status === "admitted" ? "" : " (no admitted productSource records it)"}`);
     }
   }
+  if (board.referenceAnalysis !== undefined) validateReferenceAnalysis(board.referenceAnalysis);
+  if (board.parityStrict !== undefined && typeof board.parityStrict !== "boolean") fail(SCOPE, "parityStrict must be true or false");
+  if (board.parityStrict !== undefined && board.referenceAnalysis === undefined) fail(SCOPE, "parityStrict needs referenceAnalysis");
   if (board.cuts !== undefined) validateCuts(board.cuts, board);
-  else if (board.referenceCuts !== undefined || board.parityStrict !== undefined) fail(SCOPE, "referenceCuts and parityStrict need cuts");
 }
 
 // Narration first, picture second: a beat that binds a voiceover phrase shows what the phrase says
@@ -503,7 +506,7 @@ function checkStoryboard(board, options = {}) {
   if (board.cuts) {
     const addCut = (code, message, cutNo, severity) => findings.push(withFix("storyboard", { code, message, ...(cutNo ? { cutNo } : {}), ...(severity ? { severity } : {}) }, options.projectRoot));
     checkCuts(board, addCut);
-    if (board.referenceCuts !== undefined) parity = checkParity(board, addCut, options.projectRoot);
+    if (board.referenceAnalysis !== undefined) parity = checkParity(board, addCut, options.projectRoot);
   }
 
   const cutsPlanned = transitions.filter((beat) => CUT_HANDOFFS.has(beat.handoff)).map((beat) => beat.startSec);
@@ -544,7 +547,7 @@ function run(bin, args, options = {}) {
 }
 
 function probe(video, tools) {
-  const out = run(tools.ffprobe, ["-v", "error", "-show_entries", "format=duration:stream=codec_type,r_frame_rate,duration", "-of", "json", video]).stdout;
+  const out = run(tools.ffprobe, ["-v", "error", "-show_entries", "format=duration:stream=codec_type,r_frame_rate,duration,width,height", "-of", "json", video]).stdout;
   const info = JSON.parse(out);
   const streams = info.streams || [];
   const videoStream = streams.find((stream) => stream.codec_type === "video");
@@ -553,7 +556,7 @@ function probe(video, tools) {
   // durationSec is the container's, as long as its longest stream; videoDurationSec is the video
   // stream's own, null when the stream reports none (ffprobe prints N/A or omits it).
   const streamSec = videoStream.duration == null ? NaN : Number(videoStream.duration);
-  return { durationSec: Number(info.format?.duration || 0), videoDurationSec: Number.isFinite(streamSec) ? streamSec : null, fps: den ? num / den : 0, hasAudio: streams.some((stream) => stream.codec_type === "audio") };
+  return { durationSec: Number(info.format?.duration || 0), videoDurationSec: Number.isFinite(streamSec) ? streamSec : null, fps: den ? num / den : 0, width: Number(videoStream.width) || 0, height: Number(videoStream.height) || 0, hasAudio: streams.some((stream) => stream.codec_type === "audio") };
 }
 
 function detectCuts(video, tools, threshold) {
@@ -876,6 +879,14 @@ function evaluateFilmRender(board, video, options = {}) {
   }
   craftChecks(board, motion, add);
 
+  // Reference comparison: structural difference from storyboard.referenceAnalysis. Its findings warn
+  // unless parityStrict; frame-pair scores never change the result.
+  const reference = board.referenceAnalysis === undefined ? undefined : compareRenderWithReference(board, video, {
+    media, run, detectCuts, tools, renderCutsSec: allCuts, motion, projectRoot: options.projectRoot, sourceRoots: [options.projectRoot, options.workspaceRoot],
+    outDir: options.outDir, range: options.framePairs === false ? false : options.framePairs || null, command: options.framePairCommand || "verify film-render", maxPairs: options.maxFramePairs,
+    add: (code, message, severity) => add(code, message, severity),
+  });
+
   const sheet = options.outDir ? contactSheet(video, board.beats, options.outDir, tools, options.extraSamples || {}, media) : null;
   return {
     schema: RENDER_SCHEMA,
@@ -890,6 +901,7 @@ function evaluateFilmRender(board, video, options = {}) {
     motion: beatMotion,
     stillness,
     carryBreaks,
+    ...(reference ? { reference } : {}),
     contactSheet: sheet,
     creativeAcceptance: "not-assessed",
     limits: "Objective signals only: scene-change and frame-structure cuts, energy-flux onsets, per-beat pixel motion and midpoint frames. Creative review of comprehension, continuity, rhythm and identity remains a separate qa.md record.",

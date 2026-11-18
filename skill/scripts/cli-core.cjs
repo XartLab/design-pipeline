@@ -57,6 +57,7 @@ const { runPreview, scaffoldWeb } = require("./web-project-core.cjs");
 const tunables = require("./tunables-core.cjs");
 const { prepareFilmMethods } = require("../tools/film-methods/prepare.cjs");
 const { templates: filmTemplates } = require("../tools/prompt-motion/library.cjs");
+const { compositionDetail, searchCompositions } = require("./motion-template-core.cjs");
 const templateBank = require("../tools/template-bank/bank.cjs");
 const templateDistill = require("../tools/template-bank/distill.cjs");
 const referenceMeasure = require("../tools/template-bank/reference-measure.cjs");
@@ -178,7 +179,7 @@ const KNOWN_OPTIONS = new Set([
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
-  "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
+  "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--edit-scope", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
   "--outcome", "--path", "--plan", "--probe", "--provider", "--provider-cli-path", "--query", "--receipt", "--registry", "--repository", "--request", "--review", "--root", "--route", "--severity", "--sidecar", "--skill",
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
   "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--by", "--page-review", "--until", "--assisted-by", "--tradeoff", "--revision", "--affects",
@@ -487,7 +488,7 @@ function publicHelp() {
     "    verify composition --image <png> [--elements <elements.json>] [--profile ui|poster|frame] [--allow code,code]",
     "    verify film-storyboard --storyboard <storyboard.json>",
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
-    "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
+    "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>] [--start <sec> --end <sec> --fps <n>]",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
     "  composition capture --composition <html> | --url <url> --output <dir> [--width 1920 --height 1080] [--seek <sec>]",
@@ -531,7 +532,7 @@ function publicHelp() {
     "  film voiceover --project-root <dir> --audio <narration.wav> [--script lines.txt] [--start <sec>] [--min-pause 0.25] [--write]   (phrase cues measured from the take's pauses with silencedetect; --script: one spoken line per line; --write records vo-* cues and the narration hash in storyboard.json)",
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
-    "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
+    "  film check --project-root <dir> [--allow code,code] [--edit-scope handle,handle]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values; --edit-scope fails a one-element edit that changed other elements' tweens or the film's length)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
     "  tunables list|check|sync --project-root <dir>   (list: params with defaults and values; check: tunables.json is sound, tunables.js is current and first in index.html, every param is read by the project, every tunable() id is declared; sync: rewrite tunables.js from the effective values; exit 2 on findings)",
     "  tunables set --project-root <dir> --param <id>=<value> [--param ...] | tunables reset --project-root <dir> --param <id> [--param ...] | --all   (validates against the param, writes values and re-syncs; nothing else changes)",
@@ -1392,7 +1393,18 @@ function filmLayout(parsed, root, composition, url, times) {
 // source's run log and captures, and the bound Stage 0 job plan. Recording them as checked inputs
 // lets the existing workflow input hashes reopen the gate when any of them changes.
 function filmEvidenceInputs(board, plan) {
-  return [...productSourceFiles(board), ...narrationFiles(board), ...(typeof board.referenceCuts === "string" ? [board.referenceCuts] : []), ...(plan?.jobPlanPath ? [plan.jobPlanPath] : [])];
+  return [...productSourceFiles(board), ...narrationFiles(board), ...(typeof board.referenceAnalysis?.path === "string" ? [board.referenceAnalysis.path] : []), ...(plan?.jobPlanPath ? [plan.jobPlanPath] : [])];
+}
+
+// --start, --end and --fps narrow the reference frame pairs of verify film-render to one range at one
+// step; the cut, motion and sync comparison is unchanged. All three or none.
+function framePairRange(parsed) {
+  const raw = ["--start", "--end", "--fps"].map((name) => option(parsed, name));
+  if (raw.every((value) => value === null)) return null;
+  if (raw.some((value) => value === null)) fail("cli", "verify film-render needs --start, --end and --fps together to narrow frame pairs", { code: "OPTION_VALUE_INVALID" });
+  const [startSec, endSec, fps] = raw.map(Number);
+  if (![startSec, endSec, fps].every(Number.isFinite) || startSec < 0 || endSec <= startSec || fps <= 0 || fps > 240) fail("cli", "--start must be >= 0, --end greater than --start, and --fps in (0, 240]", { code: "OPTION_VALUE_INVALID" });
+  return { startSec, endSec, fps };
 }
 
 function verifyCommand(parsed, root, action) {
@@ -1445,7 +1457,9 @@ function verifyCommand(parsed, root, action) {
     const board = readJson(storyboardFile, "film storyboard");
     const video = artifact(parsed, root, "--video");
     const outDir = option(parsed, "--output") ? contained(root, option(parsed, "--output"), "--output", false) : null;
-    const result = evaluateFilmRender(board, video, { outDir, deliverableForm: workflow.projectJobPlan(project)?.deliverableForm, projectRoot: project });
+    const framePairs = framePairRange(parsed);
+    const framePairCommand = [cliCommand(), "verify film-render", "--root", shellPath(root), "--storyboard", shellPath(storyboardFile), "--video", shellPath(video), ...(outDir ? ["--output", shellPath(outDir)] : [])].join(" ");
+    const result = evaluateFilmRender(board, video, { outDir, deliverableForm: workflow.projectJobPlan(project)?.deliverableForm, projectRoot: project, workspaceRoot: root, framePairs, framePairCommand });
     return { result, exitCode: result.status === "passed" ? 0 : 2 };
   }
   if (action === "components") {
@@ -3198,7 +3212,23 @@ const COMMANDS = {
   film: {
     actions: {
       templates: {
-        run: ({ parsed }) => ({ result: filmTemplates({ query: option(parsed, "--query"), template: option(parsed, "--template"), all: option(parsed, "--all") === true }), exitCode: 0 }),
+        run: ({ parsed }) => {
+          // Runnable composition templates (the open-design-motion bundle) sit beside the recipe
+          // library: an id the recipes do not use opens a composition, and a search lists both.
+          const request = { query: option(parsed, "--query"), template: option(parsed, "--template"), all: option(parsed, "--all") === true };
+          let result;
+          try {
+            result = filmTemplates(request);
+          } catch (error) {
+            const composition = error.code === "TEMPLATE_UNKNOWN" ? compositionDetail(request.template) : null;
+            if (!composition) throw error;
+            return { result: { status: "composition", template: composition }, exitCode: 0 };
+          }
+          if (result.status === "library") {
+            result = { ...result, compositions: searchCompositions(request.query), scope: `${result.scope} Runnable composition templates are listed under compositions; open one with --template <id>.` };
+          }
+          return { result, exitCode: 0 };
+        },
       },
       methods: {
         required: ["--project-root", "--input"],
@@ -3298,10 +3328,10 @@ const COMMANDS = {
             const report = readJson(reportFile, "shot analysis report");
             board.cuts = seedCuts(board, report, { thumbPath: (frame) => path.relative(project, path.resolve(root, frame.path)).split(path.sep).join("/") });
             seeded = board.cuts.length;
-            if (board.referenceCuts === undefined) {
+            if (board.referenceAnalysis === undefined) {
               // The project keeps its own copy so the gate input stays inside it and hashes with it.
               fs.copyFileSync(reportFile, path.join(project, "reference-shots.json"));
-              board.referenceCuts = "reference-shots.json";
+              board.referenceAnalysis = { path: "reference-shots.json", sha256: sha256(fs.readFileSync(path.join(project, "reference-shots.json"))) };
             }
             fs.writeFileSync(boardFile, JSON.stringify(board, null, 2) + "\n");
           }
@@ -3322,6 +3352,7 @@ const COMMANDS = {
             layout: (composition, url, times) => filmLayout(parsed, root, composition, url, times),
             preview: option(parsed, "--url") ? () => ({ url: option(parsed, "--url"), started: false }) : undefined,
             allowComposition: allow,
+            editScope: option(parsed, "--edit-scope") ? String(option(parsed, "--edit-scope")).split(",").map((handle) => handle.trim()).filter(Boolean) : undefined,
             deliverableForm: plan?.deliverableForm,
           });
           const board = readJson(path.join(project, "storyboard.json"), "film storyboard");

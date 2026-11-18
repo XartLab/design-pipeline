@@ -21,8 +21,23 @@ When a storyboard declares `referenceAnalysis` with a path and sha256, `verify f
 
 #### Scenario: Sound-event sync
 
-- **WHEN** a reference sound event has no rendered visual change within ±2 frames
+- **WHEN** the reference video shows a visual change within ±2 frames of a reference sound event and the render shows none
 - **THEN** the event SHALL be reported as unsynced with its time
+
+#### Scenario: Sound event the reference does not mark
+
+- **WHEN** the reference video shows no visual change within ±2 frames of a sound event
+- **THEN** the event SHALL be listed as not judged and SHALL NOT be reported as unsynced
+
+#### Scenario: Reference video unavailable for sync
+
+- **WHEN** the reference video named in the analysis is missing or its hash differs
+- **THEN** every reference sound event SHALL be judged against the render and the report SHALL say so
+
+#### Scenario: Same detector on both sides
+
+- **WHEN** the render is byte-identical to the analysed reference
+- **THEN** every reference cut SHALL pair with a render cut at offset 0
 
 #### Scenario: Frame pairs
 
@@ -56,6 +71,30 @@ When a storyboard declares `referenceAnalysis` with a path and sha256, `verify f
 
 - **WHEN** the reference analysis is pending or has no sound events
 - **THEN** the affected checks SHALL be reported as unmeasured, not passed
+
+#### Scenario: Comparison findings follow parityStrict
+
+- **WHEN** the comparison lists unpaired cuts, motion mismatches or unsynced sound events
+- **THEN** those findings SHALL be warnings unless the storyboard sets `parityStrict: true`, and errors when it does
+
+### Requirement: Cut-sheet parity and the render comparison share one reference binding
+
+`referenceAnalysis` SHALL be the only storyboard field that names a reference shot analysis. Cut-sheet parity in `film check` SHALL read the same file through the same hash check, and `film cut-sheet --from-reference` SHALL write `referenceAnalysis` with the copied report's sha256.
+
+#### Scenario: Seeded cut sheet
+
+- **WHEN** `film cut-sheet --from-reference` copies a report into the project
+- **THEN** the board SHALL gain `referenceAnalysis` whose sha256 equals the copied file
+
+#### Scenario: Changed analysis under parity
+
+- **WHEN** the board has cuts and the file at `referenceAnalysis.path` no longer matches `sha256`
+- **THEN** `film check` SHALL fail with `reference-analysis-hash-mismatch` and report no parity against that file
+
+#### Scenario: Strict mode without a reference
+
+- **WHEN** a board sets `parityStrict` without `referenceAnalysis`
+- **THEN** the storyboard SHALL be rejected as a contract error
 
 ### Requirement: Reference comparison reports structure without claiming acceptance
 

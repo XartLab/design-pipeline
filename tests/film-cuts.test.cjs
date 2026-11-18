@@ -6,6 +6,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { spawnSync } = require("node:child_process");
+const crypto = require("node:crypto");
 const { checkStoryboard } = require("../skill/scripts/film-core.cjs");
 const { CUT_CAMERAS, CUT_ENERGY, CUT_SIZES, CUT_TRANSITIONS, renderCutSheet, seedCuts, timeLabel } = require("../skill/scripts/film-cut-core.cjs");
 
@@ -77,7 +78,9 @@ test("an undescribed cut fails", () => {
 test("duplicate cut numbers and unknown keys are contract errors", () => {
   assert.throws(() => run(board({ cuts: [cut("001", 0, 3), cut("001", 3, 6)] })), /duplicates cut number/);
   assert.throws(() => run(board({ cuts: [cut("001", 0, 3, { shot: "x" }), cut("002", 3, 6)] })), /unsupported properties/);
-  assert.throws(() => run(board({ cuts: undefined, referenceCuts: "ref.json" })), /need cuts/);
+  assert.throws(() => run(board({ cuts: undefined, parityStrict: true })), /needs referenceAnalysis/);
+  assert.throws(() => run(board({ referenceAnalysis: "ref.json" })), /referenceAnalysis/);
+  assert.throws(() => run(board({ referenceAnalysis: { path: "ref.json", sha256: "abc" } })), /sha256/);
 });
 
 test("a cut with a reference thumbnail and a design shows both side by side", () => {
@@ -120,12 +123,14 @@ test("seeding makes one empty cut per detected shot and refuses to overwrite", (
   assert.throws(() => seedCuts({ id: "x" }, { segments: [{ reason: "ordered-window", startSec: 0, endSec: 2 }] }), /detected-shot/);
 });
 
+const fileHash = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 function project(shots, extra = {}) {
   const dir = fs.mkdtempSync(path.join(process.env.TEMP || os.tmpdir(), "film-cuts-"));
   fs.writeFileSync(path.join(dir, "reference-shots.json"), JSON.stringify(report(shots)));
+  const referenceAnalysis = { path: "reference-shots.json", sha256: fileHash(path.join(dir, "reference-shots.json")) };
   const seeded = seedCuts({ id: "x" }, report(shots));
   const cuts = seeded.map((entry, index) => ({ ...entry, picture: `p${index}`, size: "UP", camera: ["FIX"] }));
-  return { dir, cuts, board: board({ cuts, referenceCuts: "reference-shots.json", ...extra }) };
+  return { dir, cuts, referenceAnalysis, board: board({ cuts, referenceAnalysis, ...extra }) };
 }
 
 test("a remake aligned with its reference reports no parity finding", () => {
@@ -143,16 +148,16 @@ test("a remake aligned with its reference reports no parity finding", () => {
 });
 
 test("parity lists missing shots and drift as warnings, and fails them under parityStrict", () => {
-  const { dir, cuts } = project(THREE);
+  const { dir, cuts, referenceAnalysis } = project(THREE);
   try {
     const drifted = [{ ...cuts[0], endSec: 2 }, { ...cuts[1], startSec: 2, endSec: 3 }, cuts[2]];
-    const result = run(board({ cuts: drifted, referenceCuts: "reference-shots.json" }), { projectRoot: dir });
+    const result = run(board({ cuts: drifted, referenceAnalysis }), { projectRoot: dir });
     assert.equal(result.status, "passed");
     const drift = result.findings.find((finding) => finding.code === "parity-cut-drift");
     assert.ok(drift && drift.severity === "warn" && drift.message.includes("002"));
-    const strict = run(board({ cuts: drifted, referenceCuts: "reference-shots.json", parityStrict: true }), { projectRoot: dir });
+    const strict = run(board({ cuts: drifted, referenceAnalysis, parityStrict: true }), { projectRoot: dir });
     assert.equal(strict.status, "failed");
-    const missing = run(board({ cuts: [cuts[0], { ...cuts[1], endSec: 6 }], referenceCuts: "reference-shots.json" }), { projectRoot: dir });
+    const missing = run(board({ cuts: [cuts[0], { ...cuts[1], endSec: 6 }], referenceAnalysis }), { projectRoot: dir });
     const missingFinding = missing.findings.find((finding) => finding.code === "parity-shot-missing");
     assert.ok(missingFinding && missingFinding.message.includes("shot-003"));
     assert.equal(missing.parity.counts.missing, 1);
@@ -162,12 +167,12 @@ test("parity lists missing shots and drift as warnings, and fails them under par
 });
 
 test("parity names undeclared reference sound and energy mismatches", () => {
-  const { dir, cuts } = project(THREE);
+  const { dir, cuts, referenceAnalysis } = project(THREE);
   try {
     const quiet = cuts.map((entry) => ({ ...entry }));
     delete quiet[2].sound;
     quiet[0].energy = "high";
-    const result = run(board({ cuts: quiet, referenceCuts: "reference-shots.json" }), { projectRoot: dir });
+    const result = run(board({ cuts: quiet, referenceAnalysis }), { projectRoot: dir });
     assert.ok(codes(result).includes("parity-sound-missing"));
     assert.ok(codes(result).includes("parity-energy-mismatch"));
   } finally {
@@ -176,12 +181,16 @@ test("parity names undeclared reference sound and energy mismatches", () => {
 });
 
 test("an unreadable reference fails and a reference outside the project is a contract error", () => {
-  const { dir, cuts } = project(THREE);
+  const { dir, cuts, referenceAnalysis } = project(THREE);
   try {
-    const missing = run(board({ cuts, referenceCuts: "nope.json" }), { projectRoot: dir });
+    const missing = run(board({ cuts, referenceAnalysis: { ...referenceAnalysis, path: "nope.json" } }), { projectRoot: dir });
     assert.equal(missing.status, "failed");
     assert.ok(codes(missing).includes("parity-reference-unreadable"));
-    assert.throws(() => run(board({ cuts, referenceCuts: "../escape.json" }), { projectRoot: dir }), /inside the project/);
+    const changed = run(board({ cuts, referenceAnalysis: { ...referenceAnalysis, sha256: "0".repeat(64) } }), { projectRoot: dir });
+    assert.equal(changed.status, "failed");
+    assert.ok(codes(changed).includes("reference-analysis-hash-mismatch"));
+    assert.equal(changed.parity.status, "unreadable");
+    assert.throws(() => run(board({ cuts, referenceAnalysis: { ...referenceAnalysis, path: "../escape.json" } }), { projectRoot: dir }), /inside the project/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -204,7 +213,8 @@ test("film cut-sheet seeds from a report, writes the sheet and rejects a second 
     assert.equal(seeded.status, 0, seeded.stdout + seeded.stderr);
     const written = JSON.parse(fs.readFileSync(path.join(projectDir, "storyboard.json"), "utf8"));
     assert.equal(written.cuts.length, 3);
-    assert.equal(written.referenceCuts, "reference-shots.json");
+    assert.equal(written.referenceAnalysis.path, "reference-shots.json");
+    assert.equal(written.referenceAnalysis.sha256, fileHash(path.join(projectDir, "reference-shots.json")));
     assert.ok(fs.existsSync(path.join(projectDir, "reference-shots.json")));
     assert.ok(fs.readFileSync(path.join(projectDir, "cut-sheet.html"), "utf8").includes("<tr>"));
     const again = call("--from-reference", path.join(root, "report.json"));

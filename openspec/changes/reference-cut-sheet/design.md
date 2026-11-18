@@ -16,7 +16,7 @@ checked against a real production sheet, so task 3.1 asks the user for one sampl
 
 - `film-core.cjs` owns shape and cut rules, as it owns beat rules.
 - `film-cut-core.cjs` (new) owns the cut checks, parity, rendering and seeding; it reads the board and the analysis report, never edits timelines or receipts.
-- Parity reads the analysis `report.json` named by `board.referenceCuts` (a project-relative path). The path joins the film gate's upstream evidence inputs, so a changed analysis invalidates the recorded pass, as `reference.md` already does.
+- Parity reads the analysis `report.json` named by `board.referenceAnalysis` (`{ path, sha256 }`; it replaced the first `referenceCuts` string in change `film-gate-reference-compare`, decision 8). The path joins the film gate's upstream evidence inputs, so a changed analysis invalidates the recorded pass, as `reference.md` already does.
 
 ## Gate semantics
 

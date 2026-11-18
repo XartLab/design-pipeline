@@ -30,6 +30,7 @@ links: an upstream link to `SKILL.md` means the `UPSTREAM-SKILL.md` in the same 
 | `brand-design-systems/` | [Brand design systems](../references/design-md.md) | `manifest.json`, two pinned sources, licences; the systems fetched by `sources fetch --bundle brand-design-systems` |
 | `good-css/` | [CSS practices and specimens](../references/good-css.md) | `manifest.json`, source Git tree, snapshot hashes and separate font notices |
 | `answer-me-with-html/` | [Offline explanations](../tools/answer-me-with-html/README.md) | `manifest.json`, pinned source/build/runtime hashes and complete dependency/font `LICENSES.txt`; original skill instructions inert |
+| `open-design-motion/` | [Motion composition templates](../references/motion-composition-templates.md) (`film templates`) | `manifest.json`, pinned revision; soundtracks, images and fonts fetched by `sources fetch --bundle open-design-motion` |
 | `cinetic/` | [Film methods and techniques](../references/film-methods.md) | `manifest.json`, source Git tree and snapshot hashes |
 | `product-film-skill/` | [Product film methods](../references/film-methods.md) | `manifest.json`, source Git tree and snapshot hashes |
 | `ff-tracking/` | [Tracking HUD film template](../references/film-tracking-hud-template.md) | `manifest.json`, source Git tree, snapshot hashes and separate font/MT19937 notices |

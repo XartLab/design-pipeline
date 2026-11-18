@@ -10,10 +10,13 @@ const { verifyIartSnapshot } = require("./iart-motion-skills-core.cjs");
 const { partialBundles } = require("./vendor-cache.cjs");
 const { verifyDirectionLibrary } = require("./design-direction-library-core.cjs");
 const { schema: brandSchema, verifyBrandDesignSystems } = require("./brand-design-systems-core.cjs");
+const { SCHEMA: motionTemplateSchema, verifyMotionTemplates } = require("./motion-template-core.cjs");
 
 const VERIFY = { "mengto-skills": verifyMengToSnapshot, "iart-motion-skills": verifyIartSnapshot };
 for (const { bundle, schema, manifestFile } of partialBundles()) {
-  VERIFY[bundle] = schema === brandSchema ? () => verifyBrandDesignSystems(manifestFile) : verifyDirectionLibrary;
+  VERIFY[bundle] = schema === brandSchema ? () => verifyBrandDesignSystems(manifestFile)
+    : schema === motionTemplateSchema ? () => verifyMotionTemplates(manifestFile)
+    : verifyDirectionLibrary;
 }
 
 (async () => {

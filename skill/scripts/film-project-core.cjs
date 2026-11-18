@@ -10,7 +10,7 @@ const path = require("node:path");
 const { fail, readJson } = require("./contract-utils.cjs");
 const { cliCommand, shellPath } = require("./workflows/shared.cjs");
 const { PRODUCT_PROMO_FORM, checkStoryboard, evaluateFilmRender } = require("./film-core.cjs");
-const { checkTimeline } = require("./film-timeline-core.cjs");
+const { checkTimeline, compareEditScope } = require("./film-timeline-core.cjs");
 const { checkComposition, checkFilmLayout } = require("./composition-core.cjs");
 const { decodePng } = require("./png-core.cjs");
 const { GSAP_VERSION, HYPERFRAMES_VERSION, hyperframesPreview } = require("./film-capture-core.cjs");
@@ -88,7 +88,7 @@ function compositionHtml(board) {
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${board.durationSec}" data-width="1920" data-height="1080">
       <div id="world" class="clip" data-start="0" data-duration="${board.durationSec}" data-track-index="0">
-        <!-- Product subjects go here. Give every animated element an id. -->
+        <!-- Product subjects go here. Give every animated element an id; it is the handle a later one-element edit names (film check --edit-scope). -->
       </div>
       <!-- <audio id="score" src="assets/score.wav" data-start="0" data-duration="${board.durationSec}"></audio> -->
     </div>
@@ -235,6 +235,51 @@ function layoutTimes(board) {
 // visible-text samples; both injected so the CLI can run them in a kernel. options.deliverableForm
 // is the project's Stage 0 form: a product-launch-video film is evaluated only after its storyboard's
 // product source is admitted, so no timeline, render or composition result can offset it.
+// `film check --edit-scope <handles>` compares the timeline after a one-element edit with the one
+// before it. The first such check keeps the previous check's timeline.json as
+// evidence/edit-baseline.json; later checks of the same edit (handles that overlap the kept ones)
+// compare against that baseline, so fixing a spill is measured against the film as it was. A
+// check without --edit-scope ends the edit and removes the baseline.
+const EDIT_BASELINE = path.join("evidence", "edit-baseline.json");
+
+function editBaseline(root, timelineFile, handles) {
+  const file = path.join(root, EDIT_BASELINE);
+  if (!handles || !handles.length) {
+    if (fs.existsSync(file)) fs.rmSync(file);
+    return null;
+  }
+  const kept = fs.existsSync(file) ? readJson(file, "film edit baseline") : null;
+  if (kept && kept.handles.some((handle) => handles.includes(handle))) {
+    const merged = { ...kept, handles: [...new Set([...kept.handles, ...handles])] };
+    fs.writeFileSync(file, `${JSON.stringify(merged, null, 2)}
+`);
+    return { handles, file: EDIT_BASELINE, since: kept.createdAt, timeline: kept.timeline };
+  }
+  if (!fs.existsSync(timelineFile)) return { handles, file: null, timeline: null };
+  const baseline = { handles, createdAt: new Date().toISOString(), timeline: readJson(timelineFile, "film timeline") };
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(baseline, null, 2)}
+`);
+  return { handles, file: EDIT_BASELINE, since: baseline.createdAt, timeline: baseline.timeline };
+}
+
+function addEditScope(step, scope, timeline) {
+  if (!scope.timeline) {
+    step.findings = [...step.findings, withFix("timeline", { code: "edit-scope-no-baseline", severity: "error", message: `no timeline.json from before the edit of ${scope.handles.join(", ")}` })];
+    step.status = "failed";
+    step.editScope = { status: "failed", handles: scope.handles };
+    return;
+  }
+  if (!timeline) {
+    step.editScope = { status: "skipped", handles: scope.handles, baseline: scope.file, reason: "the composition was not captured; the edit is compared only with a fresh capture" };
+    return;
+  }
+  const result = compareEditScope(scope.timeline, timeline, scope.handles);
+  step.findings = [...step.findings, ...result.findings];
+  if (result.status === "failed") step.status = "failed";
+  step.editScope = { status: result.status, baseline: scope.file, since: scope.since, ...result.metrics };
+}
+
 function checkFilmProject(dir, options = {}) {
   const root = path.resolve(dir);
   const steps = [];
@@ -272,7 +317,9 @@ function checkFilmProject(dir, options = {}) {
 
   const timelineFile = path.join(root, "timeline.json");
   const composition = path.join(root, "index.html");
+  const editScope = editBaseline(root, timelineFile, options.editScope);
   let timeline = null;
+  let captured = false;
   let timelineNote = null;
   let layout = null;
   let layoutNote = null;
@@ -284,6 +331,7 @@ function checkFilmProject(dir, options = {}) {
       if (isHyperframes) preview = (options.preview || ((dir) => hyperframesPreview(dir)))(root);
       timeline = options.capture(composition, preview ? preview.url : undefined);
       fs.writeFileSync(timelineFile, `${JSON.stringify(timeline, null, 2)}\n`);
+      captured = true;
       timelineNote = preview ? `captured through the HyperFrames preview runtime${preview.cli ? ` (${preview.cli})` : ""}` : "captured from index.html";
       if (options.layout) {
         try { layout = options.layout(composition, preview ? preview.url : undefined, layoutTimes(board)); }
@@ -301,7 +349,9 @@ function checkFilmProject(dir, options = {}) {
   if (!timeline && fs.existsSync(timelineFile)) { stale = Boolean(timelineNote); timeline = readJson(timelineFile, "film timeline"); timelineNote = timelineNote ? `${timelineNote}; used existing timeline.json` : "existing timeline.json"; }
   if (timeline) {
     const result = checkTimeline(timeline, board, { deliverableForm: options.deliverableForm, projectRoot: root });
-    steps.push({ gate: "timeline", status: result.status, ...(stale ? { stale: true, next: `Fix the capture error above and re-run ${cliCommand()} film check --root ${shellPath(root)} --project-root ${shellPath(root)}; this result comes from an old timeline.json.` } : {}), source: timelineNote, findings: result.findings, metrics: { carriedHandoffs: result.metrics.carriedHandoffs, proceduralBeats: result.metrics.proceduralBeats, proceduralHandoffs: result.metrics.proceduralHandoffs } });
+    const step = { gate: "timeline", status: result.status, ...(stale ? { stale: true, next: `Fix the capture error above and re-run ${cliCommand()} film check --root ${shellPath(root)} --project-root ${shellPath(root)}; this result comes from an old timeline.json.` } : {}), source: timelineNote, findings: result.findings, metrics: { carriedHandoffs: result.metrics.carriedHandoffs, proceduralBeats: result.metrics.proceduralBeats, proceduralHandoffs: result.metrics.proceduralHandoffs } };
+    if (editScope) addEditScope(step, editScope, captured ? timeline : null);
+    steps.push(step);
   } else {
     steps.push({ gate: "timeline", status: "skipped", reason: timelineNote || "no index.html or timeline.json", next: `Build index.html, then re-run ${cliCommand()} film check --root ${shellPath(root)} --project-root ${shellPath(root)} to capture timeline.json.` });
   }
@@ -311,8 +361,10 @@ function checkFilmProject(dir, options = {}) {
     // Procedurally driven beats are sampled at their start and end too (progress 0, 0.5, 1).
     const procedural = (steps.find((step) => step.gate === "timeline")?.metrics?.proceduralBeats) || [];
     const extraSamples = Object.fromEntries(procedural.map((id) => [id, [0.05, 0.95]]));
-    const result = evaluateFilmRender(board, video, { outDir: path.join(root, "evidence"), extraSamples, deliverableForm: options.deliverableForm, projectRoot: root });
-    const renderStep = { gate: "render", status: result.status, video: path.relative(root, video), findings: result.findings, motion: result.motion, contactSheet: result.contactSheet && path.join("evidence", result.contactSheet.sheet), audio: result.audio, cuts: result.cuts };
+    // Frame pairs against a declared reference are written by verify film-render (hundreds of decodes);
+    // film check keeps the cheap cut, motion and sync comparison.
+    const result = evaluateFilmRender(board, video, { outDir: path.join(root, "evidence"), extraSamples, deliverableForm: options.deliverableForm, projectRoot: root, framePairs: false });
+    const renderStep = { gate: "render", status: result.status, video: path.relative(root, video), findings: result.findings, motion: result.motion, contactSheet: result.contactSheet && path.join("evidence", result.contactSheet.sheet), audio: result.audio, cuts: result.cuts, ...(result.reference ? { reference: result.reference } : {}) };
     // A render older than tunables.json or tunables.js shows old values; no other result offsets that.
     const olderThanValues = hasTunables ? tunables.renderOlderThanValues(root, video) : null;
     if (olderThanValues) {

@@ -29,7 +29,7 @@ function repoOf(repository) {
   return `${match[1]}/${match[2]}`;
 }
 
-const PARTIAL_SCHEMAS = ["design-pipeline.direction-library-source.v1", "design-pipeline.brand-design-systems-source.v1"];
+const PARTIAL_SCHEMAS = ["design-pipeline.direction-library-source.v1", "design-pipeline.brand-design-systems-source.v1", "design-pipeline.motion-template-source.v1"];
 
 // Bundle -> every manifest object with the repository, revision and in-repository path it comes from.
 // `directory` is the folder under skill/vendor; `partial` bundles ship their text and fetch `manifest.fetched`.

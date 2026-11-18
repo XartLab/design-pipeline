@@ -200,4 +200,55 @@ function checkTimeline(timeline, board, options = {}) {
   };
 }
 
-module.exports = { TIMELINE_SCHEMA, checkTimeline };
+// Edit scope: a "change this one element" request names the handles it may touch (an element id,
+// a data-film-id, or a tween target as the probe writes it). Every other target must keep the same
+// tweens, and the film its length, between the timeline before the edit and after it. A handle no
+// timeline target carries cannot be measured here (a canvas film draws everything from one clock;
+// its handles are configuration keys and cue ids), so it is reported, not passed.
+const round = (value) => (typeof value === "number" ? Number(value.toFixed(3)) : value);
+const tweenKey = (tween) => JSON.stringify([round(tween.startSec), round(tween.durationSec), [...tween.props].sort(), tween.ease || null, tween.repeat ?? null, tween.from ?? null, tween.to ?? null]);
+
+function handleMatches(handle, target) {
+  return target === handle || target === `#${handle}` || target === `[data-film-id=${handle}]`;
+}
+
+function tweensByTarget(timeline) {
+  const map = new Map();
+  for (const tween of timeline.tweens) {
+    for (const target of tween.targets) {
+      if (!map.has(target)) map.set(target, []);
+      map.get(target).push(tweenKey(tween));
+    }
+  }
+  for (const keys of map.values()) keys.sort();
+  return map;
+}
+
+function compareEditScope(before, after, handles) {
+  validateTimeline(before);
+  validateTimeline(after);
+  const findings = [];
+  const add = (code, message, severity = "error", extra = {}) => findings.push(withFix("timeline", { code, severity, message, ...extra }));
+  const inScope = (target) => handles.some((handle) => handleMatches(handle, target));
+  const was = tweensByTarget(before);
+  const now = tweensByTarget(after);
+  const targets = [...new Set([...was.keys(), ...now.keys()])].sort();
+  const changed = targets.filter((target) => JSON.stringify(was.get(target) || []) !== JSON.stringify(now.get(target) || []));
+  const spilled = changed.filter((target) => !inScope(target));
+  for (const target of spilled) {
+    const from = (was.get(target) || []).length;
+    const to = (now.get(target) || []).length;
+    add("edit-scope-spill", `${target} is outside the edit (${handles.join(", ")}) but its tweens changed (${from} before, ${to} after)`, "error", { target });
+  }
+  if (Math.abs(before.durationSec - after.durationSec) > FRAME_TOLERANCE_SEC) add("edit-scope-duration", `the film was ${before.durationSec}s before the edit and is ${after.durationSec}s after it`);
+  for (const handle of handles) {
+    if (!targets.some((target) => handleMatches(handle, target))) add("edit-scope-unmeasured", `no timeline target carries ${handle}; the edit's reach cannot be measured from the timeline`, "warn", { handle });
+  }
+  return {
+    status: findings.some((finding) => finding.severity === "error") ? "failed" : "passed",
+    findings,
+    metrics: { handles, changedTargets: changed.filter(inScope), spilledTargets: spilled, durationSec: { before: before.durationSec, after: after.durationSec } },
+  };
+}
+
+module.exports = { TIMELINE_SCHEMA, checkTimeline, compareEditScope };

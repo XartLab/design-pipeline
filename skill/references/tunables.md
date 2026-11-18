@@ -92,3 +92,43 @@ The preview rewrites root-relative references in HTML attributes and CSS (`src="
 The panel previews; it does not render, and it has no accept or reject control. A saved change
 needs a new render before it shows in the video, and the owner's acceptance of the result is
 recorded in the owner's own words, as for any other change.
+
+## Change one element
+
+An owner often asks for one change to a finished film or page: a bigger headline, a logo that
+arrives earlier, another price. Make that change and nothing else.
+
+1. Find the element, in this order: the handle the owner names (an element id, a `data-film-id`, a
+   tunable id), a tunable whose label matches the request, the visible text the owner quotes, then
+   what they point at in a frame or an `evidence refs` number. When two elements fit, take the most
+   prominent one (largest, longest on screen) and tell the owner which one you took. On a canvas
+   film the configuration keys and cue ids the drawing code reads are the only handles.
+2. If the value is a tunable, change it with `tunables set` or the panel and stop there.
+3. Otherwise change only that element and what is bound to it: its label, its shadow, the group it
+   moves with, the cue that reads its time. Neighbours keep their timing and the film keeps its
+   length. If the change needs more time, take it from the element's own scene or ask the owner.
+4. Check the reach of the edit. Run `film check` once before editing, so `timeline.json` records the
+   film as it was; after the edit run
+   `designer-pipeline film check --project-root <dir> --edit-scope <handle>[,<bound handle>]`.
+   The first such check keeps the earlier timeline as `evidence/edit-baseline.json`, and later
+   checks of the same edit (handles that overlap the kept ones) compare with it, so a fix is
+   measured against the film as it was. A check without `--edit-scope` ends the edit and removes the
+   baseline. The timeline step fails with `edit-scope-spill` when a target outside the handles
+   changed its tweens and with `edit-scope-duration` when the film's length changed. It warns
+   `edit-scope-unmeasured` for a handle no tween target carries: copy, colour and canvas edits do
+   not show in the timeline, so compare the markup or configuration before and after instead.
+5. Render to the same output as before and tell the owner what changed, which element you took and
+   what moved with it. A passing edit scope says the edit stayed in scope; whether it looks right
+   is the owner's decision.
+
+Author films so that such a change is a one-place edit:
+
+- Every element a person may point at (headline, logo, product shot, price, figure) carries an `id`
+  or `data-film-id="kebab-case-id"`. `timeline.json` names a tween's target by `#id` first, then
+  by `[data-film-id=…]`, and `--edit-scope` accepts either form or the bare name.
+- Copy, colours and image paths an owner may swap are tunables, or live in one configuration
+  object, not in scattered markup.
+- Event times come from one configuration of scenes and cues (`scenes: [{ id, dur }]`,
+  `cues: [{ id, scene, at }]`), never from numbers repeated in drawing code.
+- Every scene keeps some ambient motion written as a function of time, so a scene stretched later
+  does not freeze on its last frame.

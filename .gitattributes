@@ -19,3 +19,6 @@ skill/vendor/cinetic/upstream/skills/cinetic/references/technique-library.md -wh
 skill/vendor/taste-skill/upstream/README.md -whitespace
 # Upstream snapshots keep their exact bytes: text=auto once rewrote line endings inside iart GIFs.
 skill/vendor/**/upstream/** -text
+
+# Upstream snapshot keeps its exact bytes.
+skill/vendor/open-design-motion/upstream/** -text -whitespace

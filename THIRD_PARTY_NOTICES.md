@@ -543,6 +543,31 @@ brands; the owner accepted the trademark and licensing risk of absorbing them as
 (#253). Every system is inspiration-only: search and inspect never install one as a product
 DESIGN.md, and nothing from either source is executed.
 
+## nexu-io/open-design (motion composition templates)
+
+`skill/vendor/open-design-motion/` holds the motion templates of https://github.com/nexu-io/open-design
+at the reviewed commit `5a0c47777975ddb91d09c1c16b423a3ef74bf572` (reviewed 2026-11-18, the commit
+the brand design systems above follow), Apache License 2.0, Copyright 2026 Open Design contributors
+(`upstream/LICENSE`): all 19 `plugins/_official/examples/motion-*` templates (guide, HTML
+composition, manifest, sound map, scripts and assets) and `skills/motion-design/SKILL.md` with
+`references/replicate.md`. `skills/motion-design/SOURCES.md` is not taken. The package ships the
+109 text files (1,784,622 bytes); `sources fetch --bundle open-design-motion` downloads the other
+245 files (29,823,096 bytes: soundtracks, images, fonts, minified libraries) from the pinned commit
+and checks each by size, Git blob id and the SHA-256 recorded in the manifest.
+
+Rights beyond the upstream licence. Each template except `frames` remakes a film someone else
+posted, credited in the template's guide and in `manifest.json` (`templates[].source`). Its
+`assets/soundtrack.*` is that film's own soundtrack and the images listed in
+`templates[].rights.referenceMedia` include crops of it; brands, people and copy in the
+compositions come from the source film. Open Design's Apache-2.0 grant cannot license that
+material and this package grants nothing for it: it is kept as upstream shipped it for study and
+reconstruction, marked `referenceMediaCommercialUse: false`, and must be replaced before a film
+ships and never ship in commercial work. Fonts keep their own OFL notices beside them
+(`assets/*-OFL.txt`); `gsap.min.js` keeps the GSAP licence named in its header. The owner chose to
+absorb the templates with this media as reference material (2026-11-18). Nothing in the bundle is
+executed by the pipeline; `film templates` lists and opens a template, and a copied composition is
+checked by the project's own `film check`.
+
 ## iart-ai motion skills
 
 The bundled motion-skill library is a byte-preserved snapshot of the MIT-licensed
@@ -1046,6 +1071,21 @@ media is copied or shipped.
   at `69ccbeaf0b821591a40936572c2f559d8f4cfb68` as a companion. It is not distributed with this
   package: its original collection is shared on free, no-resale terms, and its Lemo-Opuscar,
   mg-styles-15 and code-video series keep their own MIT licences.
+- Film replication fidelity and reference-soundtrack retiming in `skill/references/workflow-film.md` and
+  `skill/references/product-film-direction.md` (fidelity follows the request; precedence from the measured
+  reference to the user's words to the agent's taste; scene-boundary cuts at quiet points, per-piece tempo
+  limits, crossfade and fade lengths): from https://github.com/nexu-io/open-design
+  (`skills/motion-design/references/replicate.md`) at `f9de920748f52f80a5d67a42b158b83b08d699f1`,
+  Apache-2.0, Copyright 2026 Open Design contributors. Ideas and limits only; the guide text is written here.
+- One-element edits in `skill/references/tunables.md#change-one-element` and `film check --edit-scope`
+  (a stable handle on every element a person may point at, copy and colours in one configuration, event
+  times from scenes and cues, ambient motion as a function of time): from the same guide's "Author editable
+  source" section at `5a0c47777975ddb91d09c1c16b423a3ef74bf572`. Ideas only; the guide text and the scope
+  check are written here.
+- Frame pairs in `skill/scripts/film-reference-core.cjs` (`verify film-render` against a declared
+  reference: every compared moment becomes a reference|render image pair an agent can read): the
+  verification loop of https://github.com/lovisdotio/motion2code at `0f00328`, MIT. Concept only; no
+  upstream script is vendored.
 - `skill/scripts/interaction-stress.cjs` (the audit probe's long-content stress pass): the 2.5x text
   lengthening, the unbroken table-cell string, the huge number and truncation with no way back, from
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at

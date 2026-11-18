@@ -158,7 +158,9 @@ gallery covers basic/web/game/text/scene studies alongside the four state-owned 
   selection, real brand/component discovery, full technique recipes and the maintained
   `film methods` preparation/motion adapter. Keep ordinary UI/CSS on its existing route.
 - Prompt Motion template library: `references/prompt-motion/README.md` for indexed cases,
-  curated recipe inputs and invariants; `film templates` provides offline read-only search/detail.
+  curated recipe inputs and invariants; `film templates` provides offline read-only search/detail,
+  and also lists the runnable OpenDesign motion compositions (`references/motion-composition-templates.md`;
+  their soundtracks and reference crops are third-party, never for a shipped film).
 - Runtime and audio: `references/hyperframes.md`, `references/film-blender.md`,
   `references/film-score.md`, `references/audio-gate.md`, `references/composition-gate.md`.
   You cannot hear: report the audio gate's numbers, and for effects or listening use earshot when
@@ -168,7 +170,9 @@ gallery covers basic/web/game/text/scene studies alongside the four state-owned 
 ### Editable values
 
 When the owner should tune durations, colours, copy or looks without editing code, in a film or
-a page: `tunables init|check|set|probe|panel` and `references/tunables.md`.
+a page: `tunables init|check|set|probe|panel` and `references/tunables.md`. When the owner asks to
+change one element of a finished film, follow `references/tunables.md#change-one-element` and check
+it with `film check --edit-scope <handle>`.
 
 ### Captured runtime review
 

@@ -134,6 +134,28 @@ Watch 1-3 moving references at full speed and write `reference.md`: observed tim
 rests, sound, and what to transfer. In `replicate` mode the reference is the thing being
 reproduced and cannot be skipped. Otherwise the user may decline references
 (`decide --stage reference --answer none`).
+
+In `replicate` mode, first record the request's fidelity at the top of `reference.md`:
+
+- `fidelity: faithful` for "复刻", "make the same film", "replicate this": rebuild its beats, timing,
+  copy, composition, palette and motion as they are, keeping its names, products and figures unless
+  the user changes them.
+- `fidelity: adapted` for "like this, for my brand", "照这个给我做一个", or any request that names what to
+  change: keep beat structure, rhythm, motion grammar, composition and palette mood; change only the
+  named content. The film does not carry the reference's words, phrasing, logo, footage, people or
+  places unless the user asks to keep them. A scene whose point only holds for the reference's brand
+  (what its name means, its founding story) is rewritten in the same form for the user's brand, or
+  cut with its time given to a neighbouring scene; say which.
+- When the request could mean either, ask one question before planning; never pick silently.
+
+When instructions conflict, follow the measured reference first, then what the user said about it,
+then your own taste. A look you would bring by default (the warm cream, serif and terracotta default
+`SKILL.md` describes, a material world of your choosing) does not override what was measured. List
+every intended departure with its reason in the review. A `faithful` film whose storyboard binds
+`referenceAnalysis` sets `parityStrict: true`, so cut, motion and sync departures fail instead of warn;
+an `adapted` film keeps them as warnings. Reusing the reference soundtrack:
+`product-film-direction.md#reusing-the-reference-soundtrack`.
+
 Record geometry, material, lighting and view-angle response; enamel, foil and metal are distinct
 requirements. Route and inspection samples: `film-materials.md`.
 
@@ -205,12 +227,33 @@ card. The user picks one (`decide --stage concept --choice 1|2|3`).
   `GRAPHIC`; `cuts[].camera` entries are `FIX`, `PAN`, `TILT`, `TU`, `TB`, `FOLLOW`, `ZOOM-IN`,
   `ZOOM-OUT`, `ROLL`, `SHAKE` or `RACK`; `cuts[].transition` is `CT`, `OL`, `FI`, `FO`, `WI`, `WO`,
   `WIPE`, `GLITCH` or `FLASH`; `cuts[].energy` is `still`, `low`, `mid` or `high`. `film cut-sheet`
-  writes `cut-sheet.html` (CUT / 画 / アクション / セリフ・文字 / 音 / 秒+コマ). `referenceCuts` names the
-  shot analysis copy inside the project (`--from-reference` copies it to `reference-shots.json`);
-  `film check` then reports `parity-*` warnings for cut start (2 frames), energy, declared sound
-  (0.1 s), missing and unreferenced shots, and fails them only with `parityStrict: true`. Parity is
-  not visual acceptance. `film-cut-core.cjs` is the source; `tests/film-cuts.test.cjs` keeps this list
-  equal to it.
+  writes `cut-sheet.html` (CUT / 画 / アクション / セリフ・文字 / 音 / 秒+コマ). `referenceAnalysis`
+  (`{ path, sha256 }`) binds the shot analysis copy inside the project (`--from-reference` copies it to
+  `reference-shots.json` and writes both); `film check` then reports `parity-*` warnings for cut start
+  (2 frames), energy, declared sound (0.1 s), missing and unreferenced shots, and fails them only with
+  `parityStrict: true`. A report whose hash no longer matches fails `reference-analysis-hash-mismatch`
+  and is not read. Parity is not visual acceptance. `film-cut-core.cjs` is the source;
+  `tests/film-cuts.test.cjs` keeps this list equal to it.
+- Render against the reference (tributes, remakes, shot-for-shot work): with `referenceAnalysis` set,
+  `verify film-render` and `film check` add a `reference` section that compares the rendered video with
+  the analysis. Cut alignment cuts the render with the analysis's own detector settings, pairs each
+  render cut with a reference cut within 1 frame and lists both counts and the unpaired cuts
+  (`reference-cut-count`, `reference-cuts-missing`, `reference-cuts-extra`); per-shot motion lists shots
+  whose pixel change differs more than 2x (`reference-motion-mismatch`); sound sync lists reference
+  sound events that the reference marks with a cut, brightness step or motion peak and the render does
+  not within 2 frames (`reference-sound-unsynced`); events the reference leaves still are listed as
+  `referenceStillSec`, not judged. These warn unless `parityStrict: true`. A shot list or sound events the
+  analysis lacks make that part `unmeasured`, never passed. Render time 0 is the analysis
+  `sampling.startSec`. `verify film-render --output <dir>` also writes frame pairs: reference left,
+  render right, every 0.5 s and every frame within 2 frames of each paired cut, at most 640 px wide a
+  side, in `<dir>/pairs/` with `index.html` showing the five largest mean differences first. Read the
+  pairs; the scores only rank where to look and never change the result. `--start <sec> --end <sec>
+  --fps <n>` replaces the grid for one range (one transition at the render frame rate) and leaves the
+  other checks unchanged; a run stops at 1200 pairs and names the narrower command for the rest. Pairs
+  need the reference video named in the analysis (`source.path`, found from the project or `--root`)
+  with its recorded sha256 and the render's aspect ratio; otherwise they are `unmeasured` with the
+  reason. `film check` skips frame pairs. Every run states "structural difference from reference; not
+  a creative or visual acceptance"; the owner still reviews the film. Source: `film-reference-core.cjs`.
 - Carry: every beat whose handoff is `continuation`, `morph`, `camera-carry` or `match-cut` names
   a `carrier` — what survives the boundary and what it becomes ("prompt bar opens into the app
   window"). A claimed carry with nothing named for it to carry is a placeholder, not a plan.
@@ -246,6 +289,7 @@ Pick the lowest-rung tool that reaches each beat:
 | Music as code | `film score --project-root . --bpm <n> --template <name>` | `film-score.md` |
 | Virtual camera filming an agent's terminal while a tracker locks onto typed glyphs | `film scaffold --template tracking-hud --output <new-dir>`, edit `film.config.js`, `node build.cjs` | `film-tracking-hud-template.md` |
 | Values the owner may change without code (beat length, colours, copy) | `tunables init`, then read `tunable("id")` where the thing is built; `tunables panel` to edit | `tunables.md` |
+| A runnable starting composition or worked example (kinetic type, dashboard, UI morph, explainer, launch) | `film templates --query <terms>`, then `--template <id>`; media via `sources fetch --bundle open-design-motion` | `motion-composition-templates.md` |
 | Narration phrase timing | `film voiceover --project-root . --audio <take> --write` | this page, storyboard |
 | Loudness and fades | `audio master --input <audio> --output <wav>` | `audio-gate.md` |
 | Hit cues on their frames | `verify audio --audio <film> --storyboard storyboard.json` (`film check` runs it) | `audio-gate.md#hit-cues` |
@@ -272,7 +316,9 @@ sides of every beat boundary: held text-on-text overlap fails; a passing overlap
 under legible text, resting text within 4% of the frame edge and text under 2.4% of the frame
 height are review prompts. Deliberate layering takes `data-layout-allow-overlap`; deliberate
 warnings take `film check --allow <code>`. Static UI layout: `composition capture` then
-`verify composition` (`composition-gate.md`). A re-render reopens this stage.
+`verify composition` (`composition-gate.md`). A re-render reopens this stage. An owner's request to
+change one element is checked with `film check --edit-scope <handle>`, which fails when other
+elements' tweens or the film's length changed (`tunables.md#change-one-element`).
 
 `hyperframes check` stops before its browser session when lint reports an error, yet its
 Runtime, Layout, Motion and Contrast sections still print `0 errors` and `0 samples`. Layout has run

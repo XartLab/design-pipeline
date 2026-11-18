@@ -50,7 +50,7 @@
 
 ### Requirement: Cuts can be seeded from a reference shot analysis
 
-`film cut-sheet --from-reference <analysis-dir>` SHALL create one cut per detected shot of a `--shots` analysis, carrying `startSec`, `endSec`, `ref`, `thumb`, `energy`, a motion note and the sound events, and SHALL copy the analysis report into the project as `referenceCuts`. Descriptive fields SHALL stay empty, and the command SHALL refuse to overwrite existing `cuts`.
+`film cut-sheet --from-reference <analysis-dir>` SHALL create one cut per detected shot of a `--shots` analysis, carrying `startSec`, `endSec`, `ref`, `thumb`, `energy`, a motion note and the sound events, and SHALL copy the analysis report into the project and bind it as `referenceAnalysis` (path and sha256). Descriptive fields SHALL stay empty, and the command SHALL refuse to overwrite existing `cuts`.
 
 #### Scenario: Seed from three shots
 
@@ -69,7 +69,7 @@
 
 ### Requirement: Reference parity is reported apart from structure
 
-When a board names `referenceCuts`, `film check` SHALL compare each cut with its reference shot and report cut alignment, motion class and sound onset timing, with reference shots lacking a cut and cuts lacking a reference shot. Parity findings SHALL be warnings under `parity` unless `parityStrict` is true. Parity SHALL NOT claim visual or creative acceptance.
+When a board names `referenceAnalysis`, `film check` SHALL compare each cut with its reference shot and report cut alignment, motion class and sound onset timing, with reference shots lacking a cut and cuts lacking a reference shot. Parity findings SHALL be warnings under `parity` unless `parityStrict` is true. Parity SHALL NOT claim visual or creative acceptance.
 
 #### Scenario: Aligned remake
 
@@ -88,5 +88,5 @@ When a board names `referenceCuts`, `film check` SHALL compare each cut with its
 
 #### Scenario: Reference changed
 
-- **WHEN** the analysis named by `referenceCuts` changes after a recorded pass
+- **WHEN** the analysis named by `referenceAnalysis` changes after a recorded pass
 - **THEN** the recorded storyboard pass SHALL be invalidated.

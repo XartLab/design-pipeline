@@ -1,0 +1,3212 @@
+{
+  "schema": "design-pipeline.motion-template-source.v1",
+  "bundle": "open-design-motion",
+  "source": {
+    "repository": "https://github.com/nexu-io/open-design",
+    "revision": "5a0c47777975ddb91d09c1c16b423a3ef74bf572",
+    "committedAt": "2026-11-02T03:25:06Z",
+    "license": "Apache-2.0",
+    "reviewedAt": "2026-11-18",
+    "scope": [
+      "LICENSE",
+      "plugins/_official/examples/motion-*/**",
+      "skills/motion-design/SKILL.md",
+      "skills/motion-design/references/**"
+    ],
+    "excluded": [
+      "skills/motion-design/SOURCES.md: names a reference project kept out of tracked files; credits are in THIRD_PARTY_NOTICES.md"
+    ]
+  },
+  "licenses": [
+    {
+      "path": "upstream/LICENSE",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2026 Open Design contributors"
+    }
+  ],
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 109,
+    "byteCount": 1784622,
+    "treeSha256": "bba4f47ebcf035ef7b7f307bbeaec23896fc8e7c2154c59cff1e9398a3770df9",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "oid": "eb79c35bd865477e525b18e56f35d56fbe0f7110",
+        "size": 11296,
+        "sha256": "9d95806a26532623360eb84bb17d298f394b55ef73fb4c0796d99b4319b2b0da"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/RobotoMono-OFL.txt",
+        "mode": "100644",
+        "oid": "8e7df338d36eb52c49548ecc58afcb7eb3f73898",
+        "size": 4395,
+        "sha256": "50ab8dd54680d3473f649c9db86fece88434d097c7834475c1c72d2f8c429215"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/example.html",
+        "mode": "100644",
+        "oid": "41bfe0307a87be99526b426bc04e5bca69491955",
+        "size": 31797,
+        "sha256": "181b508807bf9fe06e9a3ffabb5bfa7d4b728d9c23e9242452d9418d16a3ea82"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/open-design.json",
+        "mode": "100644",
+        "oid": "763a1ebc584f9d49581ef70454d4b6772302e071",
+        "size": 93719,
+        "sha256": "54d4a816b103393449f9c74eea2dad3a1524b6aefc1bd09e393385f02315b7fa"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/references/sound.json",
+        "mode": "100644",
+        "oid": "5102e9b857062966299379459e0d5ef737b4a4f1",
+        "size": 793,
+        "sha256": "264bad345df1b5d7ba321b142ac0d57d40dab91704cf758c126155e81d3e5424"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/SKILL.md",
+        "mode": "100644",
+        "oid": "96e53be1b172858961dfdae889fbf06c80f5548d",
+        "size": 9649,
+        "sha256": "4f7e27eac0006ad83507a714e7e65e6b2c134f4a9ab6852183e9866ffcaa0191"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/Inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/example.html",
+        "mode": "100644",
+        "oid": "097cbd362f745d94ef546271e77e0d6c0292ac40",
+        "size": 22827,
+        "sha256": "cc44ad31e00d595f79f0ad58a4a83e6d33fc637d2d003bedc6d2b84d09cca825"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/open-design.json",
+        "mode": "100644",
+        "oid": "1e760146e8f8190c479fab613ba0ca2862cb25a6",
+        "size": 11982,
+        "sha256": "e744bf234de3675b85dd554dc8642adbc6f82f084f8c449931464319a60915d7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/references/sound.json",
+        "mode": "100644",
+        "oid": "69c566ff5c130dad08d7d844409fb255eac9d598",
+        "size": 1831,
+        "sha256": "3adc97b3babf452e10e24672c37c9e2e19fd20c9b1dd16bb84afde7a5ace41a2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/SKILL.md",
+        "mode": "100644",
+        "oid": "8e37e2e320ffe5d18ee7d4aa1baced740468df7d",
+        "size": 10493,
+        "sha256": "71ea308cd90a610b5c449dfdc523c6608e3af1f4ec5bfc530918591c84e1b40c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/patrickhand-OFL.txt",
+        "mode": "100644",
+        "oid": "4d5f9447f48357b6a4ac294604954b274059d119",
+        "size": 4376,
+        "sha256": "377f4f9c19e935228552478eb68cc2ed82910988a60ba60e2ac73b09f32d02d1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/example.html",
+        "mode": "100644",
+        "oid": "97ef71472256adccf072f040572782ba18abaacf",
+        "size": 46527,
+        "sha256": "a8244ee0b167bb8c9a1e1c72c00d5927d6ba227697cef5e3cc8191eb9ef0d7fc"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/open-design.json",
+        "mode": "100644",
+        "oid": "bfccdebe4678f4febcf13ef58b1f5011f35d5f43",
+        "size": 13037,
+        "sha256": "87838a2b7be3a2a1935dd2b3735ba223a0cf401f63e25a553f0a2cfe2fb945e6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/references/sound.json",
+        "mode": "100644",
+        "oid": "c1c97a4c3832b894b02eba457eb6b995736e5c7c",
+        "size": 1382,
+        "sha256": "63b25273c232f10d4f5b7d06f022709728c889829166389a64b955b2ae837c3c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/SKILL.md",
+        "mode": "100644",
+        "oid": "33f17ec90fb16df96514854a4c32cf67d794405e",
+        "size": 11833,
+        "sha256": "572285a77d3b0b5e2c81ab49bfe8fe83cc7429c6f73588514e47c0d94a87b587"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/librecaslondisplay-OFL.txt",
+        "mode": "100644",
+        "oid": "80e580640e38632d712deebc31a592dee686ec92",
+        "size": 4403,
+        "sha256": "9cc8cef15f5e8bcbe99a13ee8d268f6f6f6a5811cd1ed05056ef4608c9b16fd1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/example.html",
+        "mode": "100644",
+        "oid": "1e91343859ef667dccd9829d410f420f6c5e90f9",
+        "size": 63670,
+        "sha256": "d7526bf6411c5bbaf0a3a21b2c846695db70af3f297f3c8f3e5e27988e0313f2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/open-design.json",
+        "mode": "100644",
+        "oid": "0d554efffba05ab5d24ef2dc3119ff362d8f6b66",
+        "size": 16409,
+        "sha256": "67e4a7f587fd9dda7173e0d7e04e3f4e4a48c926aca1999ca55ce152bd81506f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/references/sound.json",
+        "mode": "100644",
+        "oid": "5732565747fead49c0d8359ffc194232422b32ca",
+        "size": 1011,
+        "sha256": "2bcc7c24c2f055fa914e59ef3b449e6cde78be5c1203381d9a33ad6355fb79a8"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/SKILL.md",
+        "mode": "100644",
+        "oid": "89fcbd92ca70893e4689402d81aa1f81883fd9dd",
+        "size": 8288,
+        "sha256": "c8045ae8b8745982d486cdb9a10d681ff4c0d5aa146619bdd2e75950918f16cd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-frames/example.html",
+        "mode": "100644",
+        "oid": "36edc0ae6fdc2d66a61089407c6c41740c8e0f69",
+        "size": 8402,
+        "sha256": "fa6a8376730990c64f792602638cff3075aa0c10eb5a938be998d850bc0124d6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-frames/open-design.json",
+        "mode": "100644",
+        "oid": "acbe8e693f61d34f76cc5f37f8d04ffc65b40067",
+        "size": 10360,
+        "sha256": "d289ad31504c41455a0107d7c7ae001b12f0d88751aafafff23138dfe5d2af81"
+      },
+      {
+        "path": "plugins/_official/examples/motion-frames/SKILL.md",
+        "mode": "100644",
+        "oid": "4d4dbcf75a5f47b7da0315a17c194bc3399993b9",
+        "size": 3708,
+        "sha256": "e500c2459ab87d89aecd43420db48d549fdf819faac7655e9b7a084a91721e81"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/jetbrains-mono-OFL.txt",
+        "mode": "100644",
+        "oid": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+        "size": 4399,
+        "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/three-addons.js",
+        "mode": "100644",
+        "oid": "3548c584a5ceaa744e317449f696c30d9b450324",
+        "size": 14243,
+        "sha256": "dadff91280de8d74b13ed57585325d52b230841a4c6097fb8b6294f946b55078"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/unbounded-black-glyphs.js",
+        "mode": "100644",
+        "oid": "a8ae604a0dfb844b31ce5a57760b20b979f5121a",
+        "size": 27574,
+        "sha256": "c9e5db1206c559dbb050e939014b892aa7f449300abe95dba84dbb9419e0f2c4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/unbounded-OFL.txt",
+        "mode": "100644",
+        "oid": "1c7db28325aa3a1e8bd8978ef1d760daf3bb357b",
+        "size": 4392,
+        "sha256": "31e5d4e83955e7103c34570dd49b0570ef490800bd65b42923c0dd02445263b3"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/example.html",
+        "mode": "100644",
+        "oid": "d647f58018c2d3ba9ede4f0ce2ce4496d70c9bd4",
+        "size": 67278,
+        "sha256": "202a940c046c1a6a2eb6db1cb2ec0f9936f3f7836b55968b7528ec582ffe5233"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/open-design.json",
+        "mode": "100644",
+        "oid": "fd723d29fc49ea6a97adf2f2caf54e48c2538050",
+        "size": 25002,
+        "sha256": "ab86543324af6ca4766ee547eb1257dadc13c3ca940a598457dcf1625a62c842"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/SKILL.md",
+        "mode": "100644",
+        "oid": "893f122835d83eb4136b9513dbd437dcf85231f7",
+        "size": 7604,
+        "sha256": "d8d9ada9a867f8cc5a38e75a34c9463169c57b2a63d9e2fc4adec3add5aa8d3f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/Anton-OFL.txt",
+        "mode": "100644",
+        "oid": "93feddee37145696e123ea65a6772cab09663f9e",
+        "size": 4484,
+        "sha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/Caveat-OFL.txt",
+        "mode": "100644",
+        "oid": "6e5220c9576d98dfc684e550ddf0d87f68b3edc5",
+        "size": 4385,
+        "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/example.html",
+        "mode": "100644",
+        "oid": "98cb350e03265b0351217d395ae7ba1b2c3ed221",
+        "size": 17096,
+        "sha256": "77bbf1645d2ed0d11a67c6b8040caaa176694050996557cf068776e0842ff78a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/open-design.json",
+        "mode": "100644",
+        "oid": "c8743ded325d57f3fb10a65ec7d164b8c7c9d9d7",
+        "size": 12268,
+        "sha256": "d0730d6637ca583f9a650e707dc8e1d288916d400bb9cb52ea47b3810d65d26a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/references/sound.json",
+        "mode": "100644",
+        "oid": "38163ed1518d72236686ed5b9301d6efaa578d47",
+        "size": 892,
+        "sha256": "adc11d2772a6b1627722da618588825b333e912e1524065c1cd9c3a96e768b6b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/SKILL.md",
+        "mode": "100644",
+        "oid": "c4a293b89d077889a07bca0b9e13d63b57c54fca",
+        "size": 7304,
+        "sha256": "9eae46dd70c6b1dc7c61b1bdef9d3e7416ebd04a80cf9892fe2db188ae269542"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/arimo-OFL.txt",
+        "mode": "100644",
+        "oid": "d610cd5937b2dad697afc36c3853626b034dc62d",
+        "size": 4384,
+        "sha256": "11cce536cd2f3864d767003af5dcd739e2e15818cf2279b6175edeadd3960992"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/example.html",
+        "mode": "100644",
+        "oid": "92e12f7a9b379df092db7886c4bfa6fa41a64c1f",
+        "size": 24253,
+        "sha256": "ba411349cae68ef387c8aa21881daf4af4763c97805050282372204faabc49c5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/open-design.json",
+        "mode": "100644",
+        "oid": "8a5836c9ab0c9933e1ad741d1245591f6e1d2b1d",
+        "size": 16114,
+        "sha256": "44bac4fd45fe4c01974c2710ea4552ffbb588f6f8624b5e868fac3b7bd34f7f4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/references/sound.json",
+        "mode": "100644",
+        "oid": "7217b7b45cdd73831dc93c30e8cdf2234fe3420a",
+        "size": 727,
+        "sha256": "85d046659d32a1120f87f163534b25db1708af49e406f0188aacc5eca265bc86"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/SKILL.md",
+        "mode": "100644",
+        "oid": "31ce9d76d4334eb4d7dd97fe1fcf8134d160fd31",
+        "size": 7301,
+        "sha256": "6fbb1ea8cb866eccd18249f2cfd474d4fbff1dc28599da92dd3fdd09c740d6b5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-condensed-OFL.txt",
+        "mode": "100644",
+        "oid": "2f22ba6ca4dbc12145ae40b14c3368f387cba0e2",
+        "size": 4377,
+        "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-OFL.txt",
+        "mode": "100644",
+        "oid": "2f22ba6ca4dbc12145ae40b14c3368f387cba0e2",
+        "size": 4377,
+        "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/example.html",
+        "mode": "100644",
+        "oid": "355e5202fa9f3b17872044563c546022ead291d1",
+        "size": 29448,
+        "sha256": "236307d77f18067465c2d56d50a13d66664535af2de8166ba8a7044c7cff2aa1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/open-design.json",
+        "mode": "100644",
+        "oid": "2afbfbd89d6ad1f7a250c70b39c36dc1e6f7099c",
+        "size": 45235,
+        "sha256": "611ba7aeef86686c10b99b81446e7022c204d9aecdca119953e702f9b372078f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/references/sound.json",
+        "mode": "100644",
+        "oid": "2e21a9efd3dbc511c66a7f2c9d424e05281edb7d",
+        "size": 1499,
+        "sha256": "ec4197274a167a5584d9e6771f3e89148259abc41274d4a03d3a9acc7b0dba47"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/SKILL.md",
+        "mode": "100644",
+        "oid": "2e5e5f2a88887b45b5e7f9a1e18fc52c94bfeff6",
+        "size": 6794,
+        "sha256": "a60fbc77d12bdec9557a0eb6773be6e7da3c17d8f9e099374150b678c6361a10"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/fraunces-OFL.txt",
+        "mode": "100644",
+        "oid": "22fa7ce5733434d0c634f6e55116f410858e938c",
+        "size": 4391,
+        "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/instrument-serif-OFL.txt",
+        "mode": "100644",
+        "oid": "669ce7917bec662fcf7244d37f49c4277f6fbd73",
+        "size": 4405,
+        "sha256": "129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/jetbrains-mono-OFL.txt",
+        "mode": "100644",
+        "oid": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+        "size": 4399,
+        "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/example.html",
+        "mode": "100644",
+        "oid": "ce11f37394ac847debfcb1f072881d920de59cb7",
+        "size": 50181,
+        "sha256": "d1c7ae44fd24057f7d1df38f8bf018e3b638a1ac366328c814bcda4a353702b5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/open-design.json",
+        "mode": "100644",
+        "oid": "38cb859fafa4e2c4d84338e8a9bf0677a8a63fa6",
+        "size": 21609,
+        "sha256": "1a6f1e454cc034d4bb8b0aada93bcc7406f44396d15a32653ba4b024070ed4aa"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/SKILL.md",
+        "mode": "100644",
+        "oid": "9671c78fdd15023012bccf65ebb8a0ac326a8de5",
+        "size": 8358,
+        "sha256": "6191d42d5f5155f5f6aead87644fb116caee9abbb5583cc9c3802aff94825c0b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/geist-OFL.txt",
+        "mode": "100644",
+        "oid": "61f6f4b7853081236aec6407f2dd3c7170997f84",
+        "size": 4387,
+        "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/example.html",
+        "mode": "100644",
+        "oid": "880c8b0f94fcb9f2937b6e23774d664de5075205",
+        "size": 38215,
+        "sha256": "3edeea0031decf760284a24fce3c99b1b538076fa16f39149548232349f6d8f7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/open-design.json",
+        "mode": "100644",
+        "oid": "fd1ae7c81e7107f4a468f2fb8c5174e952d2ad97",
+        "size": 10411,
+        "sha256": "c1c7bd16cb6d7e5a685e11824dd42efdabe90c79c80dfededded93b58f01d6a1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/references/sound.json",
+        "mode": "100644",
+        "oid": "6e2fc78607865f28181e9474615760cddb38c286",
+        "size": 199,
+        "sha256": "07410031fb26c1ecca3737666c35abe7e147f297cba0119f59cebb4343b82adf"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/SKILL.md",
+        "mode": "100644",
+        "oid": "aba23517231b3acd8a96b7217cf6e83d3351e05b",
+        "size": 10927,
+        "sha256": "e29fe0210d8fdd24a5a5ac0dd67ed20e40076f15b1bf0e04e5068744221c1fa2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/assets/motion-data.js",
+        "mode": "100644",
+        "oid": "6b198e9779439bb94f696cb63d1408a26ad3ac5b",
+        "size": 34394,
+        "sha256": "c0dc767b9b35725e59b04a24cd3de1da1452854a0833dee976ef496af91795d5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/assets/NotoSansMono-OFL.txt",
+        "mode": "100644",
+        "oid": "6843f31878c9945e1e71e1baa275546b4eefead8",
+        "size": 4396,
+        "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/example.html",
+        "mode": "100644",
+        "oid": "2ac0581c5d9d84bbd5ddd184dde4a67c02fd613c",
+        "size": 18924,
+        "sha256": "44e3df4898b4d6a8485dcc62242d37ecc97920e3d0292ab9be02ff35b1f517b0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/open-design.json",
+        "mode": "100644",
+        "oid": "17a2cd25070dc5b23142686017c9528e8b38a230",
+        "size": 9459,
+        "sha256": "fc2d892cf1085abdef9048203b7046041af277c391f50c9c6a910755e2d181f2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/references/sound.json",
+        "mode": "100644",
+        "oid": "33260f6c70eef06bf222de3eef3da274cd405237",
+        "size": 113,
+        "sha256": "3c4926152cbb10516848cb85d67ee7e15e037d4f5aa5fd2d96d2866dd9b6f72c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/SKILL.md",
+        "mode": "100644",
+        "oid": "68e9b2b676d1b0c8f9e2ecb330bd498b793792ed",
+        "size": 17584,
+        "sha256": "5d47be1c59ba35ee0bb70c66dfc8c823d7f3f7e84d13f313feaa06316233571a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/archivo-OFL.txt",
+        "mode": "100644",
+        "oid": "8597481ebc941863ab228e79ea4305507cd73cc6",
+        "size": 4388,
+        "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/instrument-serif-OFL.txt",
+        "mode": "100644",
+        "oid": "669ce7917bec662fcf7244d37f49c4277f6fbd73",
+        "size": 4405,
+        "sha256": "129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/jetbrains-mono-OFL.txt",
+        "mode": "100644",
+        "oid": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+        "size": 4399,
+        "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/example.html",
+        "mode": "100644",
+        "oid": "4515b208ad51fdbabfa37e4a399cde699a2ba7ed",
+        "size": 40838,
+        "sha256": "acefc5444b06ed21e77271c66ca156f3b3986c6582e8001c345b248c2fdc8d14"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/open-design.json",
+        "mode": "100644",
+        "oid": "24e20a0d991712ea6edb9fd4b86a80407479500e",
+        "size": 12660,
+        "sha256": "22fa64152573898fc08a689f8ed51c20f546a7b5fea9bd2701c02baee509512e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/SKILL.md",
+        "mode": "100644",
+        "oid": "96c469265d15cfd928dfa57d90d2973efbd26e4e",
+        "size": 7253,
+        "sha256": "56b693cdb44c094df2fd8e32c46635abae096de1e3a04e1eb7e70a1e8537bf7f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/engraving.js",
+        "mode": "100644",
+        "oid": "f34cddcb4c969c34cb90fe59a16546bb0dc69d2a",
+        "size": 183533,
+        "sha256": "5a215ff434a901ce864d04fc7ba4175f84a46d3dca836efc8e1c87d061a75fdd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/Geist-OFL.txt",
+        "mode": "100644",
+        "oid": "61f6f4b7853081236aec6407f2dd3c7170997f84",
+        "size": 4387,
+        "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/example.html",
+        "mode": "100644",
+        "oid": "14d8c2821e4e909c1c635d0f579185d65144d203",
+        "size": 8422,
+        "sha256": "4910e8c72a00c7b44e8c31a83a9831b122b242eeb6e20d18088c11562af19eff"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/open-design.json",
+        "mode": "100644",
+        "oid": "b28af38999151182fb307a32e9dc6566bb874259",
+        "size": 10230,
+        "sha256": "1cb9d2b8d7bf43bd8523b07cd93a16c0046c97162bce9a914589702a522daef7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/references/sound.json",
+        "mode": "100644",
+        "oid": "33260f6c70eef06bf222de3eef3da274cd405237",
+        "size": 113,
+        "sha256": "3c4926152cbb10516848cb85d67ee7e15e037d4f5aa5fd2d96d2866dd9b6f72c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/SKILL.md",
+        "mode": "100644",
+        "oid": "5c2ed9eebc3e89759f3be29899756c915bc56534",
+        "size": 5517,
+        "sha256": "cd988b8327a0c06c7460213cfba81ff2e84c7ffc97d70666f2d0d571046754a1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/InstrumentSerif-OFL.txt",
+        "mode": "100644",
+        "oid": "669ce7917bec662fcf7244d37f49c4277f6fbd73",
+        "size": 4405,
+        "sha256": "129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/Inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/example.html",
+        "mode": "100644",
+        "oid": "43e320752942711b96807250aabab18261d4aaf6",
+        "size": 48638,
+        "sha256": "9a27bce248a8432ed24dc0685e8876bd85f404937e1e1a0e6787bf757ebe1e59"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/open-design.json",
+        "mode": "100644",
+        "oid": "bd6ebb1358ffe5bc72b7853e19f82ad0af705220",
+        "size": 13418,
+        "sha256": "15ba11e9d76816732c47ec537336df692ee7a4e7ec35416b1e0cb36f43b42942"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/references/sound.json",
+        "mode": "100644",
+        "oid": "8d2b724d272dec91d0e60300d480e534540b8017",
+        "size": 1124,
+        "sha256": "2731f68d9692c257b3897b870f95608561ab5f6d344946d5f84043c2bee3407e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/SKILL.md",
+        "mode": "100644",
+        "oid": "c11aff86f771ca6265f8ce968edd975cd67119b7",
+        "size": 12329,
+        "sha256": "5049a41859decde1917685058400c71b61bcbdd09fa074fdfbfd8c760ecca2e1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/Roboto-OFL.txt",
+        "mode": "100644",
+        "oid": "9c48e05a24fa2267e207ecf17560291b5621c197",
+        "size": 4394,
+        "sha256": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/RobotoMono-OFL.txt",
+        "mode": "100644",
+        "oid": "8e7df338d36eb52c49548ecc58afcb7eb3f73898",
+        "size": 4395,
+        "sha256": "50ab8dd54680d3473f649c9db86fece88434d097c7834475c1c72d2f8c429215"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/example.html",
+        "mode": "100644",
+        "oid": "c23fa040013fedb90ea615e98c0d54389de867e2",
+        "size": 24369,
+        "sha256": "4febce186fc62f018b4fb4c3145f8d788d89cc09d960b1d488c28d5e83ba2653"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/open-design.json",
+        "mode": "100644",
+        "oid": "4995ad1e675906ead2a780b8906fe31f0bf579ca",
+        "size": 18919,
+        "sha256": "2679c32f39250f50789f5c1e361e3eaabc0f101ff6c572150ba96999e6e1ec92"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/references/sound.json",
+        "mode": "100644",
+        "oid": "4cd1635ac56578904d8e4ee22a0b89397f10c39c",
+        "size": 1031,
+        "sha256": "0c682bccef095d746295ec5a94ef97b82319ea2b6491116ac2e1ed8277dbe5a1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/SKILL.md",
+        "mode": "100644",
+        "oid": "eb32107664d11d344d6fe257bc67a06e594931af",
+        "size": 10996,
+        "sha256": "e09cb5acad1185e62516ebb7ef74f6a899e01eb7f515854ae0e7d4e0bf3d18d3"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/geist-OFL.txt",
+        "mode": "100644",
+        "oid": "61f6f4b7853081236aec6407f2dd3c7170997f84",
+        "size": 4387,
+        "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/example.html",
+        "mode": "100644",
+        "oid": "7f9b54357390ac866e4eeb0c0075e359fc2bfd59",
+        "size": 28818,
+        "sha256": "82887261c668883d20fbf04b33bdd2ebd99d740402992e187d2295d8f3374538"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/open-design.json",
+        "mode": "100644",
+        "oid": "17fb69da2c76200c6d3c5bbfadf967e4288e7508",
+        "size": 25660,
+        "sha256": "4b9a4f8bd70d1caa8eabe64f5bde943904c68b1ac9e867ddebb2a8d46e734a4c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/SKILL.md",
+        "mode": "100644",
+        "oid": "8f60482cfba017fa4c9dc93b6d937c05b8f8db31",
+        "size": 6320,
+        "sha256": "8bfb018cb3399110593f786bb23ad3359fa3c20af133d546ed013669e21a21c5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/assets/short-stack-OFL.txt",
+        "mode": "100644",
+        "oid": "ff5969466d1a1f53519fc230ee01d1ce0c815f37",
+        "size": 4401,
+        "sha256": "fe079cdbbad0f6520eb0a8235bce65b21596dd0c4c5a2694b3325cc87313b618"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/example.html",
+        "mode": "100644",
+        "oid": "3b3abd6dc800497889155157ec24bdec7713bcd2",
+        "size": 68387,
+        "sha256": "c5bd59f06652fae2ae6c7168fc63f60682c2056550a947e08baf8105be4082cb"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/open-design.json",
+        "mode": "100644",
+        "oid": "c1adbea6ac13d602a2144cca47e889c22a244d5b",
+        "size": 29652,
+        "sha256": "c16c5bfa58954619d4faa0595024ca6bb8346afd4a28d1a5a71920d5750ac2b2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/SKILL.md",
+        "mode": "100644",
+        "oid": "9d82b3c1a45314234a1ff5cf45f6c09d16cb5e49",
+        "size": 10550,
+        "sha256": "da1a510fac180e10cc192d39d60026106ebec4aa5c1c48932723fd5bda995735"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/inter-OFL.txt",
+        "mode": "100644",
+        "oid": "21f6aff961064c2e429f570995e446bcdd555422",
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/pixelify-OFL.txt",
+        "mode": "100644",
+        "oid": "6aa5bfbae9e8654b83e5fff942b9540830403022",
+        "size": 4488,
+        "sha256": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/example.html",
+        "mode": "100644",
+        "oid": "033dfc27acda3427be62202b7e0b6741f515aa5d",
+        "size": 34625,
+        "sha256": "e8c4e165e099366c9c35fcf0fd85809e10633b3053eba75a24e95f995ce0a8f6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/open-design.json",
+        "mode": "100644",
+        "oid": "72fd88830c3f68e94cdb46cde483104bcd2465f7",
+        "size": 80866,
+        "sha256": "2f6d03f8cee8b72eefe6c551af3c209ef1066e008980e98ea4c08ea5f6edc031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/references/sound.json",
+        "mode": "100644",
+        "oid": "72706846e74bac813f4c24f145f06fb4524a56db",
+        "size": 1262,
+        "sha256": "f02361ad8286bd05e2a69e7e078e11a20b538073f7bafb86c79dc993ead9dcf9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/SKILL.md",
+        "mode": "100644",
+        "oid": "fc9832442aaf4d3e4891e4037e8659ea080e2e19",
+        "size": 14180,
+        "sha256": "1351fe65dc71fa25be095c66fad4c6b1f2d053bd230a1e8e9d17925db612a671"
+      },
+      {
+        "path": "skills/motion-design/references/replicate.md",
+        "mode": "100644",
+        "oid": "9919a61c7389b3afff08fa24b4aec71da59155b6",
+        "size": 6891,
+        "sha256": "1fc7656c70fde870d515fcef40b439d17f5b79bdab3a2c136816741ca8a95d43"
+      },
+      {
+        "path": "skills/motion-design/SKILL.md",
+        "mode": "100644",
+        "oid": "35bf26d979c27d0cee416e0e0aeef09a9d6b187d",
+        "size": 27363,
+        "sha256": "5fdc15676abc9206ab9ca28655da2282fb6be3b99e60e5cac0c60a8c288aec45"
+      }
+    ]
+  },
+  "fetched": {
+    "root": "fetched",
+    "fileCount": 245,
+    "byteCount": 29823096,
+    "treeSha256": "353a168e781eee3339c8360a9e96c9dc83e73c29e4804ab8228b6d7840bd3927",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/agent.png",
+        "mode": "100644",
+        "oid": "01a807b06ade499f5b3b480f28d25561a16b5561",
+        "size": 1984,
+        "sha256": "620d06414a9a12d13f327d0665df40e41333818983695d304a7b468c4fdaffc1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "32b4081f533e72972a529cc37e3f3d5022f34929",
+        "size": 160087,
+        "sha256": "aab240e1273a0b21716e1e6b5eecbc7a88b244d40197e148ff059ce2212d8f42"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/credit.png",
+        "mode": "100644",
+        "oid": "10c15647ea139302d946b104160af5ba7e9c1564",
+        "size": 2214,
+        "sha256": "73dfbd89f17b5bf2dea5da4185b42fba224e94bd026397d9586d1b21a3c482a9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "3bb5803f8511319a6900b1723ffc14c6dc6940c8",
+        "size": 72435,
+        "sha256": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/RobotoMono-400-700.ttf",
+        "mode": "100644",
+        "oid": "f21d1d716bce3cc756bc618d32be71ce6f733f81",
+        "size": 183700,
+        "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-agent-lab/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "1618e60b2d70caa6191f861d4360d3c22aceea95",
+        "size": 578801,
+        "sha256": "bebe339a66e227af58c643e7335ed3f5509143fb4bc4b1c4d6fdece27c02f65f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/animator-label.png",
+        "mode": "100644",
+        "oid": "a3dfc243f401cf6a4d58a311ab60deed61cb2872",
+        "size": 8680,
+        "sha256": "ca5dad6e5ec0194e1b57a68c3defd5c4ecbb652857a87cf4114dc1df1974378a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/claude-label.png",
+        "mode": "100644",
+        "oid": "d0ead7822df18971df237618add62315f2089e33",
+        "size": 7507,
+        "sha256": "8c7f7f19917a227dc32477036a19cb57593861b10beb4aadd71b10d05525ac0b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/colorist-label.png",
+        "mode": "100644",
+        "oid": "cdf71e8f10d26cbe4112ac402ef4e3d5ef312fe0",
+        "size": 8845,
+        "sha256": "3036dee5eca5b52b6ca4837addab53e69529c9bf1551c02faa68659461f39c3f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "1f01f3c91660211ced070fb8a9ded311e64302ea",
+        "size": 121365,
+        "sha256": "2e55cfcbb495200b52a647be679d678c68966d9e3c7ceaf426936b65cc343d78"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/editor-label.png",
+        "mode": "100644",
+        "oid": "14e67b2bd8fe32e734768ccdae7fe9ce03078839",
+        "size": 6378,
+        "sha256": "88487f3cbf193e4e940f219510928ca90b741f3e7f6d36e8f20a48f34e05231c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/Inter-Variable.ttf",
+        "mode": "100644",
+        "oid": "047c92f6e2212473dc436020afed689527076d44",
+        "size": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/sound-label.png",
+        "mode": "100644",
+        "oid": "d29c7e2c17c6d87b4dd8311eb08c8bdc2016a984",
+        "size": 7452,
+        "sha256": "72fab52a41935048ad4c2e6f039e4551ca91ea3d00a1987a10bcf87490e33ac0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "b6054da7f5109a04e6794ab2449390d3c14dbe44",
+        "size": 544318,
+        "sha256": "06bf517da49d22581cf1423361ccdc45b509ecbe806c6aa44bab0afed1353703"
+      },
+      {
+        "path": "plugins/_official/examples/motion-claude-design-team/assets/typographer-label.png",
+        "mode": "100644",
+        "oid": "08721b0a0089340a0e06d7d8f4bb49365df7ccb5",
+        "size": 11012,
+        "sha256": "d06687aec05f5e257d2771614d8546419bd7d01bd75b37dc837c679217dafc03"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/books.png",
+        "mode": "100644",
+        "oid": "b13832f656f404ae1349091cb97ef14b233659bd",
+        "size": 23557,
+        "sha256": "10a43bf93d71fb0bf0d24e819185f9e89822fd456528ced9ffa3dd9398c2a88d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/brand-art.png",
+        "mode": "100644",
+        "oid": "63e9e2e359f7a5b6b35f660a2f61914ba4c9a36b",
+        "size": 222911,
+        "sha256": "1d813565c7c49e4bfa7997384f9d6605135812aa2f9bd523052b5c6f4b06269e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "021a4c4e7836b36056ffcc8bc9749f32a25a2ef3",
+        "size": 121137,
+        "sha256": "be4695b7a666954a8fa8e1d0c9b4e76758d85738151f2666c0ff2b31034618b0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/factory.png",
+        "mode": "100644",
+        "oid": "f9c0e869515d8dfdf828a18256fda4abc0fe84b9",
+        "size": 55297,
+        "sha256": "57fd9e9b0175fd73b34f34bebe57ef2a4bee96b5cc286efd2a1c44d71fcd9b44"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/format-art.png",
+        "mode": "100644",
+        "oid": "03c0d0b693aa21bd921a33d6b88aa83017cf4b0b",
+        "size": 285524,
+        "sha256": "7ebb1f600294a3ac10523cd882d8950f12425a208375affedc9d8f478ec77446"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "fde57af06cc445f47ca2a6fc1232ec04666346d4",
+        "size": 72779,
+        "sha256": "c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/hindi.png",
+        "mode": "100644",
+        "oid": "47ea921ace68efca158981a4fe495d3d93220ee0",
+        "size": 5401,
+        "sha256": "28596cf9a4b912e19154c1a897a6ab258061e2d25623c5660071ddaa4be0e150"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/inter-100-900.ttf",
+        "mode": "100644",
+        "oid": "047c92f6e2212473dc436020afed689527076d44",
+        "size": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/leaf-factory.png",
+        "mode": "100644",
+        "oid": "52c4bf92b96ce68151a86b826f9a346cfb5c218a",
+        "size": 416241,
+        "sha256": "574769188b7a8e6584c984a717d9e4b569a81515eadbd6f266ff9c377d4429b2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/patrickhand-400.ttf",
+        "mode": "100644",
+        "oid": "fb45ccdbd344ab7f9f4ae98792521405e48cda3e",
+        "size": 214772,
+        "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/plant.png",
+        "mode": "100644",
+        "oid": "3220bfeac3b5c1c894db17e000adf5dcf31563b0",
+        "size": 270741,
+        "sha256": "720bab4d95fe6ca8e0377f27a12c1caffc264a0607389f4225ce510b5365fe3b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "5aad5bafd6ab7d4e91d13e50f2c0bee3aee0d079",
+        "size": 963114,
+        "sha256": "7feb354f8f8ec1f86c247f5a7a2b8e5714eb74a030952eea5ff4368e434f7702"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-01.jpg",
+        "mode": "100644",
+        "oid": "2e253e59af7a8edb7fcd8ae9d7e1cc3c272168ec",
+        "size": 37314,
+        "sha256": "c5e4fa4be31dc3831d84ddde2a9a7d2f0637204920cb18f55daf79bc2337c268"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-02.jpg",
+        "mode": "100644",
+        "oid": "dae046f9a7f3f436cc15db6d8d1f60e49883d67a",
+        "size": 31988,
+        "sha256": "72c2d289493e02eaece2b16a5bb6f5254f3cde584710e976bead72ee2e960a90"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-03.jpg",
+        "mode": "100644",
+        "oid": "493680e754a87a3bbd92982662ecc5f6b0035117",
+        "size": 41302,
+        "sha256": "779b446ca77436584c2cd8987ac68ea1bd92e5ac92276979408af414a8c1add7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-04.jpg",
+        "mode": "100644",
+        "oid": "fcfd6daf7ee1b0a73834003d4bdfba60d9f0a719",
+        "size": 35712,
+        "sha256": "4bdd9d7cde469bb3509fb817b51d63d0cda386f9f8ac4ea75f4e0b1009ab3939"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-05.jpg",
+        "mode": "100644",
+        "oid": "cfd9cf231f6b5f710d88ea2e1f712d132ae65a6b",
+        "size": 33508,
+        "sha256": "e9315a8d590793c5034ebcc5c25ca184a0e761726276d72c995ede157b235d47"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-06.jpg",
+        "mode": "100644",
+        "oid": "4c6c3d478d59145873349434073c782f84139a2c",
+        "size": 39453,
+        "sha256": "60d78a28887dbf9a283ccb6321ce1965b928f5aa02bd20707eecdac0cb1c0b91"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-07.jpg",
+        "mode": "100644",
+        "oid": "3617c43ff525d8493e82b2b4ede831edca1f713b",
+        "size": 34611,
+        "sha256": "d81a9da58cebbb2dd0e179a83c145dc69d5f07dc992361d70f62c0aa7e95e6a7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-08.jpg",
+        "mode": "100644",
+        "oid": "efa07b5cae292d135c5b3d5540e2c3a640979939",
+        "size": 34026,
+        "sha256": "37a50625e855f02be75ebd9a9a9a101b2cd605ed5ddf0efbc4dd418ac8520a7b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-09.jpg",
+        "mode": "100644",
+        "oid": "ecacfe37a81613ea07cf7d23fadddaabf3bacae9",
+        "size": 32619,
+        "sha256": "101a371d1cfb81189cee138933ddedee543743c3dc7af83e4202f4ea1dc054a3"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-10.jpg",
+        "mode": "100644",
+        "oid": "507f5737f2b6301c0e703bea217f75d86e6a3e09",
+        "size": 36199,
+        "sha256": "ce5b0cceaa4b97ae027742ad7c0e66833263f2ce8f3020cff9369c0b20f8f2ae"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-11.jpg",
+        "mode": "100644",
+        "oid": "b11c96b23455177399a4c98910127f70196ddb04",
+        "size": 33177,
+        "sha256": "ffec5ee7a37b807875546cae0de76d99269117b5fd4c02104e8dffb80d17420b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/style-12.jpg",
+        "mode": "100644",
+        "oid": "7fc787585d65d7cb85cc9b60e3a3f751e99a4915",
+        "size": 38935,
+        "sha256": "e83b544ad7bd90bd8266e1f8321be8a85e03f8c26aa07041d525898097efcf0b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/water.png",
+        "mode": "100644",
+        "oid": "43c95c7e66fd023d5f90b5ff571d564854293dc4",
+        "size": 35501,
+        "sha256": "b3aa0f62fae0aca7394da4a1f654c534b50f6ad24d0ca306b194c0c46bbafae9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-distilbook-explainer/assets/your-logo.png",
+        "mode": "100644",
+        "oid": "ce6325beed96894d9365062509d3c343962e91b8",
+        "size": 9543,
+        "sha256": "7aea165002f2956542685f17eb8035b47ca1925c6e10b399205e1783e0f75802"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/agency-site.png",
+        "mode": "100644",
+        "oid": "4d409e83f516d901a7613c5c5d8d088f6865b41c",
+        "size": 100947,
+        "sha256": "e0cd34bd5549a760569ee5ff5fa084ab5549f5e3864ecbfcbdfa77ec3d6374a9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "02dfc8ef9ddc54cf197579f0c27709b74bfdf7ba",
+        "size": 76526,
+        "sha256": "d2dac0de8b6f6743f6c80776c6ca56a826873a587351316b9d8420792cb12bf4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/flowdrive-logo.png",
+        "mode": "100644",
+        "oid": "dd64b45cb19b421a62c4c6611c524691031641ca",
+        "size": 8198,
+        "sha256": "8ebde0476a5a25b6ef56f9206e00aac672c71d5d95ad94dacecd4e80a1361903"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/footer.png",
+        "mode": "100644",
+        "oid": "711801d366c5c940c5f6e4612de1600a9911956c",
+        "size": 4132,
+        "sha256": "6ca2ab5950a01dc6237df03ce27b2a072d68a09c16041d900bd798ec11f0f3b1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/inter-variable.ttf",
+        "mode": "100644",
+        "oid": "047c92f6e2212473dc436020afed689527076d44",
+        "size": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/librecaslondisplay-400.ttf",
+        "mode": "100644",
+        "oid": "85304456a69e0d6bb48255cf8ce73f86dc471f3d",
+        "size": 101384,
+        "sha256": "2340c497181e9446fcbb235e1c3780558dc62879ffe0ef47906d3f7f35cf5f35"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/showcase-header.png",
+        "mode": "100644",
+        "oid": "b45aff2233bb4cca256e1131048d28c05a574a54",
+        "size": 78282,
+        "sha256": "11ce203a6ecd8252efce210678306001feb54cad5f642ab0fd35e057a21aa5a0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "cdb43fa595fbd29ac894ab752fd5ad4548513a8e",
+        "size": 365014,
+        "sha256": "3288336b59bc4a870a3a32ce340ede8b49f309b154f8f97285fb4b68e6897241"
+      },
+      {
+        "path": "plugins/_official/examples/motion-flowdrive-motion-reel/assets/timeline-panel.png",
+        "mode": "100644",
+        "oid": "d87977c8278ea2544614f5b7c933937d9f85bfba",
+        "size": 34309,
+        "sha256": "c9f93605db8ad89b814a46c70ec08908732ad21314a9014c810dff9c321b1726"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "42fbde80d4ca45275db359dc31a6c709a50ed5c8",
+        "size": 165722,
+        "sha256": "998721273a07a38e95e3b88dc8f4bb344681b2a004738bb79323fb06cebae963"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/jetbrains-mono-subset.ttf",
+        "mode": "100644",
+        "oid": "50ac765eaa279a872c6165ac74f86da26b17b07c",
+        "size": 91912,
+        "sha256": "0e5fd8ca606481426e7ba56403c2638345be6a388572944b2947e918fb229231"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "37447f0d4053d5620b4fb64582c6aac1c3069d27",
+        "size": 240789,
+        "sha256": "131d9e1832be0d41531fadbf35bbe9e8edae06c788c7929843b510697dc25375"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/three.min.js",
+        "mode": "100644",
+        "oid": "0c2f4ba351000d47f413873d8bb9c1a2f18cb37a",
+        "size": 669884,
+        "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/three.min.js.gz",
+        "mode": "100644",
+        "oid": "c9afcadb3414be74c9be5d412e2587322ac2c73e",
+        "size": 166574,
+        "sha256": "678629668c97ab050b5e80749278183147d90838766ed7a3708cab634203dde1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-future/assets/unbounded-subset.ttf",
+        "mode": "100644",
+        "oid": "08087cd6b9c86733b60eea633b18d57d04390cc0",
+        "size": 140768,
+        "sha256": "87cde87457f2cefc81445ed08d2b0347e40de53d2657c40516646109b79c14bd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/Anton-400.ttf",
+        "mode": "100644",
+        "oid": "4d65707db9d8663ccfa99cd28cd3a4e0025be178",
+        "size": 170812,
+        "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/Caveat-400.ttf",
+        "mode": "100644",
+        "oid": "f84acf2ce2d1b3329b194749530dbaec047e6df6",
+        "size": 403648,
+        "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "85d5fbaf89e2459ce15635c2e82d903c5ccac4a5",
+        "size": 123948,
+        "sha256": "3155588bac1f4215a15820f95dc16a0f3f02b8870b916443419ea8ac8b70d43d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-kinetic-motion-designer/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "5715a983550f465f5691cc51213a6c24fb9e7858",
+        "size": 363133,
+        "sha256": "47631aa021473fbb14c50192b75c39560ae953ac8f80f8e2af939826ed99ff0a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/arimo-400.ttf",
+        "mode": "100644",
+        "oid": "a3252c67dd19047b29e61e44839efd122fade126",
+        "size": 321444,
+        "sha256": "fc6590f5386da9ea8b0051ebf9d4c1ee26d049e9f59e3d00a3b6ef4bad2f4207"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/arimo-700.ttf",
+        "mode": "100644",
+        "oid": "9865d4d6ee7b90395002bff8858d0fbef3bea4e7",
+        "size": 322036,
+        "sha256": "0ce1356e312050b57e7c36382401acac81221013bcd91ba75ea2244f10351268"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "077084d40cfde9775da7f95e897e36ee1e200b60",
+        "size": 153515,
+        "sha256": "c70e59f736fcac7036bb38a8cdc1ac6c6bc675e7c40e0d5043dba6e104307d6d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/portal-art.png",
+        "mode": "100644",
+        "oid": "aa8238d4e12ffd5cfef9227fc31eaccbd0c387b2",
+        "size": 73477,
+        "sha256": "d4c727cdb3c662374e27e08b1711b136c97a47cc7c6c7b92454dc992f1c96f4b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-mind-clarity-journey/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "807347dd298a9d64d06552aed3e0f22ea7d44b39",
+        "size": 250285,
+        "sha256": "47377c5e07905a18e9c5029e58a83cd154b962a7f53e537b7994b88d54862326"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/anthropic-card.png",
+        "mode": "100644",
+        "oid": "a2cfc214d3743859435f1e493f4e383c7118cf21",
+        "size": 2522,
+        "sha256": "b111c39e0111d953754207d5e835ef54f29ea89ab6a11c1612d2223d09a332c6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-400.ttf",
+        "mode": "100644",
+        "oid": "bb3faec4e243e812b288fbfb9235b12ea781eee4",
+        "size": 104068,
+        "sha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-600.ttf",
+        "mode": "100644",
+        "oid": "7c974a4aa67c689a4b2a844b48f624cb4eeaa6bd",
+        "size": 108348,
+        "sha256": "86577cb32f8abe3673db53ca0f4221e6856751a4f6730c867e00f720f8bb1fc5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-condensed-700.ttf",
+        "mode": "100644",
+        "oid": "9e480f467d703009e3abfce290b2ec2b7d24e188",
+        "size": 109912,
+        "sha256": "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/barlow-condensed-900.ttf",
+        "mode": "100644",
+        "oid": "9afd142246dc003dd340653580df49a454aeb172",
+        "size": 110828,
+        "sha256": "e74b750df582c608f35db467b711b2b60d2217618e85e60b72b42dfd00446cab"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/claude-code-card.png",
+        "mode": "100644",
+        "oid": "5652b59f347f64c03bd94b4d0247d8b59532d121",
+        "size": 2873,
+        "sha256": "a3f3ad69d35d75c1368a3d4442bfe4dd11e39649a0d32148273be10e306563db"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "489138a1c8eaaddced5af345268c3705cb4cef4b",
+        "size": 101446,
+        "sha256": "58fd4035c40dcf90b1268ef1c8446f28f795e9667a79c35c9825b86842309e09"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/preview-strip.png",
+        "mode": "100644",
+        "oid": "d2765c69b90c6020b0260136c2bf791158218e3c",
+        "size": 5490,
+        "sha256": "509f24ddff9cc4dc885d6cf369754af660a7d4bf5b9330d033d42eba138f4eba"
+      },
+      {
+        "path": "plugins/_official/examples/motion-opus-design-lab/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "91f8b4ecd06dfe4d30a96ac2426eba04d48e6143",
+        "size": 365014,
+        "sha256": "fafac8df3a6252def6e16ef0b2701a244b5bdb98edc2216a335de9c86e892419"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "da114c50bf750aaab15f0ac3d310686a3c002ade",
+        "size": 21687,
+        "sha256": "d5df429df6dda4b220247f379b16be3ec1cf534f77c9621f00c9b254af1473fd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/fraunces-bold.ttf",
+        "mode": "100644",
+        "oid": "2b337e2c75d3b145c32f424db2b4f04d5113c314",
+        "size": 21300,
+        "sha256": "e89d27fdedcead2e40c9f4e81101a8cf2e0d74322cf4d4ea19bcd2b06c354d5e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/instrument-serif-italic.ttf",
+        "mode": "100644",
+        "oid": "dac5bb2a06bf3922bd536aea2330ed60a46de3ba",
+        "size": 32620,
+        "sha256": "005884b02a25dcf8109d908284be660ab9b19fb2f5b4ca8945638fd1b88fc1c6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/inter-regular.ttf",
+        "mode": "100644",
+        "oid": "b419286c41521febe262a5a77e639d6af11b83fd",
+        "size": 28252,
+        "sha256": "d6993d71230a6630c407a44fee8774352865cf3d81382d108f121bcd85bab67b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/inter-semibold.ttf",
+        "mode": "100644",
+        "oid": "6edeb56076217453a5538de043a50cabbccb2f72",
+        "size": 28332,
+        "sha256": "ff13dd7a42f1484745ceefd313a6b26f2c4522ede95c6d37c954767362478285"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/jetbrains-mono-regular.ttf",
+        "mode": "100644",
+        "oid": "c715cff082472c19d98c8d63e24cddcaeaa07fe2",
+        "size": 41364,
+        "sha256": "026a648987040b2d1fc3d22ee910819187a915a3e30531c85228f6f187804f2f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-product-promo/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "dee302412e99efd14b3762caf33d1ebf95a1c5da",
+        "size": 241205,
+        "sha256": "74520960e8bec189417cc873395d296a9a94feb81697b5d15d3431968909ba4e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/album.png",
+        "mode": "100644",
+        "oid": "517b246a3d5494b2c362e71c6c7fb2e735c69b81",
+        "size": 15294,
+        "sha256": "210d821811fa1767120e00693aebc6c585e9cd745992c847d23cc6ae9299e955"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-ajith_io.png",
+        "mode": "100644",
+        "oid": "83a8621d531e63b2ab71753730ecc8cd7d1f881b",
+        "size": 1414,
+        "sha256": "b7be26bd6cc71d252dcb164c83fdae118b0d988206809c2901a54beba4b1bd8f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-alex_prompter.png",
+        "mode": "100644",
+        "oid": "5fcd08f2686dff93191c506bdbe850ea2dafc4a6",
+        "size": 1242,
+        "sha256": "dc303e2c1bff800608c12dfeffb5da93d16f387deef4cfe2acb62ff118ee3ccc"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-davidmarcus.png",
+        "mode": "100644",
+        "oid": "4c88e0a70c4f957e6fc5c0af149c463a07e4b26d",
+        "size": 1396,
+        "sha256": "c7f576e023338bce806223625a5a87333f0735774b2163697fcbf31579313a43"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-emollick.png",
+        "mode": "100644",
+        "oid": "e949c8b601d7e738985d5616a8c80a4c1dbe8990",
+        "size": 1563,
+        "sha256": "7c9a62bc7391b022fa7456637859230a41f5cfef335a33885c5b10052d895922"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-gabrielbuzziv.png",
+        "mode": "100644",
+        "oid": "9916754c1b6697cf73eb835964e7082730bb0c31",
+        "size": 1430,
+        "sha256": "57a00eb5554c86bbd9024ee7e3e3aecba276233020627e39831448082072ba88"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-himanshutwtxs.png",
+        "mode": "100644",
+        "oid": "6c6d41177623637ad3f9cab0f48f7c11b0a03a80",
+        "size": 1339,
+        "sha256": "f538050d7c4537180a04404e45930d29dbffdab468ea078f7c062d8117958e32"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-itsolehmann.png",
+        "mode": "100644",
+        "oid": "14a706f38147b71f3a51c0547e27b7c32535de82",
+        "size": 1358,
+        "sha256": "616373636448c5c4207cc4d90656fb70505c87008c9c432e8deceec3a901f824"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-jacksonfall.png",
+        "mode": "100644",
+        "oid": "9e33f36e7b8e19bf75b744eea566a6749424e6f8",
+        "size": 1236,
+        "sha256": "b6c9262a718148440fc95dcf3a568858f67c3c4dc8341609c3c8c9f7427940d0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-kloss_xyz.png",
+        "mode": "100644",
+        "oid": "1b1ca9688d2d33f1dfe0dc7eba42a9f35a0f7297",
+        "size": 1408,
+        "sha256": "88fa2e10a2aa98f4a40de7bad8b4c6e4b6c11472cb2c47bf609ac6e559677992"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-LexnLin.png",
+        "mode": "100644",
+        "oid": "4ced73530a3572d66e6957ac703b409c26a3a2fd",
+        "size": 1169,
+        "sha256": "ce67f6ccec1fa4259af171100ff0086afbd70d341bb5d3dea1ab2e8efee9c00b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-LinearUncle.png",
+        "mode": "100644",
+        "oid": "fe9ea735f97877b5a555cd7c12c946affb5ba69a",
+        "size": 1370,
+        "sha256": "861b57285294c167f88b765731d59a5db0f24729cfdf97299cc9939ee149170d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-Majin_AppSheet.png",
+        "mode": "100644",
+        "oid": "8ff9b89f7eeb68aac729b8c347c6e6184fbbf1d9",
+        "size": 1354,
+        "sha256": "d69f12fc40aef790d265a2e3b31cae779fdea8c5abd4cf08e7d55300de73db4b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-Ror_Fly.png",
+        "mode": "100644",
+        "oid": "5c3555ff70722e62421f8d799adcbb98e545e81f",
+        "size": 1506,
+        "sha256": "56d36a8e2addc0cae2b5a9a9efa1d24f69a731f523be7a47d10cad799a3149f1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-sab8a.png",
+        "mode": "100644",
+        "oid": "6e56174bbebcc749cf89e8caf8c2aba9c6c9e153",
+        "size": 1450,
+        "sha256": "74d781117443dddc5eac1770c83654c750c5b777156bd812167bbf10a9f79147"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-samuel_yostt.png",
+        "mode": "100644",
+        "oid": "d391f7fcc99c1b12ae1844cb38cf5187fcab0dcd",
+        "size": 1488,
+        "sha256": "5020b3899c4db2ee1231d03cd806cd132960d21857fc4116358ec2cb00d64a80"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-shneural.png",
+        "mode": "100644",
+        "oid": "1eee9182266152f1a2447c6ce1a852358789e296",
+        "size": 1032,
+        "sha256": "9af84e54a9a4cf0657fe2fb9cead73c372c1f3fb2b5cb0f6ad966cfc03e6900f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-stephanlivera.png",
+        "mode": "100644",
+        "oid": "2ef714a6503e731e46953ec8514ba0435b6656a3",
+        "size": 1344,
+        "sha256": "29bd2c80acec0c034ca3daa3fb610a1c52a0aa118e586a3f4debae00cef3576f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-steventey.png",
+        "mode": "100644",
+        "oid": "db3af99bc5351fb02115b1892efd7459c8a2310a",
+        "size": 1477,
+        "sha256": "93bab3c323a2e939b98c284166a48c3016056cef71da364456f849478a4db782"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-tdinh_me.png",
+        "mode": "100644",
+        "oid": "d9b3ae3daa95c4d2cb0a207d6784e6a79a1f33be",
+        "size": 1424,
+        "sha256": "a76c983a5dbdb638e1fb267a028cdebe4c7b0240437fc34537f8ad0af74be562"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-thatyto_dev.png",
+        "mode": "100644",
+        "oid": "b4e3801deeffaa1575ddc3dc4225f3c360e70b4d",
+        "size": 1440,
+        "sha256": "da19bfd73e621f5645bce13970c2c14df11032668e6b39dce6786906b89c2ad1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-thismacapital.png",
+        "mode": "100644",
+        "oid": "d988c499c04b86dc67e3dedd8d3cef88f04bd428",
+        "size": 1329,
+        "sha256": "b25188a0d7da8efe199a757e68e4425fa35d5d23ca1a3a3c89328a98efa3e1e0"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar-ultimaxbt.png",
+        "mode": "100644",
+        "oid": "095f1dc76dfdbe89a582ca67c7ccccc9f0bc8c57",
+        "size": 1418,
+        "sha256": "6b4126da59e8924443c1503d7ecaff888727743e5b84bc54e0e997b8cf148dd6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/avatar.png",
+        "mode": "100644",
+        "oid": "a953b8afb59a3439424741e37a428262e17cce68",
+        "size": 3164,
+        "sha256": "58682e843331530e4c45b3cdd9cafed32d21326e7b295adb2daf26fecc48b289"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "16bfe766a0c2840613436f61ac536e058c5c7882",
+        "size": 175369,
+        "sha256": "076d081bc7342e67f0a78d95770af64bbd71e3a654f18c34fe44277fe7cc0e3a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/door.png",
+        "mode": "100644",
+        "oid": "e6663e2f9f9ad5de718b174683a0b777809803a6",
+        "size": 119818,
+        "sha256": "ae0ff7e5955031ca5d323282738c886c5bf5d571b0d08df4df5243272d3ef1af"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/geist-variable.ttf",
+        "mode": "100644",
+        "oid": "f63f0afc6390323715972b6645115485f37cc9f4",
+        "size": 169056,
+        "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/inter-variable.ttf",
+        "mode": "100644",
+        "oid": "047c92f6e2212473dc436020afed689527076d44",
+        "size": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/newsletter.png",
+        "mode": "100644",
+        "oid": "19a5d75eaf5cf92e9f01c45377eb893e6c3623bc",
+        "size": 19118,
+        "sha256": "534cfa454516ccee59cdc46b2ae0b8bf3ab8bccafb73441694059ff31256edcd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-arch.png",
+        "mode": "100644",
+        "oid": "129c20e9d3205a5673e27942011b819456509bdd",
+        "size": 46395,
+        "sha256": "30f94bcb31b09ac97c9129ce7042ad8f5bfbfd9c91f92834db3296707a39aa3b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-cyclist.png",
+        "mode": "100644",
+        "oid": "4420a0e581fe2980ef363d2232cc784c099c6a8d",
+        "size": 32683,
+        "sha256": "fb6773ddf6ca0665a2c79cccc7649448f87c41e19974b3335368ff88fc221765"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-earth.png",
+        "mode": "100644",
+        "oid": "b0f4ded3261fec9b5d20ab4084e509fde10b28b2",
+        "size": 20638,
+        "sha256": "3bdf92d7913161ec04ddf630293a0b3d2ed5690add82a4c8880cf95a332f141c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-green.png",
+        "mode": "100644",
+        "oid": "466e792b69e28ea1f6982b8f24901c3000f2b281",
+        "size": 30831,
+        "sha256": "0826f4ecdd158f31895d611147d4f3876cc9765b2326da391b929573a84a7df7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-nebula.png",
+        "mode": "100644",
+        "oid": "e2b9c4e3165b5be39b57ba1ae1dd8b48c60969ce",
+        "size": 20193,
+        "sha256": "39236ec20e8b857f193fefdde53a935e3521837e9ab23ebc69088374cf2e1d1c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-portrait.png",
+        "mode": "100644",
+        "oid": "d9c3654471ce9e60dad2c57f240798ceff95faba",
+        "size": 43598,
+        "sha256": "730ed59907ea7989e387b917dcbff78533e773273f9c6ac968518411bffcbfe9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-sunset.png",
+        "mode": "100644",
+        "oid": "a820b0dda98fda7a6697b8d1e55974f19a6630ca",
+        "size": 18110,
+        "sha256": "d3120213620b6112105e218a313b7b11016a4024d280df53e52dbd6c27de7c1a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/photo-valley.png",
+        "mode": "100644",
+        "oid": "543264e7e8b8a2d6d349b863be186735b68a98f1",
+        "size": 25770,
+        "sha256": "fe4bc6a485e517aa72d63e30e60a8550743aaed8a53737c16e53f23d0d7c9176"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "19f1c9a08bd2ee1724ac3e0ff19a2d2cccbe4e45",
+        "size": 366268,
+        "sha256": "6b5050d1f847118274fc5097968b92e14b31b75e68fe3b60852b907d2356a438"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-ascii.png",
+        "mode": "100644",
+        "oid": "90fa3e76fea5b2f846559569d10ecb620c9cf2cd",
+        "size": 66735,
+        "sha256": "ef02bcdc87b1b62ba1d9519c9fccd6dba33f4282d3a59c61a8214aac149f6287"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-ball.png",
+        "mode": "100644",
+        "oid": "c01027892d6dcb6ca7e7201d2bd09d170dfd012f",
+        "size": 9388,
+        "sha256": "5d648040e9987f4b14496f862a5528e77327d344bff575e68ba1496c1a1589a9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-blue.png",
+        "mode": "100644",
+        "oid": "6356135d40843c39c703c007bb785d025ff33171",
+        "size": 20994,
+        "sha256": "6375ecd08be3b3b058e355f9553816a7f192b207541b95b73f1289cbf08c2d07"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-claude.png",
+        "mode": "100644",
+        "oid": "fe34ee8d17649cfaa0bd98e6e2bf93f58f17f275",
+        "size": 20068,
+        "sha256": "07d5faae23802f36ad844cd847ecac4e4a063bb3da76edc043415d9cf9adfbc6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-creator.png",
+        "mode": "100644",
+        "oid": "88d171206f9e90ce85df416146cb077ab4e75308",
+        "size": 29584,
+        "sha256": "50ee4ed4538cb1f0bc7b8730ae38ad4ed096b0d0190248fcb3eb52435fc7b051"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-dis.png",
+        "mode": "100644",
+        "oid": "9ff88e0192401006158de1407fc0024d9a46b557",
+        "size": 7154,
+        "sha256": "1063afe6b1ba9c0227625e570e5d6a73e906e452d9a538e1d45f10c7b639627a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-drop.png",
+        "mode": "100644",
+        "oid": "2ed0c36a6c7beb983a5f37a31a9d308f65845713",
+        "size": 18871,
+        "sha256": "1a5a6e6665c77e50ddf9e17bf92a45828b0ffce6ffdfccec48dae1307b0f26a5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-every.png",
+        "mode": "100644",
+        "oid": "e0ebcf7c87af4ba4f94ec4cd688e9ed5790f7c98",
+        "size": 37026,
+        "sha256": "f11ccd75efefe787039432e416f7da5cd9f6c91d930c939ea0086cec77751b95"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-icons.png",
+        "mode": "100644",
+        "oid": "7bbb0cdd031b1dbde812f827e9c9122cdfdf4810",
+        "size": 22381,
+        "sha256": "48e521b174e290841577c4478888b8b8ae2755acf4b6b29141e9295b393424a5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-japan.png",
+        "mode": "100644",
+        "oid": "12f7592cc010cd710ec885d8d46b7fa306bd21ee",
+        "size": 23804,
+        "sha256": "788faa118142b9f3b7d5f2682a93382fcf090326cb62ac955a9ccedd708ba26c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-launch.png",
+        "mode": "100644",
+        "oid": "ac5d88c3808bb6b74b0512dcae7306cd335d9d1a",
+        "size": 30015,
+        "sha256": "b365bfbbe86e770053286936d0c12792c51db5ac01badeeb6a16f2247ea13d0b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-math.png",
+        "mode": "100644",
+        "oid": "3af624debd825002a9847537be656c0a900b8027",
+        "size": 22578,
+        "sha256": "f217d3d1488e590d63dc028d9f7a0f27d48c3b5447073e96240d380cdf072eae"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-money.png",
+        "mode": "100644",
+        "oid": "16ad75967137a3fcd2305c5e8852c11bc01b0fd0",
+        "size": 37236,
+        "sha256": "93c9c249a3dbe7293210680ae6cbad88a653ce2486b612d7797ed27770cee9fd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-motion.png",
+        "mode": "100644",
+        "oid": "3f999315ff322a00d3ebc7637ca7c08304b2d67b",
+        "size": 20770,
+        "sha256": "7f6493245aa805664898e99193f74177200b556990898427616dbbfffde40407"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-move.png",
+        "mode": "100644",
+        "oid": "3bf45f305ca67caf247839edc0e5e596e45c1200",
+        "size": 31054,
+        "sha256": "f01f8607963337991645c0807ca162491dd2be152028a6544bd90764cab2c74f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-negroni.png",
+        "mode": "100644",
+        "oid": "19d94a37fc6321f0cc58150d1cf30074ac5f7ff3",
+        "size": 20407,
+        "sha256": "0ad65e4c577489c53e471045c59d207b2ee3d72a9c8f2cc61d6798792c4d5589"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-play.png",
+        "mode": "100644",
+        "oid": "35e7bf77f0804cd6a6d3b970418a55da213d5abd",
+        "size": 39107,
+        "sha256": "04f6e9f4f2f5c51538f523e16f7d8f03a997fa96f7622ba631020ad61ecae799"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-price.png",
+        "mode": "100644",
+        "oid": "379104066687da73eedc55721901d64b5db2b35c",
+        "size": 20973,
+        "sha256": "8befa17e18862eb55979f204c4a11aef6036604577b80bfbb676f9e9234e6084"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-prompter.png",
+        "mode": "100644",
+        "oid": "b1d50d73694f5a37c213fa5d858784ee5861f465",
+        "size": 13290,
+        "sha256": "cd61c5635d5f586c1f40e9886b9cdeac68e616529b6baf142484c5215eb8f294"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-purple.png",
+        "mode": "100644",
+        "oid": "e92b84a302ab003750f7bc339496bb7d0f350056",
+        "size": 65671,
+        "sha256": "dc2958c9775586e988daeb30cbc6a61153735ee1d53ff50156799bca71b39fed"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-spark.png",
+        "mode": "100644",
+        "oid": "5b4c6dc08d119ec057572459f18e55aeca40b90c",
+        "size": 4000,
+        "sha256": "75fcac6ba62f2547c278e7118f0af03af6477a6454c944b79e8a21560871d973"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-theatre.png",
+        "mode": "100644",
+        "oid": "a3db86091a6a10a2e98809f91f231e48244ac82e",
+        "size": 77243,
+        "sha256": "7e358ba80fe553ee2b9b673f9e99839672041e087c85f84ddf9700cac4aefe6c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-wire.png",
+        "mode": "100644",
+        "oid": "61079281b2b5930a7f9f9162f6d03ccc7f9ece1c",
+        "size": 13322,
+        "sha256": "5e2d29b56559a86d349950a25c90ab888b897d3be4fe256279c6b622e805ec5f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/tile-woman.png",
+        "mode": "100644",
+        "oid": "cec972d4f68f1f84b30392896ec2186d8a3ab6c7",
+        "size": 96122,
+        "sha256": "b4d1ba015f3853ac1e827963ec2a4b816879d995ee4b0f72c84b19c88ad9b2d9"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-photo-code.png",
+        "mode": "100644",
+        "oid": "2d3bed434ada7f928d3e8f31a98930eaee47c64c",
+        "size": 1000449,
+        "sha256": "69b3bdbf8fa921e9fc73ba2a7aafc5d7ddc4a577573115d91efb7c040bfe1b0e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-photo-long.png",
+        "mode": "100644",
+        "oid": "85d5eb43e6c0040190bd7115be85a93f3d47160d",
+        "size": 294891,
+        "sha256": "fd22099364d23f18947970d7d3f21bb77d474d1be54a847411570f138ba71a41"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-photo-scroll.png",
+        "mode": "100644",
+        "oid": "70a544398ca43e465444e9277c9aa144ffcc11c2",
+        "size": 311992,
+        "sha256": "496d3bc42f343e40dbf10836389d0646704e95a3f989cb2a75b385ceefc07ded"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-photo-short.png",
+        "mode": "100644",
+        "oid": "5dc5223645bc44f9c19743255f7f264f37173400",
+        "size": 112331,
+        "sha256": "7d6c7303e2a5bd2dbdf2350c15789a19953bc3ff92f22b612f28eaaeedb4be1c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-player-code.png",
+        "mode": "100644",
+        "oid": "ec4497aac867935d8e72e040626ba00cd8e536f8",
+        "size": 249257,
+        "sha256": "8312df3dd8a2abac23a40ab549bd67eade434de5a98d7f1f994da0a8bde4886a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-player-long.png",
+        "mode": "100644",
+        "oid": "707ba35a959dee5a92b229c0cb6ca14e9936a80e",
+        "size": 205465,
+        "sha256": "dcf19e113ea6469df8cf4fb2c2940f64b4974cf86e367a49c6e1c416d7ce151d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-player-scroll.png",
+        "mode": "100644",
+        "oid": "62c35a036480f9b4ffd487524a73c4659a8606a9",
+        "size": 555630,
+        "sha256": "c4ba137160362c5c3106409ef01fb0a8baea9c69a5c165cb402cfa31b82a1505"
+      },
+      {
+        "path": "plugins/_official/examples/motion-prompt-motion-gallery/assets/ui-player-short.png",
+        "mode": "100644",
+        "oid": "b8266e32a4ba7fc1a8aea7d97a2732139ed0b446",
+        "size": 107865,
+        "sha256": "ba6afe52879e0d7e6fd45a451592318337a13a457ed222bb40ea520dfcb003ad"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "b87c13e6997d8c4ad413839f17dcaddbc21418e4",
+        "size": 33050,
+        "sha256": "b5b10e5672747322f65a76aac4ac554b57eb3588a10c8fa081423d48c2896ac4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-semantic-color-stripes/assets/NotoSansMono-variable.woff2",
+        "mode": "100644",
+        "oid": "341294506d4745c41e23f552705a46e8f50eeb70",
+        "size": 733964,
+        "sha256": "ff434412096934aa1e435d9a84ee1059fe1213e4527f8a11d7b05dde96ca31fd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/archivo-condensed-black.ttf",
+        "mode": "100644",
+        "oid": "64d311998d9ef5b3e82adfefc98b634d9bb71074",
+        "size": 42492,
+        "sha256": "69a425e975faae3b8a04a230718db31fc3f927d080f658645920af848b6857b7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/archivo-expanded-black.ttf",
+        "mode": "100644",
+        "oid": "19464c8efaf37463c045e50913bffe993f57a701",
+        "size": 42876,
+        "sha256": "b515dfb122aab8e31c9d660162cb3be5e3f52411eb59cf8dd518cfc77906fd92"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/archivo-extrabold.ttf",
+        "mode": "100644",
+        "oid": "262b4670f3dc4060424899dc2f2c850e3970bf52",
+        "size": 42800,
+        "sha256": "4e6b018cb749ed20397eecceb73e9ecb8cc1baed833c49b50ebd2fa2b2189b27"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "af1a3fa7b4574d11f71947838c4668e78f019f0c",
+        "size": 13429,
+        "sha256": "f94de6dbd9068ae1d046adbcf252b1fd35c07fd0c7bf66a65505192bc4a7843e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/instrument-serif-italic.ttf",
+        "mode": "100644",
+        "oid": "da745f5c6928d635c1649556933f709b6320a43c",
+        "size": 50652,
+        "sha256": "70ce6946dc870d285ce3ba656e8cb1005f93a33841766a2ac788184dda97eaae"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/jetbrains-mono-bold.ttf",
+        "mode": "100644",
+        "oid": "c6d490e9f68c1e62960337d6f6a9e48d5cd7a80e",
+        "size": 53292,
+        "sha256": "d1818bf38fa1ef478646bef8b06700a557ed956e64ce3ef6329ae47c99562d8b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/jetbrains-mono-medium.ttf",
+        "mode": "100644",
+        "oid": "5dcc245c120f3b9a9cd64c85c2253b4876e1733f",
+        "size": 53332,
+        "sha256": "c48f718d5d1cb6ada4c84d06c354c00fbb7bbe15d072974a13b48bad00443088"
+      },
+      {
+        "path": "plugins/_official/examples/motion-showreel/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "28a5b5ca2f03962d6b77a198fce8494f7c1f7079",
+        "size": 180916,
+        "sha256": "04c3ddb8f08024ac35a1fc4be9e2ed604859039c5a3c57f4c93585afaa53532d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "a555954d73bd9a4faa834d4e1a93aa62ee3b764a",
+        "size": 106338,
+        "sha256": "c4491a0dc662ffe94745ad20aaa77561ca3af7b4843211c02bfcbf5f8fd1f8f8"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/fish-fine.png",
+        "mode": "100644",
+        "oid": "f567079a3c63bc53f11a3a1108c8ee794cbf1f63",
+        "size": 38587,
+        "sha256": "8b4b05e25806c084baaf3d62035fa3e6ae4d39b478019f9f5da50f0a884545b2"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/fish-line.png",
+        "mode": "100644",
+        "oid": "80451cdaf6be3a59901058e65b3e70c944d542f4",
+        "size": 29474,
+        "sha256": "e10e7d4fdd24911ab91c71c159b2129a7ca49a07c8fbd845b8d5eff1e19a6cbe"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/fish-scale.png",
+        "mode": "100644",
+        "oid": "841c2a399dc7121c869bd6689fcdfaabe9ec3f8a",
+        "size": 42135,
+        "sha256": "1f1078c66b39931a3fe4f02744f99589f0369f4a8e8d798a189fbb7e48ae0d0a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/Geist-400.ttf",
+        "mode": "100644",
+        "oid": "f63f0afc6390323715972b6645115485f37cc9f4",
+        "size": 169056,
+        "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"
+      },
+      {
+        "path": "plugins/_official/examples/motion-sky-water-tessellation/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "09dafbd94d26af2a1de9f76ee56b1a0572eaf3de",
+        "size": 168817,
+        "sha256": "3c1b0f267030d04bc23c8870eaa81ed41d0b724cf28b4f93b0ba86c20ba4270a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/eli-post.png",
+        "mode": "100644",
+        "oid": "890c1c2955ce926144cba1c9b6b65c2806c34a0d",
+        "size": 68441,
+        "sha256": "e118830859b392abbd3be20fa5948751527deb377ecbcd3848047fcf02af5797"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "3bb5803f8511319a6900b1723ffc14c6dc6940c8",
+        "size": 72435,
+        "sha256": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/InstrumentSerif-400-Italic.ttf",
+        "mode": "100644",
+        "oid": "192c3eda9864241ad280e9bcc84e258c80a4a588",
+        "size": 71592,
+        "sha256": "08939b8bdf534afec24ae0ef5e03f948940cd9a8fe08e7fecbad040e62327385"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/Inter-400.ttf",
+        "mode": "100644",
+        "oid": "4625c0d604b2aa29f1dcf3909735a3c5a559e465",
+        "size": 341288,
+        "sha256": "d8683ad704caf75457062713153ace3a868135126e94b6a87e6a5534b2f0d895"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/Inter-500.ttf",
+        "mode": "100644",
+        "oid": "f61f7a4e762539823c1ddfe80d229cc21fc1a7ee",
+        "size": 340948,
+        "sha256": "47563357f45002d9155a2ef1539a26d816089f61c6e809ec3bb67587c115022e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/Inter-600.ttf",
+        "mode": "100644",
+        "oid": "20f0cfbdf0ffffb18ce53194e834e3dd21ec2368",
+        "size": 341168,
+        "sha256": "8b333cef3edced29df1921120b072439c538fb731f6a41038cce261542252840"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/Inter-700.ttf",
+        "mode": "100644",
+        "oid": "8b582a4a53168e01009ed78c56be1c31332d450e",
+        "size": 341912,
+        "sha256": "1988073a2d4f5c2c886b970603e57399dd3ff0c9fc6e01cf999f96cb63170a9f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/mara-avatar.png",
+        "mode": "100644",
+        "oid": "c14d9ca89a25ddb03913026b844b6c7e68fce625",
+        "size": 11389,
+        "sha256": "4257f26f745aa04ef72ec8294b8c4bed7707f11a3485d64776ab29051800c7d1"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/mara-post.png",
+        "mode": "100644",
+        "oid": "425c72037939d3d9251c094ff44fba2a009cf57d",
+        "size": 207380,
+        "sha256": "620bd60c2c477fd8c736a2dd5b7e361f22fcc36eaa15722deec2b110dce653a4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/nora-post.png",
+        "mode": "100644",
+        "oid": "5584c3afed005e4085d3f73ef536190d6dfeed05",
+        "size": 52303,
+        "sha256": "b85593a925ed5e76b5ab88ce507c90b74b005d7b56037dc55dca2a6ef5bcee84"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/sam-post.png",
+        "mode": "100644",
+        "oid": "1ffa190f32b7230b8b7074ba03121379904102fc",
+        "size": 74650,
+        "sha256": "6b6bd2fee101704049bdb04d0dd190ea268abdbbf7631be228d74c2a6560fd2d"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "6e9e21ef4bca975903c8efccee0af063baadd71b",
+        "size": 363133,
+        "sha256": "de556515c171098f9b626b9f8cc3548f2f225f230ef7733b4aa986d1a759af92"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/superx-flame.png",
+        "mode": "100644",
+        "oid": "f7ad553a89ef7724118570dddddf07bf785bfdd1",
+        "size": 44031,
+        "sha256": "8850ba85a4c8efe50f34fe5069a804a1554f4c223c1f3ef1948bb5c762d0db90"
+      },
+      {
+        "path": "plugins/_official/examples/motion-superx-audience-growth/assets/x-mark.png",
+        "mode": "100644",
+        "oid": "9a252e5d2574da6895286c988cd60c2459124698",
+        "size": 10346,
+        "sha256": "acff1234266ab6384823d09ab963994d77f79bbe6953e8a145335c0aae5c147e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "15898a4d222968e256215fb5c6b6f3b4f7e5d4dc",
+        "size": 206947,
+        "sha256": "db2e72ca332cfc84767276e7a64c793970e903b8d2eeedb0f060655851f5c93c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/fox-coin.png",
+        "mode": "100644",
+        "oid": "5d037e94dbb71d2ab1e3c986c43858b4e9650f4a",
+        "size": 37503,
+        "sha256": "96f5a118f2fe5d0fc4d393546103ad5659f1e2e5a7d149a7479546572950783b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/fox-logo.png",
+        "mode": "100644",
+        "oid": "b95afb31c65396d325cb59483d67e55ed5e4401e",
+        "size": 17128,
+        "sha256": "65b8b41b14277630f57cc493d7c1f27972fff67f61fa6e45baf0baad66649962"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/fox-tickets.png",
+        "mode": "100644",
+        "oid": "dfd0c18b1437d67cf5a4f79c4ec77b144ca90d7e",
+        "size": 26637,
+        "sha256": "885a9ebbc565bb3e25bc7c046f9faa7ff6c4df6770d2df7deadea6e912a398ef"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/microphone.png",
+        "mode": "100644",
+        "oid": "400363f7166d73dfe352565cbd0b17f2881b43d8",
+        "size": 11524,
+        "sha256": "d8a957672f7a692ada393f53b3bce63f8b5d75cb69d213088ba34fff972d3836"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/Roboto-regular.ttf",
+        "mode": "100644",
+        "oid": "5522a368d9072fd88c299916e61fcff369949061",
+        "size": 488584,
+        "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/RobotoMono-regular.ttf",
+        "mode": "100644",
+        "oid": "f21d1d716bce3cc756bc618d32be71ce6f733f81",
+        "size": 183700,
+        "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "e1c28dfbb76ef4f1407912459cd72b4e5ecd211d",
+        "size": 926751,
+        "sha256": "e75e03ff24ebfb57dac1c394cf0b8035c048ad6a58ffb800cb7b647be045a22e"
+      },
+      {
+        "path": "plugins/_official/examples/motion-tixfox-ticket-promo/assets/ticket-qr.png",
+        "mode": "100644",
+        "oid": "98d29f57730e982779533a9705550fad29065810",
+        "size": 49485,
+        "sha256": "c8dd2ec6a0c14c17cfcfc4c821eb896ad5e651d8001a52a97bca8186801f40ed"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "9602aa9284078444da3e32903f773c80fe6175f5",
+        "size": 3881,
+        "sha256": "2804c45839b320463c761f8c812915f418b6d8919d32c3d72e4e3d74010e406b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/geist-medium.ttf",
+        "mode": "100644",
+        "oid": "72b72cf5da29aa5f796f69fb0b6c55cddd735a42",
+        "size": 35436,
+        "sha256": "6a868615700d57f9bc0dd789a2748ff9bcc19bc17927695b998b01d4d0d22618"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/geist-regular.ttf",
+        "mode": "100644",
+        "oid": "c4030f856685cae42e6b31b5b5b000b8da7e3daa",
+        "size": 35404,
+        "sha256": "e032eb160e81f82af36d5c0d3c8f6db940fbcbfe145b6f3ce8d7b0e49a570012"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/geist-semibold.ttf",
+        "mode": "100644",
+        "oid": "cc412fbdb0583937d598a7a7e600c3affe7b15e5",
+        "size": 35456,
+        "sha256": "763d6d0717c5793f9d8c993eb098bf9c048b6c6462b48cf7c1dd905e47b854a4"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-ui-morph/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "fb05f6465b72e3300b6f2c8501d306783ca2e3e2",
+        "size": 168691,
+        "sha256": "2dfacaac7bdc41cab4db549cbfdefd6ea875d4da383c7121aab21b5697d55ca3"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "504137052a230542bed5dd6aed7cd70462b7b233",
+        "size": 26771,
+        "sha256": "78817e6fd4b86633d622bb983d455485e2c12e1092898dc1a58c6654ca7602ee"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "14dd0a4853b3801f10d6bfb19798bd431b5e5841",
+        "size": 72214,
+        "sha256": "28033e449a31ebcc396e5be8b13b63152bf03094288fb5867034321927bce087"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/assets/short-stack-regular.ttf",
+        "mode": "100644",
+        "oid": "1f9689c6ac63844c642b9379612e3cdda081d2cd",
+        "size": 21516,
+        "sha256": "1ce5921cb2a0ab31ebc64909597b022368b43c885c17c622f4433228b45eb163"
+      },
+      {
+        "path": "plugins/_official/examples/motion-visual-lesson/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "350d921c5236bb4df05c1c8caaee51555c3f122d",
+        "size": 240789,
+        "sha256": "1edb7ec6de8f0600c2d6a0e4212344fbd54bb81dac71100ec3ecf9d5cef1dc47"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-0.png",
+        "mode": "100644",
+        "oid": "4a0acc3fa1f87f784d7e2ed64f4da05b2fba3b63",
+        "size": 34833,
+        "sha256": "8e4a6bdf38299201338ae0661c91f6f336802ee9ef7e04ac3443b311662b01ac"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-1.png",
+        "mode": "100644",
+        "oid": "7f1185962986856908c72bcace2813de1e074dc5",
+        "size": 38939,
+        "sha256": "19ae2058381cc2f175ff31d99183c131f0bb180bdb33818e3fc1ab9ebdb7280a"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-10.png",
+        "mode": "100644",
+        "oid": "040dd9da215cf8a0a35663488c40d861d4486a84",
+        "size": 30176,
+        "sha256": "dc975fada2cf35b3cf776b85cf24d387b205171cec91c2097fd76416907607e5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-11.png",
+        "mode": "100644",
+        "oid": "b450cd3e4feb701e7459db4bdaf4f93af36b1cb9",
+        "size": 30652,
+        "sha256": "22d5175ee14749013b6d73660848f1a79c386e38000e25e11862d40931a3d965"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-12.png",
+        "mode": "100644",
+        "oid": "09c79d8eebe56d6b231875c8184d43c6d19016bf",
+        "size": 33980,
+        "sha256": "bf91b9d16d0d5c99480d7bf70e570bb6bd4b1f732d657f7b49a7603748dfb3fd"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-13.png",
+        "mode": "100644",
+        "oid": "fe77a874f825832d5026e37470281b697044f365",
+        "size": 33360,
+        "sha256": "081ed46b85757aa2dfb4f6f75002548053d550d24176a842619ab27617c6764f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-14.png",
+        "mode": "100644",
+        "oid": "bbd9de2acf463c5c2758be042488f30eef529a88",
+        "size": 28315,
+        "sha256": "c5253b1eebd67d36bf6fec66e9c12eec7bbef0b16990e34bc72d2d25f2d87623"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-2.png",
+        "mode": "100644",
+        "oid": "efe5e5be2d9f1eec1b1d851637c6bd281d583470",
+        "size": 38571,
+        "sha256": "bfe19f6fb374e9c77f36b0ea27f763b3f9073ab7087d1feb035bec9bdb93f467"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-3.png",
+        "mode": "100644",
+        "oid": "50ad013a1403cd04a7fb67d2b967c737e628b9da",
+        "size": 40582,
+        "sha256": "9986389ba111e2e2da0d73584cf3149625d976212fd6ede4c7ddc0215765c538"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-4.png",
+        "mode": "100644",
+        "oid": "ac040c254616f1646cce0f46dcd6c6ab6843a146",
+        "size": 34260,
+        "sha256": "8747eb845b36a8aac5ab2672936bf8e80dd056523704b80c77e4e3edb254faaa"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-5.png",
+        "mode": "100644",
+        "oid": "8b6bbf1c9b60de7219d39170654d65a4ae9aa0b3",
+        "size": 35611,
+        "sha256": "15b49295c170d7c795fc1b02a68e12aa1513579e2a31be1ff29501ae3aae78d6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-6.png",
+        "mode": "100644",
+        "oid": "425bd5041a3586cf97beee89670d20fb7948f6a8",
+        "size": 33669,
+        "sha256": "dd6b2ee55d99782c73b8eb7a5c3d025f14609dfe6c977bf5496b407987764acc"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-7.png",
+        "mode": "100644",
+        "oid": "ea685512bb263e1c7322fef329a9583d376018bc",
+        "size": 31042,
+        "sha256": "c071de91e8a2479360f40b91b2556d9064968d324e3525fbc3a64257ebda7017"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-8.png",
+        "mode": "100644",
+        "oid": "1b1a27a96e33a7aa478ad5423925c821309506f0",
+        "size": 32732,
+        "sha256": "af075ca9358d757bf917645ac457355ebd2da92d6a84e588984a1b9fda369a2f"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/ask-9.png",
+        "mode": "100644",
+        "oid": "037c2bc5b488afef843e05e627b8fc79d8fe0795",
+        "size": 34741,
+        "sha256": "e222c2e6ec188cceba783cfabce050626dc1a222da4f249462a8e670c8daf073"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/bin.png",
+        "mode": "100644",
+        "oid": "217e66ccaf28f683dba6153128a75abf2bd3e272",
+        "size": 3702,
+        "sha256": "3b9cb87e066c55811afdbd80ee94bb6a0340e279cb8318e4b3e4f5522cb8fe9c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/brand-symbol.png",
+        "mode": "100644",
+        "oid": "1f127cac28f86546a1319ec578f1e18df59edd19",
+        "size": 15502,
+        "sha256": "cc7cb9b73a32cabebea72f6f2859b7126233900680439bb14b20711b02d7bc0b"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-0.png",
+        "mode": "100644",
+        "oid": "7eef9f990cda4e667b8b7fb518583d3a4c68b31a",
+        "size": 20136,
+        "sha256": "2ab3f05ffc2072681fde96ad422d87cb6be8a0dd5f79638dd6849eb984018b7c"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-1.png",
+        "mode": "100644",
+        "oid": "35dd197fc755c925375ae5934ba9f4181ee01e60",
+        "size": 72611,
+        "sha256": "9ccca395c4ed019f376cd9eeceb7b05faaa88e14a5f47853149041450e0ddabc"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-2.png",
+        "mode": "100644",
+        "oid": "62069d37d8c54078c8ce03e946f56a5bc7e79406",
+        "size": 42399,
+        "sha256": "36203c30d65862ab14dfc1f2ac17c3d351a7ccd14e572eefdab0c4eeaf7d2bf7"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-3.png",
+        "mode": "100644",
+        "oid": "dca0979e7e3f74db22a2ae9c4f068fc2d2a26128",
+        "size": 22567,
+        "sha256": "bc5ef87714e68ce112f9fd59c418c8e9c4f8a157cb166d2e37fbb0f2e50f4bfe"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-4.png",
+        "mode": "100644",
+        "oid": "4d64d4f58e7547f1aff4c12a26588a7a32b1aacc",
+        "size": 25318,
+        "sha256": "450e440baaa7b99c90cdd088e259cab7306ff2817b1562c8062e1db6dc415aed"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-5.png",
+        "mode": "100644",
+        "oid": "5e0a12e540cd634212a5659bfea2c56d635f1c9f",
+        "size": 24079,
+        "sha256": "f19e2f8bcae0232532709f3bdf0c8130e0c4c4e5d3a5c9419796049ff8669922"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-6.png",
+        "mode": "100644",
+        "oid": "1999ba87b5cd8c51d088e78f2750962456b151be",
+        "size": 61858,
+        "sha256": "15ced5efef8a10415c6ec554639b3296d652666fd34aa56f8f03610df47701ab"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cloud-7.png",
+        "mode": "100644",
+        "oid": "9f122de0722ff7b82cf8e77dca5963391261946b",
+        "size": 55761,
+        "sha256": "a885df8a16b122541dbedee704cab1d991064ab7ac432bb888d5150f36aeb570"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/computer.png",
+        "mode": "100644",
+        "oid": "4b560028b84c958cb4fd2a1a3c76ccce968035b6",
+        "size": 3342,
+        "sha256": "f5af22bc7f8f8c5eab24f734f8427838a739865bcfc112fb5b744c02cbb72cff"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/cover.jpg",
+        "mode": "100644",
+        "oid": "3c7a075bad8d80e62ea7941452ba221cc3801aa5",
+        "size": 102582,
+        "sha256": "3c69d151176ca515abbc6d516920b782580f244de2c8ca412bde918e7b221066"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/editor.png",
+        "mode": "100644",
+        "oid": "a0194e8476ca160b0931afd99d3a91344f88fbf0",
+        "size": 112817,
+        "sha256": "cb58e2e9ba08b2f581e7998ab4a244331b09d53d43e6b74e1845c3033060f058"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/gsap.min.js",
+        "mode": "100644",
+        "oid": "3bb5803f8511319a6900b1723ffc14c6dc6940c8",
+        "size": 72435,
+        "sha256": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/inter-variable.ttf",
+        "mode": "100644",
+        "oid": "047c92f6e2212473dc436020afed689527076d44",
+        "size": 876576,
+        "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/launch-ui.png",
+        "mode": "100644",
+        "oid": "3485bfff1f5b28b4f685ae055ef705e054808add",
+        "size": 218727,
+        "sha256": "f3918ccde36ba5cf49357e9faebf9f43f31d5bba37859b816422a651f0b8edf3"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/pixelify-sans.ttf",
+        "mode": "100644",
+        "oid": "2d7eb388ee499fbcf3e992723ec409c095640104",
+        "size": 79160,
+        "sha256": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+      },
+      {
+        "path": "plugins/_official/examples/motion-windows-studio-launch/assets/soundtrack.mp3",
+        "mode": "100644",
+        "oid": "3f909a954d16b8657d1dbbdff142a381bd8708d7",
+        "size": 1012027,
+        "sha256": "6d666e5ee31fa644c56ce06efc61cf40326b86e6dfa20c84c6dbd556fad60f4d"
+      }
+    ]
+  },
+  "templates": [
+    {
+      "id": "claude-agent-lab",
+      "title": "Claude Agent Lab",
+      "summary": "A continuous Claude Agent Lab workflow moves from reference analysis through data, story, motion and direction to delivery.",
+      "tags": [
+        "agent-workflow",
+        "data-visualization",
+        "claude",
+        "diagram",
+        "dashboard"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-claude-agent-lab/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-claude-agent-lab/UPSTREAM-SKILL.md",
+      "durationSec": 24.055873,
+      "width": 720,
+      "height": 900,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/francescoinweb3/status/2111393917899808880",
+        "credit": "@francescoinweb3"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/agent.png",
+          "assets/credit.png",
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "claude-design-team",
+      "title": "Claude Design Team",
+      "summary": "Claude turns one launch-video request into motion graphics with a full design team.",
+      "tags": [
+        "typography",
+        "product",
+        "collaboration"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-claude-design-team/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-claude-design-team/UPSTREAM-SKILL.md",
+      "durationSec": 22.616236,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/motion_so/status/2084690374833143893",
+        "credit": "@motion_so"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/animator-label.png",
+          "assets/claude-label.png",
+          "assets/colorist-label.png",
+          "assets/editor-label.png",
+          "assets/sound-label.png",
+          "assets/soundtrack.mp3",
+          "assets/typographer-label.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "distilbook-explainer",
+      "title": "DistilBook Explainer",
+      "summary": "DistilBook turns source material into illustrated explainer videos through upload, script editing and synchronized drawing.",
+      "tags": [
+        "product-demo",
+        "education",
+        "whiteboard",
+        "saas"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-distilbook-explainer/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-distilbook-explainer/UPSTREAM-SKILL.md",
+      "durationSec": 40.054422,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/ajith_io/status/2103469807375208546",
+        "credit": "@ajith_io"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/books.png",
+          "assets/brand-art.png",
+          "assets/factory.png",
+          "assets/format-art.png",
+          "assets/hindi.png",
+          "assets/leaf-factory.png",
+          "assets/plant.png",
+          "assets/soundtrack.mp3",
+          "assets/style-01.jpg",
+          "assets/style-02.jpg",
+          "assets/style-03.jpg",
+          "assets/style-04.jpg",
+          "assets/style-05.jpg",
+          "assets/style-06.jpg",
+          "assets/style-07.jpg",
+          "assets/style-08.jpg",
+          "assets/style-09.jpg",
+          "assets/style-10.jpg",
+          "assets/style-11.jpg",
+          "assets/style-12.jpg",
+          "assets/water.png",
+          "assets/your-logo.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "flowdrive-motion-reel",
+      "title": "Flowdrive Motion Reel",
+      "summary": "A Flowdrive showcase of uploads, streaming, global delivery and Webflow hosting.",
+      "tags": [
+        "hosting",
+        "particles",
+        "product"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-flowdrive-motion-reel/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-flowdrive-motion-reel/UPSTREAM-SKILL.md",
+      "durationSec": 15.146667,
+      "width": 846,
+      "height": 720,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/beamnxw/status/2110039251681218763",
+        "credit": "@beamnxw"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/agency-site.png",
+          "assets/flowdrive-logo.png",
+          "assets/footer.png",
+          "assets/showcase-header.png",
+          "assets/soundtrack.mp3",
+          "assets/timeline-panel.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "frames",
+      "title": "Motion Frames",
+      "summary": "A single-frame motion-design composition with looping CSS animations — rotating type ring, animated globe, ticking timer, parallax labels. Renders as a hero video poster you can hand straight to HyperFrames or any keyframe-based exporter. Use when the brief asks for \"motion design\", \"animated hero\", \"loop\", \"video poster\", \"title card\", or pairs Open Claude Design with HyperFrames for a kinetic export.",
+      "tags": [
+        "prototype",
+        "marketing",
+        "web",
+        "desktop",
+        "motion-graphic",
+        "animated-hero",
+        "loop-animation",
+        "video-poster",
+        "title-card",
+        "hyperframes",
+        "kinetic-typography",
+        "untitled"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-frames/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-frames/UPSTREAM-SKILL.md",
+      "durationSec": null,
+      "width": null,
+      "height": null,
+      "soundtrack": false,
+      "source": {
+        "url": null,
+        "credit": null
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "future",
+      "title": "The Future Is Already Here",
+      "summary": "A 20-second electric-blue tech reel, rebuilt from the viral original: 3D cubes, a word tunnel, liquid chrome type, a FUTURE.EXE desktop, a countdown, glass objects and a chrome FUTURE hero, cut to 120 BPM.",
+      "tags": [
+        "tech",
+        "3d",
+        "kinetic-typography",
+        "viral-remake"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-future/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-future/UPSTREAM-SKILL.md",
+      "durationSec": 20,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://www.douyin.com/video/7690393045783346918",
+        "credit": null
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "kinetic-motion-designer",
+      "title": "Kinetic Motion Designer",
+      "summary": "CLAUDE demonstrates animation principles in a kinetic designer reel.",
+      "tags": [
+        "typography",
+        "portfolio"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-kinetic-motion-designer/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-kinetic-motion-designer/UPSTREAM-SKILL.md",
+      "durationSec": 15.061333,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/himanshutwtxs/status/2103495232637882858",
+        "credit": "@himanshutwtxs"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "mind-clarity-journey",
+      "title": "Mind Clarity Journey",
+      "summary": "A silhouette film about clarity, growth and focus, from a sunlit mind to an open doorway.",
+      "tags": [
+        "editorial",
+        "silhouette",
+        "mindfulness",
+        "abstract"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-mind-clarity-journey/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-mind-clarity-journey/UPSTREAM-SKILL.md",
+      "durationSec": 10.3561,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/higgsfield/status/2055166020831301636",
+        "credit": "@higgsfield"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/portal-art.png",
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "opus-design-lab",
+      "title": "Opus Motion Design Lab",
+      "summary": "A 15-second interactive motion-design lab for OPUS 5.5, demonstrating spacing, typography, motion blur, easing, follow-through and anticipation before revealing motion designer CLAUDE.",
+      "tags": [
+        "creative-coding",
+        "portfolio",
+        "educational",
+        "web-interface",
+        "kinetic-typography"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-opus-design-lab/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-opus-design-lab/UPSTREAM-SKILL.md",
+      "durationSec": 15.125,
+      "width": 720,
+      "height": 916,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/beamnxw/status/2112180280110776797",
+        "credit": "@beamnxw"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/anthropic-card.png",
+          "assets/claude-code-card.png",
+          "assets/preview-strip.png",
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "product-promo",
+      "title": "Product Promo",
+      "summary": "A 15-second product promo rebuilt from the viral original with a fictional brand: a halftone mascot asks \"Got something to sell?\", product cards pop onto blue, a phone store fills in, a checkout board is stamped \"Handled.\" and the wordmark closes it.",
+      "tags": [
+        "product-promo",
+        "halftone",
+        "ui-motion",
+        "viral-remake"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-product-promo/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-product-promo/UPSTREAM-SKILL.md",
+      "durationSec": 15,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/achxvi/status/2103918792845963545",
+        "credit": "@achxvi"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "prompt-motion-gallery",
+      "title": "Prompt Motion Gallery",
+      "summary": "Browse Prompt Motion and explore its morphing player and photo print demos.",
+      "tags": [
+        "gallery",
+        "ui",
+        "morph",
+        "screen-recording"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-prompt-motion-gallery/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-prompt-motion-gallery/UPSTREAM-SKILL.md",
+      "durationSec": 15.189333,
+      "width": 1868,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/0xMovez/status/2108170313557016623",
+        "credit": "@0xMovez"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/album.png",
+          "assets/avatar-ajith_io.png",
+          "assets/avatar-alex_prompter.png",
+          "assets/avatar-davidmarcus.png",
+          "assets/avatar-emollick.png",
+          "assets/avatar-gabrielbuzziv.png",
+          "assets/avatar-himanshutwtxs.png",
+          "assets/avatar-itsolehmann.png",
+          "assets/avatar-jacksonfall.png",
+          "assets/avatar-kloss_xyz.png",
+          "assets/avatar-LexnLin.png",
+          "assets/avatar-LinearUncle.png",
+          "assets/avatar-Majin_AppSheet.png",
+          "assets/avatar-Ror_Fly.png",
+          "assets/avatar-sab8a.png",
+          "assets/avatar-samuel_yostt.png",
+          "assets/avatar-shneural.png",
+          "assets/avatar-stephanlivera.png",
+          "assets/avatar-steventey.png",
+          "assets/avatar-tdinh_me.png",
+          "assets/avatar-thatyto_dev.png",
+          "assets/avatar-thismacapital.png",
+          "assets/avatar-ultimaxbt.png",
+          "assets/avatar.png",
+          "assets/door.png",
+          "assets/newsletter.png",
+          "assets/photo-arch.png",
+          "assets/photo-cyclist.png",
+          "assets/photo-earth.png",
+          "assets/photo-green.png",
+          "assets/photo-nebula.png",
+          "assets/photo-portrait.png",
+          "assets/photo-sunset.png",
+          "assets/photo-valley.png",
+          "assets/soundtrack.mp3",
+          "assets/tile-ascii.png",
+          "assets/tile-ball.png",
+          "assets/tile-blue.png",
+          "assets/tile-claude.png",
+          "assets/tile-creator.png",
+          "assets/tile-dis.png",
+          "assets/tile-drop.png",
+          "assets/tile-every.png",
+          "assets/tile-icons.png",
+          "assets/tile-japan.png",
+          "assets/tile-launch.png",
+          "assets/tile-math.png",
+          "assets/tile-money.png",
+          "assets/tile-motion.png",
+          "assets/tile-move.png",
+          "assets/tile-negroni.png",
+          "assets/tile-play.png",
+          "assets/tile-price.png",
+          "assets/tile-prompter.png",
+          "assets/tile-purple.png",
+          "assets/tile-spark.png",
+          "assets/tile-theatre.png",
+          "assets/tile-wire.png",
+          "assets/tile-woman.png",
+          "assets/ui-photo-code.png",
+          "assets/ui-photo-long.png",
+          "assets/ui-photo-scroll.png",
+          "assets/ui-photo-short.png",
+          "assets/ui-player-code.png",
+          "assets/ui-player-long.png",
+          "assets/ui-player-scroll.png",
+          "assets/ui-player-short.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "semantic-color-stripes",
+      "title": "Semantic Color Stripes",
+      "summary": "A live word-to-palette study, from tomato and neon tokyo to sunlight and stormclouds.",
+      "tags": [
+        "generative",
+        "color",
+        "typography"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-semantic-color-stripes/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-semantic-color-stripes/UPSTREAM-SKILL.md",
+      "durationSec": 65.283333,
+      "width": 1018,
+      "height": 720,
+      "soundtrack": false,
+      "source": {
+        "url": "https://x.com/mattdesl/status/2100899669802963060",
+        "credit": "@mattdesl"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "showreel",
+      "title": "Motion Designer Showreel",
+      "summary": "A 15-second motion designer showreel at 128 BPM, rebuilt from the viral original: an Open Design mark opener, a stretching wordmark, six easing curves, a morphing shape, a truchet field, a 3D point cloud, kinetic type and an end card.",
+      "tags": [
+        "showreel",
+        "kinetic-typography",
+        "shape-morph",
+        "viral-remake"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-showreel/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-showreel/UPSTREAM-SKILL.md",
+      "durationSec": 15,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/stephanlivera/status/2103315922098470926",
+        "credit": "@stephanlivera"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "sky-water-tessellation",
+      "title": "Sky and Water",
+      "summary": "An engraved flock and school of fish flow through a black-and-cream tessellation.",
+      "tags": [
+        "tessellation",
+        "engraving",
+        "nature"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-sky-water-tessellation/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-sky-water-tessellation/UPSTREAM-SKILL.md",
+      "durationSec": 4.266667,
+      "width": 1080,
+      "height": 1080,
+      "soundtrack": false,
+      "source": {
+        "url": "https://x.com/akella/status/2107764940954091531",
+        "credit": "@akella"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/fish-fine.png",
+          "assets/fish-line.png",
+          "assets/fish-scale.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "superx-audience-growth",
+      "title": "SuperX Audience Growth",
+      "summary": "SuperX showcases viral discovery, writing, scheduling and audience growth in a fiery product promo.",
+      "tags": [
+        "产品宣传",
+        "社交媒体",
+        "增长",
+        "黑红",
+        "三维动效"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-superx-audience-growth/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-superx-audience-growth/UPSTREAM-SKILL.md",
+      "durationSec": 15.061333,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/robj3d3/status/2103875898349088830",
+        "credit": "@robj3d3"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/eli-post.png",
+          "assets/mara-avatar.png",
+          "assets/mara-post.png",
+          "assets/nora-post.png",
+          "assets/sam-post.png",
+          "assets/soundtrack.mp3",
+          "assets/superx-flame.png",
+          "assets/x-mark.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "tixfox-ticket-promo",
+      "title": "TixFox Ticket Promo",
+      "summary": "TixFox presents affordable event ticketing, from creating an event to checking in guests.",
+      "tags": [
+        "票务",
+        "产品演示",
+        "狐狸",
+        "网点",
+        "动效"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-tixfox-ticket-promo/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-tixfox-ticket-promo/UPSTREAM-SKILL.md",
+      "durationSec": 38.549333,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/achxvi/status/2108212570096038173",
+        "credit": "@achxvi"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/fox-coin.png",
+          "assets/fox-logo.png",
+          "assets/fox-tickets.png",
+          "assets/microphone.png",
+          "assets/soundtrack.mp3",
+          "assets/ticket-qr.png"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "ui-morph",
+      "title": "One-Shape UI Motion",
+      "summary": "A 14-second code-only UI motion piece, rebuilt from the viral original: one shape morphs from a button into a loader, player, slider, toggle, tabs, chart, command palette and toast, driven by a cursor at 120 BPM.",
+      "tags": [
+        "ui-animation",
+        "interaction",
+        "product",
+        "viral-remake"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-ui-morph/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-ui-morph/UPSTREAM-SKILL.md",
+      "durationSec": 14,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/twoclipping/status/2103273003555402193",
+        "credit": "@twoclipping"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "visual-lesson",
+      "title": "Bring Ideas to Life",
+      "summary": "A 20-second paper-cutout story: a girl asks OpenDesign what it can design. Interactive prototypes, websites, PPT, posters and motion films unfold into a book of possibilities. It starts with your idea.",
+      "tags": [
+        "paper-cutout",
+        "storytelling",
+        "illustration",
+        "viral-remake"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-visual-lesson/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-visual-lesson/UPSTREAM-SKILL.md",
+      "durationSec": 20,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/kevin_t_ngo/status/2102437977435893771",
+        "credit": "@kevin_t_ngo"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    },
+    {
+      "id": "windows-studio-launch",
+      "title": "Windows Studio Launch",
+      "summary": "HyperFrames Studio launches on Windows through nostalgic desktops, community requests, an installer and playful error dialogs.",
+      "tags": [
+        "windows",
+        "retro",
+        "product-launch",
+        "desktop",
+        "hyperframes"
+      ],
+      "composition": "upstream/plugins/_official/examples/motion-windows-studio-launch/example.html",
+      "guide": "upstream/plugins/_official/examples/motion-windows-studio-launch/UPSTREAM-SKILL.md",
+      "durationSec": 50.533333,
+      "width": 1920,
+      "height": 1080,
+      "soundtrack": true,
+      "source": {
+        "url": "https://x.com/HyperFrames_/status/2114773205651275793",
+        "credit": "@HyperFrames_"
+      },
+      "rights": {
+        "code": "Apache-2.0",
+        "referenceMedia": [
+          "assets/ask-0.png",
+          "assets/ask-1.png",
+          "assets/ask-10.png",
+          "assets/ask-11.png",
+          "assets/ask-12.png",
+          "assets/ask-13.png",
+          "assets/ask-14.png",
+          "assets/ask-2.png",
+          "assets/ask-3.png",
+          "assets/ask-4.png",
+          "assets/ask-5.png",
+          "assets/ask-6.png",
+          "assets/ask-7.png",
+          "assets/ask-8.png",
+          "assets/ask-9.png",
+          "assets/bin.png",
+          "assets/brand-symbol.png",
+          "assets/cloud-0.png",
+          "assets/cloud-1.png",
+          "assets/cloud-2.png",
+          "assets/cloud-3.png",
+          "assets/cloud-4.png",
+          "assets/cloud-5.png",
+          "assets/cloud-6.png",
+          "assets/cloud-7.png",
+          "assets/computer.png",
+          "assets/editor.png",
+          "assets/launch-ui.png",
+          "assets/soundtrack.mp3"
+        ],
+        "referenceMediaCommercialUse": false
+      }
+    }
+  ],
+  "boundary": {
+    "mode": "reference-material",
+    "rendersOrChecksTemplates": false,
+    "executesUpstreamScripts": false,
+    "referenceMedia": "Soundtracks and reference crops belong to each template's credited source film. They are kept as upstream shipped them for study and reconstruction; they carry no licence from this package and must not ship in commercial work."
+  }
+}

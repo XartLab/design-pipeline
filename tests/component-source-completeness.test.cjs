@@ -37,6 +37,10 @@ function independentSources() {
     // a neutral guide, and the QA former-name rule keeps its upstream name (and so its repository
     // URL) out of this catalog; tests/design-direction-library.test.cjs covers its provenance.
     if (manifest.schema === "design-pipeline.direction-library-source.v1") continue;
+    // The motion composition templates are film references opened by `film templates`, not a
+    // component source, and their repository is already the brand design systems' canonical
+    // source record; tests/motion-templates.test.cjs covers their provenance.
+    if (manifest.schema === "design-pipeline.motion-template-source.v1") continue;
     if (Array.isArray(manifest.packs)) {
       const excluded = new Set((manifest.excluded || []).map(({ id }) => id));
       const packs = manifest.packs.filter(({ id }) => !excluded.has(id));
