@@ -47,11 +47,11 @@ or replacement; failed processing cleans newly created files and preserves suppl
 The stdout measurements are diagnostics, not another receipt. Use existing `verify audio` and
 listen with the picture; duration/level measurements do not verify speech accuracy or quality.
 
-Speech synthesis, voice training, private media configuration and a voice registry are not
-shipped; the [voice configuration note](../../references/art-motion/methods/voice-configuration.md)
-is reference only. This entry does not connect a voice provider, train, upload or request
-credentials. If new speech is needed, use an actually available, explicitly selected tool under
-the task's existing authorization; absent backend access remains a missing input.
+This entry does not synthesize, train, upload or request credentials. New narration comes from
+`audio speak` with a local engine, voice placement from `audio treat` and the soundtrack from
+`audio mix` ([voice and mix](../../references/voice-and-mix.md)); the
+[voice configuration note](../../references/art-motion/methods/voice-configuration.md) covers
+when to ask and what to record.
 
 ## Key and split supplied artwork
 

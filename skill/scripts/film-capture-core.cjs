@@ -11,6 +11,7 @@ const { pathToFileURL } = require("node:url");
 const { spawnSync } = require("node:child_process");
 const { fail } = require("./contract-utils.cjs");
 const { resolveBrowser } = require("./browser-locate.cjs");
+const { decodePng } = require("./png-core.cjs");
 
 const SCOPE = "film capture";
 const PROBE = path.join(__dirname, "../references/film-choreography/timeline-probe.js");
@@ -137,8 +138,40 @@ async function captureLayout(compositionFile, times, options = {}) {
   const size = file && fs.existsSync(file) ? canvasSize(fs.readFileSync(file, "utf8")) : { width: 1920, height: 1080 };
   return withComposition(compositionFile, { ...options, viewport: size }, async (page, compositionId) => {
     await page.addScriptTag({ content: fs.readFileSync(LAYOUT_PROBE, "utf8") });
-    return page.evaluate((id, at) => window.FilmLayoutProbe.sample(window.__timelines[id], at), compositionId, times);
+    const layout = await page.evaluate((id, at) => window.FilmLayoutProbe.sample(window.__timelines[id], at), compositionId, times);
+    return { ...layout, determinism: await seekDeterminism(page, compositionId, times) };
   });
+}
+
+// A frame must not depend on the order it was reached in: the renderer seeks frames out of order
+// and in parallel workers. Three times are shot seeking forward from the start, then again seeking
+// backward from the end; a frame that differs in more than DETERMINISM_SHARE of its pixels (any
+// channel off by more than 8) carries state from earlier frames (Math.random or Date.now in an
+// update, an accumulator, a one-way flag, a CSS animation on the wall clock).
+const DETERMINISM_SHARE = 0.002;
+async function seekDeterminism(page, compositionId, times) {
+  const sorted = [...new Set(times)].sort((a, b) => a - b);
+  const picks = [...new Set([0.25, 0.5, 0.75].map((q) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]))];
+  const seek = (at) => page.evaluate((id, t) => window.FilmLayoutProbe.seekTo(window.__timelines[id], t), compositionId, at);
+  const shoot = async (at) => {
+    await seek(at);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    return decodePng(Buffer.from(await page.screenshot({ type: "png" })), `seek ${at}s`);
+  };
+  const forward = [];
+  for (const at of picks) forward.push(await shoot(at));
+  await seek(await page.evaluate((id) => Number(window.__timelines[id].duration()) || 0, compositionId));
+  const backward = new Map();
+  for (const at of [...picks].reverse()) backward.set(at, await shoot(at));
+  await seek(0);
+  const changed = (a, b) => {
+    if (a.width !== b.width || a.height !== b.height) return 1;
+    let count = 0;
+    for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) > 8 || Math.abs(a.data[i + 1] - b.data[i + 1]) > 8 || Math.abs(a.data[i + 2] - b.data[i + 2]) > 8) count += 1;
+    return count / (a.width * a.height);
+  };
+  const mismatches = picks.map((at, index) => ({ atSec: at, changedShare: Number(changed(forward[index], backward.get(at)).toFixed(4)) })).filter((entry) => entry.changedShare > DETERMINISM_SHARE);
+  return { times: picks, orders: ["forward from the start", "backward from the end"], mismatches };
 }
 
 function canvasSize(html) {

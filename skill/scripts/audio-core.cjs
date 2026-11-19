@@ -20,6 +20,9 @@ const TARGETS = {
   web: { lufs: -14, tolerance: 1.5, truePeak: -1 },
   podcast: { lufs: -16, tolerance: 1.5, truePeak: -1 },
   broadcast: { lufs: -23, tolerance: 1, truePeak: -1 },
+  // A dialogue or narration stem before the mix (audio speak, audio treat): quieter than delivery,
+  // so the mix has room to sit music and effects under it.
+  voice: { lufs: -20, tolerance: 1.5, truePeak: -1 },
 };
 const RATE = 48000;
 const WINDOW = 0.05;
@@ -377,4 +380,4 @@ function masterAudio(input, output, options = {}) {
   return { status: "mastered", input, output, target: targetName, normalization: mode || "unknown", limiterDb, measuredInput: { integratedLufs: Number(inputMeasured.input_i), truePeakDbtp: Number(inputMeasured.input_tp), loudnessRangeLu: Number(inputMeasured.input_lra) }, fadeOutSec: fade || 0, warnings };
 }
 
-module.exports = { SCHEMA, FIX, TARGETS, checkAudio, masterAudio };
+module.exports = { SCHEMA, FIX, TARGETS, checkAudio, loudness, masterAudio };

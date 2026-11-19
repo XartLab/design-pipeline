@@ -13,6 +13,8 @@ const { withFix } = require("./film-hints.cjs");
 const { installCommand } = require("./install-hints.cjs");
 const { checkCuts, checkParity, validateCuts } = require("./film-cut-core.cjs");
 const { compareRenderWithReference, validateReferenceAnalysis } = require("./film-reference-core.cjs");
+const { videoPictureChecks } = require("./picture-qc-core.cjs");
+const { checkWords } = require("./words-core.cjs");
 
 const STORYBOARD_SCHEMA = "design-pipeline.film-storyboard.v1";
 const RENDER_SCHEMA = "design-pipeline.film-render-evidence.v1";
@@ -38,7 +40,14 @@ const PLACEHOLDER = /^(tbd|todo|n\/?a|none|-|\.\.\.|placeholder)$/i;
 const FRAME_TOLERANCE_SEC = 0.05;
 const MAX_HOLD_SHARE = 0.25;
 // These are review prompts, not universal laws of animation or editing.
-const RHYTHM_WARNINGS = new Set(["uniform-cadence", "no-rest", "hold-dominant", "hold-chain", "slideshow-handoffs", "sound-unbound", "voiceover-unbound"]);
+const RHYTHM_WARNINGS = new Set(["uniform-cadence", "no-rest", "hold-dominant", "hold-chain", "slideshow-handoffs", "sound-unbound", "voiceover-unbound", "sound-risers-many", "sound-on-every-cut", "sound-thin", "end-card-long"]);
+// Sound and ending budgets (from cinecode's render checks): a riser into a hit is one of a film's one
+// or two big moments, a designed sound on nearly every cut is clutter, a film whose events land in
+// silence reads unfinished (about one event sound every 4 s), and a short film's end card holds 2.5-4 s.
+const RISERS_PER_SEC = 1 / 30;
+const CUT_SOUND_SHARE = 0.7;
+const EVENT_SOUND_EVERY_SEC = 4;
+const END_CARD_MAX_SEC = 4;
 const MATERIAL_REQUIREMENTS = ["solid-depth", "bevel", "clearcoat", "view-dependent-color", "surface-relief"];
 const RENDER_ROUTES = ["dom", "canvas2d", "css3d", "webgl", "blender", "footage"];
 // Product-promo admission (storyboard.productSource): a product-launch-video film is evaluated
@@ -499,7 +508,23 @@ function checkStoryboard(board, options = {}) {
     if (!cues.some((cue) => cue.kind === "entry")) add("sound-no-entry", "scored film must declare a music entry cue");
     const accented = actionBeats.filter((beat) => (beat.soundCues ?? []).length > 0).length;
     if (actionBeats.length && accented / actionBeats.length < 0.5) add("sound-unbound", `${accented}/${actionBeats.length} action beats bind a sound cue`);
+    const risers = cues.filter((cue) => cue.kind === "riser").length;
+    const riserMax = Math.max(2, Math.round(total * RISERS_PER_SEC));
+    if (risers > riserMax) add("sound-risers-many", `${risers} riser cues in ${total}s (at most ${riserMax})`);
+    const cutTimes = transitions.filter((beat) => CUT_HANDOFFS.has(beat.handoff)).map((beat) => beat.startSec);
+    const designed = cues.filter((cue) => cue.kind === "impact" || cue.kind === "accent" || cue.kind === "riser");
+    const soundedCuts = cutTimes.filter((at) => designed.some((cue) => Math.abs(cue.atSec - at) <= 0.15)).length;
+    if (cutTimes.length >= 4 && soundedCuts / cutTimes.length > CUT_SOUND_SHARE) add("sound-on-every-cut", `${soundedCuts} of ${cutTimes.length} cuts carry an impact, accent or riser cue`);
+    const events = cues.filter((cue) => cue.kind === "impact" || cue.kind === "accent").length;
+    const eventMin = Math.max(3, Math.round(total / EVENT_SOUND_EVERY_SEC));
+    if (events < eventMin) add("sound-thin", `${events} impact or accent cues in ${total}s (at least ${eventMin}: about one every ${EVENT_SOUND_EVERY_SEC} s)`);
   }
+  // Narration lines bound by film voiceover --script carry their text in the cue note.
+  const spoken = cues.filter((cue) => cue.kind === "voiceover" && cue.note && !/^narration phrase \d+ of \d+$/.test(cue.note));
+  const writing = spoken.length ? checkWords(spoken.map((cue) => ({ id: cue.id, text: cue.note, kind: "narration", atSec: cue.atSec, endSec: cue.endSec })), { durationSec: total }) : null;
+  if (writing) findings.push(...writing.findings);
+  const ending = beats[beats.length - 1];
+  if (total <= 90 && beats.length >= 3 && (ending.role === "brand-hold" || ending.role === "title-hold") && ending.endSec - ending.startSec > END_CARD_MAX_SEC + 0.05) add("end-card-long", `the end card holds ${(ending.endSec - ending.startSec).toFixed(1)}s (2.5-${END_CARD_MAX_SEC} s in a short film)`, ending.id);
 
   // Cut sheet: structure findings fail like beat findings; parity findings are warnings unless parityStrict.
   let parity;
@@ -527,6 +552,7 @@ function checkStoryboard(board, options = {}) {
     },
     ...(admission.required ? { admission } : {}),
     ...(parity ? { parity } : {}),
+    ...(writing?.budget ? { narrationBudget: writing.budget } : {}),
     creativeAcceptance: "not-assessed",
   };
 }
@@ -794,8 +820,15 @@ function contactSheet(video, beats, outDir, tools, extraSamples = {}, media = nu
   const columns = Math.min(4, frames.length);
   const rows = Math.ceil(frames.length / columns);
   const sheet = path.join(outDir, "contact-sheet.png");
-  run(tools.ffmpeg, ["-hide_banner", "-loglevel", "error", "-y", "-framerate", "1", "-i", path.join(outDir, "beat-%03d.png"), "-vf", `tile=${columns}x${rows}:padding=8:margin=8`, "-frames:v", "1", sheet]);
-  return { frames, extras, sheet: path.basename(sheet) };
+  const tile = (file, width) => run(tools.ffmpeg, ["-hide_banner", "-loglevel", "error", "-y", "-framerate", "1", "-i", path.join(outDir, "beat-%03d.png"), "-vf", `${width ? `scale=${width}:-2,` : ""}tile=${columns}x${rows}:padding=8:margin=8`, "-frames:v", "1", file]);
+  tile(sheet);
+  // The same midpoints at the width a phone shows a landscape film (390 px) and at feed-thumbnail
+  // size (160 px): type and subject that do not read there do not read for most viewers.
+  const phone = path.join(outDir, "phone-sheet.png");
+  const thumb = path.join(outDir, "thumb-sheet.png");
+  tile(phone, 390);
+  tile(thumb, 160);
+  return { frames, extras, sheet: path.basename(sheet), phoneSheet: path.basename(phone), thumbSheet: path.basename(thumb) };
 }
 
 function evaluateFilmRender(board, video, options = {}) {
@@ -878,6 +911,10 @@ function evaluateFilmRender(board, video, options = {}) {
     if (entry.role === "action" && beat.endSec - beat.startSec >= 0.5 && entry.changedShare < FROZEN_SHARE) add("render-static-beat", `action beat ${entry.beatId} is frozen in the render (${(entry.changedShare * 100).toFixed(3)}% of pixels change per frame)`);
   }
   craftChecks(board, motion, add);
+  // What a viewer sees on a phone: too dark, AI palette, colourless, blank stretches, one-frame pops,
+  // repeats, frozen stretches, a slow open, camera-only action. Each finding carries its own fix.
+  const picture = options.picture === false ? null : videoPictureChecks(video, { ...tools, media, beats: board.beats, motion, endState: board.endState });
+  if (picture) findings.push(...picture.findings);
 
   // Reference comparison: structural difference from storyboard.referenceAnalysis. Its findings warn
   // unless parityStrict; frame-pair scores never change the result.
@@ -901,6 +938,7 @@ function evaluateFilmRender(board, video, options = {}) {
     motion: beatMotion,
     stillness,
     carryBreaks,
+    ...(picture ? { picture: picture.metrics } : {}),
     ...(reference ? { reference } : {}),
     contactSheet: sheet,
     creativeAcceptance: "not-assessed",

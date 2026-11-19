@@ -63,6 +63,10 @@ const HINTS = {
     "sound-unbound": "Review how the musical phrase relates to the actions. Bind cues where a specific accent is intended; record sustained or contrapuntal relationships in note or sound.md instead of adding accents to meet a quota.",
     "uniform-cadence": "Review the regular pulse against the reference and intended phrase. Keep deliberate repetition; redistribute time if every action has accidental equal weight. No beat-length ratio establishes quality.",
     "no-rest": "Review legibility and tension at speed. Add a held pose or holdSec where an idea needs to land, or retain deliberate uninterrupted momentum; do not add a rest just to satisfy a number.",
+    "sound-risers-many": "Keep risers for the film's one or two big moments (a riser into a hit); score the other builds with the music and the picture's own sounds.",
+    "sound-on-every-cut": "Let most cuts ride on the music; keep designed sounds (impact, accent, riser) for the cuts that carry meaning.",
+    "sound-thin": "Give each thing that lands, slams, draws or breaks on screen its own sound: add impact or accent cues at those moments and bind them to their beats (about one every 4 s), or set sound.mode with the reason the film is music-only.",
+    "end-card-long": "Hold the end card 2.5-4 s: start it later and give the seconds before it to the payoff.",
   },
   timeline: {
     "duration-mismatch": "Make the timeline's total length equal storyboard durationSec; extend the last tween or trim late tweens.",

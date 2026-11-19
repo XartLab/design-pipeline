@@ -1091,6 +1091,48 @@ media is copied or shipped.
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at
   `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73`, MIT, Copyright (c) 2026 Iven Xu.
 
+## Concept distillations (2026-11-19)
+
+Project-owned guide text and code written in this repository's words; no upstream text, code or
+media is copied or shipped.
+
+- Voice treatment and the stem mix in `skill/scripts/audio-mix-core.cjs` and
+  `skill/references/voice-and-mix.md` (clean, then a medium, then a space or a recorded impulse
+  response; dialogue, foley, sfx, ambience and music buses with fixed offsets, music ducked under
+  dialogue, a peak limiter, a voice-over-bed margin and layers just off a cut): from
+  https://github.com/sarpstar/cinecode at `c8a3e7552699360a2b0142c9620882af2069eedb`, MIT,
+  Copyright (c) 2026 Sarp Yıldız. Ideas and numbers only; the filters and checks are written here.
+- Picture checks in `skill/scripts/picture-qc-core.cjs` and `skill/references/picture-checks.md`
+  (too dark by L*, the blue-to-violet ground, colourless films, blank stretches, one-frame pops,
+  repeated pictures, a still open, subject action once the camera move is removed, phone-width
+  sheets) and the storyboard's sound and end-card budgets in `skill/scripts/film-core.cjs`: from
+  cinecode's `scripts/qc.py`, `scripts/scene_check.py` and `scripts/make.py` at the same revision.
+  Thresholds restated; the code is written here.
+- Footage edit in `skill/scripts/footage-core.cjs` and `skill/references/footage-edit.md` (pause
+  trims to a breath with their numbers, flagged stutters, retakes and false starts cut only on
+  approval, words retimed for captions, lyrics aligned to sung words): from cinecode's
+  `scripts/footage_cut.py`, `scripts/captions.py` and `scripts/lyrics_align.py` at the same
+  revision, which credit nateherkai/herk-edit-kit (MIT) for the thresholds. The code is written here.
+- Look measurement in `skill/scripts/look-core.cjs` (a reference still's palette, key, contrast,
+  saturation and warmth as the starting values of a look): the idea of cinecode's
+  `scripts/direction.py measure` at the same revision; the CIELAB measures and the comparison are
+  written here.
+- Writing budgets, the dash rule and the idea process in `skill/scripts/words-core.cjs`,
+  `skill/scripts/spark-core.cjs` and `skill/references/words-and-ideas.md` (narration at about
+  runtime x 4/3 words, 9 words a line, 6 words a card for 0.6 s + 0.25 s a word, discard the first
+  three ideas, the prediction test, the overlap check, the cold read, dealt sparks): from cinecode's
+  `references/writing.md`, `references/film-mode.md` and `scripts/words_check.py` at the same
+  revision. The English and Chinese pattern lists and the spark bank are written here.
+- The blind viewer in `skill/references/film-viewer.md` and the review step in
+  `skill/scripts/workflows/film.cjs` (a fresh viewer given only the draft, its sheets and the audio
+  numbers; one sentence from the thumbnails and one after a muted watch; the three biggest problems;
+  a verdict whose red items are fixed before the owner sees the draft): from cinecode's
+  `templates/quick/REVIEWER.md` and `engine.md` at the same revision. The report format and how
+  `next` reads it are written here.
+- Local speech in `skill/scripts/speech-core.cjs` runs engines the owner installs (Windows SAPI,
+  macOS `say`, espeak-ng, Piper, sherpa-onnx); none is distributed, and each voice keeps its own
+  licence, which `audio speak --license` records.
+
 ## Template bank: measured references and named fonts (2026-11-04)
 
 `skill/tools/template-bank/` holds project-owned layout templates. Their proportions and colour

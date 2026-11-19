@@ -22,11 +22,12 @@ function runDoctor(args, extra = {}) {
 }
 
 const missingTool = () => { throw Object.assign(new Error("not found"), { code: "TOOL_MISSING" }); };
-const nothingFound = { locateBrowser: missingTool, findBlender: missingTool, probeTool: () => null };
+const nothingFound = { locateBrowser: missingTool, findBlender: missingTool, probeTool: () => null, speechEngines: () => [{ engine: "system", path: null }, { engine: "piper", path: null }, { engine: "sherpa", path: null }] };
 const everythingFound = {
   locateBrowser: () => ({ executable: "/usr/bin/chromium", source: "chromium" }),
   findBlender: () => ({ path: "/usr/bin/blender", version: "4.2.1", major: 4, minor: 2 }),
   probeTool: () => "7.0",
+  speechEngines: () => [{ engine: "system", path: "/usr/bin/espeak-ng" }, { engine: "piper", path: null }, { engine: "sherpa", path: null }],
 };
 
 test("marketplace.json lists the Release archive as one valid plugin entry", () => {
@@ -126,7 +127,7 @@ test("missing recommended and optional items print one copyable command each and
   const environment = inspectEnvironment(doctor, { ...nothingFound, platform: "linux", home: os.tmpdir(), env: {} });
   assert.deepEqual(environment.tiers.required.map((entry) => entry.ok), [true, true]);
   assert.deepEqual(environment.tiers.recommended.map((entry) => entry.id), ["browser"]);
-  assert.deepEqual(environment.tiers.optional.map((entry) => entry.id), ["sources", "ffmpeg", "blender"]);
+  assert.deepEqual(environment.tiers.optional.map((entry) => entry.id), ["sources", "ffmpeg", "blender", "speech"]);
   for (const entry of [...environment.tiers.recommended, ...environment.tiers.optional]) {
     assert.equal(entry.ok, false);
     assert.equal(typeof entry.fix, "string");
@@ -137,8 +138,9 @@ test("missing recommended and optional items print one copyable command each and
   assert.match(text, /run: npx hyperframes browser ensure/);
   assert.match(text, /run: sudo apt install ffmpeg/);
   assert.match(text, /run: sudo snap install blender --classic/);
+  assert.match(text, /run: sudo apt install espeak-ng/);
   assert.match(text, /run: node .*designer-pipeline\.cjs"? sources fetch --all/);
-  assert.match(text, /Result: ready\. 4 recommended or optional items are missing/);
+  assert.match(text, /Result: ready\. 5 recommended or optional items are missing/);
   assert.match(text, /Nothing was installed/);
 });
 

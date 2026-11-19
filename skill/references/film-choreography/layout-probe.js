@@ -196,5 +196,11 @@
     return { viewport: { width: innerWidth, height: innerHeight }, seek: emulateClips ? "timeline" : "hyperframes-runtime", samples };
   }
 
-  return { sample };
+  // One seek through the same clock, for the seek-order check in film-capture-core.
+  async function seekTo(timeline, atSec) {
+    if (!timeline || typeof timeline.seek !== "function") throw new Error("layout probe: expected a seekable GSAP timeline");
+    await seek(timeline, atSec);
+  }
+
+  return { sample, seekTo };
 });

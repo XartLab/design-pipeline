@@ -136,9 +136,80 @@ const frameReview = (root) => {
   } else {
     command = `ffmpeg -i ${shellPath(path.resolve(root, draft))} -vf fps=1 ${shellPath(path.resolve(root, "evidence/second-%03d.png"))}`;
   }
-  return `Review the checked draft frame by frame first: \`${command}\`, then open every frame at full size and look for text overlap, clipping, empty transitional frames, edge crowding, too-small text and wrong values. Fix what you find, re-render and rerun film check; write the frame and creative review in qa.md. Then ask the owner:`;
+  return `Review the checked draft frame by frame first: \`${command}\`, then open every frame at full size and look for text overlap, clipping, empty transitional frames, edge crowding, too-small text and wrong values. Fix what you find, re-render and rerun film check; write the frame and creative review in qa.md. ${viewerStep(root, draft).text} Then ask the owner:`;
 };
-const FILM_REVIEW = { ...REVIEW, action: (state, root) => ({ first: frameReview(root), ...REVIEW.action(state, root) }) };
+
+// After the agent's own review, a viewer who did not build the film watches the draft blind
+// (references/film-viewer.md) and writes evidence/critique-<n>.md with a `Draft: sha256:` line.
+// Only a report on the current draft bytes counts, so a re-render asks for a new one. Its red items
+// are fixed before the owner sees the draft; the report is advice to the owner, never acceptance.
+const VIEWER_GUIDE = "references/film-viewer.md";
+const CRITIQUE_FILE = /^critique-(\d+)\.md$/;
+const VIEWER_SHOWS = ["evidence/contact-sheet.png", "evidence/phone-sheet.png", "evidence/thumb-sheet.png"];
+
+function readCritique(text) {
+  const draft = /^Draft:\s*(sha256:[0-9a-f]{64})\s*$/im.exec(text)?.[1]?.toLowerCase() ?? null;
+  const verdict = /^Verdict:\s*(APPROVE|FIX|UNVERIFIABLE)\s*$/m.exec(text)?.[1] ?? null;
+  const red = [];
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex(line => /^(?:#+\s*)?Red items:?\s*$/i.test(line.trim()));
+  if (start >= 0) {
+    for (const line of lines.slice(start + 1)) {
+      if (!line.trim()) continue;
+      const item = /^\s*[-*]\s+(.+?)\s*$/.exec(line);
+      if (!item) break;
+      if (!/^none\.?$/i.test(item[1])) red.push(item[1]);
+    }
+  }
+  return { draft, verdict, red };
+}
+
+function viewerReport(root, draft) {
+  let hash = null;
+  try { hash = "sha256:" + sha256(fs.readFileSync(path.join(root, draft))); } catch {}
+  let reports = [];
+  try {
+    reports = fs.readdirSync(path.join(root, "evidence")).flatMap(name => {
+      const match = CRITIQUE_FILE.exec(name);
+      return match ? [{ file: `evidence/${name}`, n: Number(match[1]) }] : [];
+    }).sort((a, b) => a.n - b.n);
+  } catch {}
+  const nextFile = `evidence/critique-${(reports.at(-1)?.n ?? 0) + 1}.md`;
+  if (!hash) return { hash, nextFile, current: null };
+  for (const report of [...reports].reverse()) {
+    let text;
+    try { text = fs.readFileSync(path.join(root, report.file), "utf8"); } catch { continue; }
+    const read = readCritique(text);
+    if (read.draft === hash) return { hash, nextFile, current: { file: report.file, verdict: read.verdict, red: read.red } };
+  }
+  return { hash, nextFile, current: null };
+}
+
+function viewerStep(root, draft) {
+  const { hash, nextFile, current } = viewerReport(root, draft);
+  const showFirst = "Show the owner the draft with the viewer's report and each open film check warning in one plain line.";
+  if (!current) {
+    return { report: null, text: `Then have a viewer who did not build the film review it blind (${VIEWER_GUIDE}): a fresh agent given only ${draft}, ${VIEWER_SHOWS.join(", ")} and the film check audio numbers, never the plan, storyboard or brief, writes ${nextFile} with the line \`Draft: ${hash ?? "<sha256 of the draft>"}\`. Fix its red items, re-render, rerun film check and get a new report on the new draft. ${showFirst}` };
+  }
+  if (current.verdict === "APPROVE" && current.red.length === 0) {
+    return { report: current, text: `The blind viewer's ${current.file} approves this draft. ${showFirst}` };
+  }
+  const why = !current.verdict ? "has no `Verdict: APPROVE|FIX|UNVERIFIABLE` line"
+    : current.verdict === "UNVERIFIABLE" ? "could not judge the draft (give the viewer what it lacked, never the plan)"
+      : current.red.length ? `lists ${current.red.length} red item(s): ${current.red.join("; ")}`
+        : `says ${current.verdict} without red items`;
+  return { report: current, text: `The blind viewer's ${current.file} ${why}. Fix it, re-render, rerun film check and get a new report on the new draft (${VIEWER_GUIDE}) before the owner is asked. ${showFirst}` };
+}
+
+const FILM_REVIEW = {
+  ...REVIEW,
+  action: (state, root) => {
+    const base = REVIEW.action(state, root);
+    const report = viewerStep(root, draftRender(root) || "out.mp4").report;
+    const critique = report ? [path.join(root, report.file)] : [];
+    return { first: frameReview(root), ...base, show: [...(base.show || []), ...critique], ...(report ? { viewer: report } : {}) };
+  },
+};
 
 const DELIVER = {
   id: "deliver",

@@ -102,9 +102,10 @@ Reserve the actual platform/subtitle region in the selected clip's `safe` box an
 render; a dark-pixel subtitle-band heuristic is not suitable for all backgrounds.
 Use an existing suitable voice track first. The [offline audio entry](assets-audio.md#process-a-supplied-voice-track)
 can fit duration and match a supplied reference level; it does not synthesize or train voices.
-Only choose a real service when the task requires new speech and the session has the needed
-authorization and tool. Missing backend access stays a missing input; no default provider or
-media configuration questionnaire is required.
+When the task needs new speech, `audio speak` speaks it with a local engine (system voices, Piper
+or sherpa-onnx; see [voice and mix](../../references/voice-and-mix.md)). A missing engine stays a
+missing input with its install command; no provider or media configuration questionnaire is
+required.
 
 For supplied or generated artwork, use the [image workflow](assets-audio.md#choose-and-check-image-assets).
 Observe the current tool schema and retain actual outputs and existing asset provenance; the
@@ -149,5 +150,5 @@ and fixed sample parameters as method context, not host instructions.
 | Character production | [10](../../references/art-motion/methods/10-characters.md) |
 | Multi-world staging | [11](../../references/art-motion/methods/11-long-scroll-films.md) |
 | Full-film iteration and learning | [12](../../references/art-motion/methods/12-full-film-iteration.md) |
-| Optional speech and voice cloning, reference only | [13](../../references/art-motion/methods/13-voice-and-cloning.md), [voice configuration](../../references/art-motion/methods/voice-configuration.md), [voice API](../../references/art-motion/methods/voice-api.md) |
+| Optional speech: local engines, supplied or cloned recordings | [13](../../references/art-motion/methods/13-voice-and-cloning.md), [voice configuration](../../references/art-motion/methods/voice-configuration.md), [voice and mix](../../references/voice-and-mix.md) |
 | Optional supplied/host-generated images, reference only | [Images](../../references/art-motion/methods/images.md) |

@@ -130,6 +130,15 @@ test("film check merges layout findings into the existing composition gate", () 
     assert.ok(result.fixes.some((fix) => fix.gate === "composition" && fix.code === "text-overlap" && fix.fix));
     assert.equal(result.creativeAcceptance, "not-assessed");
 
+    const orderDependent = checkFilmProject(dir, { capture: () => probed, layout: (composition, url, times) => ({ viewport: VIEW, samples: times.map((atSec) => ({ atSec, runs: [text("#title", [400, 500, 600, 50])] })), determinism: { times: [1, 2, 3], orders: [], mismatches: [{ atSec: 2, changedShare: 0.031 }] } }) });
+    const seekStep = orderDependent.steps.find((step) => step.gate === "composition");
+    assert.equal(seekStep.status, "failed");
+    const seekFinding = seekStep.findings.find((item) => item.code === "seek-nondeterministic");
+    assert.equal(seekFinding.severity, "error");
+    assert.match(seekFinding.message, /2s \(3\.1% of pixels\)/);
+    assert.match(seekFinding.fix, /Math\.random/);
+    assert.deepEqual(seekStep.layout.determinism.mismatches, [{ atSec: 2, changedShare: 0.031 }]);
+
     const broken = checkFilmProject(dir, { capture: () => probed, layout: () => { throw new Error("no layout"); } });
     const unavailable = broken.steps.find((step) => step.gate === "composition");
     assert.deepEqual(unavailable.layout, { status: "unavailable", reason: "layout capture failed: no layout" });
@@ -236,5 +245,26 @@ test("CLI film check flags text injected over a beat boundary", { skip: BROWSER.
     const finding = composition.findings.find((item) => item.code === "text-overlap" && item.severity === "error");
     assert.equal(finding.target, "#next | #title");
     assert.ok(Math.abs(finding.atSec - boundary) <= 0.3, `${finding.atSec} near ${boundary}`);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Seek order: the same frame reached forward from the start and backward from the end must match.
+// An onUpdate that accumulates (a one-way trail) keeps state from the frames before it.
+test("layout capture reports frames that depend on the seek order", { skip: BROWSER.skip }, async () => {
+  const dir = tmp();
+  try {
+    layoutPage(dir, 2, 4);
+    const file = path.join(dir, "index.html");
+    const page = fs.readFileSync(file, "utf8");
+    const clean = await captureLayout(file, [0.5, 1.0, 2.1, 3.0, 3.7], { puppeteerModule: BROWSER.puppeteerModule, chrome: BROWSER.chrome });
+    assert.deepEqual(clean.determinism.mismatches, []);
+    assert.equal(clean.determinism.times.length, 3);
+    const trail = `<div id="trail" style="position:absolute;left:0;top:900px;height:120px;width:0;background:#e94"></div><script>
+let widest = 0;
+window.__timelines.main.eventCallback("onUpdate", () => { widest = Math.max(widest, window.__timelines.main.time() * 400); document.getElementById("trail").style.width = widest + "px"; });
+</script></body>`;
+    fs.writeFileSync(file, page.replace("</body>", trail));
+    const leaky = await captureLayout(file, [0.5, 1.0, 2.1, 3.0, 3.7], { puppeteerModule: BROWSER.puppeteerModule, chrome: BROWSER.chrome });
+    assert.ok(leaky.determinism.mismatches.length >= 1, JSON.stringify(leaky.determinism));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

@@ -12,6 +12,7 @@ const { spawnSync } = require("node:child_process");
 const { locateBrowser } = require("./browser-locate.cjs");
 const { findBlender } = require("./blender-core.cjs");
 const { fetchCommand, installCommand } = require("./install-hints.cjs");
+const { speechEngines } = require("./speech-core.cjs");
 
 const NODE_REQUIRED = "22.12.0";
 const INSTALL_DOC = "https://github.com/XartLab/design-pipeline/blob/main/docs/install.md";
@@ -71,6 +72,7 @@ function inspectEnvironment(doctor, options = {}) {
   const locate = options.locateBrowser || locateBrowser;
   const blender = options.findBlender || findBlender;
   const probe = options.probeTool || probeTool;
+  const speech = options.speechEngines || speechEngines;
   const install = classifyInstall(doctor.packageRoot, { ...options, env });
   const cli = path.join(doctor.packageRoot, "scripts", "designer-pipeline.cjs");
 
@@ -114,10 +116,20 @@ function inspectEnvironment(doctor, options = {}) {
     blenderItem = item("blender", "Blender 4.2 or newer (3D film templates)", false, error.code === "TOOL_MISSING" ? "not found" : String(error.message).slice(0, 160), installCommand("blender", platform));
   }
 
+  const engines = speech({ env, platform });
+  const found = engines.filter((engine) => engine.path);
+  const speechItem = item(
+    "speech",
+    "Local speech engine (audio speak: system voices, Piper or sherpa-onnx)",
+    found.length > 0,
+    found.length ? found.map((engine) => `${engine.engine}: ${engine.path}`).join("; ") : "no system voice tool, piper or sherpa-onnx-offline-tts on PATH",
+    platform === "linux" ? "sudo apt install espeak-ng" : installCommand("piper", platform),
+  );
+
   return {
     install,
     agents: detectAgents({ home: options.home, env }),
-    tiers: { required, recommended: [browser], optional: [libraries, ffmpeg, blenderItem] },
+    tiers: { required, recommended: [browser], optional: [libraries, ffmpeg, blenderItem, speechItem] },
   };
 }
 

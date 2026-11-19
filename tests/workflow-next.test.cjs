@@ -4154,3 +4154,42 @@ test("a deferred direction pick wakes when the board it shows changes, and --unt
   assert.match(result.json.error.message, /--until .* goes only with --later/);
   assert.deepEqual(snapshot(root), before);
 });
+
+test("film review asks for a blind viewer's report on the current draft and names its red items", () => {
+  const dir = checkedWorkflowFixture("film", "quick");
+  try {
+    const hash = "sha256:" + require("node:crypto").createHash("sha256").update(fs.readFileSync(path.join(dir, "out.mp4"))).digest("hex");
+    const ask = nextAction(dir);
+    assert.equal(ask.stage, "review");
+    assert.equal(ask.viewer, undefined);
+    assert.match(ask.first, /a viewer who did not build the film review it blind \(references\/film-viewer\.md\)/);
+    assert.match(ask.first, /never the plan, storyboard or brief, writes evidence\/critique-1\.md/);
+    assert.ok(ask.first.includes(`Draft: ${hash}`), "the request names the draft bytes the report must cover");
+    assert.match(ask.line, /Then ask the owner: Accept this checked draft/);
+
+    const report = (verdict, red) => `# Critique\n\nDraft: ${hash}\n\n## Three biggest problems\n\n1. 0:04 · the price card leaves before it can be read · hold it 1 s longer\n\nVerdict: ${verdict}\n\nRed items:\n${red}\n\nPolish:\n- warmer end card\n`;
+    touch(dir, "evidence/critique-1.md", report("FIX", "- 0:04 · price card unreadable\n- 0:12 · voice under the music"));
+    let action = nextAction(dir);
+    assert.deepEqual(action.viewer, { file: "evidence/critique-1.md", verdict: "FIX", red: ["0:04 · price card unreadable", "0:12 · voice under the music"] });
+    assert.match(action.first, /critique-1\.md lists 2 red item\(s\): 0:04 · price card unreadable; 0:12 · voice under the music\. Fix it, re-render, rerun film check/);
+    assert.ok(action.show.some(file => file.endsWith(path.join("evidence", "critique-1.md"))), "the report is shown beside the draft");
+
+    touch(dir, "evidence/critique-2.md", report("APPROVE", "- none"));
+    action = nextAction(dir);
+    assert.deepEqual(action.viewer, { file: "evidence/critique-2.md", verdict: "APPROVE", red: [] });
+    assert.match(action.first, /critique-2\.md approves this draft\. Show the owner the draft with the viewer's report and each open film check warning/);
+
+    touch(dir, "evidence/critique-3.md", "# Critique\n\nDraft: " + hash + "\n\nThe film is fine.\n");
+    assert.match(nextAction(dir).first, /critique-3\.md has no `Verdict: APPROVE\|FIX\|UNVERIFIABLE` line/);
+    touch(dir, "evidence/critique-4.md", report("UNVERIFIABLE", "- none"));
+    assert.match(nextAction(dir).first, /critique-4\.md could not judge the draft/);
+
+    rewriteSameTime(dir, "out.mp4", "a re-rendered draft");
+    recordGate(dir, "film", "passed");
+    action = nextAction(dir);
+    assert.equal(action.viewer, undefined, "a report on other bytes does not count for the new draft");
+    assert.match(action.first, /writes evidence\/critique-5\.md/);
+    decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+    assert.equal(nextAction(dir).type, "done", "the viewer's report is advice; the owner's verdict decides");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

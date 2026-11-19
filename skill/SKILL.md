@@ -165,7 +165,20 @@ gallery covers basic/web/game/text/scene studies alongside the four state-owned 
   `references/film-score.md`, `references/audio-gate.md`, `references/composition-gate.md`.
   You cannot hear: report the audio gate's numbers, and for effects or listening use earshot when
   `doctor` lists it (`references/audio-gate.md#listening-and-effects-with-earshot-optional`).
+  Narration, voice treatment and the stem mix run locally (`audio speak`, `audio treat`,
+  `audio mix`; `references/voice-and-mix.md`); no cloud voice service is called.
+- Ideas past the obvious (sparks, the prediction test, the overlap check, a cold read) and words
+  within budget and without generated tells, for films and page copy: `references/words-and-ideas.md`
+  (`film spark`, `words check`).
+- Picture checks on renders, web screenshots and posters (too dark, AI palette, blank, pops,
+  repeats, slow open, camera-only action, seek order) and a look measured against its reference in
+  CIELAB (`look measure`, `look compare`): `references/picture-checks.md`.
+- A blind viewer before the owner sees a film draft (only the draft, its sheets and the audio
+  numbers; a report on the current draft bytes whose red items are fixed first):
+  `references/film-viewer.md`.
 - PV/MAD edits: `references/film-edit.md`.
+- The owner's own footage cut from its words, with a local recognizer (pause trims, flagged
+  retakes cut only on approval, captions, lyric alignment): `references/footage-edit.md`.
 
 ### Editable values
 

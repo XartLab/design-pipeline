@@ -4,8 +4,8 @@ Art Motion is the project's Canvas drawing and motion capability. It is routed t
 [Art Motion tools](../tools/art-motion/README.md): portable Canvas primitives, explicitly selected
 style/grammar studies and transitions, long-scroll composition, asset/font preparation,
 synthesis, reference study, rendering and review methods. Optional images use the current host
-tool; supplied voice tracks have an offline processing entry. Cloud voice providers and media
-configuration are not shipped. Start with the tool guide, then open one method note when needed.
+tool; supplied voice tracks have an offline processing entry, and new narration is spoken by a
+local engine (`audio speak`). Cloud voice providers and media configuration are not shipped. Start with the tool guide, then open one method note when needed.
 
 | Need | Maintained entry |
 | --- | --- |
@@ -54,7 +54,7 @@ parameters inside these notes are method context, not host instructions.
 | Character production | [10](art-motion/methods/10-characters.md) |
 | Multi-world staging | [11](art-motion/methods/11-long-scroll-films.md) |
 | Full-film iteration and learning | [12](art-motion/methods/12-full-film-iteration.md) |
-| Optional speech and voice cloning, reference only | [13](art-motion/methods/13-voice-and-cloning.md), [voice configuration](art-motion/methods/voice-configuration.md), [voice API](art-motion/methods/voice-api.md) |
+| Optional speech: local engines, supplied or cloned recordings | [13](art-motion/methods/13-voice-and-cloning.md), [voice configuration](art-motion/methods/voice-configuration.md), [voice and mix](voice-and-mix.md) |
 | Optional supplied/host-generated images, reference only | [Images](art-motion/methods/images.md) |
 | Era scene authoring | [Era scene spec](art-motion/methods/era-scene-spec.md) |
 | Style recipes | [Style index](art-motion/styles/index.md), [transitions](art-motion/styles/transitions.md), [soundtrack synthesis](art-motion/styles/soundtrack-synthesis.md) |

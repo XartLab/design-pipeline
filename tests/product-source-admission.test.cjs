@@ -143,7 +143,7 @@ test("a pinned-commit run with captures and a complete shot mapping is admitted 
     assert.ok(result.metrics && result.metrics.actionBeats === 4, "an admitted promo is evaluated by the existing checks");
     assert.deepEqual(productSourceFiles(board), ["source/run.log", "source/captures/prompt-typed.png", "source/captures/edge-drag.mp4", "source/captures/image-rendered.png", "source/captures/strip-frame.png"]);
     board.beats[1].transformation = { kind: "none" };
-    assert.deepEqual(codes(checkStoryboard(board, { ...PROMO, projectRoot: root })), ["transformation-missing"], "after admission the ordinary gate findings still apply");
+    assert.deepEqual(codes(checkStoryboard(board, { ...PROMO, projectRoot: root })), ["transformation-missing", "sound-thin"], "after admission the ordinary gate findings, warnings included, still apply");
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

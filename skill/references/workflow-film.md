@@ -171,6 +171,13 @@ every screen of the app"), then what carries attention between beats, look, tool
 example "3D shot in Blender, score in Strudel"), and any missing license. Render one key frame per
 card. The user picks one (`decide --stage concept --choice 1|2|3`).
 
+Before the cards, get past the first ideas: discard the first three angles, deal sparks
+(`film spark --project-root .`), run the prediction test and the overlap check with fresh
+subagents, and give the script a cold read before it is shown (`words-and-ideas.md#ideas`).
+Narration and on-screen words keep to the budgets there; `words check --input <lines.txt>`
+checks a script before it is spoken, and `film check` checks bound narration and the text the
+composition shows.
+
 ## plan
 
 - `film scaffold --output .` starts a passing `storyboard.json` and a composition.
@@ -290,7 +297,10 @@ Pick the lowest-rung tool that reaches each beat:
 | Virtual camera filming an agent's terminal while a tracker locks onto typed glyphs | `film scaffold --template tracking-hud --output <new-dir>`, edit `film.config.js`, `node build.cjs` | `film-tracking-hud-template.md` |
 | Values the owner may change without code (beat length, colours, copy) | `tunables init`, then read `tunable("id")` where the thing is built; `tunables panel` to edit | `tunables.md` |
 | A runnable starting composition or worked example (kinetic type, dashboard, UI morph, explainer, launch) | `film templates --query <terms>`, then `--template <id>`; media via `sources fetch --bundle open-design-motion` | `motion-composition-templates.md` |
+| Narration spoken on this machine (system voice, Piper, sherpa-onnx) | `audio speak --script lines.txt --output assets/narration.wav` | `voice-and-mix.md` |
 | Narration phrase timing | `film voiceover --project-root . --audio <take> --write` | this page, storyboard |
+| Voice through a phone, radio or machine; in a room, hall or nave | `audio treat --input <voice> --output <wav> --medium <m> --space <s>` | `voice-and-mix.md#treat` |
+| Dialogue, effects, ambience and music on one timeline, music ducked | `audio mix --plan mix.json --output <wav>` | `voice-and-mix.md#mix` |
 | Loudness and fades | `audio master --input <audio> --output <wav>` | `audio-gate.md` |
 | Hit cues on their frames | `verify audio --audio <film> --storyboard storyboard.json` (`film check` runs it) | `audio-gate.md#hit-cues` |
 | Effects made in code, listening review (optional earshot) | `earshot kit init --preset <name>`, `kit render`, `timeline`, `sheet` | `audio-gate.md#listening-and-effects-with-earshot-optional` |
@@ -319,6 +329,12 @@ warnings take `film check --allow <code>`. Static UI layout: `composition captur
 `verify composition` (`composition-gate.md`). A re-render reopens this stage. An owner's request to
 change one element is checked with `film check --edit-scope <handle>`, which fails when other
 elements' tweens or the film's length changed (`tunables.md#change-one-element`).
+
+The render gate also measures the picture a phone shows (too dark, AI palette, colourless, blank
+stretches, one-frame pops, repeats, frozen stretches, a slow open, camera-only action) and writes
+`evidence/phone-sheet.png` and `evidence/thumb-sheet.png` beside the contact sheet; the captured
+composition is checked for frames that depend on the seek order (`seek-nondeterministic`), and the
+storyboard for sound and end-card budgets. Thresholds and fixes: `picture-checks.md`.
 
 `hyperframes check` stops before its browser session when lint reports an error, yet its
 Runtime, Layout, Motion and Contrast sections still print `0 errors` and `0 samples`. Layout has run
@@ -372,10 +388,15 @@ lines alone. If the point is missing or the peak is buried, rework the scene rat
 layout. If one problem survives three fix rounds, stop and record it in the review. Fix, re-render
 and rerun `film check`; write the frame and creative review in `qa.md`. (These frame rules
 restate `motion-director`'s review guide from `JimLiu/baoyu-design`, MIT, in this repository's words.)
-Have a reader who did not build the film (a fresh agent or the owner) watch it muted once and say
-what it shows in one sentence; if that sentence is not the brief's, the problem is the action or
-the order, not the polish. Then show the draft video, `evidence/contact-sheet.png` and
-a one-paragraph gate summary. The owner accepts, or rejects with one sentence
+Then a blind viewer reviews it: a fresh agent given only the draft, the contact, phone and thumb
+sheets and the audio numbers, never the plan, writes `evidence/critique-<n>.md` with one sentence
+from the thumbnails, one after a muted watch, the three biggest problems, a verdict and its red
+items (brief and format: `references/film-viewer.md`). `next` reads the report on the current
+draft bytes; red items are fixed, re-rendered and re-checked before the owner is asked. If the
+viewer's sentences miss the brief's point, the problem is the action or the order, not the polish.
+Then show the draft video, `evidence/contact-sheet.png`, the viewer's report and a one-paragraph
+gate summary with each open warning in one plain line; polish waits for the owner's word. The
+owner accepts, or rejects with one sentence
 (`decide --stage review --verdict accept|reject`). A rejection becomes a rule that every later
 `next` returns until the owner accepts a draft, and reopens the check. Every tier asks; quick
 reports `done` after an accepted draft, standard and full after the accepted draft's delivery

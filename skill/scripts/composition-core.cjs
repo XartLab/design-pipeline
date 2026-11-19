@@ -8,13 +8,15 @@
 // that intentional compositions can allow. It never grants creative acceptance.
 
 const { assertEnum, fail } = require("./contract-utils.cjs");
+const { FIX: PICTURE_FIX, stillPictureChecks } = require("./picture-qc-core.cjs");
 
 const SCHEMA = "design-pipeline.composition-check.v1";
 const SCOPE = "composition";
 const PROFILES = {
-  ui: { maxComponents: 90, dead: true, edge: true },
-  poster: { maxComponents: 45, dead: true, edge: true },
-  frame: { maxComponents: 45, dead: true, edge: false },
+  // picture: too dark and AI palette on one still; a film's frames get them over the whole render.
+  ui: { maxComponents: 90, dead: true, edge: true, picture: true },
+  poster: { maxComponents: 45, dead: true, edge: true, picture: true },
+  frame: { maxComponents: 45, dead: true, edge: false, picture: false },
 };
 const INK_DISTANCE = 28;
 const GRID_WIDTH = 240;
@@ -37,6 +39,8 @@ const FIX = {
   "type-scale-sprawl": "Too many distinct text sizes. Reduce to a scale of 4-5 sizes.",
   "text-overlap": "Two text runs overlap on screen. Move one into its own zone, retime it so it has left before the other arrives (or fade it fully out first), or mark deliberate layering with data-layout-allow-overlap.",
   "text-edge-margin": "Resting text sits within 4% of the short side from the frame edge, or crosses it. Move it inward or reduce its size; allow the code for a deliberate bleed.",
+  "picture-too-dark": PICTURE_FIX["picture-too-dark"],
+  "ai-palette": PICTURE_FIX["ai-palette"],
   "text-too-small": "Resting text renders below 2.4% of the frame height (26 px at 1080p) and becomes illegible when the film is embedded or played small. Enlarge it or drop it.",
 };
 
@@ -323,6 +327,11 @@ function checkComposition(image, options = {}) {
   if (m.components > profile.maxComponents) add("clutter", `${m.components} separate shapes (max ${profile.maxComponents} for ${profileName})`, "warn");
   if (m.hueClusters > 4) add("palette-sprawl", `${m.hueClusters} distinct saturated hue groups`, "warn");
   if (profile.edge && !m.fullBleed && m.edgeInk > 0.3) add("edge-crowding", `${(m.edgeInk * 100).toFixed(0)}% of the outer 2% margin is covered`, "warn");
+  let picture = null;
+  if (profile.picture) {
+    picture = stillPictureChecks(toGrid(image));
+    for (const finding of picture.findings) add(finding.code, finding.message, finding.severity);
+  }
   const elements = options.elements ? checkElements(options.elements, add) : null;
 
   const errors = findings.filter((finding) => finding.severity === "error").length;
@@ -332,7 +341,7 @@ function checkComposition(image, options = {}) {
     status: errors ? "failed" : "passed",
     findings,
     allowed,
-    metrics: { ...m, ...(elements ? { elements } : {}) },
+    metrics: { ...m, ...(picture ? { picture: picture.metrics } : {}), ...(elements ? { elements } : {}) },
     creativeAcceptance: "not-assessed",
   };
 }

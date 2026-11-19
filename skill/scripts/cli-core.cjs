@@ -75,6 +75,12 @@ const { checkComposition } = require("./composition-core.cjs");
 const { compareComposition } = require("../tools/visual-diagnostics/diagnostics.cjs");
 const { decodePng } = require("./png-core.cjs");
 const { checkAudio, masterAudio } = require("./audio-core.cjs");
+const { mixPlan, treatVoice } = require("./audio-mix-core.cjs");
+const { speak, voices } = require("./speech-core.cjs");
+const { checkWords, htmlText } = require("./words-core.cjs");
+const { dealSparks } = require("./spark-core.cjs");
+const { compareLooks, measureLook } = require("./look-core.cjs");
+const { cutFootage, transcribe, writeCaptions } = require("./footage-core.cjs");
 const { auditPatterns, searchPatterns, validateDesignCodeMap, validateTokens, validateUiIr } = require("./interoperability-core.cjs");
 const { createDeveloperBrief, evaluateBenchmark } = require("./benchmark-core.cjs");
 const { recordObservation } = require("./record-feedback.cjs");
@@ -157,7 +163,7 @@ const {
   searchCatalog: searchDesignMdCatalog,
   verifyPersistedCatalog,
 } = require("./designmd-core.cjs");
-const { canonicalJson, fail, jsonResult, pathInside, readJson, resolveInside, sha256 } = require("./contract-utils.cjs");
+const { assertEnum, canonicalJson, fail, jsonResult, pathInside, readJson, resolveInside, sha256 } = require("./contract-utils.cjs");
 const { inspectEnvironment, nodeAtLeast, renderDoctor } = require("./doctor-report.cjs");
 const {
   describeCommand,
@@ -188,6 +194,7 @@ const KNOWN_OPTIONS = new Set([
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
+  "--voice", "--model", "--rate", "--gap", "--engine-path", "--space", "--imprint", "--lang", "--hands", "--reference", "--words", "--apply", "--lyrics",
   "--generator", "--seed", "--reference",
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
@@ -490,7 +497,16 @@ function publicHelp() {
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>] [--start <sec> --end <sec> --fps <n>]",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
-    "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
+    "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast|voice] [--fade-out <sec>]",
+    "  audio speak (--text <words> | --script <lines.txt>) --output <wav> [--engine system|piper|sherpa] [--voice <name|speaker id>] [--model <piper .onnx | sherpa model dir>] [--rate 1] [--gap 0.45] [--engine-path <exe>] [--license <licence>] [--commercial-use] [--replace]   (local speech, mastered to the -20 LUFS voice stem; one take per script line)",
+    "  footage transcribe --input <take> --output words.json [--engine whisper|whisper-cpp] [--model small | <ggml.bin>] [--lang en|zh|...] [--engine-path <exe>] [--replace]   (word timestamps from a local recognizer; nothing is uploaded)",
+    "  footage cut --words words.json --output <dir> [--apply F1,F3] [--input <take> to render cut.mp4]   (pauses over 0.55 s trimmed to a breath; stutters, retakes, false starts and fillers flagged, cut only when applied; writes cut-list.json, words-retimed.json, flags.md)",
+    "  footage captions --words <words.json> --output <file.srt|vtt> [--mode line|word] [--lyrics lines.txt] [--replace]   (caption lines or one word at a time; --lyrics aligns the lines of a lyric to the sung words)",
+    "  look measure --input <image|video|screenshot> | look compare --reference <image|video> --input <render|screenshot>   (CIELAB key, contrast, chroma, warmth, hue spread and a five-colour palette; compare warns where the render departs from the reference)",
+    "  words check --input <lines.txt|page.html> [--kind narration|screen|copy] [--duration <sec>] [--lang auto|en|zh]   (dashes fail; cliches, 'not X but Y', run-ups, inflated and sales words warn in English and Chinese; narration, line and card budgets; exit 2 on a dash)",
+    "  audio voices [--engine system|piper|sherpa] [--model <dir>] [--engine-path <exe>]   (which local engines are installed and the voices each can speak)",
+    "  audio treat --input <voice.wav> --output <wav> [--medium none|close|tape|radio|phone|megaphone|underwater|chorus|machine|uncanny] [--space dry|room|hall|nave|outdoors] [--imprint <impulse.wav>] [--replace]",
+    "  audio mix --plan <mix.json> --output <wav> [--replace]   (layers {file, bus dialogue|foley|sfx|ambience|music, atSec, gainDb, duck}; cuts; music and ambience ducked under dialogue; -2 dBFS limiter)",
     "  composition capture --composition <html> | --url <url> --output <dir> [--width 1920 --height 1080] [--seek <sec>]",
     `  composition scaffold --output <new-dir> [--template ${scaffoldTemplates.join("|")}]`,
     "  composition compare --source <png> --image <png> --output <new-dir>",
@@ -529,6 +545,7 @@ function publicHelp() {
     "  materials profiles [--project-root <dir>]   (built-in calibration profiles measured on public-domain scans, plus the project's own)",
     "  film score --project-root <dir> --bpm <n> [--template punchy-launch|calm-build|tech-pulse --key c] | [--pattern score.strudel.js] [--output assets/score.wav] [--write] [--replace]",
     "    (Strudel, AGPL-3.0, is installed into <dir>/.design-pipeline/strudel on first use; never bundled)",
+    "  film spark --project-root <dir> [--hands 3] [--seed <text>] [--dry-run]   (deals springboards: one place, form, medium, constraint and sound per hand, leaving out what this project was dealt; recorded in evidence/sparks.json unless --dry-run)",
     "  film voiceover --project-root <dir> --audio <narration.wav> [--script lines.txt] [--start <sec>] [--min-pause 0.25] [--write]   (phrase cues measured from the take's pauses with silencedetect; --script: one spoken line per line; --write records vo-* cues and the narration hash in storyboard.json)",
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
@@ -3291,6 +3308,13 @@ const COMMANDS = {
           return { result, exitCode: result.alignment.status === "passed" ? 0 : 2 };
         },
       },
+      spark: {
+        required: ["--project-root"],
+        run: ({ parsed, root }) => ({
+          result: dealSparks(contained(root, option(parsed, "--project-root"), "--project-root"), { n: option(parsed, "--hands") === null ? undefined : Number(option(parsed, "--hands")), seed: option(parsed, "--seed") || undefined, write: option(parsed, "--dry-run") !== true }),
+          exitCode: 0,
+        }),
+      },
       voiceover: {
         required: ["--project-root", "--audio"],
         run: ({ parsed, root }) => {
@@ -3370,6 +3394,106 @@ const COMMANDS = {
           result: masterAudio(contained(root, option(parsed, "--input"), "--input"), contained(root, option(parsed, "--output"), "--output", false), { target: option(parsed, "--target", "web"), fadeOutSec: option(parsed, "--fade-out") ? Number(option(parsed, "--fade-out")) : 0 }),
           exitCode: 0,
         }),
+      },
+      speak: {
+        required: ["--output"],
+        run: ({ parsed, root }) => ({
+          result: speak({
+            engine: option(parsed, "--engine", "system"),
+            text: option(parsed, "--text"),
+            script: option(parsed, "--script") ? contained(root, option(parsed, "--script"), "--script") : null,
+            output: contained(root, option(parsed, "--output"), "--output", false),
+            voice: option(parsed, "--voice"),
+            // A voice model or engine executable usually lives outside the project; both are only read.
+            model: option(parsed, "--model") ? path.resolve(root, option(parsed, "--model")) : null,
+            enginePath: option(parsed, "--engine-path") ? path.resolve(root, option(parsed, "--engine-path")) : null,
+            rate: option(parsed, "--rate") === null ? undefined : Number(option(parsed, "--rate")),
+            gapSec: option(parsed, "--gap") === null ? undefined : Number(option(parsed, "--gap")),
+            license: option(parsed, "--license"),
+            commercialUse: option(parsed, "--commercial-use") === true,
+            replace: option(parsed, "--replace") === true,
+          }),
+          exitCode: 0,
+        }),
+      },
+      voices: {
+        required: [],
+        run: ({ parsed, root }) => ({
+          result: voices({ engine: option(parsed, "--engine"), model: option(parsed, "--model") ? path.resolve(root, option(parsed, "--model")) : null, enginePath: option(parsed, "--engine-path") ? path.resolve(root, option(parsed, "--engine-path")) : null }),
+          exitCode: 0,
+        }),
+      },
+      treat: {
+        required: ["--input", "--output"],
+        run: ({ parsed, root }) => ({
+          result: treatVoice(contained(root, option(parsed, "--input"), "--input"), contained(root, option(parsed, "--output"), "--output", false), { medium: option(parsed, "--medium", "none"), space: option(parsed, "--space", "dry"), imprint: option(parsed, "--imprint") ? contained(root, option(parsed, "--imprint"), "--imprint") : null, replace: option(parsed, "--replace") === true }),
+          exitCode: 0,
+        }),
+      },
+      mix: {
+        required: ["--plan", "--output"],
+        run: ({ parsed, root }) => {
+          const result = mixPlan(root, contained(root, option(parsed, "--plan"), "--plan"), contained(root, option(parsed, "--output"), "--output", false), { replace: option(parsed, "--replace") === true });
+          return { result, exitCode: 0 };
+        },
+      },
+    },
+  },
+  footage: {
+    actions: {
+      transcribe: {
+        required: ["--input", "--output"],
+        run: ({ parsed, root }) => ({
+          result: transcribe(contained(root, option(parsed, "--input"), "--input"), contained(root, option(parsed, "--output"), "--output", false), { engine: option(parsed, "--engine", "whisper"), model: option(parsed, "--model") ? (fs.existsSync(path.resolve(root, option(parsed, "--model"))) ? path.resolve(root, option(parsed, "--model")) : option(parsed, "--model")) : undefined, lang: option(parsed, "--lang") || undefined, enginePath: option(parsed, "--engine-path") ? path.resolve(root, option(parsed, "--engine-path")) : undefined, replace: option(parsed, "--replace") === true, ffmpeg: option(parsed, "--ffmpeg") || undefined }),
+          exitCode: 0,
+        }),
+      },
+      cut: {
+        required: ["--words", "--output"],
+        run: ({ parsed, root }) => ({
+          result: cutFootage(contained(root, option(parsed, "--words"), "--words"), contained(root, option(parsed, "--output"), "--output", false), { apply: option(parsed, "--apply") ? String(option(parsed, "--apply")).split(",").map((id) => id.trim()).filter(Boolean) : [], input: option(parsed, "--input") ? contained(root, option(parsed, "--input"), "--input") : undefined, ffmpeg: option(parsed, "--ffmpeg") || undefined, ffprobe: option(parsed, "--ffprobe") || undefined }),
+          exitCode: 0,
+        }),
+      },
+      captions: {
+        required: ["--words", "--output"],
+        run: ({ parsed, root }) => {
+          const mode = option(parsed, "--mode", "line");
+          assertEnum(mode, ["line", "word"], "--mode", "footage");
+          return { result: writeCaptions(contained(root, option(parsed, "--words"), "--words"), contained(root, option(parsed, "--output"), "--output", false), { mode, lyrics: option(parsed, "--lyrics") ? contained(root, option(parsed, "--lyrics"), "--lyrics") : undefined, replace: option(parsed, "--replace") === true }), exitCode: 0 };
+        },
+      },
+    },
+  },
+  look: {
+    actions: {
+      measure: {
+        required: ["--input"],
+        run: ({ parsed, root }) => ({ result: measureLook(contained(root, option(parsed, "--input"), "--input"), { ffmpeg: option(parsed, "--ffmpeg"), ffprobe: option(parsed, "--ffprobe") }), exitCode: 0 }),
+      },
+      compare: {
+        required: ["--reference", "--input"],
+        run: ({ parsed, root }) => ({ result: compareLooks(contained(root, option(parsed, "--reference"), "--reference"), contained(root, option(parsed, "--input"), "--input"), { ffmpeg: option(parsed, "--ffmpeg"), ffprobe: option(parsed, "--ffprobe") }), exitCode: 0 }),
+      },
+    },
+  },
+  words: {
+    actions: {
+      check: {
+        required: ["--input"],
+        run: ({ parsed, root }) => {
+          const file = contained(root, option(parsed, "--input"), "--input");
+          const raw = fs.readFileSync(file, "utf8");
+          const html = /\.html?$/i.test(file);
+          const kind = option(parsed, "--kind", html ? "copy" : "narration");
+          assertEnum(kind, ["narration", "screen", "copy"], "--kind", "words");
+          const lines = html ? htmlText(raw) : raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+          const lang = option(parsed, "--lang", "auto");
+          assertEnum(lang, ["auto", "en", "zh"], "--lang", "words");
+          const durationSec = option(parsed, "--duration") === null ? undefined : Number(option(parsed, "--duration"));
+          const result = checkWords(lines.map((text, index) => ({ id: `line-${index + 1}`, text, kind })), { lang, durationSec });
+          return { result: { ...result, input: path.relative(root, file) || file, kind, lines: lines.length, guide: "references/words-and-ideas.md" }, exitCode: result.status === "failed" ? 2 : 0 };
+        },
       },
     },
   },

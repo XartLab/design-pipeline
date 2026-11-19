@@ -3,12 +3,13 @@
 Check a film's soundtrack before calling it delivered. Works on an audio file or a rendered video.
 
 ```bash
-designer-pipeline verify audio --audio out.mp4 --storyboard storyboard.json [--target web|podcast|broadcast]
+designer-pipeline verify audio --audio out.mp4 --storyboard storyboard.json [--target web|podcast|broadcast|voice]
 designer-pipeline audio master --input assets/score.wav --output assets/score-mastered.wav --target web --fade-out 1
 ```
 
 Targets: web -14 LUFS, podcast -16 LUFS (both +/-1.5 LU), broadcast -23 LUFS (+/-1 LU); true
-peak at most -1 dBTP.
+peak at most -1 dBTP. `voice` (-20 LUFS +/-1.5 LU) is a dialogue stem before the mix, the level
+`audio speak` and `audio treat` write ([voice and mix](voice-and-mix.md)).
 
 Errors: `audio-missing` (scored film without audio), `loudness-off-target`, `true-peak-over`,
 `clipping` (flat-topped runs at the peak), `entry-late` (music audible later than the entry

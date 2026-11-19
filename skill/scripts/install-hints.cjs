@@ -8,6 +8,9 @@ const COMMANDS = {
   browser: { all: "npx hyperframes browser ensure" },
   ffmpeg: { darwin: "brew install ffmpeg", win32: "winget install Gyan.FFmpeg", linux: "sudo apt install ffmpeg" },
   blender: { darwin: "brew install --cask blender", win32: "winget install BlenderFoundation.Blender", linux: "sudo snap install blender --classic" },
+  // Local speech engines for `audio speak`; their voice models are downloaded separately.
+  piper: { all: "pip install piper-tts" },
+  sherpa: { all: "pip install sherpa-onnx" },
 };
 
 function installCommand(tool, platform = process.platform) {

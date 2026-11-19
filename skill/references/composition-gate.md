@@ -45,7 +45,8 @@ on a sampled image or textured ground, against the worst 5% of the pixels under 
 `text-off-canvas`. Warnings are review prompts: `contrast-unmeasured` (text on an image or
 gradient whose ground was not sampled; recapture), `weak-separation`, `off-balance`, `dead-band`,
 `no-focal-point`, `clutter`, `palette-sprawl`, `edge-crowding`, `alignment-near-miss`,
-`flat-hierarchy`, `type-scale-sprawl`. Every finding carries a `fix`. Allow a warning only when
+`flat-hierarchy`, `type-scale-sprawl`, and on the `ui` and `poster` profiles `picture-too-dark` and
+`ai-palette` (`picture-checks.md`). Every finding carries a `fix`. Allow a warning only when
 the composition deliberately does that (`--allow dead-band` for intended negative space) and say
 why in the change's qa record.
 

@@ -12,6 +12,7 @@ const { cliCommand, shellPath } = require("./workflows/shared.cjs");
 const { PRODUCT_PROMO_FORM, checkStoryboard, evaluateFilmRender } = require("./film-core.cjs");
 const { checkTimeline, compareEditScope } = require("./film-timeline-core.cjs");
 const { checkComposition, checkFilmLayout } = require("./composition-core.cjs");
+const { checkWords, screenCards } = require("./words-core.cjs");
 const { decodePng } = require("./png-core.cjs");
 const { GSAP_VERSION, HYPERFRAMES_VERSION, hyperframesPreview } = require("./film-capture-core.cjs");
 const { SCAFFOLD_NOTES } = require("./scaffold-notes.cjs");
@@ -364,7 +365,7 @@ function checkFilmProject(dir, options = {}) {
     // Frame pairs against a declared reference are written by verify film-render (hundreds of decodes);
     // film check keeps the cheap cut, motion and sync comparison.
     const result = evaluateFilmRender(board, video, { outDir: path.join(root, "evidence"), extraSamples, deliverableForm: options.deliverableForm, projectRoot: root, framePairs: false });
-    const renderStep = { gate: "render", status: result.status, video: path.relative(root, video), findings: result.findings, motion: result.motion, contactSheet: result.contactSheet && path.join("evidence", result.contactSheet.sheet), audio: result.audio, cuts: result.cuts, ...(result.reference ? { reference: result.reference } : {}) };
+    const renderStep = { gate: "render", status: result.status, video: path.relative(root, video), findings: result.findings, motion: result.motion, contactSheet: result.contactSheet && path.join("evidence", result.contactSheet.sheet), ...(result.contactSheet ? { phoneSheet: path.join("evidence", result.contactSheet.phoneSheet), thumbSheet: path.join("evidence", result.contactSheet.thumbSheet) } : {}), ...(result.picture ? { picture: result.picture } : {}), audio: result.audio, cuts: result.cuts, ...(result.reference ? { reference: result.reference } : {}) };
     // A render older than tunables.json or tunables.js shows old values; no other result offsets that.
     const olderThanValues = hasTunables ? tunables.renderOlderThanValues(root, video) : null;
     if (olderThanValues) {
@@ -411,17 +412,25 @@ function checkFilmProject(dir, options = {}) {
 
 // The composition gate covers rendered beat frames and, when the composition was captured, its
 // visible text sampled between them (overlap, edge margin, size).
+const SEEK_FIX = "The frame depends on the order the timeline was sought in, and the renderer seeks out of order. Drive every value from the timeline's time: no Math.random or Date.now inside an update (seed a random from the time or precompute it), no accumulators or one-way flags in onUpdate, no CSS animation or video on the wall clock (tween it in the timeline instead). Then run film check again.";
+
 function compositionStep(board, frames, layout, layoutNote, options) {
   const beatAt = (atSec) => (board.beats.find((beat) => atSec >= beat.startSec && atSec < beat.endSec) || board.beats.at(-1)).id;
   const text = layout ? checkFilmLayout(layout, { allow: options.allowComposition || [] }) : null;
   const layoutFindings = text ? text.findings.map((finding) => ({ ...finding, beatId: beatAt(finding.atSec) })) : [];
-  const failed = frames.some((frame) => frame.status === "failed") || (text && text.status === "failed");
+  const mismatches = layout?.determinism?.mismatches || [];
+  const seekFindings = mismatches.length ? [{ code: "seek-nondeterministic", severity: "error", message: `the frame at ${mismatches.map((entry) => `${entry.atSec}s (${(entry.changedShare * 100).toFixed(1)}% of pixels)`).join(", ")} differs when reached backward from the end instead of forward from the start`, fix: SEEK_FIX, beatId: beatAt(mismatches[0].atSec), atSec: mismatches[0].atSec }] : [];
+  // The on-screen words: each text run from its first to its last legible sample is a card.
+  const cards = layout ? screenCards(layout) : [];
+  const words = cards.length ? checkWords(cards) : null;
+  const wordFindings = words ? words.findings.map((finding) => ({ ...finding, ...(Number.isFinite(finding.atSec) ? { beatId: beatAt(finding.atSec) } : {}) })) : [];
+  const failed = frames.some((frame) => frame.status === "failed") || (text && text.status === "failed") || seekFindings.length > 0 || words?.status === "failed";
   return {
     gate: "composition",
     status: failed ? "failed" : "passed",
-    findings: [...frames.flatMap((frame) => frame.findings), ...layoutFindings],
+    findings: [...frames.flatMap((frame) => frame.findings), ...layoutFindings, ...seekFindings, ...wordFindings],
     frames: frames.map(({ beatId, atSec, status }) => ({ beatId, atSec, status })),
-    layout: text ? { status: text.status, samples: text.samples, viewport: layout.viewport, ...(layout.seek ? { seek: layout.seek } : {}) } : { status: "unavailable", reason: layoutNote || "the composition was not captured" },
+    layout: text ? { status: text.status, samples: text.samples, viewport: layout.viewport, ...(layout.seek ? { seek: layout.seek } : {}), ...(layout.determinism ? { determinism: layout.determinism } : {}) } : { status: "unavailable", reason: layoutNote || "the composition was not captured" },
   };
 }
 
