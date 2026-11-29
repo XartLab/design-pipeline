@@ -8766,6 +8766,37 @@
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/make-interfaces-feel-better/** snapshot."
     },
     {
+      "id": "source/pritamux/ui-perspective-shots",
+      "sourceId": "pritamux/ui-perspective-shots",
+      "recordType": "source",
+      "name": "ui-perspective-shots",
+      "availability": "bundled-implementation",
+      "aliases": [
+        "https://github.com/pritamux/ui-perspective-shots"
+      ],
+      "localPaths": {
+        "guide": "references/ui-craft-sources.md",
+        "manifest": "vendor/ui-perspective-shots/manifest.json",
+        "implementation": "vendor/ui-perspective-shots/upstream"
+      },
+      "provenance": {
+        "source": "ui-perspective-shots",
+        "license": "MIT",
+        "url": "https://github.com/pritamux/ui-perspective-shots",
+        "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+        "contentHash": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092",
+        "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
+      },
+      "license": {
+        "state": "verified",
+        "id": "MIT",
+        "evidence": [
+          "https://github.com/pritamux/ui-perspective-shots/blob/907a4b54cdb197972c0149c8451cc16f246dba58/LICENSE"
+        ]
+      },
+      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md, skills/ui-perspective-shots/**, examples/demo-project/** and examples/demo-app/** snapshot."
+    },
+    {
       "id": "source/jakubkrehel/skills",
       "sourceId": "jakubkrehel/skills",
       "recordType": "source",
@@ -66064,7 +66095,7 @@
           {
             "id": "layout-thrashing",
             "term": "Layout thrashing",
-            "difference": "Layout thrashing is the cost when the effect is built by animating layout properties every frame."
+            "difference": "Layout thrashing is a script cost: writing styles and reading layout in turn forces synchronous layout each time."
           },
           {
             "id": "drag-to-reorder",
@@ -68145,7 +68176,7 @@
       "recordType": "term",
       "name": "Perceptual duration",
       "category": "motion-vocabulary",
-      "description": "How long a spring feels finished, even though it keeps micro-settling underneath.",
+      "description": "How long a spring takes to look finished, even though it keeps micro-settling underneath.",
       "aliases": [
         "how long a spring feels finished even though it is still settling",
         "the visible length of a spring animation",
@@ -69892,7 +69923,7 @@
           {
             "id": "layout-thrashing",
             "term": "Layout thrashing",
-            "difference": "Layout thrashing is the opposite path: layout recalculated every frame."
+            "difference": "Layout thrashing is the opposite path: layout forced synchronously, again and again."
           }
         ],
         "antiPatterns": [],
@@ -69996,13 +70027,13 @@
       "recordType": "term",
       "name": "Layout thrashing",
       "category": "motion-vocabulary",
-      "description": "Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.",
+      "description": "Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.",
       "aliases": [
-        "animating width, height, top or left forces layout every frame",
-        "reflow on every frame makes it janky",
+        "reading offsetHeight right after setting a style, over and over",
+        "forced synchronous layout in a loop",
         "布局抖动",
-        "强制重排",
-        "动画改宽高或 top left 导致每帧重新计算布局"
+        "强制同步布局",
+        "写完样式马上读 offsetHeight，反复触发重排"
       ],
       "keywords": [
         "layout-thrashing",
@@ -70027,12 +70058,12 @@
           {
             "id": "layout-animation",
             "term": "Layout animation",
-            "difference": "A layout animation is the intended effect; thrashing is the expensive way to build it."
+            "difference": "A layout animation is the intended effect; thrashing is interleaved style writes and layout reads that make any script, animated or not, expensive."
           },
           {
             "id": "compositing",
             "term": "Compositing",
-            "difference": "Compositing avoids layout; thrashing triggers it every frame."
+            "difference": "Compositing avoids layout; thrashing forces it synchronously, again and again."
           }
         ],
         "antiPatterns": [],

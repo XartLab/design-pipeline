@@ -4,6 +4,11 @@ All notable changes to Design Pipeline are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Light design skill `design-pipeline-light` (change `add-design-pipeline-light`): a second package, `design-pipeline-light-skill.zip`, for one UI or motion job. Its `SKILL.md` routes each job to one of Emil Kowalski's skills (animate, choreograph, review, audit, remove, performance, vocabulary, gestures, Apple design, component polish, mobile, break-ui, prototype, library choice, learn-taste) or to ui-perspective-shots for launch video and stills, with house rules on top (project `DESIGN.md` / `MOTION.md` first, reduced motion, CJK type, playback before done, owner acceptance never claimed), continuity rules for accordions and level changes, and a UI vocabulary with a feel-based diagnosis. Whole pages, films and replicas hand off to `design-pipeline`. No CLI or gates. The marketplace lists it as a second plugin.
+- Vendored sources `emilkowalski-skills` (15 web skills and two cheatsheets of `emilkowalski/skills`) and `ui-perspective-shots` (`pritamux/ui-perspective-shots`); `emil-design-eng` and the adapted emil motion references move to `64eb3deb`. `scripts/package.cjs` takes `--manifest` to build another package from shared vendor bundles.
+
 ## [0.15.0-beta.1] - 2026-11-14
 
 ### Added

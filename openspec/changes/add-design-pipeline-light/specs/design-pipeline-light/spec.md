@@ -2,12 +2,12 @@
 
 ### Requirement: The light skill routes one UI or motion job to one vendored skill
 
-`skill-light/SKILL.md` SHALL have frontmatter `name: design-pipeline-light` and a route table whose every row names exactly one vendored upstream skill file that exists in the light package, and SHALL tell the agent to apply `references/house-rules.md` on top of it. It SHALL NOT require the `designer-pipeline` CLI, a state file or a gate.
+`skill-light/SKILL.md` SHALL have frontmatter `name: design-pipeline-light` and a route table whose every row names exactly one vendored upstream file that the light package ships, and SHALL tell the agent to apply `references/house-rules.md` on top of it. It SHALL NOT require the `designer-pipeline` CLI, a state file or a gate.
 
 #### Scenario: Every route resolves
 
 - **WHEN** repository tests read the route table
-- **THEN** each named upstream file SHALL exist under `skill/vendor/<bundle>/upstream/` and its bundle SHALL be listed in the light package manifest
+- **THEN** each named file SHALL exist under `skill/vendor/<bundle>/upstream/` and its bundle SHALL be a shared path of the light package manifest
 - **AND** a row naming a missing file SHALL fail the tests with the row text.
 
 #### Scenario: The job is a complete deliverable
@@ -50,4 +50,4 @@
 #### Scenario: Two packages in one release
 
 - **WHEN** the release workflow runs
-- **THEN** `design-pipeline-skill.zip` and `design-pipeline-light-skill.zip` SHALL both be uploaded with their checksums, and building one SHALL NOT delete the other.
+- **THEN** the two packages SHALL be built into separate output roots (`dist`, `dist-light`) and `design-pipeline-skill.zip`, `design-pipeline-light-skill.zip` and both checksum files SHALL be uploaded.

@@ -15,6 +15,16 @@
         "source": "archive",
         "url": "https://github.com/XartLab/design-pipeline/releases/latest/download/design-pipeline-skill.zip"
       }
+    },
+    {
+      "name": "design-pipeline-light",
+      "description": "Light design skill for one UI or motion job: Emil Kowalski's design-engineering skills with house rules; hands whole deliverables to design-pipeline.",
+      "category": "design",
+      "homepage": "https://github.com/XartLab/design-pipeline",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/XartLab/design-pipeline/releases/latest/download/design-pipeline-light-skill.zip"
+      }
     }
   ]
 }
