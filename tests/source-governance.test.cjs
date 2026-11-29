@@ -28,8 +28,8 @@ const sourceRefs = {
   },
   "skill/references/animation-opportunity-and-review.md": {
     sourceId: "emilkowalski-animation-review",
-    revision: "f1090bec277140d02ed202440185ad9d02ac1490",
-    contentHash: "936fccfc37aa3a13bd49e4a5b56e937bfbc92013edfcc89fa8cb61294e1adf1c",
+    revision: "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+    contentHash: "515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888",
     license: "MIT",
     reviewedAt: "2026-08-26T00:00:00.000Z",
     sourceFiles: [

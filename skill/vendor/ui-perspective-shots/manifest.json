@@ -1,0 +1,162 @@
+{
+  "schema": "design-pipeline.ui-craft-source.v1",
+  "name": "ui-perspective-shots",
+  "source": {
+    "repository": "https://github.com/pritamux/ui-perspective-shots",
+    "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+    "gitTree": "a9f6cfb95e76bad00c3c027488abd89cb3599685",
+    "committedAt": "2026-11-27T12:07:03+05:30",
+    "license": "MIT",
+    "reviewedAt": "2026-11-29",
+    "scope": [
+      "skills/ui-perspective-shots/**",
+      "examples/demo-project/**",
+      "examples/demo-app/**",
+      "LICENSE",
+      "README.md"
+    ],
+    "contentHashScope": "selected skill and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot"
+  },
+  "licenses": [
+    {
+      "path": "upstream/LICENSE",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Pritam Paul"
+    }
+  ],
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 16,
+    "byteCount": 66529,
+    "treeSha256": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "examples/demo-app/index.html",
+        "mode": "100644",
+        "oid": "8267191cac6e9c861d02387baabf01724d86416b",
+        "size": 1908,
+        "sha256": "4b3f5069b79cf7fceb5fda12954e2831b1efb0ca4f781ce68cd364f13180c672"
+      },
+      {
+        "path": "examples/demo-app/order.html",
+        "mode": "100644",
+        "oid": "de9e3ca1a04ebccdb95395e683f62271150fc829",
+        "size": 1585,
+        "sha256": "7338c47167d25dbe4eabb2b09babdf0d18e0d2508984640c0a2005a30b882adb"
+      },
+      {
+        "path": "examples/demo-app/style.css",
+        "mode": "100644",
+        "oid": "93c018e0ef79c5eb224d713dbda7f20fd12e3cac",
+        "size": 3649,
+        "sha256": "88eca2ba7365628cd797ba0ad058c29e14ca1120faad4402577bccd827e9ac5b"
+      },
+      {
+        "path": "examples/demo-project/project.js",
+        "mode": "100644",
+        "oid": "e99115ddffc8cf36c41e9ed3452b66b01d2826a1",
+        "size": 7567,
+        "sha256": "6c91eeb5f01ea74e1a1dd5f92c6bb516ab0f1d207f5bbd15a9a264e2112c7185"
+      },
+      {
+        "path": "examples/demo-project/shots.config.json",
+        "mode": "100644",
+        "oid": "82d3efdda7e40c461ed892509db330a9997d84c3",
+        "size": 164,
+        "sha256": "e84809ee8a05e3b9e3fd9f2eb7058ed63bc27fd9c51c4175fb76686752fd84cb"
+      },
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "oid": "d85d00c6329e40d5af780488381989fbb4639a5f",
+        "size": 1068,
+        "sha256": "2e3ed06c8330cafa67cdd7ccda0bf4818d38ae47476437eadffe6ec26f7a432e"
+      },
+      {
+        "path": "README.md",
+        "mode": "100644",
+        "oid": "ad86a0984e1a3ed1f5ac9d11cec98ea0ebf79680",
+        "size": 3942,
+        "sha256": "887e597690ceb1bb40ea25009afa76a2c503964abb16cce5f84bdb58a6e54114"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/capture.cjs",
+        "mode": "100644",
+        "oid": "08bfcf1a67f2e68b6a368353380611f583d7f6b6",
+        "size": 3689,
+        "sha256": "2026179f1095d777c6de81ae841a26c37d456aade8b784cee4749b6a9f37e584"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/engine.js",
+        "mode": "100644",
+        "oid": "20aa9cc726a4e9ac2e13b24cd24af2eb925217d9",
+        "size": 14110,
+        "sha256": "a45357c7a351098a44eb0ffb8913dba5665608394bd78d1ea9c2c15aa9aa13ef"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/flat.cjs",
+        "mode": "100644",
+        "oid": "1db88554581beefb8b2a44ed13dc784759b242cb",
+        "size": 1692,
+        "sha256": "c2c1c45316f6595b2e02baf597b13a0bf8d00895d80ae1189f9853776ff66dd5"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/measure.cjs",
+        "mode": "100644",
+        "oid": "7bb3de587b4f8abbd7c0b346ca60f77526d8112b",
+        "size": 1592,
+        "sha256": "805457f6040f605d5bedc784aede48569e30c713e16f92e5071294f56a7485a7"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/motion.py",
+        "mode": "100644",
+        "oid": "98ca92841d2a762c31ed83a45517fac7976e1350",
+        "size": 1434,
+        "sha256": "7ed6588796e8da185a604388c9b0a6024c04b0095c45abba5e5e2ef7c3903f18"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/render.cjs",
+        "mode": "100644",
+        "oid": "c7f1bfa8e0c2888e71d0eac9d8bfcdbe73a4b25d",
+        "size": 4766,
+        "sha256": "3dbe1db0962ab2af0d8cf182f6684d4f1fba84f2d2e24042f3686cb483688a81"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/run.js",
+        "mode": "100644",
+        "oid": "51900ff797aa6b3497471e8d811bf7b46567f6f4",
+        "size": 3182,
+        "sha256": "c8c15b2204818c16acc89a623f85f4ce8c1187d3cd71198f440848a895322063"
+      },
+      {
+        "path": "skills/ui-perspective-shots/kit/stage.html",
+        "mode": "100644",
+        "oid": "07e553b1f5c554d713468ad15bf1681f98f0c5c6",
+        "size": 2419,
+        "sha256": "8cf9d34cccba5faccd472447c1d244f9e39e15274e42b97d5bbb444387187e9c"
+      },
+      {
+        "path": "skills/ui-perspective-shots/SKILL.md",
+        "mode": "100644",
+        "oid": "93b42b7f706bb31686545c28f0324f2ac5c21af9",
+        "size": 13762,
+        "sha256": "ee43a7531432807d259ae02e25f15137f793d8fe4eaba0bdb89b97936874b7be"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "name": "ui-perspective-shots",
+      "path": "upstream/skills/ui-perspective-shots/SKILL.md",
+      "description": "Make a launch video and a set of stills that show a product's real UI on a tilted plane, with depth of field, light falloff and a live, moving interface. Captures the running app's DOM and CSS, frames it with a 3D camera and renders frame by frame. Use when asked for perspective shots, tilted or angled UI shots, launch or announcement videos of a screen or feature, macro pans across UI, or \"shots like these\" with dark, angled product references. Triggers on: perspective shot, tilted UI, angled screenshot, isometric UI, launch video, announcement video, feature video, social stills, macro pan, depth of field UI, product shots."
+    }
+  ],
+  "boundary": {
+    "mode": "built-in-reference-adaptation",
+    "installsUpstreamDependencies": true,
+    "executesUpstreamCommands": true,
+    "fetchesRemotePrompts": false,
+    "changesProjectRuntime": false
+  }
+}
