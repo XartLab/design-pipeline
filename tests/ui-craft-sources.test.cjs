@@ -11,7 +11,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const { canonicalTree } = require("../scripts/git-tree-snapshot.cjs");
-const { REVIEWED, skillMetadata } = require("../scripts/import-ui-craft-sources.cjs");
+const { REVIEWED, reviewedBoundary, reviewedScope, reviewedSkills, skillMetadata } = require("../scripts/import-ui-craft-sources.cjs");
 const { storedPath } = require("../skill/scripts/upstream-path.cjs");
 const { restoreUpstreamNames, storedTree, upstreamFilesIn } = require("./helpers/upstream-names.cjs");
 const { DATE, SHA1, TIME, lockedSource } = require("./helpers/locked-source.cjs");
@@ -20,12 +20,12 @@ const repoRoot = path.resolve(__dirname, "..");
 const skillRoot = path.join(repoRoot, "skill");
 const vendorRoot = path.join(skillRoot, "vendor");
 const GUIDES = ["references/ui-craft-sources.md", "references/react-doctor.md"];
-const GUIDE_ANCHORS = ["emil-design-eng", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli", "react-doctor"];
-const BOUNDARY = { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false };
+const GUIDE_ANCHORS = ["emil-design-eng", "emilkowalski-skills", "ui-perspective-shots", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli", "react-doctor"];
 
 // A bundle holds exactly its scope at the locked upstream revision: the skill folder plus the listed
 // root files. The inventory follows upstream; the lock's treeSha256 pins the bytes.
-const inScope = (name, file) => file.startsWith(`skills/${REVIEWED[name].skill}/`) || REVIEWED[name].rootFiles.includes(file);
+const inScope = (name, file) => reviewedScope(REVIEWED[name]).some(prefix => file.startsWith(prefix)) || REVIEWED[name].rootFiles.includes(file);
+const firstSkill = name => reviewedSkills(REVIEWED[name])[0];
 
 function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8", windowsHide: true, env: { ...process.env, ...env }, maxBuffer: 64 * 1024 * 1024 });
@@ -41,7 +41,8 @@ function verifySnapshot(name, root) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const upstream = path.join(root, "upstream");
   const locked = lockedSource(name);
-  const entry = `skills/${reviewed.skill}/SKILL.md`;
+  const skills = reviewedSkills(reviewed);
+  const skillEntries = skills.map(skill => `skills/${skill}/SKILL.md`);
   assert.deepEqual(fs.readdirSync(root).sort(), ["manifest.json", "upstream"]);
   assert.equal(manifest.schema, "design-pipeline.ui-craft-source.v1");
   assert.equal(manifest.name, name);
@@ -51,12 +52,12 @@ function verifySnapshot(name, root) {
   assert.match(manifest.source.committedAt, TIME);
   assert.equal(manifest.source.license, reviewed.license.spdx);
   assert.match(manifest.source.reviewedAt, DATE);
-  assert.deepEqual(manifest.source.scope, [`skills/${reviewed.skill}/**`, ...reviewed.rootFiles]);
+  assert.deepEqual(manifest.source.scope, [...reviewedScope(reviewed).map(prefix => `${prefix}**`), ...reviewed.rootFiles]);
   assert.match(manifest.source.contentHashScope, /^selected skill and root metadata: .*gitTree is the upstream repository root, not this scoped snapshot$/);
 
   const files = upstreamFilesIn(upstream);
   assert.deepEqual(files.filter(file => !inScope(name, file)), [], `${name} files outside its scope`);
-  for (const file of [entry, ...reviewed.rootFiles]) assert.ok(files.includes(file), `${name} lacks ${file}`);
+  for (const file of [...skillEntries, ...reviewed.rootFiles]) assert.ok(files.includes(file), `${name} lacks ${file}`);
   assert.deepEqual(manifest.snapshot.objects.map(object => object.path).sort(), files);
   assert.equal(manifest.snapshot.root, "upstream");
   let bytes = 0;
@@ -74,11 +75,12 @@ function verifySnapshot(name, root) {
   assert.equal(canonicalTree(upstream, files), locked.treeSha256);
   assert.deepEqual(manifest.snapshot.executableFiles, manifest.snapshot.objects.filter(object => object.mode === "100755").map(object => object.path).sort());
 
-  const entryText = fs.readFileSync(path.join(upstream, storedPath(entry)), "utf8");
-  const metadata = skillMetadata(entryText);
-  assert.equal(metadata.name, reviewed.skill);
-  assert.ok(metadata.description.length > 20, name);
-  assert.deepEqual(manifest.skills, [{ name: reviewed.skill, path: `upstream/${entry}`, description: metadata.description }]);
+  assert.deepEqual(manifest.skills, skillEntries.map((entry, index) => {
+    const metadata = skillMetadata(fs.readFileSync(path.join(upstream, storedPath(entry)), "utf8"));
+    assert.equal(metadata.name, skills[index]);
+    assert.ok(metadata.description.length > 20, `${name} ${skills[index]}`);
+    return { name: skills[index], path: `upstream/${entry}`, description: metadata.description };
+  }));
 
   const license = reviewed.license;
   const text = fs.readFileSync(path.join(upstream, license.file), "utf8");
@@ -92,12 +94,14 @@ function verifySnapshot(name, root) {
     assert.deepEqual(manifest.licenses, [{ path: "upstream/LICENSE", license: "Apache-2.0", copyright: license.copyright, notice: "No NOTICE file exists at the reviewed revision." }]);
     assert.deepEqual(files.filter(file => /^notice(?:\.|$)/i.test(path.posix.basename(file))), []);
   }
-  assert.deepEqual(manifest.boundary, BOUNDARY);
+  assert.deepEqual(manifest.boundary, reviewedBoundary(reviewed));
   return manifest;
 }
 
-test("the five reviewed UI craft sources are exactly the contracted bundles; React Doctor is not vendored", () => {
-  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli"]);
+test("the seven reviewed UI craft sources are exactly the contracted bundles; React Doctor is not vendored", () => {
+  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "emilkowalski-skills", "ui-perspective-shots", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli"]);
+  // Only ui-perspective-shots runs upstream code, and only in a separate shots project.
+  assert.deepEqual(Object.keys(REVIEWED).filter(name => reviewedBoundary(REVIEWED[name]).executesUpstreamCommands), ["ui-perspective-shots"]);
   assert.equal(fs.existsSync(path.join(vendorRoot, "react-doctor")), false);
 });
 
@@ -119,7 +123,7 @@ for (const name of Object.keys(REVIEWED)) {
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     fs.cpSync(path.join(vendorRoot, name), root, { recursive: true });
     verifySnapshot(name, root);
-    const entry = path.join(root, "upstream/skills", REVIEWED[name].skill, "UPSTREAM-SKILL.md");
+    const entry = path.join(root, "upstream/skills", firstSkill(name), "UPSTREAM-SKILL.md");
     const original = fs.readFileSync(entry);
     fs.writeFileSync(entry, Buffer.concat([original, Buffer.from("\nunreviewed\n")]));
     assert.throws(() => verifySnapshot(name, root), assert.AssertionError);
@@ -129,7 +133,7 @@ for (const name of Object.keys(REVIEWED)) {
     const pristine = fs.readFileSync(manifestFile);
     const rehashed = JSON.parse(pristine);
     const changed = fs.readFileSync(entry);
-    const object = rehashed.snapshot.objects.find(item => item.path === `skills/${REVIEWED[name].skill}/SKILL.md`);
+    const object = rehashed.snapshot.objects.find(item => item.path === `skills/${firstSkill(name)}/SKILL.md`);
     rehashed.snapshot.byteCount += changed.length - object.size;
     Object.assign(object, { size: changed.length, oid: gitBlobId(changed), sha256: sha256(changed) });
     rehashed.snapshot.treeSha256 = storedTree(path.join(root, "upstream"));
@@ -144,7 +148,7 @@ for (const name of Object.keys(REVIEWED)) {
     fs.rmSync(removed);
     assert.throws(() => verifySnapshot(name, root), assert.AssertionError);
     fs.writeFileSync(removed, removedBytes);
-    fs.writeFileSync(path.join(root, "upstream/skills", REVIEWED[name].skill, "unreviewed.md"), "unreviewed\n");
+    fs.writeFileSync(path.join(root, "upstream/skills", firstSkill(name), "unreviewed.md"), "unreviewed\n");
     assert.throws(() => verifySnapshot(name, root), assert.AssertionError);
   });
 }
@@ -275,7 +279,7 @@ test("UI craft import verifies the absent Apache NOTICE", t => {
 let packaged = null;
 test.after(() => { if (packaged) fs.rmSync(packaged.root, { recursive: true, force: true }); });
 
-// Builds the release archive once, lists it and extracts the five bundles plus both guides.
+// Builds the release archive once, lists it and extracts every reviewed bundle plus both guides.
 function packageArchive() {
   if (packaged) return packaged;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-ui-craft-package-"));

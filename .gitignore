@@ -5,6 +5,7 @@ __pycache__/
 *.log
 coverage/
 dist/
+dist-light/
 tmp/
 temp/
 NUL

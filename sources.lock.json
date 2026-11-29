@@ -196,8 +196,8 @@
       "id": "emil-design-eng",
       "kind": "vendored",
       "repo": "https://github.com/emilkowalski/skills",
-      "revision": "f1090bec277140d02ed202440185ad9d02ac1490",
-      "reviewedAt": "2026-11-04",
+      "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "reviewedAt": "2026-11-29",
       "bundle": "emil-design-eng",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -206,15 +206,15 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-02T10:21:52+01:00",
-      "treeSha256": "6a117e5bda9e135fb4b68b407fc49dbac2705a1fd52cac5445e2004932c5d258"
+      "committedAt": "2026-11-15T13:42:50+01:00",
+      "treeSha256": "995d1bcbd460b91fc56e9674e401dab0201384a294791d5d09c1006a99f48623"
     },
     {
       "id": "emilkowalski-animation-review",
       "kind": "adapted-reference",
       "repo": "https://github.com/emilkowalski/skills",
-      "revision": "f1090bec277140d02ed202440185ad9d02ac1490",
-      "reviewedAt": "2026-11-04",
+      "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "reviewedAt": "2026-11-29",
       "documents": [
         "skill/references/animation-opportunity-and-review.md",
         "skill/references/motion-vocabulary.md"
@@ -223,7 +223,24 @@
         "emilkowalski-animation-review",
         "motion-review-skill-contracts"
       ],
-      "committedAt": "2026-11-02T10:21:52+01:00"
+      "committedAt": "2026-11-15T13:42:50+01:00"
+    },
+    {
+      "id": "emilkowalski-skills",
+      "kind": "vendored",
+      "repo": "https://github.com/emilkowalski/skills",
+      "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "reviewedAt": "2026-11-29",
+      "bundle": "emilkowalski-skills",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "emilkowalski-skills",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-15T13:42:50+01:00",
+      "treeSha256": "abdd6161720dbf1bf1a4190d30755585bff8bf542f1bae4b092a1e8cf314beba"
     },
     {
       "id": "ff-tracking",
@@ -1157,6 +1174,23 @@
       "revision": "e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0",
       "reviewedAt": "2026-11-04",
       "committedAt": "2026-10-29T11:48:25+01:00"
+    },
+    {
+      "id": "ui-perspective-shots",
+      "kind": "vendored",
+      "repo": "https://github.com/pritamux/ui-perspective-shots",
+      "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+      "reviewedAt": "2026-11-29",
+      "bundle": "ui-perspective-shots",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "ui-perspective-shots",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-27T12:07:03+05:30",
+      "treeSha256": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092"
     },
     {
       "id": "ui-ux-pro-max",

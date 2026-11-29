@@ -4,7 +4,7 @@
   "source": {
     "id": "emilkowalski-animation-review",
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "f1090bec277140d02ed202440185ad9d02ac1490",
+    "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
     "path": "skills/animation-vocabulary/SKILL.md",
     "license": "MIT"
   },
@@ -1147,7 +1147,7 @@
         },
         {
           "id": "layout-thrashing",
-          "difference": "Layout thrashing is the cost when the effect is built by animating layout properties every frame."
+          "difference": "Layout thrashing is a script cost: writing styles and reading layout in turn forces synchronous layout each time."
         },
         {
           "id": "drag-to-reorder",
@@ -2301,7 +2301,7 @@
       "id": "perceptual-duration",
       "term": "Perceptual duration",
       "category": "spring-animations",
-      "definition": "How long a spring feels finished, even though it keeps micro-settling underneath.",
+      "definition": "How long a spring takes to look finished, even though it keeps micro-settling underneath.",
       "aliases": {
         "en": [
           "how long a spring feels finished even though it is still settling",
@@ -3263,7 +3263,7 @@
         },
         {
           "id": "layout-thrashing",
-          "difference": "Layout thrashing is the opposite path: layout recalculated every frame."
+          "difference": "Layout thrashing is the opposite path: layout forced synchronously, again and again."
         }
       ],
       "local": {
@@ -3315,16 +3315,16 @@
       "id": "layout-thrashing",
       "term": "Layout thrashing",
       "category": "performance",
-      "definition": "Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.",
+      "definition": "Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.",
       "aliases": {
         "en": [
-          "animating width, height, top or left forces layout every frame",
-          "reflow on every frame makes it janky"
+          "reading offsetHeight right after setting a style, over and over",
+          "forced synchronous layout in a loop"
         ],
         "zh": [
           "布局抖动",
-          "强制重排",
-          "动画改宽高或 top left 导致每帧重新计算布局"
+          "强制同步布局",
+          "写完样式马上读 offsetHeight，反复触发重排"
         ]
       },
       "closeTerms": [
@@ -3334,11 +3334,11 @@
         },
         {
           "id": "layout-animation",
-          "difference": "A layout animation is the intended effect; thrashing is the expensive way to build it."
+          "difference": "A layout animation is the intended effect; thrashing is interleaved style writes and layout reads that make any script, animated or not, expensive."
         },
         {
           "id": "compositing",
-          "difference": "Compositing avoids layout; thrashing triggers it every frame."
+          "difference": "Compositing avoids layout; thrashing forces it synchronously, again and again."
         }
       ],
       "local": {
