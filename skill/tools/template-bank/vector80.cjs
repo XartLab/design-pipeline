@@ -200,6 +200,6 @@ if (require.main === module) {
   const finish = () => { console.log(JSON.stringify({ out, findings: res.findings })); process.exit(res.findings.length ? 2 : 0); };
   if (pngAt > -1) {
     let pw; try { pw = require("playwright"); } catch { console.error("--png needs playwright (npm run browser:install at the repository root); screenshot the html at 2x instead"); process.exit(1); }
-    (async () => { const b = await pw.chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}).catch((e) => { console.error(`could not start a browser (${e.message.split("\n")[0]}); set CHROME_PATH or screenshot the html at 2x`); process.exit(1); }); const p = await b.newPage({ viewport: { width: res.ctx.W, height: res.ctx.H }, deviceScaleFactor: 2 }); await p.goto("file://" + path.resolve(out)); await p.waitForTimeout(800); await p.screenshot({ path: args[pngAt + 1] }); await b.close(); finish(); })();
+    (async () => { const b = await pw.chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}).catch((e) => { console.error(`could not start a browser (${e.message.split("\n")[0]}); set CHROME_PATH or screenshot the html at 2x`); process.exit(1); }); const p = await b.newPage({ viewport: { width: res.ctx.W, height: res.ctx.H }, deviceScaleFactor: 2 }); await p.goto("file://" + path.resolve(out)); await p.waitForFunction(() => document.fonts.status === "loaded"); await p.screenshot({ path: args[pngAt + 1] }); await b.close(); finish(); })();
   } else finish();
 }
