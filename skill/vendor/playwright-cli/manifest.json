@@ -3,11 +3,11 @@
   "name": "playwright-cli",
   "source": {
     "repository": "https://github.com/microsoft/playwright-cli",
-    "revision": "db2a0fad3a768319a16e3a2bb8078cf62e690b07",
-    "gitTree": "de743b8ce92d494d70f7eb51664571a48d72cadb",
-    "committedAt": "2026-11-03T09:14:04-08:00",
+    "revision": "0083b63cac8b784c3fe163785b481c4734edbe26",
+    "gitTree": "58c5d730b4cdd2ff8258c2d743f8d9afd8e3dd0e",
+    "committedAt": "2026-11-30T10:49:38Z",
     "license": "Apache-2.0",
-    "reviewedAt": "2026-11-04",
+    "reviewedAt": "2026-11-30",
     "scope": [
       "skills/playwright-cli/**",
       "LICENSE",
@@ -26,8 +26,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 13,
-    "byteCount": 107353,
-    "treeSha256": "b09d73b7064556c4db737afa8b126bf7b47cf215f4dc9c48c346851fb7b53e29",
+    "byteCount": 121579,
+    "treeSha256": "7ed9d5b47120913160cf821be171cd6ac6547b2dcd3b77ac8253672fc6a91c47",
     "executableFiles": [],
     "objects": [
       {
@@ -40,9 +40,9 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "ed86206ae4176692b9f17c10b53f668fff2b84d5",
-        "size": 26504,
-        "sha256": "0ebce0d1585577c7fd370f6e5f47133500f5d2f0871a4201519d11706f803746"
+        "oid": "1df52d3a289698c51d809a68ec3ffe712de6d074",
+        "size": 38486,
+        "sha256": "e9683a3618ce4be83bae2ec61748fe10c1de89c8190c170e4b20822bb1d7eeb6"
       },
       {
         "path": "skills/playwright-cli/references/element-attributes.md",
@@ -75,16 +75,16 @@
       {
         "path": "skills/playwright-cli/references/running-code.md",
         "mode": "100644",
-        "oid": "5bf7e8cfb52112da2ecd9600631fa8365fbb90f1",
-        "size": 5913,
-        "sha256": "3029569ed6ddaeffc0b87badde967efdc2973b1677f078830098146eb3b78ebe"
+        "oid": "565eefdb584a6e904ceb86701fd789977840a6d4",
+        "size": 5968,
+        "sha256": "eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495"
       },
       {
         "path": "skills/playwright-cli/references/session-management.md",
         "mode": "100644",
-        "oid": "eb1bde35d9ce619d5cd939384d656e5c91310ebd",
-        "size": 5929,
-        "sha256": "a4f16271f95d3eec7bc56e659d8adbb8f6ad7d603a6fa15efdcdd071a50c6ce3"
+        "oid": "96f126b56e1b0b6d91d918f6b2987d9ec68d4dfd",
+        "size": 7698,
+        "sha256": "2f4d953136cbfb998136095c064c38f4223ea049d6e13610e17db078dde8971c"
       },
       {
         "path": "skills/playwright-cli/references/storage-state.md",
@@ -117,9 +117,9 @@
       {
         "path": "skills/playwright-cli/SKILL.md",
         "mode": "100644",
-        "oid": "aa8dea4bba35a00b362fa925b25b8058b9a28fa6",
-        "size": 15702,
-        "sha256": "b07a6cbe4e5b638046fe0b9df0e84783cb9899f0aed3db1eef915601c3260a64"
+        "oid": "4ad911bdb742adc1728ea4b3eb6c208e379386fa",
+        "size": 16122,
+        "sha256": "1c4c34000f6102ee71fe91bf25351a221f7da37f48f2d556e1756f66e17d356f"
       }
     ]
   },
