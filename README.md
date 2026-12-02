@@ -571,12 +571,17 @@ node skill/scripts/designer-pipeline.cjs toolchain receipt-check \
 {
   "schema": "design-pipeline.execution-request.v1",
   "id": "react-settings",
-  "toolchainPlanSha256": "<64-hex>",
+  "toolchainPlanSha256": "<canonical-JSON-SHA256-of-toolchain-plan>",
+  "jobPlanSha256": "<same-as-Stage-0-plan.planSha256>",
+  "routeId": "<toolchainPlan.primaryRouteId>",
   "preferredMode": "auto",
   "isolation": "optional",
-  "slices": [{ "id": "ui", "owner": "frontend", "scope": ["src/"] }]
+  "slices": [{ "id": "ui", "owner": "<toolchainPlan.primaryRouteId>", "scope": ["src/"] }]
 }
 ```
+
+`toolchainPlanSha256` 是解析后工具链计划规范化 JSON 的 SHA-256。`routeId` 和每个执行片的
+`owner` 必须使用同一 `primaryRouteId`；`jobPlanSha256` 原样沿用 Stage 0 计划的哈希。
 
 ```bash
 node skill/scripts/designer-pipeline.cjs execution route --root . \
