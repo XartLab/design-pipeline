@@ -1,5 +1,123 @@
 ## ADDED Requirements
 
+### Requirement: Sequence studies use adequate existing operations before bespoke algorithms
+
+Film reference guidance SHALL distinguish cut candidates, within-shot action phases and object measurement. It SHALL route unmet sequence-analysis work to the existing capability discovery and a versioned wheel/native operation trial before bespoke algorithms. Native outputs SHALL remain candidate evidence; sampled frames, source provenance and existing acceptance bindings retain authority.
+
+#### Scenario: Sequence preparation needs less manual work
+
+- GIVEN a supplied video whose slicing or basic image measurement is not adequately served by current tools
+- WHEN the film reference action is dispatched
+- THEN its existing guides include the callable video-reference tool guidance
+- AND that guidance names native cut/statistics/preview operations and image-measurement APIs before custom algorithms
+- AND the trial records actual inputs, versions, settings, outputs and limits without introducing another gate or receipt
+
+#### Scenario: Available trial tools do not cover the requested capability
+
+- GIVEN inspected failures and a remaining separation, editable-shape or motion goal
+- WHEN a method is selected for the source passage
+- THEN the guidance keeps native and learned methods eligible according to source geometry and required outputs instead of requiring the named trial tools
+- AND flat graphics prompt investigation of contours, stroke centerlines and shape/transform reconstruction, including deformation when source evidence requires it
+- AND actual API/source, licence and a same-source bounded trial are checked before adoption, while user rejection and deferred access remain in force
+
+#### Scenario: A detector finds no cut inside continuous animation
+
+- GIVEN an animation passage with changing poses but no detected cut
+- WHEN a native detector returns one candidate range
+- THEN the guidance retains ordered temporal coverage and treats action decomposition as unresolved
+- AND does not label the range as one action or grant observed shots/Visual Acceptance
+
+#### Scenario: Detector previews or prompted masks are available
+
+- GIVEN scene thumbnails, change statistics or prompted video masks
+- WHEN those outputs inform the reference study
+- THEN actual relevant ordered source frames are still inspected before claims are bound to the existing report
+- AND candidate counts and runtime are reported separately from semantic accuracy or reduced end-to-end labour
+
+#### Scenario: A prompted object departs and a similar object enters
+
+- GIVEN a propagated model ID whose original target has left the inspected frame
+- WHEN a similar object enters and receives that model ID
+- THEN the guidance treats identity as unresolved rather than certifying the same target
+- AND the entering object is inspected and separately prompted when needed
+- AND the prior masks and identity-switch failure remain available without granting Visual Acceptance
+
+#### Scenario: Native point tracks or vectorized frames contain failures
+
+- GIVEN predicted point positions/visibility or per-frame SVG paths
+- WHEN inspected source frames show point drift, incorrect visibility, missing regions or line-thickness errors
+- THEN the prior outputs and failed settings remain available
+- AND invisible predictions are not adopted as observed geometry or motion
+- AND generated paths do not establish stable object identity or original authoring layers
+- AND unavailable candidate weights remain pending while independent studies continue
+
+#### Scenario: The user rejects a native tool trial as unusable
+
+- GIVEN inspected native outputs that the user rejects as unusable
+- WHEN the sequence guidance and task route are updated
+- THEN the rejected method is removed from the current recommended operations
+- AND its failed outputs and actual decision remain available for debugging
+- AND successful execution does not override rejection or trigger automatic retuning and reruns
+
+#### Scenario: Existing analysis channels need an optional EXR export
+
+- GIVEN decoded PNG frames and already generated masks or other image channels
+- WHEN the user requests multichannel result storage
+- THEN the guidance uses the official OpenEXR API and verifies actual pixel and metadata readback
+- AND records source frame ids, decoded timestamps, input/output hashes, channel meanings and colour encoding in existing task evidence
+- AND retains PNG report frames and JSON observations/trajectories without adding a report field or receipt schema
+- AND successful storage does not establish segmentation, identity, motion, HDR recovery or Visual Acceptance
+
+#### Scenario: A typed model judges an existing analysis state
+
+- GIVEN a user-requested small typed judgment over inspected text or JSON evidence
+- WHEN the tools guide calls the user-selected Jev endpoint
+- THEN actual requests, responses, model version, token usage, source bindings and failures remain ordinary task evidence
+- AND image/identity gaps remain unknown unless supported by actual source inspection, while Noul, Choice and Score retain their native meanings
+- AND a gateway uses its own credentials and verified protocol, while chat text does not establish native calibration or a pinned upstream model version
+- AND account/access errors contain no model answer, and candidate judgments never replace user rejection, Visual Acceptance or existing gates
+
+### Requirement: Bounded production studies test an explicit explanation
+
+Existing film build guidance SHALL prioritize competing problems by whole-output impact, dependencies and rework cost. Before critical evidence gathering or a study, it SHALL name the expected observation, evidence that would disprove the explanation and the next step if it fails. Important or repeated failures SHALL be rechecked from the goal, actual inputs and outputs, using existing notes and evidence lineage.
+
+#### Scenario: More than one visual problem blocks the current unit
+
+- GIVEN multiple geometry, motion or integration problems in a selected production unit
+- WHEN the film build action directs the next study
+- THEN it names whole-output impact, dependencies and rework cost as the priority basis
+- AND instructs the agent to record the expected result, disconfirming evidence and failure return step before critical validation
+- AND it uses existing reference notes or task descriptions without adding a gate or schema
+
+#### Scenario: A plausible explanation survives the producer's own checks
+
+- GIVEN an important or repeatedly failing motion or object-inventory explanation
+- WHEN the agent reassesses it
+- THEN the guidance returns to the original goal, actual source pixels and rendered output
+- AND it requests a competing explanation or evidence not derived from the failed assumption
+- AND the corrected unit is checked again in continuous context
+- AND technical checks, agent judgment and owner Visual Acceptance remain separate
+
+### Requirement: Early film demos establish direction before fine detail
+
+Film plan/build guidance SHALL start with a storyboard and watchable blocking demo unless the current task needs finished detail. It SHALL record the demo purpose and deferred detail in existing notes, preserve final requirements and applicable v1 checks, and keep draft review separate from final Visual Acceptance.
+
+#### Scenario: The user wants a storyboard and rough demo first
+
+- GIVEN a film direction still being tested or an explicit request for a rough demo
+- WHEN planning and building the first visible version
+- THEN existing guides use simple geometry, proxy characters, basic lighting and editable key poses to show framing, camera movement, timing, main actions, depth and occlusion
+- AND existing storyboard notes or task descriptions state the demo purpose and deferred detail
+- AND full shape recovery, fine labels/materials, facial animation and precise contact are not prerequisites unless needed to judge the current question
+- AND source provenance, applicable checks and final requirements remain intact without a new gate or receipt
+
+#### Scenario: Finished detail is the current requested deliverable
+
+- GIVEN an explicit finished-quality task or a detail needed to judge the current direction
+- WHEN choosing the study scope
+- THEN the guidance retains that requested detail instead of replacing the goal with a rough demo
+- AND accepting a scoped demo does not accept the final film or reuse stale evidence after refinement
+
 ### Requirement: Visual checkpoints consume real owner decisions
 
 The native visual-task next/decide flow SHALL bind owner review to current task evidence and use existing progress and invalidation.

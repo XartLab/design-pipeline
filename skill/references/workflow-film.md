@@ -48,6 +48,10 @@ card. The user picks one (`decide --stage concept --choice 1|2|3`).
 
 ## plan
 
+- Start with a storyboard and a watchable blocking demo unless the current request needs finished
+  detail or a specific detail is necessary to judge the direction. In existing beat `note` fields,
+  state what the demo tests and which model, material, expression and contact details are deferred.
+  Preserve the reference and final rendering requirements; a demo is a scoped production step.
 - `film scaffold --output .` starts a passing `storyboard.json` and a composition.
 - Read the reference's observed shots and production notes, then fill beats from the selected
   direction using existing `subject`, `productAction`, `transformation`, `motion`, `choreography`,
@@ -68,6 +72,13 @@ card. The user picks one (`decide --stage concept --choice 1|2|3`).
 
 ## build
 
+For the first demo, use simple shapes, proxy characters, basic lighting and editable key poses.
+Make framing, camera movement, timing, main actions, depth and occlusion readable in a short video
+and a few key frames before refining details. Do only the analysis needed to make those decisions;
+full shape recovery, fine labels/materials, facial animation and precise hand contact need not
+precede a demo. Refine after the direction is established, or when a detail carries the current
+question. Apply the existing checks to the stated scope; draft review does not accept the final film.
+
 Pick the lowest-rung tool that reaches each beat:
 
 | Need | Command | Guide |
@@ -81,6 +92,13 @@ Pick the lowest-rung tool that reaches each beat:
 
 For a new movement choice, render a short study before extending the film. Inspect key poses,
 spacing, contact and handoff at speed and by frame; a smooth ease alone does not design an action.
+Prioritize concurrent problems by whole-output impact, dependencies and rework cost. Before
+critical evidence gathering or a study, write the expected observation, disconfirming evidence
+and failure return step in the existing reference notes or task description. Recheck important
+or repeated failures from the original goal, actual source pixels and rendered output with a
+competing explanation or independent evidence. Put the corrected unit into continuous context;
+follow `animation-thinking.md#study-a-reference-and-test-a-decision` for scoped input provenance
+and version preservation. These are production judgments, not new gates or owner approvals.
 Then render the draft: `npx hyperframes render --output out.mp4`.
 Before a full material shot, verify shader compilation, reverse seeking and fixed-time angle
 response, and inspect actual frames at `rendering.samples`. Reuse `film-materials/enamel.mjs`.

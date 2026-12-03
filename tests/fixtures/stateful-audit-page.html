@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stateful accessibility audit specimen</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html { color: #151515; background: #fff; font: 20px/1.5 Arial, sans-serif; }
+    body { margin: 40px; }
+    main { max-width: 760px; }
+    button, input { font: inherit; color: #151515; background: #fff; }
+    button { padding: 8px 16px; border: 2px solid #333; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #0050b3; outline-offset: 3px; }
+    label { display: block; }
+    #error-panel { border: 2px solid #333; padding: 24px; margin-top: 24px; }
+    #detail { color: #eee; background: #fff; }
+    [data-fixed="true"] #detail { color: #151515; }
+  </style>
+</head>
+<body>
+  <main id="journey" data-state="initial">
+    <h1>Request approval</h1>
+    <p id="state-message" role="status">Ready</p>
+    <button id="submit" type="button">Submit request</button>
+    <section id="error-panel" aria-labelledby="error-title" hidden>
+      <h2 id="error-title">Request failed</h2>
+      <div id="error-field"></div>
+      <p id="detail">Please review the request before retrying.</p>
+      <button id="retry" type="button">Retry request</button>
+    </section>
+    <p>Retries: <output id="retry-count">0</output></p>
+  </main>
+  <script>
+    "use strict";
+    const journey = document.querySelector("#journey");
+    const message = document.querySelector("#state-message");
+    const panel = document.querySelector("#error-panel");
+    const field = document.querySelector("#error-field");
+    const fixed = new URLSearchParams(location.search).get("fixed") === "1";
+    journey.dataset.fixed = String(fixed);
+    document.querySelector("#submit").addEventListener("click", () => {
+      journey.dataset.state = "error";
+      message.textContent = "Request failed";
+      field.replaceChildren();
+      if (fixed) {
+        const label = document.createElement("label");
+        label.htmlFor = "request-reason";
+        label.textContent = "Reason for retry";
+        field.append(label);
+      }
+      const input = document.createElement("input");
+      input.id = "request-reason";
+      input.type = "text";
+      field.append(input);
+      panel.hidden = false;
+    });
+    document.querySelector("#retry").addEventListener("click", () => {
+      document.querySelector("#retry-count").value = "1";
+      field.replaceChildren();
+      panel.hidden = true;
+      journey.dataset.state = "recovery";
+      message.textContent = "Request recovered";
+      document.querySelector("#submit").focus();
+    });
+    if (new URLSearchParams(location.search).get("drift") === "1") {
+      // Injecting the audit engine triggers a real DOM change after the initial assertion.
+      const observer = new MutationObserver(records => {
+        const scriptAdded = records.some(record =>
+          [...record.addedNodes].some(node => node.nodeName === "SCRIPT"));
+        if (!scriptAdded) return;
+        observer.disconnect();
+        message.textContent = "Changed during scan";
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  </script>
+</body>
+</html>

@@ -6,6 +6,29 @@ evidence; it must not jump directly from mood words to implementation.
 
 ## Video content and project analysis
 
+Choose the source operation before writing bespoke analysis: object separation/tracking,
+editable contour/centerline and shape/transform reconstruction, within-shot sequence phases,
+optional whole-source cut orientation or evidence adoption. Select by the actual source and required
+representation; named trial tools are examples, not a mandatory stack or a closed candidate list. Use a suitable
+existing tool's native output first; [video reference tools](../tools/video-reference.md) gives
+source-dependent method selection, native prompted masks, scoped timed-frame preparation, an optional scene CLI, optional OpenEXR result storage and rejected-trial
+limits. Choose a method by its actual inspected output; user-rejected methods are excluded from
+the current route, preserving failed outputs without automatic retuning or reruns. TAPNext++,
+VTracer and the current Blender native 2D point-tracking trial were rejected; the Blender
+decision does not exclude its modelling or rendering uses. SAM 3.1 discovery remains a candidate until
+authorized weights and a source trial are available.
+OpenEXR stores already generated image channels as ordinary derived task outputs; keep the
+report's PNG frames and JSON observations/trajectories. Verify pixel/metadata readback and
+colour encoding, retain source hashes/times, and do not treat successful storage as segmentation
+or tracking. It does not add a report field, analysis backend or receipt.
+For a small judgment over already inspected textual observations, use the optional
+[typed decision guide](../tools/typed-decisions.md). Keep predictions and unknowns explicit;
+textual model answers and probabilities do not supply missing pixel inspection or acceptance.
+Inspect drift, leakage, wrong visibility and contour loss. Invisible point predictions and
+per-frame SVG paths do not certify geometry, identity or motion. Machine ranges and three contact images remain navigation
+candidates. No detected cut does not mean no action, and wheel outputs do not populate confirmed
+shots or replace the adopted report's decoded timestamps, frame ids and hashes.
+
 For a supplied local video, prepare evidence with the executable packaged entry:
 
 ```text

@@ -135,6 +135,9 @@ test("public film reference carries real PNG inputs and matching guides without 
   assert.deepEqual(action.observation.source, result.report.source);
   assert.equal(action.observation.sourceRange.endSec, result.report.durationSec);
   assert.match(action.study, /Study 1-3 moving references/);
+  assert.ok(action.guides.includes("tools/video-reference.md"), "video reference dispatch carries the native wheel operation guide");
+  assert.match(action.command, /native cut\/statistics\/preview or object-measurement operation before writing bespoke/);
+  assert.match(action.command, /no detected cut does not establish one action/);
   assert.ok(action.command.includes(action.study), "the original film study remains alongside the bounded window action");
   assert.match(action.command, /host.*image.*tool/i);
   assert.match(action.command, /observed facts/);
