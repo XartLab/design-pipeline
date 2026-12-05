@@ -38,7 +38,7 @@ Measured before this change, at `origin/main` `69869ce1`:
 - **Vendored sources** through the existing importer and lock: bundle `emilkowalski-skills` (the
   15 web skills above plus the root `ui-cheatsheet.md` and `performance-cheatsheet.md`) and bundle
   `ui-perspective-shots` (skill, kit and demo project). `emil-design-eng` and
-  `emilkowalski-animation-review` move to `64eb3deb` with it, because entries of one repository
+  `emilkowalski-animation-review` stay on the same revision (`f2a50de0`), because entries of one repository
   lock one revision.
 - **Packaging**: `scripts/package.cjs` takes `--manifest <package-resources.json>`; the light
   manifest names its package root, archive name and the `skill/vendor` bundles it carries. Release

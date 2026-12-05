@@ -3,11 +3,11 @@
   "name": "emilkowalski-skills",
   "source": {
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
-    "gitTree": "ad86a1c8afedd72f4288cd7b782866e1a68983a9",
-    "committedAt": "2026-11-15T13:42:50+01:00",
+    "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "gitTree": "e51512349298d1569888da6033643a1d56b03c95",
+    "committedAt": "2026-12-02T16:34:16+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-11-29",
+    "reviewedAt": "2026-12-06",
     "scope": [
       "skills/animate/**",
       "skills/animation-performance/**",
@@ -40,8 +40,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 25,
-    "byteCount": 237580,
-    "treeSha256": "abdd6161720dbf1bf1a4190d30755585bff8bf542f1bae4b092a1e8cf314beba",
+    "byteCount": 238253,
+    "treeSha256": "28e989c6da7fb510b97c5196405c8e788c546d7525ce325dcfa8fc7a6885d2a1",
     "executableFiles": [],
     "objects": [
       {
@@ -131,9 +131,9 @@
       {
         "path": "skills/gestures/SKILL.md",
         "mode": "100644",
-        "oid": "71fb5af14cf57ce9b052bfbf22dad8e4c71e3ac1",
-        "size": 8823,
-        "sha256": "1928c86cce924a2a178ddd156ba5ed0f184665a1f95b549724ffb5ae703e994f"
+        "oid": "94c0e891ff6dc4479eca3c5582b34b6d591d76dd",
+        "size": 9469,
+        "sha256": "a5eed4d371a44e9e1f530dd266d8ba047dafb6f1a5a4b17b1e4bd842a6c5ed9f"
       },
       {
         "path": "skills/improve-animations/AUDIT.md",
@@ -173,9 +173,9 @@
       {
         "path": "skills/pick-ui-library/SKILL.md",
         "mode": "100644",
-        "oid": "fca76b8792f0b2e72623a25ffb182c2c46d3fbc0",
-        "size": 4699,
-        "sha256": "db10dc6b2a0c340d873f69e35140ceb3c929e15664b33fcacd1ecb25c5574df3"
+        "oid": "0daa705dd8e988bebedbb9f5383667c421273c7e",
+        "size": 4726,
+        "sha256": "23dbdc242132eda133f2fc960267010b326de32351f2b571b8d7de98e396a60d"
       },
       {
         "path": "skills/prototype/PICKER.md",
@@ -260,7 +260,7 @@
     {
       "name": "gestures",
       "path": "upstream/skills/gestures/SKILL.md",
-      "description": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, \"doesn't follow my finger\", \"jumps when I let go\", \"can't grab it mid-animation\"."
+      "description": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Base UI Drawer, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, \"doesn't follow my finger\", \"jumps when I let go\", \"can't grab it mid-animation\"."
     },
     {
       "name": "improve-animations",

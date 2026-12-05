@@ -49,7 +49,7 @@ plugin's archive root is its plugin root with `skills: "./"`.
 ## Compatibility
 
 - `design-pipeline` behaviour does not change. `emil-design-eng` and `emilkowalski-animation-review`
-  move from `f1090bec` to `64eb3deb` through `sources:update`, which regenerated the adapted
-  documents, catalog records and pins; the bump is reviewed through the green test suite.
+  stay on the revision main locks (`f2a50de0`); `sources:update --reimport` imports the new
+  `emilkowalski-skills` bundle at that same revision.
 - Installing only the light plugin gives no `designer-pipeline` CLI; its hand-off names the full
   skill, which the user installs separately.

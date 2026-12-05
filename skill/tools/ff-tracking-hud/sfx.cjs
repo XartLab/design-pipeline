@@ -239,7 +239,17 @@ function synthesize(T, outFile, options = {}) {
     const raw = path.join(tmp, "mix.wav");
     fs.writeFileSync(script, g.text);
     // Pass 1: the mix in float, with its peak. Pass 2: peak-normalise to -12 dBFS, 16-bit.
-    const before = peakDb(run(ffmpeg, ["-/filter_complex", script, "-map", "[mix]", "-c:a", "pcm_f32le", "-y", raw]));
+    // ffmpeg 7+ reads an option value from a file with `-/filter_complex`; 6.x (the Ubuntu 24.04
+    // package) only knows `-filter_complex_script`, which 7 deprecates. Try the current form first.
+    const pass1 = (option) => run(ffmpeg, [option, script, "-map", "[mix]", "-c:a", "pcm_f32le", "-y", raw]);
+    let lines;
+    try {
+      lines = pass1("-/filter_complex");
+    } catch (error) {
+      if (!/Option not found|Unrecognized option/.test(error.message)) throw error;
+      lines = pass1("-filter_complex_script");
+    }
+    const before = peakDb(lines);
     if (!Number.isFinite(before)) throw new Error("the synthesized mix is silent");
     const gain = num(TARGET_PEAK_DB - before);
     const after = peakDb(

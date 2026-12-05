@@ -3,11 +3,11 @@
   "name": "shadcn",
   "source": {
     "repository": "https://github.com/shadcn-ui/ui",
-    "revision": "4aaea19d9cff3e0908e12a8c1d504b8c5ec34610",
-    "gitTree": "8a97d119a36489d039c9aa3fe9a63d6de1c9e7b3",
-    "committedAt": "2026-11-02T11:02:07+04:00",
+    "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
+    "gitTree": "8f7a4ddd50a504202d48442181e7e13fc20dedd1",
+    "committedAt": "2026-12-05T13:29:34+04:00",
     "license": "MIT",
-    "reviewedAt": "2026-11-04",
+    "reviewedAt": "2026-12-06",
     "scope": [
       "skills/shadcn/**",
       "LICENSE.md"
@@ -23,9 +23,9 @@
   ],
   "snapshot": {
     "root": "upstream",
-    "fileCount": 22,
-    "byteCount": 159725,
-    "treeSha256": "b95ba26ff8d9f25a347176a8949d45ab1beb8bb71a11b553cd0a06b9d101f63e",
+    "fileCount": 23,
+    "byteCount": 174285,
+    "treeSha256": "3bc45e6d3e7f3907c1d58e4609a62f2351518f5bafcb26eb863c868391fa17e0",
     "executableFiles": [],
     "objects": [
       {
@@ -80,9 +80,9 @@
       {
         "path": "skills/shadcn/cli.md",
         "mode": "100644",
-        "oid": "8a1d1958710902e2d38a3dd03d00aa09ab165dfe",
-        "size": 17304,
-        "sha256": "a381e35bf36fe7bb851952c13707e01e82434fd7a4a4e53f6df26c6370838904"
+        "oid": "7e8ad1cf52616c9079c69ab19d48be10cec50f91",
+        "size": 17610,
+        "sha256": "f774a3521897a62536a9865da7b48e8e5d9bbb0a2c7699c410bce727411cabec"
       },
       {
         "path": "skills/shadcn/customization.md",
@@ -101,16 +101,16 @@
       {
         "path": "skills/shadcn/design-system.md",
         "mode": "100644",
-        "oid": "018f87bd78fad10ff309f9bc9bd88e0b10172b60",
-        "size": 21621,
-        "sha256": "9ed11e93e7e80e34c8795d5ba82e5420ca905e8e9949fef79cbe9239184fd06b"
+        "oid": "93fb447efe70098acd9852a6e21b619ea09c0d1c",
+        "size": 22820,
+        "sha256": "58c1f3f9e38b9e42e5a10e99902c807f49199e7593e555c81ae23979dc389b54"
       },
       {
         "path": "skills/shadcn/evals/evals.json",
         "mode": "100644",
-        "oid": "f70c8c109bab36619dfcbe73ddc4983ce0028b7f",
-        "size": 10626,
-        "sha256": "e82c747326a5c21e37a1c962274d36b1bfebb3e6602ee368b98e2dba5db18369"
+        "oid": "86fb3371f880857bae895049ead7868cb4b7b594",
+        "size": 13280,
+        "sha256": "28800b5805110c478b354796b664b6962ce1c5c4c53e4a850f7472850222f603"
       },
       {
         "path": "skills/shadcn/mcp.md",
@@ -129,9 +129,9 @@
       {
         "path": "skills/shadcn/rules/base-vs-radix.md",
         "mode": "100644",
-        "oid": "c1ed7d111a0195cab801d2b3d38dee3aee0b8e10",
-        "size": 6954,
-        "sha256": "2b2deb47d004285220c1fc6b38bb2edc2d0ccbcdafd031b0b189d5d8ed0d1ba8"
+        "oid": "50a829206c74f76d23c17ef7ca35a34ed07e7e83",
+        "size": 7093,
+        "sha256": "df2753285e78ae87a7495c9b0904f0af6a349c768daa87a86d77bb9312665129"
       },
       {
         "path": "skills/shadcn/rules/chat.md",
@@ -143,9 +143,9 @@
       {
         "path": "skills/shadcn/rules/composition.md",
         "mode": "100644",
-        "oid": "a8aa4274c1aaabf673fe7bdb69d90983ad56059d",
-        "size": 4892,
-        "sha256": "f282df828d83a91132a846ddb62eea149a7c7c94822e9ca88cfddf85af01aa41"
+        "oid": "af871e3dae9d0f33ad1c01600a94ec33a308e8db",
+        "size": 5152,
+        "sha256": "6996d0c1953382579aa0427ceb6b1812e45401f601fe9203c0074e9360607507"
       },
       {
         "path": "skills/shadcn/rules/forms.md",
@@ -169,6 +169,13 @@
         "sha256": "f88fbd72dff862805b786dc7d7e4c74c83030fc278c5b97c993e4e665001798c"
       },
       {
+        "path": "skills/shadcn/rules/ui-sdk.md",
+        "mode": "100644",
+        "oid": "c2a10d7a4925bdce0848b36c3b8985cbf653082a",
+        "size": 9301,
+        "sha256": "e2e681ae690e7b69f98072cfeec92785c4b237ff94bfef7d636e94b0c7bcd32e"
+      },
+      {
         "path": "skills/shadcn/scripts/showcase-coverage.mjs",
         "mode": "100644",
         "oid": "d8a4eab93cb2da6dbe24290483cf570c7d04bf6e",
@@ -178,9 +185,9 @@
       {
         "path": "skills/shadcn/SKILL.md",
         "mode": "100644",
-        "oid": "54da13fb6fdca971ec9ee4651cf5ff2cdab2236d",
-        "size": 21606,
-        "sha256": "93951e5e83f616a3e046491c00d770bd54c0a64164706cd1191822a233d27592"
+        "oid": "13c9260a410d3d35676be1acbbe5cce606cbbde6",
+        "size": 22307,
+        "sha256": "d14f1e8deb946bce9f139aaca6554b63eb245faa71f86b2072c189ba35ab3944"
       }
     ]
   },
@@ -188,7 +195,7 @@
     {
       "name": "shadcn",
       "path": "upstream/skills/shadcn/SKILL.md",
-      "description": "Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI, including chat interfaces. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for \"shadcn init\", \"create an app with --preset\", \"switch to --preset\", and for building a design system or applying a DESIGN.md or brand spec to shadcn/ui."
+      "description": "Manages shadcn components and projects — adding, searching, fixing, debugging, styling, and composing UI, including chat interfaces. Provides project context, component docs, and usage examples. Applies when working with shadcn/ui, component registries, presets, --preset codes, or any project with a components.json file. Also triggers for \"shadcn init\", \"create an app with --preset\", \"switch to --preset\", and for building a design system or applying a DESIGN.md or brand spec to shadcn/ui, including with UI SDK (`--base ui-sdk`)."
     }
   ],
   "boundary": {

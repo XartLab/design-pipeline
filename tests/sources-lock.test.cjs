@@ -214,6 +214,13 @@ test("an uncited root license file that changes, appears or disappears stops the
   assert.match(added.stderr, /root license files differ between [0-9a-f]{12} and [0-9a-f]{12} \(NOTICE added\)/);
   assert.equal(site.read("sources.lock.json"), lock);
   assert.doesNotMatch(site.read("skill/references/widgets.md"), /NOTICE/, "the notice is not cited anywhere");
+  // Once a person has read the change, --license-reviewed lets that source move.
+  const reviewed = site.update(["--license-reviewed", "widgets"]);
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.notEqual(site.read("sources.lock.json"), lock);
+  const unknown = site.update(["--license-reviewed", "nope"]);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /unknown source id for --license-reviewed: nope/);
 });
 
 // An npm source whose bundled data is derived from the release: the importer reads the release
@@ -372,4 +379,29 @@ test("sources:check --upstream reports what is behind and what is held, without 
     ["tool", false, false, false],
     ["gone", null, false, true],
   ]);
+});
+
+test("--only selects an npm source that has no repository or bundle", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-sources-only-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const file of ["scripts/sources-lock.cjs", "scripts/sources-update.cjs", "scripts/git-tree-snapshot.cjs", "skill/scripts/upstream-path.cjs"]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, file), path.join(root, file));
+  }
+  fs.writeFileSync(path.join(root, "package.json"), `${JSON.stringify({ name: "fixture", private: true, devDependencies: { "@acme/tool": "1.0.0" } }, null, 2)}\n`);
+  fs.writeFileSync(path.join(root, "sources.lock.json"), `${JSON.stringify({
+    schema: "design-pipeline.sources-lock.v1",
+    policy: "track-upstream-head",
+    sources: [{ id: "tool", kind: "npm", package: "@acme/tool", version: "1.0.0", reviewedAt: "2026-10-02", sites: [{ file: "package.json", json: "devDependencies.@acme/tool" }] }],
+  }, null, 2)}\n`);
+  git(root, ["init", "--quiet"]);
+  git(root, ["add", "--all"]);
+  git(root, ["commit", "--quiet", "-m", "fixture"]);
+  const result = run(process.execPath, [path.join(root, "scripts/sources-update.cjs"), "--root", root, "--today", "2026-11-04", "--no-npm-install", "--only", "tool"], root, {
+    SOURCES_NPM_VERSIONS: JSON.stringify({ "@acme/tool": "1.2.0" }),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).bumped.filter((item) => item.id).map(({ id, from, to }) => [id, from, to]), [["tool", "1.0.0", "1.2.0"]]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).devDependencies["@acme/tool"], "1.2.0");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "sources.lock.json"), "utf8")).sources[0].version, "1.2.0");
 });

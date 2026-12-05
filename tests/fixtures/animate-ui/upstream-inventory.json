@@ -3,12 +3,12 @@
   "source": {
     "id": "animate-ui",
     "repository": "https://github.com/imskyleen/animate-ui",
-    "revision": "22a9236ae107328f8564edb7e3299375da3247af"
+    "revision": "a8782891b34d92d9fdfbbecfb5f3ae735d84644b"
   },
   "packages": {
     "react": {
       "name": "@animate-ui/react",
-      "version": "2.4.3",
+      "version": "2.4.6",
       "peerDependencies": {
         "@base-ui/react": "^1.8.0",
         "@floating-ui/react": "^0.27.20",
@@ -37,7 +37,7 @@
     },
     "vue": {
       "name": "@animate-ui/vue",
-      "version": "2.4.3",
+      "version": "2.4.6",
       "peerDependencies": {
         "@floating-ui/vue": "^2.0.0",
         "embla-carousel": "^8.6.0",

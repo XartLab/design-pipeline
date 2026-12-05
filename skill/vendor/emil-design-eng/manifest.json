@@ -3,11 +3,11 @@
   "name": "emil-design-eng",
   "source": {
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
-    "gitTree": "ad86a1c8afedd72f4288cd7b782866e1a68983a9",
-    "committedAt": "2026-11-15T13:42:50+01:00",
+    "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "gitTree": "e51512349298d1569888da6033643a1d56b03c95",
+    "committedAt": "2026-12-02T16:34:16+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-11-29",
+    "reviewedAt": "2026-12-06",
     "scope": [
       "skills/emil-design-eng/**",
       "LICENSE"

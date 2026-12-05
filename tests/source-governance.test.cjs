@@ -28,7 +28,7 @@ const sourceRefs = {
   },
   "skill/references/animation-opportunity-and-review.md": {
     sourceId: "emilkowalski-animation-review",
-    revision: "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+    revision: "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
     contentHash: "515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888",
     license: "MIT",
     reviewedAt: "2026-08-26T00:00:00.000Z",
@@ -41,8 +41,8 @@ const sourceRefs = {
   },
   "skill/references/react-doctor.md": {
     sourceId: "millionco-react-doctor",
-    revision: "9791c32f61fb1477a4f8dd596ff80184ad26b2e3",
-    contentHash: "9185b6f241eece1f0f9bb4c6264f50ad8fa081d379fe788c51593a2d343ffa24",
+    revision: "04648c5fbb38e45c3b8f252374ecaae65c241dac",
+    contentHash: "c236df922b03490e8808b06bb52f4cbbe55eed542b67f3667f042e66a7f24332",
     license: "LicenseRef-Million-Modified-MIT",
     reviewedAt: "2026-10-13T00:00:00.000Z",
     sourceFiles: ["skills/react-doctor/SKILL.md", "skills/react-doctor/references/explain.md"],
@@ -57,7 +57,7 @@ const sourceRefs = {
   },
   "skill/references/ibelick-ui-skills.md": {
     sourceId: "ibelick-ui-skills-rules",
-    revision: "73fb128d046d1f0d74c2909cd26eb616e3415567",
+    revision: "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
     contentHash: "d74377eed8c3234594d7236d216aeba4f7bb01dcbdd22139f2b69d094b5578bb",
     license: "MIT",
     reviewedAt: "2026-11-11T00:00:00.000Z",
@@ -65,8 +65,8 @@ const sourceRefs = {
   },
   "skill/references/animate-ui.md": {
     sourceId: "animate-ui",
-    revision: "22a9236ae107328f8564edb7e3299375da3247af",
-    contentHash: "8ff98fece9000f75e9b97574a372ea07524e6676cb050b081fa65978ef561e2a",
+    revision: "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
+    contentHash: "2e08566e6e50483f5a59ecdf9885679cbad922c3c686ce3fe079aca0d77d9df4",
     license: "LicenseRef-MIT-Commons-Clause",
     reviewedAt: "2026-11-12T00:00:00.000Z",
     sourceFiles: ["skills/animate-ui/SKILL.md", "skills/animate-ui/references/catalog.md", "skills/animate-ui/references/vue.md", "skills/animate-ui/references/migrate.md", "skills/animate-ui/references/review.md", "LICENSE.md"],
@@ -308,16 +308,16 @@ test("the existing audit reports current, drifted, and missing evidence determin
 const referenceSkills = {
   "skill/references/reference-skill-motion-web.md": {
     sourceId: "motion-web-reference-skill",
-    url: "https://github.com/feitangyuan/motion-web/tree/5f4e40f1253e11e28850d08dce28b9b7e4320115",
-    revision: "5f4e40f1253e11e28850d08dce28b9b7e4320115",
-    contentHash: "68945441b0bbd6b79f2849206c019c2c7bc01a13a2bbd5c267c9c3d5c069c1b4",
+    url: "https://github.com/feitangyuan/motion-web/tree/536ef6551530ff0c6b091e2b7786d3ecc21f26fa",
+    revision: "536ef6551530ff0c6b091e2b7786d3ecc21f26fa",
+    contentHash: "872f0816f29cb301d4b750c7a562a0c19e7d591853c7d80c0ae495995158e180",
     license: "CC-BY-NC-4.0",
   },
   "skill/references/reference-skill-onetake.md": {
     sourceId: "onetake-reference-skill",
-    url: "https://github.com/feitangyuan/onetake/tree/013a61ac8d98883c73733f59c06e49e9ba444f14",
-    revision: "013a61ac8d98883c73733f59c06e49e9ba444f14",
-    contentHash: "b1748e94eb8e09a13a247345d8d9eee9b244469e7557d65e5d7dec8984ad2d5d",
+    url: "https://github.com/feitangyuan/onetake/tree/10ca725efa17697e31fd48394df0921b18509d97",
+    revision: "10ca725efa17697e31fd48394df0921b18509d97",
+    contentHash: "01531f94e10dc6a53270f450e7a8cfab9f4fd52baa9af52aad14685cc2ce727c",
     license: "PolyForm-Noncommercial-1.0.0",
   },
 };

@@ -7,7 +7,11 @@ whole-surface design, material visual redesign, or explicit comparison request S
 directions from the three sources (six cards, a thumbnail board and exactly three full versions) with
 a shared content fixture, state coverage, and viewport before selecting a direction, in every flow. A
 narrow, inherited, non-visual, exact-primary-target, or user-fixed direction MAY record a supported
-waiver. A required preview made of model-made candidates SHALL be rejected.
+waiver.
+
+#### Scenario: Model-made candidates are not a preview
+- **WHEN** a required visual direction preview is made of model-made candidates
+- **THEN** it SHALL be rejected
 
 #### Scenario: An open interface has no selected style
 

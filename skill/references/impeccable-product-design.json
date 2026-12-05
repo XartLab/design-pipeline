@@ -2,7 +2,7 @@
   "schema": "design-pipeline.impeccable-product-design.v1",
   "source": {
     "url": "https://github.com/pbakaus/impeccable",
-    "revision": "b4bff1626c344067788c2679f048a20057c7cc5a",
+    "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
     "reviewedAt": "2026-11-12"
   },
   "visitorModes": [

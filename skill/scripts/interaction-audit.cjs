@@ -51,7 +51,7 @@
  * credits and the decisions.
  *
  * The motion-properties check is this project's own code too. Its rules are the measurable ones of
- * ibelick/ui-skills baseline-ui and fixing-motion-performance (MIT) and of Vercel's Web Interface
+ * ibelick/skills baseline-ui and fixing-motion-performance (MIT) and of Vercel's Web Interface
  * Guidelines (MIT); no source text is copied. openspec/changes/motion-performance-audit/design.md
  * has the decisions.
  */
