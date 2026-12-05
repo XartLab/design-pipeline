@@ -8056,13 +8056,13 @@
         "source": "Astryx",
         "license": "MIT",
         "url": "https://github.com/facebook/astryx",
-        "revision": "de4692eeedb5039f6b168dadb2ed2b4afcc70f8c"
+        "revision": "cb7f3988b6e1b49e2b9aa4baad81bf7626568099"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/facebook/astryx/blob/de4692eeedb5039f6b168dadb2ed2b4afcc70f8c/LICENSE"
+          "https://github.com/facebook/astryx/blob/cb7f3988b6e1b49e2b9aa4baad81bf7626568099/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Official Astryx source snapshot provenance; not a blanket grant for site assets or third-party integrations. Alias https://astryx.atmeta.com unifies repository identity only; it does not expand licensed scope. Snapshot provenance attribution mentions Meta Platforms, Inc. and affiliates; fetched LICENSE instead states Copyright (c) 2026 Meta Platforms, Inc."
@@ -8260,12 +8260,13 @@
       "licenseScope": "Unpinned inventory: current GitHub license response includes explicit MIT license text; observed license blob SHA a9c907ccf4c06ed640c167fda09212133a92e130 (a blob identity, not a historical commit verification). Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
-      "id": "source/ibelick/ui-skills",
-      "sourceId": "ibelick/ui-skills",
+      "id": "source/ibelick/skills",
+      "sourceId": "ibelick/skills",
       "recordType": "source",
       "name": "fixing-accessibility",
       "availability": "bundled-implementation",
       "aliases": [
+        "https://github.com/ibelick/skills",
         "https://github.com/ibelick/ui-skills"
       ],
       "localPaths": {
@@ -8276,8 +8277,8 @@
       "provenance": {
         "source": "fixing-accessibility",
         "license": "MIT",
-        "url": "https://github.com/ibelick/ui-skills",
-        "revision": "73fb128d046d1f0d74c2909cd26eb616e3415567",
+        "url": "https://github.com/ibelick/skills",
+        "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
         "contentHash": "bc4375b2fce2417ccf354e00b08cc7365e7bd11cd3ce6b5d501ff82a7d15fcd4",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -8285,7 +8286,7 @@
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/ibelick/ui-skills/blob/73fb128d046d1f0d74c2909cd26eb616e3415567/LICENSE"
+          "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE and skills/fixing-accessibility/** snapshot; the repository's other skills are not bundled."
@@ -8783,15 +8784,15 @@
         "source": "interface-discipline",
         "license": "MIT",
         "url": "https://github.com/jakubkrehel/skills",
-        "revision": "60bf140e43c98b248e6594487384ec967e89d98a",
-        "contentHash": "61dc34e854081e3dba00bc07a91d41b45c7bf7b13bb7e3ada17246e7ed921896",
+        "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+        "contentHash": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/jakubkrehel/skills/blob/60bf140e43c98b248e6594487384ec967e89d98a/LICENSE"
+          "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/** snapshot."
@@ -68183,7 +68184,7 @@
       "recordType": "term",
       "name": "Perceptual duration",
       "category": "motion-vocabulary",
-      "description": "How long a spring feels finished, even though it keeps micro-settling underneath.",
+      "description": "How long a spring takes to look finished, even though it keeps micro-settling underneath.",
       "aliases": [
         "how long a spring feels finished even though it is still settling",
         "the visible length of a spring animation",
@@ -70034,13 +70035,13 @@
       "recordType": "term",
       "name": "Layout thrashing",
       "category": "motion-vocabulary",
-      "description": "Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.",
+      "description": "Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.",
       "aliases": [
-        "animating width, height, top or left forces layout every frame",
-        "reflow on every frame makes it janky",
+        "reading offsetHeight right after setting styles, in a loop",
+        "forced synchronous layout over and over",
         "布局抖动",
-        "强制重排",
-        "动画改宽高或 top left 导致每帧重新计算布局"
+        "强制同步布局",
+        "写完样式马上读 offsetHeight，反复触发重排"
       ],
       "keywords": [
         "layout-thrashing",
@@ -70065,12 +70066,12 @@
           {
             "id": "layout-animation",
             "term": "Layout animation",
-            "difference": "A layout animation is the intended effect; thrashing is the expensive way to build it."
+            "difference": "A layout animation is the intended effect; thrashing is reading layout between style writes, which makes any change stutter."
           },
           {
             "id": "compositing",
             "term": "Compositing",
-            "difference": "Compositing avoids layout; thrashing triggers it every frame."
+            "difference": "Compositing skips layout; thrashing forces layout synchronously, again and again within one frame."
           }
         ],
         "antiPatterns": [],

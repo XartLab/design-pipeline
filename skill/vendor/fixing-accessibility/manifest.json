@@ -2,12 +2,12 @@
   "schema": "design-pipeline.ui-craft-source.v1",
   "name": "fixing-accessibility",
   "source": {
-    "repository": "https://github.com/ibelick/ui-skills",
-    "revision": "73fb128d046d1f0d74c2909cd26eb616e3415567",
-    "gitTree": "ff3567bee66ece2ff60755c9f215b6ee3ea4207f",
-    "committedAt": "2026-11-03T07:54:32+01:00",
+    "repository": "https://github.com/ibelick/skills",
+    "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+    "gitTree": "34766c056fd94961c6a212855609533e74e70b8a",
+    "committedAt": "2026-12-04T09:41:04+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-11-04",
+    "reviewedAt": "2026-12-06",
     "scope": [
       "skills/fixing-accessibility/**",
       "LICENSE"

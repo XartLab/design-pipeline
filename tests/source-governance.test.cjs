@@ -57,7 +57,7 @@ const sourceRefs = {
   },
   "skill/references/ibelick-ui-skills.md": {
     sourceId: "ibelick-ui-skills-rules",
-    revision: "73fb128d046d1f0d74c2909cd26eb616e3415567",
+    revision: "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
     contentHash: "d74377eed8c3234594d7236d216aeba4f7bb01dcbdd22139f2b69d094b5578bb",
     license: "MIT",
     reviewedAt: "2026-11-11T00:00:00.000Z",

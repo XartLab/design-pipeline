@@ -2301,7 +2301,7 @@
       "id": "perceptual-duration",
       "term": "Perceptual duration",
       "category": "spring-animations",
-      "definition": "How long a spring feels finished, even though it keeps micro-settling underneath.",
+      "definition": "How long a spring takes to look finished, even though it keeps micro-settling underneath.",
       "aliases": {
         "en": [
           "how long a spring feels finished even though it is still settling",
@@ -3315,16 +3315,16 @@
       "id": "layout-thrashing",
       "term": "Layout thrashing",
       "category": "performance",
-      "definition": "Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank.",
+      "definition": "Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.",
       "aliases": {
         "en": [
-          "animating width, height, top or left forces layout every frame",
-          "reflow on every frame makes it janky"
+          "reading offsetHeight right after setting styles, in a loop",
+          "forced synchronous layout over and over"
         ],
         "zh": [
           "布局抖动",
-          "强制重排",
-          "动画改宽高或 top left 导致每帧重新计算布局"
+          "强制同步布局",
+          "写完样式马上读 offsetHeight，反复触发重排"
         ]
       },
       "closeTerms": [
@@ -3334,11 +3334,11 @@
         },
         {
           "id": "layout-animation",
-          "difference": "A layout animation is the intended effect; thrashing is the expensive way to build it."
+          "difference": "A layout animation is the intended effect; thrashing is reading layout between style writes, which makes any change stutter."
         },
         {
           "id": "compositing",
-          "difference": "Compositing avoids layout; thrashing triggers it every frame."
+          "difference": "Compositing skips layout; thrashing forces layout synchronously, again and again within one frame."
         }
       ],
       "local": {

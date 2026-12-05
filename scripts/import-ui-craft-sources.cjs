@@ -22,7 +22,7 @@ const REVIEWED = {
     license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Jakub Krehel" },
   },
   "fixing-accessibility": {
-    repository: "https://github.com/ibelick/ui-skills",
+    repository: "https://github.com/ibelick/skills",
     skill: "fixing-accessibility", rootFiles: ["LICENSE"],
     license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Julien Thibeaut" },
   },

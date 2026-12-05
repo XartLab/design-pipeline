@@ -2,18 +2,18 @@
 sourceMeta:
   id: ibelick-ui-skills-rules
   kind: github
-  url: https://github.com/ibelick/ui-skills/tree/73fb128d046d1f0d74c2909cd26eb616e3415567
-  reviewedRevision: 73fb128d046d1f0d74c2909cd26eb616e3415567
+  url: https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571
+  reviewedRevision: aa3806d9817883d1c9d7a0a31d14d22d2da06571
   reviewedContentHash: d74377eed8c3234594d7236d216aeba4f7bb01dcbdd22139f2b69d094b5578bb
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/baseline-ui/SKILL.md, skills/fixing-metadata/SKILL.md, skills/fixing-motion-performance/SKILL.md
-  reviewedAt: 2026-11-11T00:00:00.000Z
+  reviewedAt: 2026-12-06T00:00:00.000Z
   freshnessDays: 365
   license: MIT
   useBoundary: reference-only; rules are held as this project's own audit codes, review rows and guides; do not install or execute the upstream skills
 ---
 
-# ibelick/ui-skills rule lists (reference only)
+# ibelick/skills rule lists (reference only)
 
 Three rule lists from Julien Thibeaut's `ui-skills` are compared with this project's rules:
 `baseline-ui` (a UI baseline against generic output), `fixing-metadata` (page titles, canonical
@@ -21,7 +21,7 @@ URLs, social cards, icons, structured data) and `fixing-motion-performance` (ani
 fourth skill this project uses from that repository, `fixing-accessibility`, is bundled as a
 snapshot and described in [ui-craft-sources.md](ui-craft-sources.md#fixing-accessibility).
 
-- Source: [ibelick/ui-skills](https://github.com/ibelick/ui-skills/tree/73fb128d046d1f0d74c2909cd26eb616e3415567), MIT, `Copyright (c) 2026 Julien Thibeaut`.
+- Source: [ibelick/skills](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571), MIT, `Copyright (c) 2026 Julien Thibeaut`. The skills moved from `ibelick/ui-skills` to this repository on 2026-11-30 (same paths, same MIT license and author).
 - Not bundled: none of the three skill files ships. Do not install or execute them for this pipeline.
 
 ## Where the rules are

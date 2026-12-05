@@ -23,7 +23,7 @@ Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interac
 Three more keys name upstream rule lists that are pinned but not vendored; the section cited after
 the key is a heading in that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines
 (`README.md` where the row says so; [record](web-interface-guidelines.md)). `BU` is
-`skills/baseline-ui/SKILL.md` of ibelick/ui-skills and `FMP` is
+`skills/baseline-ui/SKILL.md` of ibelick/skills and `FMP` is
 `skills/fixing-motion-performance/SKILL.md` of the same repository ([record](ibelick-ui-skills.md)).
 [Rule coverage](#rule-coverage) maps every rule of those lists to a row here.
 
@@ -117,11 +117,11 @@ finding status, removed signals) in [interface-discipline.md](interface-discipli
 
 | Id | Check | Sources |
 | --- | --- | --- |
-| UC-01 | Motion earns its place: each animation names one purpose; keyboard-initiated, frequent and data-dense interactions get little or none; motion that adds nothing is removed. | `EM`, `MI/animations.md`, `ID/better-ui/animations.md`, [motion gate](animation-opportunity-and-review.md) |
+| UC-01 | Motion earns its place: each animation names one purpose; keyboard-initiated, frequent and data-dense interactions get little or none; motion that adds nothing is removed. | `EM`, `MI/animations.md`, `ID/better-motion/SKILL.md`, [motion gate](animation-opportunity-and-review.md) |
 | UC-02 | A readable pose or composition is established before competing movement begins; overlapping actions are separated when their order matters and overlap only when simultaneity is the point. | [animation thinking](animation-thinking.md#direct-the-change) |
 | UC-03 | Timing uses project motion tokens and stays in budget (see [Precedence](#precedence)); exits are faster than entrances; similar elements share timing; ease-out to enter and exit, ease-in-out to move on screen, linear only for constant-rate fills. | `EM`, `MI/animations.md`, [motion gate](animation-opportunity-and-review.md) |
-| UC-04 | Motion never blocks input: rapid toggles retarget instead of queueing, controls stay operable mid-animation, and controls at their default state do not animate on mount. | `EM`, `MI/animations.md`, `ID/better-ui/animations.md` |
-| UC-05 | Trigger-anchored surfaces grow from their trigger and modals from center; scale entrances start at 0.9 or more, never 0; exits are softer, with a small offset. | `EM`, `MI/animations.md`, `ID/better-ui/animations.md` |
+| UC-04 | Motion never blocks input: rapid toggles retarget instead of queueing, controls stay operable mid-animation, and controls at their default state do not animate on mount. | `EM`, `MI/animations.md`, `ID/better-motion/transitions.md` |
+| UC-05 | Trigger-anchored surfaces grow from their trigger and modals from center; scale entrances start at 0.9 or more, never 0; exits are softer, with a small offset. | `EM`, `MI/animations.md`, `ID/better-motion/enter-exit.md` |
 | UC-06 | Reduced motion reduces, not removes: no non-essential movement, parallax, autoplay, smooth scroll or auto-rotation; spinners and state changes stay; anything moving over 5s can be paused. `audit.reduced-motion` measures lost content and CSS or Web Animations still moving; script-driven motion and pausing stay a review. | `FA`, `ID/better-accessibility/motion-and-zoom.md`, `MI/animations.md` |
 | UC-07 | Changed motion is replayed slowed to about 10% through every state, then under rapid repeat, keyboard, reduced motion, mobile width, slow device and interruption. | `MI/UPSTREAM-SKILL.md`, `ID/better-ui/UPSTREAM-SKILL.md`, [motion gate](animation-opportunity-and-review.md) |
 | UC-08 | Every control and pointer path works from the keyboard in visual order, with one consistent visible focus indicator that overflow and motion never hide; no positive `tabindex`. `audit.state-contrast` measures that the indicator exists and its contrast. | `FA`, `ID/better-accessibility/focus-and-keyboard.md` |
@@ -286,7 +286,7 @@ come from probe inputs, selectors replace `data-ui-*` markers, the target floor 
 ### Rule coverage
 
 [`ui-rule-coverage.json`](ui-rule-coverage.json) lists every rule of four upstream rule lists
-(Vercel's Web Interface Guidelines `command.md`, and ibelick/ui-skills `baseline-ui`,
+(Vercel's Web Interface Guidelines `command.md`, and ibelick/skills `baseline-ui`,
 `fixing-metadata` and `fixing-motion-performance`) with where this project holds it: an `audit.*`
 code, a `UC-` row, project or vendored text, `pending` with the issue that will add it, or
 `not-adopted` with the reason. It is comparison data for tests and maintenance: not a gate, not a

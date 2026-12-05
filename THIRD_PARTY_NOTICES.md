@@ -84,8 +84,8 @@ remain the authority for full license text and runtime installation instructions
 The bundled Astryx provider profile and attributed design-system snapshot were derived from:
 
 - Source: https://github.com/facebook/astryx
-- Reviewed commit: `de4692eeedb5039f6b168dadb2ed2b4afcc70f8c`
-- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.7 npm tarballs, read statically by
+- Reviewed commit: `cb7f3988b6e1b49e2b9aa4baad81bf7626568099`
+- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.19 npm tarballs, read statically by
   `scripts/generate-astryx-snapshot.cjs`
 - Original copyright: Copyright (c) 2026 Meta Platforms, Inc.
 - License: MIT
@@ -121,7 +121,7 @@ SOFTWARE.
 The bundled interface-discipline snapshot was derived from:
 
 - Source: https://github.com/jakubkrehel/skills
-- Reviewed commit: `60bf140e43c98b248e6594487384ec967e89d98a`
+- Reviewed commit: `672ae44ace6aaed65b86cbb1e2fd6fbea0e79578`
 - Original copyright: Copyright (c) 2026 Jakub Krehel
 - License: MIT
 
@@ -804,11 +804,11 @@ and `CLAUDE.md` are excluded.
 MIT, Copyright (c) 2026 Jakub Krehel. The complete original license is
 `skill/vendor/make-interfaces-feel-better/upstream/LICENSE`.
 
-## ibelick/ui-skills (fixing-accessibility)
+## ibelick/skills (fixing-accessibility)
 
 The byte-preserved scoped snapshot under `skill/vendor/fixing-accessibility/upstream/` is from
-https://github.com/ibelick/ui-skills at reviewed commit
-`73fb128d046d1f0d74c2909cd26eb616e3415567` (reviewed 2026-11-04).
+https://github.com/ibelick/skills at reviewed commit
+`aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-06).
 Only `skills/fixing-accessibility/**` and the root `LICENSE` are retained (2 files); the website,
 CLI, sibling skills and repository-root agent files are excluded.
 
@@ -893,7 +893,7 @@ This package bundles none of its files. `skill/references/react-doctor.md` is a 
 reference-only record of a pinned revision; an optional run of the public CLI is a user-approved
 action in the user's own project.
 
-## vercel-labs/web-interface-guidelines and ibelick/ui-skills rule lists (quoted for comparison, not distributed)
+## vercel-labs/web-interface-guidelines and ibelick/skills rule lists (quoted for comparison, not distributed)
 
 `skill/references/ui-rule-coverage.json` and the test fixture
 `tests/fixtures/ui-rule-coverage/upstream-rules.json` quote the one-line rules of two upstream
@@ -906,8 +906,8 @@ words.
   `434b7f91364665f2f733b310ec54809bf8f37937` (reviewed 2026-11-11): `command.md` and four rules of
   `README.md`. MIT, Copyright (c) 2025 Vercel Labs. Record:
   `skill/references/web-interface-guidelines.md`.
-- https://github.com/ibelick/ui-skills at reviewed commit
-  `73fb128d046d1f0d74c2909cd26eb616e3415567` (reviewed 2026-11-11): `skills/baseline-ui/SKILL.md`,
+- https://github.com/ibelick/skills at reviewed commit
+  `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-06): `skills/baseline-ui/SKILL.md`,
   `skills/fixing-metadata/SKILL.md` and `skills/fixing-motion-performance/SKILL.md`. MIT,
   Copyright (c) 2026 Julien Thibeaut. Record: `skill/references/ibelick-ui-skills.md`.
 

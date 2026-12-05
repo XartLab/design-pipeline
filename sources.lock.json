@@ -73,10 +73,10 @@
       "id": "astryx",
       "kind": "npm",
       "package": "@astryxdesign/core",
-      "version": "0.7.7",
-      "reviewedAt": "2026-11-04",
+      "version": "0.7.19",
+      "reviewedAt": "2026-12-06",
       "repo": "https://github.com/facebook/astryx",
-      "revision": "de4692eeedb5039f6b168dadb2ed2b4afcc70f8c",
+      "revision": "cb7f3988b6e1b49e2b9aa4baad81bf7626568099",
       "tag": "v{version}",
       "sites": [
         {
@@ -88,7 +88,7 @@
           "pattern": "`@astryxdesign/core` and `@astryxdesign/cli` {version}"
         }
       ],
-      "committedAt": "2026-11-03T08:52:59-08:00",
+      "committedAt": "2026-12-04T11:48:06-08:00",
       "importer": [
         "scripts/generate-astryx-snapshot.cjs",
         "--core",
@@ -245,9 +245,9 @@
     {
       "id": "fixing-accessibility",
       "kind": "vendored",
-      "repo": "https://github.com/ibelick/ui-skills",
-      "revision": "73fb128d046d1f0d74c2909cd26eb616e3415567",
-      "reviewedAt": "2026-11-04",
+      "repo": "https://github.com/ibelick/skills",
+      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "reviewedAt": "2026-12-06",
       "bundle": "fixing-accessibility",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -256,7 +256,7 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-03T07:54:32+01:00",
+      "committedAt": "2026-12-04T09:41:04+01:00",
       "treeSha256": "bc4375b2fce2417ccf354e00b08cc7365e7bd11cd3ce6b5d501ff82a7d15fcd4"
     },
     {
@@ -744,13 +744,13 @@
     {
       "id": "ibelick-ui-skills-rules",
       "kind": "adapted-reference",
-      "repo": "https://github.com/ibelick/ui-skills",
-      "revision": "73fb128d046d1f0d74c2909cd26eb616e3415567",
-      "reviewedAt": "2026-11-11",
+      "repo": "https://github.com/ibelick/skills",
+      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "reviewedAt": "2026-12-06",
       "documents": [
         "skill/references/ibelick-ui-skills.md"
       ],
-      "committedAt": "2026-11-03T07:54:32+01:00"
+      "committedAt": "2026-12-04T09:41:04+01:00"
     },
     {
       "id": "impeccable",
@@ -767,8 +767,8 @@
       "id": "interface-discipline",
       "kind": "vendored",
       "repo": "https://github.com/jakubkrehel/skills",
-      "revision": "60bf140e43c98b248e6594487384ec967e89d98a",
-      "reviewedAt": "2026-11-04",
+      "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "reviewedAt": "2026-12-06",
       "bundle": "interface-discipline",
       "importer": [
         "scripts/import-scoped-snapshot.cjs",
@@ -777,8 +777,8 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-01T20:29:42-05:00",
-      "treeSha256": "61dc34e854081e3dba00bc07a91d41b45c7bf7b13bb7e3ada17246e7ed921896"
+      "committedAt": "2026-11-18T23:11:30-05:00",
+      "treeSha256": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96"
     },
     {
       "id": "lxgw-wenkai",

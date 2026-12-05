@@ -281,7 +281,7 @@ function rootLicenses(dir, revision) {
 function rootLicenseProblems(dir, from, to) {
   const before = rootLicenses(dir, from);
   const after = rootLicenses(dir, to);
-  if (!before) return [`the locked revision ${from.slice(0, 12)} is no longer fetchable, so its root license files cannot be compared with ${to.slice(0, 12)}`];
+  if (!before) return [`the locked revision ${from.slice(0, 12)} is no longer fetchable, so its root license files cannot be compared with ${to.slice(0, 12)}; review the license before bumping`];
   const names = [...new Set([...before.keys(), ...after.keys()])].sort();
   const changed = names.filter((name) => before.get(name) !== after.get(name)).map((name) => (!before.has(name) ? `${name} added` : !after.has(name) ? `${name} removed` : `${name} changed`));
   return changed.length ? [`root license files differ between ${from.slice(0, 12)} and ${to.slice(0, 12)} (${changed.join(", ")}); review the license before bumping`] : [];
@@ -348,8 +348,12 @@ function citedRemovals(root, bundle, files, removed, ignoreResources) {
   const lost = [];
   for (const stored of removed) {
     const parts = stored.split("/");
-    const needles = [`vendor/${bundle}/upstream/${stored}`, ...(parts.length >= 2 ? [parts.slice(-2).join("/")] : [])];
-    const citing = texts.filter(([, text]) => needles.some((needle) => text.includes(needle))).map(([file]) => file);
+    const full = `vendor/${bundle}/upstream/${stored}`;
+    const short = parts.length >= 2 ? parts.slice(-2).join("/") : null;
+    // Another bundle's manifest inventories its own files: a shared tail such as agents/openai.yaml
+    // there is not a citation of this bundle, so only the full path counts in those files.
+    const inventory = (file) => /^skill\/vendor\/[^/]+\/manifest\.json$/.test(file);
+    const citing = texts.filter(([file, text]) => text.includes(full) || (short && !inventory(file) && text.includes(short))).map(([file]) => file);
     if (citing.length) lost.push(`vendor/${bundle}/upstream/${stored} (cited by ${citing.join(", ")})`);
   }
   return lost;

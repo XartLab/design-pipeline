@@ -634,8 +634,10 @@ function extractThemeTokens(docs) {
   const tokens = {};
   for (const section of docs.flatMap((doc) => doc.sections || [])) {
     for (const table of (section.content || []).filter(({ type }) => type === "table")) {
-      const modes = JSON.stringify(table.headers) === JSON.stringify(["Token", "Light", "Dark"]);
-      const scalar = JSON.stringify(table.headers) === JSON.stringify(["Token", "Value"]);
+      // 0.7.19 renamed the value columns to "Core default", "Core default (light)" and "(dark)".
+      const headers = JSON.stringify(table.headers);
+      const modes = [["Token", "Light", "Dark"], ["Token", "Core default (light)", "Core default (dark)"]].some((names) => headers === JSON.stringify(names));
+      const scalar = [["Token", "Value"], ["Token", "Core default"]].some((names) => headers === JSON.stringify(names));
       if (!modes && !scalar) continue;
       for (const [name, ...values] of table.rows || []) {
         if (typeof name !== "string" || !name.startsWith("--")) continue;
