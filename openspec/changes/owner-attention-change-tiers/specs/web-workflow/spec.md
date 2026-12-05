@@ -20,7 +20,12 @@ At standard and full, `next` SHALL NOT return a build action until `brief.md` is
 
 ### Requirement: The description lists its sections
 
-`brief.md` SHALL carry a `## Sections` heading followed by one top-level list item per section, in build order, each starting with its id (lowercase letters, digits and hyphens, never `all` or `none`), with the rest of the item line as the section's job, and the approval's `--choice` SHALL equal that list exactly, in its order. Once `next` has reached the description, the approval MAY be recorded again: the identical approval SHALL keep the section verdicts, and a changed one SHALL ask again only the sections its change tier reopens.
+`brief.md` SHALL carry a `## Sections` heading followed by one top-level list item per section, in build order, each starting with its id (lowercase letters, digits and hyphens, never `all` or `none`), with the rest of the item line as the section's job, and the approval's `--choice` SHALL equal that list exactly, in its order.
+
+#### Scenario: Section approval is recorded again
+- **WHEN** the approval is recorded again once `next` has reached the description
+- **THEN** an identical approval SHALL keep the section verdicts
+- **AND** a changed approval SHALL ask again only the sections its change tier reopens
 
 #### Scenario: The description names its sections
 

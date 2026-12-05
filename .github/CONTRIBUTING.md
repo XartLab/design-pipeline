@@ -48,7 +48,7 @@ The root `package.json` is the source of truth for maintenance commands:
 | `npm run specs:check` | Run strict OpenSpec validation for the repository. |
 | `npm run capabilities:check` | Audit existing source-evidence; missing evidence remains `UNKNOWN`, with no network refresh. |
 | `npm run sources:check` | Verify that `sources.lock.json` agrees with every derived pin and that each vendored snapshot matches its hashes (offline). `-- --upstream` also lists sources behind upstream as warnings. |
-| `npm run sources:update [-- --only <id>]` | Move every upstream (or one, with its repository and bundle siblings) to upstream HEAD or the latest release: fetch into a temporary directory, re-import, regenerate hashes, derived pins and the lock. Upstream code is never run. |
+| `npm run sources:update [-- --only <id>] [--license-reviewed <id>]` | Move every upstream (or one, with its repository and bundle siblings) to upstream HEAD or the latest release: fetch into a temporary directory, re-import, regenerate hashes, derived pins and the lock. Upstream code is never run. |
 | `npm run sources:import:mengto -- --source <clean-checkout> --reviewed-at YYYY-MM-DD` | Import a reviewed local MengTo revision. |
 | `npm run sources:import:iart -- --source-root <checkout-directory> --reviewed-at YYYY-MM-DD` | Import reviewed local iArt checkouts. |
 | `npm run sources:import:designmd -- --source <clean-checkout> --reviewed-at YYYY-MM-DD` | Import a reviewed local DESIGN.md revision. |
@@ -66,7 +66,9 @@ revision (or npm release), commit time and review date; `npm run sources:update`
 weekly `Track latest upstream` workflow opens one pull request on `chore/track-latest-upstream` with
 the result of the full QA. Green checks are the review and the owner merges. A source whose upstream
 moved or removed a cited file, or changed a cited license text, fails loudly and stays put until a
-guide, route or importer is fixed; a source that needs a redesign is `held` in the lock with its
+guide, route or importer is fixed. A changed license is read by a person, then moved with
+`npm run sources:update -- --only <id> --license-reviewed <id>`, which waives only the license
+findings and keeps every other check; a source that needs a redesign is `held` in the lock with its
 follow-up issue. The `sources:import:*` commands remain for one importer on a local checkout.
 When a bump changes a tracked UI rule file (`web-interface-guidelines`, `ibelick-ui-skills-rules`),
 `tests/ui-rule-coverage.test.cjs` fails until

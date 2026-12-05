@@ -2,6 +2,7 @@
 "use strict";
 
 // npm run sources:update [-- --only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD]
+//   [--license-reviewed <id>[,<id>]]  a person read the license change of these sources; let them move
 //
 // Moves every upstream in sources.lock.json to its latest state: Git sources to the remote HEAD,
 // npm runtimes to the latest release (and, when the entry names a repository, that release's tag).
@@ -32,7 +33,7 @@ const LICENSE_PATH = /(^|\/)(licen[cs]e|copying|notice)(\.[^/]*)?$/i;
 const COMPANION = "skill/references/companion-capabilities.json";
 
 function parseArgs(argv) {
-  const options = { only: null, dryRun: false, reimport: false, today: null, root: repoRoot(), npm: true };
+  const options = { only: null, dryRun: false, reimport: false, today: null, root: repoRoot(), npm: true, licenseReviewed: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const value = () => {
@@ -41,6 +42,7 @@ function parseArgs(argv) {
       return next;
     };
     if (token === "--only") options.only = value().split(",").map((item) => item.trim()).filter(Boolean);
+    else if (token === "--license-reviewed") options.licenseReviewed = value().split(",").map((item) => item.trim()).filter(Boolean);
     else if (token === "--dry-run") options.dryRun = true;
     else if (token === "--reimport") options.reimport = true;
     else if (token === "--no-npm-install") options.npm = false;
@@ -390,12 +392,15 @@ function update(options) {
   const today = options.today;
   const report = { bumped: [], current: [], held: [], failed: [], removed: [], npm: [] };
   let selected = lock.sources;
+  const unreviewed = options.licenseReviewed.filter((id) => !lock.sources.some((entry) => entry.id === id));
+  if (unreviewed.length) fail(`unknown source id for --license-reviewed: ${unreviewed.join(", ")}`);
   if (options.only) {
     const unknown = options.only.filter((id) => !lock.sources.some((entry) => entry.id === id));
     if (unknown.length) fail(`unknown source id: ${unknown.join(", ")}`);
     const chosen = lock.sources.filter((entry) => options.only.includes(entry.id));
-    // Entries that share a repository or a bundle move together.
-    selected = lock.sources.filter((entry) => chosen.some((item) => (repoKey(item.repo) && repoKey(item.repo) === repoKey(entry.repo)) || (item.bundle && item.bundle === entry.bundle)));
+    // Entries that share a repository or a bundle move together; an entry with neither (an npm
+    // package without a repository) still selects itself.
+    selected = lock.sources.filter((entry) => chosen.some((item) => item === entry || (repoKey(item.repo) && repoKey(item.repo) === repoKey(entry.repo)) || (item.bundle && item.bundle === entry.bundle)));
   }
 
   // Resolve targets per repository (and per npm package).
@@ -465,7 +470,11 @@ function update(options) {
           }
           problems.push(...rootLicenseProblems(fetched.dir, current, target));
           problems.push(...companionProblems(root, fetched.dir, target, [...new Set(group.entries.flatMap((entry) => entry.profiles || []))]));
-          if (problems.length) fail([...new Set(problems)].join("; "));
+          // A person who read the license change names the source with --license-reviewed; only the
+          // license findings are waived, every other problem still stops it.
+          const reviewed = group.entries.some((entry) => options.licenseReviewed.includes(entry.id));
+          const remaining = reviewed ? problems.filter((problem) => !problem.endsWith("review the license before bumping")) : problems;
+          if (remaining.length) fail([...new Set(remaining)].join("; "));
           for (const revision of oldRevisions) groupReplacements.set(revision, revision.length === 40 ? target : target.slice(0, revision.length));
           for (const entry of group.entries) updates.set(entry.id, { revision: target, committedAt, reviewedAt: today, ...(version ? { version } : {}) });
 
@@ -701,7 +710,7 @@ if (require.main === module) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) {
-      process.stdout.write("Usage: node scripts/sources-update.cjs [--only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD] [--no-npm-install]\n");
+      process.stdout.write("Usage: node scripts/sources-update.cjs [--only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD] [--no-npm-install] [--license-reviewed <id>[,<id>]]\n");
     } else {
       const report = update(options);
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

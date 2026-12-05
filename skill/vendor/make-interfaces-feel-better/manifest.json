@@ -3,11 +3,11 @@
   "name": "make-interfaces-feel-better",
   "source": {
     "repository": "https://github.com/jakubkrehel/make-interfaces-feel-better",
-    "revision": "35545ea1512ad59fa463e6b1f95ca9c052981fe6",
-    "gitTree": "178b8d6fe1643aa0cafad3fc20d665f666352d4f",
-    "committedAt": "2026-08-29T18:59:35+02:00",
+    "revision": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
+    "gitTree": "9d4966f818370b9680cb5889334d4a8d16023ae5",
+    "committedAt": "2026-12-01T19:35:13-05:00",
     "license": "MIT",
-    "reviewedAt": "2026-10-13",
+    "reviewedAt": "2026-12-06",
     "scope": [
       "skills/make-interfaces-feel-better/**",
       "LICENSE",
@@ -25,8 +25,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 9,
-    "byteCount": 43641,
-    "treeSha256": "d60a83f0eccb7d6e5b6a1e4eab47e1e1ee9d0a985f4737c8d34decc88db16961",
+    "byteCount": 43690,
+    "treeSha256": "bccf90988a86274788c3967f65dd310522322c761962d574dc76d46fb76108a6",
     "executableFiles": [],
     "objects": [
       {
@@ -39,9 +39,9 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "201b1b7f498864b09479be10b3421d43cefa8744",
-        "size": 661,
-        "sha256": "d1357d0aa07aa105bab5775c23124c197ab0b921891cf6876a05e5afb24255bd"
+        "oid": "c03d2db517088fd0ac4f38a4d147ba1341195e67",
+        "size": 710,
+        "sha256": "b7ac8da003cd8ca8639bde3438224faf49b1a7f18de78a86d50ffea938bee553"
       },
       {
         "path": "skills/make-interfaces-feel-better/agents/openai.yaml",

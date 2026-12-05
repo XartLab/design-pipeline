@@ -18,7 +18,7 @@ Design and film workflow (UI, motion web, product films, PV/MAD edits) shipped a
 
 ## Running and verifying
 
-- Use Node.js 22.12+ and run `npm ci` at the repository root to install the private maintenance workspace. Run `npm test` for repository QA and browser-tool self-tests; never bare `node --test`, which discovers nested upstream fixtures.
+- Use Node.js 22.20+ and run `npm ci` at the repository root to install the private maintenance workspace. Run `npm test` for repository QA and browser-tool self-tests; never bare `node --test`, which discovers nested upstream fixtures.
 - Use the workspace-pinned OpenSpec CLI with `npm exec -- openspec ...`; run `npm run specs:check` for strict repository validation.
 - `npm test` reads ignored `.env.local` for `BLENDER_PATH` (an externally set environment value wins) and passes the shared Chrome resolver result to isolated QA. Keep machine-specific paths in `.env.local`, never in committed docs or source.
 - Use `npm run browser:install` to prepare Playwright Chromium and the HyperFrames browser. Film render checks also need `ffmpeg` and `ffprobe` on PATH; Blender is discovered via `--blender`, `BLENDER_PATH`, PATH, then supported platform locations.
