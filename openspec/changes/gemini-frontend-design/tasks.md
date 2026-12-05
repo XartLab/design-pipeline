@@ -25,4 +25,4 @@
 
 - [x] 5.1 `tests/gemini-frontend-design.test.cjs` registered in `scripts/test-manifest.json`.
 - [x] 5.2 Focused checks: `gemini-frontend-design`, `anti-slop-review`, `sources-lock`, `ablation-eval`; `npm run sources:check`.
-- [ ] 5.3 Repository QA: `npm test`.
+- [x] 5.3 Repository QA: `npm test` (2317 tests, 2307 pass; the two failures, `browser-practice-lint` on `vector80.cjs` and the ffmpeg sound test, fail identically on main).
