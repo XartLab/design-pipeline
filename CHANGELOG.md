@@ -4,6 +4,10 @@ All notable changes to Design Pipeline are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Google's `gemini-frontend-design` skill is built in (change `gemini-frontend-design`). google-gemini/demolab `6a5e364` (skill 1.0.0, Apache-2.0) is vendored byte-preserved under `skill/vendor/gemini-frontend-design/` with the scoped-snapshot importer and tracked in `sources.lock.json`, so `sources:update` follows upstream HEAD. New guide `references/gemini-frontend-design.md`, routed from `capability-routing.md` for website and web-page builds: classify the page before drawing (news, blog, docs, dashboard, tool and resume open straight into content; brand, product, storefront, event, portfolio and long-form pages earn a hero, never the 50/50 split with a KPI strip), a four-direction hero menu, typography defaults (two families, tabular numerals instead of a third mono face, three body sizes, nothing under 13px above the fold) with CJK and terminal exceptions, and a pre-delivery pass. A rule map marks each of the 27 upstream rules as covered (with its existing owner), default, advisory or not adopted; the em-dash ban is not adopted because punctuation is preference-only and Chinese copy uses `——`. `fashion-tell-advisory` adds dark slate with a neon purple glow, a reflex display serif with a generic sans, and more template chrome (decorative chips, `01`/`02` numbering, fake LIVE/SCROLL cues, all-caps micro labels, italic headline splits); severity stays preference and no hard rule takes this source. Ablation gains the layer `gemini-frontend-design`, and `power.mjs` now defaults the Holm family to the number of layers in `layers.json` instead of 5. No gate, receipt schema, CLI command or flag.
+
 ## [0.15.0-beta.1] - 2026-11-14
 
 ### Added

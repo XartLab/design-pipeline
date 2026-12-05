@@ -8797,6 +8797,44 @@
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/** snapshot."
     },
     {
+      "id": "source/google-gemini/demolab",
+      "sourceId": "google-gemini/demolab",
+      "recordType": "source",
+      "name": "gemini-frontend-design",
+      "availability": "bundled-implementation",
+      "aliases": [
+        "https://github.com/google-gemini/demolab",
+        "https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design"
+      ],
+      "localPaths": {
+        "guide": "references/gemini-frontend-design.md",
+        "manifest": "vendor/gemini-frontend-design/manifest.json",
+        "implementation": "vendor/gemini-frontend-design/upstream"
+      },
+      "provenance": {
+        "source": "gemini-frontend-design",
+        "license": "Apache-2.0",
+        "url": "https://github.com/google-gemini/demolab",
+        "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
+        "contentHash": "c7d0ed96a2af95a090f0f072e46639800212cab9b9758b798f08e0c6883fed6b",
+        "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
+      },
+      "license": {
+        "state": "verified",
+        "id": "Apache-2.0",
+        "evidence": [
+          "https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/LICENSE"
+        ]
+      },
+      "adoptionBoundary": {
+        "mode": "built-in-reference-adaptation",
+        "installsUpstreamDependencies": false,
+        "executesDeployment": false,
+        "changesProjectRuntime": false
+      },
+      "licenseScope": "Exact pinned LICENSE is the Apache License 2.0; the skill frontmatter also declares Apache-2.0. Scope: LICENSE and skills/gemini-frontend-design/** snapshot; the other demolab skills are not bundled."
+    },
+    {
       "id": "source/jal-co/holosticker",
       "sourceId": "jal-co/holosticker",
       "recordType": "source",

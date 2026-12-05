@@ -14,6 +14,7 @@ links: an upstream link to `SKILL.md` means the `UPSTREAM-SKILL.md` in the same 
 | --- | --- | --- |
 | `mengto-skills/` | [Design and implementation recipes](../references/mengto-skills.md) (downloaded on demand) | `manifest.json`, source Git tree and snapshot hashes |
 | `iart-motion-skills/` | [Motion playbooks](../references/iart-motion-skills.md) (downloaded on demand) | `manifest.json`, source Git tree and snapshot hashes |
+| `gemini-frontend-design/` | [Gemini frontend design](../references/gemini-frontend-design.md) | `manifest.json`, snapshot hash |
 | `interface-discipline/` | [Interface review](../references/interface-discipline.md) | `manifest.json`, snapshot hash |
 | `prism-system/` | [Design-system methods](../references/prism-system.md) | `manifest.json` |
 | `holosticker/` | [Holographic materials and geometry](../references/holosticker.md) | `manifest.json` |

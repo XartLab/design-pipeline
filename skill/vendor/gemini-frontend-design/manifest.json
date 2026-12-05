@@ -1,0 +1,22 @@
+{
+  "schema": "design-pipeline.gemini-frontend-design-source.v1",
+  "source": {
+    "repository": "https://github.com/google-gemini/demolab",
+    "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
+    "license": "Apache-2.0",
+    "reviewedAt": "2026-12-05",
+    "scope": [
+      "LICENSE",
+      "skills/gemini-frontend-design/**"
+    ]
+  },
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 2,
+    "treeSha256": "c7d0ed96a2af95a090f0f072e46639800212cab9b9758b798f08e0c6883fed6b"
+  },
+  "skills": [
+    "gemini-frontend-design"
+  ],
+  "guide": "references/gemini-frontend-design.md"
+}

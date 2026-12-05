@@ -280,6 +280,23 @@
       "committedAt": "2026-10-31T13:05:32-04:00"
     },
     {
+      "id": "gemini-frontend-design",
+      "kind": "vendored",
+      "repo": "https://github.com/google-gemini/demolab",
+      "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
+      "reviewedAt": "2026-12-05",
+      "bundle": "gemini-frontend-design",
+      "importer": [
+        "scripts/import-scoped-snapshot.cjs",
+        "--name",
+        "gemini-frontend-design",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-27T14:47:30+01:00",
+      "treeSha256": "c7d0ed96a2af95a090f0f072e46639800212cab9b9758b798f08e0c6883fed6b"
+    },
+    {
       "id": "gepa",
       "kind": "vendored",
       "repo": "https://github.com/gepa-ai/gepa",

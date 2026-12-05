@@ -1,6 +1,6 @@
 # 设计流水线逐层消融
 
-design-pipeline 的每一层（Taste 套件、设计方向库、反模板细则、UI 工艺规则与 Impeccable 契约、DESIGN.md 基础步骤）都要拿出证据，证明它让成品变好了，否则就砍掉或重做（#260）。这里不靠印象，照 pstack 的实测做法来：固定的场景，一次只拿掉一层，每格跑够次数，判定规则在跑之前写好。
+design-pipeline 的每一层（Taste 套件、设计方向库、反模板细则、UI 工艺规则与 Impeccable 契约、DESIGN.md 基础步骤、Gemini 网页开屏与排版默认）都要拿出证据，证明它让成品变好了，否则就砍掉或重做（#260）。这里不靠印象，照 pstack 的实测做法来：固定的场景，一次只拿掉一层，每格跑够次数，判定规则在跑之前写好。
 
 另外几个对照只改提示、不装技能，回答两个问题：
 
@@ -83,6 +83,7 @@ runner 改自 pstack-omp 的 `evals/run.mjs` 和 `evals/lib.mjs`：变体交替�
 | `anti-slop-rubric` | 细则 JSON 和 schema、`anti-slop-review.md` 和 schema、`anti-slop-evidence.schema.json`、`scripts/evaluate-anti-slop.cjs` | anti-slop review、anti-slop rubric、anti-slop gate | 无 |
 | `ui-craft` | `ui-craft-sources.md`、`impeccable-contract.md`、`impeccable-product-design.md`/`.json`，以及六个上游包 | Impeccable craft floor、Impeccable gate、Impeccable contract、UI craft rule/guide/precedence | `interaction-audit.cjs` |
 | `design-md-foundation` | `references/design-synthesis.md`、`scripts/check-design-foundation.cjs`、`scripts/advance-design-synthesis.cjs` | requirements-driven (DESIGN.md) synthesis | `design-synthesis-core.cjs`、`init-design-synthesis.cjs` |
+| `gemini-frontend-design` | `references/gemini-frontend-design.md`、`vendor/gemini-frontend-design/` | Gemini frontend design | 无 |
 
 打法：
 
@@ -213,7 +214,7 @@ node evals/ablation/variants.mjs --out /tmp/variants
 **先跑方差试跑**：`run.mjs --pilot` 只跑 `bare`，每个场景 5 次，跑完打印每个场景的标准差，再按合并后的 σ 算出每格要跑几次（`power.mjs`）。算法：
 
 ```text
-n = 2σ²(z₁₋α/₂ + z₀.₈)² / (S·δ²)，δ = 5 分，α = 0.05 / 5（五层做 Holm 校正时第一步的门槛），S 是场景数，至少 3
+n = 2σ²(z₁₋α/₂ + z₀.₈)² / (S·δ²)，δ = 5 分，α = 0.05 / 6（六层做 Holm 校正时第一步的门槛），S 是场景数，至少 3
 ```
 
 正式跑用它算出的 `--runs`。用的是正态近似，检验和下面的量值检验是同一个。
@@ -225,7 +226,7 @@ n = 2σ²(z₁₋α/₂ + z₀.₈)² / (S·δ²)，δ = 5 分，α = 0.05 / 5�
 - 至少 3 个场景、并且至少 3/4 的已跑场景，每格凑够 3 次，才下任何结论。
 - `full` 还没判定为胜过 `bare` 时，逐层结论只作参考，先查流水线整体。
 
-**量值检验**：每个场景算两格均值之差，再在场景之间取平均 D；标准误合并各场景的方差；用双侧 z 检验。五层是一族，做 Holm 校正；提示写法的五组、原则对配方的四组各是一族。
+**量值检验**：每个场景算两格均值之差，再在场景之间取平均 D；标准误合并各场景的方差；用双侧 z 检验。六层是一族，做 Holm 校正；提示写法的五组、原则对配方的四组各是一族。
 
 **盲评**：分出胜负的对局做双侧精确二项检验（p = 0.5），同一族做 Holm 校正。
 
