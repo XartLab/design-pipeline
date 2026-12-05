@@ -11,4 +11,4 @@
 - [x] 6d. Fixture refreshes: animate-ui inventory, motion vocabulary (two upstream definitions; `layout-thrashing` now means forced synchronous layout, so its aliases and close-term notes follow), UI rule list.
 - [ ] 6e. `cinetic` 2.0.0 replaced the HyperFrames starter, `assets/library/techniques.json`, `references/technique-library.md` and `scripts/audio/*.py` with a Remotion `kit/`; `skill/tools/film-methods/prepare.cjs` and `film-methods.md` need a redesign before it can move. Needs a follow-up issue, then `held` in the lock.
 - [ ] 6f. `taste-skill` 2.5.0 removed `draw.mjs`, `inspect.mjs`, `lint.mjs`, `assets.mjs` and `scenes.mjs` (only `consistency.mjs` and `copy-lint.mjs` remain); the Taste route, `taste-skill.md`, `stages.md` and the QA checklist rely on `draw.mjs`. Needs a follow-up issue, then `held` in the lock.
-- [ ] 7. Repository QA: `npm test`.
+- [x] 7. Repository QA: `npm test` (2318 tests, 0 failures).
