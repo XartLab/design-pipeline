@@ -67,6 +67,7 @@
     "install-local.test.cjs",
     "impeccable-product-design.test.cjs",
     "interface-discipline.test.cjs",
+    "gemini-frontend-design.test.cjs",
     "interoperability.test.cjs",
     "mengto-skills.test.cjs",
     "animate-ui-source.test.cjs",

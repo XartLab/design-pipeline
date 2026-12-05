@@ -399,9 +399,13 @@ test("decision rules: KEEP needs the measured delta and the judge to agree; the 
 });
 
 test("the variance pilot turns σ into runs per cell for 80% power on a 5-point difference", async () => {
-  const { powerLines, runsNeeded } = await load("power.mjs");
+  const { LAYER_COUNT, powerLines, runsNeeded } = await load("power.mjs");
+  const layers = JSON.parse(fs.readFileSync(path.join(__dirname, "../evals/ablation/layers.json"), "utf8")).layers;
+  assert.equal(LAYER_COUNT, layers.length, "the Holm family defaults to the number of layers");
   // n = 2σ²(z₀.₉₉₅ + z₀.₈)² / (S δ²) with α = 0.05/5: σ = 8, S = 6 → 2·64·11.68/150 ≈ 9.97 → 10
-  assert.equal(runsNeeded(8, { scenarios: 6 }), 10);
+  assert.equal(runsNeeded(8, { scenarios: 6, family: 5 }), 10);
+  // with six layers α = 0.05/6: 2·64·12.10/150 ≈ 10.3 → 11
+  assert.equal(runsNeeded(8, { scenarios: 6, family: 6 }), 11);
   assert.equal(runsNeeded(2, { scenarios: 6 }), 3, "never fewer than 3");
   const rows = ["a", "b"].flatMap((scenario) => [70, 78, 74, 82, 66].map((score, index) => ({ variant: "bare", scenario, run: index + 1, status: "ok", score })));
   rows.push({ variant: "bare", scenario: "a", run: 6, status: "timeout", score: 0 });

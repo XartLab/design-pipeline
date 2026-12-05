@@ -133,7 +133,7 @@ export function compare(a, b, byCell, judgeRows = [], out) {
 }
 
 /**
- * 一族比较（例如五层）的判定：先对量值和盲评的 p 各自做 Holm 校正，再按规则：
+ * 一族比较（例如各层）的判定：先对量值和盲评的 p 各自做 Holm 校正，再按规则：
  * - 量值显著、盲评（≥12 局）方向一致 → 前者更好 / 更差；
  * - 盲评单独：≥48 局且校正后显著，量值没有显著反向 → 前者更好 / 更差；
  * - 量值和盲评显著地方向相反 → 矛盾；
@@ -209,7 +209,7 @@ export function summarize(rows, judgeRows = [], out = ".") {
 	lines.push(`  ${line(pipeline, PAIR_VERDICT)}`);
 	if (pipeline.verdict !== "better") lines.push("  完整流水线还没有判定为胜过不装技能：下面的逐层结论只作参考，先查流水线整体");
 
-	lines.push("", "逐层（完整 对 去掉这一层；五层一族做 Holm 校正）：");
+	lines.push("", "逐层（完整 对 去掉这一层；各层一族做 Holm 校正）：");
 	const layered = decide(LAYERS.map((layer) => compare("full", `full-minus-${layer.id}`, byCell, judgeRows, out)));
 	layered.forEach((result, index) => {
 		const layer = LAYERS[index];

@@ -696,6 +696,21 @@ image model. Agents may run the upstream scripts in a target project as optional
 pictures fetched by `assets.mjs` keep their own licences and credits in that project.
 Leonxlnx/taste-skill-classics and Leonxlnx/imagegen-skills are not bundled.
 
+## google-gemini/demolab (gemini-frontend-design)
+
+The byte-preserved snapshot under `skill/vendor/gemini-frontend-design/upstream/` is from
+https://github.com/google-gemini/demolab at reviewed commit
+`6a5e364114af46a31afd64f833a41e3d83271da6` (skill version 1.0.0, reviewed 2026-12-05).
+It keeps two files: the repository `LICENSE` and `skills/gemini-frontend-design/SKILL.md`, stored as
+`UPSTREAM-SKILL.md` so hosts do not load it as a second skill. The other demolab skills, the README,
+contributing guide and `plugin.json` are not bundled.
+
+The upstream skill is Apache License 2.0, authored by Google Gemini (frontmatter `author`). The
+complete license text is `skill/vendor/gemini-frontend-design/upstream/LICENSE`. The files are
+unmodified. `skill/references/gemini-frontend-design.md` is our own guide that maps the skill's rules
+onto the existing workflow, and the `fashion-tell-advisory` rubric rule paraphrases two of its
+observations; neither copies the upstream text. Nothing upstream is executed.
+
 ## Leonxlnx/cinetic
 
 The complete byte-preserved source snapshot under `skill/vendor/cinetic/upstream/` is from

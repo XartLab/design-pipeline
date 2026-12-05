@@ -111,6 +111,18 @@
         "requirements-driven DESIGN.md synthesis",
         "requirements-driven synthesis"
       ]
+    },
+    {
+      "id": "gemini-frontend-design",
+      "title": "Gemini frontend design guide (opening format, hero menu, typography defaults, pre-delivery pass)",
+      "remove": [
+        "references/gemini-frontend-design.md",
+        "vendor/gemini-frontend-design/"
+      ],
+      "keptCode": [],
+      "pointers": [
+        "Gemini frontend design"
+      ]
     }
   ]
 }

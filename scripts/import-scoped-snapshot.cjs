@@ -2,7 +2,7 @@
 "use strict";
 
 // Re-imports a vendored bundle whose manifest records its own scope and hash layout (interface
-// discipline, Prism, deepclonewebsite, shadcnio, Holosticker). The bundle's existing manifest
+// discipline, Prism, deepclonewebsite, shadcnio, Holosticker, Gemini frontend design). The bundle's existing manifest
 // supplies the scope and every hand-maintained field (skills, routes, index, capabilities); this
 // script replaces the copied files and recomputes only the integrity fields: revision, Git tree,
 // commit time, file and byte counts, the SHA-256 tree hash and the bundle's extra Git ids. Upstream
@@ -29,6 +29,7 @@ const BUNDLES = {
   deepclonewebsite: { order: "bytes", lineEndings: "LF", requires: ["LICENSE", "open-lovable/lib/crawl/site-crawler.ts"] },
   "shadcnio-react-components": { order: "bytes", requires: ["LICENSE", "README.md"] },
   holosticker: { order: "locale", version: "package.json", requires: ["LICENSE", "package.json"] },
+  "gemini-frontend-design": { order: "bytes", requires: ["LICENSE", "skills/gemini-frontend-design/SKILL.md"] },
 };
 
 function parseArgs(argv) {

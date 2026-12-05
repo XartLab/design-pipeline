@@ -27,6 +27,15 @@
       "contentHash": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
       "intakeState": "accepted-optional",
       "usage": "Curated calibration only: the five clusters of current AI defaults, paraphrased into fashion-tell-advisory. Apache-2.0 source is not bundled or executed."
+    },
+    {
+      "id": "gemini-frontend-design",
+      "url": "https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/skills/gemini-frontend-design/SKILL.md",
+      "observedAt": "2026-12-05T09:00:00.000Z",
+      "lastModified": "2026-11-27T13:47:30.000Z",
+      "contentHash": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
+      "intakeState": "accepted-optional",
+      "usage": "Curated calibration only: two more current AI defaults and more template chrome, paraphrased into fashion-tell-advisory. The Apache-2.0 skill is vendored inert under vendor/gemini-frontend-design and mapped in references/gemini-frontend-design.md; its bans stay advisory."
     }
   ],
   "rules": [
@@ -242,14 +251,15 @@
       "appliesTo": [
         "all"
       ],
-      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; broadsheet hairline columns; one uniform SaaS card kit; template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text). Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
+      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; dark slate with a neon purple glow; a display serif paired with a generic sans by reflex; broadsheet hairline columns; one uniform SaaS card kit; template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text, decorative chips over headings or images, decorative 01/02 numbering, fake LIVE or SCROLL cues, tracked-out all-caps micro labels, italic line-break headline splits). Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
       "evidenceRequired": [
         "Design rationale when a commonly criticized pattern is prominent."
       ],
       "exceptionPolicy": "preference-only",
       "sourceIds": [
         "pols-anti-slop-law",
-        "anthropic-frontend-design"
+        "anthropic-frontend-design",
+        "gemini-frontend-design"
       ]
     }
   ]
