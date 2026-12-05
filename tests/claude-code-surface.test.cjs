@@ -11,11 +11,12 @@ const repoRoot = path.resolve(__dirname, "..");
 const read = (relativePath) => fs.readFileSync(path.join(repoRoot, relativePath), "utf8");
 
 test("project instructions use the packaged skill without local agent installations", () => {
-  const claude = read("CLAUDE.md");
+  // Claude Code reads AGENTS.md only when no CLAUDE.md exists, so AGENTS.md is the single entry.
+  for (const shadow of ["CLAUDE.md", "CLAUDE.local.md"]) {
+    assert.ok(!fs.existsSync(path.join(repoRoot, shadow)), `${shadow} hides AGENTS.md from Claude Code; move its content into AGENTS.md`);
+  }
   const instructions = read("AGENTS.md");
-  assert.match(claude, /^@AGENTS\.md$/m, "CLAUDE.md imports the shared AGENTS.md instructions");
-  assert.match(claude, /skill\/SKILL\.md/);
-  assert.doesNotMatch(claude, /\.claude\/|\.agents\/|_bmad\//);
+  assert.doesNotMatch(instructions, /\.claude\/|\.agents\/|_bmad\//);
   const skill = read("skill/SKILL.md");
   const frontmatter = skill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 
