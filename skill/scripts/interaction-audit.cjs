@@ -87,6 +87,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.state-contrast",
   "audit.motion-properties",
   "audit.state-room",
+  "audit.feedback-entry",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -102,6 +103,7 @@ const DECLARATIONS = Object.freeze({
   "audit.line-length": "declare.bodyText",
   "audit.line-height": "declare.bodyText",
   "audit.state-room": "declare.stateRooms",
+  "audit.feedback-entry": "declare.feedbackEntry",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -127,7 +129,7 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -157,6 +159,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.line-length": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.line-height": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
+  "audit.feedback-entry": "Declare the entry a person uses to tell the maker about a problem in declare.feedbackEntry as {\"selector\", \"panel\"}; panel, the form it opens, is optional.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -289,6 +292,16 @@ function validateAuditProbe(probe, context = {}) {
         });
       }
       if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
+      if (Object.hasOwn(declare, "feedbackEntry")) {
+        const entry = declare.feedbackEntry;
+        if (!isObject(entry)) error(".declare.feedbackEntry", "must be { \"selector\", \"panel\" }");
+        else {
+          if (!Object.hasOwn(entry, "selector")) error(".declare.feedbackEntry", "is missing selector");
+          unknown(entry, ["selector", "panel"], ".declare.feedbackEntry");
+          if (Object.hasOwn(entry, "selector")) selector(entry.selector, ".declare.feedbackEntry.selector");
+          if (Object.hasOwn(entry, "panel")) selector(entry.panel, ".declare.feedbackEntry.panel");
+        }
+      }
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
@@ -350,6 +363,7 @@ function auditOptions(probe) {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
+      feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
         states: states.map(({ name, attributes, classes }) => ({ name, attributes: { ...attributes }, classes: [...(classes || [])] })),
@@ -396,9 +410,9 @@ async function auditPage(options, pass) {
     "audit.text-contrast", "audit.root-background", "audit.horizontal-overflow", "audit.viewport-bounds",
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
-    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room",
+    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry"];
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
@@ -445,6 +459,11 @@ async function auditPage(options, pass) {
     motionOffscreen: "Pause the loop while its element is out of view: toggle animation-play-state (or Animation.pause()) from an IntersectionObserver, or put the section under content-visibility: auto. A loading indicator is exempt once it says so: role=\"status\" or role=\"progressbar\" on it, or aria-busy=\"true\" on the region it fills.",
     stateRoom: "Reserve the largest state's size so a state change moves nothing: render the heaviest state hidden in the same box (a bold copy of the label, visibility: hidden, height: 0) or set a minimum size from the largest state; do not clip the content.",
     stateRoomTransform: "Declare a state that changes layout, not a transform: getBoundingClientRect includes transform, so a scale reads as a size change layout never had. Check the transform with the visual evidence instead.",
+    entryHidden: "Show the entry in the page's normal state: it must not sit behind display: none, visibility: hidden, opacity 0 or a closed container, because the person looks for it when something has gone wrong.",
+    entryOutside: "Keep the whole entry inside the viewport at this size (fixed to a corner, or in the header) and off the edge: a person who meets a problem at this width must see it without scrolling.",
+    entryCovered: "Raise the entry above what covers its centre (z-index inside the same stacking context) or move it so nothing sits over it; check banners, chat widgets and fixed bars.",
+    entryName: "Give the entry an accessible name: visible text, aria-label or aria-labelledby, for example \"Report a problem\", so a screen reader says what it does.",
+    entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
   const { thresholds, declare } = options;
@@ -466,6 +485,10 @@ async function auditPage(options, pass) {
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
+  if (declare.feedbackEntry) {
+    accepts(declare.feedbackEntry.selector, "declare.feedbackEntry.selector");
+    if (declare.feedbackEntry.panel) accepts(declare.feedbackEntry.panel, "declare.feedbackEntry.panel");
+  }
   if (contractErrors.length) return { viewport, contractErrors };
 
   // ---- caches: style and geometry do not change while the audit reads them
@@ -1624,6 +1647,68 @@ async function auditPage(options, pass) {
     if (!(box.width > 0 || box.height > 0)) continue;
     const where = box.top >= viewport.height ? `${round2(box.top - viewport.height)}px below` : box.bottom <= 0 ? `${round2(-box.bottom)}px above` : box.left >= viewport.width ? `${round2(box.left - viewport.width)}px right of` : box.right <= 0 ? `${round2(-box.right)}px left of` : null;
     if (where) failed("audit.motion-properties", target, { selector, expected: "an infinite animation paused while its element is outside the viewport", actual: `${name} runs in an infinite loop ${where} the ${viewport.width}x${viewport.height} viewport`, message: "an infinite animation keeps running off screen", fix: FIX.motionOffscreen });
+  }
+
+  // ---- audit.feedback-entry: the declared entry for telling the maker about a problem. Measured, never
+  // clicked: it reads where the entry is, whether anything covers its centre, whether it has a name, and
+  // how many required controls the panel (when it is in the document) asks for. How many clicks it takes
+  // to reach, and whether the wording is understood, are review items the audit does not claim.
+  const feedbackCheck = checks["audit.feedback-entry"];
+  feedbackCheck.declared = declare.feedbackEntry !== null;
+  if (feedbackCheck.declared) {
+    const entry = declare.feedbackEntry;
+    // An approximation of the accessible name: aria-labelledby, aria-label, a button's value, an
+    // input's label, the visible content (images by alt, generated text included), then title.
+    const contentText = (node) => {
+      let text = "";
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) text += child.textContent;
+        else if (child instanceof Element && child.getAttribute("aria-hidden") !== "true" && styleOf(child).display !== "none" && styleOf(child).visibility !== "hidden") {
+          text += child instanceof HTMLImageElement ? child.alt : child instanceof SVGElement ? (child.querySelector(":scope > title")?.textContent || "") : contentText(child);
+        }
+      }
+      const pseudo = ["::before", "::after"].map((name) => getComputedStyle(node, name).content.match(/^"((?:[^"\\]|\\.)*)"/)?.[1] || "");
+      return `${pseudo[0]}${text}${pseudo[1]}`.replace(/\s+/g, " ").trim();
+    };
+    const accessibleName = (el) => {
+      const referenced = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean).map(contentText).join(" ").trim();
+      if (referenced) return referenced;
+      const label = (el.getAttribute("aria-label") || "").trim();
+      if (label) return label;
+      if (el instanceof HTMLInputElement && /^(button|submit|reset)$/.test(el.type) && el.value.trim()) return el.value.trim();
+      if (el instanceof HTMLInputElement && el.type === "image" && el.alt.trim()) return el.alt.trim();
+      const labelled = el.labels ? [...el.labels].map(contentText).join(" ").trim() : "";
+      return labelled || contentText(el) || (el.getAttribute("title") || "").trim();
+    };
+    const size = (box) => `${round2(box.width)}x${round2(box.height)}`;
+    const matched = [...document.querySelectorAll(entry.selector)];
+    if (!matched.length) noMatch("audit.feedback-entry", entry.selector, "declare.feedbackEntry.selector");
+    else {
+      const shown = matched.filter(visible);
+      if (!shown.length) {
+        feedbackCheck.checked += 1;
+        failed("audit.feedback-entry", matched[0], { selector: entry.selector, expected: "a visible feedback entry", actual: `${matched.length === 1 ? "the entry is" : `all ${matched.length} matches are`} not visible`, message: `the feedback entry ${entry.selector} is not visible`, fix: FIX.entryHidden });
+      }
+      for (const el of shown) {
+        feedbackCheck.checked += 1;
+        const box = rectOf(el);
+        const slack = tolerance.boundsPx;
+        const inside = box.left >= -slack && box.top >= -slack && box.right <= viewport.width + slack && box.bottom <= viewport.height + slack;
+        if (!inside) failed("audit.feedback-entry", el, { expected: `the entry inside the ${viewport.width}x${viewport.height} viewport`, actual: `the entry spans x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`, message: "the feedback entry is not inside the viewport", fix: FIX.entryOutside });
+        else {
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          if (hit && hit !== el && !el.contains(hit)) failed("audit.feedback-entry", el, { expected: "nothing over the centre of the entry", actual: `${selectorOf(hit)} covers its centre`, message: `the feedback entry is covered by ${selectorOf(hit)}`, related: hit, fix: FIX.entryCovered });
+        }
+        if (!accessibleName(el)) failed("audit.feedback-entry", el, { expected: "an accessible name (text, aria-label or aria-labelledby)", actual: "the entry has no name", message: "the feedback entry has no accessible name", fix: FIX.entryName });
+      }
+    }
+    // The panel is judged where it is in the document, open or not; one the product renders only when
+    // opened is absent here and is not measured, and its absence does not fail the check.
+    for (const panel of entry.panel ? [...document.querySelectorAll(entry.panel)] : []) {
+      feedbackCheck.checked += 1;
+      const required = [...panel.querySelectorAll('[required], [aria-required="true"]')];
+      if (required.length > 1) failed("audit.feedback-entry", panel, { expected: "at most one required control in the panel", actual: `${required.length} required controls: ${required.map(selectorOf).join(", ")}`, message: `the feedback panel requires ${required.length} controls (${required.map(selectorOf).join(", ")})`, fix: FIX.entryPanel });
+    }
   }
 
   // ---- audit.state-room: a control's box across its declared states. This is the one measurement

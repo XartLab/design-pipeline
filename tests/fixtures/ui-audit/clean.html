@@ -13,6 +13,7 @@
     <a href="#plans">Plans</a>
     <a href="#usage">Usage</a>
     <a href="#contact">Contact</a>
+    <a href="#feedback" data-feedback-entry>Report a problem</a>
   </nav>
 </header>
 <main class="stack">
@@ -58,6 +59,12 @@
     </div>
   </form>
 </main>
+<form id="feedback" data-feedback-panel hidden aria-label="Report a problem">
+  <label for="what">What happened</label>
+  <input id="what" required>
+  <label for="reply">Email, if you want a reply</label>
+  <input id="reply" type="email">
+</form>
 <div class="offscreen" role="status">Plans updated</div>
 </body>
 </html>

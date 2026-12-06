@@ -203,6 +203,7 @@
     "computed-sheets-kit.test.cjs",
     "template-distill.test.cjs",
     "browser-practice-lint.test.cjs",
-    "room-model.test.cjs"
+    "room-model.test.cjs",
+    "product-feedback.test.cjs"
   ]
 }
