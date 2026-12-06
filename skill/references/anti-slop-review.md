@@ -76,6 +76,11 @@ Anti-slop is not a ban on richness. Run both checks:
 - **Over-restraint veto:** reject a direction or final surface that has only a title, an untreated
   asset, and weak furniture. A sparse brief is solved with real content, purposeful operations on
   the material, or explicitly marked interpretive copy—not by shrinking the design target.
+- **Averaging veto:** reject a surface where every element is competent and none leads. Name the
+  one decision pushed past the safe midpoint (a focal subject, a scale jump, a single committed
+  hue or material) and what was muted so it carries the weight (`committed-decision`). On
+  dashboards and terminals the domain object leads, panels are not equal-weight, and hue means
+  something (`data-surface-hierarchy`).
 - **Cause/effect test:** every major type, color, image, material, motion, or framing choice names
   a subject/reference cause and what it should make the viewer understand, feel, or do.
 - **Reference-level check:** compare against adjacent human-made work at the same carrier and
@@ -89,14 +94,17 @@ Anti-slop is not a ban on richness. Run both checks:
 
 ### Stage 2
 
-Compare direction-level cohesion, signature artifacts, product specificity, and template-pattern
-density. Do not reject a direction only because it uses a named color, font, shape, effect, or common
+Compare direction-level cohesion, signature artifacts, product specificity, template-pattern
+density, and the one decision each direction commits to; a direction that cannot name one is
+averaged. Do not reject a direction only because it uses a named color, font, shape, effect, or common
 layout family.
 
 ### Stage 3
 
 Add `Anti-template Decisions` to the active design artifact when this review is used. Record:
 
+- the committed decision, its focal element and what was dropped to keep it dominant, written
+  before implementation;
 - patterns deliberately avoided;
 - common patterns retained and why;
 - evidence or product requirements supporting contextual decisions;

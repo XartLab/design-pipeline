@@ -459,3 +459,45 @@ test("waiver length counts words, not spaces or punctuation, with CJK at double 
   assert.doesNotMatch(copied("pass", ["Checked on the rendered page.", "Checked on the rendered page."]).stderr, reuse, "pass outcomes may share a note");
   assert.match(copied("not-applicable", ["This surface has no imagery at all.", "this surface has no imagery, at all"]).stderr, reuse, "case, spacing and punctuation do not make a copy new");
 });
+
+test("committed-decision and data-surface-hierarchy stay contextual and scoped", () => {
+  const parsed = JSON.parse(fs.readFileSync(rubric, "utf8"));
+  const byId = new Map(parsed.rules.map((rule) => [rule.id, rule]));
+  const committed = byId.get("committed-decision");
+  const data = byId.get("data-surface-hierarchy");
+  assert.equal(committed.severity, "contextual");
+  assert.deepEqual(committed.appliesTo, ["all"]);
+  assert.equal(data.severity, "contextual");
+  assert.deepEqual(data.appliesTo, ["product-ui", "component-library"], "a marketing page is not judged as a dashboard");
+  for (const rule of parsed.rules.filter((item) => item.severity === "hard")) {
+    assert.ok(!rule.sourceIds.includes("juice-slop-off"), `${rule.id} is not hardened from a vendor benchmark`);
+  }
+  assert.equal(parsed.sources.find((source) => source.id === "juice-slop-off").intakeState, "watchlist");
+  assert.match(byId.get("fashion-tell-advisory").principle, /one italic accent word inside a centered serif headline/);
+  const guide = fs.readFileSync(path.join(repoRoot, "skill", "references", "anti-slop-review.md"), "utf8");
+  assert.match(guide, /\*\*Averaging veto:\*\*/);
+  assert.match(guide, /the committed decision, its focal element/);
+});
+
+test("data-surface-hierarchy is skipped for marketing targets and asked for product UI", () => {
+  const parsed = JSON.parse(fs.readFileSync(rubric, "utf8"));
+  const run = (surface) => {
+    const root = makeRoot();
+    const evidencePath = path.join(root, "evidence.json");
+    const observations = parsed.rules
+      .filter((rule) => rule.id !== "data-surface-hierarchy")
+      .map((rule) => ({
+        ruleId: rule.id,
+        outcome: rule.severity === "hard" ? "pass" : "accepted-context",
+        evidence: [`Reviewed ${rule.id} against the implemented target.`],
+        rationale: rule.severity === "hard" ? undefined : `For ${rule.id}: the choice is deliberate and grounded in the product brief.`,
+      }));
+    fs.writeFileSync(evidencePath, JSON.stringify({ schema: "design-pipeline.anti-slop-evidence.v1", target: { id: "t", surface }, observations }));
+    return parseReview(runReview(root, evidencePath)).report;
+  };
+  const marketing = run("marketing");
+  assert.ok(!JSON.stringify(marketing.findings).includes("data-surface-hierarchy"));
+  const product = run("product-ui");
+  assert.ok(product.findings.some((finding) => finding.ruleId === "data-surface-hierarchy"));
+  assert.equal(product.status, "needs-review");
+});

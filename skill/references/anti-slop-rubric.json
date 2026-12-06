@@ -1,7 +1,7 @@
 {
   "schema": "design-pipeline.anti-slop-rubric.v1",
-  "version": "1.0.0",
-  "updatedAt": "2026-07-19",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-06",
   "policy": {
     "blockingSeverities": [
       "hard"
@@ -36,6 +36,14 @@
       "contentHash": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
       "intakeState": "accepted-optional",
       "usage": "Curated calibration only: two more current AI defaults and more template chrome, paraphrased into fashion-tell-advisory. The Apache-2.0 skill is vendored inert under vendor/gemini-frontend-design and mapped in references/gemini-frontend-design.md; its bans stay advisory."
+    },
+    {
+      "id": "juice-slop-off",
+      "url": "https://tryjuice.ai/slop-off",
+      "observedAt": "2026-12-06T02:10:00.000Z",
+      "contentHash": "88b9b5bcb9bbd9ef959488a3ece70969948cb1ead894d2523a2f4c81aec21c98",
+      "intakeState": "watchlist",
+      "usage": "Visual observation only: one-shot pages from Juice-1, Claude Opus 5.5 and GPT-6.2 Astra on the same briefs (lighting studio site, meeting analytics dashboard), read side by side on 2026-12-06. The hash covers the rendered text of tryjuice.ai/manifesto (its thesis that models collapse to the mean). Self-reported vendor benchmark with its own judge; no page, copy or asset is bundled. Feeds committed-decision, data-surface-hierarchy and fashion-tell-advisory only."
     }
   ],
   "rules": [
@@ -193,6 +201,41 @@
       ]
     },
     {
+      "id": "committed-decision",
+      "title": "One decision is committed, not averaged",
+      "category": "visual-direction",
+      "severity": "contextual",
+      "appliesTo": [
+        "all"
+      ],
+      "principle": "The surface commits to one decision and pushes it past the safe midpoint: one dominant focal subject and one committed axis (color, scale, form or material) that the rest of the surface recedes behind. A surface where every element is individually competent but none leads is averaged, not restrained; quiet is a commitment only when something carries the weight.",
+      "evidenceRequired": [
+        "The committed decision, the focal element it produces at first view, and what was dropped or muted to keep it dominant."
+      ],
+      "exceptionPolicy": "documented-context",
+      "sourceIds": [
+        "juice-slop-off"
+      ]
+    },
+    {
+      "id": "data-surface-hierarchy",
+      "title": "Data surfaces lead with the domain object",
+      "category": "composition",
+      "severity": "contextual",
+      "appliesTo": [
+        "product-ui",
+        "component-library"
+      ],
+      "principle": "On dashboards, terminals and data tools the domain's core object (the meeting, the instrument, the order, the run) leads and metrics support it; panels do not all carry equal weight. Hue encodes something the user reads or acts on (state, direction, a category to tell apart) and structure stays neutral; a chart type is picked for the question, not by reflex.",
+      "evidenceRequired": [
+        "The core object and where it sits, the weight order of panels, and a hue map naming what each hue means."
+      ],
+      "exceptionPolicy": "documented-context",
+      "sourceIds": [
+        "juice-slop-off"
+      ]
+    },
+    {
       "id": "decorative-effects-serve-purpose",
       "title": "Decorative effects have a product or interaction purpose",
       "category": "visual-effects",
@@ -251,7 +294,7 @@
       "appliesTo": [
         "all"
       ],
-      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; dark slate with a neon purple glow; a display serif paired with a generic sans by reflex; broadsheet hairline columns; one uniform SaaS card kit; template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text, decorative chips over headings or images, decorative 01/02 numbering, fake LIVE or SCROLL cues, tracked-out all-caps micro labels, italic line-break headline splits). Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
+      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; dark slate with a neon purple glow; a display serif paired with a generic sans by reflex; broadsheet hairline columns; one uniform SaaS card kit; gold or brass on near-black as default luxury; one italic accent word inside a centered serif headline; a strip of round-number credentials (12+, 80+); a primary and a ghost button under every hero; a stock-photo project grid; dashboard defaults (an equal-weight card grid, a reflex donut or heatmap, a multi-hue palette with no meaning); template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text, decorative chips over headings or images, decorative 01/02 numbering, fake LIVE or SCROLL cues, tracked-out all-caps micro labels, italic line-break headline splits). Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
       "evidenceRequired": [
         "Design rationale when a commonly criticized pattern is prominent."
       ],
@@ -259,7 +302,8 @@
       "sourceIds": [
         "pols-anti-slop-law",
         "anthropic-frontend-design",
-        "gemini-frontend-design"
+        "gemini-frontend-design",
+        "juice-slop-off"
       ]
     }
   ]
