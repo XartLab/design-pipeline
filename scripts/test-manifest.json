@@ -205,6 +205,7 @@
     "browser-practice-lint.test.cjs",
     "room-model.test.cjs",
     "product-feedback.test.cjs",
-    "rule-model.test.cjs"
+    "rule-model.test.cjs",
+    "scale-model.test.cjs"
   ]
 }

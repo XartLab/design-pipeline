@@ -1,8 +1,9 @@
 # Math-first rules
 
 Compute what arithmetic decides, measure what it cannot, and leave a person only what neither
-covers. The five functions live in `tools/room-model/room-model.cjs` (CommonJS, no dependencies;
-`require` it from a project test). Each returns a neutral value (`0`, `false`, zero counts) for
+covers. The five layout functions live in `tools/room-model/room-model.cjs` (CommonJS, no dependencies;
+`require` it from a project test); the selection rules and the scale functions live beside it
+(`tools/rule-model`, `tools/scale-model`). Each returns a neutral value (`0`, `false`, zero counts) for
 input outside its domain and never throws.
 
 ## Result classes
@@ -10,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry` and `audit.overlay-room` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room` and `audit.scale-adherence` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -153,4 +154,45 @@ changes the page: it runs after `audit.state-room`, last.
 Fix: flip, shift and cap the height inside the window less its margin (CSS anchor positioning with
 `position-try-fallbacks`, or Floating UI `flip`, `shift` and `size`), and take the sticky bar's
 height off the room.
+Class: Measured.
+
+## Scales (`tools/scale-model/scale-model.cjs`)
+
+Six pure functions, written from their formulas. Each returns its neutral value (`[]`, the zero
+fluid size, or `null` / `{ on: false, nearest: null, deviation: null }` for `snap` / `onScale`) for
+input outside its domain and never throws. Choosing the ratio or the grid for a product is the
+owner's decision and stays "not decided" here: `references/scales.json` lists named presets
+(`grid-4`, `grid-8`, `major-third`, `perfect-fourth`, `duration-3`) that a caller may pass to the
+function each names, and no function and no audit applies one unless it is named.
+
+| Function | Input | Answer |
+| --- | --- | --- |
+| `modularScale({ base, ratio, below, above, round })` | `base > 0`, `ratio > 1`, whole `below` / `above` (0 to 64, default 0), `round` decimals (0 to 10, default 2) | `base * ratio^n` for n from `-below` to `above`, rounded, ascending; steps that rounding merges are listed once |
+| `gridScale({ unit, steps })` | `unit > 0`, one to 64 steps, each 0 or more | `unit * step`, ascending and without repeats |
+| `fluidScale({ minViewport, maxViewport, min, max })` | `0 <= minViewport < maxViewport`, `0 <= min <= max` (px) | `{ slope, intercept, css }`: `size(w) = clamp(min, intercept + slope * w, max)` with `slope = (max - min) / (maxViewport - minViewport)` and `intercept = min - slope * minViewport`; `css` writes the clamp with the slope in `vw` to four decimals |
+| `durationScale({ base, ratio, steps, floor, ceiling })` | `base > 0`, `ratio > 1`, whole `steps` (1 to 64), `0 <= floor <= ceiling` (defaults 0 and none) | `base * ratio^n` for n from 0 to `steps - 1`, whole ms, held to `[floor, ceiling]`, ascending and without repeats |
+| `snap(value, scale)` | finite value, non-empty list of finite numbers in any order | the nearest step; the lower step on a tie |
+| `onScale(value, scale, tolerance)` | as `snap`; `tolerance` 0 or more (default 0) | `{ on, nearest, deviation }`: on when `deviation = abs(value - nearest)` is within the tolerance |
+
+Class: Property (fast-check properties, plus mutants a property must reject, including a snap that
+rounds up on ties; `tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
+A scale for a radius is stepped from its outer corner with `innerRadius` of `room-model`; the scale
+functions do not know about nesting.
+
+## `audit.scale-adherence`
+
+The measured counterpart of `snap` and `onScale`. Declare `declare.scales` in an audit probe as
+`[{ "property": "padding", "values": [4, 8, 12, 16], "tolerance": 0.5, "selector": ".card" }]`:
+`property` is `font-size`, `gap`, `padding`, `border-radius` or `transition-duration`; `values` are
+the steps in px (ms for durations); `tolerance` and `selector` are optional (default 0.5 px, 1 ms;
+default every visible element). The audit reads computed style only and changes nothing. It reads
+each longhand (`row-gap` and `column-gap`; the four paddings; the four corner radii; each entry of
+`transition-duration`), skips `0`, `auto`, `normal`, percentages and anything not in px (ms), and
+fails each value that is more than the tolerance from every step, one finding per element and value,
+naming the longhands, the value, the nearest step (the lower one on a tie) and the deviation. A
+selector that matches nothing fails; an element that is not visible is not measured; with nothing
+measured the check is `not-applicable`; without `declare.scales` it reports `not-declared`. It does
+not choose the scale and does not judge whether the scale suits the product.
+
+Fix: use the nearest step, or add the step to the scale and to the tokens together.
 Class: Measured.

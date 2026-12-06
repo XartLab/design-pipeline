@@ -89,6 +89,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.state-room",
   "audit.feedback-entry",
   "audit.overlay-room",
+  "audit.scale-adherence",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -106,6 +107,7 @@ const DECLARATIONS = Object.freeze({
   "audit.state-room": "declare.stateRooms",
   "audit.feedback-entry": "declare.feedbackEntry",
   "audit.overlay-room": "declare.overlays",
+  "audit.scale-adherence": "declare.scales",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -131,13 +133,16 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
 const MAX_OVERLAYS = 20;
 const MAX_OVERLAY_STICKY = 4;
 const OVERLAY_ACTIONS = ["hover", "focus", "click"];
+const MAX_SCALES = 10;
+const MAX_SCALE_VALUES = 64;
+const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
 const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const MAX_VIEWPORTS = 8;
@@ -166,6 +171,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
   "audit.feedback-entry": "Declare the entry a person uses to tell the maker about a problem in declare.feedbackEntry as {\"selector\", \"panel\"}; panel, the form it opens, is optional.",
   "audit.overlay-room": "Declare overlays (menus, tooltips, popovers) that must open inside the viewport in declare.overlays as {\"trigger\", \"overlay\", \"action\": \"hover\" | \"focus\" | \"click\", \"sticky\": [fixed bars]}; sticky is optional.",
+  "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -309,6 +315,7 @@ function validateAuditProbe(probe, context = {}) {
         }
       }
       if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
+      if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
@@ -365,6 +372,21 @@ function validateOverlays(overlays, error, selector, unknown) {
   });
 }
 
+// declare.scales: { property, values, tolerance, selector } entries; values are px (ms for transition-duration).
+function validateScales(scales, error, selector, unknown) {
+  if (!Array.isArray(scales) || !scales.length || scales.length > MAX_SCALES) return error(".declare.scales", `must be a list of 1 to ${MAX_SCALES} { "property", "values" }`);
+  scales.forEach((entry, index) => {
+    const path = `.declare.scales[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"property\", \"values\", \"tolerance\", \"selector\" }");
+    for (const key of ["property", "values"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["property", "values", "tolerance", "selector"], path);
+    if (Object.hasOwn(entry, "property") && !SCALE_PROPERTIES.includes(entry.property)) error(`${path}.property`, `must be one of ${SCALE_PROPERTIES.join(", ")}`);
+    if (Object.hasOwn(entry, "values") && (!Array.isArray(entry.values) || !entry.values.length || entry.values.length > MAX_SCALE_VALUES || !entry.values.every((value) => typeof value === "number" && Number.isFinite(value) && value > 0))) error(`${path}.values`, `must be a list of 1 to ${MAX_SCALE_VALUES} positive numbers`);
+    if (Object.hasOwn(entry, "tolerance") && (typeof entry.tolerance !== "number" || !Number.isFinite(entry.tolerance) || entry.tolerance < 0)) error(`${path}.tolerance`, "must be a number of 0 or more");
+    if (Object.hasOwn(entry, "selector")) selector(entry.selector, `${path}.selector`);
+  });
+}
+
 // The probe's own viewports, or the probe file's single viewport.
 function auditViewports(probe, fileViewport) {
   const list = Array.isArray(probe?.viewports) && probe.viewports.length ? probe.viewports : [fileViewport];
@@ -388,6 +410,7 @@ function auditOptions(probe) {
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
       overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
+      scales: (Array.isArray(declare.scales) ? declare.scales : []).map(({ property, values, tolerance, selector }) => ({ property, values: [...values], tolerance: tolerance ?? null, selector: selector ?? null })),
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -435,9 +458,10 @@ async function auditPage(options, pass) {
     "audit.text-contrast", "audit.root-background", "audit.horizontal-overflow", "audit.viewport-bounds",
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
-    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room",
+    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"];
+  const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
@@ -493,6 +517,7 @@ async function auditPage(options, pass) {
     overlaySticky: "Take the sticky bar's height off the room the overlay may use (a scroll-padding or a padding in the placement), and render the overlay in the top layer so it is not placed under the bar.",
     overlayNever: "Make the overlay appear for the declared action: attach it to the event the audit sends (pointer enter, focus or click on the trigger), or declare the action the page really listens to. A CSS-only :hover cannot be sent from the page.",
     overlayTransform: "Declare an overlay that is placed without a transform on itself and its trigger (inset and margin, or anchor positioning); a transform changes the measured box, so the rect cannot be judged.",
+    scaleOff: "Use the nearest step of the declared scale for the value (the finding names it). When the design really needs a value between steps, add the step to the scale in the probe and in the tokens together, so the scale stays the one list.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -515,6 +540,7 @@ async function auditPage(options, pass) {
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
+  declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
   declare.overlays.forEach((entry, index) => {
     accepts(entry.trigger, `declare.overlays[${index}].trigger`);
     accepts(entry.overlay, `declare.overlays[${index}].overlay`);
@@ -1743,6 +1769,69 @@ async function auditPage(options, pass) {
       feedbackCheck.checked += 1;
       const required = [...panel.querySelectorAll('[required], [aria-required="true"]')];
       if (required.length > 1) failed("audit.feedback-entry", panel, { expected: "at most one required control in the panel", actual: `${required.length} required controls: ${required.map(selectorOf).join(", ")}`, message: `the feedback panel requires ${required.length} controls (${required.map(selectorOf).join(", ")})`, fix: FIX.entryPanel });
+    }
+  }
+
+  // ---- audit.scale-adherence: every computed value of a declared property sits on the declared scale.
+  // It reads computed style only and changes nothing. Zero, `auto`, `normal`, percentages and anything
+  // not in px (ms for durations) are skipped; the nearest step takes the lower one on a tie, as
+  // tools/scale-model snap does.
+  const scaleAdherence = checks["audit.scale-adherence"];
+  scaleAdherence.declared = declare.scales.length > 0;
+  if (scaleAdherence.declared) {
+    const SIDES = ["top", "right", "bottom", "left"];
+    const LONGHANDS = {
+      "font-size": ["font-size"],
+      gap: ["row-gap", "column-gap"],
+      padding: SIDES.map((side) => `padding-${side}`),
+      "border-radius": ["top-left", "top-right", "bottom-right", "bottom-left"].map((corner) => `border-${corner}-radius`),
+      "transition-duration": ["transition-duration"],
+    };
+    const lengths = (raw, milliseconds) => raw.split(milliseconds ? /\s*,\s*/ : /\s+/).flatMap((token) => {
+      const match = (milliseconds ? /^(\d*\.?\d+)(ms|s)$/ : /^(\d*\.?\d+)(px)$/).exec(token.trim());
+      if (!match) return [];
+      const value = Number(match[1]) * (match[2] === "s" ? 1000 : 1);
+      return value > 0 ? [value] : [];
+    });
+    const nearestStep = (value, steps) => [...steps].sort((a, b) => a - b).reduce((best, step) => (Math.abs(value - step) < Math.abs(value - best) ? step : best));
+    for (const entry of declare.scales) {
+      const milliseconds = entry.property === "transition-duration";
+      const unit = milliseconds ? "ms" : "px";
+      const slack = entry.tolerance ?? (milliseconds ? SCALE_TOLERANCE.ms : SCALE_TOLERANCE.px);
+      let scoped = elements;
+      if (entry.selector) {
+        const matched = [...document.querySelectorAll(entry.selector)];
+        if (!matched.length) { noMatch("audit.scale-adherence", entry.selector, "declare.scales selector"); continue; }
+        scoped = matched.filter(visible);
+      }
+      const steps = [...entry.values].sort((a, b) => a - b);
+      const listed = steps.length > 12 ? `${steps.slice(0, 12).join(", ")}, ...` : steps.join(", ");
+      for (const el of scoped) {
+        const style = styleOf(el);
+        const off = new Map(); // value -> { names, nearest }
+        let read = 0;
+        for (const name of LONGHANDS[entry.property]) {
+          const values = lengths(style.getPropertyValue(name), milliseconds);
+          read += values.length;
+          for (const value of values) {
+            const nearest = nearestStep(value, steps);
+            if (Math.abs(value - nearest) <= slack) continue;
+            const known = off.get(value) || { names: [], nearest };
+            if (!known.names.includes(name)) known.names.push(name);
+            off.set(value, known);
+          }
+        }
+        if (!read) continue;
+        scaleAdherence.checked += 1;
+        for (const [value, { names, nearest }] of off) {
+          failed("audit.scale-adherence", el, {
+            expected: `${entry.property} on the scale ${listed} ${unit} within ${slack}${unit}`,
+            actual: `${names.join(", ")} ${names.length > 1 ? "are" : "is"} ${round2(value)}${unit}; nearest step ${round2(nearest)}${unit}, off by ${round2(Math.abs(value - nearest))}${unit}`,
+            message: `${entry.property} ${round2(value)}${unit} is off the declared scale (nearest step ${round2(nearest)}${unit})`,
+            fix: FIX.scaleOff,
+          });
+        }
+      }
     }
   }
 
