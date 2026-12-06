@@ -8767,6 +8767,37 @@
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/make-interfaces-feel-better/** snapshot."
     },
     {
+      "id": "source/pritamux/ui-perspective-shots",
+      "sourceId": "pritamux/ui-perspective-shots",
+      "recordType": "source",
+      "name": "ui-perspective-shots",
+      "availability": "bundled-implementation",
+      "aliases": [
+        "https://github.com/pritamux/ui-perspective-shots"
+      ],
+      "localPaths": {
+        "guide": "references/ui-craft-sources.md",
+        "manifest": "vendor/ui-perspective-shots/manifest.json",
+        "implementation": "vendor/ui-perspective-shots/upstream"
+      },
+      "provenance": {
+        "source": "ui-perspective-shots",
+        "license": "MIT",
+        "url": "https://github.com/pritamux/ui-perspective-shots",
+        "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+        "contentHash": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092",
+        "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
+      },
+      "license": {
+        "state": "verified",
+        "id": "MIT",
+        "evidence": [
+          "https://github.com/pritamux/ui-perspective-shots/blob/907a4b54cdb197972c0149c8451cc16f246dba58/LICENSE"
+        ]
+      },
+      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md, skills/ui-perspective-shots/**, examples/demo-project/** and examples/demo-app/** snapshot."
+    },
+    {
       "id": "source/jakubkrehel/skills",
       "sourceId": "jakubkrehel/skills",
       "recordType": "source",
@@ -66103,7 +66134,7 @@
           {
             "id": "layout-thrashing",
             "term": "Layout thrashing",
-            "difference": "Layout thrashing is the cost when the effect is built by animating layout properties every frame."
+            "difference": "Layout thrashing is a script cost: writing styles and reading layout in turn forces synchronous layout each time."
           },
           {
             "id": "drag-to-reorder",
@@ -69931,7 +69962,7 @@
           {
             "id": "layout-thrashing",
             "term": "Layout thrashing",
-            "difference": "Layout thrashing is the opposite path: layout recalculated every frame."
+            "difference": "Layout thrashing is the opposite path: layout forced synchronously, again and again."
           }
         ],
         "antiPatterns": [],

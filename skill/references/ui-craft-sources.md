@@ -230,7 +230,8 @@ Acceptance are reported. Vendored scripts, evals and agent metadata are never ex
 
 ## Provenance
 
-Five sources are pinned, inert snapshots, each in a vendor directory named after it:
+Seven sources are pinned snapshots, each in a vendor directory named after it; all but
+`ui-perspective-shots` are inert:
 `manifest.json` records the reviewed repository, revision, scope, license and per-file hashes,
 and `upstream/` holds the byte-preserved files.
 
@@ -239,6 +240,25 @@ and `upstream/` holds the byte-preserved files.
 Emil Kowalski's design-engineering judgment on whether and how to animate, springs, press feedback,
 gestures and reduced motion: [`SKILL.md`](../vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md).
 It is a different skill from the four Emil motion skills distilled in the motion gate.
+
+### emilkowalski-skills
+
+The fifteen web skills of the same repository and revision as `emil-design-eng` (`animate`,
+`choreograph`, `review-animations`, `improve-animations`, `find-animation-opportunities`,
+`remove-animations`, `animation-performance`, `animation-vocabulary`, `apple-design`, `gestures`,
+`mobile-native`, `break-ui`, `prototype`, `pick-ui-library`, `learn-taste`) and the root
+`ui-cheatsheet.md` and `performance-cheatsheet.md`. Each skill's entry is its
+`UPSTREAM-SKILL.md` under [`skills/`](../vendor/emilkowalski-skills/manifest.json) of the bundle,
+for example [`animate`](../vendor/emilkowalski-skills/upstream/skills/animate/UPSTREAM-SKILL.md). The light package
+`design-pipeline-light` routes to them; this package reads them only when a rule needs one.
+
+### ui-perspective-shots
+
+Pritam Paul's launch-video and stills method: the real UI captured from a running app, framed on a
+tilted plane with a 3D camera and rendered frame by frame:
+[`SKILL.md`](../vendor/ui-perspective-shots/upstream/skills/ui-perspective-shots/UPSTREAM-SKILL.md),
+its `kit/` and `examples/`. It is the one source here that runs upstream code: the skill copies
+`kit/` into a separate shots project and installs `playwright-core` there, never in the product.
 
 ### make-interfaces-feel-better
 

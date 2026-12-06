@@ -226,6 +226,23 @@
       "committedAt": "2026-12-02T16:34:16+01:00"
     },
     {
+      "id": "emilkowalski-skills",
+      "kind": "vendored",
+      "repo": "https://github.com/emilkowalski/skills",
+      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "reviewedAt": "2026-12-06",
+      "bundle": "emilkowalski-skills",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "emilkowalski-skills",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-12-02T16:34:16+01:00",
+      "treeSha256": "28e989c6da7fb510b97c5196405c8e788c546d7525ce325dcfa8fc7a6885d2a1"
+    },
+    {
       "id": "ff-tracking",
       "kind": "vendored",
       "repo": "https://github.com/mrsarac/ff-tracking",
@@ -1174,6 +1191,23 @@
       "revision": "0216a76779c8832d94ccc70de281a8314280a74a",
       "reviewedAt": "2026-12-06",
       "committedAt": "2026-12-03T15:32:41+07:00"
+    },
+    {
+      "id": "ui-perspective-shots",
+      "kind": "vendored",
+      "repo": "https://github.com/pritamux/ui-perspective-shots",
+      "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+      "reviewedAt": "2026-12-06",
+      "bundle": "ui-perspective-shots",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "ui-perspective-shots",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-27T12:07:03+05:30",
+      "treeSha256": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092"
     },
     {
       "id": "ui-ux-pro-max",

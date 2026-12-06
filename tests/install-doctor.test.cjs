@@ -29,18 +29,18 @@ const everythingFound = {
   probeTool: () => "7.0",
 };
 
-test("marketplace.json lists the Release archive as one valid plugin entry", () => {
+test("marketplace.json lists the full and the light Release archives as valid plugin entries", () => {
   const marketplace = JSON.parse(fs.readFileSync(path.join(repoRoot, ".claude-plugin/marketplace.json"), "utf8"));
   const identifier = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
   assert.match(marketplace.name, identifier);
   assert.ok(marketplace.owner?.name);
-  assert.equal(marketplace.plugins.length, 1);
-  const [entry] = marketplace.plugins;
-  assert.match(entry.name, identifier);
-  assert.equal(entry.name, "design-pipeline");
-  assert.equal(entry.source.source, "archive");
-  assert.equal(entry.source.url, "https://github.com/XartLab/design-pipeline/releases/latest/download/design-pipeline-skill.zip");
-  assert.equal(entry.version, undefined, "the version comes from the package's plugin.json");
+  assert.deepEqual(marketplace.plugins.map(entry => entry.name), ["design-pipeline", "design-pipeline-light"]);
+  for (const entry of marketplace.plugins) {
+    assert.match(entry.name, identifier);
+    assert.equal(entry.source.source, "archive");
+    assert.equal(entry.source.url, `https://github.com/XartLab/design-pipeline/releases/latest/download/${entry.name}-skill.zip`);
+    assert.equal(entry.version, undefined, "the version comes from the package's plugin.json");
+  }
   assert.equal(JSON.stringify(marketplace).includes(".."), false);
 });
 

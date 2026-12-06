@@ -9,12 +9,31 @@ const { canonicalTree, copyTrackedFiles, fail, inspectCheckout } = require("./gi
 const CONTENT_HASH_SCOPE = "selected skill and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot";
 const MIT_GRANT = "Permission is hereby granted, free of charge";
 
-// One record per bundle; the revision comes from the checkout and sources.lock.json records it. Scope is `skills/<skill>/**` plus the listed root files.
+// One record per bundle; the revision comes from the checkout and sources.lock.json records it.
+// Scope is `skills/<skill>/**` for each of `skills` (or the single `skill`), the listed `paths`
+// prefixes, plus the listed root files.
+const EMIL_WEB_SKILLS = [
+  "animate", "animation-performance", "animation-vocabulary", "apple-design", "break-ui", "choreograph",
+  "find-animation-opportunities", "gestures", "improve-animations", "learn-taste", "mobile-native",
+  "pick-ui-library", "prototype", "remove-animations", "review-animations",
+];
 const REVIEWED = {
   "emil-design-eng": {
     repository: "https://github.com/emilkowalski/skills",
     skill: "emil-design-eng", rootFiles: ["LICENSE"],
     license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Emil Kowalski" },
+  },
+  "emilkowalski-skills": {
+    repository: "https://github.com/emilkowalski/skills",
+    skills: EMIL_WEB_SKILLS, rootFiles: ["LICENSE", "ui-cheatsheet.md", "performance-cheatsheet.md"],
+    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Emil Kowalski" },
+  },
+  "ui-perspective-shots": {
+    repository: "https://github.com/pritamux/ui-perspective-shots",
+    skill: "ui-perspective-shots", paths: ["examples/demo-project/", "examples/demo-app/"], rootFiles: ["LICENSE", "README.md"],
+    // The skill has the agent copy kit/ into a separate shots project, `npm i playwright-core` there and run it.
+    boundary: { installsUpstreamDependencies: true, executesUpstreamCommands: true },
+    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Pritam Paul" },
   },
   "make-interfaces-feel-better": {
     repository: "https://github.com/jakubkrehel/make-interfaces-feel-better",
@@ -111,23 +130,42 @@ function verifyLicense(name, reviewed, checkout, trackedPaths) {
   return { path: `upstream/${license.file}`, license: license.spdx, copyright: license.copyright, notice: license.notice };
 }
 
+const INERT_BOUNDARY = { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false };
+
+function reviewedBoundary(reviewed) {
+  return { ...INERT_BOUNDARY, ...reviewed.boundary };
+}
+
+function reviewedSkills(reviewed) {
+  return reviewed.skills || [reviewed.skill];
+}
+
+// Path prefixes a bundle keeps besides its root files: each skill folder, then the extra paths.
+function reviewedScope(reviewed) {
+  return [...reviewedSkills(reviewed).map(skill => `skills/${skill}/`), ...(reviewed.paths || [])];
+}
+
 function importSnapshot(name, source, reviewedAt) {
   const reviewed = REVIEWED[name];
-  const prefix = `skills/${reviewed.skill}/`;
-  const entry = `${prefix}SKILL.md`;
-  for (const file of [entry, ...reviewed.rootFiles]) {
+  const skillNames = reviewedSkills(reviewed);
+  const prefixes = reviewedScope(reviewed);
+  const skillEntries = skillNames.map(skill => `skills/${skill}/SKILL.md`);
+  for (const file of [...skillEntries, ...reviewed.rootFiles]) {
     if (!fs.existsSync(path.join(source, file))) fail(`source is not a complete ${reviewed.repository} checkout: missing ${file}`);
   }
   const trackedPaths = [];
   const checkout = inspectCheckout(source, {
-    include: file => { trackedPaths.push(file); return file.startsWith(prefix) || reviewed.rootFiles.includes(file); },
+    include: file => { trackedPaths.push(file); return prefixes.some(prefix => file.startsWith(prefix)) || reviewed.rootFiles.includes(file); },
   });
-  const entryBlob = checkout.blobs.get(entry);
-  if (!entryBlob) fail(`source does not track the ${name} skill entry: ${entry}`);
-  const entryText = entryBlob.toString("utf8");
   const licenseRecord = verifyLicense(name, reviewed, checkout, trackedPaths);
-  const metadata = skillMetadata(entryText);
-  if (metadata.name !== reviewed.skill) fail(`frontmatter name does not match reviewed ${name} entry: ${metadata.name}`);
+  const skillRecords = skillNames.map((skill, index) => {
+    const entry = skillEntries[index];
+    const entryBlob = checkout.blobs.get(entry);
+    if (!entryBlob) fail(`source does not track the ${name} skill entry: ${entry}`);
+    const metadata = skillMetadata(entryBlob.toString("utf8"));
+    if (metadata.name !== skill) fail(`frontmatter name does not match reviewed ${name} entry: ${metadata.name}`);
+    return { name: metadata.name, path: `upstream/${entry}`, description: metadata.description };
+  });
   const entries = checkout.indexEntries;
   const files = entries.map(item => item.path);
   const byteCount = entries.reduce((sum, item) => sum + item.size, 0);
@@ -150,7 +188,7 @@ function importSnapshot(name, source, reviewedAt) {
       name,
       source: {
         repository: reviewed.repository, revision: checkout.revision, gitTree: checkout.gitTree, committedAt: checkout.committedAt,
-        license: reviewed.license.spdx, reviewedAt, scope: [`${prefix}**`, ...reviewed.rootFiles], contentHashScope: CONTENT_HASH_SCOPE,
+        license: reviewed.license.spdx, reviewedAt, scope: [...prefixes.map(prefix => `${prefix}**`), ...reviewed.rootFiles], contentHashScope: CONTENT_HASH_SCOPE,
       },
       licenses: [licenseRecord],
       snapshot: {
@@ -158,8 +196,8 @@ function importSnapshot(name, source, reviewedAt) {
         executableFiles: entries.filter(item => item.mode === "100755").map(item => item.path).sort(),
         objects: entries.map(({ path: file, mode, oid, size }) => ({ path: file, mode, oid, size, sha256: crypto.createHash("sha256").update(checkout.blobs.get(file)).digest("hex") })),
       },
-      skills: [{ name: metadata.name, path: `upstream/${entry}`, description: metadata.description }],
-      boundary: { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false },
+      skills: skillRecords,
+      boundary: reviewedBoundary(reviewed),
     };
     fs.writeFileSync(path.join(stage, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     if (fs.existsSync(destination)) { fs.renameSync(destination, backup); movedOld = true; }
@@ -184,4 +222,4 @@ if (require.main === module) {
   } catch (error) { process.stderr.write(`FAIL ${error.message}\n`); process.exitCode = 1; }
 }
 
-module.exports = { REVIEWED, skillMetadata };
+module.exports = { REVIEWED, reviewedBoundary, reviewedSkills, reviewedScope, skillMetadata };

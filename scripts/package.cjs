@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Package the design-pipeline skill for GitHub Releases and offline install.
+ * Package a skill of this repository for GitHub Releases and offline install.
+ * The resource manifest (default skill/references/package-resources.json; --manifest picks another,
+ * e.g. skill-light/references/package-resources.json) names the package root, its archive name and
+ * the files it shares from another root.
  * Output:
- * - <output-root>/design-pipeline-skill.tgz
- * - <output-root>/design-pipeline-skill.zip
- * - <output-root>/checksums.txt
+ * - <output-root>/<archive>.tgz and <archive>.zip (design-pipeline-skill by default)
+ * - <output-root>/<checksums> (checksums.txt by default)
  */
 
 const crypto = require("node:crypto");
@@ -27,6 +29,11 @@ function parseArgs(argv) {
       if (!value || value.startsWith("--")) throw new Error("--output-root requires a value");
       options.outputRoot = value;
       index += 1;
+    } else if (token === "--manifest") {
+      const value = argv[index + 1];
+      if (!value || value.startsWith("--")) throw new Error("--manifest requires a value");
+      options.manifest = value;
+      index += 1;
     } else if (token === "--help" || token === "-h") options.help = true;
     else throw new Error(`unknown option: ${token}`);
   }
@@ -35,11 +42,37 @@ function parseArgs(argv) {
 
 const options = parseArgs(process.argv.slice(2));
 const resourceManifest = JSON.parse(
-  fs.readFileSync(path.join(repoRoot, "skill", "references", "package-resources.json"), "utf8"),
+  fs.readFileSync(path.resolve(repoRoot, options.manifest || path.join("skill", "references", "package-resources.json")), "utf8"),
 );
 if (resourceManifest.schema !== "design-pipeline.package-resources.v1") throw new Error("unsupported package resource manifest");
-if (typeof resourceManifest.packageRoot !== "string" || path.isAbsolute(resourceManifest.packageRoot) || resourceManifest.packageRoot.split(/[\\/]/).includes("..")) throw new Error("packageRoot must be repository-relative");
+const isRelativeSafe = value => typeof value === "string" && value !== "" && !path.isAbsolute(value) && !value.split(/[\\/]/).includes("..");
+if (!isRelativeSafe(resourceManifest.packageRoot)) throw new Error("packageRoot must be repository-relative");
 const skillDir = path.join(repoRoot, resourceManifest.packageRoot);
+// Package identity. The defaults are the full design-pipeline skill; another manifest sets its own.
+const identity = {
+  name: "design-pipeline",
+  archive: "design-pipeline-skill",
+  checksums: "checksums.txt",
+  description: "Design and film workflow: UI, motion web, product films, PV/MAD edits, with evidence gates.",
+  install: [
+    "Claude Code: /plugin marketplace add XartLab/design-pipeline, then /plugin install design-pipeline@design-pipeline",
+    "Other agents: npx skills add <release archive URL> --skill design-pipeline -a codex -g (docs/install.md lists the size-limit variables)",
+    "Then ask the agent to run: node <skill-root>/scripts/designer-pipeline.cjs doctor",
+  ],
+  ...resourceManifest.package,
+};
+for (const key of ["name", "archive", "checksums"]) {
+  if (!/^[a-z0-9][a-z0-9.-]*$/.test(identity[key] || "")) throw new Error(`package ${key} must be a plain lowercase file name`);
+}
+// Paths copied from another root to the same relative path of this package: the light skill
+// carries vendor bundles that live once, under skill/vendor.
+const shared = resourceManifest.shared || { root: resourceManifest.packageRoot, paths: [] };
+if (!isRelativeSafe(shared.root) || !Array.isArray(shared.paths) || !shared.paths.every(isRelativeSafe)) {
+  throw new Error("shared must name a repository-relative root and relative paths");
+}
+const sharedDir = path.join(repoRoot, shared.root);
+const sharedPaths = shared.paths.map(file => path.normalize(file)).sort();
+const isShared = file => sharedPaths.some(prefix => path.normalize(file) === prefix || path.normalize(file).startsWith(prefix + path.sep));
 const distDir = path.resolve(options.outputRoot || process.env.PACKAGE_OUTPUT_ROOT || path.join(repoRoot, "dist"));
 const tagVersion = process.env.GITHUB_REF_NAME?.match(/^v(.+)$/)?.[1];
 const version =
@@ -87,15 +120,11 @@ function packageMetadata(sourceDateEpoch) {
   return Buffer.from(
     `${JSON.stringify(
       {
-        name: "design-pipeline",
+        name: identity.name,
         version,
         packagedAt: new Date(sourceDateEpoch * 1000).toISOString(),
         source: "https://github.com/XartLab/design-pipeline",
-        install: [
-          "Claude Code: /plugin marketplace add XartLab/design-pipeline, then /plugin install design-pipeline@design-pipeline",
-          "Other agents: npx skills add <release archive URL> --skill design-pipeline -a codex -g (docs/install.md lists the size-limit variables)",
-          "Then ask the agent to run: node <skill-root>/scripts/designer-pipeline.cjs doctor",
-        ],
+        install: identity.install,
       },
       null,
       2,
@@ -110,9 +139,9 @@ function pluginManifest() {
   return Buffer.from(
     `${JSON.stringify(
       {
-        name: "design-pipeline",
+        name: identity.name,
         version,
-        description: "Design and film workflow: UI, motion web, product films, PV/MAD edits, with evidence gates.",
+        description: identity.description,
         author: { name: "2233admin", url: "https://github.com/2233admin" },
         homepage: "https://github.com/XartLab/design-pipeline",
         repository: "https://github.com/XartLab/design-pipeline",
@@ -128,15 +157,15 @@ function pluginManifest() {
 
 function collectArchiveEntries(sourceDateEpoch) {
   if (!fs.existsSync(path.join(skillDir, "SKILL.md"))) {
-    fail("skill/SKILL.md missing");
+    fail(`${resourceManifest.packageRoot}/SKILL.md missing`);
   }
   if (!Array.isArray(resourceManifest.generated)) fail("generated package resources must be an array");
   for (const generated of resourceManifest.generated) {
     if (path.isAbsolute(generated) || generated.split(/[\\/]/).includes("..")) fail(`generated package resource is unsafe: ${generated}`);
-    if (fs.existsSync(path.join(skillDir, generated))) fail(`skill/${generated} is reserved for generated package content`);
+    if (fs.existsSync(path.join(skillDir, generated))) fail(`${resourceManifest.packageRoot}/${generated} is reserved for generated package content`);
   }
   for (const required of resourceManifest.required || []) {
-    if (path.isAbsolute(required) || required.split(/[\\/]/).includes("..") || !fs.existsSync(path.join(skillDir, required))) {
+    if (path.isAbsolute(required) || required.split(/[\\/]/).includes("..") || !fs.existsSync(path.join(isShared(required) ? sharedDir : skillDir, required))) {
       fail(`required package resource is missing or unsafe: ${required}`);
     }
   }
@@ -150,7 +179,7 @@ function collectArchiveEntries(sourceDateEpoch) {
   function visit(absolutePath, relativePath) {
     if (onDemand.has(relativePath)) return;
     const stat = fs.lstatSync(absolutePath);
-    const archiveName = `design-pipeline/${relativePath.split(path.sep).join("/")}`;
+    const archiveName = `${identity.name}/${relativePath.split(path.sep).join("/")}`;
     if (stat.isSymbolicLink()) {
       fail(`symbolic links are not supported in release archives: ${relativePath}`);
     }
@@ -183,6 +212,17 @@ function collectArchiveEntries(sourceDateEpoch) {
   for (const child of fs.readdirSync(skillDir).sort()) {
     visit(path.join(skillDir, child), child);
   }
+  for (const file of sharedPaths) {
+    if (fs.existsSync(path.join(skillDir, file))) fail(`${resourceManifest.packageRoot}/${file.split(path.sep).join("/")} is also a shared path`);
+    if (!fs.existsSync(path.join(sharedDir, file))) fail(`shared package path is missing: ${shared.root}/${file.split(path.sep).join("/")}`);
+    // Parent directories of a shared path get one entry each.
+    const parts = file.split(path.sep);
+    for (let depth = 1; depth < parts.length; depth += 1) {
+      const name = `${identity.name}/${parts.slice(0, depth).join("/")}/`;
+      if (!entries.some(entry => entry.name === name)) entries.push({ name, data: Buffer.alloc(0), isDirectory: true });
+    }
+    visit(path.join(sharedDir, file), file);
+  }
   const generatedEntries = new Map([
     ["PACKAGE.json", packageMetadata(sourceDateEpoch)],
     [".claude-plugin/plugin.json", pluginManifest()],
@@ -191,14 +231,14 @@ function collectArchiveEntries(sourceDateEpoch) {
   for (const generated of resourceManifest.generated) {
     const data = generatedEntries.get(generated);
     if (!data) fail(`no generator is defined for package resource: ${generated}`);
-    entries.push({ name: `design-pipeline/${generated}`, data, isDirectory: false });
+    entries.push({ name: `${identity.name}/${generated}`, data, isDirectory: false });
   }
   entries.sort((left, right) =>
     left.name < right.name ? -1 : left.name > right.name ? 1 : 0,
   );
   return [
     {
-      name: "design-pipeline/",
+      name: `${identity.name}/`,
       data: Buffer.alloc(0),
       isDirectory: true,
     },
@@ -387,18 +427,18 @@ function sha256(buffer) {
 function publishArtifacts(tgz, zip) {
   const parent = path.dirname(distDir);
   fs.mkdirSync(parent, { recursive: true });
-  const temporary = fs.mkdtempSync(path.join(parent, ".design-pipeline-dist-"));
-  const backup = path.join(parent, `.design-pipeline-dist-backup-${process.pid}`);
+  const temporary = fs.mkdtempSync(path.join(parent, `.${identity.name}-dist-`));
+  const backup = path.join(parent, `.${identity.name}-dist-backup-${process.pid}`);
   let movedExisting = false;
 
   try {
-    fs.writeFileSync(path.join(temporary, "design-pipeline-skill.tgz"), tgz);
-    fs.writeFileSync(path.join(temporary, "design-pipeline-skill.zip"), zip);
+    fs.writeFileSync(path.join(temporary, `${identity.archive}.tgz`), tgz);
+    fs.writeFileSync(path.join(temporary, `${identity.archive}.zip`), zip);
     fs.writeFileSync(
-      path.join(temporary, "checksums.txt"),
+      path.join(temporary, identity.checksums),
       [
-        `${sha256(tgz)}  design-pipeline-skill.tgz`,
-        `${sha256(zip)}  design-pipeline-skill.zip`,
+        `${sha256(tgz)}  ${identity.archive}.tgz`,
+        `${sha256(zip)}  ${identity.archive}.zip`,
       ].join("\n") + "\n",
     );
 
@@ -443,7 +483,7 @@ function main() {
     fail(`PACKAGE_VERSION must be valid SemVer: ${version}`);
   }
   if (options.help) {
-    console.log("Usage: node scripts/package.cjs [--output-root <path>]");
+    console.log("Usage: node scripts/package.cjs [--manifest <package-resources.json>] [--output-root <path>]");
     return;
   }
   const sourceDateEpoch = resolveSourceDateEpoch();
@@ -456,12 +496,12 @@ function main() {
 
   publishArtifacts(tgz, zip);
   console.log(
-    `OK ${path.relative(repoRoot, path.join(distDir, "design-pipeline-skill.tgz"))} (${tgz.length} bytes) v${version}`,
+    `OK ${path.relative(repoRoot, path.join(distDir, `${identity.archive}.tgz`))} (${tgz.length} bytes) v${version}`,
   );
   console.log(
-    `OK ${path.relative(repoRoot, path.join(distDir, "design-pipeline-skill.zip"))} (${zip.length} bytes)`,
+    `OK ${path.relative(repoRoot, path.join(distDir, `${identity.archive}.zip`))} (${zip.length} bytes)`,
   );
-  console.log(`OK ${path.relative(repoRoot, path.join(distDir, "checksums.txt"))}`);
+  console.log(`OK ${path.relative(repoRoot, path.join(distDir, identity.checksums))}`);
 }
 
 try {

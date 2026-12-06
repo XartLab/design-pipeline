@@ -42,6 +42,10 @@ function independentSources() {
       const packs = manifest.packs.filter(({ id }) => !excluded.has(id));
       assert.ok(packs.length, `${filename} must contribute its non-excluded packs`);
       for (const pack of packs) add(pack.repository, `${filename}#${pack.id}`, undefined, { localPaths: { manifest: filename } });
+    } else if (manifests.some((other) => other < filename && readJson(other).source?.repository === manifest.source.repository)) {
+      // Several bundles of one repository (emil-design-eng, emilkowalski-skills) share one source
+      // record, which links the first bundle's manifest.
+      add(manifest.source.repository, filename);
     } else {
       add(manifest.source.repository, filename, undefined, { localPaths: { manifest: filename } });
     }
