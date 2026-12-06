@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 25 codes, ten optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 25);
+test("the audit contract has 26 codes, eleven optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 26);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 25 codes, ten optional checks and the documented de
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,7 +150,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [] });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
@@ -188,6 +188,16 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["feedback entry with an empty selector", (probe) => { probe.declare.feedbackEntry = { selector: " " }; }, /declare\.feedbackEntry\.selector must be a non-empty selector/],
     ["feedback entry with an empty panel", (probe) => { probe.declare.feedbackEntry = { selector: "button", panel: "" }; }, /declare\.feedbackEntry\.panel must be a non-empty selector/],
     ["feedback entry with an unknown key", (probe) => { probe.declare.feedbackEntry = { selector: "button", clicks: 1 }; }, /declare\.feedbackEntry has unsupported properties: clicks/],
+    ["empty overlays", (probe) => { probe.declare.overlays = []; }, /declare\.overlays must be a list of 1 to 20/],
+    ["twenty-one overlays", (probe) => { probe.declare.overlays = Array.from({ length: 21 }, () => ({ trigger: "button", overlay: "#o", action: "click" })); }, /declare\.overlays must be a list of 1 to 20/],
+    ["overlay without an action", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o" }]; }, /declare\.overlays\[0\] is missing action/],
+    ["overlay with an unknown action", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "drag" }]; }, /declare\.overlays\[0\]\.action must be one of hover, focus, click/],
+    ["overlay with an empty trigger", (probe) => { probe.declare.overlays = [{ trigger: " ", overlay: "#o", action: "click" }]; }, /declare\.overlays\[0\]\.trigger must be a non-empty selector/],
+    ["overlay without an overlay selector", (probe) => { probe.declare.overlays = [{ trigger: "button", action: "click" }]; }, /declare\.overlays\[0\] is missing overlay/],
+    ["overlay with an empty sticky list", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", sticky: [] }]; }, /declare\.overlays\[0\]\.sticky must be a list of 1 to 4 selectors/],
+    ["overlay with an empty sticky selector", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", sticky: [""] }]; }, /declare\.overlays\[0\]\.sticky\[0\] must be a non-empty selector/],
+    ["overlay with an unknown key", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", delay: 5 }]; }, /declare\.overlays\[0\] has unsupported properties: delay/],
+    ["overlays that is not a list", (probe) => { probe.declare.overlays = { trigger: "button" }; }, /declare\.overlays must be a list of 1 to 20/],
   ]) {
     const probe = clone(PROBES.clean);
     mutate(probe);
@@ -296,7 +306,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 25 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 26 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -330,6 +340,11 @@ test("every audit code fires on the violating page at both viewports", { skip: t
     assert.ok(entry.some((finding) => finding.actual === "the entry has no name"), `the unnamed icon entry fails at ${viewport}`);
     assert.ok(entry.some((finding) => /^2 required controls: /.test(finding.actual)), `a panel with two required controls fails at ${viewport}`);
   }
+  for (const viewport of VIEWPORTS) {
+    const rooms = row.findings.filter((finding) => finding.code === "audit.overlay-room" && finding.viewport === viewport);
+    assert.ok(rooms.some((finding) => finding.selector === "#tip" && /^the overlay spans x \d+ to \d+ and y 120 to \d+$/.test(finding.actual)), `the overlay that opens past the edge fails by its measured span at ${viewport}`);
+    assert.ok(rooms.some((finding) => finding.selector === ".no-such-overlay" && finding.actual === "no element matches"), `a declared overlay selector that matches nothing fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -337,7 +352,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its ten optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its eleven optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -853,6 +868,141 @@ test("feedback entry: a panel with two required controls fails and names both; o
   const undeclared = entryRow(result, "undeclared").coverage[0].checks.find((item) => item.code === "audit.feedback-entry");
   assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0], "without the declaration the check neither passes nor fails");
   assert.match(undeclared.hint, /^Declare .*declare\.feedbackEntry/);
+});
+
+// Overlay room: one fixture page, one case per probe. Each overlay is a defect or its repair; the
+// page's own script answers the events the audit sends (click, pointer enter, focus), as a real
+// component's handlers do.
+const overlayStyle = `
+body { height: 1200px; } button { display: block; min-height: 40px; margin: 0 0 12px; padding: 0 16px; }
+.o { position: fixed; width: 200px; height: 80px; background: #e4e4e7; }
+#bar { position: fixed; left: 0; right: 0; top: 0; height: 60px; background: #d4d4d8; }
+#o-ok, #o-hover, #o-focus, #o-hidden-never, #o-slow, #o-restore { left: 16px; top: 100px; }
+#o-right { left: 100%; top: 100px; } #o-bottom { left: 16px; top: 100%; }
+#o-sticky-bad { left: 16px; top: 20px; } #o-sticky-ok { left: 16px; top: 80px; }
+#o-transform { left: 50%; top: 100px; transform: translateX(-50%); }
+#o-slow { left: -400px; visibility: hidden; transition: left 3s linear; } #o-slow[data-open] { left: 16px; visibility: visible; }
+#o-css { left: 16px; top: 100px; } #t-css:hover + #o-css { display: block; } #o-css[hidden] { display: none; }`;
+const overlayBody = `<div id="bar"></div><main style="padding-top:64px">
+${["ok", "hover", "focus", "right", "bottom", "sticky-bad", "sticky-ok", "transform", "slow", "hidden-never", "restore", "css"].map((name) => `<button type="button" id="t-${name}" data-case="${name}">Open ${name}</button><div class="o" id="o-${name}"${name === "slow" ? "" : " hidden"}>Overlay ${name}</div>`).join("\n")}
+</main>`;
+const overlayScript = `
+const show = (name) => { document.getElementById("o-" + name).hidden = false; };
+document.getElementById("t-slow").addEventListener("click", () => { document.getElementById("o-slow").toggleAttribute("data-open"); });
+for (const name of ["ok", "right", "bottom", "sticky-bad", "sticky-ok", "transform", "restore"]) {
+  const trigger = document.getElementById("t-" + name);
+  trigger.addEventListener("click", () => { const open = document.getElementById("o-" + name).hidden; document.getElementById("o-" + name).hidden = !open; trigger.setAttribute("aria-expanded", String(open)); });
+}
+const hoverTrigger = document.getElementById("t-hover");
+hoverTrigger.addEventListener("pointerenter", () => show("hover"));
+hoverTrigger.addEventListener("pointerleave", () => { document.getElementById("o-hover").hidden = true; });
+const focusTrigger = document.getElementById("t-focus");
+focusTrigger.addEventListener("focus", () => show("focus"));
+focusTrigger.addEventListener("blur", () => { document.getElementById("o-focus").hidden = true; });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") for (const o of document.querySelectorAll(".o:not(#o-slow)")) o.hidden = true; });`;
+const overlayHtml = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>${overlayStyle}</style></head><body style="margin:0;padding:32px">${overlayBody}<script>${overlayScript}</script></body></html>`;
+const overlayProbe = (id, ...overlays) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif"] }, declare: { overlays } });
+const overlayFor = (name, action = "click", sticky) => ({ trigger: `[data-case="${name}"]`, overlay: `#o-${name}`, action, ...(sticky ? { sticky } : {}) });
+const overlayRow = (result, id) => result.probes.find((row) => row.id === id);
+const overlayFindings = (row, viewport) => row.findings.filter((finding) => finding.code === "audit.overlay-room" && finding.viewport === viewport);
+const overlayCheck = (row, viewport) => row.coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === "audit.overlay-room");
+
+test("overlay room: an overlay inside the viewport passes after a click, a hover and a focus; one past an edge fails with its measured span", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "overlay-room", [
+    overlayProbe("ok", overlayFor("ok")),
+    overlayProbe("hover", overlayFor("hover", "hover")),
+    overlayProbe("focus", overlayFor("focus", "focus")),
+    overlayProbe("right", overlayFor("right")),
+    overlayProbe("bottom", overlayFor("bottom")),
+    overlayProbe("slow", overlayFor("slow")),
+  ], { html: overlayHtml });
+  for (const id of ["ok", "hover", "focus", "slow"]) for (const viewport of VIEWPORTS) {
+    const row = overlayRow(result, id);
+    assert.deepEqual(overlayFindings(row, viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([overlayCheck(row, viewport).status, overlayCheck(row, viewport).checked], ["passed", 1], `${id} at ${viewport}`);
+  }
+  // A 3 s slide-in from outside the window is read at its end: transitions are switched off for the reading.
+  for (const viewport of VIEWPORTS) {
+    const right = overlayFindings(overlayRow(result, "right"), viewport);
+    assert.equal(right.length, 1, viewport);
+    const [width] = viewport.split("x").map(Number);
+    assert.equal(right[0].actual, `the overlay spans x ${width} to ${width + 200} and y 100 to 180`);
+    assert.equal(right[0].selector, "#o-right");
+    assert.match(right[0].expected, new RegExp(`^the overlay inside the ${viewport} viewport after click$`));
+    assert.match(right[0].message, new RegExp(`^${viewport}: the overlay leaves the viewport$`));
+    assert.match(right[0].fix, /^Keep the overlay inside the window/);
+    const bottom = overlayFindings(overlayRow(result, "bottom"), viewport);
+    assert.deepEqual(bottom.map((finding) => finding.message), [`${viewport}: the overlay leaves the viewport`]);
+    assert.equal(overlayCheck(overlayRow(result, "right"), viewport).status, "failed");
+  }
+});
+
+test("overlay room: an overlay over a declared sticky bar fails by more than 0.5 px and clears it when it does not overlap", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "overlay-sticky", [
+    overlayProbe("bad", overlayFor("sticky-bad", "click", ["#bar"])),
+    overlayProbe("ok", overlayFor("sticky-ok", "click", ["#bar"])),
+    overlayProbe("undeclared-bar", overlayFor("sticky-bad")),
+    overlayProbe("missing-bar", overlayFor("sticky-ok", "click", ["#no-such-bar"])),
+  ], { html: overlayHtml });
+  for (const viewport of VIEWPORTS) {
+    const bad = overlayFindings(overlayRow(result, "bad"), viewport);
+    assert.equal(bad.length, 1, viewport);
+    assert.match(bad[0].actual, /^the overlay \(x \d+ to \d+ and y 20 to 100\) overlaps #bar \(x 0 to \d+ and y 0 to 60\) by 40px$/);
+    assert.equal(bad[0].related, "#bar");
+    assert.match(bad[0].fix, /^Take the sticky bar's height off the room/);
+    assert.deepEqual(overlayFindings(overlayRow(result, "ok"), viewport), [], "an overlay that starts 20 px under the bar passes");
+    assert.deepEqual(overlayFindings(overlayRow(result, "undeclared-bar"), viewport), [], "a bar the probe does not declare is not measured");
+    assert.deepEqual(overlayFindings(overlayRow(result, "missing-bar"), viewport).map((finding) => [finding.selector, finding.actual]), [["#no-such-bar", "no element matches"]]);
+  }
+});
+
+test("overlay room: a transform is indeterminate, a selector that matches nothing fails, an overlay that never opens fails, and no declaration is not-declared", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "overlay-edges", [
+    overlayProbe("transform", overlayFor("transform")),
+    overlayProbe("no-trigger", { trigger: "#no-such-trigger", overlay: "#o-ok", action: "click" }),
+    overlayProbe("no-overlay", { trigger: '[data-case="ok"]', overlay: "#no-such-overlay", action: "click" }),
+    overlayProbe("never", overlayFor("hidden-never")),
+    overlayProbe("css-only", overlayFor("css", "hover")),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: overlayHtml });
+  const transform = overlayFindings(overlayRow(result, "transform"), "1280x800");
+  assert.equal(transform.length, 1);
+  assert.match(transform[0].actual, /^the overlay has transform matrix\(.*\)$/);
+  assert.match(transform[0].message, /a transform is set/);
+  assert.equal(overlayCheck(overlayRow(result, "transform"), "1280x800").status, "indeterminate", "neither passed nor failed");
+  assert.equal(overlayRow(result, "transform").status, "failed", "an indeterminate result does not pass the row");
+  assert.deepEqual(overlayFindings(overlayRow(result, "no-trigger"), "1280x800").map((finding) => [finding.selector, finding.actual]), [["#no-such-trigger", "no element matches"]]);
+  assert.deepEqual(overlayFindings(overlayRow(result, "no-overlay"), "1280x800").map((finding) => [finding.selector, finding.actual]), [["#no-such-overlay", "no element matches"]]);
+  const never = overlayFindings(overlayRow(result, "never"), "1280x800");
+  assert.deepEqual(never.map((finding) => finding.actual), ["the overlay matches an element that stays hidden"]);
+  assert.match(never[0].fix, /^Make the overlay appear for the declared action/);
+  // A CSS-only :hover rule is not sent from the page: it reads as an overlay that did not open.
+  assert.deepEqual(overlayFindings(overlayRow(result, "css-only"), "1280x800").map((finding) => finding.message), ["1280x800: the overlay #o-css did not appear after hover"]);
+  const undeclared = overlayCheck(overlayRow(result, "undeclared"), "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.overlays/);
+});
+
+test("overlay room: the page is left as found after a passing, a failing and a never-opening measurement", { skip: tools.skip }, async (t) => {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const probe = overlayProbe("restore", overlayFor("restore"), overlayFor("right"), overlayFor("hidden-never"), overlayFor("hover", "hover"), overlayFor("focus", "focus"));
+  assert.deepEqual(audit.validateAuditProbe(probe), []);
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(overlayHtml);
+  const options = audit.auditOptions(probe);
+  const before = await view.evaluate(() => document.documentElement.outerHTML);
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const after = await view.evaluate(() => document.documentElement.outerHTML);
+  assert.equal(after, before, "the attributes the page's handlers set are back, and the transition-off style sheet is gone");
+  const room = outcome.checks["audit.overlay-room"];
+  assert.equal(room.checked, 5);
+  assert.equal(room.failedCount, 2, "the overlay past the edge and the one that never opens");
+  assert.equal(await view.evaluate(() => document.getElementById("o-restore").hidden), true);
+  assert.equal(await view.evaluate(() => document.activeElement === document.body), true, "focus is back where it was");
 });
 
 test("state room: the page is left as found, including after a failing measurement", { skip: tools.skip }, async (t) => {

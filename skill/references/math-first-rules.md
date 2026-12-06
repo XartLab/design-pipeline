@@ -10,7 +10,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room` and `audit.feedback-entry` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry` and `audit.overlay-room` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -91,4 +91,66 @@ ignores shifts within 500 ms of user input, and it counts moved positions, not a
 
 Fix: reserve the largest state's size (render the heaviest state hidden in the same box, or set a
 minimum size from `reserve`); do not clip the content.
+Class: Measured.
+
+## Selection and intent rules (`tools/rule-model/rule-model.cjs`)
+
+Seven more pure functions, from the vibedesign notes 002, 006, 009, 016, 017, 020, 025, 026 and 027.
+Each returns its answer and the rule that produced it, returns `{ kind: null, rule: "none" }` (or the
+neutral value named below) for input outside its domain or where its note decides nothing, and
+never throws. A code comment beside each number quotes the note sentence it comes from. What a note
+leaves open is listed as "undecided" in the comment above the function, and the function does not
+resolve it. Class for all seven: Property (fast-check properties, plus mutants that a property must
+reject; `tests/rule-model.test.cjs`). Whether the chosen kind, delay or placement looks and feels
+right is Visual.
+
+| Function | Input | Answer | Note |
+| --- | --- | --- | --- |
+| `chooseOverlay(input)` | `{ about: "info", target, needsClick, touch }`, `{ about: "action", reversible, scope, anchored }` or `{ about: "form", length, needsPage, wantsWidth, mainTask, ownUrl }` | `kind`: tooltip, cursor-tip, popover, direct-undo, popconfirm, dialog, drawer, page; info also `trigger` | 009 |
+| `chooseFeedback(input)` | `{ cause, need, irreversible, running, fieldError, lookOnly, matters }` | toast-status, toast-action, toast-progress, notification, inline, confirm-before, badge; `dismiss` `{ minMs, maxMs }` for a toast | 016 |
+| `chooseWait(input)` | `{ shape, durationMs, layoutKnown, hasData, iconMeansAction, highSuccess, easyToReverse, highCost, countable }` | none, spinner, skeleton, progress, optimistic, ai-answer, background, keep-previous; `timing` `{ showAfterMs: 300, minShownMs: 500 }` for a spinner or skeleton | 017 |
+| `chooseChoice(input)` | `{ question: "toggle" \| "value" \| "action" \| "one-of" \| "many-of", ... }` | switch, checkbox, select (with `search`), dropdown-menu, split-button, segmented, radio | 020 |
+| `hoverIntent(input)` | `{ type: "delay", size, warm }` or `{ type: "safe-zone", previous, pointer, parent, submenu, side, hoveredMs }` | `{ openMs, closeMs, rule }`, or `{ safe, switchNow, rule }` | 025, 002 |
+| `stagger(n, params)` | `{ kind: "book", intensity, pages, closing }` or `{ kind: "list", stepMs, cap }` | `{ delayMs, angleDeg, rule }` | 006, 027 |
+| `placeOverlay(anchor, overlay, viewport, options)` | rects in px; `options`: `stickyTop`, `stickyBottom`, `gap` (8), `edge` (16), `side`, `align` | `{ rect, side, steps: { flipped, shifted, limited }, hidden, rule }` | 026 |
+
+Reading rules:
+
+- A `choose*` answer whose `kind` is `null` is "the note does not decide this": ask the owner, do not
+  pick one. Examples: an irreversible single item with no button to anchor to; an own action that
+  needs a decision (question 1 says toast, question 2 says notification); a content wait whose layout
+  is not known; three options that are neither short nor in need of a line.
+- `hoverIntent` delays are the notes' defaults (label 500, card 700/300, preview 900/400, cascade
+  220/360 with a 1200 ms dwell cap). The safe zone is the triangle from the pointer's previous
+  position to the submenu's near edge, within the last `min(90, max(56, 43% of the parent width))`
+  of the parent, with `insidePolygon`'s 0.5 px buffer; a pointer inside the submenu ends it.
+- `stagger` opening delays do not decrease with the layer; closing runs in reverse and does not
+  increase. `placeOverlay` flips, then shifts, then limits the height, inside the viewport less
+  16 px and less the sticky bars; when neither side holds the overlay it keeps the preferred side
+  and limits the height (undecided in the note).
+- Not implemented, because the note's rule has no number or is outside the seven functions: the
+  tooltip's eight placements and the 24 px return hysteresis, a toast's 16 px above a bottom bar,
+  a dialog's fixed header and footer, a swap of an open card in place, touch timing.
+
+## `audit.overlay-room`
+
+The measured counterpart of `placeOverlay`. Declare `declare.overlays` in an audit probe as
+`[{ "trigger": "[data-menu]", "overlay": "#menu", "action": "click", "sticky": ["#site-header"] }]`:
+`action` is `hover`, `focus` or `click`; `sticky` (one to four selectors) lists the fixed bars the
+overlay must clear and is optional. For each entry the audit sends the action to the first visible
+trigger as events from the page (pointer enter and move, focus, or click), switches transitions and
+animations off, waits up to 1 s for the first visible match of `overlay` and up to 1 s more for its
+box to stop moving, reads its border box, and puts the page back in a `finally` (leave events, blur
+or Escape, `hidePopover`, `close`, and every attribute the page changed on the trigger and the
+overlay). It fails when the box leaves the viewport, or overlaps a visible sticky bar by more than
+0.5 px both ways; the finding names the measured span. A computed `transform` on the overlay or its
+trigger is indeterminate, not passed. A selector that matches nothing fails, and so does an overlay
+that never becomes visible (a CSS-only `:hover` rule is not sent by script and reads that way; wire
+the overlay to the event the page really listens to). Without `declare.overlays` the check reports
+`not-declared`. It does not judge the look of the overlay, and is the second optional check that
+changes the page: it runs after `audit.state-room`, last.
+
+Fix: flip, shift and cap the height inside the window less its margin (CSS anchor positioning with
+`position-try-fallbacks`, or Floating UI `flip`, `shift` and `size`), and take the sticky bar's
+height off the room.
 Class: Measured.

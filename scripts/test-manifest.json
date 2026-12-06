@@ -204,6 +204,7 @@
     "template-distill.test.cjs",
     "browser-practice-lint.test.cjs",
     "room-model.test.cjs",
-    "product-feedback.test.cjs"
+    "product-feedback.test.cjs",
+    "rule-model.test.cjs"
   ]
 }
