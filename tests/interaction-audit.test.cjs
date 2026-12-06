@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 24 codes, nine optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 24);
+test("the audit contract has 25 codes, ten optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 25);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 24 codes, nine optional checks and the documented d
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,7 +150,8 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null });
+  assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
   assert.deepEqual(audit.auditViewports(PROBES.clean, { width: 1, height: 1 }), PROBES.clean.viewports);
@@ -182,6 +183,11 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["baseline that sets something", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: [{ name: "rest", classes: ["on"] }, { name: "on" }] }]; }, /declare\.stateRooms\[0\]\.states\[0\] is the baseline and sets nothing/],
     ["empty state room selector", (probe) => { probe.declare.stateRooms = [{ selector: " ", states: [{ name: "rest" }, { name: "on", classes: ["on"] }] }]; }, /declare\.stateRooms\[0\]\.selector must be a non-empty selector/],
     ["state room without states", (probe) => { probe.declare.stateRooms = [{ selector: ".tab" }]; }, /declare\.stateRooms\[0\] is missing states/],
+    ["feedback entry that is a string", (probe) => { probe.declare.feedbackEntry = "[data-feedback-entry]"; }, /declare\.feedbackEntry must be \{ "selector", "panel" \}/],
+    ["feedback entry without a selector", (probe) => { probe.declare.feedbackEntry = { panel: "[data-feedback-panel]" }; }, /declare\.feedbackEntry is missing selector/],
+    ["feedback entry with an empty selector", (probe) => { probe.declare.feedbackEntry = { selector: " " }; }, /declare\.feedbackEntry\.selector must be a non-empty selector/],
+    ["feedback entry with an empty panel", (probe) => { probe.declare.feedbackEntry = { selector: "button", panel: "" }; }, /declare\.feedbackEntry\.panel must be a non-empty selector/],
+    ["feedback entry with an unknown key", (probe) => { probe.declare.feedbackEntry = { selector: "button", clicks: 1 }; }, /declare\.feedbackEntry has unsupported properties: clicks/],
   ]) {
     const probe = clone(PROBES.clean);
     mutate(probe);
@@ -290,7 +296,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 24 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 25 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -319,6 +325,11 @@ test("every audit code fires on the violating page at both viewports", { skip: t
     assert.ok(rooms.some((finding) => /^selected \d+(\.\d+)?x\d+(\.\d+)? against rest /.test(finding.actual)), `the tab that turns heavy and grows fails by its measured size, not only by a missing selector at ${viewport}`);
     assert.ok(rooms.some((finding) => finding.selector === ".no-such-tab" && finding.actual === "no element matches"), `a declared selector that matches nothing fails at ${viewport}`);
   }
+  for (const viewport of VIEWPORTS) {
+    const entry = row.findings.filter((finding) => finding.code === "audit.feedback-entry" && finding.viewport === viewport);
+    assert.ok(entry.some((finding) => finding.actual === "the entry has no name"), `the unnamed icon entry fails at ${viewport}`);
+    assert.ok(entry.some((finding) => /^2 required controls: /.test(finding.actual)), `a panel with two required controls fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -326,7 +337,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its nine optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its ten optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -761,6 +772,87 @@ body { font-family: Inter, sans-serif; } p { margin: 0 0 16px; } .tab { display:
   assert.match(indeterminate[0].message, /a transform is set/);
   assert.equal(statusAt(scaled, "audit.state-room"), "indeterminate");
   assert.equal(scaled.status, "failed", "an indeterminate result does not pass the row");
+});
+
+// Feedback entry: one fixture page, one case per probe. The audit never clicks, so every case is
+// read from the page as loaded; the covered, off-edge, unnamed and two-required cases are each a
+// defect, and "ok", "labelled" and "referenced" are their repairs.
+const entryProbe = (id, entry) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif"] }, declare: { feedbackEntry: entry } });
+const entryOf = (name) => ({ selector: `[data-case="${name}"]` });
+const entryRow = (result, id) => result.probes.find((row) => row.id === id);
+const entryFindings = (row, viewport) => row.findings.filter((finding) => finding.code === "audit.feedback-entry" && finding.viewport === viewport);
+
+test("feedback entry: a visible, uncovered, named entry in the viewport passes; each defect fails with its measured cause", { skip: tools.skip }, async (t) => {
+  const probes = [
+    entryProbe("ok", entryOf("ok")),
+    entryProbe("covered", entryOf("covered")),
+    entryProbe("far", entryOf("far")),
+    entryProbe("unnamed", entryOf("unnamed")),
+    entryProbe("labelled", entryOf("labelled")),
+    entryProbe("referenced", entryOf("referenced")),
+    entryProbe("hidden", entryOf("hidden")),
+    entryProbe("missing", { selector: '[data-case="no-such-entry"]' }),
+  ];
+  const result = await measure(t, "feedback-entry", probes);
+  const check = (id, viewport) => entryRow(result, id).coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === "audit.feedback-entry");
+
+  for (const id of ["ok", "labelled", "referenced"]) for (const viewport of VIEWPORTS) {
+    assert.deepEqual(entryFindings(entryRow(result, id), viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([check(id, viewport).status, check(id, viewport).checked], ["passed", 1], `${id} at ${viewport}`);
+  }
+  for (const viewport of VIEWPORTS) {
+    const covered = entryFindings(entryRow(result, "covered"), viewport);
+    assert.equal(covered.length, 1, viewport);
+    assert.match(covered[0].message, new RegExp(`^${viewport}: the feedback entry is covered by #veil$`), "the finding names the viewport and the covering element");
+    assert.equal(covered[0].actual, "#veil covers its centre");
+    assert.equal(covered[0].related, "#veil");
+    assert.equal(check("covered", viewport).status, "failed");
+
+    const unnamed = entryFindings(entryRow(result, "unnamed"), viewport);
+    assert.deepEqual(unnamed.map((finding) => finding.actual), ["the entry has no name"], viewport);
+    assert.match(unnamed[0].fix, /accessible name/);
+
+    const hidden = entryFindings(entryRow(result, "hidden"), viewport);
+    assert.deepEqual(hidden.map((finding) => finding.actual), ["the entry is not visible"], viewport);
+
+    const missing = entryFindings(entryRow(result, "missing"), viewport);
+    assert.deepEqual(missing.map((finding) => [finding.selector, finding.actual]), [['[data-case="no-such-entry"]', "no element matches"]], "a selector that matches nothing fails like every declared selector");
+  }
+  // The same entry is inside a 1280 wide viewport and past the edge of a 390 wide one.
+  assert.deepEqual(entryFindings(entryRow(result, "far"), "1280x800"), []);
+  const far = entryFindings(entryRow(result, "far"), "390x844");
+  assert.equal(far.length, 1);
+  assert.match(far[0].actual, /^the entry spans x 500 to 660 and y 360 to 400$/);
+  assert.equal(far[0].expected, "the entry inside the 390x844 viewport");
+  assert.deepEqual([check("far", "1280x800").status, check("far", "390x844").status], ["passed", "failed"]);
+  // Nothing is clicked: the fixture has no script, and the covered and ok entries are measured alike.
+  assert.equal(result.status, "failed");
+});
+
+test("feedback entry: a panel with two required controls fails and names both; one required control, a missing panel and no declaration do not fail", { skip: tools.skip }, async (t) => {
+  const probes = [
+    entryProbe("two", { ...entryOf("ok"), panel: "#panel-two" }),
+    entryProbe("one", { ...entryOf("ok"), panel: "#panel-one" }),
+    entryProbe("closed", { ...entryOf("ok"), panel: "#panel-rendered-on-open" }),
+    entryProbe("bare", entryOf("ok")),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ];
+  const result = await measure(t, "feedback-entry", probes);
+  const two = entryFindings(entryRow(result, "two"), "1280x800");
+  assert.equal(two.length, 1);
+  assert.equal(two[0].actual, "2 required controls: #what, #where", "required and aria-required=true both count; the optional email does not");
+  assert.equal(two[0].selector, "#panel-two");
+  assert.match(two[0].fix, /at most one required control/);
+  for (const id of ["one", "closed", "bare"]) {
+    assert.deepEqual(entryFindings(entryRow(result, id), "1280x800"), [], id);
+    assert.equal(statusAt({ probes: [entryRow(result, id)] }, "audit.feedback-entry"), "passed", id);
+  }
+  // The panel that is not in the document adds nothing to what was checked: only the entry.
+  const checked = (id) => entryRow(result, id).coverage[0].checks.find((item) => item.code === "audit.feedback-entry").checked;
+  assert.deepEqual([checked("two"), checked("one"), checked("closed"), checked("bare")], [2, 2, 1, 1]);
+  const undeclared = entryRow(result, "undeclared").coverage[0].checks.find((item) => item.code === "audit.feedback-entry");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0], "without the declaration the check neither passes nor fails");
+  assert.match(undeclared.hint, /^Declare .*declare\.feedbackEntry/);
 });
 
 test("state room: the page is left as found, including after a failing measurement", { skip: tools.skip }, async (t) => {

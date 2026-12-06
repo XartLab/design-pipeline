@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit fixture: feedback entry</title>
+<link rel="icon" href="data:,">
+<style>
+/* One page, one case per entry. Each probe in tests/interaction-audit.test.cjs declares one
+   [data-case]; every entry sits at its own place so the cases do not touch each other. The text is
+   set in the system sans-serif, so only audit.feedback-entry is the code under test. */
+html { background: #fff; color: #18181b; font: 16px/1.5 sans-serif; }
+body { margin: 0; padding: 16px; height: 700px; }
+form { margin: 0 0 16px; }
+.entry { position: absolute; left: 16px; width: 160px; height: 40px; padding: 0; border: 1px solid #1d4ed8; background: #fff; color: #1d4ed8; font: inherit; }
+/* ok: in the viewport, nothing over it, named by its text. */
+[data-case="ok"] { top: 240px; }
+/* covered: a transparent sheet lies over the centre of the entry. */
+[data-case="covered"] { top: 300px; }
+#veil { position: absolute; left: 60px; top: 300px; width: 80px; height: 40px; z-index: 2; }
+/* far: inside a 1280 wide viewport, past the right edge of a 390 wide one. */
+[data-case="far"] { top: 360px; left: 500px; }
+/* unnamed: an icon button whose icon is hidden from assistive technology. */
+[data-case="unnamed"] { top: 420px; width: 40px; }
+/* named without visible text: aria-label, then aria-labelledby. */
+[data-case="labelled"] { top: 480px; width: 40px; }
+[data-case="referenced"] { top: 540px; width: 40px; }
+/* hidden: never rendered. */
+[data-case="hidden"] { top: 600px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Feedback entry cases</h1>
+  <form id="panel-two" aria-label="Tell us what happened">
+    <label for="what">What happened</label> <input id="what" required>
+    <label for="where">Where</label> <input id="where" aria-required="true">
+    <label for="mail">Email</label> <input id="mail" type="email">
+  </form>
+  <form id="panel-one" aria-label="Tell us what happened">
+    <label for="what-one">What happened</label> <input id="what-one" required>
+    <label for="where-one">Where</label> <input id="where-one">
+  </form>
+</main>
+<button type="button" class="entry" data-case="ok">Report a problem</button>
+<button type="button" class="entry" data-case="covered">Report a problem</button>
+<div id="veil"></div>
+<button type="button" class="entry" data-case="far">Report a problem</button>
+<button type="button" class="entry" data-case="unnamed"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></button>
+<button type="button" class="entry" data-case="labelled" aria-label="Report a problem"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></button>
+<button type="button" class="entry" data-case="referenced" aria-labelledby="entry-name"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></button>
+<span id="entry-name" hidden>Report a problem</span>
+<button type="button" class="entry" data-case="hidden">Report a problem</button>
+</body>
+</html>

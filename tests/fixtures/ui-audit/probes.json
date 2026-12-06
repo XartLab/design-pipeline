@@ -12,7 +12,8 @@
       "radiusPairs": [{ "outer": ".media", "inner": ".media > .media-inner" }],
       "contentBoxes": [".card"],
       "bodyText": [".hero p", ".card p"],
-      "stateRooms": [{ "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "classes": ["is-selected"] }] }]
+      "stateRooms": [{ "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "classes": ["is-selected"] }] }],
+      "feedbackEntry": { "selector": "[data-feedback-entry]", "panel": "[data-feedback-panel]" }
     }
   },
   "violating": {
@@ -31,7 +32,8 @@
       "stateRooms": [
         { "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }] },
         { "selector": ".no-such-tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }] }
-      ]
+      ],
+      "feedbackEntry": { "selector": "[data-feedback-entry]", "panel": "[data-feedback-panel]" }
     }
   },
   "undeclared": {

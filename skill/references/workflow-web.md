@@ -758,6 +758,7 @@ the browser starts.
   `stacks`, `controlContainers`, `alignGroups` (`edge` is `start`, `center` or `end`),
   `radiusPairs` (`outer`, `inner`), `stateRooms` (`selector` and two to eight named `states`, each setting
   `attributes` and toggling `classes`; the first state is the baseline and sets nothing; at most 20),
+  `feedbackEntry` (`selector` of the entry a person uses to report a problem, optional `panel` of the form it opens),
   `contentBoxes` and `bodyText` (running text: article
   paragraphs, descriptions, long list items; not labels, captions or table cells). A declared
   selector that matches nothing fails, so a typo cannot pass.
@@ -778,10 +779,10 @@ rejected before the browser starts. Unresolved results are fixed in the page, no
 
 Each check reports, per viewport, `passed`, `failed`, `not-declared`, `not-applicable` (nothing
 visible in scope) or `indeterminate`, with a `checked` count; nothing checked is never `passed`.
-Nine optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
+Ten optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
 page's numeric table cells), `audit.content-overflow` (`contentBoxes`), `audit.control-inset`
 (`controlContainers`), `audit.layout-gap` (`stacks`), `audit.layout-alignment` (`alignGroups`),
-`audit.nested-radius` (`radiusPairs`), `audit.state-room` (`stateRooms`: applies each state to the element and fails when its box or a direct child's box changes by more than 0.5px; a transform makes it indeterminate; see [math-first-rules.md](math-first-rules.md)), and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
+`audit.nested-radius` (`radiusPairs`), `audit.state-room` (`stateRooms`: applies each state to the element and fails when its box or a direct child's box changes by more than 0.5px; a transform makes it indeterminate; see [math-first-rules.md](math-first-rules.md)), `audit.feedback-entry` (`feedbackEntry`: the entry is visible, inside the viewport, uncovered at its centre and named, and its panel, when present, requires at most one control; nothing is clicked; see [feedback-loop.md](feedback-loop.md)), and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
 coverage with a hint naming what to declare: it is never counted as passed and does not fail the
 audit. Once declared, an optional check is judged like the others. `indeterminate` means the page
 could not be measured, for example text over a gradient, image, translucent layer, filter, blend
