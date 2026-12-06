@@ -86,6 +86,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.reduced-motion",
   "audit.state-contrast",
   "audit.motion-properties",
+  "audit.state-room",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -100,6 +101,7 @@ const DECLARATIONS = Object.freeze({
   "audit.nested-radius": "declare.radiusPairs",
   "audit.line-length": "declare.bodyText",
   "audit.line-height": "declare.bodyText",
+  "audit.state-room": "declare.stateRooms",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -118,14 +120,18 @@ const AUDIT_DEFAULTS = Object.freeze({
   minLineHeight: 1.3,
   fonts: Object.freeze([]),
   fontSizes: Object.freeze([]),
-  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005 }),
+  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 }),
 });
 
 const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"];
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms"];
+const MIN_ROOM_STATES = 2;
+const MAX_ROOM_STATES = 8;
+const MAX_STATE_ROOMS = 20;
+const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const MAX_VIEWPORTS = 8;
 const MAX_VIEWPORT_PX = 4096;
@@ -150,6 +156,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.nested-radius": "Declare rounded surfaces nested in rounded surfaces in declare.radiusPairs as {\"outer\", \"inner\"}.",
   "audit.line-length": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.line-height": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
+  "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -281,11 +288,44 @@ function validateAuditProbe(probe, context = {}) {
           if (Object.hasOwn(pair, "inner")) selector(pair.inner, `${path}.inner`);
         });
       }
+      if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
   if (probe.stress !== undefined) validateStress(probe.stress, error);
   return errors;
+}
+
+// declare.stateRooms: { selector, states } entries; the first state is the baseline and sets nothing.
+function validateStateRooms(rooms, error, selector, unknown) {
+  if (!Array.isArray(rooms) || !rooms.length || rooms.length > MAX_STATE_ROOMS) return error(".declare.stateRooms", `must be a list of 1 to ${MAX_STATE_ROOMS} { "selector", "states" }`);
+  rooms.forEach((room, index) => {
+    const path = `.declare.stateRooms[${index}]`;
+    if (!isObject(room)) return error(path, "must be { \"selector\", \"states\" }");
+    for (const key of ["selector", "states"]) if (!Object.hasOwn(room, key)) error(path, `is missing ${key}`);
+    unknown(room, ["selector", "states"], path);
+    if (Object.hasOwn(room, "selector")) selector(room.selector, `${path}.selector`);
+    if (!Object.hasOwn(room, "states")) return;
+    if (!Array.isArray(room.states) || room.states.length < MIN_ROOM_STATES || room.states.length > MAX_ROOM_STATES) return error(`${path}.states`, `must list ${MIN_ROOM_STATES} to ${MAX_ROOM_STATES} states`);
+    const names = new Set();
+    room.states.forEach((state, at) => {
+      const where = `${path}.states[${at}]`;
+      if (!isObject(state)) return error(where, "must be { \"name\", \"attributes\", \"classes\" }");
+      unknown(state, ["name", "attributes", "classes"], where);
+      if (!nonEmpty(state.name)) error(`${where}.name`, "must be a non-empty string");
+      else if (names.has(state.name)) error(`${where}.name`, `repeats the state name ${state.name}`);
+      else names.add(state.name);
+      if (at === 0 && (Object.hasOwn(state, "attributes") || Object.hasOwn(state, "classes"))) error(where, "is the baseline and sets nothing: move attributes and classes to a later state");
+      if (Object.hasOwn(state, "attributes")) {
+        if (!isObject(state.attributes)) error(`${where}.attributes`, "must be an object of attribute names to string values");
+        else for (const [name, value] of Object.entries(state.attributes)) {
+          if (!ATTRIBUTE_NAME.test(name)) error(`${where}.attributes.${name}`, "is not an attribute name");
+          else if (typeof value !== "string") error(`${where}.attributes.${name}`, "must be a string (write \"true\", not true)");
+        }
+      }
+      if (Object.hasOwn(state, "classes") && (!Array.isArray(state.classes) || !state.classes.every((name) => nonEmpty(name) && !/\s/.test(name)))) error(`${where}.classes`, "must be a list of class names without spaces");
+    });
+  });
 }
 
 // The probe's own viewports, or the probe file's single viewport.
@@ -310,6 +350,10 @@ function auditOptions(probe) {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
+      stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
+        selector,
+        states: states.map(({ name, attributes, classes }) => ({ name, attributes: { ...attributes }, classes: [...(classes || [])] })),
+      })),
     },
   };
 }
@@ -346,15 +390,15 @@ function combineStateChecks(parts) {
 // plain JSON in `options` and `pass` (see auditPass). `pass.kind` is "audit" for the full audit
 // (which needs `pass.reducedMotion` and `pass.motion`), "reduced-motion" for the snapshot of the
 // reduce load, "rest" for the resting styles of controls, and "state" for one forced state.
-function auditPage(options, pass) {
+async function auditPage(options, pass) {
   const CODES = [
     "audit.font-family", "audit.font-loading", "audit.font-size", "audit.tabular-numbers", "audit.numeric-alignment",
     "audit.text-contrast", "audit.root-background", "audit.horizontal-overflow", "audit.viewport-bounds",
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
-    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties",
+    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room"];
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
@@ -399,6 +443,8 @@ function auditPage(options, pass) {
     transitionAll: "Name the properties that change, for example transition: transform 200ms, opacity 200ms. `all` also animates every layout and paint property that changes by accident.",
     motionLayout: "Animate transform instead and leave the layout value fixed: scale() for width or height, translate() for top, left or margin. A layout property is measured again on every frame, with everything around it.",
     motionOffscreen: "Pause the loop while its element is out of view: toggle animation-play-state (or Animation.pause()) from an IntersectionObserver, or put the section under content-visibility: auto. A loading indicator is exempt once it says so: role=\"status\" or role=\"progressbar\" on it, or aria-busy=\"true\" on the region it fills.",
+    stateRoom: "Reserve the largest state's size so a state change moves nothing: render the heaviest state hidden in the same box (a bold copy of the label, visibility: hidden, height: 0) or set a minimum size from the largest state; do not clip the content.",
+    stateRoomTransform: "Declare a state that changes layout, not a transform: getBoundingClientRect includes transform, so a scale reads as a size change layout never had. Check the transform with the visual evidence instead.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
   const { thresholds, declare } = options;
@@ -419,6 +465,7 @@ function auditPage(options, pass) {
   for (const key of ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"]) declare[key].forEach((selector, index) => accepts(selector, `declare.${key}[${index}]`));
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
+  declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
   if (contractErrors.length) return { viewport, contractErrors };
 
   // ---- caches: style and geometry do not change while the audit reads them
@@ -1577,6 +1624,84 @@ function auditPage(options, pass) {
     if (!(box.width > 0 || box.height > 0)) continue;
     const where = box.top >= viewport.height ? `${round2(box.top - viewport.height)}px below` : box.bottom <= 0 ? `${round2(-box.bottom)}px above` : box.left >= viewport.width ? `${round2(box.left - viewport.width)}px right of` : box.right <= 0 ? `${round2(-box.right)}px left of` : null;
     if (where) failed("audit.motion-properties", target, { selector, expected: "an infinite animation paused while its element is outside the viewport", actual: `${name} runs in an infinite loop ${where} the ${viewport.width}x${viewport.height} viewport`, message: "an infinite animation keeps running off screen", fix: FIX.motionOffscreen });
+  }
+
+  // ---- audit.state-room: a control's box across its declared states. This is the one measurement
+  // that changes the page, so it runs after every other check, reads geometry directly (styleOf and
+  // rectOf hold the resting values), and puts back every attribute and class it set in a `finally`.
+  const stateRoom = checks["audit.state-room"];
+  stateRoom.declared = declare.stateRooms.length > 0;
+  if (stateRoom.declared) {
+    await document.fonts.ready;
+    const readBox = (el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, transform: getComputedStyle(el).transform };
+    };
+    const format = (box) => `${round2(box.width)}x${round2(box.height)}`;
+    for (const room of declare.stateRooms) {
+      const matched = [...document.querySelectorAll(room.selector)];
+      if (!matched.length) { noMatch("audit.state-room", room.selector, "declare.stateRooms selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const outcome = { el, notes: [], differences: [], transformed: null };
+        const touched = [...new Set(room.states.flatMap((state) => Object.keys(state.attributes)))];
+        if (room.states.some((state) => state.classes.length)) touched.push("class");
+        const original = new Map([...new Set(touched)].map((name) => [name, el.getAttribute(name)]));
+        const motionOff = document.createElement("style");
+        motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+        const restore = () => {
+          for (const [name, value] of original) {
+            if (value === null) el.removeAttribute(name);
+            else el.setAttribute(name, value);
+          }
+        };
+        try {
+          document.head.append(motionOff);
+          const baseline = [];
+          for (const [at, state] of room.states.entries()) {
+            restore();
+            for (const [name, value] of Object.entries(state.attributes)) el.setAttribute(name, value);
+            for (const name of state.classes) el.classList.toggle(name);
+            void el.offsetWidth; // force the reflow the next read depends on
+            const boxes = [readBox(el), ...[...el.children].map(readBox)];
+            const turned = boxes.find((box) => box.transform !== "none");
+            if (turned) outcome.transformed ||= `transform ${turned.transform} in ${state.name}`;
+            if (at === 0) { baseline.push(...boxes); continue; }
+            if (boxes.length !== baseline.length) { outcome.notes.push(`${state.name} has ${boxes.length - 1} direct children, ${room.states[0].name} has ${baseline.length - 1}`); continue; }
+            const parts = [];
+            boxes.forEach((box, index) => {
+              if (Math.abs(box.width - baseline[index].width) > tolerance.roomPx || Math.abs(box.height - baseline[index].height) > tolerance.roomPx) {
+                parts.push(`${index === 0 ? "the element" : `child ${index}`} ${format(baseline[index])} to ${format(box)}`);
+              }
+            });
+            if (parts.length) outcome.differences.push({ state: state.name, base: format(baseline[0]), now: format(boxes[0]), parts });
+          }
+        } finally {
+          restore();
+          motionOff.remove();
+          void el.offsetWidth;
+        }
+        // Recorded after the page is back as found: selectorOf reads the id the states may have changed.
+        stateRoom.checked += 1;
+        const baseName = room.states[0].name;
+        if (outcome.transformed || outcome.notes.length) {
+          unresolved("audit.state-room", el, {
+            expected: `a box measurable in every state of ${room.selector}`,
+            actual: outcome.transformed || outcome.notes[0],
+            message: outcome.transformed ? "the box cannot be judged: a transform is set, and a transform changes the measured box without changing the layout" : "the box cannot be judged: the states do not share the same direct children",
+            fix: FIX.stateRoomTransform,
+          });
+          continue;
+        }
+        for (const difference of outcome.differences) {
+          failed("audit.state-room", el, {
+            expected: `${baseName} and ${difference.state} within ${tolerance.roomPx}px: ${difference.base}`,
+            actual: `${difference.state} ${difference.now} against ${baseName} ${difference.base} (${difference.parts.join("; ")})`,
+            message: `the box changes size between ${baseName} and ${difference.state}`,
+            fix: FIX.stateRoom,
+          });
+        }
+      }
+    }
   }
 
   // audit.state-contrast is measured by the state passes after this one; the driver puts their sum

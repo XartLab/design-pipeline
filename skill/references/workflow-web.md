@@ -756,7 +756,9 @@ the browser starts.
 - `declare`: selectors for what the markup means, so the delivered page carries no audit
   attributes: `numbers` (changing or compared values; numeric table cells are found without it),
   `stacks`, `controlContainers`, `alignGroups` (`edge` is `start`, `center` or `end`),
-  `radiusPairs` (`outer`, `inner`), `contentBoxes` and `bodyText` (running text: article
+  `radiusPairs` (`outer`, `inner`), `stateRooms` (`selector` and two to eight named `states`, each setting
+  `attributes` and toggling `classes`; the first state is the baseline and sets nothing; at most 20),
+  `contentBoxes` and `bodyText` (running text: article
   paragraphs, descriptions, long list items; not labels, captions or table cells). A declared
   selector that matches nothing fails, so a typo cannot pass.
 - `stress` (optional): `{}` or `{ "textScale": 2.5, "scope": [".orders"] }`. After the normal audit
@@ -776,10 +778,10 @@ rejected before the browser starts. Unresolved results are fixed in the page, no
 
 Each check reports, per viewport, `passed`, `failed`, `not-declared`, `not-applicable` (nothing
 visible in scope) or `indeterminate`, with a `checked` count; nothing checked is never `passed`.
-Eight optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
+Nine optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
 page's numeric table cells), `audit.content-overflow` (`contentBoxes`), `audit.control-inset`
 (`controlContainers`), `audit.layout-gap` (`stacks`), `audit.layout-alignment` (`alignGroups`),
-`audit.nested-radius` (`radiusPairs`), and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
+`audit.nested-radius` (`radiusPairs`), `audit.state-room` (`stateRooms`: applies each state to the element and fails when its box or a direct child's box changes by more than 0.5px; a transform makes it indeterminate; see [math-first-rules.md](math-first-rules.md)), and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
 coverage with a hint naming what to declare: it is never counted as passed and does not fail the
 audit. Once declared, an optional check is judged like the others. `indeterminate` means the page
 could not be measured, for example text over a gradient, image, translucent layer, filter, blend

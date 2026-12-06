@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 23 codes, eight optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 23);
+test("the audit contract has 24 codes, nine optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 24);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,11 +114,11 @@ test("the audit contract has 23 codes, eight optional checks and the documented 
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
-  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005 });
+  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 });
   assert.deepEqual(Object.keys(audit.STATE_PSEUDO_CLASSES), ["hover", "focus-visible"], ":active is not measured");
   assert.equal(audit.REDUCED_MOTION_SETTLE_MS, 1000);
   assert.equal(audit.STILL_MOVING.settleMs, 1000);
@@ -150,7 +150,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [] });
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
   assert.deepEqual(audit.auditViewports(PROBES.clean, { width: 1, height: 1 }), PROBES.clean.viewports);
@@ -173,6 +173,15 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["empty body text selector", (probe) => { probe.declare.bodyText = [""]; }, /declare\.bodyText\[0\] must be a non-empty selector/],
     ["non-positive line height", (probe) => { probe.thresholds.minLineHeight = 0; }, /minLineHeight must be a positive number/],
     ["focus contrast above 21", (probe) => { probe.thresholds.contrastFocus = 22; }, /contrastFocus cannot exceed 21/],
+    ["empty state rooms", (probe) => { probe.declare.stateRooms = []; }, /declare\.stateRooms must be a list of 1 to 20/],
+    ["twenty-one state rooms", (probe) => { probe.declare.stateRooms = Array.from({ length: 21 }, () => ({ selector: ".tab", states: [{ name: "rest" }, { name: "on", classes: ["on"] }] })); }, /declare\.stateRooms must be a list of 1 to 20/],
+    ["one state", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: [{ name: "rest" }] }]; }, /declare\.stateRooms\[0\]\.states must list 2 to 8 states/],
+    ["nine states", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: Array.from({ length: 9 }, (_, index) => ({ name: `s${index}` })) }]; }, /declare\.stateRooms\[0\]\.states must list 2 to 8 states/],
+    ["repeated state name", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: [{ name: "rest" }, { name: "rest", classes: ["on"] }] }]; }, /declare\.stateRooms\[0\]\.states\[1\]\.name repeats the state name rest/],
+    ["attribute value that is not a string", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: [{ name: "rest" }, { name: "on", attributes: { "aria-selected": true } }] }]; }, /declare\.stateRooms\[0\]\.states\[1\]\.attributes\.aria-selected must be a string/],
+    ["baseline that sets something", (probe) => { probe.declare.stateRooms = [{ selector: ".tab", states: [{ name: "rest", classes: ["on"] }, { name: "on" }] }]; }, /declare\.stateRooms\[0\]\.states\[0\] is the baseline and sets nothing/],
+    ["empty state room selector", (probe) => { probe.declare.stateRooms = [{ selector: " ", states: [{ name: "rest" }, { name: "on", classes: ["on"] }] }]; }, /declare\.stateRooms\[0\]\.selector must be a non-empty selector/],
+    ["state room without states", (probe) => { probe.declare.stateRooms = [{ selector: ".tab" }]; }, /declare\.stateRooms\[0\] is missing states/],
   ]) {
     const probe = clone(PROBES.clean);
     mutate(probe);
@@ -281,7 +290,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 23 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 24 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -305,6 +314,11 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.ok(row.findings.some((finding) => finding.code === "audit.font-loading" && /Broken Face/.test(finding.actual)));
   assert.ok(row.findings.some((finding) => finding.code === "audit.tabular-numbers" && /digit widths differ/.test(finding.actual)), "proportional figures are measured, not read from a style flag");
   assert.ok(row.findings.some((finding) => finding.code === "audit.nested-radius" && /^12px inner radius/.test(finding.expected)));
+  for (const viewport of VIEWPORTS) {
+    const rooms = row.findings.filter((finding) => finding.code === "audit.state-room" && finding.viewport === viewport);
+    assert.ok(rooms.some((finding) => /^selected \d+(\.\d+)?x\d+(\.\d+)? against rest /.test(finding.actual)), `the tab that turns heavy and grows fails by its measured size, not only by a missing selector at ${viewport}`);
+    assert.ok(rooms.some((finding) => finding.selector === ".no-such-tab" && finding.actual === "no element matches"), `a declared selector that matches nothing fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -312,7 +326,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its eight optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its nine optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -694,6 +708,86 @@ html { transition: all 250ms; }
   const coverage = motionCoverage(clean);
   assert.ok(coverage.checked >= 10, `transitions and animations are counted (${coverage.checked})`);
   assert.deepEqual(coverage.notMeasured, unread, "what cannot be measured is still listed on a passing page");
+});
+
+test("state room: a box that changes size between states fails with both sizes; a reserved, sub-tolerance or transformed one does not fail; a selector without a match fails", { skip: tools.skip }, async (t) => {
+  // Each element is a defect or its repair. The states are applied by the audit; nothing here is
+  // clicked. Inter is the staged bundled font, so the heavy weight is a real, wider face.
+  const style = `
+@font-face { font-family: "Inter"; src: url("fonts/Inter-var.woff") format("woff"); font-weight: 100 900; font-display: block; }
+body { font-family: Inter, sans-serif; } p { margin: 0 0 16px; } .tab { display: inline-block; }
+.tab[aria-selected="true"] { font-weight: 800; }
+#reserved { display: inline-grid; }
+#reserved::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 800; }
+#fixed { display: inline-block; width: 160px; } #fixed span { display: inline-block; } #fixed.on span { padding-right: 12px; }
+#within { display: inline-block; } #within.on { padding-right: 0.3px; }
+#over { display: inline-block; } #over.on { padding-right: 0.7px; }
+#taller { display: block; } #taller[data-more] { padding-bottom: 8px; }
+#scaled { display: inline-block; } #scaled.on { transform: scale(1.2); }`;
+  const body = `<p><span class="tab" id="grows">Overview</span></p><p><span class="tab" id="reserved" data-label="Overview">Overview</span></p>
+<p id="fixedbox"><span id="fixed"><span>Child</span></span></p><p><span id="within">Within</span></p><p><span id="over">Over</span></p><p id="taller">Taller</p><p><span id="scaled">Scaled</span></p>`;
+  const rooms = (...entries) => entries.map(([selector, on]) => ({ selector, states: [{ name: "rest" }, { name: "on", ...on }] }));
+  const selected = { attributes: { "aria-selected": "true" } };
+  const probe = (...entries) => ({ id: "rooms", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["Inter"] }, declare: { stateRooms: rooms(...entries) } });
+  const html = page(style, body);
+
+  const failing = await measure(t, "rooms-failing", [probe(["#grows", selected], ["#fixed", { classes: ["on"] }], ["#over", { classes: ["on"] }], ["#taller", { attributes: { "data-more": "" } }], ["#no-such-tab", selected])], { html });
+  const found = findingsOf(failing, "audit.state-room").filter((finding) => finding.viewport === "1280x800");
+  assert.deepEqual(found.map((finding) => finding.selector), ["#grows", "#fixed", "#over", "#taller", "#no-such-tab"]);
+  assert.match(found[0].actual, /^on \d+(\.\d+)?x\d+(\.\d+)? against rest \d+(\.\d+)?x\d+(\.\d+)? \(the element \d+(\.\d+)?x\d+(\.\d+)? to \d+(\.\d+)?x\d+(\.\d+)?/);
+  const widths = found[0].actual.match(/^on (\d+(?:\.\d+)?)x\d+(?:\.\d+)? against rest (\d+(?:\.\d+)?)x/).slice(1).map(Number);
+  assert.ok(widths[0] - widths[1] > 0.5, "the heavy tab is wider than the resting one");
+  assert.match(found[0].message, /^1280x800: the box changes size between rest and on$/);
+  assert.match(found[0].fix, /^Reserve the largest state's size/);
+  assert.match(found[1].actual, /\(child 1 \d+(\.\d+)?x\d+(\.\d+)? to /, "a direct child that grows fails although the parent does not");
+  assert.ok(!/the element/.test(found[1].actual), "the fixed-width parent did not change");
+  assert.match(found[2].actual, /^on /, "0.7px is over the 0.5px tolerance");
+  assert.match(found[3].actual, /the element \d+(\.\d+)?x\d+(\.\d+)? to \d+(\.\d+)?x\d+(\.\d+)?/, "height counts too");
+  assert.equal(found[4].actual, "no element matches", "a declared selector that matches nothing fails");
+  assert.equal(statusAt(failing, "audit.state-room"), "failed");
+  assert.equal(statusAt(failing, "audit.state-room", "390x844"), "failed");
+
+  // The repairs: the heavy width is reserved, and 0.3px is inside the tolerance.
+  const passing = await measure(t, "rooms-passing", [probe(["#reserved", selected], ["#within", { classes: ["on"] }])], { html });
+  assert.deepEqual(findingsOf(passing, "audit.state-room"), []);
+  assert.equal(statusAt(passing, "audit.state-room"), "passed");
+  assert.equal(passing.probes[0].coverage[0].checks.find((check) => check.code === "audit.state-room").checked, 2);
+
+  // A transform changes the measured box and not the layout: indeterminate, neither passed nor failed.
+  const scaled = await measure(t, "rooms-scaled", [probe(["#scaled", { classes: ["on"] }])], { html });
+  const indeterminate = findingsOf(scaled, "audit.state-room").filter((finding) => finding.viewport === "1280x800");
+  assert.equal(indeterminate.length, 1);
+  assert.match(indeterminate[0].actual, /^transform matrix\(.*\) in on$/);
+  assert.match(indeterminate[0].message, /a transform is set/);
+  assert.equal(statusAt(scaled, "audit.state-room"), "indeterminate");
+  assert.equal(scaled.status, "failed", "an indeterminate result does not pass the row");
+});
+
+test("state room: the page is left as found, including after a failing measurement", { skip: tools.skip }, async (t) => {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const tab = page('.tab { display: inline-block; } .tab[aria-selected="true"], .tab.heavy { font-weight: 800; } .plain { display: inline-block; } .plain[data-x] { width: 90px; }',
+    '<p><span class="tab keep" id="a" aria-selected="false" data-keep="1">Overview</span> <span class="tab" id="b" style="color:#111">Activity</span> <span class="plain" id="c">Plain</span></p>');
+  const probe = { id: "restore", kind: "audit", thresholds: { fonts: ["sans-serif"] }, declare: { stateRooms: [
+    { selector: ".tab", states: [{ name: "rest" }, { name: "selected", attributes: { "aria-selected": "true", "data-extra": "x", id: "renamed" }, classes: ["heavy", "keep"] }] },
+    { selector: ".plain", states: [{ name: "rest" }, { name: "on", attributes: { "data-x": "", class: "other", style: "outline: 1px solid red" } }] },
+    { selector: ".no-match", states: [{ name: "rest" }, { name: "on", classes: ["x"] }] },
+  ] } };
+  assert.deepEqual(audit.validateAuditProbe(probe), []);
+  const tabPage = await browser.newPage();
+  await tabPage.setViewport({ width: 800, height: 600 });
+  await tabPage.setContent(tab);
+  const options = audit.auditOptions(probe);
+  const before = await tabPage.evaluate(() => document.documentElement.outerHTML);
+  const reduced = await tabPage.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const result = await tabPage.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const after = await tabPage.evaluate(() => document.documentElement.outerHTML);
+  assert.equal(after, before, "every attribute, class and style the check set is back, and its transition-off style sheet is gone");
+  const room = result.checks["audit.state-room"];
+  assert.ok(room.failedCount >= 2, "the tabs grew and a selector matched nothing, so the measurement ran and restored");
+  assert.equal(await tabPage.evaluate(() => document.getElementById("b").getAttribute("style")), "color:#111");
+  assert.equal(await tabPage.evaluate(() => document.getElementById("a").className), "tab keep");
 });
 
 test("an inline link is exempt from target size only beside text in its own inline formatting context", { skip: tools.skip }, async (t) => {
