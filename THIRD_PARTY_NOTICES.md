@@ -696,6 +696,21 @@ image model. Agents may run the upstream scripts in a target project as optional
 pictures fetched by `assets.mjs` keep their own licences and credits in that project.
 Leonxlnx/taste-skill-classics and Leonxlnx/imagegen-skills are not bundled.
 
+## Juice agent plugin (creative-prompting anchor and brief rules)
+
+`skill/references/creative-prompting.md` sections 2.3 (extend one anchor) and 3.1 (briefing a generator or a
+worker) adapt concepts from the Juice agent plugin, in this repository's own wording (`codeCopied: false`):
+
+- Source: https://tryjuice.ai/platform/plugins/juice/juice-claude-plugin.zip
+- File reviewed: `juice/skills/juice/SKILL.md`, plugin 1.0.0, reviewed 2026-12-06
+- SHA-256 of that file: `082a070e8692ebb48c007a6f6dd61fa9bc9a1db5e991890798e88f108ec7fb03`
+- License: MIT, as declared in the plugin's `plugin.json`; the archive ships no LICENSE file or copyright line.
+
+Nothing is vendored. The slop-off comparisons at https://tryjuice.ai/slop-off are a watchlist observation
+(`juice-slop-off` in `anti-slop-rubric.json`); no page, copy or asset from them is bundled.
+
+---
+
 ## google-gemini/demolab (gemini-frontend-design)
 
 The byte-preserved snapshot under `skill/vendor/gemini-frontend-design/upstream/` is from

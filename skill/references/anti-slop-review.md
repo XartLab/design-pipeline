@@ -81,6 +81,11 @@ Anti-slop is not a ban on richness. Run both checks:
   hue or material) and what was muted so it carries the weight (`committed-decision`). On
   dashboards and terminals the domain object leads, panels are not equal-weight, and hue means
   something (`data-surface-hierarchy`).
+  Example: a lighting-studio first screen with a centered serif headline, three equal feature
+  cards, a gallery strip and a CTA pair is averaged; the same screen committed to one lit fixture at
+  80% of the viewport, with the headline, nav and cards cut to a quiet edge, is not. A dashboard of six
+  equal-weight cards with a donut and five hues is averaged; the same data led by the live meeting
+  timeline, with metrics as a narrow rail and one hue for state, is not.
 - **Cause/effect test:** every major type, color, image, material, motion, or framing choice names
   a subject/reference cause and what it should make the viewer understand, feel, or do.
 - **Reference-level check:** compare against adjacent human-made work at the same carrier and

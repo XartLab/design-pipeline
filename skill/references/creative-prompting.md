@@ -114,6 +114,9 @@ Then:
   screen beside a marketing page. Two or three anchors cover a product. If a later anchor brings other
   families or colours, the first wins: set the later one to the first one's families and palette and change
   nothing else.
+- The first anchor can be replaced once, before a third screen is built, when its own review fails (it is
+  averaged, or breaks a brief fact). Record the reason, rebuild from the new anchor, and drop the old one;
+  never mix the two systems.
 - Another medium (email, slide, social square, PDF, native screen) keeps the type contrast, the palette and
   each colour's job, the proportions and empty space, the shapes, the image treatment, the voice and the
   composition's idea. It adapts size and aspect, content per page, and the format's own rules.
