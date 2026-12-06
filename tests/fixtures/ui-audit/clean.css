@@ -40,6 +40,13 @@ button:hover { background: #1e40af; }
 button.secondary:hover { background: #eff6ff; color: #1e40af; }
 button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 
+/* State room: the selected tab turns heavy, so each tab reserves the heavy width with a hidden copy
+   of its label in the same grid column. */
+.tabs { display: flex; gap: 16px; }
+.tab { display: inline-grid; font-weight: 400; }
+.tab::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 800; }
+.tab.is-selected { font-weight: 800; }
+
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .card { overflow: hidden; padding: 16px; border-radius: 12px; background: #f4f4f5; }
 .card h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.4; }

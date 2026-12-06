@@ -802,6 +802,11 @@ Changed inputs, probes, outputs or reports invalidate prior acceptance. Legacy c
 observed execution become stale. Tasks without review retain automatic technical advancement.
 Technical verification, Component Conformance and owner Visual Acceptance are separate results;
 local records assume a trusted installed harness and cannot authenticate same-permission tampering.
+Layout and motion arithmetic reports its results by class, as a reading of that split: Property
+(`room-model` property tests) and Measured (`verify interaction` audit results) are Component
+Conformance evidence; Visual is owner Visual Acceptance, and reads "not verified" until the owner
+accepts rendered evidence. A passed Property or Measured result never fills the Visual line, and a
+report without one is incomplete, not accepted ([math-first-rules.md](math-first-rules.md)).
 
 State the intended customer interaction in the goal. Default output presents that experience;
 authoring controls, model records, diagnostics and source links use an explicit inspection/evaluation
