@@ -66,5 +66,7 @@
   <input id="reply" type="email">
 </form>
 <div class="offscreen" role="status">Plans updated</div>
+<div id="plan-tip" class="tip" hidden>Compare up to three plans side by side.</div>
+<script>document.querySelector(".toolbar .secondary").addEventListener("click", () => { document.getElementById("plan-tip").hidden = false; });</script>
 </body>
 </html>

@@ -59,6 +59,8 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 /* audit.feedback-entry (declared [data-feedback-entry]): an icon-only entry with no name, and a panel that
    asks for two things. */
 .fb { position: fixed; right: 8px; bottom: 8px; width: 40px; height: 40px; min-height: 0; padding: 0; }
+/* audit.overlay-room (declared: the Edge button opens #tip): placed from the right edge of the window, so it lies outside. */
+#tip { position: fixed; left: 100%; top: 120px; width: 200px; }
 /* audit.layout-gap (declared .tight) */
 .tight p { margin: 0; }
 /* audit.line-length and audit.line-height (declared .prose): 1100px lines set solid. */
@@ -117,5 +119,7 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <button type="button" class="fb" data-feedback-entry></button>
   <form data-feedback-panel hidden><input required aria-label="What happened"><input aria-required="true" aria-label="Where"></form>
 </main>
+<div id="tip" hidden>Opens past the right edge of the window</div>
+<script>document.querySelector(".toolbar button").addEventListener("click", () => { document.getElementById("tip").hidden = false; });</script>
 </body>
 </html>

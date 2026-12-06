@@ -88,6 +88,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.motion-properties",
   "audit.state-room",
   "audit.feedback-entry",
+  "audit.overlay-room",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -104,6 +105,7 @@ const DECLARATIONS = Object.freeze({
   "audit.line-height": "declare.bodyText",
   "audit.state-room": "declare.stateRooms",
   "audit.feedback-entry": "declare.feedbackEntry",
+  "audit.overlay-room": "declare.overlays",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -129,10 +131,13 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
+const MAX_OVERLAYS = 20;
+const MAX_OVERLAY_STICKY = 4;
+const OVERLAY_ACTIONS = ["hover", "focus", "click"];
 const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const MAX_VIEWPORTS = 8;
@@ -160,6 +165,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.line-height": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
   "audit.feedback-entry": "Declare the entry a person uses to tell the maker about a problem in declare.feedbackEntry as {\"selector\", \"panel\"}; panel, the form it opens, is optional.",
+  "audit.overlay-room": "Declare overlays (menus, tooltips, popovers) that must open inside the viewport in declare.overlays as {\"trigger\", \"overlay\", \"action\": \"hover\" | \"focus\" | \"click\", \"sticky\": [fixed bars]}; sticky is optional.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -302,6 +308,7 @@ function validateAuditProbe(probe, context = {}) {
           if (Object.hasOwn(entry, "panel")) selector(entry.panel, ".declare.feedbackEntry.panel");
         }
       }
+      if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
@@ -341,6 +348,23 @@ function validateStateRooms(rooms, error, selector, unknown) {
   });
 }
 
+// declare.overlays: { trigger, overlay, action, sticky } entries; sticky lists the fixed bars the overlay must clear.
+function validateOverlays(overlays, error, selector, unknown) {
+  if (!Array.isArray(overlays) || !overlays.length || overlays.length > MAX_OVERLAYS) return error(".declare.overlays", `must be a list of 1 to ${MAX_OVERLAYS} { "trigger", "overlay", "action" }`);
+  overlays.forEach((entry, index) => {
+    const path = `.declare.overlays[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"trigger\", \"overlay\", \"action\", \"sticky\" }");
+    for (const key of ["trigger", "overlay", "action"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["trigger", "overlay", "action", "sticky"], path);
+    for (const key of ["trigger", "overlay"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "action") && !OVERLAY_ACTIONS.includes(entry.action)) error(`${path}.action`, `must be one of ${OVERLAY_ACTIONS.join(", ")}`);
+    if (Object.hasOwn(entry, "sticky")) {
+      if (!Array.isArray(entry.sticky) || !entry.sticky.length || entry.sticky.length > MAX_OVERLAY_STICKY) error(`${path}.sticky`, `must be a list of 1 to ${MAX_OVERLAY_STICKY} selectors`);
+      else entry.sticky.forEach((value, at) => selector(value, `${path}.sticky[${at}]`));
+    }
+  });
+}
+
 // The probe's own viewports, or the probe file's single viewport.
 function auditViewports(probe, fileViewport) {
   const list = Array.isArray(probe?.viewports) && probe.viewports.length ? probe.viewports : [fileViewport];
@@ -363,6 +387,7 @@ function auditOptions(probe) {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
+      overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -410,9 +435,9 @@ async function auditPage(options, pass) {
     "audit.text-contrast", "audit.root-background", "audit.horizontal-overflow", "audit.viewport-bounds",
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
-    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry",
+    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"];
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
@@ -463,6 +488,11 @@ async function auditPage(options, pass) {
     entryOutside: "Keep the whole entry inside the viewport at this size (fixed to a corner, or in the header) and off the edge: a person who meets a problem at this width must see it without scrolling.",
     entryCovered: "Raise the entry above what covers its centre (z-index inside the same stacking context) or move it so nothing sits over it; check banners, chat widgets and fixed bars.",
     entryName: "Give the entry an accessible name: visible text, aria-label or aria-labelledby, for example \"Report a problem\", so a screen reader says what it does.",
+    overlayTrigger: "Show the trigger in the page's normal state: the audit acts on a visible trigger, as a person would.",
+    overlayOutside: "Keep the overlay inside the window less its margin: flip it to the side with room, shift it along the edge, and cap its height with an inner scroll (CSS anchor positioning: position-try-fallbacks: flip-block, flip-inline; or Floating UI flip, shift and size with padding).",
+    overlaySticky: "Take the sticky bar's height off the room the overlay may use (a scroll-padding or a padding in the placement), and render the overlay in the top layer so it is not placed under the bar.",
+    overlayNever: "Make the overlay appear for the declared action: attach it to the event the audit sends (pointer enter, focus or click on the trigger), or declare the action the page really listens to. A CSS-only :hover cannot be sent from the page.",
+    overlayTransform: "Declare an overlay that is placed without a transform on itself and its trigger (inset and margin, or anchor positioning); a transform changes the measured box, so the rect cannot be judged.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -485,6 +515,11 @@ async function auditPage(options, pass) {
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
+  declare.overlays.forEach((entry, index) => {
+    accepts(entry.trigger, `declare.overlays[${index}].trigger`);
+    accepts(entry.overlay, `declare.overlays[${index}].overlay`);
+    entry.sticky.forEach((value, at) => accepts(value, `declare.overlays[${index}].sticky[${at}]`));
+  });
   if (declare.feedbackEntry) {
     accepts(declare.feedbackEntry.selector, "declare.feedbackEntry.selector");
     if (declare.feedbackEntry.panel) accepts(declare.feedbackEntry.panel, "declare.feedbackEntry.panel");
@@ -1785,6 +1820,128 @@ async function auditPage(options, pass) {
             fix: FIX.stateRoom,
           });
         }
+      }
+    }
+  }
+
+  // ---- audit.overlay-room: where a declared overlay lands once its trigger is acted on. The second
+  // measurement that changes the page, so it runs after audit.state-room, last. The action is sent as
+  // events from the page (pointer enter, focus, click): a hover that only a CSS :hover rule answers is
+  // never sent by script, and reads as an overlay that did not open. Transitions and animations are
+  // switched off for the reading, the page is put back in a `finally`, and a transform on the overlay
+  // or its trigger makes the box indeterminate. Whether the overlay looks right is Visual.
+  const overlayRoom = checks["audit.overlay-room"];
+  overlayRoom.declared = declare.overlays.length > 0;
+  if (overlayRoom.declared) {
+    await document.fonts.ready;
+    const OVERLAY_WAIT_MS = 1000; // the longest an overlay may take to appear, and again to stop moving
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const boxOf = (el) => el.getBoundingClientRect();
+    const live = (el) => Boolean(el?.isConnected) && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && boxOf(el).width > 0 && boxOf(el).height > 0;
+    const firstLive = (selector) => [...document.querySelectorAll(selector)].find(live) || null;
+    const say = (target, types, init = {}) => {
+      for (const [type, bubbles, Kind] of types) target.dispatchEvent(new Kind(type, { bubbles, cancelable: true, composed: true, view: window, pointerType: "mouse", ...init }));
+    };
+    const ENTER = [["pointerover", true, PointerEvent], ["pointerenter", false, PointerEvent], ["mouseover", true, MouseEvent], ["mouseenter", false, MouseEvent], ["pointermove", true, PointerEvent], ["mousemove", true, MouseEvent]];
+    const LEAVE = [["pointerout", true, PointerEvent], ["pointerleave", false, PointerEvent], ["mouseout", true, MouseEvent], ["mouseleave", false, MouseEvent]];
+    const saveAttributes = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    const span = (box) => `x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`;
+    for (const entry of declare.overlays) {
+      const triggers = [...document.querySelectorAll(entry.trigger)];
+      if (!triggers.length) { noMatch("audit.overlay-room", entry.trigger, "declare.overlays trigger selector"); continue; }
+      overlayRoom.checked += 1;
+      const trigger = triggers.find(live);
+      if (!trigger) {
+        failed("audit.overlay-room", triggers[0], { selector: entry.trigger, expected: "a visible trigger", actual: `${triggers.length === 1 ? "the trigger is" : `all ${triggers.length} matches are`} not visible`, message: `the overlay trigger ${entry.trigger} is not visible`, fix: FIX.overlayTrigger });
+        continue;
+      }
+      const bars = [];
+      let barMissing = false;
+      for (const selector of entry.sticky) {
+        const found = [...document.querySelectorAll(selector)];
+        if (!found.length) { noMatch("audit.overlay-room", selector, "declare.overlays sticky selector"); barMissing = true; }
+        else bars.push(...found.filter(live).map((el) => ({ el, selector })));
+      }
+      if (barMissing) continue;
+      const previousFocus = document.activeElement;
+      const savedTrigger = saveAttributes(trigger);
+      const savedOverlays = new Map([...document.querySelectorAll(entry.overlay)].map((el) => [el, saveAttributes(el)]));
+      const motionOff = document.createElement("style");
+      motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+      const outcome = { overlay: null, missing: false, transformed: null, outside: null, covered: [] };
+      let overlay = null;
+      try {
+        document.head.append(motionOff);
+        const at = boxOf(trigger);
+        const where = { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 };
+        if (entry.action === "hover") say(trigger, ENTER, where);
+        else if (entry.action === "focus") {
+          trigger.focus({ preventScroll: true });
+          if (document.activeElement !== trigger) trigger.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+        } else trigger.click();
+        const opened = performance.now() + OVERLAY_WAIT_MS;
+        while (performance.now() < opened && !(overlay = firstLive(entry.overlay))) await waitMs(25);
+        if (overlay) {
+          const stable = performance.now() + OVERLAY_WAIT_MS;
+          let last = JSON.stringify(boxOf(overlay));
+          while (performance.now() < stable) {
+            await waitMs(25);
+            const now = JSON.stringify(boxOf(overlay));
+            if (now === last) break;
+            last = now;
+          }
+          const turned = [trigger, overlay].find((el) => getComputedStyle(el).transform !== "none");
+          if (turned) outcome.transformed = `${turned === overlay ? "the overlay" : "the trigger"} has transform ${getComputedStyle(turned).transform}`;
+          else {
+            const box = boxOf(overlay);
+            const slack = tolerance.roomPx;
+            if (box.left < -slack || box.top < -slack || box.right > viewport.width + slack || box.bottom > viewport.height + slack) outcome.outside = span(box);
+            for (const bar of bars) {
+              const barBox = boxOf(bar.el);
+              const across = Math.min(box.right, barBox.right) - Math.max(box.left, barBox.left);
+              const down = Math.min(box.bottom, barBox.bottom) - Math.max(box.top, barBox.top);
+              if (across > slack && down > slack) outcome.covered.push({ ...bar, depth: round2(down), box: span(barBox) });
+            }
+            outcome.box = span(box);
+          }
+        } else outcome.missing = [...document.querySelectorAll(entry.overlay)].length === 0 ? "none" : "hidden";
+      } finally {
+        try {
+          if (overlay?.matches(":popover-open")) overlay.hidePopover();
+          if (overlay instanceof HTMLDialogElement && overlay.open) overlay.close();
+        } catch { /* the page's own close handler already ran */ }
+        if (entry.action === "hover") say(trigger, LEAVE);
+        else if (entry.action === "focus") {
+          if (document.activeElement === trigger) trigger.blur();
+          trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+          if (previousFocus && previousFocus !== document.body && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+        } else if (live(overlay)) {
+          for (const type of ["keydown", "keyup"]) (document.activeElement || document).dispatchEvent(new KeyboardEvent(type, { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+          await waitMs(25);
+          if (live(overlay)) trigger.click();
+        }
+        putBack(trigger, savedTrigger);
+        for (const [el, saved] of savedOverlays) putBack(el, saved);
+        motionOff.remove();
+        void document.body.offsetWidth;
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the action may have changed.
+      if (outcome.missing === "none") { noMatch("audit.overlay-room", entry.overlay, "declare.overlays overlay selector"); continue; }
+      if (outcome.missing) {
+        failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `the overlay visible after ${entry.action} on ${entry.trigger}`, actual: "the overlay matches an element that stays hidden", message: `the overlay ${entry.overlay} did not appear after ${entry.action}`, fix: FIX.overlayNever });
+        continue;
+      }
+      if (outcome.transformed) {
+        unresolved("audit.overlay-room", trigger, { selector: entry.overlay, expected: `a box measurable without a transform for ${entry.overlay}`, actual: outcome.transformed, message: "the overlay cannot be judged: a transform is set, and a transform changes the measured box without changing the layout", fix: FIX.overlayTransform });
+        continue;
+      }
+      if (outcome.outside) failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `the overlay inside the ${viewport.width}x${viewport.height} viewport after ${entry.action}`, actual: `the overlay spans ${outcome.outside}`, message: "the overlay leaves the viewport", fix: FIX.overlayOutside });
+      for (const bar of outcome.covered) {
+        failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `no overlap with the sticky bar ${bar.selector} by more than ${tolerance.roomPx}px`, actual: `the overlay (${outcome.box}) overlaps ${bar.selector} (${bar.box}) by ${bar.depth}px`, message: `the overlay overlaps the sticky bar ${bar.selector}`, related: bar.el, fix: FIX.overlaySticky });
       }
     }
   }
