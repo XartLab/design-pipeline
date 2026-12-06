@@ -501,3 +501,13 @@ test("data-surface-hierarchy is skipped for marketing targets and asked for prod
   assert.ok(product.findings.some((finding) => finding.ruleId === "data-surface-hierarchy"));
   assert.equal(product.status, "needs-review");
 });
+
+test("creative prompting extends one anchor and keeps briefs in the owner's words", () => {
+  const guide = fs.readFileSync(path.join(repoRoot, "skill", "references", "creative-prompting.md"), "utf8");
+  assert.match(guide, /### 2\.3 Extend one anchor/);
+  assert.match(guide, /nearest element on the anchor/);
+  assert.match(guide, /the first wins/);
+  assert.match(guide, /### 3\.1 Briefing a generator or a worker/);
+  assert.match(guide, /Do not add a style, palette,\s+mood/);
+  assert.match(guide, /082a070e8692ebb48c007a6f6dd61fa9bc9a1db5e991890798e88f108ec7fb03/);
+});

@@ -93,6 +93,36 @@ Stop after at most two rounds of screenshot, critique and fix. A score of 9 or a
 do not reach it, report the remaining gap or change direction; do not loop indefinitely. A score does not
 replace functional tests or human judgement.
 
+### 2.3 Extend one anchor
+
+A site, flow, deck or campaign is one look, not one design per screen. Design and review the screen that
+carries the most design first (usually the landing first screen or the densest product view); it is the
+anchor. Before building anything else, read its CSS and write down its system:
+
+- font families and weights, the type sizes and how they step;
+- each colour and the job it does;
+- spacing rhythm, radii, borders and shadows;
+- how images are cropped and treated, and how the copy sounds;
+- the one idea the composition hangs on (the `committed-decision` of the anti-slop review).
+
+Then:
+
+- Build every further screen only from that system. A new element (table, form, empty state, modal) takes its
+  type, colour, spacing and shape from the nearest element on the anchor. No new family, colour, radius,
+  shadow, gradient, icon style or decoration; keep the anchor's density and restraint.
+- Add another anchor only when a screen needs decisions the first cannot answer, such as a dense product
+  screen beside a marketing page. Two or three anchors cover a product. If a later anchor brings other
+  families or colours, the first wins: set the later one to the first one's families and palette and change
+  nothing else.
+- Another medium (email, slide, social square, PDF, native screen) keeps the type contrast, the palette and
+  each colour's job, the proportions and empty space, the shapes, the image treatment, the voice and the
+  composition's idea. It adapts size and aspect, content per page, and the format's own rules.
+- Look before reporting: open every screen beside the anchor, whole, top to bottom, and fix whatever does not
+  look like it came from the same designer. Check each slide or square is exactly the asked size.
+
+When `ui-multi-screen-flow` lands, its first built screen is the anchor and its screen list builds from this
+section.
+
 ## 3. Media assets: call them when they earn their place
 
 Coding agents tend to substitute gradients, geometric shapes and CSS texture for real visual assets. When the
@@ -110,6 +140,19 @@ assets instead of drawing a few glowing circles.
 
 If a media asset adds no information, emotion or brand recognition, leave it out. Type-only directions can be
 valid, but that must be a deliberate choice, not an agent avoiding work.
+
+### 3.1 Briefing a generator or a worker
+
+When an image model, a design model or a delegated worker makes part of the work, the brief carries the
+owner's request in the owner's words, with the owner's real facts (names, products, prices, dates) and the
+direction already decided (the anchor's system or the project `DESIGN.md`). Do not add a style, palette,
+mood, sections or photo direction the owner did not give: invented adjectives pull the result toward the
+generator's own average. Write a longer brief only when the owner asks for one or supplies the detail.
+
+What comes back is checked against the facts: a price, name, date or claim the owner did not give, or one
+that contradicts them, is replaced with the owner's fact and nothing around it changes; an image of the
+wrong subject is a wrong fact too. For directions to choose from, ask for at most four, show each with one
+line on how it differs, and build only from the one the owner picks.
 
 ## 4. Deliver: a final pass of subtraction
 
@@ -140,3 +183,10 @@ public portion only). Techniques after the public portion were not read and are 
 These two sources are cited for concepts. This file is written in this repository's own wording, derived from
 the MIT-licensed `qiaomu-design` reference (`references/creative-prompting.md`, reviewed at commit
 `ccd9cecb5b1f1e994eebf7bd814f2f0c35fe3bea`). `codeCopied: false`.
+
+Sections 2.3 and 3.1 adapt, in this repository's wording, the anchor-extension, cross-medium and brief rules
+of the MIT-licensed Juice agent plugin (`skills/juice/SKILL.md` in
+`https://tryjuice.ai/platform/plugins/juice/juice-claude-plugin.zip`, plugin 1.0.0, reviewed 2026-12-06,
+SHA-256 `082a070e8692ebb48c007a6f6dd61fa9bc9a1db5e991890798e88f108ec7fb03`). Its rule that the host never
+restyles the design model's page is not adopted: here the anchor is the pipeline's own reviewed work.
+`codeCopied: false`.

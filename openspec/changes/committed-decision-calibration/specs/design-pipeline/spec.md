@@ -25,3 +25,19 @@ The anti-slop rubric SHALL carry the contextual rules `committed-decision` for e
 - **WHEN** the brief asks for a restrained surface with no dominant element
 - **THEN** the reviewer MAY record `accepted-context` with a product-specific rationale
 - **AND** the evaluator SHALL refuse a short or copied rationale as it does for other waivers.
+
+### Requirement: Anchor-derived screens and faithful briefs
+
+The creative-prompting guide SHALL tell agents to build and review one anchor screen first, record its system and composition idea, and derive every further screen, slide or medium from the nearest anchor element without new tokens. Briefs to a generator or worker SHALL carry the owner's words, facts and decided direction without invented style.
+
+#### Scenario: A flow or deck needs more screens in one look
+
+- **WHEN** an agent builds a second screen of a site, flow or deck
+- **THEN** it SHALL take type, colour, spacing and shape from the nearest anchor element
+- **AND** a later anchor that disagrees on families or palette SHALL be set to the first anchor's.
+
+#### Scenario: A worker or image model is briefed
+
+- **WHEN** the owner gave no style, palette or mood
+- **THEN** the brief SHALL NOT add one
+- **AND** a returned price, name, date or claim the owner did not give SHALL be replaced with the owner's fact.
