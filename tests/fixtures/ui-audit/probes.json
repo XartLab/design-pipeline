@@ -14,7 +14,13 @@
       "bodyText": [".hero p", ".card p"],
       "stateRooms": [{ "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "classes": ["is-selected"] }] }],
       "feedbackEntry": { "selector": "[data-feedback-entry]", "panel": "[data-feedback-panel]" },
-      "overlays": [{ "trigger": ".toolbar .secondary", "overlay": "#plan-tip", "action": "click" }]
+      "overlays": [{ "trigger": ".toolbar .secondary", "overlay": "#plan-tip", "action": "click" }],
+      "scales": [
+        { "property": "gap", "values": [4, 8, 12, 16, 24], "selector": ".toolbar, .cards, .tabs" },
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar, .card, button" },
+        { "property": "border-radius", "values": [4, 8, 12], "selector": ".toolbar, .card, button" },
+        { "property": "transition-duration", "values": [100, 150, 250], "selector": "button" }
+      ]
     }
   },
   "violating": {
@@ -38,6 +44,10 @@
       "overlays": [
         { "trigger": ".toolbar button", "overlay": "#tip", "action": "click" },
         { "trigger": ".toolbar button", "overlay": ".no-such-overlay", "action": "click" }
+      ],
+      "scales": [
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar" },
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".no-such-scale" }
       ]
     }
   },

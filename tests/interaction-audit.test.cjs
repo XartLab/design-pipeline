@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 26 codes, eleven optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 26);
+test("the audit contract has 27 codes, twelve optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 27);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 26 codes, eleven optional checks and the documented
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,7 +150,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [] });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
@@ -197,6 +197,18 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["overlay with an empty sticky list", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", sticky: [] }]; }, /declare\.overlays\[0\]\.sticky must be a list of 1 to 4 selectors/],
     ["overlay with an empty sticky selector", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", sticky: [""] }]; }, /declare\.overlays\[0\]\.sticky\[0\] must be a non-empty selector/],
     ["overlay with an unknown key", (probe) => { probe.declare.overlays = [{ trigger: "button", overlay: "#o", action: "click", delay: 5 }]; }, /declare\.overlays\[0\] has unsupported properties: delay/],
+    ["empty scales", (probe) => { probe.declare.scales = []; }, /declare\.scales must be a list of 1 to 10/],
+    ["eleven scales", (probe) => { probe.declare.scales = Array.from({ length: 11 }, () => ({ property: "padding", values: [4] })); }, /declare\.scales must be a list of 1 to 10/],
+    ["scale without a property", (probe) => { probe.declare.scales = [{ values: [4] }]; }, /declare\.scales\[0\] is missing property/],
+    ["scale without values", (probe) => { probe.declare.scales = [{ property: "padding" }]; }, /declare\.scales\[0\] is missing values/],
+    ["scale of an unknown property", (probe) => { probe.declare.scales = [{ property: "margin", values: [4] }]; }, /declare\.scales\[0\]\.property must be one of font-size, gap, padding, border-radius, transition-duration/],
+    ["scale with no values", (probe) => { probe.declare.scales = [{ property: "padding", values: [] }]; }, /declare\.scales\[0\]\.values must be a list of 1 to 64 positive numbers/],
+    ["scale with a zero step", (probe) => { probe.declare.scales = [{ property: "padding", values: [0, 4] }]; }, /declare\.scales\[0\]\.values must be a list of 1 to 64 positive numbers/],
+    ["scale with a text step", (probe) => { probe.declare.scales = [{ property: "padding", values: ["4px"] }]; }, /declare\.scales\[0\]\.values must be a list of 1 to 64 positive numbers/],
+    ["scale with a negative tolerance", (probe) => { probe.declare.scales = [{ property: "padding", values: [4], tolerance: -1 }]; }, /declare\.scales\[0\]\.tolerance must be a number of 0 or more/],
+    ["scale with an empty selector", (probe) => { probe.declare.scales = [{ property: "padding", values: [4], selector: " " }]; }, /declare\.scales\[0\]\.selector must be a non-empty selector/],
+    ["scale with an unknown key", (probe) => { probe.declare.scales = [{ property: "padding", values: [4], preset: "grid-4" }]; }, /declare\.scales\[0\] has unsupported properties: preset/],
+    ["scales that is not a list", (probe) => { probe.declare.scales = { property: "padding" }; }, /declare\.scales must be a list of 1 to 10/],
     ["overlays that is not a list", (probe) => { probe.declare.overlays = { trigger: "button" }; }, /declare\.overlays must be a list of 1 to 20/],
   ]) {
     const probe = clone(PROBES.clean);
@@ -306,7 +318,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 26 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 27 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -345,6 +357,11 @@ test("every audit code fires on the violating page at both viewports", { skip: t
     assert.ok(rooms.some((finding) => finding.selector === "#tip" && /^the overlay spans x \d+ to \d+ and y 120 to \d+$/.test(finding.actual)), `the overlay that opens past the edge fails by its measured span at ${viewport}`);
     assert.ok(rooms.some((finding) => finding.selector === ".no-such-overlay" && finding.actual === "no element matches"), `a declared overlay selector that matches nothing fails at ${viewport}`);
   }
+  for (const viewport of VIEWPORTS) {
+    const scales = row.findings.filter((finding) => finding.code === "audit.scale-adherence" && finding.viewport === viewport);
+    assert.ok(scales.some((finding) => finding.actual === "padding-top, padding-right, padding-bottom, padding-left are 2px; nearest step 4px, off by 2px"), `the padding that sits between steps fails by its nearest step at ${viewport}`);
+    assert.ok(scales.some((finding) => finding.selector === ".no-such-scale" && finding.actual === "no element matches"), `a declared scale selector that matches nothing fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -352,7 +369,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its eleven optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its twelve optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -1244,4 +1261,123 @@ test("rendered-dependency lineage reopens review and delivery and binds files th
   const pending = nextAction(dir);
   assert.equal(pending.stage, "probe", "a file the page asked for that has since appeared reopens probe");
   assert.ok(pending.verification.findings.some((finding) => finding.code === "workflow-input-unbound" && finding.path === "hero.webp"));
+});
+
+// Scale adherence: one fixture page, one probe per case. Each element carries one value; the page is
+// never changed by the reading.
+const scaleCases = [
+  ["on", "padding: 12px"], ["off", "padding: 13px"], ["tie", "padding: 6px"], ["near", "padding: 12.4px"],
+  ["sides", "padding: 0 16px 8px 13px"], ["zero", "padding: 0"], ["auto", "margin: 0 auto"],
+  ["gap-on", "display: flex; gap: 8px 16px"], ["gap-off", "display: flex; gap: 8px 15px"], ["gap-normal", "display: flex"],
+  ["radius-on", "border-radius: 8px"], ["radius-off", "border-radius: 8px 8px 5px 8px"], ["radius-percent", "border-radius: 50%"],
+  ["font-on", "font-size: 16px"], ["font-off", "font-size: 17px"],
+  ["time-on", "transition: color 200ms"], ["time-off", "transition: color 180ms, background-color 0.4s"], ["time-none", "transition: none"],
+];
+const scaleHtml = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>
+.c { margin: 0 0 4px; } #hidden-off { display: none; padding: 13px; }
+${Array.from({ length: 40 }, (_, i) => `#p${i + 1} { padding-left: ${i + 1}px; }`).join(" ")}
+</style></head><body style="margin:0;padding:0">
+<main>${scaleCases.map(([name, style]) => `<div class="c" id="s-${name}" data-case="${name}" style="${style}">Case ${name}</div>`).join("\n")}
+<div class="c" id="hidden-off">Hidden</div>
+${Array.from({ length: 40 }, (_, i) => `<div class="c p" id="p${i + 1}">p${i + 1}</div>`).join("")}</main></body></html>`;
+const scaleProbe = (id, ...scales) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif"] }, declare: { scales } });
+const GRID4 = [4, 8, 12, 16, 20, 24];
+const scaleFindings = (row, viewport) => row.findings.filter((finding) => finding.code === "audit.scale-adherence" && finding.viewport === viewport);
+const scaleCheck = (row, viewport) => row.coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === "audit.scale-adherence");
+
+test("scale adherence: values on the scale pass; off the scale fail with the nearest step and the deviation; ties go to the lower step", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "scale-padding", [
+    scaleProbe("on", { property: "padding", values: GRID4, selector: "#s-on" }),
+    scaleProbe("off", { property: "padding", values: GRID4, selector: "#s-off" }),
+    scaleProbe("tie", { property: "padding", values: [4, 8], selector: "#s-tie" }),
+    scaleProbe("near", { property: "padding", values: GRID4, selector: "#s-near" }),
+    scaleProbe("near-tight", { property: "padding", values: GRID4, selector: "#s-near", tolerance: 0.2 }),
+    scaleProbe("sides", { property: "padding", values: GRID4, selector: "#s-sides" }),
+    scaleProbe("skipped", { property: "padding", values: GRID4, selector: "#s-zero, #s-auto" }),
+    scaleProbe("hidden", { property: "padding", values: GRID4, selector: "#s-on, #hidden-off" }),
+  ], { html: scaleHtml });
+  const rows = Object.fromEntries(result.probes.map((row) => [row.id, row]));
+  for (const viewport of VIEWPORTS) {
+    assert.deepEqual(scaleFindings(rows.on, viewport), [], viewport);
+    assert.deepEqual([scaleCheck(rows.on, viewport).status, scaleCheck(rows.on, viewport).checked], ["passed", 1]);
+    const off = scaleFindings(rows.off, viewport);
+    assert.equal(off.length, 1, "four sides of one value are one finding");
+    assert.equal(off[0].selector, "#s-off");
+    assert.equal(off[0].actual, "padding-top, padding-right, padding-bottom, padding-left are 13px; nearest step 12px, off by 1px");
+    assert.equal(off[0].expected, "padding on the scale 4, 8, 12, 16, 20, 24 px within 0.5px");
+    assert.match(off[0].message, new RegExp(`^${viewport}: padding 13px is off the declared scale \\(nearest step 12px\\)$`));
+    assert.match(off[0].fix, /^Use the nearest step of the declared scale/);
+    assert.equal(scaleCheck(rows.off, viewport).status, "failed");
+    assert.match(scaleFindings(rows.tie, viewport)[0].actual, /are 6px; nearest step 4px, off by 2px$/, "6 is as near 4 as 8, and the lower step is named");
+    assert.deepEqual(scaleFindings(rows.near, viewport), [], "12.4px is within the default 0.5px");
+    assert.equal(scaleFindings(rows["near-tight"], viewport).length, 1, "the declared tolerance replaces the default");
+    assert.deepEqual(scaleFindings(rows.sides, viewport).map((finding) => finding.actual), ["padding-left is 13px; nearest step 12px, off by 1px"], "only the side that is off is named; 0 is skipped");
+    assert.deepEqual([scaleCheck(rows.skipped, viewport).status, scaleCheck(rows.skipped, viewport).checked], ["not-applicable", 0], "0 and auto are not measured, and nothing measured is never passed");
+    assert.deepEqual(scaleFindings(rows.hidden, viewport), [], "a hidden element is not measured");
+    assert.equal(scaleCheck(rows.hidden, viewport).checked, 1);
+  }
+});
+
+test("scale adherence: gap, radius, font size and duration are read in their own units; percentages, normal and none are skipped", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "scale-properties", [
+    scaleProbe("gap", { property: "gap", values: [4, 8, 12, 16], selector: "#s-gap-on, #s-gap-off, #s-gap-normal" }),
+    scaleProbe("radius", { property: "border-radius", values: [4, 8, 12], selector: "#s-radius-on, #s-radius-off, #s-radius-percent" }),
+    scaleProbe("font", { property: "font-size", values: [12, 14, 16, 20], selector: "#s-font-on, #s-font-off" }),
+    scaleProbe("time", { property: "transition-duration", values: [100, 200, 400], selector: "#s-time-on, #s-time-off, #s-time-none" }),
+    scaleProbe("time-wide", { property: "transition-duration", values: [100, 200, 400], selector: "#s-time-off", tolerance: 25 }),
+  ], { html: scaleHtml });
+  const rows = Object.fromEntries(result.probes.map((row) => [row.id, row]));
+  for (const viewport of VIEWPORTS) {
+    assert.deepEqual(scaleFindings(rows.gap, viewport).map((finding) => [finding.selector, finding.actual]), [["#s-gap-off", "column-gap is 15px; nearest step 16px, off by 1px"]]);
+    assert.equal(scaleCheck(rows.gap, viewport).checked, 2, "a gap of normal is not measured");
+    assert.deepEqual(scaleFindings(rows.radius, viewport).map((finding) => [finding.selector, finding.actual]), [["#s-radius-off", "border-bottom-right-radius is 5px; nearest step 4px, off by 1px"]]);
+    assert.equal(scaleCheck(rows.radius, viewport).checked, 2, "a percentage radius is not measured");
+    assert.deepEqual(scaleFindings(rows.font, viewport).map((finding) => [finding.selector, finding.actual]), [["#s-font-off", "font-size is 17px; nearest step 16px, off by 1px"]]);
+    assert.deepEqual(scaleFindings(rows.time, viewport).map((finding) => [finding.selector, finding.actual]), [["#s-time-off", "transition-duration is 180ms; nearest step 200ms, off by 20ms"]], "0.4s is 400ms and on the scale");
+    assert.equal(scaleFindings(rows.time, viewport)[0].expected, "transition-duration on the scale 100, 200, 400 ms within 1ms");
+    assert.equal(scaleCheck(rows.time, viewport).checked, 2, "a transition of none is not measured");
+    assert.deepEqual(scaleFindings(rows["time-wide"], viewport), [], "180ms is within a declared 25ms");
+  }
+});
+
+test("scale adherence: a selector that matches nothing fails, no selector reads every visible element, and no declaration is not-declared", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "scale-edges", [
+    scaleProbe("none", { property: "padding", values: GRID4, selector: "#no-such-element" }),
+    scaleProbe("all", { property: "padding", values: GRID4 }),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: scaleHtml });
+  const rows = Object.fromEntries(result.probes.map((row) => [row.id, row]));
+  assert.deepEqual(scaleFindings(rows.none, "1280x800").map((finding) => [finding.selector, finding.actual]), [["#no-such-element", "no element matches"]]);
+  const everywhere = scaleFindings(rows.all, "1280x800").map((finding) => finding.selector);
+  assert.ok(everywhere.includes("#s-off") && everywhere.includes("#s-sides") && everywhere.includes("#p1"), "every visible element is read");
+  assert.ok(!everywhere.includes("#s-on") && !everywhere.includes("#hidden-off"), "an element on the scale or hidden is not a finding");
+  const undeclared = scaleCheck(rows.undeclared, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0], "no scale is assumed");
+  assert.match(undeclared.hint, /^Declare .*declare\.scales/);
+});
+
+test("scale adherence: the page names the same nearest step as scale-model snap for every whole padding, and is left as found", { skip: tools.skip }, async (t) => {
+  const { snap } = require("../skill/tools/scale-model/scale-model.cjs");
+  const scale = [3, 8, 14, 22];
+  const probe = scaleProbe("agree", { property: "padding", values: scale, selector: ".p", tolerance: 0 });
+  const result = await measure(t, "scale-agree", [probe], { html: scaleHtml });
+  const found = new Map(scaleFindings(result.probes[0], "1280x800").map((finding) => [finding.selector, finding.actual]));
+  for (let value = 1; value <= 40; value += 1) {
+    const nearest = snap(value, scale);
+    const actual = found.get(`#p${value}`);
+    if (scale.includes(value)) assert.equal(actual, undefined, `${value}px is on the scale`);
+    else assert.equal(actual, `padding-left is ${value}px; nearest step ${nearest}px, off by ${Math.abs(value - nearest)}px`, `${value}px`);
+  }
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(scaleHtml);
+  const options = audit.auditOptions(probe);
+  const before = await view.evaluate(() => document.documentElement.outerHTML);
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  assert.equal(await view.evaluate(() => document.documentElement.outerHTML), before, "the reading changes nothing on the page");
+  assert.ok(outcome.checks["audit.scale-adherence"].failedCount > 0);
 });
