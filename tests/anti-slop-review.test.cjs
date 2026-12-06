@@ -507,6 +507,8 @@ test("creative prompting extends one anchor and keeps briefs in the owner's word
   assert.match(guide, /### 2\.3 Extend one anchor/);
   assert.match(guide, /nearest element on the anchor/);
   assert.match(guide, /the first wins/);
+  assert.match(guide, /replaced once/);
+  assert.match(guide, /never mix the two systems/);
   assert.match(guide, /### 3\.1 Briefing a generator or a worker/);
   assert.match(guide, /Do not add a style, palette,\s+mood/);
   assert.match(guide, /082a070e8692ebb48c007a6f6dd61fa9bc9a1db5e991890798e88f108ec7fb03/);

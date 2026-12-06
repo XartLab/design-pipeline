@@ -32,7 +32,7 @@ it is evidence for names and principles, not for gates.
 - `creative-prompting.md` §2.3 "Extend one anchor": the screen carrying the most design is built and
   reviewed first; its system (families, type steps, each colour's job, spacing, radii, image treatment,
   voice, the one idea) is written down; every further screen, slide or email derives from the nearest
-  element on it with no new token; two or three anchors per product, the first wins; every screen is
+  element on it with no new token; two or three anchors per product, the first wins (unless it fails its own review, then it is replaced once before a third screen); every screen is
   looked at beside the anchor before reporting. Today `ui-multi-screen-flow` (pending) only says screens
   share `DESIGN.md`, which keeps tokens but not the composition's idea.
 - `creative-prompting.md` §3.1: briefs to an image model, design model or delegated worker carry the

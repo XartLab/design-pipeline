@@ -36,6 +36,12 @@ The creative-prompting guide SHALL tell agents to build and review one anchor sc
 - **THEN** it SHALL take type, colour, spacing and shape from the nearest anchor element
 - **AND** a later anchor that disagrees on families or palette SHALL be set to the first anchor's.
 
+#### Scenario: The first anchor fails its own review
+
+- **WHEN** the first anchor is judged averaged or breaks a brief fact before a third screen is built
+- **THEN** it MAY be replaced once, with the reason recorded
+- **AND** the old anchor SHALL be dropped and the two systems SHALL NOT be mixed.
+
 #### Scenario: A worker or image model is briefed
 
 - **WHEN** the owner gave no style, palette or mood
