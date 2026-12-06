@@ -203,9 +203,44 @@ const rulesFrom = root => readState(root).rules.map(rule => rule.from);
 // A rule's words, origin and scope; `since` (its place among the role entries) is left out.
 const ruleShapes = root => readState(root).rules.map(({ text, from, scope, object }) => ({ text, from, scope, ...(object ? { object } : {}) }));
 
+// The design-system decision a native change carries once it is in a governed phase.
+function decisionReceipt(changeId) {
+  return {
+    schema: "design-pipeline.design-system-decision.v1",
+    status: "ready",
+    mode: "reference",
+    projectAuthority: null,
+    selected: { id: "AppShell", status: "stable", sourceHash: "a".repeat(64) },
+    rejected: [],
+    rationale: ["Selected as a non-runtime reference."],
+    evidence: ["zero-result-inconclusive", `catalog:AppShell@${"a".repeat(64)}`],
+    frontendStackDecision: null,
+    capabilityInventory: {
+      directQuery: "research console",
+      directQueryResults: 0,
+      searchedCapabilities: ["app shell"],
+      capabilityResults: { "app shell": { terms: ["app shell"], count: 6, matchedIds: ["AppShell"] } },
+    },
+    changeId,
+    authorization: { by: "agent", scratch: false, delegation: null },
+    compared: [{ id: "AppShell", status: "stable", compatible: true, outcome: "selected" }],
+  };
+}
+
+function bindDecision(dir, state, changeId) {
+  touch(dir, "design-system-decision.json", canonicalJson(decisionReceipt(changeId)));
+  state.extensions.designSystem = {
+    path: "design-system-decision.json",
+    sha256: sha256(fs.readFileSync(path.join(dir, "design-system-decision.json"))),
+    mode: "reference",
+  };
+  return state;
+}
+
 function visualFixture(nativePhase = "implementation") {
   const dir = tmp();
   const state = createInitialState({ changeId: "visual-example", timestamp: new Date().toISOString(), phase: nativePhase, status: "implementing" });
+  bindDecision(dir, state, "visual-example");
   writeNewChange(path.join(dir, "state.json"), path.join(dir, "events.jsonl"), state);
   touch(dir, "reference.json", '{"outline":"rounded"}');
   touch(dir, "references/reference-spec.md", "Inspect the source before changing the declared property.");
@@ -1016,9 +1051,10 @@ test("native baselines require Git, reject cross-root state and do not infer pre
   const crossRoot = nextVisualTask(second.dir, { plan: second.plan });
   assert.equal(crossRoot.status, "blocked");
   assert.match(crossRoot.blockers[0], /another change root/);
-  for (const file of ["state.json", "events.jsonl", first.plan, "reference.json", "references/reference-spec.md", "outline-probe.json", "surface-probe.json"]) touch(nonGit, file, fs.readFileSync(path.join(first.dir, file)));
+  for (const file of ["state.json", "events.jsonl", first.plan, "reference.json", "references/reference-spec.md", "outline-probe.json", "surface-probe.json", "design-system-decision.json"]) touch(nonGit, file, fs.readFileSync(path.join(first.dir, file)));
   // Obtain a consistent fresh native state without copying an old root-bound attempt.
   const fresh = createInitialState({ changeId: "visual-example", timestamp: new Date().toISOString(), phase: "implementation", status: "implementing" });
+  fresh.extensions.designSystem = { path: "design-system-decision.json", sha256: sha256(fs.readFileSync(path.join(nonGit, "design-system-decision.json"))), mode: "reference" };
   fs.unlinkSync(path.join(nonGit, "state.json")); fs.unlinkSync(path.join(nonGit, "events.jsonl"));
   writeNewChange(path.join(nonGit, "state.json"), path.join(nonGit, "events.jsonl"), fresh);
   // QA's isolated home may itself sit below the maintenance repo; this fixture must not

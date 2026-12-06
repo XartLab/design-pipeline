@@ -42,6 +42,33 @@ function legacy(overrides = {}) {
   };
 }
 
+// The design-system decision a change needs before it may enter a governed phase.
+function decisionBinding(change, changeId) {
+  const file = path.join(change.root, "design-system-decision.json");
+  const receipt = {
+    schema: "design-pipeline.design-system-decision.v1",
+    status: "ready",
+    mode: "reference",
+    projectAuthority: null,
+    selected: { id: "AppShell", status: "stable", sourceHash: "a".repeat(64) },
+    rejected: [],
+    rationale: ["Selected as a non-runtime reference."],
+    evidence: ["zero-result-inconclusive", `catalog:AppShell@${"a".repeat(64)}`],
+    frontendStackDecision: null,
+    capabilityInventory: {
+      directQuery: "research console",
+      directQueryResults: 0,
+      searchedCapabilities: ["app shell"],
+      capabilityResults: { "app shell": { terms: ["app shell"], count: 6, matchedIds: ["AppShell"] } },
+    },
+    changeId,
+    authorization: { by: "agent", scratch: false, delegation: null },
+    compared: [{ id: "AppShell", status: "stable", compatible: true, outcome: "selected" }],
+  };
+  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
+  return { path: "design-system-decision.json", sha256: sha256(fs.readFileSync(file)) };
+}
+
 test("both observed v1 dialects migrate deterministically without ambient time", () => {
   const phase = migrateV1(legacy());
   const stage = migrateV1(legacy({ schema: "design-pipeline-state.v1", phase: undefined, stage: "merge-ready", status: "active", next: undefined, nextAction: "ship" }));
@@ -108,6 +135,7 @@ test("advance is CAS-guarded, locked, transition-checked, and crash-safe", () =>
 
   const beforeState = fs.readFileSync(change.stateFile);
   const beforeEvents = fs.readFileSync(change.eventsFile);
+  const decision = decisionBinding(change, "state-test");
   for (const failpoint of ["after-stage", "after-backup", "after-events", "after-state"]) {
     assert.throws(() => advanceChange(change.stateFile, change.eventsFile, {
       expectedSha256: sha256(fs.readFileSync(change.stateFile)),
@@ -115,6 +143,7 @@ test("advance is CAS-guarded, locked, transition-checked, and crash-safe", () =>
       phase: "directions",
       summary: `interrupt ${failpoint}`,
       failpoint,
+      designSystem: decision,
     }), /simulated interruption/);
     assert.deepEqual(fs.readFileSync(change.stateFile), beforeState);
     assert.deepEqual(fs.readFileSync(change.eventsFile), beforeEvents);
@@ -416,7 +445,8 @@ test("visual progress updates use the existing CAS transaction and retain unrela
   writeNewChange(change.stateFile, change.eventsFile, initial);
   const firstHash = sha256(fs.readFileSync(change.stateFile));
   const progress = visualProgress();
-  const updated = advanceChange(change.stateFile, change.eventsFile, { expectedSha256: firstHash, timestamp: "2026-07-23T00:01:00.000Z", summary: "Record bounded task evidence", visualTasks: progress });
+  const decision = decisionBinding(change, "visual-advance");
+  const updated = advanceChange(change.stateFile, change.eventsFile, { expectedSha256: firstHash, timestamp: "2026-07-23T00:01:00.000Z", summary: "Record bounded task evidence", visualTasks: progress, designSystem: decision });
   assert.deepEqual(updated.state.extensions.visualTasks, progress);
   assert.deepEqual(updated.state.extensions.keep, { existing: true });
   assert.equal(inspectConsistency(updated.state, fs.readFileSync(change.eventsFile, "utf8")).status, "consistent");

@@ -321,7 +321,10 @@ function unusedCapabilities(receipt) {
 }
 
 const DECISION_KEYS = ["schema", "status", "mode", "projectAuthority", "selected", "rejected", "rationale", "evidence", "frontendStackDecision", "capabilityInventory", "changeId", "authorization", "compared"];
-const COMPARED_KEYS = ["id", "status", "compatible", "outcome"];
+const AUTHORIZATION_KEYS = ["by", "scratch", "delegation"];
+const DELEGATION_KEYS = ["source", "stateSha256", "quote"];
+const COMPARED_REQUIRED = ["id", "status", "compatible", "outcome"];
+const COMPARED_KEYS = [...COMPARED_REQUIRED, "reason"];
 const COMPARED_OUTCOMES = ["selected", "rejected", "not-selected", "not-compared"];
 
 // The receipt shape the v1 schema declares: every field present, no unknown field, the declared types.
@@ -339,12 +342,14 @@ function validateDecisionShape(receipt) {
   if (receipt.changeId !== null && typeof receipt.changeId !== "string") return "changeId must be a string or null";
   if (receipt.authorization !== null) {
     if (!isObject(receipt.authorization)) return "authorization must be an object or null";
-    for (const key of ["by", "scratch", "delegation"]) if (!Object.hasOwn(receipt.authorization, key)) return `authorization is missing ${key}`;
+    for (const key of AUTHORIZATION_KEYS) if (!Object.hasOwn(receipt.authorization, key)) return `authorization is missing ${key}`;
+    for (const key of Object.keys(receipt.authorization)) if (!AUTHORIZATION_KEYS.includes(key)) return `authorization carries the unknown field ${key}`;
     if (!AUTHORIZED_BY.includes(receipt.authorization.by)) return "authorization.by must be owner or agent";
     if (typeof receipt.authorization.scratch !== "boolean") return "authorization.scratch must be a boolean";
     const delegation = receipt.authorization.delegation;
     if (delegation !== null) {
       if (!isObject(delegation)) return "authorization.delegation must be an object or null";
+      for (const key of Object.keys(delegation)) if (!DELEGATION_KEYS.includes(key)) return `authorization.delegation carries the unknown field ${key}`;
       if (!DELEGATION_SOURCES.includes(delegation.source)) return "authorization.delegation.source must be workflow-state or owner-instruction";
       if (delegation.source === "workflow-state" && !/^[a-f0-9]{64}$/.test(String(delegation.stateSha256 || ""))) return "authorization.delegation.stateSha256 must be SHA-256";
       if (delegation.source === "owner-instruction" && (typeof delegation.quote !== "string" || !delegation.quote.trim())) return "authorization.delegation.quote must be a non-empty string";
@@ -353,7 +358,8 @@ function validateDecisionShape(receipt) {
   if (!Array.isArray(receipt.compared)) return "compared must be an array of comparison records";
   for (const item of receipt.compared) {
     if (!isObject(item)) return "compared must be an array of comparison records";
-    for (const key of COMPARED_KEYS) if (!Object.hasOwn(item, key)) return `a compared record is missing ${key}`;
+    for (const key of COMPARED_REQUIRED) if (!Object.hasOwn(item, key)) return `a compared record is missing ${key}`;
+    for (const key of Object.keys(item)) if (!COMPARED_KEYS.includes(key)) return `a compared record carries the unknown field ${key}`;
     if (typeof item.id !== "string" || !item.id.trim()) return "a compared record needs an id";
     if (typeof item.status !== "string" || !item.status.trim()) return "a compared record needs a status";
     if (item.compatible !== null && typeof item.compatible !== "boolean") return "a compared record needs a boolean compatible";
@@ -406,12 +412,7 @@ function validateDesignSystemDecision(receipt, options = {}) {
       return blockedDecision("ZERO_RESULT_NOT_MARKED", "a zero-result product query with capability hits must be marked inconclusive");
     }
     if (hits === 0) return blockedDecision("CAPABILITY_SEARCH_EMPTY", "the decision records no capability candidates; only an owner scratch choice may select a substrate without them");
-    if (["adopt", "substitute", "custom"].includes(receipt.mode) && !compared.length) {
-      return blockedDecision("COMPARISON_MISSING", "the decision records no compared candidates");
-    }
-    if (authorization.by === "owner" && ["reference", "adopt", "substitute"].includes(receipt.mode) && !compared.length) {
-      return blockedDecision("COMPARISON_MISSING", "an owner-authorized substrate choice must record the candidates that were compared");
-    }
+    if (!compared.length) return blockedDecision("COMPARISON_MISSING", "the decision records no compared candidates");
   }
   if (options.changeId !== undefined && options.changeId !== null && receipt.changeId !== options.changeId) {
     return blockedDecision("DECISION_CHANGE_MISMATCH", `the design-system decision belongs to change ${String(receipt.changeId)}, not ${String(options.changeId)}`);

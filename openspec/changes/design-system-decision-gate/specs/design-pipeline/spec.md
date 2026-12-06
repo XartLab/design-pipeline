@@ -20,6 +20,16 @@ A change SHALL NOT advance into `directions`, `design-spec`, `motion-spec`, `tas
 - **WHEN** the bound receipt resolves outside the change root
 - **THEN** the advancement SHALL be refused as a blocked gate
 
+#### Scenario: a change created past the gate
+
+- **WHEN** a change is created directly in `directions`, `design-spec`, `motion-spec`, `tasks` or `implementation`
+- **THEN** the creation SHALL be refused and the change SHALL be created in `repo-read` or `brief` and advanced with the receipt
+
+#### Scenario: a malformed receipt
+
+- **WHEN** the bound receipt does not match the v1 schema
+- **THEN** the advancement SHALL be refused as a contract error, not as a gate failure
+
 ### Requirement: the decision records what was searched and compared
 
 A consumable receipt SHALL record the searched capabilities and the compared candidates, unless the owner explicitly chose a from-scratch substrate. A product-level query that returns nothing while capability queries return candidates SHALL be marked inconclusive.
@@ -31,7 +41,12 @@ A consumable receipt SHALL record the searched capabilities and the compared can
 
 #### Scenario: a fallback without compared candidates
 
-- **WHEN** an agent-made `custom`, `adopt` or `substitute` receipt records no compared candidate
+- **WHEN** a receipt selects a substrate in `reference`, `adopt`, `substitute` or `custom` mode but records no compared candidate
+- **THEN** it SHALL NOT be consumable
+
+#### Scenario: a receipt with an unknown field
+
+- **WHEN** a receipt carries a field the v1 schema does not declare, inside the receipt, its authorization, its delegation or a compared record
 - **THEN** it SHALL NOT be consumable
 
 #### Scenario: a zero-result product query

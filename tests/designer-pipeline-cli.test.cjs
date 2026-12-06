@@ -484,6 +484,23 @@ test("change init, status/resume, advance, migrate, and legacy repair are execut
   assert.equal(repair.output.event.type, "state-repair");
 });
 
+test("a governed phase needs a design-system decision receipt and init cannot start past the gate", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-cli-"));
+  const started = run(["change", "init", "--root", root, "--change-id", "gated-change", "--change-root", "change", "--phase", "implementation", "--timestamp", "2026-07-23T00:00:00Z"]);
+  assert.equal(started.status, 1);
+  assert.match(started.output.error.message, /design-system decision/);
+  assert.equal(fs.existsSync(path.join(root, "change/state.json")), false);
+
+  const init = run(["change", "init", "--root", root, "--change-id", "gated-change", "--change-root", "change", "--timestamp", "2026-07-23T00:00:00Z"]);
+  assert.equal(init.status, 0, init.stderr || init.stdout);
+  const stateFile = path.join(root, "change/state.json");
+  const brief = run(["change", "advance", "--root", root, "--change-root", "change", "--expected-sha256", sha(stateFile), "--timestamp", "2026-07-23T00:01:00Z", "--phase", "brief", "--summary", "Brief done"]);
+  assert.equal(brief.status, 0, brief.stderr || brief.stdout);
+  const blocked = run(["change", "advance", "--root", root, "--change-root", "change", "--expected-sha256", sha(stateFile), "--timestamp", "2026-07-23T00:02:00Z", "--phase", "directions", "--summary", "Directions"]);
+  assert.equal(blocked.status, 2);
+  assert.equal(blocked.output.error.code, "BLOCKED");
+});
+
 test("every P1-P3 public validation namespace is routed by the source CLI", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-cli-"));
   fixtures(root);

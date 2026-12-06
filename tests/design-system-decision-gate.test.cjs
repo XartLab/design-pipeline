@@ -110,6 +110,27 @@ test("an agent-made custom choice without compared candidates is refused", () =>
   assert.equal(verdict.code, "COMPARISON_MISSING");
 });
 
+test("an agent reference decision without compared candidates is refused", () => {
+  const verdict = validateDesignSystemDecision(receipt({ compared: [] }), { changeId: "demo-change" });
+  assert.equal(verdict.status, "blocked");
+  assert.equal(verdict.code, "COMPARISON_MISSING");
+});
+
+test("a receipt with an unknown nested field is refused", () => {
+  const mutations = [
+    (value) => { value.authorization.extra = true; },
+    (value) => { value.authorization.delegation = { source: "owner-instruction", quote: "the owner asked for it in these words", extra: true }; },
+    (value) => { value.compared[0].extra = true; },
+  ];
+  for (const mutate of mutations) {
+    const value = receipt();
+    mutate(value);
+    const verdict = validateDesignSystemDecision(value, { changeId: "demo-change" });
+    assert.equal(verdict.status, "blocked");
+    assert.equal(verdict.code, "UNSUPPORTED_SCHEMA");
+  }
+});
+
 test("a receipt without an authorization is refused", () => {
   const verdict = validateDesignSystemDecision(receipt({ authorization: null }), { changeId: "demo-change" });
   assert.equal(verdict.status, "blocked");

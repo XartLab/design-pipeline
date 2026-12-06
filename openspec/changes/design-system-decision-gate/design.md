@@ -31,8 +31,7 @@ The v1 receipt keeps its schema id and its ten original fields. Three fields are
 | situation | consumable |
 | --- | --- |
 | owner scratch choice (owner's words recorded) | yes, without catalog, inventory or search |
-| reference / adopt / substitute | yes, with searched capabilities and compared candidates |
-| agent-made `custom` | only with searched capabilities and compared candidates |
+| reference / adopt / substitute / custom that is not an owner scratch choice | yes, with searched capabilities and compared candidates |
 | zero-result product query with capability hits | only when the receipt marks it inconclusive |
 | no searched capabilities, no compared candidates, no authorization | no |
 
@@ -44,4 +43,9 @@ catalog capabilities the search found and the decision did not take.
 The binding records the receipt's path and hash, like the design and motion foundations do. The hash
 is compared on every later mutation of the change, so an edited or removed receipt invalidates the
 advancement instead of preserving stale approval. A gate refusal throws with code `BLOCKED`, so the
-CLI exits 2 (gate failed) and keeps the machine reason in `details.findingCode`.
+CLI exits 2 (gate failed) and keeps the machine reason in `details.findingCode`; a receipt that does
+not match the v1 schema is a contract error instead (`CONTRACT_INVALID`, exit 1), because a
+malformed receipt is not a missing decision.
+
+`change init` creates a change in `repo-read` or `brief` only. A governed phase is reached with
+`change advance`, which is where the gate lives, so the public surface cannot start a run past it.

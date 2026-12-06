@@ -702,7 +702,11 @@ function changeCommand(parsed, root, action) {
   if (action === "init") {
     const changeId = requireOption(parsed, "--change-id");
     const changeRoot = changeRootFrom(parsed, root, { changeId, mustExist: false });
-    const state = createInitialState({ changeId, timestamp: timestamp(parsed), phase: option(parsed, "--phase", "repo-read"), status: option(parsed, "--status", "initialized"), nextActions: optionList(parsed, "--next-action") });
+    const phase = option(parsed, "--phase", "repo-read");
+    if (!["repo-read", "brief"].includes(phase)) {
+      fail("cli", `--phase ${phase} would start the change past the design-system decision gate. Fix: create it in repo-read or brief, then advance with \`change advance --phase ${phase} --design-system-decision <file>\``, { code: "OPTION_VALUE_INVALID" });
+    }
+    const state = createInitialState({ changeId, timestamp: timestamp(parsed), phase, status: option(parsed, "--status", "initialized"), nextActions: optionList(parsed, "--next-action") });
     const result = writeNewChange(path.join(changeRoot, "state.json"), path.join(changeRoot, "events.jsonl"), state);
     return { result: { status: "initialized", changeRoot, ...result }, exitCode: 0 };
   }

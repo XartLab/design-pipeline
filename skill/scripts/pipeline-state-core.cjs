@@ -646,7 +646,8 @@ function resolveDesignSystemDecision(state, input, changeRoot, targetPhase) {
   }
   const verdict = validateDesignSystemDecision(receipt, { phase, changeId: state.changeId });
   if (verdict.status !== "ready") {
-    fail("pipeline state", `the design-system decision receipt is not usable for the ${phase} phase: ${verdict.message}. Fix: re-run \`design-system decide\` with the searched capabilities and the owner's decision`, { code: "BLOCKED", findingCode: verdict.code });
+    const malformed = verdict.code === "UNSUPPORTED_SCHEMA";
+    fail("pipeline state", `the design-system decision receipt is not usable for the ${phase} phase: ${verdict.message}. Fix: re-run \`design-system decide\` with the searched capabilities and the owner's decision`, { code: malformed ? "CONTRACT_INVALID" : "BLOCKED", findingCode: verdict.code });
   }
   return { path: source.path, sha256: digest, mode: verdict.mode };
 }

@@ -16,6 +16,7 @@
 
 - [x] 3.1 Cover the consumable-decision contract and the phase gate in `tests/design-system-decision-gate.test.cjs` and register it in `scripts/test-manifest.json`.
 - [x] 3.2 State the gate in `skill/references/stages.md` and `skill/references/pipeline-reference.md`.
+- [x] 3.3 Require compared candidates for every governed mode, mirror the published schema in the runtime validator, split a malformed receipt (contract error) from an unusable one (blocked gate), and refuse `change init` in a governed phase.
 
 ## 4. Owner-facing legacy workflow (open)
 
