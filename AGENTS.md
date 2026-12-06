@@ -13,6 +13,7 @@ Design and film workflow (UI, motion web, product films, PV/MAD edits) shipped a
 
 ## Where things are
 
+- Packaged skill entry: `skill/SKILL.md`; read it for tool use and deliverable workflows.
 - CLI: `node skill/scripts/designer-pipeline.cjs <command>`; `next` reads `.design-pipeline/state.json` and returns one action, `decide` records user decisions; commands are the `COMMANDS` table in `skill/scripts/cli-core.cjs`.
 - Release and versioning rules: `.github/CONTRIBUTING.md`.
 
