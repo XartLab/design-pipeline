@@ -9,29 +9,33 @@ knobs, measured on playback.
 
 Code: `tools/template-bank/` (`bank.cjs` render and static check, `page-check.cjs` the browser
 check, `coverage.cjs` glyph coverage, `distill.cjs` / `reference-measure.cjs` reference distillation, `layouts.cjs` / `layouts-shinbo.cjs` / `layouts-<pack>.cjs` geometry (`layout-kit.cjs` shared helpers), `lettering.cjs`
-code-drawn display lettering, `styles/<id>/style.json`, `templates/<id>/manifest.json` +
-`template.svg` + `spec.md`).
+code-drawn display lettering, `parts/<name>.cjs` drawing primitives for screen components,
+`styles/<id>/style.json`, `templates/<id>/manifest.json` + `template.svg` + `spec.md`, and
+`templates/<id>/layout.cjs` for a template that carries its own geometry).
 
 Templates belong to **style packs**. A style is font roles + layout grammar + materials + motion
 grammar + check rules; its templates are the parameterised layouts of that grammar:
 
-| Style | Templates | Character |
+| Style | What it holds | Character |
 | --- | --- | --- |
-| `arknights-endfield` | 9 (kv, cover, card, banner, ui) | Measured from official promotional art: code-drawn condensed Latin over CJK sans/serif, one figure, a shared left line. For a poster or sheet about a real subject (document test, dialects, colour and density budgets) read [industrial-document-sheets.md](industrial-document-sheets.md) |
-| `shinbo` | 11 (7 title cards, a corridor poster, a chapter grid, an item codex, a title-card cut) | Flat red/black/paper grounds, Mincho against small gothic, architecture and void, cut-paper collage that never touches copy, flash-hold-black rhythm |
-| `citypop-sleeve` | 3 (event KV, recruit screen, ten-pull wall) | City-pop record sleeve: one pool cyan, white walls, hard cast shadows, striped numerals, postcards at small tilts; lemon only for the top rarity and the main button |
-| `xerox-flyer` | 3 (scorebug with a half-size reflow, ban/pick board, tour-flyer poster) | Punk photocopy flyer: one fluorescent pink, black and paper as if copied, ransom-note scraps, spray-stencil numerals |
-| `cassandre-litho` | 7 (the `steam.*` capsule set) | Lithograph poster: vermilion field, a monument from below, the title inside a beam of unprinted paper; one design re-composed for every Steam size |
-| `woodblock-pixel` | 2 (title screen, inventory) | Road-station woodblock on a 480 x 270 grid: bokashi dither bands, ink one pixel out of register, paper panels on dark-red plates, a vertical vermilion cartouche |
-| `acid-print-hud` | 1 (combat HUD) | One acid ink on black slabs, giant chamfered numerals with a misregistered plate, the scene as a cold halftone |
-| `cyanotype-specimen` | 2 (card frame in four rarities, pack opening) | Cyanotype specimen sheets: one Prussian blue, hand-brushed fields, white-line specimens, rarity by process not colour |
-| `street-tape` | 6 (site top bar, section title block, vertical pager, cut container with carousel, sticker CTA, first screen as layers) | Japanese street-fashion city game site: light grey, one acid yellow-green, black fine stripes, rounded slabs with one 49-degree cut, a film strip, numbered three-line section titles |
-| `frontier-survey` | 5 (left rail, section opener, crew dossier, album screen, version timeline) | Industrial sci-fi frontier game site: a white page with a fixed left rail, one signal yellow as tall columns and side bands, four-layer section titles, hatched ghost lettering, contours and data marks (objects come from image slots) |
-| `lattice-dossier` | 5 (top frame, rail pager, section heading with ghost word, bulletin screen, four columns) | Industrial dossier-terminal game site: near-black ground, a 172-unit lattice with both diagonals, three frame hairlines (y 152, y 900, x 1683), one signal cyan for state only, a rail numeral cut to its top 55% |
-| `celestial-voyage` | 4 (site top bar with hanging logo and cream tab, gilt news ticket, news section, character section with faction orbit) | Star-voyage fantasy RPG site: deep navy star field, gold only as hairlines and the current state, a heavy CJK serif title over a hairline italic Latin ghost, gilt-rimmed rounded cards, faction medallions on an arc centred off-screen |
-| `crisis-command` | 5 (title card, film title line, alarm wall, countdown bezel, coupling board with a five-seat vote) | Crisis-terminal and title-card grammar of 1990s Japanese mecha anime: heavy Mincho compressed in measured steps on black, red 3.06:1 hexagons with 55-degree tips over a blue lattice, drawn amber segment clocks, hard-cut state changes |
-| `atomic-age` | 10 (magazine cover, travel poster, linen book, ad panel, field-guide label, flight-plan page, checklist page, orbit plate, credential, solar print) | Mid-century Space-Age retro-futurism: cream paper with one vermilion against teal, mustard and charcoal, condensed two-ink mastheads, starbursts, orbits and flat rocket glyphs; and mission documents in typewriter mono with a minute-tick time ladder, edition tables, holes and stamps. Marks are slots |
-| `megastructure-ink` | 5 (shaft key visual with scale marker, top bar with depths, monitor label plate, descent HUD frame, switchboard terminal) | Endless-megastructure manga and anime grammar: black and cold grey with one cold cyan light, structure as an abstract ink line system (perspective shaft, screentone, ribs, cables), a person stated only by a scale marker, white hairline HUD frames, monitors with scanlines, the pack's own rail script |
+| `arknights-endfield` | kv, cover, card, banner and ui layouts; screen components (contour field, chart ground, halftone band, locator rings) | Measured from official promotional art: code-drawn condensed Latin over CJK sans/serif, one figure, a shared left line. For a poster or sheet about a real subject (document test, dialects, colour and density budgets) read [industrial-document-sheets.md](industrial-document-sheets.md) |
+| `shinbo` | title cards, a corridor poster, a chapter grid, an item codex, a title-card cut | Flat red/black/paper grounds, Mincho against small gothic, architecture and void, cut-paper collage that never touches copy, flash-hold-black rhythm |
+| `citypop-sleeve` | event KV, recruit screen, ten-pull wall | City-pop record sleeve: one pool cyan, white walls, hard cast shadows, striped numerals, postcards at small tilts; lemon only for the top rarity and the main button |
+| `xerox-flyer` | scorebug with a half-size reflow, ban/pick board, tour-flyer poster | Punk photocopy flyer: one fluorescent pink, black and paper as if copied, ransom-note scraps, spray-stencil numerals |
+| `cassandre-litho` | the `steam.*` capsule set | Lithograph poster: vermilion field, a monument from below, the title inside a beam of unprinted paper; one design re-composed for every Steam size |
+| `woodblock-pixel` | title screen, inventory | Road-station woodblock on a 480 x 270 grid: bokashi dither bands, ink one pixel out of register, paper panels on dark-red plates, a vertical vermilion cartouche |
+| `acid-print-hud` | combat HUD | One acid ink on black slabs, giant chamfered numerals with a misregistered plate, the scene as a cold halftone |
+| `cyanotype-specimen` | card frame in four rarities, pack opening | Cyanotype specimen sheets: one Prussian blue, hand-brushed fields, white-line specimens, rarity by process not colour |
+| `street-tape` | site top bar, section title block, vertical pager, cut container with carousel, sticker CTA, first screen as layers | Japanese street-fashion city game site: light grey, one acid yellow-green, black fine stripes, rounded slabs with one 49-degree cut, a film strip, numbered three-line section titles |
+| `frontier-survey` | left rail, section opener, crew dossier, album screen, version timeline | Industrial sci-fi frontier game site: a white page with a fixed left rail, one signal yellow as tall columns and side bands, four-layer section titles, hatched ghost lettering, contours and data marks (objects come from image slots) |
+| `lattice-dossier` | top frame, rail pager, section heading with ghost word, bulletin screen, four columns | Industrial dossier-terminal game site: near-black ground, a 172-unit lattice with both diagonals, three frame hairlines (y 152, y 900, x 1683), one signal cyan for state only, a rail numeral cut to its top 55% |
+| `celestial-voyage` | site top bar with hanging logo and cream tab, gilt news ticket, news section, character section with faction orbit | Star-voyage fantasy RPG site: deep navy star field, gold only as hairlines and the current state, a heavy CJK serif title over a hairline italic Latin ghost, gilt-rimmed rounded cards, faction medallions on an arc centred off-screen |
+| `crisis-command` | title card, film title line, alarm wall, countdown bezel, coupling board with a five-seat vote | Crisis-terminal and title-card grammar of 1990s Japanese mecha anime: heavy Mincho compressed in measured steps on black, red 3.06:1 hexagons with 55-degree tips over a blue lattice, drawn amber segment clocks, hard-cut state changes |
+| `atomic-age` | magazine cover, travel poster, linen book, ad panel, field-guide label, flight-plan page, checklist page, orbit plate, credential, solar print | Mid-century Space-Age retro-futurism: cream paper with one vermilion against teal, mustard and charcoal, condensed two-ink mastheads, starbursts, orbits and flat rocket glyphs; and mission documents in typewriter mono with a minute-tick time ladder, edition tables, holes and stamps. Marks are slots |
+| `megastructure-ink` | shaft key visual with scale marker, top bar with depths, monitor label plate, descent HUD frame, switchboard terminal | Endless-megastructure manga and anime grammar: black and cold grey with one cold cyan light, structure as an abstract ink line system (perspective shaft, screentone, ribs, cables), a person stated only by a scale marker, white hairline HUD frames, monitors with scanlines, the pack's own rail script |
+
+`template list` counts each pack's layout templates and screen components; `template list --style <id>`
+names them.
 
 The six game packs come from owner-approved cases, `street-tape` from a reference board the owner supplied and `frontier-survey` from a reference site captured for the owner, `lattice-dossier` from a live official site captured and measured privately, `celestial-voyage` from a public reference site the owner named `megastructure-ink` from reference images of a manga and anime lineage the owner named, `crisis-command` from reference frames measured privately and `atomic-age` from an owner-supplied mood board (all kept private, measured, never shipped), each with an original site built on it (each pack's `provenance` names the case, its lineage and
 the rule *borrow grammar, never assets*); `examples` in each pack lists the case screens that stayed example
@@ -56,15 +60,16 @@ the deliverable is a full page or product flow (use `next`).
 ## Commands
 
 ```sh
-designer-pipeline template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc] [--style <id>]
-designer-pipeline template render <id> --set slot=value ... --param name=value ... \
+designer-pipeline template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc|texture] [--style <id>] [--kind layout|component]
+designer-pipeline template render <id> [--state <name>] --set slot=value ... --param name=value ... \
   [--seed <n>] [--size WxH] -o out.svg [--png out.png] [--font-dir <dir>] [--browser]
 designer-pipeline template check <out.svg | page.html | hand-made.svg> [--browser] [--size WxH]
 designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> [--annotations <file>] [--compare <style-id>] [--ablate]
 ```
 
-- `list` gives each template's id, family, sizes, slots with their character budgets, and its
-  variation knobs.
+- `list` gives each template's id, kind (`layout` or `component`), family, sizes, slots with their
+  character budgets and its variation knobs; for a component also its parts, its states and its
+  aspect range. `--kind component` lists the screen components only.
 - `render` writes the SVG and returns the check in the same result; exit 0 when it passes, 2 when a
   finding fails (the file is still written so you can look), 1 for usage errors (unknown template,
   slot, parameter, value out of range, wrong aspect).
@@ -72,7 +77,11 @@ designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> 
     path, embedded into the SVG.
   - `--param` sets a parameter inside its measured range, or a palette role:
     `--param palette.accent=#E0344F`.
-  - `--size` takes any size with the template's aspect; `list` shows the tested sizes.
+  - `--size` takes any size with the template's aspect (a component with `aspect: "free"`: any
+    width / height inside its `aspectRange`, at least `minSize`); `list` shows the tested sizes.
+  - `--state <name>` starts from one of a component's named presets; an explicit `--param` wins.
+  - `--seed <n>` varies a layout's rhythm knobs, and is the seed of a component's generated parts
+    (contour fields, marker scatters, arcs).
   - `--tone <image-slot>=#RRGGBB` declares the tone of a real image under text when no browser
     can sample it (also on `check`).
   - `--png` rasterises through the headless browser used by `composition capture`
@@ -94,6 +103,55 @@ designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> 
 
 Every finding carries a `fix`: how many characters fit, which parameter to set and to what value
 (inside its measured range, or a statement that only shorter copy helps), how far to move an element.
+
+## Screen components
+
+A screen component (`kind: "component"` in the manifest) is one measured element of a screen, not a
+whole layout: a contour field, a chart ground, a halftone band, a locator ring. It renders like a
+template, as a pure function of its parameters, slots, size, seed and palette roles to one SVG, and
+the same check measures it. Lay several over each other, or under a layout, to build a screen.
+
+- **Copy is the caller's.** A component draws no text unless a text slot is set; such a render's
+  root carries `data-no-text="1"`, which tells the browser half that no text is expected.
+- **States** (`manifest.states`) are named parameter presets, one per measured shot:
+  `template render texture.ef-contour-field --state signal -o a.svg`. An explicit `--param` wins.
+- **Free aspect.** `aspect: "free"` with `aspectRange: [min, max]` (width / height) and `minSize`
+  renders at any size inside the range; lengths scale with the short side.
+- **Motion is parameters.** Phase 1 renders still frames only: what moves is an ordinary parameter
+  (`progress` 0..1, `spin`, `pan_x`, `position`, `--seed`), and a film renders one file per frame.
+  `<animate>`, `<set>`, `<script>`, CSS `animation`, `transition` and `@keyframes` fail the check as
+  `unsupported-geometry` with that fix.
+- **Parts.** `parts` maps every element measured on the source to what controls it: a parameter, a
+  slot, `"art-slot"` (art the caller supplies in an image layer) or `"fixed:<reason>"` (drawn fixed
+  or deliberately left out, with why). A name that resolves to nothing is a load error.
+- **Confidence.** `provenance.confidence` is `measured` or `estimated`; `spec.md` lists which numbers
+  were measured on the source and which were estimated.
+
+### Add a component
+
+Each component is one folder; nothing shared needs editing, so components can be added in parallel:
+
+1. `templates/<family>.<pack-prefix>-<name>/manifest.json`: schema
+   `design-pipeline.template-bank-template.v1`, `kind: "component"`, `style`, `canvas`, `sizes`,
+   `aspect: "free"` + `aspectRange` + `minSize`, `accent`, `params` (each with `class`, ranges for
+   numbers), `slots` (`{}` or optional text slots without a default), `relations`, `decoration`,
+   `parts`, `states`, `provenance` with `confidence`, `sampleIds` and `measured`.
+2. `templates/<id>/layout.cjs`: `module.exports = function layout(d) { ... }`. Draw with the `Doc`
+   (`d.rect`, `d.raw`, `d.text`, `d.def`), palette roles from `d.pal`, the seed from `d.seed`, and
+   the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`; each
+   exports `params` and `draw(d, box, opts)` and rejects options outside its ranges). A new primitive
+   is a new `parts/<name>.cjs` with the same two exports. A layout id defined in two places is a load
+   error that names both files.
+3. `templates/<id>/template.svg`: the default render, byte for byte (`bank.render(id).svg`).
+4. `templates/<id>/spec.md`: what it is for, its states, the numbers measured on the source and the
+   numbers estimated, and where it differs from the source. Describe the element in your own words.
+5. The four files under `required` in `references/package-resources.json`. Add palette roles to the
+   pack's `style.json` only when no existing role fits.
+
+Proof: `node --test tests/template-components.test.cjs` discovers every component and renders it at
+its defaults, in every state, at each numeric parameter's ends and across its aspect range; checks
+that it repeats byte for byte, that a seed changes a seeded component, that bad values are usage
+errors with a fix and that `template.svg` is current.
 
 ## What the check measures
 
