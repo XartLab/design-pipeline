@@ -20,6 +20,20 @@
         { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar, .card, button" },
         { "property": "border-radius", "values": [4, 8, 12], "selector": ".toolbar, .card, button" },
         { "property": "transition-duration", "values": [100, 150, 250], "selector": "button" }
+      ],
+      "primaryZones": [
+        { "zone": ".toolbar", "primary": "button:not(.secondary)" },
+        { "zone": ".field", "primary": "button" }
+      ],
+      "neutralSurfaces": [{ "selector": ".toolbar, .card, .media, td", "maxChroma": 0.02 }],
+      "wrapText": [
+        { "selector": ".card h2", "expect": "balance" },
+        { "selector": ".card p", "expect": "pretty" }
+      ],
+      "headings": [{ "selector": ".card h2", "minLastLineChars": 2 }],
+      "touch": [
+        { "selector": "button", "expectTapHighlight": "none" },
+        { "selector": ".nav a" }
       ]
     }
   },
@@ -48,6 +62,27 @@
       "scales": [
         { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar" },
         { "property": "padding", "values": [4, 8, 12, 16], "selector": ".no-such-scale" }
+      ],
+      "primaryZones": [
+        { "zone": ".group", "primary": "p" },
+        { "zone": ".tight", "primary": ".shifted" },
+        { "zone": ".no-such-zone", "primary": "p" }
+      ],
+      "neutralSurfaces": [
+        { "selector": ".tight", "maxChroma": 0.02 },
+        { "selector": ".no-such-surface", "maxChroma": 0.02 }
+      ],
+      "wrapText": [
+        { "selector": ".serif", "expect": "balance" },
+        { "selector": ".no-such-wrap", "expect": "pretty" }
+      ],
+      "headings": [
+        { "selector": ".orphan", "minLastLineChars": 2 },
+        { "selector": ".no-such-heading", "minLastLineChars": 2 }
+      ],
+      "touch": [
+        { "selector": ".states .pale", "expectTapHighlight": "none" },
+        { "selector": ".no-such-touch" }
       ]
     }
   },

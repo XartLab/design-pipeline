@@ -32,12 +32,15 @@ a { color: #1d4ed8; }
 .offscreen { position: absolute; left: -9999px; top: 0; font-size: 13px; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border-radius: 12px; background: #f4f4f5; }
-button { min-height: 40px; padding: 0 16px; border: 1px solid #1d4ed8; border-radius: 8px; background: #1d4ed8; color: #fff; font: inherit; }
+button { min-height: 40px; padding: 0 16px; border: 1px solid #1d4ed8; border-radius: 8px; background: #1d4ed8; color: #fff; font: inherit; -webkit-tap-highlight-color: transparent; }
 button.secondary { background: #fff; color: #1d4ed8; }
 /* States: a darker hover that eases in, and a ring two pixels off the control. */
 button { transition: background-color 150ms ease-out, color 150ms ease-out; }
-button:hover { background: #1e40af; }
-button.secondary:hover { background: #eff6ff; color: #1e40af; }
+/* Hover is for a mouse: the hover rules sit inside (hover: hover), so a tap on a touch screen leaves no hover style. */
+@media (hover: hover) {
+  button:hover { background: #1e40af; }
+  button.secondary:hover { background: #eff6ff; color: #1e40af; }
+}
 button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 
 /* State room: the selected tab turns heavy, so each tab reserves the heavy width with a hidden copy
@@ -49,8 +52,8 @@ button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .card { overflow: hidden; padding: 16px; border-radius: 12px; background: #f4f4f5; }
-.card h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.4; }
-.card p { margin: 0; }
+.card h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.4; text-wrap: balance; }
+.card p { margin: 0; text-wrap: pretty; }
 .price { font-size: 24px; font-variant-numeric: tabular-nums; }
 
 .media { padding: 8px; border-radius: 16px; background: #e4e4e7; }

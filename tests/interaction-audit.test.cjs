@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 27 codes, twelve optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 27);
+test("the audit contract has 32 codes, seventeen optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 32);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 27 codes, twelve optional checks and the documented
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,7 +150,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [] });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
@@ -209,6 +209,27 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["scale with an empty selector", (probe) => { probe.declare.scales = [{ property: "padding", values: [4], selector: " " }]; }, /declare\.scales\[0\]\.selector must be a non-empty selector/],
     ["scale with an unknown key", (probe) => { probe.declare.scales = [{ property: "padding", values: [4], preset: "grid-4" }]; }, /declare\.scales\[0\] has unsupported properties: preset/],
     ["scales that is not a list", (probe) => { probe.declare.scales = { property: "padding" }; }, /declare\.scales must be a list of 1 to 10/],
+    ["empty primaryZones", (probe) => { probe.declare.primaryZones = []; }, /declare\.primaryZones must be a list of 1 to 20/],
+    ["twenty-one primaryZones", (probe) => { probe.declare.primaryZones = Array.from({ length: 21 }, () => ({ zone: ".a", primary: ".b" })); }, /declare\.primaryZones must be a list of 1 to 20/],
+    ["primary zone without a primary", (probe) => { probe.declare.primaryZones = [{ zone: ".a" }]; }, /declare\.primaryZones\[0\] is missing primary/],
+    ["primary zone without a zone", (probe) => { probe.declare.primaryZones = [{ primary: ".b" }]; }, /declare\.primaryZones\[0\] is missing zone/],
+    ["primary zone with an empty zone", (probe) => { probe.declare.primaryZones = [{ zone: " ", primary: ".b" }]; }, /declare\.primaryZones\[0\]\.zone must be a non-empty selector/],
+    ["primary zone with an unknown key", (probe) => { probe.declare.primaryZones = [{ zone: ".a", primary: ".b", max: 2 }]; }, /declare\.primaryZones\[0\] has unsupported properties: max/],
+    ["neutral surface without maxChroma", (probe) => { probe.declare.neutralSurfaces = [{ selector: ".a" }]; }, /declare\.neutralSurfaces\[0\] is missing maxChroma/],
+    ["neutral surface with a negative maxChroma", (probe) => { probe.declare.neutralSurfaces = [{ selector: ".a", maxChroma: -0.01 }]; }, /declare\.neutralSurfaces\[0\]\.maxChroma must be a number of 0 or more/],
+    ["neutral surface with a text maxChroma", (probe) => { probe.declare.neutralSurfaces = [{ selector: ".a", maxChroma: "0.02" }]; }, /declare\.neutralSurfaces\[0\]\.maxChroma must be a number of 0 or more/],
+    ["neutral surface with an infinite maxChroma", (probe) => { probe.declare.neutralSurfaces = [{ selector: ".a", maxChroma: Infinity }]; }, /declare\.neutralSurfaces\[0\]\.maxChroma must be a number of 0 or more/],
+    ["neutral surfaces that is not a list", (probe) => { probe.declare.neutralSurfaces = { selector: ".a" }; }, /declare\.neutralSurfaces must be a list of 1 to 20/],
+    ["wrap text without expect", (probe) => { probe.declare.wrapText = [{ selector: ".a" }]; }, /declare\.wrapText\[0\] is missing expect/],
+    ["wrap text expecting something else", (probe) => { probe.declare.wrapText = [{ selector: ".a", expect: "stable" }]; }, /declare\.wrapText\[0\]\.expect must be one of balance, pretty/],
+    ["wrap text with an empty selector", (probe) => { probe.declare.wrapText = [{ selector: "", expect: "balance" }]; }, /declare\.wrapText\[0\]\.selector must be a non-empty selector/],
+    ["heading without minLastLineChars", (probe) => { probe.declare.headings = [{ selector: "h1" }]; }, /declare\.headings\[0\] is missing minLastLineChars/],
+    ["heading with a zero minimum", (probe) => { probe.declare.headings = [{ selector: "h1", minLastLineChars: 0 }]; }, /declare\.headings\[0\]\.minLastLineChars must be a positive whole number/],
+    ["heading with a fractional minimum", (probe) => { probe.declare.headings = [{ selector: "h1", minLastLineChars: 1.5 }]; }, /declare\.headings\[0\]\.minLastLineChars must be a positive whole number/],
+    ["heading with an unknown key", (probe) => { probe.declare.headings = [{ selector: "h1", minLastLineChars: 2, maxLines: 3 }]; }, /declare\.headings\[0\] has unsupported properties: maxLines/],
+    ["touch with expectTapHighlight other than none", (probe) => { probe.declare.touch = [{ selector: "button", expectTapHighlight: "transparent" }]; }, /declare\.touch\[0\]\.expectTapHighlight must be none/],
+    ["touch with an unknown key", (probe) => { probe.declare.touch = [{ selector: "button", hover: true }]; }, /declare\.touch\[0\] has unsupported properties: hover/],
+    ["touch that is empty", (probe) => { probe.declare.touch = []; }, /declare\.touch must be a list of 1 to 20/],
     ["overlays that is not a list", (probe) => { probe.declare.overlays = { trigger: "button" }; }, /declare\.overlays must be a list of 1 to 20/],
   ]) {
     const probe = clone(PROBES.clean);
@@ -318,7 +339,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 27 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 32 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -362,6 +383,26 @@ test("every audit code fires on the violating page at both viewports", { skip: t
     assert.ok(scales.some((finding) => finding.actual === "padding-top, padding-right, padding-bottom, padding-left are 2px; nearest step 4px, off by 2px"), `the padding that sits between steps fails by its nearest step at ${viewport}`);
     assert.ok(scales.some((finding) => finding.selector === ".no-such-scale" && finding.actual === "no element matches"), `a declared scale selector that matches nothing fails at ${viewport}`);
   }
+  for (const viewport of VIEWPORTS) {
+    const at = (code) => row.findings.filter((finding) => finding.code === code && finding.viewport === viewport);
+    const primary = at("audit.primary-count");
+    assert.ok(primary.some((finding) => finding.expected === "one visible p in .group" && /^2 visible p in the zone: /.test(finding.actual)), `two primary controls in one zone fail by their count at ${viewport}`);
+    assert.ok(primary.some((finding) => finding.expected === "one visible .shifted in .tight" && finding.actual === "0 visible .shifted in the zone" && finding.message === `${viewport}: the zone holds no primary control`), `a zone with no primary control fails at ${viewport}`);
+    assert.ok(primary.some((finding) => finding.selector === ".no-such-zone" && finding.actual === "no element matches"), `a zone that matches nothing fails at ${viewport}`);
+    const gray = at("audit.neutral-gray");
+    assert.ok(gray.some((finding) => /^background-color with an OKLCH chroma of at most 0\.02$/.test(finding.expected) && /^background-color is rgb\(224, 236, 255\), chroma 0\.0\d+; the maximum is 0\.02$/.test(finding.actual)), `the tinted surface fails by its chroma at ${viewport}`);
+    assert.ok(gray.some((finding) => finding.selector === ".no-such-surface" && finding.actual === "no element matches"), `a surface that matches nothing fails at ${viewport}`);
+    const wrap = at("audit.text-wrap");
+    assert.ok(wrap.some((finding) => finding.actual === "text-wrap: wrap" && finding.expected === "text-wrap: balance"), `a heading that does not balance fails at ${viewport}`);
+    assert.ok(wrap.some((finding) => finding.selector === ".no-such-wrap" && finding.actual === "no element matches"), `a wrap selector that matches nothing fails at ${viewport}`);
+    const last = at("audit.last-line");
+    assert.ok(last.some((finding) => finding.expected === "at least 2 characters on the last line" && finding.actual === 'the last line holds 1 character: "a"'), `the one-character last line fails by its count at ${viewport}`);
+    assert.ok(last.some((finding) => finding.selector === ".no-such-heading" && finding.actual === "no element matches"), `a heading that matches nothing fails at ${viewport}`);
+    const touch = at("audit.touch-hover");
+    assert.ok(touch.some((finding) => /^\.states \.pale:hover is outside @media \(hover: hover\)$/.test(finding.actual)), `a hover rule outside (hover: hover) fails at ${viewport}`);
+    assert.ok(touch.some((finding) => /^-webkit-tap-highlight-color is rgba\(0, 0, 0, 0\.18\)$/.test(finding.actual)), `a tap highlight that is not transparent fails at ${viewport}`);
+    assert.ok(touch.some((finding) => finding.selector === ".no-such-touch" && finding.actual === "no element matches"), `a touch selector that matches nothing fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -369,7 +410,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its twelve optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its seventeen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -1380,4 +1421,391 @@ test("scale adherence: the page names the same nearest step as scale-model snap 
   const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
   assert.equal(await view.evaluate(() => document.documentElement.outerHTML), before, "the reading changes nothing on the page");
   assert.ok(outcome.checks["audit.scale-adherence"].failedCount > 0);
+});
+
+// Page style checks (audit.primary-count, audit.neutral-gray, audit.text-wrap, audit.last-line,
+// audit.touch-hover): one fixture page per check, one probe per case. Each check reads style and
+// geometry only, so every fixture is compared before and after the reading.
+const styleProbe = (id, key, ...entries) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif", "monospace"] }, declare: { [key]: entries } });
+const styleRows = (result) => Object.fromEntries(result.probes.map((row) => [row.id, row]));
+const styleFindings = (row, code, viewport) => row.findings.filter((finding) => finding.code === code && finding.viewport === viewport);
+const styleCheck = (row, code, viewport) => row.coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === code);
+const stylePage = (css, body) => `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>body { margin: 0; padding: 8px; } ${css}</style></head><body><main>${body}</main></body></html>`;
+// Runs the real page function on a page and returns its checks and whether the document is as it was.
+async function readOnce(t, html, probe) {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(html);
+  assert.deepEqual(audit.validateAuditProbe(probe), []);
+  const options = audit.auditOptions(probe);
+  const before = await view.evaluate(() => document.documentElement.outerHTML);
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const after = await view.evaluate(() => document.documentElement.outerHTML);
+  return { outcome, unchanged: before === after };
+}
+
+const primaryHtml = stylePage(".zone { margin: 0 0 8px; }", `
+<div class="zone" id="z-one"><button class="primary">A</button><button>B</button></div>
+<div class="zone" id="z-two"><button class="primary">A</button><button class="primary">B</button></div>
+<div class="zone" id="z-none"><button>A</button><button>B</button></div>
+<div class="zone" id="z-hidden"><button class="primary">A</button><button class="primary" style="display:none">B</button></div>
+<div class="zone" id="z-gone" style="display:none"><button class="primary">A</button><button class="primary">B</button></div>
+<div class="zone" id="z-many"><button class="primary">1</button><button class="primary">2</button><button class="primary">3</button><button class="primary">4</button><button class="primary">5</button><button class="primary">6</button></div>`);
+
+test("primary count: one visible primary passes; two, none or six fail by their count; hidden ones are not counted", { skip: tools.skip }, async (t) => {
+  const zone = (id) => ({ zone: `#z-${id}`, primary: ".primary" });
+  const result = await measure(t, "primary-count", [
+    styleProbe("one", "primaryZones", zone("one")),
+    styleProbe("two", "primaryZones", zone("two")),
+    styleProbe("none", "primaryZones", zone("none")),
+    styleProbe("hidden", "primaryZones", zone("hidden")),
+    styleProbe("gone", "primaryZones", zone("gone")),
+    styleProbe("many", "primaryZones", zone("many")),
+    styleProbe("each", "primaryZones", { zone: ".zone", primary: ".primary" }),
+    styleProbe("typo-zone", "primaryZones", { zone: "#no-such-zone", primary: ".primary" }),
+    styleProbe("typo-primary", "primaryZones", { zone: "#z-one", primary: ".no-such-primary" }),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: primaryHtml });
+  const rows = styleRows(result);
+  const code = "audit.primary-count";
+  for (const viewport of VIEWPORTS) {
+    for (const id of ["one", "hidden"]) {
+      assert.deepEqual(styleFindings(rows[id], code, viewport), [], `${id} at ${viewport}`);
+      assert.deepEqual([styleCheck(rows[id], code, viewport).status, styleCheck(rows[id], code, viewport).checked], ["passed", 1], `${id} at ${viewport}`);
+    }
+    const two = styleFindings(rows.two, code, viewport);
+    assert.equal(two.length, 1);
+    assert.equal(two[0].selector, "#z-two");
+    assert.equal(two[0].expected, "one visible .primary in #z-two");
+    assert.equal(two[0].actual, "2 visible .primary in the zone: #z-two > button:nth-of-type(1), #z-two > button:nth-of-type(2)");
+    assert.equal(two[0].message, `${viewport}: the zone holds 2 primary controls, not one`);
+    assert.match(two[0].fix, /^Keep one primary control in the zone/);
+    const none = styleFindings(rows.none, code, viewport);
+    assert.deepEqual(none.map((finding) => [finding.actual, finding.message]), [["0 visible .primary in the zone", `${viewport}: the zone holds no primary control`]]);
+    assert.match(none[0].fix, /^Give the zone its one primary control/);
+    assert.deepEqual([styleCheck(rows.gone, code, viewport).status, styleCheck(rows.gone, code, viewport).checked], ["not-applicable", 0], "a zone that is not visible is not measured, and nothing measured is never passed");
+    assert.match(styleFindings(rows.many, code, viewport)[0].actual, /^6 visible \.primary in the zone: .*, \.\.\.$/, "six primaries are counted, five are named");
+    const each = styleFindings(rows.each, code, viewport);
+    assert.deepEqual(each.map((finding) => finding.selector).sort(), ["#z-many", "#z-none", "#z-two"], "every visible zone is judged on its own");
+    assert.equal(styleCheck(rows.each, code, viewport).checked, 5, "the hidden zone is not counted");
+    assert.deepEqual(styleFindings(rows["typo-zone"], code, viewport).map((finding) => [finding.selector, finding.actual]), [["#no-such-zone", "no element matches"]]);
+    assert.deepEqual(styleFindings(rows["typo-primary"], code, viewport).map((finding) => [finding.selector, finding.actual]), [[".no-such-primary", "no element matches"]]);
+  }
+  const undeclared = styleCheck(rows.undeclared, code, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.primaryZones/);
+});
+
+const grayCases = [
+  ["grey", "background: #808080"], ["zinc", "background: #f4f4f5"], ["red", "background: #ff0000"], ["blue", "background: #0000ff"],
+  ["clear", "background: rgba(255, 0, 0, 0)"], ["translucent", "background: rgba(255, 0, 0, 0.5)"],
+  ["border", "background: transparent; border: 2px solid #0000ff"], ["one-side", "background: transparent; border: 0 solid #ff0000; border-left-width: 1px"],
+  ["no-border", "background: transparent; border: 0 solid #ff0000"], ["oklch", "background: oklch(0.7 0.1 200)"],
+  ["both", "background: #ff0000; border: 1px solid #ff0000"], ["hidden", "background: #ff0000; display: none"],
+];
+const grayHtml = stylePage(".g { height: 16px; margin: 0 0 4px; }", grayCases.map(([name, style]) => `<div class="g" id="g-${name}" style="${style}">${name}</div>`).join("\n"));
+
+test("neutral gray: chroma is computed from the colour, compared with the declared maximum, and a surface's border colour counts", { skip: tools.skip }, async (t) => {
+  const surface = (name, maxChroma) => ({ selector: `#g-${name}`, maxChroma });
+  const result = await measure(t, "neutral-gray", [
+    styleProbe("grey-zero", "neutralSurfaces", surface("grey", 0)),
+    styleProbe("zinc", "neutralSurfaces", surface("zinc", 0.02)),
+    styleProbe("zinc-zero", "neutralSurfaces", surface("zinc", 0)),
+    styleProbe("red-below", "neutralSurfaces", surface("red", 0.2576)),
+    styleProbe("red-above", "neutralSurfaces", surface("red", 0.2578)),
+    styleProbe("blue", "neutralSurfaces", surface("blue", 0.3)),
+    styleProbe("clear", "neutralSurfaces", surface("clear", 0)),
+    styleProbe("translucent", "neutralSurfaces", surface("translucent", 0.2)),
+    styleProbe("border", "neutralSurfaces", surface("border", 0.1)),
+    styleProbe("one-side", "neutralSurfaces", surface("one-side", 0.1)),
+    styleProbe("no-border", "neutralSurfaces", surface("no-border", 0)),
+    styleProbe("oklch-loose", "neutralSurfaces", surface("oklch", 0.2)),
+    styleProbe("oklch-tight", "neutralSurfaces", surface("oklch", 0.05)),
+    styleProbe("both", "neutralSurfaces", surface("both", 0.1)),
+    styleProbe("hidden", "neutralSurfaces", surface("hidden", 0)),
+    styleProbe("typo", "neutralSurfaces", { selector: "#g-nothing", maxChroma: 0.02 }),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: grayHtml });
+  const rows = styleRows(result);
+  const code = "audit.neutral-gray";
+  for (const viewport of VIEWPORTS) {
+    for (const id of ["grey-zero", "zinc", "red-above", "clear", "oklch-loose"]) assert.deepEqual(styleFindings(rows[id], code, viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([styleCheck(rows["grey-zero"], code, viewport).status, styleCheck(rows["grey-zero"], code, viewport).checked], ["passed", 1], "a grey of chroma 0 passes a maximum of 0");
+    // sRGB red is OKLCH chroma 0.2577 and blue 0.3132 (CSS Color 4 reference values).
+    assert.deepEqual(styleFindings(rows["red-below"], code, viewport).map((finding) => finding.actual), ["background-color is rgb(255, 0, 0), chroma 0.2577; the maximum is 0.2576"]);
+    assert.equal(styleFindings(rows["red-below"], code, viewport)[0].expected, "background-color with an OKLCH chroma of at most 0.2576");
+    assert.equal(styleFindings(rows["red-below"], code, viewport)[0].message, `${viewport}: background-color is tinted: chroma 0.2577 is above 0.2576`);
+    assert.match(styleFindings(rows["red-below"], code, viewport)[0].fix, /^Take the hue out of the neutral/);
+    assert.deepEqual(styleFindings(rows.blue, code, viewport).map((finding) => finding.actual), ["background-color is rgb(0, 0, 255), chroma 0.3132; the maximum is 0.3"]);
+    assert.equal(styleFindings(rows["zinc-zero"], code, viewport).length, 1, "a faintly tinted zinc fails a maximum of 0");
+    assert.match(styleFindings(rows["zinc-zero"], code, viewport)[0].actual, /^background-color is rgb\(244, 244, 245\), chroma 0\.00\d\d; the maximum is 0$/);
+    assert.deepEqual([styleCheck(rows.clear, code, viewport).status, styleCheck(rows.clear, code, viewport).checked], ["not-applicable", 0], "a transparent colour is skipped, and nothing measured is never passed");
+    assert.deepEqual(styleFindings(rows.translucent, code, viewport).map((finding) => finding.actual), ["background-color is rgba(255, 0, 0, 0.5), chroma 0.2577; the maximum is 0.2"], "the colour's own channels are read; its alpha is not composited");
+    assert.deepEqual(styleFindings(rows.border, code, viewport).map((finding) => finding.actual), ["border-top-color, border-right-color, border-bottom-color, border-left-color are rgb(0, 0, 255), chroma 0.3132; the maximum is 0.1"], "a colour shared by four borders is one finding naming each");
+    assert.deepEqual(styleFindings(rows["one-side"], code, viewport).map((finding) => finding.actual), ["border-left-color is rgb(255, 0, 0), chroma 0.2577; the maximum is 0.1"], "only a border that is drawn is read");
+    assert.deepEqual([styleCheck(rows["no-border"], code, viewport).status, styleCheck(rows["no-border"], code, viewport).checked], ["not-applicable", 0], "a border of width 0 is not read");
+    assert.equal(styleFindings(rows["oklch-tight"], code, viewport).length, 1);
+    assert.match(styleFindings(rows["oklch-tight"], code, viewport)[0].actual, /chroma 0\.(09|10|11)\d\d; the maximum is 0\.05$/, "an oklch() colour is read through its sRGB value");
+    assert.deepEqual(styleFindings(rows.both, code, viewport).map((finding) => finding.actual), ["background-color, border-top-color, border-right-color, border-bottom-color, border-left-color are rgb(255, 0, 0), chroma 0.2577; the maximum is 0.1"], "one colour on the background and the borders is one finding naming each");
+    assert.deepEqual([styleCheck(rows.hidden, code, viewport).status, styleCheck(rows.hidden, code, viewport).checked], ["not-applicable", 0], "an element that is not visible is not measured");
+    assert.deepEqual(styleFindings(rows.typo, code, viewport).map((finding) => [finding.selector, finding.actual]), [["#g-nothing", "no element matches"]]);
+  }
+  const undeclared = styleCheck(rows.undeclared, code, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.neutralSurfaces.*no default/);
+});
+
+const wrapCases = [
+  ["balance", "text-wrap: balance"], ["pretty", "text-wrap: pretty"], ["wrap", ""], ["nowrap", "text-wrap: nowrap"],
+  ["stable", "text-wrap: stable"], ["balance-nowrap", "text-wrap: balance; white-space: nowrap"], ["hidden", "display: none"],
+];
+const wrapHtml = stylePage("p { margin: 0 0 4px; }", wrapCases.map(([name, style]) => `<p id="w-${name}" style="${style}">Case ${name} of text</p>`).join("\n"));
+
+test("text wrap: the computed text-wrap must be the expected value; wrap, nowrap, stable and a balance that cannot wrap fail by their value", { skip: tools.skip }, async (t) => {
+  const wrapped = (name, expect) => ({ selector: `#w-${name}`, expect });
+  const result = await measure(t, "text-wrap", [
+    styleProbe("balance", "wrapText", wrapped("balance", "balance")),
+    styleProbe("pretty", "wrapText", wrapped("pretty", "pretty")),
+    styleProbe("balance-as-pretty", "wrapText", wrapped("balance", "pretty")),
+    styleProbe("pretty-as-balance", "wrapText", wrapped("pretty", "balance")),
+    styleProbe("wrap", "wrapText", wrapped("wrap", "balance")),
+    styleProbe("nowrap", "wrapText", wrapped("nowrap", "pretty")),
+    styleProbe("stable", "wrapText", wrapped("stable", "balance")),
+    styleProbe("balance-nowrap", "wrapText", wrapped("balance-nowrap", "balance")),
+    styleProbe("hidden", "wrapText", wrapped("hidden", "balance")),
+    styleProbe("typo", "wrapText", wrapped("nothing", "balance")),
+    styleProbe("two", "wrapText", wrapped("balance", "balance"), wrapped("wrap", "pretty")),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: wrapHtml });
+  const rows = styleRows(result);
+  const code = "audit.text-wrap";
+  for (const viewport of VIEWPORTS) {
+    for (const id of ["balance", "pretty"]) {
+      assert.deepEqual(styleFindings(rows[id], code, viewport), [], `${id} at ${viewport}`);
+      assert.deepEqual([styleCheck(rows[id], code, viewport).status, styleCheck(rows[id], code, viewport).checked], ["passed", 1]);
+    }
+    const actual = (id) => styleFindings(rows[id], code, viewport).map((finding) => finding.actual);
+    assert.deepEqual(actual("balance-as-pretty"), ["text-wrap: balance"], "balance is not pretty");
+    assert.deepEqual(actual("pretty-as-balance"), ["text-wrap: pretty"]);
+    assert.deepEqual(actual("wrap"), ["text-wrap: wrap"]);
+    assert.deepEqual(actual("nowrap"), ["text-wrap: nowrap"]);
+    assert.deepEqual(actual("stable"), ["text-wrap: stable"]);
+    assert.deepEqual(actual("balance-nowrap"), ["text-wrap: nowrap balance"], "a line that cannot wrap is not balanced");
+    const finding = styleFindings(rows.wrap, code, viewport)[0];
+    assert.equal(finding.expected, "text-wrap: balance");
+    assert.equal(finding.message, `${viewport}: text-wrap is wrap, not balance`);
+    assert.equal(finding.selector, "#w-wrap");
+    assert.match(finding.fix, /^Set text-wrap on the declared text/);
+    assert.deepEqual([styleCheck(rows.hidden, code, viewport).status, styleCheck(rows.hidden, code, viewport).checked], ["not-applicable", 0]);
+    assert.deepEqual(styleFindings(rows.typo, code, viewport).map((item) => [item.selector, item.actual]), [["#w-nothing", "no element matches"]]);
+    assert.deepEqual([styleCheck(rows.two, code, viewport).checked, styleCheck(rows.two, code, viewport).failed], [2, 1]);
+  }
+  const undeclared = styleCheck(rows.undeclared, code, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.wrapText/);
+});
+
+const lastCases = [
+  ["br-orphan", "", "Hello world<br>x"], ["br-two", "", "Hello world<br>xy"], ["wrap-orphan", "width: 10ch", "aaaa bbbb c"], ["wrap-two", "width: 10ch", "aaaa bbbb cc"],
+  ["balanced", "width: 10ch; text-wrap: balance", "aaaa bbbb c"], ["short", "", "Hi"], ["inline", "width: 10ch", "aaaa <b>bbbb</b> <i>c</i>"],
+  ["emoji", "", "abc<br>\u{1F468}‍\u{1F469}‍\u{1F467}"], ["accent", "", "abc<br>é"], ["cjk", "", "你好世界<br>你好"],
+  ["nbsp", "", "aaaa<br>b&nbsp;&nbsp;"], ["gone", "display: none", "Hello<br>x"], ["scaled", "transform: scale(1)", "Hello<br>x"], ["rotated", "rotate: 3deg", "Hello<br>x"],
+  ["vertical", "writing-mode: vertical-rl", "Hello"], ["blank", "", '<span style="display:inline-block;width:10px;height:10px"></span>'], ["long", "", "word ".repeat(500)],
+];
+const lastHtml = stylePage("h2 { margin: 0 0 8px; font: 16px/1.5 monospace; } .turned { transform: rotate(2deg); }", `${lastCases.map(([name, style, text]) => `<h2 id="l-${name}" style="${style}">${text}</h2>`).join("\n")}\n<div class="turned"><h2 id="l-inherited">Hello<br>x</h2></div>`);
+
+test("last line: the characters on the last rendered line are counted by grapheme; a transform, a vertical mode, no text or too much text is indeterminate", { skip: tools.skip }, async (t) => {
+  const heading = (name, minLastLineChars) => ({ selector: `#l-${name}`, minLastLineChars });
+  const result = await measure(t, "last-line", [
+    styleProbe("br-orphan", "headings", heading("br-orphan", 2)),
+    styleProbe("br-orphan-one", "headings", heading("br-orphan", 1)),
+    styleProbe("br-two", "headings", heading("br-two", 2)),
+    styleProbe("br-two-three", "headings", heading("br-two", 3)),
+    styleProbe("wrap-orphan", "headings", heading("wrap-orphan", 2)),
+    styleProbe("wrap-two", "headings", heading("wrap-two", 2)),
+    styleProbe("balanced", "headings", heading("balanced", 2)),
+    styleProbe("short", "headings", heading("short", 2)),
+    styleProbe("short-three", "headings", heading("short", 3)),
+    styleProbe("inline", "headings", heading("inline", 2)),
+    styleProbe("emoji", "headings", heading("emoji", 2)),
+    styleProbe("accent", "headings", heading("accent", 2)),
+    styleProbe("cjk", "headings", heading("cjk", 2)),
+    styleProbe("cjk-three", "headings", heading("cjk", 3)),
+    styleProbe("nbsp", "headings", heading("nbsp", 2)),
+    styleProbe("gone", "headings", heading("gone", 2)),
+    styleProbe("scaled", "headings", heading("scaled", 2)),
+    styleProbe("rotated", "headings", heading("rotated", 2)),
+    styleProbe("inherited", "headings", heading("inherited", 2)),
+    styleProbe("vertical", "headings", heading("vertical", 2)),
+    styleProbe("blank", "headings", heading("blank", 2)),
+    styleProbe("long", "headings", heading("long", 2)),
+    styleProbe("typo", "headings", heading("nothing", 2)),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: lastHtml });
+  const rows = styleRows(result);
+  const code = "audit.last-line";
+  for (const viewport of VIEWPORTS) {
+    const actual = (id) => styleFindings(rows[id], code, viewport).map((finding) => finding.actual);
+    assert.deepEqual(actual("br-orphan"), ['the last line holds 1 character: "x"']);
+    assert.deepEqual(styleFindings(rows["br-orphan"], code, viewport)[0].expected, "at least 2 characters on the last line");
+    assert.equal(styleFindings(rows["br-orphan"], code, viewport)[0].message, `${viewport}: the last line holds 1 character, fewer than 2`);
+    assert.match(styleFindings(rows["br-orphan"], code, viewport)[0].fix, /^Stop the last line from holding a single orphan/);
+    assert.deepEqual(actual("br-orphan-one"), [], "a minimum of 1 accepts one character");
+    assert.deepEqual(actual("br-two"), [], "two characters meet a minimum of 2");
+    assert.deepEqual(actual("br-two-three"), ['the last line holds 2 characters: "xy"'], "two characters fail a minimum of 3");
+    assert.deepEqual(actual("wrap-orphan"), ['the last line holds 1 character: "c"'], "a wrapped last line is read the same way");
+    assert.deepEqual(actual("wrap-two"), []);
+    assert.deepEqual(actual("balanced"), [], "text-wrap: balance moves a word down, so the last line is no orphan");
+    assert.deepEqual(actual("short"), []);
+    assert.deepEqual(actual("short-three"), ['the last line holds 2 characters: "Hi"'], "a single line is its own last line");
+    assert.deepEqual(actual("inline"), ['the last line holds 1 character: "c"'], "inline elements are read through");
+    assert.deepEqual(actual("emoji"), ['the last line holds 1 character: "\u{1F468}‍\u{1F469}‍\u{1F467}"'], "a ZWJ family is one character, not five");
+    assert.deepEqual(actual("accent"), ['the last line holds 1 character: "é"'], "a letter with its accent is one character");
+    assert.deepEqual(actual("cjk"), []);
+    assert.deepEqual(actual("cjk-three"), ['the last line holds 2 characters: "你好"']);
+    assert.deepEqual(actual("nbsp"), ['the last line holds 1 character: "b"'], "spaces are not characters");
+    assert.deepEqual([styleCheck(rows.gone, code, viewport).status, styleCheck(rows.gone, code, viewport).checked], ["not-applicable", 0]);
+    for (const [id, text] of [["scaled", /^the heading has a transform$/], ["rotated", /^the heading has a transform$/], ["inherited", /^body > main:nth-of-type\(1\) > div:nth-of-type\(\d+\) has a transform$/]]) {
+      assert.match(actual(id)[0], text, id);
+      assert.equal(styleCheck(rows[id], code, viewport).status, "indeterminate", `${id}: neither passed nor failed`);
+      assert.equal(rows[id].status, "failed", `${id}: an indeterminate result does not pass the row`);
+    }
+    assert.match(styleFindings(rows.scaled, code, viewport)[0].message, /a transform changes the measured boxes/);
+    assert.deepEqual(actual("vertical"), ["writing-mode is vertical-rl"]);
+    assert.deepEqual(actual("blank"), ["no rendered text"]);
+    assert.deepEqual(actual("long"), ["more than 2000 characters"]);
+    for (const id of ["vertical", "blank", "long"]) {
+      assert.equal(styleCheck(rows[id], code, viewport).status, "indeterminate", id);
+      assert.match(styleFindings(rows[id], code, viewport)[0].fix, /^Declare a heading that has rendered text/);
+    }
+    assert.deepEqual(actual("typo"), ["no element matches"]);
+  }
+  const undeclared = styleCheck(rows.undeclared, code, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.headings.*no default/);
+});
+
+const touchCss = `
+.a:hover { color: #b91c1c; }
+@media (hover: hover) { .b:hover { color: #b91c1c; } }
+@media (hover: none) { .c:hover { color: #b91c1c; } }
+@media screen and (hover: hover) { .d:hover { color: #b91c1c; } }
+@media (hover: hover), print { .e:hover { color: #b91c1c; } }
+@media not all and (hover: hover) { .f:hover { color: #b91c1c; } }
+@media (hover: hover) { @supports (color: red) { .g:hover { color: #b91c1c; } } }
+.h { color: #18181b; &:hover { color: #b91c1c; } }
+.i { color: #18181b; @media (hover: hover) { &:hover { color: #b91c1c; } } }
+.p:hover .q { color: #b91c1c; }
+@media (hover: hover) { .r:hover .s { color: #b91c1c; } }
+.l, .m:hover { color: #b91c1c; }
+.n:hover::after { color: #b91c1c; }
+.o { color: #18181b; }
+.t { transition: color 100ms; }
+.u:not(:hover) { color: #b91c1c; }
+.v:hover { }
+.tap-clear { -webkit-tap-highlight-color: transparent; }
+.tap-zero { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+.tap-faint { -webkit-tap-highlight-color: rgba(0, 0, 0, 0.01); }
+.tap-red { -webkit-tap-highlight-color: #ff0000; }`;
+const touchNames = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "m", "n", "o", "t", "u", "v", "tap-clear", "tap-zero", "tap-faint", "tap-red", "tap-default"];
+const touchHtml = stylePage(`${touchCss} .row { margin: 0 0 4px; }`, `${touchNames.map((name) => `<div class="row ${name === "tap-default" ? "" : name}" id="t-${name}">${name}</div>`).join("\n")}
+<div class="row"><div class="p" id="t-p">p<span class="q" id="t-q">q</span></div></div>
+<div class="row"><div class="r" id="t-r">r<span class="s" id="t-s">s</span></div></div>
+<div class="row l" id="t-l">l</div><div class="row" id="t-gone" style="display:none">gone</div>`);
+
+test("touch hover: a :hover rule outside @media (hover: hover) fails, one inside passes, and the tap highlight is read when asked", { skip: tools.skip }, async (t) => {
+  const touch = (name, expectTapHighlight) => ({ selector: `#t-${name}`, ...(expectTapHighlight ? { expectTapHighlight } : {}) });
+  const ids = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "q", "s", "l", "m", "n", "o", "t", "u", "v"];
+  const probes = ids.map((name) => styleProbe(name, "touch", touch(name)));
+  probes.push(
+    styleProbe("tap-clear", "touch", touch("tap-clear", "none")), styleProbe("tap-zero", "touch", touch("tap-zero", "none")),
+    styleProbe("tap-faint", "touch", touch("tap-faint", "none")), styleProbe("tap-red", "touch", touch("tap-red", "none")),
+    styleProbe("tap-default", "touch", touch("tap-default", "none")), styleProbe("tap-unasked", "touch", touch("tap-default")),
+    styleProbe("both", "touch", touch("a", "none")), styleProbe("gone", "touch", touch("gone")), styleProbe("typo", "touch", touch("nothing")),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  );
+  const result = await measure(t, "touch-hover", probes, { html: touchHtml });
+  const rows = styleRows(result);
+  const code = "audit.touch-hover";
+  for (const viewport of VIEWPORTS) {
+    const actual = (id) => styleFindings(rows[id], code, viewport).map((finding) => finding.actual);
+    // Unguarded: no media query, (hover: none), a list with a query that is not (hover: hover), a negation, nesting, an ancestor's
+    // hover, a list whose hover part names the element, a pseudo-element of the hovered element.
+    assert.deepEqual(actual("a"), [".a:hover is outside @media (hover: hover)"]);
+    assert.deepEqual(actual("c"), [".c:hover is outside @media (hover: hover)"], "(hover: none) is the opposite query");
+    assert.deepEqual(actual("e"), [".e:hover is outside @media (hover: hover)"], "a list that also applies to print is not limited to hovering devices");
+    assert.deepEqual(actual("f"), [".f:hover is outside @media (hover: hover)"], "a negated query is not a guard");
+    assert.deepEqual(actual("h"), [":is(.h):hover is outside @media (hover: hover)"], "a nested :hover rule is read with its parent selector");
+    assert.deepEqual(actual("q"), [".p:hover .q is outside @media (hover: hover)"], "an ancestor's hover restyles the element");
+    assert.deepEqual(actual("m"), [".l, .m:hover is outside @media (hover: hover)"], "the whole selector list is named; only its :hover part is matched");
+    assert.deepEqual(actual("n"), [".n:hover::after is outside @media (hover: hover)"], "a hovered pseudo-element is the element's hover style");
+    // Guarded or no hover rule at all.
+    for (const id of ["b", "d", "g", "i", "s", "l", "o", "t", "u", "v"]) assert.deepEqual(actual(id), [], `${id} at ${viewport}`);
+    assert.deepEqual([styleCheck(rows.b, code, viewport).status, styleCheck(rows.b, code, viewport).checked], ["passed", 1]);
+    assert.equal(styleCheck(rows.a, code, viewport).status, "failed");
+    const finding = styleFindings(rows.a, code, viewport)[0];
+    assert.equal(finding.expected, "every :hover rule that restyles the element inside @media (hover: hover)");
+    assert.equal(finding.message, `${viewport}: the :hover style is not limited to devices that hover`);
+    assert.match(finding.fix, /^Move every :hover rule that restyles this control into @media \(hover: hover\)/);
+    assert.deepEqual(actual("tap-clear"), []);
+    assert.deepEqual(actual("tap-zero"), []);
+    assert.deepEqual(actual("tap-faint"), ["-webkit-tap-highlight-color is rgba(0, 0, 0, 0.01)"], "any alpha above 0 is a highlight");
+    assert.deepEqual(actual("tap-red"), ["-webkit-tap-highlight-color is rgb(255, 0, 0)"]);
+    assert.deepEqual(actual("tap-default"), ["-webkit-tap-highlight-color is rgba(0, 0, 0, 0.18)"], "the browser's own highlight is not transparent");
+    assert.match(styleFindings(rows["tap-default"], code, viewport)[0].fix, /^Set -webkit-tap-highlight-color: transparent/);
+    assert.deepEqual(actual("tap-unasked"), [], "the tap highlight is read only when the probe expects none");
+    assert.deepEqual(actual("both"), [".a:hover is outside @media (hover: hover)", "-webkit-tap-highlight-color is rgba(0, 0, 0, 0.18)"], "a hover rule and a tap highlight are two findings");
+    assert.deepEqual([styleCheck(rows.gone, code, viewport).status, styleCheck(rows.gone, code, viewport).checked], ["not-applicable", 0]);
+    assert.deepEqual(actual("typo"), ["no element matches"]);
+  }
+  const undeclared = styleCheck(rows.undeclared, code, "1280x800");
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.touch/);
+});
+
+test("touch hover: a style sheet with media (hover: hover) guards its rules, and a linked sheet the page cannot read is indeterminate", { skip: tools.skip }, async (t) => {
+  // A style sheet from another origin: the page may not read its rules.
+  const server = require("node:http").createServer((request, response) => { response.setHeader("content-type", "text/css"); response.end(".remote:hover { color: red; }"); });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const remote = `http://127.0.0.1:${server.address().port}/remote.css`;
+  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head>
+<style media="(hover: hover)">.guarded:hover { color: #b91c1c; }</style><style>.open:hover { color: #b91c1c; }</style>
+<link rel="stylesheet" href="${remote}"></head><body><p class="guarded" id="x-guarded">guarded</p><p class="open" id="x-open">open</p></body></html>`;
+  const result = await measure(t, "touch-sheets", [
+    styleProbe("guarded", "touch", { selector: "#x-guarded" }),
+    styleProbe("open", "touch", { selector: "#x-open" }),
+  ], { html });
+  const rows = styleRows(result);
+  for (const viewport of VIEWPORTS) {
+    assert.deepEqual(styleFindings(rows.open, "audit.touch-hover", viewport).map((finding) => finding.actual).filter((text) => /:hover/.test(text)), [".open:hover is outside @media (hover: hover)"]);
+    assert.deepEqual(styleFindings(rows.guarded, "audit.touch-hover", viewport).map((finding) => finding.actual).filter((text) => /:hover/.test(text)), [], "a sheet whose media is (hover: hover) guards every rule in it");
+    const unread = styleFindings(rows.guarded, "audit.touch-hover", viewport).filter((finding) => /cannot be read$/.test(finding.actual));
+    assert.deepEqual(unread.map((finding) => finding.actual), [`${remote} cannot be read`], "a sheet the page may not read is listed, not passed over");
+    assert.match(unread[0].fix, /^Serve the style sheet from the page's own origin/);
+    assert.equal(styleCheck(rows.guarded, "audit.touch-hover", viewport).status, "indeterminate");
+  }
+});
+
+test("page style checks: the page is left as found, and every declared check reports on the same reading", { skip: tools.skip }, async (t) => {
+  const bodyOf = (html) => html.match(/<main>([\s\S]*)<\/main>/)[1];
+  const html = stylePage(`${touchCss} h2 { font: 16px/1.5 monospace; } .zone, .g { margin: 0 0 8px; }`, [primaryHtml, grayHtml, wrapHtml, lastHtml, touchHtml].map(bodyOf).join("\n"));
+  const probe = { id: "style-all", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif", "monospace"] }, declare: {
+    primaryZones: [{ zone: ".zone", primary: ".primary" }],
+    neutralSurfaces: [{ selector: ".g", maxChroma: 0.02 }],
+    wrapText: [{ selector: "p[id^=w-]", expect: "balance" }],
+    headings: [{ selector: "h2[id^=l-]", minLastLineChars: 2 }],
+    touch: [{ selector: ".row", expectTapHighlight: "none" }],
+  } };
+  const { outcome, unchanged } = await readOnce(t, html, probe);
+  assert.equal(unchanged, true, "no attribute, class, style or element is added, changed or removed by the five readings");
+  for (const code of ["audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"]) {
+    assert.equal(outcome.checks[code].declared, true, code);
+    assert.ok(outcome.checks[code].checked > 0, `${code} measured something`);
+    assert.ok(outcome.checks[code].failedCount > 0, `${code} found the violations the page holds`);
+  }
 });

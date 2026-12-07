@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room` and `audit.scale-adherence` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line` and `audit.touch-hover` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -229,3 +229,54 @@ not choose the scale and does not judge whether the scale suits the product.
 
 Fix: use the nearest step, or add the step to the scale and to the tokens together.
 Class: Measured.
+
+## Page style checks
+
+Five optional audit checks measure page-style rules from the problem matrix. Each reads computed
+style, geometry or the style sheets' rules, sets nothing on the page and sends no event, so none
+of them is in the group that changes the page. Each is declared in its own `declare.*` key; a
+selector that matches nothing fails; an element that is not visible is not measured; with nothing
+measured the check is `not-applicable`; without its declaration it reports `not-declared`. A number
+the check compares with (`maxChroma`, `minLastLineChars`) is written in the declaration by the
+probe's owner: the audit has no default for it, and a declaration without it is rejected before
+the browser starts.
+
+| Check | Declaration | Fails when |
+| --- | --- | --- |
+| `audit.primary-count` | `declare.primaryZones`: `[{ "zone": ".toolbar", "primary": "button.primary" }]` | a visible zone holds no visible `primary` match, or more than one (counted inside the zone; a zone that matches nothing, or a `primary` that matches nothing on the page, fails by its selector) |
+| `audit.neutral-gray` | `declare.neutralSurfaces`: `[{ "selector": ".card", "maxChroma": 0.02 }]` | the OKLCH chroma of the background colour, or of a border colour that is drawn (width above 0, style not none), exceeds `maxChroma`; one colour used by several of the properties is one finding naming each |
+| `audit.text-wrap` | `declare.wrapText`: `[{ "selector": "h1", "expect": "balance" }]` | the computed `text-wrap` is not `expect` (`balance` or `pretty`); `nowrap balance` is not `balance` |
+| `audit.last-line` | `declare.headings`: `[{ "selector": "h1", "minLastLineChars": 2 }]` | the last rendered line holds fewer than `minLastLineChars` characters |
+| `audit.touch-hover` | `declare.touch`: `[{ "selector": "button", "expectTapHighlight": "none" }]` | a `:hover` rule that can restyle the element sits outside `@media (hover: hover)`; or, with `expectTapHighlight: "none"`, `-webkit-tap-highlight-color` has an alpha above 0 |
+
+How each reads:
+
+- Chroma is computed in the check from the computed colour: sRGB to linear light, then Bjorn
+  Ottosson's OKLab matrices, chroma `sqrt(a^2 + b^2)` (no dependency; sRGB red is 0.2577, blue
+  0.3132). A colour syntax the page computes other than `rgb()` is read back as 8-bit sRGB, so
+  its chroma carries that rounding. The colour's own channels are read: its alpha is not
+  composited with what lies behind, and a fully transparent colour is skipped. The comparison
+  rounds chroma to six decimals, which absorbs the matrices' own error on greys (a grey passes a
+  `maxChroma` of 0). Hue, gradients and shadows are not read.
+- The last line is found by placing each character (a grapheme, so an emoji sequence or a letter
+  with its accent is one; spaces are not counted) with a `Range` and taking the characters whose
+  boxes share the lowest character's line. A `transform`, `rotate` or `scale` on the element or an
+  ancestor, a writing mode that is not horizontal, an element with no rendered text and one with
+  more than 2000 characters are `indeterminate`, not passed.
+- `:hover` rules are read from `document.styleSheets` and `adoptedStyleSheets`, including rules
+  nested in a style rule and in `@media`, `@supports` and `@layer`, and imported sheets. A rule
+  counts as guarded when it sits inside a media query list in which every query holds
+  `(hover: hover)` and none is negated, or in a sheet whose `media` says so. A rule is matched
+  with `:hover` read as always true and pseudo-elements left off, so `.a:hover::after` and
+  `.parent:hover .child` both reach the element they restyle. A style sheet served from another
+  http(s) origin, which the page may not read, is `indeterminate`; a link that did not load
+  applies no rule and is skipped. The hover is not performed and no rule is applied.
+
+Fix: take the hue out of the neutral; set `text-wrap: balance` or `pretty`; rebalance or tie the
+last words so the last line carries the minimum; give the other controls the secondary style; move
+the `:hover` rules into `@media (hover: hover)` and set `-webkit-tap-highlight-color: transparent`.
+Class: Measured. Whether the page looks balanced, calm or well weighted stays Visual.
+
+Not decided, so not implemented: a brand hue the neutrals must avoid (V-01d); whether
+`(any-hover: hover)` guards a rule; how many characters a "single orphan" means beyond the
+probe's number; and the rest of the matrix's touch and page rules (V-23a, V-23d, V-23e).
