@@ -90,6 +90,11 @@ const AUDIT_CODES = Object.freeze([
   "audit.feedback-entry",
   "audit.overlay-room",
   "audit.scale-adherence",
+  "audit.primary-count",
+  "audit.neutral-gray",
+  "audit.text-wrap",
+  "audit.last-line",
+  "audit.touch-hover",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -108,6 +113,11 @@ const DECLARATIONS = Object.freeze({
   "audit.feedback-entry": "declare.feedbackEntry",
   "audit.overlay-room": "declare.overlays",
   "audit.scale-adherence": "declare.scales",
+  "audit.primary-count": "declare.primaryZones",
+  "audit.neutral-gray": "declare.neutralSurfaces",
+  "audit.text-wrap": "declare.wrapText",
+  "audit.last-line": "declare.headings",
+  "audit.touch-hover": "declare.touch",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -133,7 +143,7 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -143,6 +153,9 @@ const OVERLAY_ACTIONS = ["hover", "focus", "click"];
 const MAX_SCALES = 10;
 const MAX_SCALE_VALUES = 64;
 const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
+const MAX_STYLE_ENTRIES = 20;
+const WRAP_EXPECTS = ["balance", "pretty"];
+const TAP_HIGHLIGHT_EXPECTS = ["none"];
 const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const MAX_VIEWPORTS = 8;
@@ -171,6 +184,11 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
   "audit.feedback-entry": "Declare the entry a person uses to tell the maker about a problem in declare.feedbackEntry as {\"selector\", \"panel\"}; panel, the form it opens, is optional.",
   "audit.overlay-room": "Declare overlays (menus, tooltips, popovers) that must open inside the viewport in declare.overlays as {\"trigger\", \"overlay\", \"action\": \"hover\" | \"focus\" | \"click\", \"sticky\": [fixed bars]}; sticky is optional.",
+  "audit.primary-count": "Declare the zones that hold one main action in declare.primaryZones as {\"zone\", \"primary\"}: the zone's selector, and the selector of the primary controls inside it.",
+  "audit.neutral-gray": "Declare the neutral surfaces in declare.neutralSurfaces as {\"selector\", \"maxChroma\"}; maxChroma, the largest OKLCH chroma a neutral may have, is the owner's number and has no default.",
+  "audit.text-wrap": "Declare the text whose line breaks are balanced in declare.wrapText as {\"selector\", \"expect\": \"balance\" | \"pretty\"}.",
+  "audit.last-line": "Declare the headings whose last line must not be an orphan in declare.headings as {\"selector\", \"minLastLineChars\"}; the minimum is the owner's number and has no default.",
+  "audit.touch-hover": "Declare the controls whose hover must be for a mouse only in declare.touch as {\"selector\", \"expectTapHighlight\": \"none\"}; expectTapHighlight is optional.",
   "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
 
@@ -316,6 +334,7 @@ function validateAuditProbe(probe, context = {}) {
       }
       if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
       if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
+      validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
@@ -387,6 +406,35 @@ function validateScales(scales, error, selector, unknown) {
   });
 }
 
+// The five page-style declarations (primaryZones, neutralSurfaces, wrapText, headings, touch): lists of
+// 1 to MAX_STYLE_ENTRIES entries, each with its required keys. A number a check needs (maxChroma,
+// minLastLineChars) is required in the entry: the audit has no default for it.
+function validateStyleChecks(declare, error, selector, unknown) {
+  const positiveInteger = (value) => Number.isInteger(value) && value > 0;
+  const finiteNonNegative = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+  const lists = [
+    { key: "primaryZones", required: ["zone", "primary"], selectors: ["zone", "primary"] },
+    { key: "neutralSurfaces", required: ["selector", "maxChroma"], selectors: ["selector"], value: ["maxChroma", finiteNonNegative, "must be a number of 0 or more"] },
+    { key: "wrapText", required: ["selector", "expect"], selectors: ["selector"], value: ["expect", (expect) => WRAP_EXPECTS.includes(expect), `must be one of ${WRAP_EXPECTS.join(", ")}`] },
+    { key: "headings", required: ["selector", "minLastLineChars"], selectors: ["selector"], value: ["minLastLineChars", positiveInteger, "must be a positive whole number"] },
+    { key: "touch", required: ["selector"], optional: ["expectTapHighlight"], selectors: ["selector"], value: ["expectTapHighlight", (expect) => TAP_HIGHLIGHT_EXPECTS.includes(expect), `must be ${TAP_HIGHLIGHT_EXPECTS.join(", ")}`] },
+  ];
+  for (const { key, required, optional = [], selectors, value } of lists) {
+    if (!Object.hasOwn(declare, key)) continue;
+    const entries = declare[key];
+    const shape = `{ ${[...required, ...optional].map((name) => `"${name}"`).join(", ")} }`;
+    if (!Array.isArray(entries) || !entries.length || entries.length > MAX_STYLE_ENTRIES) { error(`.declare.${key}`, `must be a list of 1 to ${MAX_STYLE_ENTRIES} ${shape}`); continue; }
+    entries.forEach((entry, index) => {
+      const path = `.declare.${key}[${index}]`;
+      if (!isObject(entry)) return error(path, `must be ${shape}`);
+      for (const name of required) if (!Object.hasOwn(entry, name)) error(path, `is missing ${name}`);
+      unknown(entry, [...required, ...optional], path);
+      for (const name of selectors) if (Object.hasOwn(entry, name)) selector(entry[name], `${path}.${name}`);
+      if (value && Object.hasOwn(entry, value[0]) && !value[1](entry[value[0]])) error(`${path}.${value[0]}`, value[2]);
+    });
+  }
+}
+
 // The probe's own viewports, or the probe file's single viewport.
 function auditViewports(probe, fileViewport) {
   const list = Array.isArray(probe?.viewports) && probe.viewports.length ? probe.viewports : [fileViewport];
@@ -411,6 +459,11 @@ function auditOptions(probe) {
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
       overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
       scales: (Array.isArray(declare.scales) ? declare.scales : []).map(({ property, values, tolerance, selector }) => ({ property, values: [...values], tolerance: tolerance ?? null, selector: selector ?? null })),
+      primaryZones: (Array.isArray(declare.primaryZones) ? declare.primaryZones : []).map(({ zone, primary }) => ({ zone, primary })),
+      neutralSurfaces: (Array.isArray(declare.neutralSurfaces) ? declare.neutralSurfaces : []).map(({ selector, maxChroma }) => ({ selector, maxChroma })),
+      wrapText: (Array.isArray(declare.wrapText) ? declare.wrapText : []).map(({ selector, expect }) => ({ selector, expect })),
+      headings: (Array.isArray(declare.headings) ? declare.headings : []).map(({ selector, minLastLineChars }) => ({ selector, minLastLineChars })),
+      touch: (Array.isArray(declare.touch) ? declare.touch : []).map(({ selector, expectTapHighlight }) => ({ selector, expectTapHighlight: expectTapHighlight ?? null })),
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -459,8 +512,9 @@ async function auditPage(options, pass) {
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
     "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
+    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"];
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
@@ -518,6 +572,15 @@ async function auditPage(options, pass) {
     overlayNever: "Make the overlay appear for the declared action: attach it to the event the audit sends (pointer enter, focus or click on the trigger), or declare the action the page really listens to. A CSS-only :hover cannot be sent from the page.",
     overlayTransform: "Declare an overlay that is placed without a transform on itself and its trigger (inset and margin, or anchor positioning); a transform changes the measured box, so the rect cannot be judged.",
     scaleOff: "Use the nearest step of the declared scale for the value (the finding names it). When the design really needs a value between steps, add the step to the scale in the probe and in the tokens together, so the scale stays the one list.",
+    primaryMany: "Keep one primary control in the zone: give the others the secondary or tertiary style, so the one main action is the one the eye finds.",
+    primaryNone: "Give the zone its one primary control (the declared selector must match one visible control inside it), or declare the zone that really holds the main action.",
+    neutralTint: "Take the hue out of the neutral: set the surface or border to a grey whose OKLCH chroma is at most the declared maximum (equal red, green and blue values give chroma 0), and keep brand colour for the accent.",
+    wrapStyle: "Set text-wrap on the declared text to the expected value (text-wrap: balance for headings and short text, text-wrap: pretty for body text).",
+    lastLine: "Stop the last line from holding a single orphan: set text-wrap: balance or pretty on the heading, or tie the last words with a non-breaking space, so the last line carries at least the declared number of characters.",
+    lastLineUnread: "Declare a heading that has rendered text and is laid out without a transform and in horizontal writing; the last line is read from where the characters sit.",
+    touchHover: "Move every :hover rule that restyles this control into @media (hover: hover) { ... }, so a touch screen does not keep the hover style after a tap.",
+    touchSheet: "Serve the style sheet from the page's own origin (or inline it) so the audit can read its rules; a sheet the page cannot read cannot be checked for :hover rules.",
+    tapHighlight: "Set -webkit-tap-highlight-color: transparent on the control, and give it its own pressed state instead.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -541,6 +604,8 @@ async function auditPage(options, pass) {
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
   declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
+  declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
+  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
   declare.overlays.forEach((entry, index) => {
     accepts(entry.trigger, `declare.overlays[${index}].trigger`);
     accepts(entry.overlay, `declare.overlays[${index}].overlay`);
@@ -1830,6 +1895,252 @@ async function auditPage(options, pass) {
             message: `${entry.property} ${round2(value)}${unit} is off the declared scale (nearest step ${round2(nearest)}${unit})`,
             fix: FIX.scaleOff,
           });
+        }
+      }
+    }
+  }
+
+  // ---- the five page-style checks (primary-count, neutral-gray, text-wrap, last-line, touch-hover).
+  // Each reads computed style, geometry or the style sheets' rules and changes nothing: no attribute,
+  // class or style is set, no event is sent and nothing is scrolled. A selector that matches nothing
+  // fails; an element that is not visible is not measured; every number a check compares with comes
+  // from the probe, none is assumed.
+
+  // audit.primary-count: each visible declared zone holds exactly one visible primary control.
+  const primaryCount = checks["audit.primary-count"];
+  primaryCount.declared = declare.primaryZones.length > 0;
+  if (primaryCount.declared) {
+    for (const entry of declare.primaryZones) {
+      const zones = [...document.querySelectorAll(entry.zone)];
+      if (!zones.length) { noMatch("audit.primary-count", entry.zone, "declare.primaryZones zone"); continue; }
+      if (!matchesSome(entry.primary)) { noMatch("audit.primary-count", entry.primary, "declare.primaryZones primary"); continue; }
+      for (const zone of zones.filter(visible)) {
+        const found = [...zone.querySelectorAll(entry.primary)].filter(visible);
+        primaryCount.checked += 1;
+        if (found.length === 1) continue;
+        const named = found.slice(0, 5).map(selectorOf).join(", ");
+        failed("audit.primary-count", zone, {
+          expected: `one visible ${entry.primary} in ${entry.zone}`,
+          actual: found.length ? `${found.length} visible ${entry.primary} in the zone: ${named}${found.length > 5 ? ", ..." : ""}` : `0 visible ${entry.primary} in the zone`,
+          message: found.length ? `the zone holds ${found.length} primary controls, not one` : "the zone holds no primary control",
+          fix: found.length ? FIX.primaryMany : FIX.primaryNone,
+        });
+      }
+    }
+  }
+
+  // audit.neutral-gray: the OKLCH chroma of a declared surface's background and border colours stays
+  // within the declared maximum. The chroma is computed here from the computed sRGB colour with
+  // Bjorn Ottosson's OKLab matrices (https://bottosson.github.io/posts/oklab/); the colour's own
+  // channels are read, its alpha is not composited, and a fully transparent colour is skipped.
+  const neutralGray = checks["audit.neutral-gray"];
+  neutralGray.declared = declare.neutralSurfaces.length > 0;
+  if (neutralGray.declared) {
+    const srgbToLinear = (value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const oklabChroma = ({ r, g, b }) => {
+      const [lr, lg, lb] = [r, g, b].map(srgbToLinear);
+      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+      return Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+    };
+    const round4 = (value) => Math.round(value * 10000) / 10000;
+    const chromaOf = (color) => Math.round(oklabChroma(color) * 1e6) / 1e6; // 1e-6 absorbs the matrices' own rounding error on greys
+    const SIDES = ["top", "right", "bottom", "left"];
+    for (const entry of declare.neutralSurfaces) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.neutral-gray", entry.selector, "declare.neutralSurfaces selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const style = styleOf(el);
+        const read = [["background-color", style.backgroundColor]];
+        for (const side of SIDES) if (parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 && !/^(none|hidden)$/.test(style.getPropertyValue(`border-${side}-style`))) read.push([`border-${side}-color`, style.getPropertyValue(`border-${side}-color`)]);
+        const byColour = new Map(); // computed colour -> property names
+        for (const [name, value] of read) byColour.set(value, [...(byColour.get(value) || []), name]);
+        let measured = 0;
+        for (const [value, names] of byColour) {
+          const color = parseColor(value);
+          if (!color) {
+            unresolved("audit.neutral-gray", el, { expected: `a colour chroma can be read from ${names.join(", ")}`, actual: `${names.join(", ")} is ${value}, which the page cannot turn into sRGB`, message: `the colour of ${names.join(", ")} cannot be read`, fix: FIX.neutralTint });
+            measured += 1;
+            continue;
+          }
+          if (color.a === 0) continue;
+          measured += 1;
+          const chroma = chromaOf(color);
+          if (chroma <= entry.maxChroma) continue;
+          failed("audit.neutral-gray", el, {
+            expected: `${names.join(", ")} with an OKLCH chroma of at most ${entry.maxChroma}`,
+            actual: `${names.join(", ")} ${names.length > 1 ? "are" : "is"} ${value}, chroma ${round4(chroma)}; the maximum is ${entry.maxChroma}`,
+            message: `${names.join(", ")} is tinted: chroma ${round4(chroma)} is above ${entry.maxChroma}`,
+            fix: FIX.neutralTint,
+          });
+        }
+        if (measured) neutralGray.checked += 1;
+      }
+    }
+  }
+
+  // audit.text-wrap: the computed text-wrap of each declared element is the expected one.
+  const textWrap = checks["audit.text-wrap"];
+  textWrap.declared = declare.wrapText.length > 0;
+  if (textWrap.declared) {
+    for (const entry of declare.wrapText) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.text-wrap", entry.selector, "declare.wrapText selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const style = styleOf(el);
+        const actual = style.getPropertyValue("text-wrap") || style.getPropertyValue("text-wrap-style");
+        textWrap.checked += 1;
+        if (actual === entry.expect) continue;
+        failed("audit.text-wrap", el, {
+          expected: `text-wrap: ${entry.expect}`,
+          actual: `text-wrap: ${actual}`,
+          message: `text-wrap is ${actual}, not ${entry.expect}`,
+          fix: FIX.wrapStyle,
+        });
+      }
+    }
+  }
+
+  // audit.last-line: the last rendered line of each declared heading holds at least the declared
+  // number of characters. Each character (a grapheme, spaces not counted) is placed with a Range;
+  // the last line is the characters whose boxes share the lowest character's line. A transform on
+  // the element or an ancestor, a vertical writing mode, a heading with no rendered text, or one
+  // with more characters than the audit reads, cannot be judged and is indeterminate.
+  const lastLine = checks["audit.last-line"];
+  lastLine.declared = declare.headings.length > 0;
+  if (lastLine.declared) {
+    const MAX_LAST_LINE_CHARS = 2000;
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const turned = (el) => {
+      for (let node = el; node; node = node.parentElement) {
+        const style = styleOf(node);
+        if (style.transform !== "none" || style.rotate !== "none" || style.scale !== "none") return `${node === el ? "the heading has" : `${selectorOf(node)} has`} a transform`;
+      }
+      return null;
+    };
+    for (const entry of declare.headings) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.last-line", entry.selector, "declare.headings selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        lastLine.checked += 1;
+        const cannot = (actual, message) => unresolved("audit.last-line", el, { expected: `a last line that can be read from ${entry.selector}`, actual, message, fix: FIX.lastLineUnread });
+        const reason = turned(el);
+        if (reason) { cannot(reason, `the last line cannot be judged: ${reason}, and a transform changes the measured boxes`); continue; }
+        if (styleOf(el).writingMode !== "horizontal-tb") { cannot(`writing-mode is ${styleOf(el).writingMode}`, "the last line cannot be judged: the writing mode is not horizontal"); continue; }
+        if (el.textContent.length > MAX_LAST_LINE_CHARS) { cannot(`more than ${MAX_LAST_LINE_CHARS} characters`, `the last line cannot be judged: the element holds more than ${MAX_LAST_LINE_CHARS} characters`); continue; }
+        const marks = [];
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const { segment, index } of segmenter.segment(node.data)) {
+            if (!/\S/.test(segment)) continue;
+            range.setStart(node, index);
+            range.setEnd(node, index + segment.length);
+            const box = [...range.getClientRects()].find((rect) => rect.width > 0 && rect.height > 0);
+            if (box) marks.push({ segment, top: box.top, bottom: box.bottom });
+          }
+        }
+        if (!marks.length) { cannot("no rendered text", "the last line cannot be judged: the element has no rendered text"); continue; }
+        const lowest = marks.reduce((best, mark) => (mark.top + mark.bottom > best.top + best.bottom ? mark : best));
+        const online = marks.filter((mark) => Math.min(mark.bottom, lowest.bottom) - Math.max(mark.top, lowest.top) >= 0.5 * Math.min(mark.bottom - mark.top, lowest.bottom - lowest.top));
+        if (online.length >= entry.minLastLineChars) continue;
+        const text = online.map((mark) => mark.segment).join("");
+        failed("audit.last-line", el, {
+          expected: `at least ${entry.minLastLineChars} character${entry.minLastLineChars === 1 ? "" : "s"} on the last line`,
+          actual: `the last line holds ${online.length} character${online.length === 1 ? "" : "s"}: ${JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text)}`,
+          message: `the last line holds ${online.length} character${online.length === 1 ? "" : "s"}, fewer than ${entry.minLastLineChars}`,
+          fix: FIX.lastLine,
+        });
+      }
+    }
+  }
+
+  // audit.touch-hover: every :hover rule that can restyle a declared element sits inside
+  // @media (hover: hover), read from the style sheets' rules (the hover is not performed); with
+  // expectTapHighlight "none", the computed -webkit-tap-highlight-color must also be transparent.
+  // A :hover rule is matched with :hover read as always true and pseudo-elements left off; a media
+  // query list counts when every query in it holds (hover: hover) and none is negated.
+  const touchHover = checks["audit.touch-hover"];
+  touchHover.declared = declare.touch.length > 0;
+  if (touchHover.declared) {
+    const hoverRules = []; // { selector, guarded }
+    const unreadable = [];
+    const guards = (mediaText) => mediaText.split(",").every((query) => /\(\s*hover\s*:\s*hover\s*\)/i.test(query) && !/\bnot\b/i.test(query));
+    const joinNested = (selector, parent) => (parent ? (selector.includes("&") ? selector.replace(/&/g, `:is(${parent})`) : `${parent} ${selector}`) : selector);
+    const collect = (rules, guarded, parent) => {
+      for (const rule of rules) {
+        if (typeof rule.selectorText === "string") {
+          const full = joinNested(rule.selectorText, parent);
+          if (/:hover/i.test(full) && rule.style.length) hoverRules.push({ selector: full, guarded });
+          collect(rule.cssRules || [], guarded, full);
+        } else if (rule.constructor.name === "CSSNestedDeclarations") {
+          if (parent && /:hover/i.test(parent) && rule.style.length) hoverRules.push({ selector: parent, guarded });
+        } else if (rule.styleSheet) {
+          collect(rule.styleSheet.cssRules, guarded || (Boolean(rule.media?.mediaText) && guards(rule.media.mediaText)), parent);
+        } else if (rule.cssRules) {
+          collect(rule.cssRules, guarded || (rule.constructor.name === "CSSMediaRule" && guards(rule.media.mediaText)), parent);
+        }
+      }
+    };
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+      try {
+        collect(sheet.cssRules, Boolean(sheet.media?.mediaText) && guards(sheet.media.mediaText), "");
+      } catch {
+        // A sheet that did not load (a missing file) throws the same way and applies no rule; only a sheet
+        // served from another http(s) origin is a sheet the page could not read.
+        if (/^https?:/.test(sheet.href || "") && new URL(sheet.href).origin !== location.origin) unreadable.push(sheet.href);
+      }
+    }
+    for (const href of unreadable) {
+      unresolved("audit.touch-hover", null, { selector: href, expected: "a style sheet whose rules the page can read", actual: `${href} cannot be read`, message: `the :hover rules of ${href} cannot be read`, fix: FIX.touchSheet });
+    }
+    const splitList = (text) => {
+      const parts = [];
+      let depth = 0;
+      let from = 0;
+      for (let at = 0; at < text.length; at += 1) {
+        if ("([".includes(text[at])) depth += 1;
+        else if (")]".includes(text[at])) depth -= 1;
+        else if (text[at] === "," && depth === 0) { parts.push(text.slice(from, at)); from = at + 1; }
+      }
+      parts.push(text.slice(from));
+      return parts;
+    };
+    const hoverMatches = (el, selector) => splitList(selector).some((part) => {
+      if (!/:hover/i.test(part)) return false;
+      try {
+        return el.matches(part.replace(/::?(before|after|first-line|first-letter|marker|placeholder|selection)\b/gi, "").replace(/:hover/gi, ":is(*)"));
+      } catch {
+        return false;
+      }
+    });
+    for (const entry of declare.touch) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.touch-hover", entry.selector, "declare.touch selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        touchHover.checked += 1;
+        const loose = hoverRules.filter((rule) => !rule.guarded && hoverMatches(el, rule.selector));
+        if (loose.length) {
+          failed("audit.touch-hover", el, {
+            expected: "every :hover rule that restyles the element inside @media (hover: hover)",
+            actual: `${loose[0].selector} is outside @media (hover: hover)${loose.length > 1 ? `, and ${loose.length - 1} more :hover rule${loose.length > 2 ? "s" : ""}` : ""}`,
+            message: "the :hover style is not limited to devices that hover",
+            fix: FIX.touchHover,
+          });
+        }
+        if (entry.expectTapHighlight === "none") {
+          const value = styleOf(el).getPropertyValue("-webkit-tap-highlight-color");
+          const color = parseColor(value);
+          if (!color) unresolved("audit.touch-hover", el, { expected: "a -webkit-tap-highlight-color the page can read", actual: `-webkit-tap-highlight-color is ${value}`, message: "the tap highlight colour cannot be read", fix: FIX.tapHighlight });
+          else if (color.a !== 0) {
+            failed("audit.touch-hover", el, {
+              expected: "-webkit-tap-highlight-color: transparent",
+              actual: `-webkit-tap-highlight-color is ${value}`,
+              message: "the tap highlight is not transparent",
+              fix: FIX.tapHighlight,
+            });
+          }
         }
       }
     }
