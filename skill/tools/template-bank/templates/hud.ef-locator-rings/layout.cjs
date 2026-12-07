@@ -6,10 +6,10 @@
 // share of the short side S; weights are px at a 1080 short side. spin and progress are the motion.
 // Under the rings sits a backdrop (the chart ground, a floor grid on the rings' own plane, a torn haze,
 // or nothing). The rings are a light: the backdrop is shaded towards black and comes back to full
-// brightness in a wide soft pool around them. Then come route lines through the centre and links out
-// to small end markers; the filmed-screen finish wraps all of it. Tilted, the set is seen through a
-// lens (fov), and with depth the rings sit on a bowl, the widest floating highest and nearest the
-// lens, so the set reads as sunk into the ground.
+// brightness in a wide soft pool around them, so the picture is dark far off and bright near the
+// rings. Then come route lines through the centre and links out to small end markers; the
+// filmed-screen finish wraps all of it. Tilted, the set is seen through a lens (fov); the rings stay
+// concentric on the one plane.
 
 const rings = require("../../parts/rings.cjs");
 const routes = require("../../parts/routes.cjs");
@@ -29,7 +29,7 @@ module.exports = function layout(d) {
   const cx = p.cx * W;
   const cy = p.cy * H;
   const box = [0, 0, W, H];
-  const view = { cx, cy, ref: Math.max(R, p.range * R), base: p.inner * R, tilt: p.tilt, fov: p.fov, depth: p.depth * R, skew: p.skew };
+  const view = { cx, cy, tilt: p.tilt, fov: p.fov };
   const P = rings.projector({ ...view, box });
   finish.draw(d, box, { amount: p.finish, unit: u, seed: d.seed }, () => {
   if (p.backdrop === "chart") {
@@ -40,9 +40,9 @@ module.exports = function layout(d) {
     if (p.backdrop === "haze") haze.draw(d, box, { seed: d.seed, role: "mark", amount: 0.4, cover: 0.48, scale: 0.6, tear: 0.12, blur: 4 * u });
     if (p.backdrop === "floor") rings.floor(d, box, { ...view, floor: { pitch: p.floor_pitch * R, extent: 11 * R, weight: Math.max(0.2, 1.4 * u), role: "grid", opacity: 0.75, bands: 5 } });
   }
-  // the rings' light: a disc of light_reach R on the plane, as the camera sees it
+  // the rings' light: as wide and as flat as a disc of light_reach R on the plane looks, centred on the rings
   const pool = p.light > 0 ? P.disc(p.light_reach * R) : null;
-  if (p.ground !== "none") light.draw(d, box, { amount: p.light, ambient: p.ambient, mottle: 0.7 * p.finish, unit: u, seed: d.seed, lights: pool ? [{ x: pool.x, y: pool.y, r: pool.rx, ry: pool.ry, strength: 1, role: p.ring_role }] : [] });
+  if (pool && p.ground !== "none") light.draw(d, box, { amount: p.light, ambient: p.ambient, lights: [{ x: cx, y: cy, r: pool.rx, ry: pool.ry, strength: 1, role: p.ring_role }] });
   if (p.routes + p.links > 0) {
     routes.draw(d, box, { seed: d.seed, cx, cy, count: p.routes, links: p.links, heading: p.route_heading, radiusMin: 2.4, radiusMax: 4.2, weight: 2.6 * u, hairline: Math.max(0.2, 1.1 * u), edge: 2.2 * u, marker: 9 * u, arrow: 22 * u });
   }

@@ -3,9 +3,8 @@
 // Lights over a dark ground: everything drawn before this part is shaded towards black, down to
 // `ambient` of its brightness, each light opens a wide soft hole in that shade so the lines under it
 // come back to full brightness, and a faint pool of the light's own colour lifts the ground around it.
-// `mottle` lays slow uneven patches over the ground, darker and a little lighter, as an unevenly lit
-// screen has; it needs no light. Draw the ground first, then this part, then the things that emit, so
-// the emitters stay unshaded and unmottled.
+// Far from a light the picture is dark, near it bright. Draw the ground first, then this part, then
+// the things that emit, so the emitters stay unshaded.
 // opts.lights: [{ x, y, r, ry (defaults to r; shorter for a light lying on a tilted plane),
 // strength 0..1, role (palette role of the pool) }]. `amount` scales the shade and the pools together,
 // so a pulse or a power-on is one parameter per frame.
@@ -14,11 +13,9 @@ const { f1, partOptions } = require("../layout-kit.cjs");
 
 const params = {
   amount: { min: 0, max: 1, default: 1 },
-  ambient: { min: 0, max: 1, default: 0.75 },  // brightness the unlit ground keeps (1 = no shade)
-  pool: { min: 0, max: 1, default: 0.05 },     // opacity of the colour pool at a light's centre
+  ambient: { min: 0, max: 1, default: 0.55 },  // brightness the unlit ground keeps (1 = no shade)
+  pool: { min: 0, max: 1, default: 0.09 },     // opacity of the colour pool at a light's centre
   poolReach: { min: 0.05, max: 2, default: 0.4 }, // pool radius over the light's radius
-  mottle: { min: 0, max: 1, default: 0 },      // strength of the uneven dark and light patches
-  unit: { min: 0.05, max: 8, default: 1 },     // short side / 1080; sizes the patches
 };
 
 const key = (d) => d.m.id.replace(/[^a-z0-9]+/gi, "-");
@@ -48,16 +45,6 @@ function draw(d, box, opts = {}) {
     }).join("");
     d.def(`<mask id="shade-${id}" maskUnits="userSpaceOnUse" ${full}><rect ${full} fill="#FFFFFF"/>${holes}</mask>`);
     d.raw(`<rect ${full} fill="#000000" opacity="${shade.toFixed(3)}" mask="url(#shade-${id})" data-part="light-shade"/>`);
-  }
-  if (o.mottle > 0) {
-    const seed = Math.abs(Math.round(opts.seed ?? 1)) % 9973;
-    const patches = (name, fx, fy, offset, values) => {
-      d.def(`<filter id="${name}-${id}" ${full} filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${(fx / o.unit).toFixed(5)} ${(fy / o.unit).toFixed(5)}" numOctaves="3" seed="${seed + offset}"/><feColorMatrix type="matrix" values="${values}"/></filter>`);
-      return `filter="url(#${name}-${id})" data-part="light-mottle"`;
-    };
-    // black whose alpha follows a low-frequency noise, then fainter white patches between
-    d.raw(`<rect ${full} fill="#000000" opacity="${o.mottle.toFixed(3)}" ${patches("mottle", 0.0042, 0.0075, 5, "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 -2.6")}/>`);
-    d.raw(`<rect ${full} fill="#FFFFFF" opacity="${(0.2 * o.mottle).toFixed(3)}" ${patches("lift", 0.0036, 0.0085, 23, "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 5 0 0 -2.45")}/>`);
   }
   const pool = o.pool * o.amount;
   if (pool > 0) {

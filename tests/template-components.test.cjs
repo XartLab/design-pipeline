@@ -227,33 +227,29 @@ test("motion markup fails the check as unsupported-geometry with a parameter fix
   }
 });
 
-test("the locator's light, lens and depth are parameters: 0 leaves the flat, unlit drawing", () => {
+test("the locator's light and lens are parameters: 0 leaves the flat, unlit drawing", () => {
   const id = "hud.ef-locator-rings";
   const part = (svg, name) => [...svg.matchAll(new RegExp(`<[a-z]+ [^>]*data-part="${name}"[^>]*>`, "g"))].map((m) => m[0]);
   const lit = bank.render(id, { state: "flat" }).svg;
   assert.equal(part(lit, "light-shade").length, 1, "one shade over the ground");
   assert.equal(part(lit, "light-pool").length, 1, "one pool, around the rings");
-  assert.equal(part(lit, "light-mottle").length, 2, "uneven dark and light patches lie on the ground");
   assert.ok(lit.indexOf('data-part="light-shade"') < lit.indexOf('data-part="rings"'), "the rings are drawn over the shade, unshaded");
-  assert.ok(lit.lastIndexOf('data-part="light-mottle"') < lit.indexOf('data-part="rings"'), "and over the patches, so they stay bright");
   const dark = bank.render(id, { state: "flat", params: { light: "0" } }).svg;
   assert.equal(part(dark, "light-shade").length + part(dark, "light-pool").length, 0, "light 0 draws no shade and no pool");
   const half = bank.render(id, { state: "flat", params: { light: "0.5" } }).svg;
-  assert.match(part(half, "light-shade")[0], /opacity="0\.125"/, "light scales the shade: (1 - ambient 0.75) x 0.5");
-  const bare = bank.render(id, { state: "bare" }).svg;
-  assert.equal(part(bare, "light-shade").length + part(bare, "light-mottle").length, 0, "the bare overlay shades nothing");
-  // depth: the range ring's centre parts from the inner ring's; depth 0 puts them back on one centre
+  assert.match(part(half, "light-shade")[0], /opacity="0\.225"/, "light scales the shade: (1 - ambient 0.55) x 0.5");
+  assert.equal(part(bank.render(id, { state: "bare" }).svg, "light-shade").length, 0, "the bare overlay shades nothing");
+  // the rings are concentric on one plane: through the lens every whole ring is centred on one vertical line
   const centre = (tag) => { const pts = [...tag.match(/ d="([^"]+)"/)[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]); const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
   const spread = (svg) => { const rings = part(svg, "ring").filter((tag) => /Z"/.test(tag)).map(centre); const xs = rings.map((c) => c[0]); return Math.max(...xs) - Math.min(...xs); };
-  const sunk = bank.render(id, { state: "tilted" });
-  assert.ok(spread(sunk.svg) > 0.3 * sunk.params.radius * 1080, `tilted: ring centres part sideways by ${spread(sunk.svg).toFixed(1)}px`);
-  assert.ok(spread(bank.render(id, { state: "tilted", params: { depth: "0" } }).svg) < 1, "depth 0: every ring is centred on one vertical line");
+  assert.ok(part(bank.render(id, { state: "tilted" }).svg, "ring").filter((tag) => /Z"/.test(tag)).length >= 3, "tilted draws the outer, range and inner rings whole");
+  assert.ok(spread(bank.render(id, { state: "tilted" }).svg) < 1, `tilted: ring centres part sideways by ${spread(bank.render(id, { state: "tilted" }).svg).toFixed(2)}px`);
   // lens: where the camera looks a ring keeps its width, its near half grows and its far half shrinks,
   // so its box sits below the mark; without a lens the box is centred on the mark
   const boxY = (svg) => centre(part(svg, "ring").filter((tag) => /Z"/.test(tag))[0])[1];
   const mark = 0.32 * 1080;
-  const none = boxY(bank.render(id, { state: "tilted", params: { depth: "0", range: "0", fov: "0" } }).svg);
-  const lens = boxY(bank.render(id, { state: "tilted", params: { depth: "0", range: "0" } }).svg);
+  const none = boxY(bank.render(id, { state: "tilted", params: { range: "0", fov: "0" } }).svg);
+  const lens = boxY(bank.render(id, { state: "tilted", params: { range: "0" } }).svg);
   assert.ok(Math.abs(none - mark) < 1, `no lens: the outer ring is centred on the mark (${none.toFixed(1)})`);
   assert.ok(lens - mark > 4, `lens: the outer ring's box sits ${(lens - mark).toFixed(1)}px below the mark`);
   // nothing is drawn behind the lens, so no coordinate runs away

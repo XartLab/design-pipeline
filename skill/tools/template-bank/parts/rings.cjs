@@ -5,11 +5,9 @@
 // square grid on the same plane. `tilt` is how far the plane leans back where the camera looks at the
 // centre (0 = straight down). `fov` is the lens angle over the short side of the box: 0 is an
 // orthographic view; with a lens the camera stands where the centre keeps its size, so near parts
-// grow, far parts shrink, the floor runs to a horizon and anything behind the lens is cut off. With
-// `depth` the rings sit on a bowl: each floats above the plane by depth x (its share of the way from
-// `base` to the largest radius) squared, so the widest ring hangs highest and nearest the lens, and
-// the set reads as sunk. `skew` leans the bowl's axis sideways. Spokes, ticks and the floor stay on
-// the plane. Radii and lengths are canvas pixels in the plane; stroke widths stay screen pixels.
+// grow, far parts shrink, the floor runs to a horizon and anything behind the lens is cut off.
+// Everything lies on the one plane, so the rings stay concentric. Radii and lengths are canvas pixels
+// in the plane; stroke widths stay screen pixels.
 
 const { f1, partOptions } = require("../layout-kit.cjs");
 const { hash } = require("./contours.cjs");
@@ -19,8 +17,6 @@ const params = {
   fov: { min: 0, max: 110, default: 0 },         // lens angle over the short side, degrees; 0 = orthographic
   glow: { min: 0, max: 1, default: 0 },          // halo strength around the rings
   glowRadius: { min: 0, max: 40, default: 4 },    // halo blur, px
-  depth: { min: 0, max: 4000, default: 0 },      // height of the largest ring above the plane, px
-  skew: { min: -70, max: 70, default: 0 },       // sideways lean of the bowl's axis, degrees
 };
 const MARKS = ["hexagram", "triangle", "dot", "none"];
 
@@ -28,12 +24,10 @@ const MARKS = ["hexagram", "triangle", "dot", "none"];
 // it, all relative to the centre, which lands on screen at (cx, cy). The optical axis runs through
 // the middle of the box, so a centre set off the middle is seen off-axis, as a lens would see it.
 // P.point(p) is the screen point, or null behind the lens; P.path(points, closed) is path data with
-// the part behind the lens cut off; P.ring(r, a, ring = r) is the point of radius r at plane angle a,
-// lifted to the height of `ring` on the bowl.
-function projector({ cx, cy, tilt, fov = 0, ref, depth = 0, skew = 0, base = 0, box }) {
+// the part behind the lens cut off; P.ring(r, a) is the point of radius r at plane angle a.
+function projector({ cx, cy, tilt, fov = 0, box }) {
   const el = ((90 - tilt) * Math.PI) / 180; // elevation of the ray to the centre over the plane
   const se = Math.sin(el); const ce = Math.cos(el);
-  const lean = Math.tan((skew * Math.PI) / 180);
   let space; let screen; let near;
   if (fov > 0) {
     const [bx, by, bw, bh] = box;
@@ -74,8 +68,7 @@ function projector({ cx, cy, tilt, fov = 0, ref, depth = 0, skew = 0, base = 0, 
     }
     return runs.filter((r) => r.length > 1).map((r) => `M${r.map((c) => { const [x, y] = screen(c); return `${f1(x)} ${f1(y)}`; }).join("L")}`).join("");
   };
-  P.lift = (r) => (depth > 0 && ref > base && r > base ? depth * Math.min(1, (r - base) / (ref - base)) ** 2 : 0);
-  P.ring = (r, a, ring = r) => { const z = P.lift(ring); return [r * Math.cos(a) + z * lean, r * Math.sin(a), z]; };
+  P.ring = (r, a) => [r * Math.cos(a), r * Math.sin(a), 0];
   // screen box of a circle of radius r lying on the plane: { x, y, rx, ry }, or null when none of it shows
   P.disc = (r) => {
     const pts = Array.from({ length: 48 }, (_, i) => P.point([r * Math.cos((i / 24) * Math.PI), r * Math.sin((i / 24) * Math.PI), 0])).filter(Boolean);
@@ -162,7 +155,7 @@ function trianglesPath(P, t) {
   return Array.from({ length: t.count }, (_, k) => {
     const a = deg((t.phase || 0) + (k * 360) / t.count);
     const tip = a + t.size / 2 / t.r; const back = a - t.size / 2 / t.r;
-    const path = P.path([P.ring(t.r, tip), P.ring(t.r + t.size * 0.55, back, t.r), P.ring(t.r - t.size * 0.55, back, t.r)], true);
+    const path = P.path([P.ring(t.r, tip), P.ring(t.r + t.size * 0.55, back), P.ring(t.r - t.size * 0.55, back)], true);
     return path.endsWith("Z") ? path : ""; // a triangle the lens cuts is left out
   }).join("");
 }
@@ -176,7 +169,7 @@ function markPaths(cx, cy, { kind, size, spin }) {
   return kind === "hexagram" ? { fill, outline: polyline(tri(size * 0.75, spin + 180), true) } : { fill };
 }
 
-const view = (box, opts, o) => projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, fov: o.fov, ref: opts.ref || Math.min(box[2], box[3]) / 4, depth: o.depth, skew: o.skew, base: opts.base || 0, box });
+const view = (box, opts, o) => projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, fov: o.fov, box });
 
 // The floor grid alone, on the plane of the rings drawn with the same opts. opts.floor: see floorPaths.
 function floor(d, box, opts = {}) {
@@ -185,9 +178,8 @@ function floor(d, box, opts = {}) {
   bands.forEach((path, k) => { if (path) stroke(d, path, { role: opts.floor.role, weight: opts.floor.weight, opacity: (opts.floor.opacity ?? 0.7) * (1 - k / bands.length) }, "floor"); });
 }
 
-// The whole set. opts: { cx, cy, ref, base, tilt, fov, depth, skew, glow, glowRadius, rings: [...],
-// ticks, spokes, triangles, mark: { kind, size, spin, role, outlineRole, weight } }. base: the radius
-// the bowl starts to rise from (the inner ring).
+// The whole set. opts: { cx, cy, tilt, fov, glow, glowRadius, rings: [...], ticks, spokes, triangles,
+// mark: { kind, size, spin, role, outlineRole, weight } }
 function draw(d, box, opts = {}) {
   const o = partOptions("rings", params, opts);
   const P = view(box, opts, o);

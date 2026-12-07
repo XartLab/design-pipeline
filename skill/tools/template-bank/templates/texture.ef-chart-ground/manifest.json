@@ -88,7 +88,7 @@
       "note": "contour feature size, share of the short side"
     },
     "contour_opacity": {
-      "default": 0.85,
+      "default": 1,
       "min": 0,
       "max": 1,
       "class": "decoration",
@@ -208,7 +208,7 @@
       "min": 0,
       "max": 1,
       "class": "decoration",
-      "note": "filmed-screen finish over every layer: a tight bloom, a soft light spread around every line, soft edges, colour fringe, slow uneven dark and light patches on the ground, scan lines, dust and vignette; 0 = the clean vector drawing"
+      "note": "filmed-screen finish over every layer: a tight bloom, a soft light spread around every line, soft edges, colour fringe, a contrast curve, scan lines, dust and vignette; 0 = the clean vector drawing"
     }
   },
   "slots": {},

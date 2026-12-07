@@ -15,12 +15,13 @@ const params = {
   bloom: { min: 0, max: 2, default: 0.3 },        // strength of the wide halo around bright strokes
   bloomRadius: { min: 1, max: 80, default: 8 },  // blur of the wide halo, px
   soften: { min: 0, max: 6, default: 0.8 },       // blur of every edge, px
-  diffusion: { min: 0, max: 4, default: 0.75 },   // light every line spreads around itself
+  diffusion: { min: 0, max: 4, default: 0.6 },    // light every line spreads around itself
   diffusionRadius: { min: 0.5, max: 40, default: 5 }, // blur of that spread, px
   fringe: { min: 0, max: 12, default: 1.1 },      // sideways split of red and blue, px
   scan: { min: 0, max: 1, default: 0.11 },        // darkness of the scan lines
   scanPitch: { min: 2, max: 80, default: 11 },    // px between scan lines
-  vignette: { min: 0, max: 1, default: 0.4 },    // darkness of the corners
+  contrast: { min: 0, max: 1, default: 0.3 },     // pulls dark ground down and lines up, about a dark pivot
+  vignette: { min: 0, max: 1, default: 0.6 },    // darkness of the corners
   dust: { min: 0, max: 1, default: 0.085 },        // brightness of the dust patches and grain
 };
 
@@ -50,7 +51,9 @@ function open(d, box, opts = {}) {
     // diffusion: what is brighter than the ground spreads a soft light around itself
     + '<feComponentTransfer in="c" result="dh"><feFuncR type="linear" slope="1.3" intercept="-0.17"/><feFuncG type="linear" slope="1.3" intercept="-0.17"/><feFuncB type="linear" slope="1.3" intercept="-0.17"/></feComponentTransfer><feColorMatrix in="dh" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.2 1.5 0.3 0 0" result="dl"/>'
     + `<feGaussianBlur in="dl" stdDeviation="${f1(o.diffusionRadius * u)}" result="db"/><feComposite in="db" in2="c" operator="arithmetic" k2="${(o.diffusion * a).toFixed(2)}" k3="1" result="cd"/>`
-    + '<feComposite in="wide" in2="cd" operator="arithmetic" k2="1" k3="1" result="w"/><feComposite in="tight" in2="w" operator="arithmetic" k2="1" k3="1"/>'
+    + '<feComposite in="wide" in2="cd" operator="arithmetic" k2="1" k3="1" result="w"/><feComposite in="tight" in2="w" operator="arithmetic" k2="1" k3="1" result="lit"/>'
+    // contrast about a pivot a little above the ground tone: the ground sinks, the lines rise
+    + `<feComponentTransfer in="lit">${["R", "G", "B"].map((ch) => `<feFunc${ch} type="linear" slope="${(1 + o.contrast * a).toFixed(3)}" intercept="${(-0.15 * o.contrast * a).toFixed(4)}"/>`).join("")}</feComponentTransfer>`
     + "</filter>");
   d.raw(`<g data-part="finish" filter="url(#${id})">`);
   return o;

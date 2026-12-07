@@ -12,7 +12,6 @@ const grid = require("../../parts/grid.cjs");
 const arcs = require("../../parts/arcs.cjs");
 const markers = require("../../parts/markers.cjs");
 const finish = require("../../parts/finish.cjs");
-const light = require("../../parts/light.cjs");
 
 const KINDS = { chart: ["square", "square", "box", "box", "cross", "tripair", "boxcross"], sparse: ["dotbox", "tri", "cross"] };
 const ACCENT = { chart: "bar", sparse: "tri" };
@@ -43,10 +42,6 @@ function layers(d, p) {
 
 module.exports = function layout(d) {
   const { W, H, p } = d;
-  const u = Math.min(W, H) / 1080;
-  finish.draw(d, [0, 0, W, H], { amount: p.finish, unit: u, seed: d.seed }, () => {
-    layers(d, p);
-    if (p.ground !== "none") light.draw(d, [0, 0, W, H], { mottle: 0.7 * p.finish, unit: u, seed: d.seed });
-  });
+  finish.draw(d, [0, 0, W, H], { amount: p.finish, unit: Math.min(W, H) / 1080, seed: d.seed }, () => layers(d, p));
 };
 module.exports.layers = layers;
