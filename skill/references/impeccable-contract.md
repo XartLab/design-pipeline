@@ -4,7 +4,7 @@ This is the design-pipeline adaptation of the upstream Impeccable skill. It is a
 not a vendored copy of the upstream prompt. The upstream visual skin is not a default theme.
 
 - Source: `https://github.com/pbakaus/impeccable`
-- Reviewed revision: `fd00b34ef636a3b69b82e500b18370664dc9274e`
+- Reviewed revision: `d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8`
 - Reviewed: `2026-11-12`
 
 ## Authority and intent

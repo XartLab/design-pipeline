@@ -1,12 +1,34 @@
 # Agent Skills
 
-A curated collection of **agent skills** for designers and builders using **Codex**, **Claude**, **Cursor**, and other AI coding agents to build rich user interfaces, playable games, frontend systems, agent loops, automations, and reusable workflows.
+These are the skills I open sourced from my landing pages, games and films. Give a linked `SKILL.md` to Codex, Claude Code or Cursor with the page or scene you want to build.
 
-![Aura Build super prompt workflow](assets/aura-build-superprompt.gif)
+![Exuvia in the rain and Folvra’s coin handoff above Saltmere’s coastal atlas and the Cloud Pass motorbike ride](assets/landing-page-skills.gif)
 
-Use these skills with **Codex**, **Claude Design**, [**Aura Build**](https://aura.build), **Lovable**, and the rest of your agent stack to turn references into prompts, generate detailed landing pages, build playable Three.js systems, and create reusable implementation workflows.
+## Skills from the cover
 
-Start with the flagship web-design workflow:
+| Try the page | How I made it | Open-source skills |
+| --- | --- | --- |
+| [Exuvia](https://threeui.com/exuvia) | I used GPT-6.2 Astra on Extra High to code a 3D robot that follows the cursor and scans the interface. Rain collects on the glass buttons and drips off. | [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md) · [Rain on Controls](agent-skills/web-design/rain-on-controls/SKILL.md) |
+| [Folvra](https://threeui.com/folvra) | I designed the ledger with Seedream 5.0 Pro, then used Seedream 5.5 for transparent PNG layers. The layers let me animate the drawings and reveal their ink on hover. | [Animate Ink Landscapes](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · [Reveal Ink on Hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md) |
+| [Saltmere](https://threeui.com/saltmere) | A coastal field station with 3D instruments, a crane that dissolves into particles and interactive terrain maps. I had a working prototype in 30 minutes. The finished page took about 20 hours of agent time over four days. | [Hover Particle Dissolve](agent-skills/3d/hover-particle-dissolve/SKILL.md) · [Interactive Topography](agent-skills/3d/interactive-topography/SKILL.md) |
+| [Cloud Pass](https://threeui.com/cloud-pass) | I built an endless Three.js motorcycle ride over a few days. Short stretches of road repeat while the distant hills move slowly. A scroll-controlled fisheye widens the view around the rider. | [Endless Riding Parallax](agent-skills/3d/endless-riding-parallax/SKILL.md) · [Scroll Fisheye Dolly Zoom](agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md) |
+
+## Recently added
+
+- **Dec 7 · Weekly Project Roundup.** Reuse four launch videos in a 4K60 grid and write one post with a live demo link for each experiment. [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md)
+
+- **Dec 5 · Bellwater.** Cast from shore, grow crops and cook what you bring home. Each skill includes a small JavaScript example with tests. [Fishing](agent-skills/game-development/build-game-fishing/SKILL.md) · [Farming](agent-skills/game-development/build-game-farming/SKILL.md) · [Cooking](agent-skills/game-development/build-game-cooking/SKILL.md)
+- **Dec 5 · Exuvia.** Bend a moving scene through wet glass, give falling snow depth, and time a robot’s eye beam to the reveal of an inspection panel. [Refract Rain Glass](agent-skills/web-design/refract-rain-glass/SKILL.md) · [Render Depth Snow](agent-skills/web-design/render-depth-snow/SKILL.md) · [Project Scan UI](agent-skills/web-design/project-scan-ui/SKILL.md)
+- **Dec 5 · Techniques Short.** Turn a finished project into a vertical “how I made this” video. Show each technique on the working demo, with the original prompt and captions timed to the narration. [Techniques Short](agent-skills/video-editing/techniques-short/SKILL.md)
+- **Dec 4 · Stillhertz.** Relight a portrait on hover, send a ripple through a photo grid or draw a map in wet ink as it scrolls into view. [Relight Windblown Portraits](agent-skills/web-design/relight-windblown-portraits/SKILL.md) · [Create Photo Grid Ripples](agent-skills/web-design/create-photo-grid-ripples/SKILL.md) · [Paint Ink on Scroll](agent-skills/web-design/paint-ink-on-scroll/SKILL.md)
+- **Dec 4 · Brackenmere.** Build first-person sword and spell controls, then show the player’s position on an illustrated map. [First-Person Spellblade](agent-skills/game-development/build-first-person-spellblade/SKILL.md) · [Elemental Spells](agent-skills/game-combat/build-elemental-spells/SKILL.md) · [Wayfinder HUD](agent-skills/game-development/build-wayfinder-hud/SKILL.md)
+- **Dec 4 · What the Hand Remembers.** Animate a hand gripping a prop, stage a first-person camera move and carry a cut through a reflection. [Eight procedural filmmaking skills](agent-skills/procedural-film/README.md)
+- **Dec 2 · Folvra.** Draw a landscape in ink, then reveal the linework under a painted illustration as the pointer moves. [Animate Ink Landscapes](agent-skills/web-design/animate-ink-landscapes/SKILL.md) · [Reveal Ink on Hover](agent-skills/web-design/reveal-ink-on-hover/SKILL.md)
+
+[Browse all skills by category](agent-skills/) · [Runnable demos and recreation prompts](DEMOS.md) · [Screenshot gallery](SCREENSHOTS.md)
+
+<details>
+<summary>Earlier capture and prompting workflows</summary>
 
 1. **[Video to Super Prompt](agent-skills/codex/video-to-superprompt/SKILL.md)**
    Turns a screen recording of a design, landing page, or animation into a super detailed prompt that Fable 5 can use to one-shot HTML.
@@ -17,11 +39,10 @@ Start with the flagship web-design workflow:
 4. **[Daily UI Inspiration](agent-skills/codex/daily-ui-inspiration-capture/SKILL.md)**
    Combines browsing, capture, reference study, and prompt generation into a useful agent loop that turns strong landing pages into detailed prompt packs.
 
-These are portable agent skill folders: concise `SKILL.md` playbooks with optional references, articles, scripts, and assets. The goal is simple: turn good prompts, workflows, style systems, capture recipes, and debugging habits into versioned files an agent can load and follow.
+</details>
 
-Portable by default. Each skill should work for any user, repo, or workspace unless the user supplies project-specific context through local agent instructions.
-
-Browse [all runnable demos and recreation prompts](DEMOS.md).
+<details>
+<summary>Skill guides, agent setup and library index</summary>
 
 ## Image-to-code landing pages
 
@@ -274,6 +295,10 @@ agent-skills/
       example/
     tiktok-post/
       SKILL.md
+    weekly-project-roundup/
+      SKILL.md
+      REFERENCES.md
+      scripts/
   ui/
     design-first-ui-prompting/
       SKILL.md
@@ -357,7 +382,7 @@ Conventions:
 
 ## Current library
 
-This snapshot contains **270 skills** across eleven categories.
+This snapshot contains **274 skills** across twelve categories.
 
 Use `find agent-skills -name SKILL.md | sort` for the source of truth.
 
@@ -436,7 +461,9 @@ Image sourcing, video and likeness skills:
 - `html-reel` - turn a tweet, video or landing page into a 9:16 reel with every cut on a word.
 - `url-to-motion-design` - turn a launch film or post at a URL into Fil HTML motion scenes.
 
-### Video editing (11)
+### Video editing (12)
+
+- [Weekly Project Roundup](agent-skills/video-editing/weekly-project-roundup/SKILL.md) — Pair four URL-first project descriptions with a 2×2 video assembled from their original recordings.
 
 - `genjutsu-scene` - a scene of yourself inside a game, three.js or Blender world, in its costume and light, saying your line with your own face and voice: your HeyGen Avatar 6 twin drives Genjutsu motion transfer, Sync Lipsync 3 on your voice, a 4K60 insert, blind judges.
 - `landing-page-to-tutorial` - the whole chain for a 15 to 25 minute YouTube tutorial that starts by designing and building landing pages with a coding model: fourteen setup questions first, then the plan, page prompts in a fixed order, builds with a logged trail, real demos at 4K60, a script from checked facts, a film that is a demo and not a presentation, export checks, the free pack, release, the short and the posts, handing each stage to the skill that owns it.
@@ -584,7 +611,18 @@ How to work with agents on a real project: the rules repeated in every thread, t
 - `workflow-ship-change` - ship every change: screenshots, changelog, tests, own files only, fast-forward push, draft-then-live publish, measured sizes and a 50 MB stop.
 - `workflow-threads-manager` - oversee many agent threads on one repo: what merged, what's live, what's missing from the changelog, what to archive, what got cut off.
 
----
+### Mac development (3)
+
+Native Mac apps with a live three.js scene, from Andon, my smart-home app that shows the whole home in 3D. See the [Mac development guide](agent-skills/mac-development/README.md).
+
+- [Build a Mac App with three.js](agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md) - a SwiftUI app that hosts a three.js engine in a WKWebView: the contract, the bridge, demo data, 0 frames when idle, the build script and tests on both sides.
+- [Reverse Engineer Devices and Apps](agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md) - find out how a device talks before integrating it: a HomePod over AirPlay with pyatv, and a Hue bridge's certificate checked against Philips' roots, found with REA.
+- [3D Realism with Dream Loop](agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md) - a scorecard per part, target pictures, blind judges, Blender and Poly Haven assets and an honest stop, built around Dream Loop by Anshu Chimala.
+
+</details>
+
+<details>
+<summary>Contributing and repository notes</summary>
 
 ## How to add a new skill (workflow)
 
@@ -645,7 +683,7 @@ cd /Users/mengto/clawd/@MengTo/Skills
 git push origin main
 ```
 
----
+</details>
 
 ## License
 MIT License. See [LICENSE](LICENSE).

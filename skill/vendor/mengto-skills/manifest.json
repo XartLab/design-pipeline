@@ -2,20 +2,20 @@
   "schema": "design-pipeline.mengto-skills-source.v1",
   "source": {
     "repository": "https://github.com/MengTo/skills",
-    "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-    "gitTree": "4cb840cf948e4a82a0b67b43b3cb236dd644d440",
-    "committedAt": "2026-12-05T16:41:14+08:00",
+    "revision": "ce62413effcfca620acaa36b983bb97732c562b8",
+    "gitTree": "32cea9df57c22cf1c1d6c6dab84f3f912c71a9ae",
+    "committedAt": "2026-12-07T15:14:42+08:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-07",
     "scope": [
       "**"
     ]
   },
   "snapshot": {
     "root": "upstream",
-    "fileCount": 2311,
-    "byteCount": 220426410,
-    "treeSha256": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+    "fileCount": 2325,
+    "byteCount": 225186675,
+    "treeSha256": "4aea17e3e105dd2dd6fd3a1f630cf865ff41e0df16c432661692b2c1ccbc79cc",
     "executableFiles": [
       "agent-skills/codex/audit-reference-originality/scripts/build_evidence_inventory.py",
       "agent-skills/codex/browser-video-recording/scripts/render_browser_demo.py",
@@ -5008,6 +5008,66 @@
         "size": 173931
       },
       {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "72c75c58df7efd6e7273c013a3986e008c26c4a3",
+        "size": 464
+      },
+      {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/REFERENCES.md",
+        "mode": "100644",
+        "oid": "977730b2e6704cc5bd98ca2e29522ab4266c6e0f",
+        "size": 822
+      },
+      {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md",
+        "mode": "100644",
+        "oid": "24fcd9d241dae8a0c543613af6e3108f2529fae7",
+        "size": 12787
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "a3e49ba452193357c67079b355aa8ddc5fffad2b",
+        "size": 427
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/REFERENCES.md",
+        "mode": "100644",
+        "oid": "5d6afd9cb34cb6d6596c6f501fa780f8f7b0fce1",
+        "size": 1015
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md",
+        "mode": "100644",
+        "oid": "01e3e3aa3696dc67cbc359db66c3eff1ebc72f57",
+        "size": 12074
+      },
+      {
+        "path": "agent-skills/mac-development/README.md",
+        "mode": "100644",
+        "oid": "b338d1507c39870ed1c3860646863726214ec774",
+        "size": 2748
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "18ed5826f91f1c9d5f4b1abbe9c2818176286cce",
+        "size": 517
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/REFERENCES.md",
+        "mode": "100644",
+        "oid": "c9ecf09b35a9ddecf883e678ecb2f33845338842",
+        "size": 1169
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md",
+        "mode": "100644",
+        "oid": "8e8ae4c08d2c3268ae6aa48c3d6d01313a25096d",
+        "size": 12063
+      },
+      {
         "path": "agent-skills/media/aura-asset-images/demo/assets/page-01-65695f80-23f9-46ee-8487-cbb6c93cc48b-3840w.webp",
         "mode": "100644",
         "oid": "14c17545abe76f947ee8bf0df2c35fb5e6d37adc",
@@ -8036,6 +8096,24 @@
         "mode": "100644",
         "oid": "e0df532088a9da573cadf6a42e09338b8c188561",
         "size": 5300
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/REFERENCES.md",
+        "mode": "100644",
+        "oid": "036057aa2fcce985013c587bc90e9549ac1c715f",
+        "size": 569
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/scripts/make_grid.py",
+        "mode": "100644",
+        "oid": "1018043ba34ebe324649278cb358dba15f27620f",
+        "size": 5492
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/SKILL.md",
+        "mode": "100644",
+        "oid": "04ae53b507ac4b2f5f151fd3cb312771611dabbb",
+        "size": 6095
       },
       {
         "path": "agent-skills/web-design/add-mouse-driven-orbit/agents/openai.yaml",
@@ -13852,6 +13930,12 @@
         "size": 2632805
       },
       {
+        "path": "assets/landing-page-skills.gif",
+        "mode": "100644",
+        "oid": "e931cac19fec8e99cf58a5fa6d6db48090e9ccf8",
+        "size": 4699032
+      },
+      {
         "path": "assets/runtime/runtime-027051effa47-gsap-min.js",
         "mode": "100644",
         "oid": "0c38bc45cb6de67f5f28b43d5e415adb18f912f4",
@@ -13926,8 +14010,8 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "8f55a4a2740d82c0863f4f638553ebc22fa56147",
-        "size": 42962
+        "oid": "36729ad8908b4538964d458dad5c2659ee8f2fc6",
+        "size": 47953
       },
       {
         "path": "SCREENSHOTS-preview.jpg",
@@ -13985,10 +14069,11 @@
     "game-combat": 7,
     "game-development": 40,
     "illustration": 14,
+    "mac-development": 3,
     "media": 7,
     "procedural-film": 8,
     "ui": 7,
-    "video-editing": 11,
+    "video-editing": 12,
     "web-design": 115,
     "workflow": 5
   },
@@ -15368,6 +15453,39 @@
       ]
     },
     {
+      "id": "mac-development/3d-realism-with-dream-loop",
+      "name": "3d-realism-with-dream-loop",
+      "category": "mac-development",
+      "description": "Raise a three.js scene toward a realism target with a scored loop, the way Andon's 3D home was pushed toward \"8 out of 10 in terms of quality and realism\". Covers a scorecard out of 10 per part, a target picture per part, rounds with before and after screenshots and a written verdict, one part changed per round, fresh blind judges and paired A/B judging, real assets where code-built ones stall (Blender-built GLBs, CC0 Poly Haven scans, skies and plants), idle progressive refinement so the still view is beautiful and motion stays cheap, a frame budget with 0 frames when idle, and an honest stop when the scores plateau. Built around Dream Loop by Anshu Chimala. Use when someone asks to make a three.js or WebGL scene more realistic, \"get everything to 8 out of 10\", \"improve every part until 8/10\", to score or judge 3D views, to run a dream loop on a scene, or to compare two builds of a model.",
+      "path": "upstream/agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "mac-development/build-mac-app-with-threejs",
+      "name": "build-mac-app-with-threejs",
+      "category": "mac-development",
+      "description": "Build a native SwiftUI Mac app that hosts a three.js scene in a WKWebView, the way Andon (a Mac smart-home app that shows the whole home as a live 3D model) was built with Claude Code. Covers the Swift package layout (core library, app target, probe tool, tests), bundling the web engine and serving it through a custom URL scheme, a JSON bridge in both directions with a written contract, a demo dataset so the engine runs with no app and no devices, state that flows one way, rendering nothing when idle, building the .app with a script, swift test plus a headless browser check, and reusing the same engine on a website. Use when someone wants a Mac app with a 3D view, three.js or WebGL inside SwiftUI, a WKWebView bridge, \"turn my web 3D scene into a Mac app\", or a native shell around a web engine.",
+      "path": "upstream/agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "mac-development/reverse-engineer-devices-and-apps",
+      "name": "reverse-engineer-devices-and-apps",
+      "category": "mac-development",
+      "description": "Find out how a real device or app talks before writing an integration for it, the way Andon wired a HomePod mini over AirPlay (pyatv in a small helper process) and a Philips Hue bridge (mDNS discovery, link-button pairing, a pinned certificate checked against Philips' root certificates, which were found with REA). Covers observing first, preferring documented and open-source paths, a tiny probe before any app code, a helper-process boundary, simulated devices behind the same interface, recorded replies for tests, confirming every command, what to verify on real hardware, and the legal and ethical line. Use when someone wants to control a smart-home device, speaker, light or appliance from their own app, asks \"how does this device's app talk to it\", wants to reverse engineer a protocol or integrate a device with no public API, or wants to read how a desktop app talks to its hardware.",
+      "path": "upstream/agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "media/aura-asset-images",
       "name": "aura-asset-images",
       "category": "media",
@@ -15747,6 +15865,17 @@
       "category": "video-editing",
       "description": "Post or schedule a video on TikTok through TikTok Studio on the web, in the built-in browser pane, so it goes out public with its caption, the AI-generated label and the right settings. Use this for every TikTok post while TikTok has not approved Fil's app, because a TikTok post sent from Fil (or any unapproved API app) never appears on the account even though Fil says \"posted\". Use when someone says \"post it to TikTok\", \"upload the TikTok\", \"schedule the TikTok\", \"did it post to TikTok?\", \"why isn't it on TikTok\", or schedules a short, reel or Short for Instagram, YouTube Shorts and TikTok together, even if they only say \"post the short everywhere\".",
       "path": "upstream/agent-skills/video-editing/tiktok-post/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "video-editing/weekly-project-roundup",
+      "name": "weekly-project-roundup",
+      "category": "video-editing",
+      "description": "Turn four projects from the past week into a single social post and a 2×2 demo video. Use the original launch posts to write URL-first descriptions and assemble existing recordings into a 4K60 grid, or capture a missing demo.",
+      "path": "upstream/agent-skills/video-editing/weekly-project-roundup/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"

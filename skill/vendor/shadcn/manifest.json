@@ -3,11 +3,11 @@
   "name": "shadcn",
   "source": {
     "repository": "https://github.com/shadcn-ui/ui",
-    "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
-    "gitTree": "8f7a4ddd50a504202d48442181e7e13fc20dedd1",
-    "committedAt": "2026-12-05T13:29:34+04:00",
+    "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+    "gitTree": "7978e54c072a6965f5660647432c3dfc06c42150",
+    "committedAt": "2026-12-06T12:30:16+04:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-07",
     "scope": [
       "skills/shadcn/**",
       "LICENSE.md"

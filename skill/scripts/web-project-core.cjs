@@ -22,7 +22,7 @@ const VERSIONS = {
   "@vitejs/plugin-vue": "6.1.1",
   "svelte": "5.60.2",
   "@sveltejs/vite-plugin-svelte": "7.3.3",
-  "solid-js": "2.0.4",
+  "solid-js": "2.0.5",
   "vite-plugin-solid": "2.11.17",
   "tailwindcss": "4.3.5",
   "@tailwindcss/vite": "4.3.5",

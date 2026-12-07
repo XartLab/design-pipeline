@@ -318,7 +318,7 @@ file is vendored or copied. Their rules follow
 `scripts/verify_reduced_motion.mjs` (render twice, content lost under reduce, motion still running)
 and `scripts/verify_states.mjs` (contrast per interaction state; MIT) for motion and states.
 Revisions read: hallmark `4f6a46c6dc325d40ab268c93e25c7b96676ebccd`, impeccable
-`fd00b34ef636a3b69b82e500b18370664dc9274e`, ux-ui-agent-skills
+`d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8`, ux-ui-agent-skills
 `def84a70fadc3490d80901295a4f1951fdb2cc69`. Changes from them: the state pass forces pseudo-classes
 through the DevTools protocol instead of focusing one element at a time, only text a state changes
 is measured again, the browser's `outline-style: auto` ring counts as an indicator, and reduced

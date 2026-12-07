@@ -23,7 +23,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
 - `MengTo/skills`, reviewed commit `3f4c22d10055d3fdddb17248d59d0c1b731cb8d3`, MIT,
   Copyright (c) 2026 Meng To. The bundled index contains names, categories, and reviewed routes,
   not upstream `SKILL.md` bodies.
-- `shadcn-ui/ui`, reviewed commit `28ec0d7ad085fac9a03605318684cc8faa29917b`, MIT,
+- `shadcn-ui/ui`, reviewed commit `e4734c7c1a09272e5fad0713cee2b35979eedad4`, MIT,
   Copyright (c) 2023 shadcn. Preset option values and defaults are declarative compatibility data.
 - `Koboyo Icons`, reviewed 2026-08-13 from https://koboyo.com/icons and
   https://koboyo.com/icons/license. The registry stores discovery, license, and access-boundary
@@ -37,7 +37,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   MIT + Commons Clause. The pipeline stores the DecryptedText behavioral and accessibility
   contract only; it does not redistribute the component library itself.
 - `imskyleen/animate-ui`, reviewed 2026-11-12 at commit
-  `a8782891b34d92d9fdfbbecfb5f3ae735d84644b` from https://github.com/imskyleen/animate-ui and
+  `5b7cd267e4da2bc0a62d22acce11b00a4205e1c4` from https://github.com/imskyleen/animate-ui and
   https://animate-ui.com/docs, MIT + Commons Clause, Copyright (c) 2025 Elliot Sutton. The pipeline
   stores component names, import paths, install commands and its own descriptions
   (`skill/references/component-source-catalog.json`, record `animate-ui/components`), a pinned
@@ -121,7 +121,7 @@ SOFTWARE.
 The bundled interface-discipline snapshot was derived from:
 
 - Source: https://github.com/jakubkrehel/skills
-- Reviewed commit: `672ae44ace6aaed65b86cbb1e2fd6fbea0e79578`
+- Reviewed commit: `0a657eaee0c43cbc6ec32ccb92abe9a946c972a6`
 - Original copyright: Copyright (c) 2026 Jakub Krehel
 - License: MIT
 
@@ -262,7 +262,7 @@ SOFTWARE.
 The bundled design-playbook library is a byte-preserved snapshot of:
 
 - Source: https://github.com/MengTo/skills
-- Reviewed commit: `2f8cb46167bec49ee3c4a6ca37972fc065b6b47e`
+- Reviewed commit: `ce62413effcfca620acaa36b983bb97732c562b8`
 - Original copyright: Copyright (c) 2026 Meng To
 - License: MIT
 
@@ -818,7 +818,7 @@ MIT, Copyright (c) 2026 Julien Thibeaut. The complete original license is
 ## shadcn-ui/ui (shadcn skill)
 
 The byte-preserved scoped snapshot under `skill/vendor/shadcn/upstream/` is from
-https://github.com/shadcn-ui/ui at reviewed commit `28ec0d7ad085fac9a03605318684cc8faa29917b`
+https://github.com/shadcn-ui/ui at reviewed commit `e4734c7c1a09272e5fad0713cee2b35979eedad4`
 (reviewed 2026-10-13). Only `skills/shadcn/**` (the skill, its guides, rules, showcase assets,
 evals, coverage script and agent metadata) and the root `LICENSE.md` are retained (22 files); the
 application, registry and package sources of the monorepo are excluded.

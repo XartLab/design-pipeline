@@ -112,9 +112,9 @@ For UI, interaction and film changes, continue the real journey or play the chan
 audio after technical checks; retain applicable owner review. A deterministic regression does
 not establish creative quality or replace playback and Visual Acceptance.
 
-Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md),
-[diagnosis](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/diagnosing-bugs/SKILL.md) and
-[module design](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md).
+Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/b2fb44151ea2afdfc7a15b5928eff495285e2dc4/skills/engineering/tdd/SKILL.md),
+[diagnosis](https://github.com/mattpocock/skills/blob/b2fb44151ea2afdfc7a15b5928eff495285e2dc4/skills/engineering/diagnosing-bugs/SKILL.md) and
+[module design](https://github.com/mattpocock/skills/blob/b2fb44151ea2afdfc7a15b5928eff495285e2dc4/skills/engineering/codebase-design/SKILL.md).
 
 ## Self-Check
 

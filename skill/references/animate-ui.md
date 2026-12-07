@@ -2,12 +2,12 @@
 sourceMeta:
   id: animate-ui
   kind: github
-  url: https://github.com/imskyleen/animate-ui/tree/a8782891b34d92d9fdfbbecfb5f3ae735d84644b
-  reviewedRevision: a8782891b34d92d9fdfbbecfb5f3ae735d84644b
+  url: https://github.com/imskyleen/animate-ui/tree/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4
+  reviewedRevision: 5b7cd267e4da2bc0a62d22acce11b00a4205e1c4
   reviewedContentHash: 2e08566e6e50483f5a59ecdf9885679cbad922c3c686ce3fe079aca0d77d9df4
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/animate-ui/SKILL.md, skills/animate-ui/references/catalog.md, skills/animate-ui/references/vue.md, skills/animate-ui/references/migrate.md, skills/animate-ui/references/review.md, LICENSE.md
-  reviewedAt: 2026-12-06T00:00:00.000Z
+  reviewedAt: 2026-12-07T00:00:00.000Z
   freshnessDays: 365
   license: LicenseRef-MIT-Commons-Clause
   useBoundary: reference-only for the upstream skill text, which is restated here; components are installed into the target project from npm or the upstream registry after the user approves the route; do not copy upstream component source into this package
@@ -22,7 +22,7 @@ changes. It also has its own primitives for entrances, text, numbers, buttons an
 and backgrounds, styled buttons, page transitions and animated icons that install as files from
 its shadcn registry.
 
-- Source: [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui/tree/a8782891b34d92d9fdfbbecfb5f3ae735d84644b),
+- Source: [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui/tree/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4),
   documentation at <https://animate-ui.com/docs>, `Copyright (c) 2025 Elliot Sutton`.
 - Licence: MIT with the Commons Clause. Use in any application, website or product is allowed,
   commercial included. Selling or redistributing the components themselves is not.

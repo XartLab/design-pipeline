@@ -471,10 +471,10 @@
           "https://api.github.com/repos/shadcn-ui/ui/git/blobs/fad4d887a681dd49233e5ed01ee2c7a1513089a0",
           "https://ui.shadcn.com/",
           "https://github.com/shadcn-ui/ui",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md"
+          "https://github.com/shadcn-ui/ui/blob/e4734c7c1a09272e5fad0713cee2b35979eedad4/LICENSE.md"
         ]
       },
-      "licenseScope": "MIT license text verified at existing registry revision 28ec0d7ad085fac9a03605318684cc8faa29917b; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant.",
+      "licenseScope": "MIT license text verified at existing registry revision e4734c7c1a09272e5fad0713cee2b35979eedad4; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant.",
       "name": {
         "en": "shadcn/ui component primitives",
         "zh": "shadcn/ui 组件基元"
@@ -4642,13 +4642,13 @@
           "https://api.github.com/repos/DavidHDev/react-bits/license",
           "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md",
           "https://api.github.com/repos/DavidHDev/react-bits/git/blobs/4069ce9d0ef1a712c93d6ce48ade5d5667e0f5ee",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/LICENSE.md",
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/LICENSE.md",
           "https://reactbits.dev/r/DepthCarousel-TS-TW.json",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
           "2026-10-12 identity verified: live public JS-CSS and TS-TW registry JSON equal pinned public repository registry files; component content equals corresponding pinned source files."
         ]
       },
-      "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered. 2026-10-12 identity resolved from exact live public registry/pinned source equality: this is the public DepthCarousel-TS-TW component at revision 5427a690fb5f489113f83cbfbde0f29e7f345e0c, not React Bits Pro. Preserve copyright/license notices; no standalone/bundled/ported component redistribution. Its GSAP dependency is governed separately by the user-authorized GSAP Standard No Charge terms.",
+      "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered. 2026-10-12 identity resolved from exact live public registry/pinned source equality: this is the public DepthCarousel-TS-TW component at revision c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3, not React Bits Pro. Preserve copyright/license notices; no standalone/bundled/ported component redistribution. Its GSAP dependency is governed separately by the user-authorized GSAP Standard No Charge terms.",
       "name": {
         "en": "React Bits depth carousel",
         "zh": "React Bits 深度轮播"
@@ -4678,8 +4678,8 @@
         "source": "React Bits",
         "url": "https://reactbits.dev/components/depth-carousel",
         "repository": "https://github.com/DavidHDev/react-bits",
-        "revision": "5427a690fb5f489113f83cbfbde0f29e7f345e0c",
-        "sourceCode": "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
+        "revision": "c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3",
+        "sourceCode": "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
         "license": "MIT + Commons Clause",
         "licenseNotice": "Retain copyright/license notices. Do not sell, sublicense or redistribute components themselves alone, bundled or ported. GSAP dependency follows Standard No Charge terms; competing no-code animation tools need written consent.",
         "attribution": "Public React Bits component identity verified against matching registry and pinned implementation; no upstream bytes copied into this index."
@@ -4878,12 +4878,12 @@
         "state": "verified",
         "id": "LicenseRef-MIT-Commons-Clause",
         "evidence": [
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/LICENSE.md",
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/README.md",
+          "https://github.com/imskyleen/animate-ui/blob/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/LICENSE.md",
+          "https://github.com/imskyleen/animate-ui/blob/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/README.md",
           "2026-11-12 read at the locked revision: MIT text with a Commons Clause restriction; the published packages declare SEE LICENSE IN LICENSE.md."
         ]
       },
-      "licenseScope": "LICENSE.md at revision a8782891b34d92d9fdfbbecfb5f3ae735d84644b is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry.",
+      "licenseScope": "LICENSE.md at revision 5b7cd267e4da2bc0a62d22acce11b00a4205e1c4 is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry.",
       "name": {
         "en": "Animate UI animated primitives and registry components",
         "zh": "Animate UI 动效基元与组件"
@@ -7402,8 +7402,8 @@
         "source": "Animate UI",
         "url": "https://animate-ui.com/docs",
         "repository": "https://github.com/imskyleen/animate-ui",
-        "revision": "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
-        "sourceCode": "https://github.com/imskyleen/animate-ui/tree/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/packages/react/src/primitives",
+        "revision": "5b7cd267e4da2bc0a62d22acce11b00a4205e1c4",
+        "sourceCode": "https://github.com/imskyleen/animate-ui/tree/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/packages/react/src/primitives",
         "license": "MIT + Commons Clause",
         "licenseNotice": "Retain the copyright and license notice. Use in any application, website or product, commercial or not; do not sell or redistribute the components themselves in their original form, alone or in a bundle.",
         "attribution": "imskyleen/animate-ui; names, import paths and install commands read at the locked revision, descriptions written for this index; no upstream component source is bundled"
@@ -7879,7 +7879,7 @@
           "https://api.github.com/repos/DavidHDev/react-bits/license",
           "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md",
           "https://api.github.com/repos/DavidHDev/react-bits/git/blobs/4069ce9d0ef1a712c93d6ce48ade5d5667e0f5ee",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/LICENSE.md"
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/LICENSE.md"
         ]
       },
       "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered."
@@ -8784,7 +8784,7 @@
         "source": "interface-discipline",
         "license": "MIT",
         "url": "https://github.com/jakubkrehel/skills",
-        "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+        "revision": "0a657eaee0c43cbc6ec32ccb92abe9a946c972a6",
         "contentHash": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -8792,7 +8792,7 @@
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/LICENSE"
+          "https://github.com/jakubkrehel/skills/blob/0a657eaee0c43cbc6ec32ccb92abe9a946c972a6/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/** snapshot."
@@ -9082,17 +9082,17 @@
         "source": "mengto-skills",
         "license": "MIT",
         "url": "https://github.com/mengto/skills",
-        "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-        "gitTree": "4cb840cf948e4a82a0b67b43b3cb236dd644d440",
-        "contentHash": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+        "revision": "ce62413effcfca620acaa36b983bb97732c562b8",
+        "gitTree": "32cea9df57c22cf1c1d6c6dab84f3f912c71a9ae",
+        "contentHash": "4aea17e3e105dd2dd6fd3a1f630cf865ff41e0df16c432661692b2c1ccbc79cc",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/MengTo/Skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/LICENSE",
-          "https://github.com/MengTo/Skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/scroll-world-storytelling/demo/threejs/assets/THREE-LICENSE.txt"
+          "https://github.com/MengTo/Skills/blob/ce62413effcfca620acaa36b983bb97732c562b8/LICENSE",
+          "https://github.com/MengTo/Skills/blob/ce62413effcfca620acaa36b983bb97732c562b8/agent-skills/web-design/scroll-world-storytelling/demo/threejs/assets/THREE-LICENSE.txt"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Complete tracked snapshot; nested third-party THREE-LICENSE.txt requires separate attribution. The pinned nested THREE-LICENSE.txt independently grants MIT for bundled three.js material, Copyright © 2010-2025 three.js authors; preserve that notice as well as the repository notice."
@@ -9256,16 +9256,16 @@
         "source": "UI UX Pro Max companion baseline",
         "license": "MIT",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-        "revision": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f"
+        "revision": "ad81b313fe9708039bde40a286605540bab736e9"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f/LICENSE"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/ad81b313fe9708039bde40a286605540bab736e9/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant retrieved at requested revision d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+      "licenseScope": "Explicit MIT grant retrieved at requested revision ad81b313fe9708039bde40a286605540bab736e9; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
       "id": "source/pbakaus/impeccable",
@@ -9281,16 +9281,16 @@
         "source": "Impeccable design contract and bounded polish",
         "license": "Apache-2.0",
         "url": "https://github.com/pbakaus/impeccable",
-        "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e"
+        "revision": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8"
       },
       "license": {
         "state": "verified",
         "id": "Apache-2.0",
         "evidence": [
-          "https://github.com/pbakaus/impeccable/blob/fd00b34ef636a3b69b82e500b18370664dc9274e/LICENSE"
+          "https://github.com/pbakaus/impeccable/blob/d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8/LICENSE"
         ]
       },
-      "licenseScope": "Explicit Apache-2.0 grant retrieved at requested revision fd00b34ef636a3b69b82e500b18370664dc9274e; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+      "licenseScope": "Explicit Apache-2.0 grant retrieved at requested revision d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
       "id": "source/pixijs/pixijs-skills",
@@ -9574,7 +9574,7 @@
         "source": "shadcn",
         "license": "MIT",
         "url": "https://github.com/shadcn-ui/ui",
-        "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b"
+        "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4"
       },
       "license": {
         "state": "verified",
@@ -9585,11 +9585,11 @@
           "https://api.github.com/repos/shadcn-ui/ui/git/blobs/fad4d887a681dd49233e5ed01ee2c7a1513089a0",
           "https://ui.shadcn.com/",
           "https://github.com/shadcn-ui/ui",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md"
+          "https://github.com/shadcn-ui/ui/blob/e4734c7c1a09272e5fad0713cee2b35979eedad4/LICENSE.md",
+          "https://github.com/shadcn-ui/ui/blob/e4734c7c1a09272e5fad0713cee2b35979eedad4/LICENSE.md"
         ]
       },
-      "licenseScope": "MIT license text verified at existing registry revision 28ec0d7ad085fac9a03605318684cc8faa29917b; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant. The bundled shadcn skill snapshot (LICENSE.md and skills/shadcn/** at 28ec0d7ad085fac9a03605318684cc8faa29917b, vendor/shadcn/manifest.json) is guidance text under the same MIT grant; no component source is bundled."
+      "licenseScope": "MIT license text verified at existing registry revision e4734c7c1a09272e5fad0713cee2b35979eedad4; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant. The bundled shadcn skill snapshot (LICENSE.md and skills/shadcn/** at e4734c7c1a09272e5fad0713cee2b35979eedad4, vendor/shadcn/manifest.json) is guidance text under the same MIT grant; no component source is bundled."
     },
     {
       "id": "source/shadcnblocks",
@@ -10045,12 +10045,12 @@
         "state": "verified",
         "id": "LicenseRef-MIT-Commons-Clause",
         "evidence": [
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/LICENSE.md",
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/README.md",
+          "https://github.com/imskyleen/animate-ui/blob/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/LICENSE.md",
+          "https://github.com/imskyleen/animate-ui/blob/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/README.md",
           "2026-11-12 read at the locked revision: MIT text with a Commons Clause restriction; the published packages declare SEE LICENSE IN LICENSE.md."
         ]
       },
-      "licenseScope": "LICENSE.md at revision a8782891b34d92d9fdfbbecfb5f3ae735d84644b is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry."
+      "licenseScope": "LICENSE.md at revision 5b7cd267e4da2bc0a62d22acce11b00a4205e1c4 is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry."
     },
     {
       "id": "motion-reference/3d-coverflow",

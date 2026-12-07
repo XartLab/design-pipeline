@@ -65,7 +65,7 @@ const sourceRefs = {
   },
   "skill/references/animate-ui.md": {
     sourceId: "animate-ui",
-    revision: "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
+    revision: "5b7cd267e4da2bc0a62d22acce11b00a4205e1c4",
     contentHash: "2e08566e6e50483f5a59ecdf9885679cbad922c3c686ce3fe079aca0d77d9df4",
     license: "LicenseRef-MIT-Commons-Clause",
     reviewedAt: "2026-11-12T00:00:00.000Z",

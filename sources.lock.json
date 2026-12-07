@@ -7,12 +7,12 @@
       "id": "animate-ui",
       "kind": "adapted-reference",
       "repo": "https://github.com/imskyleen/animate-ui",
-      "revision": "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
-      "reviewedAt": "2026-12-06",
+      "revision": "5b7cd267e4da2bc0a62d22acce11b00a4205e1c4",
+      "reviewedAt": "2026-12-07",
       "documents": [
         "skill/references/animate-ui.md"
       ],
-      "committedAt": "2026-11-30T18:21:44+01:00"
+      "committedAt": "2026-12-06T16:56:59+01:00"
     },
     {
       "id": "animejs",
@@ -472,8 +472,8 @@
       "id": "hyperframes-maintenance",
       "kind": "npm",
       "package": "hyperframes",
-      "version": "0.10.15",
-      "reviewedAt": "2026-12-06",
+      "version": "0.10.20",
+      "reviewedAt": "2026-12-07",
       "note": "The golden-case workspace and browser:install use this copy; the version scaffolded into target projects is the hyperframes entry.",
       "sites": [
         {
@@ -756,9 +756,9 @@
       "id": "impeccable",
       "kind": "catalog-reference",
       "repo": "https://github.com/pbakaus/impeccable",
-      "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-04T18:15:03-08:00",
+      "revision": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
+      "reviewedAt": "2026-12-07",
+      "committedAt": "2026-12-07T14:34:26+05:00",
       "profiles": [
         "impeccable-skill-v4"
       ]
@@ -767,8 +767,8 @@
       "id": "interface-discipline",
       "kind": "vendored",
       "repo": "https://github.com/jakubkrehel/skills",
-      "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
-      "reviewedAt": "2026-12-06",
+      "revision": "0a657eaee0c43cbc6ec32ccb92abe9a946c972a6",
+      "reviewedAt": "2026-12-07",
       "bundle": "interface-discipline",
       "importer": [
         "scripts/import-scoped-snapshot.cjs",
@@ -777,7 +777,7 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-18T23:11:30-05:00",
+      "committedAt": "2026-12-06T10:19:56-05:00",
       "treeSha256": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96"
     },
     {
@@ -813,24 +813,24 @@
       "id": "mattpocock-skills",
       "kind": "catalog-reference",
       "repo": "https://github.com/mattpocock/skills",
-      "revision": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-05T12:04:54+00:00"
+      "revision": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "reviewedAt": "2026-12-07",
+      "committedAt": "2026-12-07T11:11:55+00:00"
     },
     {
       "id": "mengto-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/MengTo/skills",
-      "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-      "reviewedAt": "2026-12-06",
+      "revision": "ce62413effcfca620acaa36b983bb97732c562b8",
+      "reviewedAt": "2026-12-07",
       "bundle": "mengto-skills",
       "importer": [
         "scripts/import-mengto-skills.cjs",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-05T16:41:14+08:00",
-      "treeSha256": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+      "committedAt": "2026-12-07T15:14:42+08:00",
+      "treeSha256": "4aea17e3e105dd2dd6fd3a1f630cf865ff41e0df16c432661692b2c1ccbc79cc",
       "derive": [
         "scripts/project-mengto-catalog.cjs"
       ]
@@ -1059,9 +1059,9 @@
       "id": "react-bits",
       "kind": "catalog-reference",
       "repo": "https://github.com/DavidHDev/react-bits",
-      "revision": "5427a690fb5f489113f83cbfbde0f29e7f345e0c",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-03T11:37:29+02:00"
+      "revision": "c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3",
+      "reviewedAt": "2026-12-07",
+      "committedAt": "2026-12-06T23:38:40+02:00"
     },
     {
       "id": "reflex-xy",
@@ -1087,8 +1087,8 @@
       "id": "shadcn",
       "kind": "vendored",
       "repo": "https://github.com/shadcn-ui/ui",
-      "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
-      "reviewedAt": "2026-12-06",
+      "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
+      "reviewedAt": "2026-12-07",
       "bundle": "shadcn",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -1097,7 +1097,7 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-05T13:29:34+04:00",
+      "committedAt": "2026-12-06T12:30:16+04:00",
       "treeSha256": "3bc45e6d3e7f3907c1d58e4609a62f2351518f5bafcb26eb863c868391fa17e0"
     },
     {
@@ -1179,9 +1179,9 @@
       "id": "ui-ux-pro-max",
       "kind": "catalog-reference",
       "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "revision": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-05T20:06:20+07:00",
+      "revision": "ad81b313fe9708039bde40a286605540bab736e9",
+      "reviewedAt": "2026-12-07",
+      "committedAt": "2026-12-07T20:04:45+07:00",
       "profiles": [
         "ui-ux-pro-max"
       ]
@@ -1271,8 +1271,8 @@
       "id": "web-scaffold-solid-js",
       "kind": "npm",
       "package": "solid-js",
-      "version": "2.0.4",
-      "reviewedAt": "2026-12-06",
+      "version": "2.0.5",
+      "reviewedAt": "2026-12-07",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {

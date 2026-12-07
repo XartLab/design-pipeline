@@ -37,7 +37,7 @@ test("routes the proven public React Bits depth carousel as ready and blocks it 
   assert.equal(selected.licenseEvidence.state, "verified");
   assert.equal(selected.licenseEvidence.id, "LicenseRef-MIT-Commons-Clause");
   assert.match(selected.install, /@react-bits\/DepthCarousel-TS-TW/);
-  assert.match(selected.sourceCode, /5427a690fb5f489113f83cbfbde0f29e7f345e0c/);
+  assert.match(selected.sourceCode, /c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/);
   assert.match(selected.licenseNotice, /redistribut/i);
   assert.equal(catalog().entries.some((entry) => entry.localId === "reactbits-pro/depth-carousel"), false);
 

@@ -29,7 +29,7 @@
   "shadcn": {
     "sourceId": "shadcn-ui/ui",
     "source": "https://github.com/shadcn-ui/ui",
-    "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
+    "revision": "e4734c7c1a09272e5fad0713cee2b35979eedad4",
     "bases": ["radix", "base", "aria"],
     "styles": ["nova", "vega", "maia", "lyra", "mira", "luma", "sera", "rhea"],
     "baseColors": ["neutral", "stone", "zinc", "gray", "mauve", "olive", "mist", "taupe"],
@@ -83,7 +83,7 @@
     { "id": "hi5jeff/deepclonewebsite", "capabilities": ["website-cloning", "reverse-engineering"], "activation": "keyword", "keywords": ["clone", "cloning", "rebuild", "reverse engineer", "复刻", "克隆", "逆向"], "mode": "governed-candidate", "status": "review", "sourceId": "hi5jeff/deepclonewebsite", "source": "https://github.com/hi5jeff/deepclonewebsite", "revision": "ab180fbe14a0f86c478bf033b375b1d40fabe6b1", "license": "MIT", "requirements": ["Node.js 20+", "Chrome or Edge", "interactive login", "OpenAI-compatible API credential"], "fallback": "design-pipeline/website-cloning" },
     { "id": "design-pipeline/feedback-loop", "capabilities": ["friction-logging"], "activation": "always", "mode": "project-owned", "status": "ready", "source": "bundled" },
     { "id": "wevm/frog", "capabilities": ["friction-logging", "github-issue-sync"], "activation": "capability", "mode": "governed-candidate", "status": "review", "sourceId": "wevm/frog", "source": "https://github.com/wevm/frog", "revision": "ec05812cf8b7090dcfd2827c630bf85aea44d734", "license": "MIT", "requirements": ["Node.js 22+", "explicit GitHub repository and workflow permission"], "fallback": "design-pipeline/feedback-loop" },
-    { "id": "MengTo/skills", "capabilities": ["design-workflow", "interaction-extraction", "visual-style", "verification"], "activation": "always", "mode": "bundled-index", "status": "ready", "sourceId": "mengto/skills", "source": "https://github.com/MengTo/skills", "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e", "license": "MIT", "catalog": "mengto-skills-catalog.json" },
+    { "id": "MengTo/skills", "capabilities": ["design-workflow", "interaction-extraction", "visual-style", "verification"], "activation": "always", "mode": "bundled-index", "status": "ready", "sourceId": "mengto/skills", "source": "https://github.com/MengTo/skills", "revision": "ce62413effcfca620acaa36b983bb97732c562b8", "license": "MIT", "catalog": "mengto-skills-catalog.json" },
     {
       "id": "SmoothUI/components",
       "capabilities": ["animated-ui", "component-source", "motion-design"],
@@ -131,7 +131,7 @@
       "repository": "https://github.com/imskyleen/animate-ui",
       "reviewedAt": "2026-11-12",
       "license": "MIT + Commons Clause",
-      "licenseUrl": "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/LICENSE.md",
+      "licenseUrl": "https://github.com/imskyleen/animate-ui/blob/5b7cd267e4da2bc0a62d22acce11b00a4205e1c4/LICENSE.md",
       "interfaces": ["npm-package", "component-catalog", "shadcn-registry", "cli-codemod"],
       "requirements": ["Select a named primitive or registry item and verify React 19 or Vue 3.5, Motion and the base library the component already uses", "Respect the Commons Clause; do not redistribute the components themselves"],
       "constraints": ["Do not auto-install packages or run the upstream CLI during routing", "Run the upstream CLI with --dry-run first and apply it only on the approved route"],

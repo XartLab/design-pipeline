@@ -570,7 +570,7 @@
         "id": "impeccable-skill-v4",
         "kind": "github",
         "url": "https://github.com/pbakaus/impeccable",
-        "reviewedRevision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+        "reviewedRevision": "d94baf8aebc4a470f0e81cddcb0795d7bf4b76a8",
         "reviewedMarkers": [
           "surface-modes",
           "refinement-semantics",
@@ -578,7 +578,7 @@
           "command-routing",
           "drift-boundary"
         ],
-        "reviewedAt": "2026-12-06T00:00:00.000Z",
+        "reviewedAt": "2026-12-07T00:00:00.000Z",
         "freshnessDays": 30
       },
       "fallback": "Use references/impeccable-contract.md and the built-in brief, anti-slop, state, browser, and bounded verification gates.",
@@ -825,8 +825,8 @@
         "id": "ui-ux-pro-max",
         "kind": "github",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-        "reviewedRevision": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
-        "reviewedAt": "2026-12-06T00:00:00.000Z",
+        "reviewedRevision": "ad81b313fe9708039bde40a286605540bab736e9",
+        "reviewedAt": "2026-12-07T00:00:00.000Z",
         "freshnessDays": 30,
         "license": "MIT",
         "useBoundary": "installed companion evidence only; no automatic upstream upgrade"
