@@ -9,6 +9,7 @@ const test = require("node:test");
 const { BUNDLE_KINDS, checkAgreement, pinsIn, readLock, validateLock } = require("../scripts/sources-lock.cjs");
 const { hexReplacer } = require("../scripts/sources-update.cjs");
 const { upstreamStatus } = require("../scripts/sources-check.cjs");
+const { storedPath } = require("../skill/scripts/upstream-path.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
 
@@ -39,6 +40,33 @@ test("every vendored bundle is locked, and every locked bundle is vendored", () 
   for (const entry of lock.sources.filter((item) => BUNDLE_KINDS.has(item.kind))) {
     assert.ok(fs.existsSync(path.join(repoRoot, entry.importer[0])), `${entry.id} importer ${entry.importer[0]}`);
   }
+});
+
+// An ignored vendored file stays on the machine that imported it, where the bundle verifies, and is
+// missing from every fresh checkout, where it does not (#432). Checked by path, so it fails on both.
+test("git carries every vendored file: nothing a bundle manifest records or a bundle holds is ignored", () => {
+  const paths = new Set();
+  const walk = (relative) => {
+    for (const item of fs.readdirSync(path.join(repoRoot, relative), { withFileTypes: true })) {
+      if (item.isDirectory()) walk(`${relative}/${item.name}`);
+      else paths.add(`${relative}/${item.name}`);
+    }
+  };
+  walk("skill/vendor");
+  for (const bundle of fs.readdirSync(path.join(repoRoot, "skill/vendor"))) {
+    const manifest = path.join(repoRoot, "skill/vendor", bundle, "manifest.json");
+    const snapshot = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")).snapshot : null;
+    for (const object of snapshot?.objects || []) paths.add(`skill/vendor/${bundle}/${snapshot.root}/${storedPath(object.path)}`);
+  }
+  const result = spawnSync("git", ["check-ignore", "--no-index", "--verbose", "-z", "--stdin"], { cwd: repoRoot, input: [...paths].join("\0"), encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+  assert.notEqual(result.status, 128, result.stderr);
+  const fields = result.stdout.split("\0");
+  const ignored = [];
+  // -z --verbose prints source, line, pattern and path per match; a "!" pattern re-includes the path.
+  for (let index = 0; index + 3 < fields.length; index += 4) {
+    if (!fields[index + 2].startsWith("!")) ignored.push(`${fields[index + 3]} (${fields[index]}:${fields[index + 1]} ${fields[index + 2]})`);
+  }
+  assert.deepEqual(ignored, [], "git would leave these vendored files out of every commit. Re-include each upstream path with a narrow `!/skill/vendor/<bundle>/upstream/...` line in .gitignore next to the existing upstream exceptions, then git add them; do not edit the manifest.");
 });
 
 test("held sources name their follow-up issue, and the one importer that still pins a revision agrees", () => {
