@@ -278,7 +278,6 @@ function stagger(n, params) {
 // Undecided: when neither side fits, the note does not say which to take (here the preferred side
 // stays and its height is limited); the alignment along the anchor (align defaults to "start", an
 // overridable default); "wholly" against "partly" under the bar; a sideways flip for a submenu;
-// the tooltip's eight placements and the 24 px return hysteresis of a pointer-following tip;
 // the Toast's 16 px above a bottom bar; a dialog's fixed header and footer.
 function placeOverlay(anchor, overlay, viewport, options = {}) {
   const none = { rect: null, side: null, steps: { flipped: false, shifted: false, limited: false }, hidden: false, rule: "none" };
@@ -315,4 +314,188 @@ function placeOverlay(anchor, overlay, viewport, options = {}) {
   return { rect: { x, y, width: overlay.width, height }, side, steps: { flipped, shifted, limited }, hidden, rule: "026.flip-shift-limit" };
 }
 
-module.exports = { chooseOverlay, chooseFeedback, chooseWait, chooseChoice, hoverIntent, stagger, placeOverlay };
+// ---------------------------------------------------------------------------------------------
+// insertionIndex(itemRects, pointer, axis, { dragIndex }): the gap a dragged item would land in.
+// Source: 005-drag-ripple.md (V-05b). itemRects are the items' rects in order along the axis
+// ("x" for a row, "y" for a list), without the dragged item's own gap closed up; pointer is { x, y }.
+// "A faint, thin line in the gap where it will land (vertical in a row, horizontal in a list)".
+// Gap g lies before item g: gap 0 is the first item's start edge, gap n the last item's end edge, an
+// inner gap the midpoint between the end of the item before and the start of the item after. The
+// pointer takes the gap whose line is nearest (the lower gap on a tie).
+// Result { index, line, own, rule }: line is the coordinate on the axis. "No line over the item's own
+// slot": own is true when dragIndex is given and the gap is dragIndex or dragIndex + 1 (the caller
+// then draws no line). Neutral { index: null, line: null, own: false, rule: "none" } for no items,
+// a bad axis or pointer, or items that overlap or run backwards.
+// Undecided: the note does not say how the pointer picks the gap (nearest line is used here); how
+// the line moves between gaps (it "glides", no distance rule); a pointer far outside the list (the
+// end gap is taken).
+function insertionIndex(itemRects, pointer, axis, options = {}) {
+  const none = { index: null, line: null, own: false, rule: "none" };
+  if (!Array.isArray(itemRects) || itemRects.length === 0 || !itemRects.every(rect) || !point(pointer) || !oneOf(axis, ["x", "y"]) || !isObject(options)) return none;
+  const { dragIndex } = options;
+  if (dragIndex !== undefined && !(Number.isInteger(dragIndex) && dragIndex >= 0 && dragIndex < itemRects.length)) return none;
+  const x = axis === "x";
+  const startOf = (r) => (x ? r.x : r.y);
+  const endOf = (r) => (x ? r.x + r.width : r.y + r.height);
+  for (let i = 1; i < itemRects.length; i++) if (startOf(itemRects[i]) < endOf(itemRects[i - 1])) return none;
+  const lines = [startOf(itemRects[0])];
+  for (let i = 1; i < itemRects.length; i++) lines.push((endOf(itemRects[i - 1]) + startOf(itemRects[i])) / 2);
+  lines.push(endOf(itemRects[itemRects.length - 1]));
+  const at = x ? pointer.x : pointer.y;
+  let index = 0;
+  for (let g = 1; g < lines.length; g++) if (Math.abs(lines[g] - at) < Math.abs(lines[index] - at)) index = g;
+  const own = dragIndex !== undefined && (index === dragIndex || index === dragIndex + 1);
+  return { index, line: lines[index], own, rule: "005.insertion-line" };
+}
+
+// ---------------------------------------------------------------------------------------------
+// neighbourShift(index, insertAt, count, amplitude): how far item `index` leans away from the
+// insertion line, and when it starts. Source: 005-drag-ripple.md (V-05c).
+// "item n moves A x 0.7^n (A is about 10px for icons, 8px for cards) and starts 24ms x n later"
+// n counts from the line, 0 for the item touching it. insertAt is the gap from insertionIndex (0..count),
+// so item i is on the left of the line when i < insertAt (n = insertAt - 1 - i, it moves toward the
+// start: negative) and on the right when i >= insertAt (n = i - insertAt, positive). Both sides use
+// the same numbers. amplitude (A) has no default: the note gives 10 for icons and 8 for cards and
+// the caller says which; without it the answer is the neutral value.
+// Result { shiftPx, delayMs, layer, rule }; neutral { shiftPx: 0, delayMs: 0, layer: null, rule: "none" }.
+// Undecided: how far the ripple reaches (no n cutoff in the note: every item leans); which indices
+// the caller passes once the dragged item's slot has closed ("Its old slot closes up": the caller
+// counts after closing); the sign convention (here away from the line = outward along the axis);
+// the spring that carries the move ("a quick spring that barely overshoots").
+function neighbourShift(index, insertAt, count, amplitude) {
+  const none = { shiftPx: 0, delayMs: 0, layer: null, rule: "none" };
+  if (!Number.isInteger(count) || count < 1 || !Number.isInteger(index) || index < 0 || index >= count) return none;
+  if (!Number.isInteger(insertAt) || insertAt < 0 || insertAt > count || !finite(amplitude) || amplitude < 0) return none;
+  const left = index < insertAt;
+  const layer = left ? insertAt - 1 - index : index - insertAt;
+  const magnitude = amplitude * 0.7 ** layer;
+  return { shiftPx: left ? -magnitude : magnitude, delayMs: 24 * layer, layer, rule: "005.ripple" };
+}
+
+// ---------------------------------------------------------------------------------------------
+// tilt(pointer, rect, maxDeg): card rotation toward the pointer. Source: 018-holo-card.md (V-18a).
+// "With the pointer at (fx, fy) in 0..1 across the card, nx = fx * 2 - 1 and ny = fy * 2 - 1"
+// "the target is rotateY = nx * 12deg and rotateX = -ny * 12deg."
+// maxDeg defaults to the note's 12 (its Quiet preset is 6 and Lively 16, so the caller may pass them).
+// Result { rotateX, rotateY, rule } in degrees; both lie within [-maxDeg, maxDeg]. A pointer to the
+// right turns rotateY positive, one below the centre turns rotateX negative.
+// Undecided: a pointer off the card (the note says only that the card springs back with "a little
+// overshoot": the target here is the neutral 0, 0, not an extrapolation); the spring itself
+// (acceleration = 140 * (target - angle) - 15 * velocity is a motion, not a target); the idle sway.
+function tilt(pointer, box, maxDeg = 12) {
+  const none = { rotateX: 0, rotateY: 0, rule: "none" };
+  if (!point(pointer) || !rect(box) || box.width <= 0 || box.height <= 0 || !finite(maxDeg) || maxDeg < 0) return none;
+  const fx = (pointer.x - box.x) / box.width;
+  const fy = (pointer.y - box.y) / box.height;
+  if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return none;
+  return { rotateX: -(fy * 2 - 1) * maxDeg + 0, rotateY: (fx * 2 - 1) * maxDeg + 0, rule: "018.tilt" };
+}
+
+// ---------------------------------------------------------------------------------------------
+// reverseCurvature(radius, inside): the signed curvature c of the ring. Source: 021-ring-cards.md (V-21a).
+// "One signed curvature c = bend / R places every card" with "bend = 1 is Inside" and bend = -1 Outside,
+// so c is 1 / radius inside and -1 / radius outside: the same magnitude, the opposite sign.
+// Neutral value 0 (the note's straight row, "for c = 0, x = s") for a radius that is not a positive
+// finite number or an inside that is not a boolean.
+// Undecided: the eased bend between the two (a 1100 ms curve, not a value of this function); the
+// radius itself (R = N * step / (2 * PI) is the note's formula for a closed ring; the caller gives it).
+function reverseCurvature(radius, inside) {
+  if (!finite(radius) || radius <= 0 || typeof inside !== "boolean") return 0;
+  return (inside ? 1 : -1) / radius;
+}
+
+// ---------------------------------------------------------------------------------------------
+// placeTooltip(anchor, size, viewport, { gap, hysteresis, preferred, previous, edge }): one of eight
+// placements. Source: 026-overlay-avoidance.md (V-26c). anchor { x, y, width, height } is the trigger
+// (a zero-size rect for the pointer), size { width, height } the tooltip, viewport { width, height }.
+// "Choose among 8 placements": top, bottom, left, right, top-left, top-right, bottom-left, bottom-right.
+// A side placement is centred on the anchor; a corner placement hangs from the anchor's corner (the
+// pointer-following default is "bottom-right": below and right, clear of the cursor).
+// The room is the viewport less edge (16: "Every overlay stays inside the window less 16px on each
+// side"). A side placement that sticks out along the edge is shifted back ("shift along it"), a
+// corner is not. Candidates are tried in this order: preferred, its left-right mirror, its top-bottom
+// mirror, both mirrored, then the rest in the list above; the first that fits whole wins.
+// Hysteresis: "comes back only once the pointer is 24px further in". With `previous` given, a
+// previous placement that still fits is kept, and the preferred one is taken back only when its rect
+// grown by hysteresis on its outer sides (the right of a right placement, the top of a top one) also
+// fits. gap and hysteresis have no default (the note's 24 is the caller's value; it gives no gap for a
+// tooltip): without them, or with bad input, or when nothing fits, the answer is the neutral value.
+// Result { rect, placement, shifted, rule }; neutral { rect: null, placement: null, shifted: false, rule: "none" }.
+// Undecided: the order of candidates beyond the mirror (the note says "by the room on each side"
+// without a formula); the arrow ("pointing at the trigger" has no geometry here); the gap to the
+// trigger; whether the 24 px applies to a vertical flip too (here it does, on the axis of the flip);
+// a tooltip taller or wider than the room.
+const PLACEMENTS = ["top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"];
+const mirrorH = (p) => p.replace(/left|right/, (m) => (m === "left" ? "right" : "left"));
+const mirrorV = (p) => p.replace(/top|bottom/, (m) => (m === "top" ? "bottom" : "top"));
+function tooltipRect(anchor, size, p, gap, bounds) {
+  const cx = anchor.x + anchor.width / 2 - size.width / 2;
+  const cy = anchor.y + anchor.height / 2 - size.height / 2;
+  const above = anchor.y - gap - size.height;
+  const below = anchor.y + anchor.height + gap;
+  const before = anchor.x - gap - size.width;
+  const after = anchor.x + anchor.width + gap;
+  const at = { top: [cx, above], bottom: [cx, below], left: [before, cy], right: [after, cy], "top-left": [before, above], "top-right": [after, above], "bottom-left": [before, below], "bottom-right": [after, below] }[p];
+  let [x, y] = at;
+  if (p === "top" || p === "bottom") x = Math.min(Math.max(x, bounds.left), bounds.right - size.width);
+  if (p === "left" || p === "right") y = Math.min(Math.max(y, bounds.top), bounds.bottom - size.height);
+  return { x, y, width: size.width, height: size.height, shifted: x !== at[0] || y !== at[1] };
+}
+function placeTooltip(anchor, size, viewport, options) {
+  const none = { rect: null, placement: null, shifted: false, rule: "none" };
+  if (!rect(anchor) || !isObject(size) || !finite(size.width) || !finite(size.height) || size.width < 0 || size.height < 0 || !isObject(viewport) || !finite(viewport.width) || !finite(viewport.height) || !isObject(options)) return none;
+  const { gap, hysteresis, preferred = "bottom-right", previous, edge = 16 } = options;
+  if (!finite(gap) || gap < 0 || !finite(hysteresis) || hysteresis < 0 || !finite(edge) || edge < 0 || !oneOf(preferred, PLACEMENTS)) return none;
+  if (previous !== undefined && !oneOf(previous, PLACEMENTS)) return none;
+  const bounds = { left: edge, right: viewport.width - edge, top: edge, bottom: viewport.height - edge };
+  const fits = (r, grow = {}) => r.x - (grow.left ?? 0) >= bounds.left && r.x + r.width + (grow.right ?? 0) <= bounds.right && r.y - (grow.top ?? 0) >= bounds.top && r.y + r.height + (grow.bottom ?? 0) <= bounds.bottom;
+  const at = (p) => tooltipRect(anchor, size, p, gap, bounds);
+  const outer = (p) => ({ left: p.includes("left") ? hysteresis : 0, right: p.includes("right") ? hysteresis : 0, top: p.includes("top") ? hysteresis : 0, bottom: p.includes("bottom") ? hysteresis : 0 });
+  const order = [...new Set([preferred, mirrorH(preferred), mirrorV(preferred), mirrorV(mirrorH(preferred)), ...PLACEMENTS])];
+  const pick = (p) => { const r = at(p); return { rect: { x: r.x, y: r.y, width: r.width, height: r.height }, placement: p, shifted: r.shifted, rule: "026.tooltip-eight" }; };
+  if (previous !== undefined && previous !== preferred && fits(at(previous)) && !fits(at(preferred), outer(preferred))) return pick(previous);
+  const first = order.find((p) => fits(at(p)));
+  return first ? pick(first) : none;
+}
+
+// ---------------------------------------------------------------------------------------------
+// countRing(length, limit): the character-count ring. Source: docs/research/ianneo-decomposition.md, row 11 (I-11).
+// "超出数 = 长度 − 上限，标记范围精确可算" (over = length - limit; the marked range is exact)
+// and "超出的尾部标淡红底": the tail past the limit is the marked part.
+// Result { filled, over, overRatio, mark, rule }: filled = min(length, limit); over = max(0, length -
+// limit); overRatio = over / limit; mark = { start, end } is the range of characters past the limit
+// (start = limit, end = length; empty when over is 0).
+// Neutral { filled: 0, over: 0, overRatio: 0, mark: null, rule: "none" } for a length that is not a
+// whole number >= 0 or a limit that is not a whole number > 0.
+// Undecided: what overRatio is divided by (the limit is used; the note gives no formula for the ring's
+// sweep); whether a negative remaining count shows as -over (the note says the ring "显示负数" but gives
+// no arithmetic beyond over); where the ring turns red (anything over 0 is used, no threshold is given).
+function countRing(length, limit) {
+  const none = { filled: 0, over: 0, overRatio: 0, mark: null, rule: "none" };
+  if (!Number.isInteger(length) || length < 0 || !Number.isInteger(limit) || limit <= 0) return none;
+  const over = Math.max(0, length - limit);
+  return { filled: Math.min(length, limit), over, overRatio: over / limit, mark: over > 0 ? { start: limit, end: length } : null, rule: "I-11.count-ring" };
+}
+
+// ---------------------------------------------------------------------------------------------
+// freshness({ ageMs, maxAgeMs, connected, retries, maxRetries }): data state. Source: none (G-02 in
+// docs/research/problem-matrix.md has no vibedesign note), so this function holds no number of its
+// own: every threshold is the caller's and none has a default.
+// connected true: "stale" when ageMs > maxAgeMs, else "live". connected false: "reconnecting" while
+// retries < maxRetries, else "offline" (a disconnect decides over age).
+// Returns null for a missing or invalid threshold (maxAgeMs and maxRetries are both required, whole
+// maxRetries), for ageMs that is not a number >= 0, for a connected that is not a boolean, and for
+// missing retries when not connected.
+// Undecided: that is the whole rule set, none of it from a source: the strict ">" at the threshold (the
+// matrix says "exceeds"), what an offline state does with age, and whether retries reset on reconnect.
+function freshness(input) {
+  if (!isObject(input)) return null;
+  const { ageMs, maxAgeMs, connected, retries, maxRetries } = input;
+  if (!finite(maxAgeMs) || maxAgeMs < 0 || !Number.isInteger(maxRetries) || maxRetries < 0) return null;
+  if (!finite(ageMs) || ageMs < 0 || typeof connected !== "boolean") return null;
+  if (connected) return ageMs > maxAgeMs ? "stale" : "live";
+  if (!Number.isInteger(retries) || retries < 0) return null;
+  return retries < maxRetries ? "reconnecting" : "offline";
+}
+
+module.exports = { chooseOverlay, chooseFeedback, chooseWait, chooseChoice, hoverIntent, stagger, placeOverlay, insertionIndex, neighbourShift, tilt, reverseCurvature, placeTooltip, countRing, freshness };
