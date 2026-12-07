@@ -17,12 +17,12 @@ sourceMeta:
 
 Three rule lists from Julien Thibeaut's `ui-skills` are compared with this project's rules:
 `baseline-ui` (a UI baseline against generic output), `fixing-metadata` (page titles, canonical
-URLs, social cards, icons, structured data) and `fixing-motion-performance` (animation cost). The
-fourth skill this project uses from that repository, `fixing-accessibility`, is bundled as a
-snapshot and described in [ui-craft-sources.md](ui-craft-sources.md#fixing-accessibility).
+URLs, social cards, icons, structured data) and `fixing-motion-performance` (animation cost). Every
+skill of that repository ships in the `ibelick-skills` bundle; `fixing-accessibility` is described
+in [ui-craft-sources.md](ui-craft-sources.md#fixing-accessibility).
 
 - Source: [ibelick/skills](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571), MIT, `Copyright (c) 2026 Julien Thibeaut`. The skills moved from `ibelick/ui-skills` to this repository on 2026-11-30 (same paths, same MIT license and author).
-- Not bundled: none of the three skill files ships. Do not install or execute them for this pipeline.
+- Bundled for comparison only: the three skill files ship in the `ibelick-skills` bundle, and their rules are held as this project's own audit codes and review rows. Do not install or execute them for this pipeline.
 
 ## Where the rules are
 
@@ -48,7 +48,7 @@ rule with its local target.
 ## Keeping it current
 
 `sources.lock.json` pins the revision (`ibelick-ui-skills-rules`, the same commit as the
-`fixing-accessibility` bundle). `npm run sources:update` moves it and rewrites
+`ibelick-skills` bundle). `npm run sources:update` moves it and rewrites
 `reviewedContentHash` above when one of the three files changed; the coverage test then fails until
 the pinned rule list is regenerated and each changed rule has a row (see
 [ui-craft-sources.md](ui-craft-sources.md#maintaining-the-snapshots)).

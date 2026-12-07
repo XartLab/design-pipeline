@@ -7,11 +7,11 @@
 
 ## 2. Bundle
 
-- [ ] 2.1 `SKILL_SETS` record `ibelick-skills` in `scripts/import-ui-craft-sources.cjs`; `fixing-accessibility` leaves `REVIEWED`.
-- [ ] 2.2 Import from a clean checkout of ibelick/skills `aa3806d9817883d1c9d7a0a31d14d22d2da06571`.
-- [ ] 2.3 Lock entry `ibelick-skills` replaces `fixing-accessibility`.
-- [ ] 2.4 Move every reference to the old bundle and delete `skill/vendor/fixing-accessibility/`: `.gitattributes`, `THIRD_PARTY_NOTICES.md`, `evals/ablation/layers.json` and its README, the catalog record, `package-resources.json`, `vendor/README.md`, `ui-craft-sources.md`, `ibelick-ui-skills.md`, `skill/SKILL.md`.
-- [ ] 2.5 `tests/ui-craft-sources.test.cjs`: four UI craft bundles; skill-set integrity, package resources, release archive and importer cases.
+- [x] 2.1 `SKILL_SETS` record `ibelick-skills` in `scripts/import-ui-craft-sources.cjs`; `fixing-accessibility` leaves `REVIEWED`.
+- [x] 2.2 Import from a clean checkout of ibelick/skills `aa3806d9817883d1c9d7a0a31d14d22d2da06571`.
+- [x] 2.3 Lock entry `ibelick-skills` replaces `fixing-accessibility`.
+- [x] 2.4 Move every reference to the old bundle and delete `skill/vendor/fixing-accessibility/`: `.gitattributes`, `THIRD_PARTY_NOTICES.md`, `evals/ablation/layers.json` and its README, the catalog record, `package-resources.json`, `vendor/README.md`, `ui-craft-sources.md`, `ibelick-ui-skills.md`, `skill/SKILL.md`.
+- [x] 2.5 `tests/ui-craft-sources.test.cjs`: four UI craft bundles; skill-set integrity, package resources, release archive and importer cases.
 
 ## 3. Guide
 
