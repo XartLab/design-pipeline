@@ -1,0 +1,29 @@
+# Tasks
+
+## 1. Change records
+
+- [x] 1.1 proposal.md, design.md and the `design-pipeline` spec delta.
+- [x] 1.2 `npm exec -- openspec validate bundle-ibelick-skills --strict` and `npm run specs:check`.
+
+## 2. Bundle
+
+- [ ] 2.1 `SKILL_SETS` record `ibelick-skills` in `scripts/import-ui-craft-sources.cjs`; `fixing-accessibility` leaves `REVIEWED`.
+- [ ] 2.2 Import from a clean checkout of ibelick/skills `aa3806d9817883d1c9d7a0a31d14d22d2da06571`.
+- [ ] 2.3 Lock entry `ibelick-skills` replaces `fixing-accessibility`.
+- [ ] 2.4 Move every reference to the old bundle and delete `skill/vendor/fixing-accessibility/`: `.gitattributes`, `THIRD_PARTY_NOTICES.md`, `evals/ablation/layers.json` and its README, the catalog record, `package-resources.json`, `vendor/README.md`, `ui-craft-sources.md`, `ibelick-ui-skills.md`, `skill/SKILL.md`.
+- [ ] 2.5 `tests/ui-craft-sources.test.cjs`: four UI craft bundles; skill-set integrity, package resources, release archive and importer cases.
+
+## 3. Guide
+
+- [ ] 3.1 `skill/references/ibelick-skills.md`: one row per skill, the execution boundary, `extract-taste` output and the stored-name rule.
+- [ ] 3.2 Route from `skill/SKILL.md`; catalog `localPaths.guide`, `vendor/README.md` row and `package-resources.json` point at the guide.
+- [ ] 3.3 Guide test: one row per manifest skill, entry paths resolve, runnable scripts equal the manifest boundary.
+- [ ] 3.4 `CHANGELOG.md`.
+
+## 4. Verification
+
+- [ ] 4.1 Manifest file count and Git blob ids equal upstream `git ls-tree -r` for `LICENSE` and `skills/**`.
+- [ ] 4.2 `node --test tests/ui-craft-sources.test.cjs tests/sources-lock.test.cjs tests/component-source-completeness.test.cjs tests/source-governance.test.cjs tests/ablation-eval.test.cjs tests/guide-section-reads.test.cjs`.
+- [ ] 4.3 `npm run sources:check` and `npm run specs:check`.
+- [ ] 4.4 `node skill/vendor/ibelick-skills/upstream/skills/extract-taste/measure.mjs site https://vercel.com <scratch>` exits 0.
+- [ ] 4.5 Repository QA: `npm test`.
