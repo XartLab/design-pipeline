@@ -1,0 +1,237 @@
+"use strict";
+
+// Screen components in the template bank (kind "component"): every component found on disk is
+// rendered at its defaults, in every state, at each numeric parameter's ends and at three aspect
+// ratios, and must pass the static check, repeat byte for byte and carry no motion markup.
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const { spawnSync } = require("node:child_process");
+const bank = require("../skill/tools/template-bank/bank.cjs");
+
+const CLI = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
+const PACKAGE_RESOURCES = path.join(__dirname, "..", "skill", "references", "package-resources.json");
+const PARTS_ROOT = path.join(__dirname, "..", "skill", "tools", "template-bank", "parts");
+const PILOTS = ["hud.ef-locator-rings", "texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band"];
+const SEEDED = ["texture.ef-chart-ground", "texture.ef-contour-field"];
+const MOTION = /<(animate|animateTransform|animateMotion|animateColor|set|script)\b|@keyframes|\banimation\s*:|\btransition\s*:/;
+
+const components = () => bank.templateIds().filter((id) => bank.isComponent(bank.loadManifest(id)));
+
+function tempRoot(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "template-components-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+function cli(root, ...args) {
+  const child = spawnSync(process.execPath, [CLI, ...args, "--root", root, "--json"], { encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 });
+  let payload = null;
+  try { payload = JSON.parse(child.stdout); } catch { payload = null; }
+  return { status: child.status, payload };
+}
+
+function passes(id, options, label) {
+  const { svg } = bank.render(id, options);
+  const report = bank.check(svg);
+  assert.equal(report.status, "passed", `${id} ${label}: ${JSON.stringify(report.findings, null, 1)}`);
+  assert.doesNotMatch(svg, MOTION, `${id} ${label} carries no motion markup`);
+  return svg;
+}
+
+// Three sizes across the declared aspect range, each at or above minSize.
+function aspectSizes(manifest) {
+  const [lo, hi] = manifest.aspectRange;
+  const [minW, minH] = manifest.minSize.split("x").map(Number);
+  const s = Math.max(minW, minH, 360);
+  return [lo, 1, hi].filter((a) => a >= lo && a <= hi).map((a) => (a >= 1 ? `${Math.floor(s * a)}x${s}` : `${s}x${Math.floor(s / a)}`));
+}
+
+test("components are discovered from their folders and carry the component keys", () => {
+  const ids = components();
+  for (const id of PILOTS) assert.ok(ids.includes(id), `${id} is a component`);
+  const required = new Set(JSON.parse(fs.readFileSync(PACKAGE_RESOURCES, "utf8")).required);
+  for (const id of ids) {
+    const manifest = bank.loadManifest(id);
+    assert.ok(["measured", "estimated"].includes(manifest.provenance.confidence), `${id} states its confidence`);
+    assert.ok(Object.keys(manifest.parts).length, `${id} maps its parts`);
+    for (const [part, value] of Object.entries(manifest.parts)) assert.ok(bank.partTarget(manifest, value), `${id} part ${part} -> ${value} resolves`);
+    for (const file of ["manifest.json", "layout.cjs", "template.svg", "spec.md"]) {
+      assert.ok(fs.existsSync(path.join(bank.TEMPLATES_ROOT, id, file)), `${id}/${file} exists`);
+      assert.ok(required.has(`tools/template-bank/templates/${id}/${file}`), `${id}/${file} is a package resource`);
+    }
+    assert.equal(fs.readFileSync(path.join(bank.TEMPLATES_ROOT, id, "template.svg"), "utf8"), bank.render(id).svg, `${id}/template.svg is stale; rewrite it from bank.render("${id}").svg`);
+  }
+  for (const file of fs.readdirSync(PARTS_ROOT)) assert.ok(required.has(`tools/template-bank/parts/${file}`), `parts/${file} is a package resource`);
+});
+
+test("every component passes the check at its defaults, in every state, at every listed size and across its aspect range", () => {
+  for (const id of components()) {
+    const manifest = bank.loadManifest(id);
+    const svg = passes(id, {}, "default");
+    if (!Object.values(manifest.slots).some((slot) => slot.kind !== "image" && slot.default)) assert.match(svg, /^<svg [^>]*data-no-text="1"/, `${id} declares that it draws no text`);
+    for (const state of Object.keys(manifest.states || {})) passes(id, { state }, `state ${state}`);
+    for (const size of manifest.sizes) passes(id, { size }, `size ${size}`);
+    if (manifest.aspect === "free") for (const size of aspectSizes(manifest)) passes(id, { size }, `size ${size}`);
+  }
+});
+
+test("a component's text slot is drawn only when the caller sets it, and then the render measures it", () => {
+  for (const id of components()) {
+    const manifest = bank.loadManifest(id);
+    for (const [name, slot] of Object.entries(manifest.slots).filter(([, s]) => s.kind === "text" && !s.default)) {
+      assert.doesNotMatch(bank.render(id).svg, new RegExp(`data-slot="${name}"`), `${id} leaves ${name} out by default`);
+      const copy = "CALLER COPY 01".slice(0, slot.maxChars);
+      for (const state of [undefined, ...Object.keys(manifest.states || {})]) {
+        const svg = passes(id, { state, set: { [name]: copy } }, `${name} set${state ? ` in ${state}` : ""}`);
+        assert.match(svg, new RegExp(`data-slot="${name}" data-kind="text"`), `${id} draws ${name}`);
+        assert.doesNotMatch(svg, /^<svg [^>]*data-no-text/, `${id} with ${name} set draws text`);
+        assert.ok(bank.check(svg).measured.some((m) => m.slot === name), `${id} measures ${name}`);
+      }
+    }
+  }
+});
+
+test("every numeric parameter renders at its minimum and its maximum", () => {
+  for (const id of components()) {
+    const manifest = bank.loadManifest(id);
+    for (const [name, spec] of Object.entries(manifest.params)) {
+      if (["boolean", "enum"].includes(spec.type)) continue;
+      for (const value of [spec.min, spec.max]) passes(id, { params: { [name]: String(value) } }, `${name}=${value}`);
+    }
+  }
+});
+
+test("renders repeat byte for byte and a seed changes a seeded component", () => {
+  for (const id of components()) {
+    assert.equal(bank.render(id, { seed: 3 }).svg, bank.render(id, { seed: 3 }).svg, `${id} repeats`);
+    for (const state of Object.keys(bank.loadManifest(id).states || {})) assert.equal(bank.render(id, { state }).svg, bank.render(id, { state }).svg, `${id} ${state} repeats`);
+  }
+  for (const id of SEEDED) assert.notEqual(bank.render(id, { seed: 1 }).svg, bank.render(id, { seed: 2 }).svg, `${id} varies with the seed`);
+});
+
+test("a state is a preset and an explicit --param wins over it", () => {
+  for (const id of components()) {
+    const manifest = bank.loadManifest(id);
+    for (const [state, preset] of Object.entries(manifest.states || {})) {
+      const rendered = bank.render(id, { state });
+      assert.equal(rendered.state, state);
+      for (const [key, value] of Object.entries(preset)) {
+        if (key.startsWith("palette.")) assert.equal(rendered.palette[key.slice(8)], String(value).toUpperCase(), `${id} ${state} ${key}`);
+        else assert.equal(String(rendered.params[key]), String(value), `${id} ${state} ${key}`);
+      }
+      const [name, spec] = Object.entries(manifest.params).find(([, s]) => !["boolean", "enum"].includes(s.type));
+      const pinned = bank.render(id, { state, params: { [name]: String(spec.min) } });
+      assert.equal(pinned.params[name], spec.min, `${id} --param ${name} wins over state ${state}`);
+    }
+  }
+});
+
+test("out-of-range values, unknown states and unknown enum values are usage errors with a fix", (t) => {
+  const root = tempRoot(t);
+  for (const id of components()) {
+    const manifest = bank.loadManifest(id);
+    const [num, numSpec] = Object.entries(manifest.params).find(([, s]) => !["boolean", "enum"].includes(s.type));
+    const [choice] = Object.entries(manifest.params).find(([, s]) => s.type === "enum") || [];
+    const cases = [
+      ["--param", `${num}=${numSpec.max + 1}`],
+      ["--param", `${num}=${numSpec.min - 1}`],
+      ["--state", "no-such-state"],
+      ["--size", "100x100"],
+      ...(choice ? [["--param", `${choice}=no-such-value`]] : []),
+    ];
+    for (const extra of cases) {
+      const { status, payload } = cli(root, "template", "render", id, ...extra, "-o", "a.svg");
+      assert.equal(status, 1, `${id} ${extra.join(" ")} -> ${status} ${JSON.stringify(payload)}`);
+      assert.equal(payload.error.code, "OPTION_VALUE_INVALID", `${id} ${extra.join(" ")}`);
+      assert.match(payload.error.message, /Fix: /, `${id} ${extra.join(" ")} says how to fix it`);
+    }
+  }
+  assert.ok(!fs.existsSync(path.join(root, "a.svg")), "no output on a usage error");
+});
+
+test("template list --kind component shows kind, parts and states; layouts stay counted apart", (t) => {
+  const root = tempRoot(t);
+  const listed = cli(root, "template", "list", "--kind", "component");
+  assert.equal(listed.status, 0, JSON.stringify(listed.payload));
+  assert.deepEqual(listed.payload.templates.map((item) => item.id), components());
+  for (const item of listed.payload.templates) {
+    assert.equal(item.kind, "component");
+    assert.ok(Object.keys(item.parts).length && Array.isArray(item.states), item.id);
+  }
+  const layouts = cli(root, "template", "list", "--kind", "layout");
+  assert.ok(layouts.payload.templates.every((item) => item.kind === "layout" && !item.parts));
+  assert.equal(layouts.payload.templates.length + listed.payload.templates.length, bank.templateIds().length);
+  const pack = layouts.payload.styles.find((s) => s.id === "arknights-endfield");
+  assert.equal(pack.components, components().filter((id) => bank.loadManifest(id).style === "arknights-endfield").length);
+  const wrong = cli(root, "template", "list", "--kind", "widget");
+  assert.equal(wrong.status, 1);
+  assert.equal(wrong.payload.error.code, "OPTION_VALUE_INVALID");
+  assert.match(wrong.payload.error.message, /use one of layout, component/);
+  const rendered = cli(root, "template", "render", PILOTS[0], "--state", Object.keys(bank.loadManifest(PILOTS[0]).states)[0], "-o", "s.svg");
+  assert.equal(rendered.status, 0, JSON.stringify(rendered.payload));
+  assert.equal(rendered.payload.state, Object.keys(bank.loadManifest(PILOTS[0]).states)[0]);
+});
+
+test("component manifest keys are checked at load", () => {
+  const base = bank.loadManifest("texture.ef-contour-field");
+  const broken = (edit) => { const m = structuredClone(base); edit(m); return () => bank.validateComponentKeys(m); };
+  const cases = [
+    [(m) => { m.kind = "widget"; }, /kind must be "component"/],
+    [(m) => { delete m.provenance.confidence; }, /states provenance\.confidence/],
+    [(m) => { m.provenance.confidence = "guessed"; }, /measured or estimated/],
+    [(m) => { m.parts = {}; }, /maps every measured part/],
+    [(m) => { m.parts.halo = "halo_size"; }, /parts\.halo is "halo_size", which is no parameter or slot.*"art-slot" or "fixed:<reason>"/],
+    [(m) => { m.parts.halo = "fixed:"; }, /parts\.halo/],
+    [(m) => { m.states = { Bad: { levels: 4 } }; }, /lowercase name/],
+    [(m) => { m.states = { odd: { nope: 1 } }; }, /state odd sets nope, which is no parameter/],
+    [(m) => { m.states = { odd: { levels: 9999 } }; }, /state odd: --param levels must be/],
+    [(m) => { m.states = { odd: { "palette.nope": "#000000" } }; }, /palette\.nope must name a palette role/],
+    [(m) => { delete m.aspectRange; }, /needs aspectRange/],
+    [(m) => { delete m.minSize; }, /needs minSize/],
+    [(m) => { m.sizes = [...m.sizes, "4000x500"]; }, /size 4000x500 is outside aspectRange/],
+    [(m) => { m.aspect = "16:9"; }, /aspectRange and minSize belong to aspect "free"/],
+  ];
+  for (const [edit, message] of cases) assert.throws(broken(edit), message);
+  assert.doesNotThrow(broken(() => {}));
+});
+
+test("a layout id defined in two files is an error that names both", () => {
+  const layout = () => {};
+  assert.throws(() => bank.collectLayouts([
+    { file: "tools/template-bank/layouts.cjs", layouts: { "texture.x": layout } },
+    { file: "tools/template-bank/templates/texture.x/layout.cjs", layouts: { "texture.x": layout } },
+  ]), /layout texture\.x is defined twice, in tools\/template-bank\/layouts\.cjs and in tools\/template-bank\/templates\/texture\.x\/layout\.cjs\. Fix: keep one of them/);
+  assert.throws(() => bank.collectLayouts([{ file: "a.cjs", layouts: { "texture.y": 3 } }]), /a\.cjs: the layout for texture\.y is not a function/);
+});
+
+test("motion markup fails the check as unsupported-geometry with a parameter fix", () => {
+  const clean = bank.render(PILOTS[0]).svg;
+  const cases = {
+    animate: clean.replace("</svg>\n", "<rect width=\"5\" height=\"5\" fill=\"#000\"><animate attributeName=\"x\" from=\"0\" to=\"9\" dur=\"1s\"/></rect></svg>\n"),
+    set: clean.replace("</svg>\n", "<set attributeName=\"opacity\" to=\"0\"/></svg>\n"),
+    script: clean.replace("</svg>\n", "<script>void 0</script></svg>\n"),
+    keyframes: clean.replace("</svg>\n", "<style>@keyframes spin { to { opacity: 0 } }</style></svg>\n"),
+    animation: clean.replace("</svg>\n", "<rect width=\"5\" height=\"5\" fill=\"#000\" style=\"animation: spin 1s\"/></svg>\n"),
+    transition: clean.replace("</svg>\n", "<style>rect { transition: opacity 1s }</style></svg>\n"),
+  };
+  for (const [name, svg] of Object.entries(cases)) {
+    assert.notEqual(svg, clean, `${name} edit applied`);
+    const report = bank.check(svg);
+    const finding = report.findings.find((f) => f.rule === "unsupported-geometry");
+    assert.equal(report.status, "failed", name);
+    assert.ok(finding && /Expose what moves as a parameter instead/.test(finding.fix), `${name}: ${JSON.stringify(report.findings)}`);
+  }
+});
+
+test("a part rejects options outside its ranges with a fix", () => {
+  for (const file of fs.readdirSync(PARTS_ROOT)) {
+    const part = require(path.join(PARTS_ROOT, file));
+    assert.ok(part.params && typeof part.draw === "function", `parts/${file} exports params and draw(d, box, opts)`);
+    const [name, spec] = Object.entries(part.params).find(([, s]) => typeof s.max === "number");
+    assert.throws(() => part.draw(new bank.Doc(bank.loadManifest(PILOTS[0]), 400, 400, {}, { line: "#000000" }, {}), [0, 0, 400, 400], { [name]: spec.max + 1 }), /Fix: keep the component parameter that feeds it inside its range/, `parts/${file}`);
+  }
+});

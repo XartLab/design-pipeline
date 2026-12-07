@@ -1,0 +1,66 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "id": "texture.ef-halftone-band",
+  "kind": "component",
+  "family": "texture",
+  "title": "Halftone band: rotated square dots, full along a centre line and fading to the edges and one end",
+  "use": "A marked zone over relief art, a route or a river course, or a graphic band on a card; the art beneath is the caller's image layer.",
+  "canvas": { "width": 1920, "height": 1080 },
+  "sizes": ["1920x1080", "1080x1920", "800x800", "3840x2160"],
+  "aspect": "free",
+  "aspectRange": [0.25, 4],
+  "minSize": "320x320",
+  "style": "arknights-endfield",
+  "accent": { "roles": [], "maxShare": 0 },
+  "params": {
+    "ground": { "type": "enum", "values": ["relief", "chart", "white", "none"], "default": "relief", "class": "decoration", "note": "palette role of the ground; none leaves it transparent over the caller's art" },
+    "dot_role": { "type": "enum", "values": ["ink", "chart", "line", "mark", "white"], "default": "ink", "class": "decoration", "note": "palette role of the dots" },
+    "shape": { "type": "enum", "values": ["square", "diamond", "circle"], "default": "square", "class": "decoration", "note": "dot shape; squares and diamonds follow the lattice rotation" },
+    "cell": { "default": 0.0417, "min": 0.008, "max": 0.2, "class": "proportion", "note": "lattice pitch, share of the short side" },
+    "lattice": { "default": 28, "min": 0, "max": 90, "class": "proportion", "note": "lattice rotation, degrees" },
+    "cover": { "default": 0.62, "min": 0.05, "max": 1, "class": "proportion", "note": "largest dot side over the pitch" },
+    "angle": { "default": 245, "min": 0, "max": 360, "class": "proportion", "note": "direction the dots shrink towards, degrees, y down" },
+    "falloff": { "default": 0.6, "min": 0, "max": 4, "class": "proportion", "note": "how fast dots shrink from the centre line to the band edge (exponent)" },
+    "width": { "default": 0.31, "min": 0.02, "max": 1.5, "class": "proportion", "note": "band width, share of the frame's extent across the band" },
+    "position": { "default": 0.27, "min": -0.5, "max": 1.5, "class": "decoration", "note": "centre line across the band; 0..1 spans the frame (the sweep in motion)" },
+    "from": { "default": 0.27, "min": 0, "max": 0.6, "class": "proportion", "note": "along the band: full-size dots until here, share of the frame's extent" },
+    "to": { "default": 0.7, "min": 0.65, "max": 1.5, "class": "proportion", "note": "along the band: no dots from here (the reveal in motion)" }
+  },
+  "slots": {},
+  "relations": [
+    "One lattice: every dot sits on it, so the band reads as one printed screen.",
+    "Dot size alone carries the band's shape; spacing never changes.",
+    "The band fades out towards one end, so it points somewhere."
+  ],
+  "decoration": "The relief art under the band is the caller's image layer.",
+  "parts": {
+    "ground tone": "ground",
+    "dot colour": "dot_role",
+    "dot shape": "shape",
+    "cell size": "cell",
+    "lattice angle": "lattice",
+    "dot cover": "cover",
+    "fade direction": "angle",
+    "edge falloff": "falloff",
+    "band width": "width",
+    "band position": "position",
+    "full-size run": "from",
+    "fade end": "to",
+    "relief art under the dots": "art-slot",
+    "perspective of the terrain": "fixed:the band is drawn flat; the caller's art carries the terrain's depth"
+  },
+  "states": {
+    "relief": { "ground": "relief", "dot_role": "ink", "shape": "square", "cell": 0.0417, "lattice": 28, "cover": 0.62, "angle": 245, "falloff": 0.6, "width": 0.31, "position": 0.27, "from": 0.27, "to": 0.7 }
+  },
+  "provenance": {
+    "corpus": "Owner-picked reference films of the pack's game, read locally and never redistributed",
+    "experiment": "screen-component pilots: frames extracted at full resolution and measured",
+    "accessed": "2026-12-07",
+    "confidence": "measured",
+    "sampleIds": ["halftone-relief"],
+    "measured": [
+      "relief: near-black square dots on pale relief, lattice pitch about 45 px at 1080 rotated about 28 degrees, largest dot about 0.62 of the pitch, band about 0.31 of the frame wide, full size until 0.27 of the way and gone by 0.7"
+    ],
+    "summary": "Halftone band measured on one owner-picked shot (dots over pale relief); see spec.md"
+  }
+}
