@@ -202,14 +202,20 @@ Replicate mode only (`ui` and `web`). The reference is extracted before anything
    the first screen's actions at rest and hovered, and desktop and phone screenshots. It writes no
    evidence file. For an image, run `measure.mjs image <file> <tmp>` for the palette shares and a
    labelled pixel grid, and `measure.mjs pick` for exact colours. The `next` instruction names
-   `measure.mjs` by its absolute path.
+   `measure.mjs` by its absolute path. For a video, record `footage` in `reference-evidence.json`
+   before you measure (`reference-spec.md#measured-footage`): `sourceFps`, the `nominalFps` of the
+   `analyze-video` report, and `ranges`, the designed shots you will measure (interface screens,
+   title cards, graphics, type) as `{startSec, endSec, reason}` with a one-line reason each. When
+   the whole video is designed footage, give one range over it and say why in `wholeSourceReason`.
+   Extract only those ranges at `sourceFps` and measure the stills as images.
 3. Write a draft `DESIGN.md` and `MOTION.md` from those measurements, not by eye, and at `standard`
    and `full` the design-system package (`design-system-package.md`), compiled with
    `design-system compile` so the owner can see the previews. `DESIGN.md` Source Decisions lists
    what is borrowed (adopted: structure, layout rhythm, type scale, colour, motion parameters) and
    what is not (rejected: the reference's content, copy, brand marks and logos).
 4. `next` runs the existing checks itself: the reference check (its approval, a complete video
-   analysis; a pending graybox or geometry stage is the build's work), `foundation check` for
+   analysis, a valid `footage`; a pending graybox or geometry stage is the build's work), that a
+   video reference has `footage` (`reference-footage-missing`), `foundation check` for
    `DESIGN.md` and `MOTION.md`, the design-system package at `standard` and `full`, and that Source
    Decisions names what is not borrowed. While any fails it returns a `run` with `findings`, each
    with its fix. For a live-page reference, run `scripts/init-website-clone.cjs`
@@ -217,7 +223,8 @@ Replicate mode only (`ui` and `web`). The reference is extracted before anything
    differences; the probe and delivery then consult its evaluator verdict.
 5. When the checks pass, `next` asks the owner to confirm the extraction: it shows `DESIGN.md`,
    `MOTION.md`, `reference.md`, each taste canvas, and the compiled design-system previews and
-   cover, a `tokens` summary, and `borrowed` (Source Decisions). Record their words with
+   cover, a `tokens` summary, `borrowed` (Source Decisions) and, for a video reference,
+   `footage`: read out which stretches were measured and why. Record their words with
    `decide --stage extract --by owner --verdict accept --answer "<the owner's words>"`, or their
    "no" with `--verdict reject` (it becomes a rule and the extraction is revised).
 

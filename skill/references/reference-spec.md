@@ -139,6 +139,33 @@ record the relevant repository path/symbol, the implementation evidence, the mis
 and how to verify the change. Reuse a suitable existing renderer and animation mechanism; leave
 unresolved ownership/alias/runtime facts explicit rather than guessing a new stack.
 
+### Measured footage
+
+When values are measured from a video (a palette, a type scale, an extract-taste canvas), record
+which footage is measured in the same carrier, before measuring:
+
+```json
+"footage": {
+  "sourceFps": 23.976,
+  "ranges": [
+    { "startSec": 41.2, "endSec": 47.5, "reason": "Inventory screen: the densest interface layout." }
+  ]
+}
+```
+
+- `sourceFps` is the source frame rate, the `nominalFps` of the report (ffprobe's `r_frame_rate`).
+  Extract the frames you measure at this rate.
+- `ranges` list the designed shots: interface screens, title cards, graphics and type. They are
+  seconds from the first frame, in time order, without overlap, each with a one-line `reason`.
+- `wholeSourceReason` says in one line why the whole video is designed footage, for example that
+  the source is already a cut of interface screens.
+
+`footage` needs `source.kind: video` and a bound `videoAnalysis`. `reference check` reports
+`footage-invalid`, with the fix, when `sourceFps` differs from the report's by more than 0.01, when
+a range ends after the source, and when the ranges cover at least 90% of the source without
+`wholeSourceReason`. The block is optional, except in `--mode replicate`, where `next` requires it
+for a video reference (`workflow-web.md#extract`).
+
 ## Learning layout relations from references
 
 Study the reference at its native aspect ratio before adapting it. Record its dimensions and

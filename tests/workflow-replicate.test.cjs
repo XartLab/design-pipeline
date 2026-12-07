@@ -14,7 +14,9 @@ const { decide, initState, nextAction, readState, recordGate } = require("../ski
 const { routeJob } = require("../skill/scripts/job-route-core.cjs");
 const { stages: webStages } = require("../skill/scripts/workflows/web.cjs");
 const { shellPath } = require("../skill/scripts/workflows/shared.cjs");
-const { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference } = require("./helpers/replicate-flow.cjs");
+const { validateReferenceEvidence } = require("../skill/scripts/reference-evidence-core.cjs");
+const fixtures = require("./helpers/reference-fixtures.cjs");
+const { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference, writeVideoEvidence } = require("./helpers/replicate-flow.cjs");
 const { approveDescription, confirmPlayback, statedSkip } = require("./helpers/web-flow.cjs");
 
 const cli = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
@@ -30,6 +32,21 @@ function project(options) {
 const codes = action => (action.findings || []).map(finding => finding.code);
 const append = (dir, rel, text) => fs.appendFileSync(path.join(dir, rel), text);
 const CANVAS = path.join("taste", "ledger", "index.html");
+const mediaTools = ["ffmpeg", "ffprobe"].every(bin => spawnSync(bin, ["-version"], { windowsHide: true }).status === 0);
+// A quick ui replicate project whose reference is a 1 s, 10 fps video, with everything else the extract step checks.
+function withVideo(footage) {
+  const dir = project({ deliverable: "ui", tier: "quick" });
+  writeReference(dir);
+  writeVideoEvidence(dir, footage);
+  writeFoundations(dir);
+  return dir;
+}
+function setFootage(dir, footage) {
+  const file = path.join(dir, "reference-evidence.json");
+  const { footage: _old, ...evidence } = JSON.parse(fs.readFileSync(file, "utf8"));
+  fs.writeFileSync(file, JSON.stringify(footage ? { ...evidence, footage } : evidence));
+}
+const SHOT = { startSec: 0.2, endSec: 0.6, reason: "Inventory screen: the densest interface layout in the cut." };
 const TASTE_SKILL = path.dirname(TASTE_CANVAS);
 // A standard ui replicate project with everything the extract step checks and one taste canvas.
 function withCanvas() {
@@ -88,6 +105,92 @@ test("a reference whose approval is pending blocks extract; a pending graybox do
   fs.writeFileSync(path.join(dir, "reference-evidence.json"), JSON.stringify(evidence));
   const ask = nextAction(dir);
   assert.deepEqual([ask.stage, ask.type], ["extract", "ask"], "there is no graybox yet, and the build makes it");
+});
+
+test("a video reference holds at extract until the designed shots and the source frame rate are recorded", { skip: !mediaTools }, () => {
+  const dir = withVideo();
+  const bare = nextAction(dir);
+  assert.deepEqual([bare.stage, bare.type], ["extract", "run"]);
+  assert.deepEqual(codes(bare), ["reference-footage-missing"]);
+  const [missing] = bare.findings;
+  assert.match(missing.message, /video source and no footage/);
+  assert.match(missing.fix, /designed shots you will measure/);
+  assert.match(missing.fix, /one-line reason each/);
+  assert.match(missing.fix, /whole video is designed footage.*wholeSourceReason/);
+  assert.match(missing.fix, /nominalFps in analysis\/report\.json/);
+  assert.match(bare.instruction, /This reference is a video \(input\.mkv\): before measuring, record footage/);
+  assert.match(bare.instruction, /-vf fps=<sourceFps>/);
+  // The designed shots with a reason each, at the rate ffprobe reads, reach the owner.
+  setFootage(dir, { sourceFps: 10, ranges: [SHOT] });
+  const ask = nextAction(dir);
+  assert.deepEqual([ask.stage, ask.type, codes(ask)], ["extract", "ask", []]);
+  assert.deepEqual(ask.footage, { sourceFps: 10, ranges: [SHOT] });
+  assert.match(ask.instruction, /Read out `footage` too/);
+  // The footage is part of the bound evidence: choosing other shots after the confirmation asks again.
+  confirmExtraction(dir);
+  assert.equal(nextAction(dir).stage, "work");
+  setFootage(dir, { sourceFps: 10, ranges: [{ ...SHOT, endSec: 0.7 }] });
+  const reopened = nextAction(dir);
+  assert.deepEqual([reopened.stage, reopened.type], ["extract", "ask"]);
+  assert.match(reopened.first, /reference-evidence\.json changed/);
+});
+
+test("footage over the whole video needs a stated reason, and its frame rate is the one ffprobe reads", { skip: !mediaTools }, () => {
+  const dir = withVideo({ sourceFps: 10, ranges: [{ startSec: 0, endSec: 1, reason: "The trailer from start to end." }] });
+  const whole = nextAction(dir);
+  assert.deepEqual([whole.stage, whole.type], ["extract", "run"]);
+  assert.deepEqual(codes(whole), ["reference-footage-invalid"]);
+  assert.match(whole.findings[0].message, /cover the whole video \(1s of 1s\) and footage\.wholeSourceReason is not stated/);
+  assert.match(whole.findings[0].message, /Fix: in footage\.ranges list only the designed shots/);
+  assert.match(whole.findings[0].message, /say why in footage\.wholeSourceReason/);
+  // Trimming the ends, or splitting the video into adjoining ranges, is still the whole video.
+  setFootage(dir, { sourceFps: 10, ranges: [{ ...SHOT, startSec: 0.05, endSec: 0.98 }] });
+  assert.deepEqual(codes(nextAction(dir)), ["reference-footage-invalid"]);
+  setFootage(dir, { sourceFps: 10, ranges: [{ ...SHOT, startSec: 0, endSec: 0.5 }, { ...SHOT, startSec: 0.5, endSec: 1 }] });
+  assert.deepEqual(codes(nextAction(dir)), ["reference-footage-invalid"]);
+  // A cut that is designed footage throughout says so.
+  setFootage(dir, { sourceFps: 10, ranges: [{ startSec: 0, endSec: 1, reason: "Interface screens from first frame to last." }], wholeSourceReason: "The source is already a cut of interface screens." });
+  assert.equal(nextAction(dir).type, "ask");
+  // The extract-taste default of 10 fps is not a 24 fps source's rate; here the source is 10 fps.
+  setFootage(dir, { sourceFps: 24, ranges: [SHOT] });
+  const rate = nextAction(dir);
+  assert.deepEqual(codes(rate), ["reference-footage-invalid"]);
+  assert.match(rate.findings[0].message, /footage\.sourceFps is 24, but ffprobe reads 10 fps \(r_frame_rate\) from input\.mkv/);
+  assert.match(rate.findings[0].message, /Fix: record 10 \(nominalFps in analysis\/report\.json\)/);
+  setFootage(dir, { sourceFps: 10, ranges: [{ ...SHOT, endSec: 5 }] });
+  assert.match(nextAction(dir).findings[0].message, /footage\.ranges\[0\] ends at 5s, but input\.mkv is 1s long/);
+});
+
+test("footage belongs to a video source with its analysis; image and page references carry none and are unchanged", () => {
+  const video = footage => fixtures.planarReference({ source: fixtures.resolvedSource({ kind: "video", path: "source.mp4" }), videoAnalysis: { path: "video/report.json", sha256: "a".repeat(64) }, footage });
+  assert.doesNotThrow(() => validateReferenceEvidence(video({ sourceFps: 23.976, ranges: [SHOT, { ...SHOT, startSec: 0.6, endSec: 2 }] })));
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [] })), /footage\.ranges must list at least one time range\. Fix: in footage\.ranges list only the designed shots/);
+  assert.throws(() => validateReferenceEvidence(video({ ranges: [SHOT] })), /footage is missing sourceFps/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 0, ranges: [SHOT] })), /sourceFps must be a positive number/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [{ startSec: 1, endSec: 2 }] })), /footage\.ranges\[0\] is missing reason/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [{ ...SHOT, reason: "Title card.\nAnd the menu." }] })), /reason must be one line/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [{ ...SHOT, reason: "<why this shot>" }] })), /placeholder/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [{ ...SHOT, endSec: 0.2 }] })), /endSec must be a number of seconds after startSec/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [SHOT, { ...SHOT, startSec: 0.5, endSec: 0.9 }] })), /time order without overlap/);
+  assert.throws(() => validateReferenceEvidence(video({ sourceFps: 24, ranges: [SHOT], wholeSourceReason: " " })), /wholeSourceReason must be a non-empty string/);
+  const { videoAnalysis: _report, ...unanalysed } = video({ sourceFps: 24, ranges: [SHOT] });
+  assert.throws(() => validateReferenceEvidence(unanalysed), /footage requires videoAnalysis[\s\S]*Fix: run reference analyze-video/);
+  assert.throws(() => validateReferenceEvidence(fixtures.planarReference({ footage: { sourceFps: 24, ranges: [SHOT] } })), /footage requires a video source/);
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "references", "reference-evidence.schema.json"), "utf8"));
+  assert.deepEqual(schema.properties.footage.required, ["sourceFps", "ranges"]);
+  assert.ok(schema.allOf.some(rule => rule.if?.required?.includes("footage") && rule.then.required.includes("videoAnalysis")));
+  // An image reference: no footage finding, no footage wording, nothing extra in the ask.
+  const dir = project({ deliverable: "ui", tier: "quick" });
+  writeReference(dir);
+  writeEvidence(dir);
+  const run = nextAction(dir);
+  assert.deepEqual(codes(run), ["design-missing", "motion-missing"]);
+  assert.doesNotMatch(run.instruction, /footage|This reference is a video/);
+  writeFoundations(dir);
+  const ask = nextAction(dir);
+  assert.deepEqual([ask.stage, ask.type], ["extract", "ask"]);
+  assert.ok(!Object.hasOwn(ask, "footage"));
+  assert.doesNotMatch(ask.instruction, /footage/);
 });
 
 test("standard replicate also requires the design-system package", () => {

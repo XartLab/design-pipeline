@@ -5,9 +5,12 @@
 // not-borrowed line a replicate extraction adds to Source Decisions; at standard and full a small
 // design-system package whose tokens the DESIGN.md front matter carries. A taste canvas is optional
 // (writeCanvas): its own index.html beside an unchanged copy of the packaged extract-taste canvas.js.
+// writeVideoEvidence registers a video reference the way the reference step leaves it.
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { canonicalJson, sha256 } = require("../../skill/scripts/contract-utils.cjs");
 const { decide, readState } = require("../../skill/scripts/workflow-core.cjs");
 const { designMdTokens } = require("../../skill/scripts/design-system-package-core.cjs");
 const fixtures = require("./reference-fixtures.cjs");
@@ -60,6 +63,21 @@ function writeEvidence(root) {
   fixtures.writeRaster(root, "reference.png");
   fixtures.writeReference(root, fixtures.planarReference());
 }
+// A video reference whose reference step is finished: a 1 s, 10 fps clip, its analyze-video report with
+// one confirmed shot and one observation over the whole clip, and the evidence binding both. Needs
+// ffmpeg and ffprobe. `footage` is written as given; without it the evidence carries none.
+function writeVideoEvidence(root, footage) {
+  const made = spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=32x24:rate=10:duration=1", "-c:v", "ffv1", path.join(root, "input.mkv")], { windowsHide: true, encoding: "utf8" });
+  if (made.status !== 0) throw new Error(`ffmpeg could not write the video fixture: ${made.stderr}`);
+  const { report, descriptor } = require("../../skill/scripts/reference-video-core.cjs").analyzeVideo(root, { path: "input.mkv", output: "analysis" });
+  const span = { startSec: report.sampling.startSec, endSec: report.sampling.endSec, frameIds: report.frames.map(frame => frame.id) };
+  report.shots = [{ id: "test-shot", ...span, targets: [{ target: "main-surface", properties: ["geometry.contour"] }] }];
+  report.observations = [{ id: "test-contour", target: "main-surface", property: "geometry.contour", ...span, startState: "Visible outline at the first frame", endState: "Visible outline at the last frame", basis: "observed", description: "The test source has visible outlined colour regions.", uncertainties: [] }];
+  const text = canonicalJson(report);
+  fs.writeFileSync(path.join(root, descriptor.path), text);
+  fixtures.writeReference(root, fixtures.planarReference({ source: report.source, videoAnalysis: { path: descriptor.path, sha256: sha256(text) }, ...(footage ? { footage } : {}) }));
+  return report;
+}
 // A taste canvas at taste/<slug>/: its own index.html and the packaged canvas.js, copied unchanged.
 function writeCanvas(root, slug = "ledger") {
   const dir = path.join(root, "taste", slug);
@@ -92,4 +110,4 @@ function extractReplicate(root) {
   return confirmExtraction(root);
 }
 
-module.exports = { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference };
+module.exports = { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference, writeVideoEvidence };
