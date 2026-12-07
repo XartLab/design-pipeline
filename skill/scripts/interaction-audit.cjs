@@ -95,6 +95,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.text-wrap",
   "audit.last-line",
   "audit.touch-hover",
+  "audit.transition-continuity",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -118,6 +119,7 @@ const DECLARATIONS = Object.freeze({
   "audit.text-wrap": "declare.wrapText",
   "audit.last-line": "declare.headings",
   "audit.touch-hover": "declare.touch",
+  "audit.transition-continuity": "declare.transitions",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -143,13 +145,16 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
 const MAX_OVERLAYS = 20;
 const MAX_OVERLAY_STICKY = 4;
 const OVERLAY_ACTIONS = ["hover", "focus", "click"];
+const MAX_TRANSITIONS = 10;
+const MAX_TRANSITION_NEIGHBOURS = 6;
+const TRANSITION_ACTIONS = ["click", "hover", "focus"];
 const MAX_SCALES = 10;
 const MAX_SCALE_VALUES = 64;
 const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
@@ -189,6 +194,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.text-wrap": "Declare the text whose line breaks are balanced in declare.wrapText as {\"selector\", \"expect\": \"balance\" | \"pretty\"}.",
   "audit.last-line": "Declare the headings whose last line must not be an orphan in declare.headings as {\"selector\", \"minLastLineChars\"}; the minimum is the owner's number and has no default.",
   "audit.touch-hover": "Declare the controls whose hover must be for a mouse only in declare.touch as {\"selector\", \"expectTapHighlight\": \"none\"}; expectTapHighlight is optional.",
+  "audit.transition-continuity": "Declare the state changes whose motion must be continuous in declare.transitions as {\"trigger\", \"action\": \"click\" | \"hover\" | \"focus\", \"target\", \"neighbours\": [selectors], \"maxStepPx\"}; maxStepPx, the largest step a neighbour may take between two of the 20 sampled moments, is the owner's number and has no default. endShiftPx, anchor with originMaxPx, requireEaseOut, and reverse with retrace (a tolerance in px) switch further measurements on.",
   "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
 
@@ -334,6 +340,7 @@ function validateAuditProbe(probe, context = {}) {
       }
       if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
       if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
+      if (Object.hasOwn(declare, "transitions")) validateTransitions(declare.transitions, error, selector, unknown);
       validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
@@ -388,6 +395,33 @@ function validateOverlays(overlays, error, selector, unknown) {
       if (!Array.isArray(entry.sticky) || !entry.sticky.length || entry.sticky.length > MAX_OVERLAY_STICKY) error(`${path}.sticky`, `must be a list of 1 to ${MAX_OVERLAY_STICKY} selectors`);
       else entry.sticky.forEach((value, at) => selector(value, `${path}.sticky[${at}]`));
     }
+  });
+}
+
+// declare.transitions: { trigger, action, target, neighbours, maxStepPx } entries; the optional keys switch
+// one more measurement each on: endShiftPx (the neighbours' end shift), anchor with originMaxPx (the
+// origin), requireEaseOut, reverse (the interruption) and retrace, a tolerance that needs reverse.
+function validateTransitions(transitions, error, selector, unknown) {
+  if (!Array.isArray(transitions) || !transitions.length || transitions.length > MAX_TRANSITIONS) return error(".declare.transitions", `must be a list of 1 to ${MAX_TRANSITIONS} { "trigger", "action", "target", "neighbours", "maxStepPx" }`);
+  const number = (value, minimum) => typeof value === "number" && Number.isFinite(value) && value >= minimum;
+  transitions.forEach((entry, index) => {
+    const path = `.declare.transitions[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"trigger\", \"action\", \"target\", \"neighbours\", \"maxStepPx\" }");
+    for (const key of ["trigger", "action", "target", "neighbours", "maxStepPx"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["trigger", "action", "target", "neighbours", "maxStepPx", "endShiftPx", "anchor", "originMaxPx", "requireEaseOut", "retrace", "reverse"], path);
+    for (const key of ["trigger", "target", "anchor", "reverse"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "action") && !TRANSITION_ACTIONS.includes(entry.action)) error(`${path}.action`, `must be one of ${TRANSITION_ACTIONS.join(", ")}`);
+    if (Object.hasOwn(entry, "neighbours")) {
+      if (!Array.isArray(entry.neighbours) || !entry.neighbours.length || entry.neighbours.length > MAX_TRANSITION_NEIGHBOURS) error(`${path}.neighbours`, `must be a list of 1 to ${MAX_TRANSITION_NEIGHBOURS} selectors`);
+      else entry.neighbours.forEach((value, at) => selector(value, `${path}.neighbours[${at}]`));
+    }
+    if (Object.hasOwn(entry, "maxStepPx") && !(number(entry.maxStepPx, 0) && entry.maxStepPx > 0)) error(`${path}.maxStepPx`, "must be a positive number of pixels (the owner's number: there is no default)");
+    if (Object.hasOwn(entry, "endShiftPx") && !number(entry.endShiftPx, -Infinity)) error(`${path}.endShiftPx`, "must be a number of pixels (negative when the neighbours move up)");
+    if (Object.hasOwn(entry, "originMaxPx") && !number(entry.originMaxPx, 0)) error(`${path}.originMaxPx`, "must be a number of 0 or more");
+    if (Object.hasOwn(entry, "anchor") !== Object.hasOwn(entry, "originMaxPx")) error(path, "needs anchor and originMaxPx together");
+    if (Object.hasOwn(entry, "requireEaseOut") && typeof entry.requireEaseOut !== "boolean") error(`${path}.requireEaseOut`, "must be true or false");
+    if (Object.hasOwn(entry, "retrace") && !number(entry.retrace, 0)) error(`${path}.retrace`, "must be a tolerance of 0 or more pixels");
+    if (Object.hasOwn(entry, "retrace") && !Object.hasOwn(entry, "reverse")) error(path, "retrace needs reverse, the control that undoes the action");
   });
 }
 
@@ -458,6 +492,9 @@ function auditOptions(probe) {
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
       overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
+      transitions: (Array.isArray(declare.transitions) ? declare.transitions : []).map(({ trigger, action, target, neighbours, maxStepPx, endShiftPx, anchor, originMaxPx, requireEaseOut, retrace, reverse }) => ({
+        trigger, action, target, neighbours: [...neighbours], maxStepPx, endShiftPx: endShiftPx ?? null, anchor: anchor ?? null, originMaxPx: originMaxPx ?? null, requireEaseOut: requireEaseOut === true, retrace: retrace ?? null, reverse: reverse ?? null,
+      })),
       scales: (Array.isArray(declare.scales) ? declare.scales : []).map(({ property, values, tolerance, selector }) => ({ property, values: [...values], tolerance: tolerance ?? null, selector: selector ?? null })),
       primaryZones: (Array.isArray(declare.primaryZones) ? declare.primaryZones : []).map(({ zone, primary }) => ({ zone, primary })),
       neutralSurfaces: (Array.isArray(declare.neutralSurfaces) ? declare.neutralSurfaces : []).map(({ selector, maxChroma }) => ({ selector, maxChroma })),
@@ -512,9 +549,9 @@ async function auditPage(options, pass) {
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
     "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
-    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover",
+    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"];
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
@@ -581,6 +618,21 @@ async function auditPage(options, pass) {
     touchHover: "Move every :hover rule that restyles this control into @media (hover: hover) { ... }, so a touch screen does not keep the hover style after a tap.",
     touchSheet: "Serve the style sheet from the page's own origin (or inline it) so the audit can read its rules; a sheet the page cannot read cannot be checked for :hover rules.",
     tapHighlight: "Set -webkit-tap-highlight-color: transparent on the control, and give it its own pressed state instead.",
+    transitionTrigger: "Show the trigger in the page's normal state: the audit acts on a visible trigger, as a person would.",
+    transitionNever: "Animate the change: give the properties that change a transition (transition: transform 200ms ease-out) or a keyframe animation, or call Element.animate; a change that applies in one frame is a jump. If the page animates on a CSS-only :hover rule, declare the click or focus that opens it: the audit sends events from the page and a :hover rule is not sent.",
+    transitionScripted: "Move the element with a CSS transition, a CSS animation or Element.animate, so the browser owns the clock and the motion can be paused and read at any moment; motion written per frame by script (requestAnimationFrame setting styles) cannot be seeked.",
+    transitionOpacity: "Animate the movement too: the box changes (it appears, grows or moves) while only opacity or colour is animated, so the change itself jumps. Add a transform (translate or scale) or the size property to the transition, or keep the box fixed and fade only.",
+    transitionStep: "Animate the neighbour with the change, or leave it still: a neighbour that takes a larger step than maxStepPx between two moments moves in a jump. Give it the same duration and curve as the element that pushes it, or reserve the room before the change.",
+    transitionShift: "Make the neighbours end where the declared shift puts them: the end shift is the height gained or lost, so check that the content, the padding and the gap add up to the number declared.",
+    transitionClipped: "Do not clip the neighbour at the end of the change: let the ancestor grow with the content, or remove overflow: hidden from the ancestor that cuts it.",
+    transitionOrigin: "Put the transform-origin of the animated element at the anchor it grows out of (transform-origin: the anchor's centre in the element's own coordinates, or anchor positioning), so the change starts where it was caused.",
+    transitionOriginTransform: "Leave the animated element without a transform once the change ends (transform: none or an identity transform), so its origin can be read from its box.",
+    transitionEase: "Use an ease-out curve on the entrance (it starts fast and settles): ease-out, or a cubic-bezier whose first control point leg is steeper than its last, for example cubic-bezier(0.23, 1, 0.32, 1).",
+    transitionEaseUnread: "Write the timing as a keyword (ease, ease-out, ...) or cubic-bezier(): the audit reads the start and end speed from the curve, and steps() and linear() are not read.",
+    transitionRetrace: "Make the way back run the entrance backwards: the same properties over the same distance, with the entrance's curve mirrored in time (an ease-out in is an ease-in out). If the project's exits ease out as UC-03 says, they do not retrace: remove retrace from the declaration, it is the owner's choice and not a rule.",
+    transitionReverse: "Show the control that undoes the change in the changed state, or declare the control the page really offers (the trigger itself when it toggles).",
+    transitionInterrupt: "Let a transition be reversed from where it is: change the state with a CSS transition (it reverses from the current value), not a keyframe animation that restarts from its first frame, and do not set the end state before the reverse starts.",
+    transitionAgain: "Make the action repeatable: the second run of the same action must animate again, so the interruption can be measured.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -610,6 +662,10 @@ async function auditPage(options, pass) {
     accepts(entry.trigger, `declare.overlays[${index}].trigger`);
     accepts(entry.overlay, `declare.overlays[${index}].overlay`);
     entry.sticky.forEach((value, at) => accepts(value, `declare.overlays[${index}].sticky[${at}]`));
+  });
+  declare.transitions.forEach((entry, index) => {
+    for (const key of ["trigger", "target", "anchor", "reverse"]) if (entry[key]) accepts(entry[key], `declare.transitions[${index}].${key}`);
+    entry.neighbours.forEach((value, at) => accepts(value, `declare.transitions[${index}].neighbours[${at}]`));
   });
   if (declare.feedbackEntry) {
     accepts(declare.feedbackEntry.selector, "declare.feedbackEntry.selector");
@@ -2342,6 +2398,297 @@ async function auditPage(options, pass) {
       if (outcome.outside) failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `the overlay inside the ${viewport.width}x${viewport.height} viewport after ${entry.action}`, actual: `the overlay spans ${outcome.outside}`, message: "the overlay leaves the viewport", fix: FIX.overlayOutside });
       for (const bar of outcome.covered) {
         failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `no overlap with the sticky bar ${bar.selector} by more than ${tolerance.roomPx}px`, actual: `the overlay (${outcome.box}) overlaps ${bar.selector} (${bar.box}) by ${bar.depth}px`, message: `the overlay overlaps the sticky bar ${bar.selector}`, related: bar.el, fix: FIX.overlaySticky });
+      }
+    }
+  }
+
+  // ---- audit.transition-continuity: how a declared state change moves between its start and its end.
+  // The third measurement that changes the page, so it runs after audit.overlay-room, last. The action
+  // is sent as events from the page (as in overlay-room). The animations the action starts are paused
+  // and seeked, never timed: for i = 0..20 every one is set to i/20 of the longest end time, layout is
+  // forced, and the declared boxes are read, so the same page gives the same numbers on every run. A
+  // box is read through getBoundingClientRect, transform included: the transform is what is sampled.
+  // Motion a script writes per frame has no animation to seek and is indeterminate. The page is put
+  // back in a `finally`: animations cancelled, attributes and focus restored. Whether the motion feels
+  // continuous stays Visual; the numbers (maxStepPx, endShiftPx, originMaxPx, retrace) are the probe's.
+  const transitionContinuity = checks["audit.transition-continuity"];
+  transitionContinuity.declared = declare.transitions.length > 0;
+  if (transitionContinuity.declared) {
+    await document.fonts.ready;
+    const STEPS = 20; // the moments a transition is read at, after the one before the action
+    const FRAME_WAIT_MS = 250; // the longest a frame may take to arrive
+    const AT_REST_PX = 0.01; // a box that moves less than this between two frames is not moving
+    const SPATIAL = /^(?:transform|translate|scale|rotate|perspective|width|height|min-width|min-height|max-width|max-height|block-size|inline-size|top|right|bottom|left|inset(?:-.+)?|margin(?:-.+)?|padding(?:-.+)?|flex-basis|grid-template-(?:rows|columns)|font-size|gap|row-gap|column-gap)$/;
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const nextFrame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(() => resolve())), waitMs(FRAME_WAIT_MS)]);
+    const live = (el) => Boolean(el?.isConnected) && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+    const edges = (el) => { const box = el.getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; };
+    const apart = (a, b) => a.reduce((largest, value, at) => Math.max(largest, Math.abs(value - b[at])), 0);
+    // The same arithmetic as tools/room-model stepContinuity, retraces and easesOut (the page cannot require it).
+    const largestStep = (path) => path.slice(1).reduce((best, box, at) => { const step = apart(path[at], box); return step > best.step ? { step, index: at + 1 } : best; }, { step: 0, index: 1 });
+    const worstMirror = (forward, backward) => forward.reduce((worst, box, at) => { const gap = apart(box, backward[forward.length - 1 - at]); return gap > worst.gap ? { gap, index: at } : worst; }, { gap: 0, index: 0 });
+    const KEYWORDS = { linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], "ease-in": [0.42, 0, 1, 1], "ease-out": [0, 0, 0.58, 1], "ease-in-out": [0.42, 0, 0.58, 1] };
+    const curveOf = (text) => {
+      const named = KEYWORDS[String(text).trim().toLowerCase()];
+      if (named) return named;
+      const match = /^cubic-bezier\(\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*\)$/i.exec(String(text).trim());
+      const points = match ? match.slice(1).map(Number) : [];
+      return points.length === 4 && points.every(Number.isFinite) && points[0] >= 0 && points[0] <= 1 && points[2] >= 0 && points[2] <= 1 ? points : null;
+    };
+    const legSlope = (legs) => { const [x, y] = legs.find(([dx, dy]) => dx !== 0 || dy !== 0); return x === 0 ? (y > 0 ? Infinity : -Infinity) : y / x; };
+    const startsFaster = ([x1, y1, x2, y2]) => {
+      const start = legSlope([[x1, y1], [x2 - x1, y2 - y1], [1 - x2, 1 - y2]]);
+      const end = legSlope([[1 - x2, 1 - y2], [x2 - x1, y2 - y1], [x1, y1]]);
+      if (start === end) return false;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return start > end;
+      return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
+    };
+    const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const propertiesOf = (animation) => {
+      if (animation.transitionProperty) return [animation.transitionProperty];
+      const names = new Set();
+      for (const frame of animation.effect?.getKeyframes?.() || []) for (const name of Object.keys(frame)) if (!["offset", "easing", "composite", "computedOffset"].includes(name)) names.add(kebab(name));
+      return [...names];
+    };
+    const easingOf = (animation) => {
+      const timing = animation.effect.getTiming().easing;
+      if (timing !== "linear" || !(animation instanceof CSSAnimation)) return timing;
+      return animation.effect.getKeyframes().find((frame) => frame.easing)?.easing ?? timing;
+    };
+    const lengthOf = (animation) => { const end = animation.effect?.getComputedTiming().endTime; return typeof end === "number" && Number.isFinite(end) ? end : 0; };
+    const identity = (value) => value === "none" || (/^matrix\(/.test(value) && value.slice(7, -1).split(",").map(Number).every((number, at) => Math.abs(number - [1, 0, 0, 1, 0, 0][at]) < 0.001));
+    const say = (target, types, init = {}) => {
+      for (const [type, bubbles, Kind] of types) target.dispatchEvent(new Kind(type, { bubbles, cancelable: true, composed: true, view: window, pointerType: "mouse", ...init }));
+    };
+    const ENTER = [["pointerover", true, PointerEvent], ["pointerenter", false, PointerEvent], ["mouseover", true, MouseEvent], ["mouseenter", false, MouseEvent], ["pointermove", true, PointerEvent], ["mousemove", true, MouseEvent]];
+    const LEAVE = [["pointerout", true, PointerEvent], ["pointerleave", false, PointerEvent], ["mouseout", true, MouseEvent], ["mouseleave", false, MouseEvent]];
+    const perform = (action, el) => {
+      if (action === "hover") { const at = el.getBoundingClientRect(); say(el, ENTER, { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 }); }
+      else if (action === "focus") {
+        el.focus({ preventScroll: true });
+        if (document.activeElement !== el) el.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+      } else el.click();
+    };
+    const undo = (action, el) => {
+      if (action === "hover") say(el, LEAVE);
+      else if (action === "focus") {
+        if (document.activeElement === el) el.blur();
+        el.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+      } else el.click();
+    };
+    const attributesOf = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    // An ancestor that clips (overflow hidden or clip) cuts a box that lies outside its padding box.
+    const clippedBy = (el) => {
+      const box = el.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return null;
+      for (let up = el.parentElement; up && up !== root; up = up.parentElement) {
+        const style = getComputedStyle(up);
+        const cut = (value) => value === "hidden" || value === "clip";
+        const at = up.getBoundingClientRect();
+        const slack = tolerance.roomPx;
+        const left = at.left + up.clientLeft;
+        const top = at.top + up.clientTop;
+        const outX = cut(style.overflowX) && (box.left < left - slack || box.right > left + up.clientWidth + slack);
+        const outY = cut(style.overflowY) && (box.top < top - slack || box.bottom > top + up.clientHeight + slack);
+        if (outX || outY) return up;
+      }
+      return null;
+    };
+    const percent = (index) => `${round2(((index - 1) / STEPS) * 100)}%`;
+    const moment = (index) => (index === 0 ? "before the action" : percent(index));
+
+    for (const entry of declare.transitions) {
+      const selectors = [entry.target, ...entry.neighbours];
+      const missing = [["trigger", entry.trigger], ["target", entry.target], ...entry.neighbours.map((value) => ["neighbours", value]), ...(entry.anchor ? [["anchor", entry.anchor]] : []), ...(entry.reverse ? [["reverse", entry.reverse]] : [])].filter(([, value]) => !document.querySelector(value));
+      for (const [field, value] of missing) noMatch("audit.transition-continuity", value, `declare.transitions ${field} selector`);
+      if (missing.length) continue;
+      transitionContinuity.checked += 1;
+      const trigger = [...document.querySelectorAll(entry.trigger)].find(live);
+      if (!trigger) {
+        failed("audit.transition-continuity", document.querySelector(entry.trigger), { selector: entry.trigger, expected: "a visible trigger", actual: "the trigger is not visible", message: `the transition trigger ${entry.trigger} is not visible`, fix: FIX.transitionTrigger });
+        continue;
+      }
+      const tracked = selectors.map((selector) => document.querySelector(selector));
+      const anchor = entry.anchor ? document.querySelector(entry.anchor) : null;
+      const saved = new Map([...document.querySelectorAll("*")].map((el) => [el, attributesOf(el)]));
+      const previousFocus = document.activeElement;
+      const wasLive = live(tracked[0]);
+      const problems = [];
+      const problem = (status, selector, expected, actual, message, fix) => problems.push({ status, selector, expected, actual, message, fix });
+      const now = () => tracked.map(edges);
+      // A transition still running from an earlier reading (overlay-room's put-back starts one) would be paused
+      // half way and hide the change it is reversed by: running ones that end are taken to their end first, the
+      // endless ones are held and run again after.
+      for (const animation of document.getAnimations()) if (animation.playState === "running" && lengthOf(animation) > 0) try { animation.finish(); } catch { /* it ends on its own */ }
+      void document.body.offsetWidth;
+      let seen = new Set(document.getAnimations());
+      const paused = [...seen].filter((animation) => animation.playState === "running");
+      for (const animation of paused) try { animation.pause(); } catch { /* an animation that cannot be paused keeps running */ }
+      const fresh = () => document.getAnimations().filter((animation) => !seen.has(animation));
+      const hold = (list) => { for (const animation of list) try { animation.pause(); } catch { /* infinite and reversed ones stay as they are */ } };
+      const settle = (list) => { for (const animation of list) try { animation.finish(); } catch { /* an animation that cannot finish is cancelled with the rest */ } void document.body.offsetWidth; };
+      // Runs one interaction and returns the animations it started; when it started none, waits two frames
+      // for a handler that applies its change on the next one.
+      const play = async (interaction) => {
+        seen = new Set(document.getAnimations());
+        interaction();
+        void document.body.offsetWidth;
+        const frames = [now()];
+        let moving = fresh();
+        let seekable = moving.filter((animation) => lengthOf(animation) > 0);
+        for (let tick = 0; tick < 2 && !seekable.length; tick += 1) {
+          await nextFrame();
+          frames.push(now());
+          moving = fresh();
+          seekable = moving.filter((animation) => lengthOf(animation) > 0);
+        }
+        return { moving, seekable, frames, total: Math.max(0, ...seekable.map(lengthOf)) };
+      };
+      // The boxes at 0, 1/20, ... 20/20 of the run, with every animation of it held at that moment.
+      const seek = (run) => {
+        hold(run.moving);
+        const path = [];
+        for (let i = 0; i <= STEPS; i += 1) {
+          for (const animation of run.seekable) animation.currentTime = (i / STEPS) * run.total;
+          void document.body.offsetWidth;
+          path.push(now());
+        }
+        return path;
+      };
+      const original = new Set(seen);
+      const measureEntry = async () => {
+        const before = now();
+        const clippedBefore = tracked.map((el) => clippedBy(el));
+        const forwardRun = await play(() => perform(entry.action, trigger));
+        if (!forwardRun.seekable.length) {
+          const motion = forwardRun.frames.slice(1).map((frame, at) => frame.some((box, index) => apart(box, forwardRun.frames[at][index]) > AT_REST_PX));
+          const jump = Math.max(...before.map((box, index) => apart(box, forwardRun.frames[forwardRun.frames.length - 1][index])));
+          if (motion.length === 2 && motion.every(Boolean)) problem("indeterminate", entry.target, `an animation of the browser started by ${entry.action} on ${entry.trigger}`, "no animation runs and the boxes move on each of two frames", "the transition cannot be judged: it is driven by script, not by an animation the audit can seek", FIX.transitionScripted);
+          else problem("failed", entry.target, `an animation of the browser started by ${entry.action} on ${entry.trigger}`, jump > tolerance.roomPx ? `no animation runs; the boxes change by ${round2(jump)}px at once` : "no animation runs and no declared box changes", "the state change has no transition", FIX.transitionNever);
+          return;
+        }
+        const forward = seek(forwardRun);
+        const end = forward[STEPS];
+        const relevant = forwardRun.seekable.filter((animation) => tracked.some((el) => animation.effect.target && el.contains(animation.effect.target)));
+        // Not only opacity: a box that changes needs an animation of position, size or a transform.
+        const changed = tracked.some((el, index) => apart(before[index], end[index]) > tolerance.roomPx);
+        const animated = [...new Set(relevant.flatMap(propertiesOf))];
+        if (changed && !animated.some((name) => SPATIAL.test(name))) problem("failed", entry.target, "an animation of a transform, a size or a position property where a box changes", `the box changes and ${animated.length ? `only ${animated.join(", ")} is animated` : "nothing on the target or its neighbours is animated"}`, "the box changes but its movement is not animated", FIX.transitionOpacity);
+        // Neighbours continuous: the largest step of each between two moments.
+        tracked.forEach((el, index) => {
+          if (!index) return;
+          const { step, index: at } = largestStep([before[index], ...forward.map((sampled) => sampled[index])]);
+          if (step > entry.maxStepPx) problem("failed", selectors[index], `no step above ${entry.maxStepPx}px between two neighbouring moments of the ${STEPS} the transition is read at`, `${selectors[index]} steps ${round2(step)}px between ${moment(at - 1)} and ${moment(at)}`, `the neighbour ${selectors[index]} jumps by ${round2(step)}px`, FIX.transitionStep);
+        });
+        if (entry.endShiftPx !== null) {
+          tracked.forEach((el, index) => {
+            if (!index) return;
+            const shift = end[index][1] - before[index][1];
+            if (Math.abs(shift - entry.endShiftPx) > tolerance.roomPx) problem("failed", selectors[index], `the end shift ${round2(entry.endShiftPx)}px within ${tolerance.roomPx}px`, `${selectors[index]} ends ${round2(shift)}px from where it started`, `the neighbour ${selectors[index]} ends ${round2(Math.abs(shift - entry.endShiftPx))}px away from the declared shift`, FIX.transitionShift);
+            const cut = clippedBefore[index] ? null : clippedBy(el);
+            if (cut) problem("failed", selectors[index], "the neighbour inside every clipping ancestor at the end", `${selectors[index]} is cut by an ancestor with overflow hidden at the end`, `the neighbour ${selectors[index]} is clipped`, FIX.transitionClipped);
+          });
+        }
+        if (anchor) {
+          const style = getComputedStyle(tracked[0]);
+          if (!identity(style.transform)) problem("indeterminate", entry.target, "an element without a transform at the end", `the target ends with transform ${style.transform}`, "the origin cannot be read: a transform remains at the end", FIX.transitionOriginTransform);
+          else {
+            const [x, y] = style.transformOrigin.split(/\s+/).map(parseFloat);
+            const box = tracked[0].getBoundingClientRect();
+            const at = anchor.getBoundingClientRect();
+            const far = Math.hypot(box.left + x - (at.left + at.width / 2), box.top + y - (at.top + at.height / 2));
+            if (far > entry.originMaxPx) problem("failed", entry.target, `the transform origin within ${entry.originMaxPx}px of the centre of ${entry.anchor}`, `the transform origin is ${round2(far)}px from the centre of ${entry.anchor}`, "the transition does not start at its anchor", FIX.transitionOrigin);
+          }
+        }
+        if (entry.requireEaseOut) {
+          // One finding per element and curve, naming the properties that run on it (a discrete one such as visibility has no curve to read).
+          const curves = new Map();
+          for (const animation of relevant) {
+            const names = propertiesOf(animation).filter((name) => name === "opacity" || SPATIAL.test(name));
+            if (!names.length) continue;
+            const key = `${tracked.findIndex((el) => el.contains(animation.effect.target))} ${easingOf(animation)}`;
+            curves.set(key, [...new Set([...(curves.get(key) || []), ...names])]);
+          }
+          for (const [key, names] of curves) {
+            const text = key.slice(key.indexOf(" ") + 1);
+            const name = `${names.join(", ")} on ${selectors[Number(key.slice(0, key.indexOf(" ")))]}`;
+            const curve = curveOf(text);
+            if (!curve) problem("indeterminate", entry.target, "a timing function the audit can read: a keyword or cubic-bezier()", `${name} uses ${text}`, `the easing ${text} cannot be judged`, FIX.transitionEaseUnread);
+            else if (!startsFaster(curve)) problem("failed", entry.target, "a timing function that starts faster than it ends", `${name} uses ${text}, which does not start faster than it ends`, "the transition does not ease out", FIX.transitionEase);
+          }
+        }
+        if (entry.reverse === null) return;
+        settle(forwardRun.moving);
+        const undoer = () => [...document.querySelectorAll(entry.reverse)].find(live);
+        const first = undoer();
+        if (!first) { problem("failed", entry.reverse, "the control that undoes the change visible in the changed state", "the reverse control is not visible after the action", `the reverse control ${entry.reverse} is not visible`, FIX.transitionReverse); return; }
+        const backRun = await play(() => undo(entry.action, first));
+        if (entry.retrace !== null) {
+          if (!backRun.seekable.length) problem("failed", entry.target, "an animation that runs the entrance backwards", `no animation runs when ${entry.reverse} undoes the change`, "the way back has no transition", FIX.transitionRetrace);
+          else {
+            const backward = seek(backRun);
+            tracked.forEach((el, index) => {
+              const worst = worstMirror(forward.map((sampled) => sampled[index]), backward.map((sampled) => sampled[index]));
+              if (worst.gap > entry.retrace) problem("failed", selectors[index], `the way back within ${entry.retrace}px of the entrance run backwards`, `${selectors[index]} is ${round2(worst.gap)}px from its forward path at ${percent(worst.index + 1)} of the way in`, `${selectors[index]} does not retrace its entrance`, FIX.transitionRetrace);
+            });
+          }
+        }
+        // Interruptible: the same change again, undone half way; the position at the moment of reversal
+        // must be the position the moment before.
+        settle(backRun.moving);
+        const again = await play(() => perform(entry.action, trigger));
+        if (!again.seekable.length) { problem("indeterminate", entry.target, "the action to animate again", `no animation runs when ${entry.action} on ${entry.trigger} is repeated`, "the interruption cannot be measured: the repeated action ran no animation", FIX.transitionAgain); return; }
+        hold(again.moving);
+        for (const animation of again.seekable) animation.currentTime = again.total / 2;
+        void document.body.offsetWidth;
+        const middle = now();
+        const second = undoer();
+        if (!second) { problem("failed", entry.reverse, "the control that undoes the change visible half way through it", "the reverse control is not visible half way", `the reverse control ${entry.reverse} is not visible half way`, FIX.transitionReverse); return; }
+        const interrupt = await play(() => undo(entry.action, second));
+        hold(interrupt.moving);
+        for (const animation of interrupt.seekable) animation.currentTime = 0;
+        void document.body.offsetWidth;
+        const reversed = now();
+        tracked.forEach((el, index) => {
+          const step = apart(middle[index], reversed[index]);
+          if (step > entry.maxStepPx) problem("failed", selectors[index], `no step above ${entry.maxStepPx}px at the moment of reversal`, `${selectors[index]} steps ${round2(step)}px when the change is reversed half way`, `${selectors[index]} jumps by ${round2(step)}px when the transition is interrupted`, FIX.transitionInterrupt);
+        });
+      };
+      try {
+        await measureEntry();
+      } finally {
+        try {
+          if (entry.action === "click" && !wasLive && live(tracked[0])) {
+            for (const type of ["keydown", "keyup"]) (document.activeElement || document).dispatchEvent(new KeyboardEvent(type, { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+            await waitMs(25);
+            if (live(tracked[0])) trigger.click();
+          }
+          if (tracked[0].matches(":popover-open")) tracked[0].hidePopover();
+          if (tracked[0] instanceof HTMLDialogElement && tracked[0].open) tracked[0].close();
+        } catch { /* the page's own close handler already ran */ }
+        if (entry.action === "hover") say(trigger, LEAVE);
+        else if (entry.action === "focus") {
+          if (document.activeElement === trigger) trigger.blur();
+          trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+        }
+        if (previousFocus && previousFocus !== document.body && previousFocus.isConnected && document.activeElement !== previousFocus) previousFocus.focus({ preventScroll: true });
+        // What the action started is cancelled, and again after the attributes are back: putting them back
+        // starts the transitions that run to the state before.
+        const cancelStarted = () => { for (const animation of document.getAnimations()) if (!original.has(animation)) try { animation.cancel(); } catch { /* already gone */ } };
+        cancelStarted();
+        for (const [el, attributes] of saved) putBack(el, attributes);
+        void document.body.offsetWidth;
+        cancelStarted();
+        for (const animation of paused) try { animation.play(); } catch { /* an animation that finished meanwhile */ }
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the action may have changed.
+      for (const item of problems) {
+        const report = item.status === "failed" ? failed : unresolved;
+        report("audit.transition-continuity", trigger, { selector: item.selector, expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
       }
     }
   }

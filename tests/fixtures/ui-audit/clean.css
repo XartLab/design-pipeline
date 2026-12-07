@@ -70,6 +70,8 @@ th, td { padding: 8px; border-bottom: 1px solid #d4d4d8; font-size: 14px; text-a
 .field input { flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid #71717a; border-radius: 8px; background: #fff; color: #18181b; font: inherit; }
 .field input::placeholder { color: #52525b; opacity: 1; }
 
-/* audit.overlay-room (declared: the Compare plans button opens #plan-tip): fixed to the bottom
-   right corner, inside both viewports. It is hidden until the click, so no other check reads it. */
-.tip { position: fixed; right: 16px; bottom: 16px; width: 200px; padding: 8px 12px; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; }
+/* audit.overlay-room and audit.transition-continuity (declared: the Compare plans button opens #plan-tip): fixed to
+   the bottom right corner, inside both viewports. It is invisible until the click, so no other check reads it, and it
+   settles in 150 ms with an ease-out curve, moving 8px and fading, with no transform left at the end. */
+.tip { position: fixed; right: 16px; bottom: 16px; width: 200px; padding: 8px 12px; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms; }
+.tip.open { visibility: visible; opacity: 1; transform: none; }

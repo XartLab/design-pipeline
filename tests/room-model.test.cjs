@@ -37,6 +37,38 @@ function printed(number, places, grouping) {
 }
 const KEYS = ["digits", "minus", "separators", "point"];
 
+
+// ---------- paths: generators and oracles ----------
+
+const pathInts = fc.array(fc.integer({ min: -1000, max: 1000 }), { minLength: 2, maxLength: 30 });
+const boxPath = fc.array(fc.tuple(fc.integer({ min: -1000, max: 1000 }), fc.integer({ min: -1000, max: 1000 }), fc.integer({ min: -1000, max: 1000 }), fc.integer({ min: -1000, max: 1000 })), { minLength: 2, maxLength: 20 });
+const tolerance = fc.integer({ min: 0, max: 20 });
+const stepsOf = (list) => list.slice(1).map((value, at) => Math.abs(value - list[at]));
+const mirror = (list) => [...list].reverse();
+// Slope oracle for easesOut: the curve is sampled, not differentiated by formula. x(t) is solved by
+// bisection, the progress y at x = h and x = 1 - h gives the speed at each end.
+function bezierProgress([x1, y1, x2, y2], x) {
+  const at = (a, b, t) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 80; i += 1) {
+    const mid = (low + high) / 2;
+    if (at(x1, x2, mid) < x) low = mid; else high = mid;
+  }
+  return at(y1, y2, (low + high) / 2);
+}
+function sampledSpeeds(curve) {
+  const h = 1e-6;
+  return { start: bezierProgress(curve, h) / h, end: (1 - bezierProgress(curve, 1 - h)) / h };
+}
+const mirrorCurve = ([x1, y1, x2, y2]) => [1 - x2, 1 - y2, 1 - x1, 1 - y1];
+const writeCurve = (curve) => `cubic-bezier(${curve.join(", ")})`;
+const innerX = fc.double({ min: 0.05, max: 0.95, noNaN: true });
+const anyY = fc.double({ min: -1, max: 2, noNaN: true });
+const curve = fc.tuple(innerX, anyY, innerX, anyY);
+// A curve whose two end speeds differ clearly, so the sampled oracle and the formula cannot disagree by rounding.
+const clearGap = ({ start, end }) => Math.abs(start - end) > 0.05 * Math.max(1, Math.abs(start), Math.abs(end));
+
 // ---------- properties, by function ----------
 
 const properties = {
@@ -174,6 +206,134 @@ const properties = {
       for (const args of [[NaN, 1], [8, NaN], [-8, 1], [8, -1], [8, 1, -1], [8, 1, NaN], [Infinity, 1]]) assert.equal(f(...args), 0, JSON.stringify(args));
     },
   },
+  stepContinuity: {
+    "is the largest absolute difference between neighbouring samples": (f) => assertProperty(fc.property(pathInts, fc.integer({ min: 0, max: 3000 }), (list, limit) => {
+      const steps = stepsOf(list);
+      const largest = Math.max(...steps);
+      const result = f(list, limit);
+      assert.equal(result.step, largest);
+      assert.equal(result.ok, largest <= limit);
+    })),
+    "names the later sample of the largest step, the first one on a tie": (f) => assertProperty(fc.property(pathInts, (list) => {
+      const steps = stepsOf(list);
+      assert.equal(f(list, 0).index, steps.indexOf(Math.max(...steps)) + 1);
+    })),
+    "a path with one step above the limit does not pass and names that step": (f) => assertProperty(fc.property(fc.integer({ min: 2, max: 25 }), fc.integer({ min: 1, max: 24 }), fc.integer({ min: 1, max: 100 }), fc.boolean(), (length, jumpAt, limit, down) => {
+      fc.pre(jumpAt < length);
+      const list = Array.from({ length }, (_, at) => (at < jumpAt ? 0 : (down ? -1 : 1) * (limit + 1)));
+      const result = f(list, limit);
+      assert.deepEqual([result.ok, result.step, result.index], [false, limit + 1, jumpAt]);
+    })),
+    "passes exactly at the limit and fails just under the largest step": (f) => assertProperty(fc.property(pathInts, (list) => {
+      const largest = Math.max(...stepsOf(list));
+      assert.equal(f(list, largest).ok, true);
+      if (largest > 0) assert.equal(f(list, largest - 1).ok, false);
+    })),
+    "does not change when every sample moves by the same amount": (f) => assertProperty(fc.property(pathInts, fc.integer({ min: -500, max: 500 }), fc.integer({ min: 0, max: 3000 }), (list, by, limit) => {
+      assert.deepEqual(f(list.map((value) => value + by), limit), f(list, limit));
+    })),
+    "does not change its largest step when the path is run backwards": (f) => assertProperty(fc.property(pathInts, fc.integer({ min: 0, max: 3000 }), (list, limit) => {
+      const forward = f(list, limit);
+      const backward = f(mirror(list), limit);
+      assert.equal(backward.step, forward.step);
+      assert.equal(backward.ok, forward.ok);
+    })),
+    "pinned: equal steps name the first of them, a limit of 28 passes 28 and fails 27": (f) => {
+      assert.deepEqual(f([0, 5, 10, 15], 5), { ok: true, step: 5, index: 1 });
+      assert.deepEqual(f([0, 10, 12, 40, 41], 28), { ok: true, step: 28, index: 3 });
+      assert.deepEqual(f([0, 10, 12, 40, 41], 27), { ok: false, step: 28, index: 3 });
+      assert.deepEqual(f([[0, 0], [3, 4]], 3), { ok: false, step: 4, index: 1 });
+    },
+    "a sample of several numbers steps by its largest coordinate difference": (f) => assertProperty(fc.property(boxPath, (list) => {
+      const steps = list.slice(1).map((box, at) => Math.max(...box.map((value, i) => Math.abs(value - list[at][i]))));
+      const result = f(list, 0);
+      assert.equal(result.step, Math.max(...steps));
+      assert.equal(result.index, steps.indexOf(Math.max(...steps)) + 1);
+    })),
+    "returns a path that does not pass, with no step, outside the domain": (f) => {
+      for (const args of [[[], 1], [[5], 1], [[1, NaN], 1], [[1, Infinity], 1], [[1, "2"], 1], [[[1, 2], [3]], 1], [[[1, 2], 3], 1], [[1, 2], -1], [[1, 2], NaN], [[1, 2], Infinity], [[1, 2], "1"], [null, 1], [undefined, 1], [{ length: 2 }, 1]]) {
+        assert.deepEqual(f(...args), { ok: false, step: 0, index: -1 }, JSON.stringify(args));
+      }
+    },
+  },
+  endShift: {
+    "is after minus before": (f) => assertProperty(fc.property(fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: -10000, max: 10000 }), (before, after) => f(before, after) === after - before)),
+    "changes sign when the two are swapped": (f) => assertProperty(fc.property(fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: -10000, max: 10000 }), (a, b) => f(a, b) === -f(b, a))),
+    "adds along a chain": (f) => assertProperty(fc.property(fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: -10000, max: 10000 }), fc.integer({ min: -10000, max: 10000 }), (a, b, c) => f(a, b) + f(b, c) === f(a, c))),
+    "is 0 when nothing moved, and keeps a fraction": (f) => {
+      assert.equal(f(12.5, 12.5), 0);
+      assert.equal(f(100, 180.25), 80.25);
+      assert.equal(f(180, 100), -80);
+    },
+    "returns 0 outside the domain": (f) => {
+      for (const args of [[NaN, 1], [1, NaN], [Infinity, 1], [1, -Infinity], ["1", 2], [1, null], [undefined, undefined], [[1], [2]]]) assert.equal(f(...args), 0, JSON.stringify(args));
+    },
+  },
+  retraces: {
+    "is true for a path against its mirror, with no tolerance": (f) => assertProperty(fc.property(pathInts, (list) => f(list, mirror(list), 0))),
+    "is true for boxes against their mirror": (f) => assertProperty(fc.property(boxPath, (list) => f(list, mirror(list), 0))),
+    "a path against itself retraces only when it reads the same both ways": (f) => assertProperty(fc.property(pathInts, tolerance, (list, within) => {
+      const palindrome = list.every((value, at) => Math.abs(value - list[list.length - 1 - at]) <= within);
+      assert.equal(f(list, list, within), palindrome);
+    })),
+    "stays true while every sample moves by no more than the tolerance": (f) => assertProperty(fc.property(pathInts, fc.integer({ min: 1, max: 20 }), fc.infiniteStream(fc.integer({ min: -20, max: 20 })), (list, within, noise) => {
+      const nudged = mirror(list).map((value) => value + Math.max(-within, Math.min(within, noise.next().value)));
+      assert.equal(f(list, nudged, within), true);
+    })),
+    "turns false once one sample is further than the tolerance": (f) => assertProperty(fc.property(pathInts, tolerance, fc.nat(), fc.boolean(), (list, within, pick, up) => {
+      const back = mirror(list);
+      back[pick % back.length] += (up ? 1 : -1) * (within + 1);
+      assert.equal(f(list, back, within), false);
+    })),
+    "is false for paths of different length": (f) => assertProperty(fc.property(pathInts, tolerance, (list, within) => f(list, [...mirror(list), 0], within) === false && f(list, mirror(list).slice(1), within) === false)),
+    "does not depend on which path is called the forward one": (f) => assertProperty(fc.property(pathInts, pathInts, tolerance, (a, b, within) => f(a, b, within) === f(b, a, within))),
+    "a larger tolerance never rejects what a smaller one accepted": (f) => assertProperty(fc.property(pathInts, pathInts, tolerance, tolerance, (a, b, x, y) => {
+      const [small, large] = x <= y ? [x, y] : [y, x];
+      return !f(a, b, small) || f(a, b, large);
+    })),
+    "a box differing in one coordinate beyond the tolerance does not retrace": (f) => assertProperty(fc.property(boxPath, tolerance, fc.nat(), fc.integer({ min: 0, max: 3 }), (list, within, pick, coordinate) => {
+      const back = mirror(list).map((box) => [...box]);
+      back[pick % back.length][coordinate] += within + 1;
+      assert.equal(f(list, back, within), false);
+    })),
+    "returns false outside the domain": (f) => {
+      for (const args of [[[], [], 0], [[1, NaN], [1, 2], 0], [[1, 2], [2, 1], -1], [[1, 2], [2, 1], NaN], [[1, 2], [2, 1]], [null, [1], 0], [[1, 2], "21", 0], [[[1, 2], [3, 4]], [[3], [1]], 0], [[[1, 2], [3, 4]], [3, 4, 1, 2], 0], [[1, 2], [[2, 1]], 0], [[1, 2, 3], [2, 1], 0], [[1, 2], [3, 2, 1], 0]]) {
+        assert.equal(f(...args), false, JSON.stringify(args));
+      }
+    },
+  },
+  easesOut: {
+    "pinned: the keyword table": (f) => {
+      for (const [keyword, answer] of Object.entries({ linear: false, ease: true, "ease-in": false, "ease-out": true, "ease-in-out": false, "step-start": false, "step-end": false })) assert.equal(f(keyword), answer, keyword);
+    },
+    "pinned: common authored curves": (f) => {
+      for (const [text, answer] of Object.entries({
+        "cubic-bezier(0.16, 1, 0.3, 1)": true, "cubic-bezier(0.23, 1, 0.32, 1)": true, "cubic-bezier(0, 0, 0.2, 1)": true, "cubic-bezier(0.4, 0, 1, 1)": false,
+        "cubic-bezier(0.4, 0, 0.2, 1)": false, "cubic-bezier(0.2, 0, 0, 1)": false, "cubic-bezier(0.3, 0.1, 0.7, 0.9)": false, "cubic-bezier(0, 1, 1, 0)": false, "cubic-bezier(0, 0.5, 1, 1)": true,
+      })) assert.equal(f(text), answer, text);
+    },
+    "agrees with the sampled speeds at both ends for any curve whose ends clearly differ": (f) => assertProperty(fc.property(curve, (points) => {
+      const speeds = sampledSpeeds(points);
+      fc.pre(clearGap(speeds));
+      assert.equal(f(writeCurve(points)), speeds.start > speeds.end, `${writeCurve(points)}: start ${speeds.start}, end ${speeds.end}`);
+    })),
+    "the mirrored curve answers the opposite when the ends clearly differ": (f) => assertProperty(fc.property(curve, (points) => {
+      fc.pre(clearGap(sampledSpeeds(points)));
+      assert.notEqual(f(writeCurve(points)), f(writeCurve(mirrorCurve(points))));
+    })),
+    "a curve with equal end speeds, linear in any spelling, is false": (f) => assertProperty(fc.property(innerX, innerX, (a, b) => {
+      assert.equal(f(`cubic-bezier(${a}, ${a}, ${b}, ${b})`), false);
+    })),
+    "reads case and spacing": (f) => {
+      assert.equal(f("  EASE-OUT "), true);
+      assert.equal(f("Cubic-Bezier( 0.16 ,1,  0.3 , 1 )"), true);
+      assert.equal(f("cubic-bezier(.16,1,.3,1)"), true);
+      assert.equal(f("cubic-bezier(1.6e-1, 1, 3e-1, 1)"), true);
+    },
+    "returns false outside the domain": (f) => {
+      for (const bad of ["", "ease-out-back", "steps(4, end)", "linear(0, 0.5, 1)", "cubic-bezier(0, 0, 1)", "cubic-bezier(0, 0, 1, 1, 1)", "cubic-bezier(1.2, 0, 0, 1)", "cubic-bezier(1.2, 1, 0, 1)", "cubic-bezier(0, 1, 1.5, 1)", "cubic-bezier(0, 0, -0.1, 1)", "cubic-bezier(a, 0, 0, 1)", "cubic-bezier(0, 1, 0.3, 1) 2", null, undefined, 3, ["ease-out"], { x: 1 }]) assert.equal(f(bad), false, String(bad));
+    },
+  },
 };
 
 const radius = fc.double({ min: 0, max: 1000, noNaN: true });
@@ -218,6 +378,19 @@ function formulaDigitRoom({ round = Math.round, onlyHigh = false, onlyLow = fals
     return { low: counts(onlyHigh ? max : min), high: counts(onlyLow ? min : max) };
   };
 }
+
+
+const distance = (a, b) => [].concat(a).reduce((largest, value, at) => Math.max(largest, Math.abs(value - [].concat(b)[at])), 0);
+const isPathLike = (forward, backward) => Array.isArray(forward) && Array.isArray(backward) && forward.length === backward.length && forward.length > 0 && forward.every((sample) => Number.isFinite([].concat(sample)[0])) && backward.every((sample) => Number.isFinite([].concat(sample)[0])) && real.retraces(forward, forward.map((_, at) => forward[forward.length - 1 - at]), 1e9);
+const KEYWORD_CURVES = { linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], "ease-in": [0.42, 0, 1, 1], "ease-out": [0, 0, 0.58, 1], "ease-in-out": [0.42, 0, 0.58, 1] };
+function curveOf(text, anyX = false) {
+  const keyword = KEYWORD_CURVES[String(text).trim().toLowerCase()];
+  if (keyword) return keyword;
+  const match = /^cubic-bezier\(\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*,\s*([-\d.e+]+)\s*\)$/i.exec(String(text).trim());
+  const points = match ? match.slice(1).map(Number) : null;
+  return points && points.every(Number.isFinite) && (anyX || (points[0] >= 0 && points[0] <= 1 && points[2] >= 0 && points[2] <= 1)) ? points : null;
+}
+const mirrorOf = (text) => { const c = curveOf(text); return c ? mirrorCurve(c) : [0, 0, 1, 1]; };
 
 const mutants = {
   reserve: {
@@ -280,6 +453,61 @@ const mutants = {
     "domain: negative gap accepted": (outer, gap, min = 0) => (outer >= 0 ? Math.max(outer - gap, min) : 0),
     "keeps the outer radius": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.max(outer, min) : 0),
   },
+  stepContinuity: {
+    "first step only": (list, limit) => (list.length > 1 ? { ok: Math.abs(list[1] - list[0]) <= limit, step: Math.abs(list[1] - list[0]), index: 1 } : { ok: false, step: 0, index: -1 }),
+    "last step only": (list, limit) => { const step = Math.abs(list[list.length - 1] - list[list.length - 2]); return { ok: step <= limit, step, index: list.length - 1 }; },
+    "sum of the steps instead of the largest": (list, limit) => { const step = stepsOf(list).reduce((sum, value) => sum + value, 0); return { ...real.stepContinuity(list, limit), step, ok: step <= limit }; },
+    "signed difference instead of the absolute one": (list, limit) => { const step = Math.max(0, ...list.slice(1).map((value, at) => value - list[at])); return { ...real.stepContinuity(list, limit), step, ok: step <= limit }; },
+    "distance from the first sample instead of from the neighbour": (list, limit) => { const step = Math.max(...list.slice(1).map((value) => Math.abs(value - list[0]))); return { ...real.stepContinuity(list, limit), step, ok: step <= limit }; },
+    "fails at the limit": (list, limit) => { const result = real.stepContinuity(list, limit); return { ...result, ok: result.step < limit }; },
+    "one pixel of slack": (list, limit) => { const result = real.stepContinuity(list, limit); return { ...result, ok: result.step <= limit + 1 }; },
+    "the earlier sample of the step": (list, limit) => { const result = real.stepContinuity(list, limit); return { ...result, index: result.index - 1 }; },
+    "the last of equal largest steps": (list, limit) => { const steps = stepsOf(list); return { ...real.stepContinuity(list, limit), index: steps.lastIndexOf(Math.max(...steps)) + 1 }; },
+    "the first coordinate only": (list, limit) => real.stepContinuity(list.map((sample) => (Array.isArray(sample) ? sample[0] : sample)), limit),
+    "domain: a single sample passes": (list, limit) => (Array.isArray(list) && list.length === 1 ? { ok: true, step: 0, index: -1 } : real.stepContinuity(list, limit)),
+    "domain: a negative limit accepted": (list, limit) => (limit < 0 && Array.isArray(list) ? { ok: false, step: Math.max(...stepsOf(list)), index: 1 } : real.stepContinuity(list, limit)),
+    "domain: a NaN sample read as a step of 0": (list, limit) => (Array.isArray(list) && list.some(Number.isNaN) ? real.stepContinuity(list.map((value) => (Number.isNaN(value) ? 0 : value)), limit) : real.stepContinuity(list, limit)),
+    "domain: throws on an empty path": (list, limit) => { if (!list || !list.length) throw new RangeError("empty"); return real.stepContinuity(list, limit); },
+  },
+  endShift: {
+    "before minus after": (before, after) => (Number.isFinite(before) && Number.isFinite(after) ? before - after : 0),
+    "absolute value": (before, after) => Math.abs(real.endShift(before, after)),
+    "ignores the start": (before, after) => (Number.isFinite(before) && Number.isFinite(after) ? after : 0),
+    "rounds to whole pixels": (before, after) => Math.round(real.endShift(before, after)),
+    "drops a shrink": (before, after) => Math.max(0, real.endShift(before, after)),
+    "domain: NaN passes through": (before, after) => (typeof before === "number" && typeof after === "number" ? after - before : 0),
+  },
+  retraces: {
+    "no mirror, the same order": (forward, backward, within) => real.retraces(forward, mirror(backward), within),
+    "first sample only": (forward, backward, within) => (Array.isArray(forward) && Array.isArray(backward) && forward.length === backward.length ? real.retraces([forward[0]], [backward[backward.length - 1]], within) : real.retraces(forward, backward, within)),
+    "skips the last sample": (forward, backward, within) => (Array.isArray(forward) && Array.isArray(backward) && forward.length === backward.length && forward.length > 1 ? real.retraces(forward.slice(0, -1), backward.slice(1), within) : real.retraces(forward, backward, within)),
+    "one sample off the mirror": (forward, backward, within) => (Array.isArray(forward) && Array.isArray(backward) && forward.length === backward.length && forward.length > 2 ? real.retraces(forward.slice(1), backward.slice(0, -1).map((_, at) => backward[at + 1]), within) && real.retraces(forward, backward, within + 0) : real.retraces(forward, backward, within)),
+    "tolerance ignored": (forward, backward) => real.retraces(forward, backward, 0),
+    "tolerance doubled": (forward, backward, within) => real.retraces(forward, backward, within * 2),
+    "tolerance excluded": (forward, backward, within) => real.retraces(forward, backward, within) && (within === 0 || !forward.some((sample, at) => distance(sample, backward[forward.length - 1 - at]) === within)),
+    "some sample within the tolerance instead of every one": (forward, backward, within) => (isPathLike(forward, backward) ? forward.some((sample, at) => distance(sample, backward[forward.length - 1 - at]) <= within) : real.retraces(forward, backward, within)),
+    "total difference instead of each sample": (forward, backward, within) => (isPathLike(forward, backward) ? forward.reduce((sum, sample, at) => sum + distance(sample, backward[forward.length - 1 - at]), 0) <= within : real.retraces(forward, backward, within)),
+    "the first coordinate only": (forward, backward, within) => (isPathLike(forward, backward) ? real.retraces(forward.map((sample) => [].concat(sample)[0]), backward.map((sample) => [].concat(sample)[0]), within) : real.retraces(forward, backward, within)),
+    "domain: the shorter path decides": (forward, backward, within) => (Array.isArray(forward) && Array.isArray(backward) && forward.length !== backward.length && forward.length && backward.length ? real.retraces(forward.slice(0, Math.min(forward.length, backward.length)), mirror(mirror(backward).slice(0, Math.min(forward.length, backward.length))), within) : real.retraces(forward, backward, within)),
+    "domain: a missing tolerance is 0": (forward, backward, within) => real.retraces(forward, backward, within === undefined ? 0 : within),
+  },
+  easesOut: {
+    "start and end swapped": (text) => real.easesOut(writeCurve(mirrorOf(text))),
+    "the control points read as speeds": (text) => { const c = curveOf(text); return c ? c[1] > 1 - c[3] : real.easesOut(text); },
+    "x and y swapped in the slopes": (text) => { const c = curveOf(text); return c ? c[0] / (c[1] || 1e-9) > (1 - c[2]) / (1 - c[3] || 1e-9) : real.easesOut(text); },
+    "ease-in-out counts": (text) => text.trim().toLowerCase() === "ease-in-out" || real.easesOut(text),
+    "linear counts": (text) => text.trim().toLowerCase() === "linear" || real.easesOut(text),
+    "ease-in counts": (text) => text.trim().toLowerCase() === "ease-in" || real.easesOut(text),
+    "ease does not count": (text) => text.trim().toLowerCase() !== "ease" && real.easesOut(text),
+    "no allowance for rounding": (text) => { const c = curveOf(text); return c ? c[1] / c[0] > (1 - c[3]) / (1 - c[2]) : real.easesOut(text); },
+    "an equal speed counts": (text) => { const c = curveOf(text); return c && c[1] / c[0] >= (1 - c[3]) / (1 - c[2]) && Number.isFinite(c[1] / c[0]) ? true : real.easesOut(text); },
+    "case sensitive": (text) => (text !== text.toLowerCase() ? false : real.easesOut(text)),
+    "does not trim": (text) => (text !== text.trim() ? false : real.easesOut(text)),
+    "a flat start leg ignored": (text) => { const c = curveOf(text); return c && (c[0] === 0 || c[1] === 0) ? false : real.easesOut(text); },
+    "domain: x beyond 1 accepted": (text) => { const c = curveOf(text, true); return c && (c[0] > 1 || c[2] > 1) ? c[1] / c[0] > (1 - c[3]) / (1 - c[2]) : real.easesOut(text); },
+    "domain: steps counted as ease out": (text) => (/^steps\(/i.test(String(text).trim()) ? true : real.easesOut(text)),
+    "domain: throws on a non-string": (text) => { if (typeof text !== "string") throw new TypeError("not a string"); return real.easesOut(text); },
+  },
 };
 
 // Recorded by running the test with each mutant on 2026-12-06 (seed 406): the property that rejects
@@ -303,6 +531,22 @@ const mutants = {
 //                adds the gap -> "is the outer radius less the gap ..."; half the gap, keeps the outer radius
 //                -> "is the outer radius less the gap ..." (only); smaller of the two -> "never goes below the minimum"
 //                domain: negative gap accepted -> "returns 0 outside the domain" (only)
+//   stepContinuity first step, last step, sum, signed, distance from the first sample -> "is the largest absolute difference ..."
+//                one pixel of slack, fails at the limit -> "passes exactly at the limit ..."
+//                the earlier sample -> "names the later sample ..."; the last of equal steps -> "pinned: equal steps name the first" (also the vector property)
+//                the first coordinate only -> "a sample of several numbers ..." (only)
+//                domain: single sample, negative limit, NaN sample, throws on an empty path -> "returns a path that does not pass ..." (only)
+//   endShift     before minus after, ignores the start, absolute, drops a shrink -> "is after minus before"; rounds -> "is 0 when nothing moved, and keeps a fraction" (only)
+//                domain: NaN passes through -> "returns 0 outside the domain" (only)
+//   retraces     no mirror, one sample off the mirror -> "is true for a path against its mirror"; first sample only, skips the last, some instead of every,
+//                tolerance doubled -> "turns false once one sample is further than the tolerance"; tolerance ignored, tolerance excluded, total difference -> "stays true while every sample moves ..."
+//                the first coordinate only -> "a box differing in one coordinate ..." (only)
+//                domain: the shorter path decides, a missing tolerance is 0 -> "returns false outside the domain" (only)
+//   easesOut     start and end swapped, control points read as speeds, x and y swapped -> "agrees with the sampled speeds at both ends ..."
+//                ease-in-out, linear, ease-in count, ease does not count -> "pinned: the keyword table" (only)
+//                case sensitive, does not trim -> "reads case and spacing" (only); an equal speed counts -> "a curve with equal end speeds ..."
+//                domain: x beyond 1, steps counted, throws on a non-string -> "returns false outside the domain" (only)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed.)
 
 // ---------- tests ----------
 
@@ -331,8 +575,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the five functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["digitRoom", "innerRadius", "insidePolygon", "overshoot", "reserve"]);
+test("the module exports the nine functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "overshoot", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {
