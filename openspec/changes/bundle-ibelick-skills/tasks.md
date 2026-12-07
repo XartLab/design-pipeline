@@ -22,8 +22,8 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Manifest file count and Git blob ids equal upstream `git ls-tree -r` for `LICENSE` and `skills/**`.
-- [ ] 4.2 `node --test tests/ui-craft-sources.test.cjs tests/sources-lock.test.cjs tests/component-source-completeness.test.cjs tests/source-governance.test.cjs tests/ablation-eval.test.cjs tests/guide-section-reads.test.cjs`.
+- [x] 4.1 Manifest file count and Git blob ids equal upstream `git ls-tree -r` for `LICENSE` and `skills/**`.
+- [x] 4.2 `node --test tests/ui-craft-sources.test.cjs tests/sources-lock.test.cjs tests/component-source-completeness.test.cjs tests/source-governance.test.cjs tests/ablation-eval.test.cjs tests/guide-section-reads.test.cjs`.
 - [ ] 4.3 `npm run sources:check` and `npm run specs:check`.
-- [ ] 4.4 `node skill/vendor/ibelick-skills/upstream/skills/extract-taste/measure.mjs site https://vercel.com <scratch>` exits 0.
+- [x] 4.4 `node skill/vendor/ibelick-skills/upstream/skills/extract-taste/measure.mjs site https://vercel.com <scratch>` exits 0.
 - [ ] 4.5 Repository QA: `npm test`.
