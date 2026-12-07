@@ -71,7 +71,8 @@ frame numbers from the sheet, then read the segments:
   next, `frames` is their difference and 0 is a step; `contentFrames` gives the length in pictures
   when the range is pulled down;
 - `blips` are short plateaus inside a change that stand out from both sides: a flash, a one-frame
-  black field, a three-frame band;
+  black field, a three-frame band. A flash that interrupts a held value reads as a change from
+  that value back to itself with the flash as its blip;
 - `fit` names the standard easing and length closest to a change. An ease-out moves under a pixel
   per frame near its end, so the frame where an edge stops comes before the end of the authored
   curve; the fit recovers the length from the whole curve and is a description, not proof of how

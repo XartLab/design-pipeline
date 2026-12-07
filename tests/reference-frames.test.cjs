@@ -101,6 +101,14 @@ test("a series splits into holds and changes; blips and an ease fit are named", 
   assert.deepEqual([step[1].start, step[1].end, step[1].frames], [8, 8, 0], "a cut is a change of 0 frames");
   const jitter = pixels.seriesSegments([506, 506, 507, 507, 506, 506, 508, 508, 506, 506, 507, 506], { tolerance: 1, minHold: 4 });
   assert.equal(jitter.filter(segment => segment.kind === "hold").length, 1, "jitter around one level stays one hold");
+
+  const flash = pixels.seriesSegments([...Array(8).fill(0), 255, 255, 255, ...Array(8).fill(0)], { tolerance: 2, minHold: 4 });
+  assert.deepEqual([flash[1].from, flash[1].to, flash[1].frames], [0, 0, 3]);
+  assert.deepEqual(flash[1].blips, [{ start: 8, end: 10, frames: 3, value: 255 }], "a flash that interrupts a hold is named");
+  const blackField = pixels.seriesSegments([...Array(8).fill(200), 0, ...Array(8).fill(200)], { tolerance: 2, minHold: 4 });
+  assert.deepEqual(blackField[1].blips, [{ start: 8, end: 8, frames: 1, value: 0 }], "so is a one-frame black field");
+  const plain = pixels.seriesSegments([...Array(8).fill(0), 40, 90, 150, 210, 250, ...Array(8).fill(255)], { tolerance: 2, minHold: 4 });
+  assert.equal(plain[1].blips, undefined, "a plain ramp between two holds has no blip");
   assert.throws(() => pixels.seriesSegments([1, 2], { tolerance: 1, minHold: 1 }), /minimum hold/);
 });
 

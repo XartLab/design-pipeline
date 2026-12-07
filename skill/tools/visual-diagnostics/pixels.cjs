@@ -172,7 +172,9 @@ function fitEase(values, start, arrive, to, tolerance, limit) {
 // hold (end); frames = end - start, 0 for a step. Indices are positions in `values`.
 // A ramp slower than tolerance per minHold frames reads as a chain of holds: raise minHold.
 // blips are short plateaus inside a change that stand above or below both neighbours:
-// a flash, a one-frame black field, a three-frame band.
+// a flash, a one-frame black field, a three-frame band. The holds either side of the change
+// are neighbours too, so a flash that interrupts a held value is a blip of a change from
+// that value back to itself.
 function seriesSegments(values, { tolerance, minHold = 4 } = {}) {
   if (!Array.isArray(values) || !(tolerance >= 0) || !Number.isInteger(minHold) || minHold < 2) fail(SCOPE, "series segments need values, a tolerance and a whole minimum hold of at least 2 frames");
   const same = (a, b) => a === null || b === null ? a === b : Math.abs(a - b) <= tolerance;
@@ -196,13 +198,13 @@ function seriesSegments(values, { tolerance, minHold = 4 } = {}) {
       i = j + 1;
     } else i += 1;
   }
-  const blipsIn = (from, to) => {
+  const blipsIn = (from, to, holdBefore, holdAfter) => {
     const plateaus = [];
     for (let i = from; i < to; i += 1) { const last = plateaus.at(-1); if (last && same(last.value, values[i])) last.end = i; else plateaus.push({ start: i, end: i, value: values[i] }); }
-    const numbers = values.slice(from, to).filter(value => value !== null), range = numbers.length ? Math.max(...numbers) - Math.min(...numbers) : 0;
+    const numbers = [...values.slice(from, to), ...(holdBefore ? [holdBefore.value] : []), ...(holdAfter ? [holdAfter.value] : [])].filter(value => value !== null), range = numbers.length ? Math.max(...numbers) - Math.min(...numbers) : 0;
     const margin = Math.max(4 * tolerance, range / 4), level = value => value === null ? -Infinity : value;
     return plateaus.filter((plateau, k) => {
-      const before = plateaus[k - 1], after = plateaus[k + 1];
+      const before = plateaus[k - 1] || holdBefore, after = plateaus[k + 1] || holdAfter;
       if (!before || !after || plateau.value === null) return false;
       const up = plateau.value - level(before.value) >= margin && plateau.value - level(after.value) >= margin;
       const down = before.value !== null && after.value !== null && before.value - plateau.value >= margin && after.value - plateau.value >= margin;
@@ -211,7 +213,7 @@ function seriesSegments(values, { tolerance, minHold = 4 } = {}) {
   };
   const segments = [];
   const change = (start, end, from, to, open, limit) => {
-    const blips = blipsIn(start, end), fit = to === null || values[start] === null || open.openEnd ? null : fitEase(values, start, end, to, tolerance, limit);
+    const blips = blipsIn(start, end, open.openStart ? null : { value: from }, open.openEnd ? null : { value: to }), fit = to === null || values[start] === null || open.openEnd ? null : fitEase(values, start, end, to, tolerance, limit);
     segments.push({ kind: "change", start, end, frames: end - start, from, to, ...open, ...(blips.length ? { blips } : {}), ...(fit ? { fit } : {}) });
   };
   if (!holds.length) { if (values.length) change(0, values.length - 1, values[0], values.at(-1), { openStart: true, openEnd: true }, values.length - 1); return segments; }

@@ -123,7 +123,9 @@ designer-pipeline reference track-video --path ref.mp4 --output evidence/track-t
   levels for the mean, 4 for the maximum, 1 pixel, 0.2% ink share. Holds at one level split by jitter of at
   most twice the tolerance are one hold.
 - A change lists `blips`: plateaus inside it that stand above or below both neighbours by a quarter of the
-  change's range (a flash, a one-frame black field, a three-frame band).
+  change's range (a flash, a one-frame black field, a three-frame band). The holds either side of the
+  change count as neighbours, so a flash that interrupts a held value is the blip of a change from that
+  value back to itself.
 - A change that reaches a hold carries `fit`: of nine standard easings (linear, in/out/in-out quad and
   cubic, out-quart, out-expo) the one whose curve is closest to the samples, with its length, when the
   error is within 5% of the change. The reason is physical: an ease-out cubic of 87 frames over 262 px moves

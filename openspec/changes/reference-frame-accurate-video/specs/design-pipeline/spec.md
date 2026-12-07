@@ -82,6 +82,11 @@ Each detected shot SHALL carry `cadence`: its decoded frame count, the number of
 - **WHEN** a series steps up in a 2-3 frame stair and one three-frame step stands far above both neighbours
 - **THEN** the stair SHALL be one change and that step SHALL be listed in its `blips` with its first frame, last frame and value.
 
+#### Scenario: A flash that interrupts a hold
+
+- **WHEN** a series holds 0 for eight frames, reads 255 for three frames and holds 0 again
+- **THEN** the change between the two holds SHALL list those three frames in its `blips` with the value 255.
+
 #### Scenario: An eased change
 
 - **WHEN** a value follows an ease-out cubic of 87 frames and stops moving a pixel before that
