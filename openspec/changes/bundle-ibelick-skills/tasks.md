@@ -15,10 +15,10 @@
 
 ## 3. Guide
 
-- [ ] 3.1 `skill/references/ibelick-skills.md`: one row per skill, the execution boundary, `extract-taste` output and the stored-name rule.
-- [ ] 3.2 Route from `skill/SKILL.md`; catalog `localPaths.guide`, `vendor/README.md` row and `package-resources.json` point at the guide.
-- [ ] 3.3 Guide test: one row per manifest skill, entry paths resolve, runnable scripts equal the manifest boundary.
-- [ ] 3.4 `CHANGELOG.md`.
+- [x] 3.1 `skill/references/ibelick-skills.md`: one row per skill, the execution boundary, `extract-taste` output and the stored-name rule.
+- [x] 3.2 Route from `skill/SKILL.md`; catalog `localPaths.guide`, `vendor/README.md` row and `package-resources.json` point at the guide.
+- [x] 3.3 Guide test: one row per manifest skill, entry paths resolve, runnable scripts equal the manifest boundary.
+- [x] 3.4 `CHANGELOG.md`.
 
 ## 4. Verification
 

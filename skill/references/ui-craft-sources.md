@@ -230,7 +230,8 @@ Resolved conflicts:
   [react-doctor.md](react-doctor.md).
 
 No source adds a gate, receipt field or CLI flag, or changes how Component Conformance and Visual
-Acceptance are reported. Vendored scripts, evals and agent metadata are never executed.
+Acceptance are reported. Vendored scripts, evals and agent metadata are never executed, except the
+one script the [ibelick skills guide](ibelick-skills.md#execution-boundary) names.
 
 ## Provenance
 

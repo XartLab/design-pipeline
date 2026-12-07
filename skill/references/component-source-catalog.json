@@ -8270,7 +8270,7 @@
         "https://github.com/ibelick/ui-skills"
       ],
       "localPaths": {
-        "guide": "references/ui-craft-sources.md",
+        "guide": "references/ibelick-skills.md",
         "manifest": "vendor/ibelick-skills/manifest.json",
         "implementation": "vendor/ibelick-skills/upstream"
       },

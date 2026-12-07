@@ -19,7 +19,7 @@ const { DATE, SHA1, TIME, lockedSource } = require("./helpers/locked-source.cjs"
 const repoRoot = path.resolve(__dirname, "..");
 const skillRoot = path.join(repoRoot, "skill");
 const vendorRoot = path.join(skillRoot, "vendor");
-const GUIDES = ["references/ui-craft-sources.md", "references/react-doctor.md"];
+const GUIDES = ["references/ui-craft-sources.md", "references/react-doctor.md", ...Object.keys(SKILL_SETS).map(name => `references/${name}.md`)];
 const GUIDE_ANCHORS = ["emil-design-eng", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli", "react-doctor"];
 const BOUNDARY = { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false };
 
@@ -213,7 +213,7 @@ for (const { name, verify, skill, rootFile } of BUNDLES) {
   });
 }
 
-test("package resources list exactly every vendored UI craft file, its manifest and both guides", () => {
+test("package resources list exactly every vendored UI craft file, its manifest and every guide", () => {
   const resources = JSON.parse(fs.readFileSync(path.join(skillRoot, "references/package-resources.json"), "utf8"));
   for (const guide of GUIDES) assert.equal(resources.required.filter(file => file === guide).length, 1, guide);
   assert.deepEqual(resources.required.filter(file => file.startsWith("vendor/react-doctor/")), []);
@@ -460,6 +460,48 @@ test("UI craft guides and vendor index resolve every local reference inside the 
   for (const name of Object.keys(SKILL_SETS)) {
     const row = index.split(/\r?\n/).find(line => line.startsWith(`| \`${name}/\` |`));
     assert.ok(row, `vendor README row ${name}`);
+    assert.ok(row.includes(`](../references/${name}.md)`), `vendor README link ${name}`);
     assert.match(row, /\| `manifest\.json`, scoped snapshot hash \|$/);
   }
 });
+
+// The lines between a level-2 heading and the next one.
+function sectionText(text, heading) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.indexOf(heading);
+  assert.ok(start >= 0, `heading ${heading}`);
+  const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
+  return lines.slice(start + 1, end < 0 ? lines.length : end);
+}
+
+for (const name of Object.keys(SKILL_SETS)) {
+  test(`${name} guide has one row per bundled skill and names exactly the scripts an agent may run`, () => {
+    const guideFile = `references/${name}.md`;
+    const guide = fs.readFileSync(path.join(skillRoot, guideFile), "utf8");
+    const manifest = JSON.parse(fs.readFileSync(path.join(vendorRoot, name, "manifest.json"), "utf8"));
+    const [header, rule, ...rows] = sectionText(guide, "## Skills").filter(line => line.startsWith("|"))
+      .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
+    assert.deepEqual(header, ["Skill", "Use it when", "Entry", "Needs", "Disposition"]);
+    assert.ok(rule.every(cell => /^-+$/.test(cell)));
+    const named = rows.map(([skill]) => skill.replace(/^`|`$/g, ""));
+    assert.equal(new Set(named).size, named.length, "one row per skill");
+    // A folder upstream adds fails here until the guide gives it a row and a disposition.
+    assert.deepEqual([...named].sort(), manifest.skills.map(skill => skill.name).sort());
+    for (const [skill, use, entry, needs, disposition] of rows) {
+      const record = manifest.skills.find(item => `\`${item.name}\`` === skill);
+      assert.equal(entry, `\`vendor/${name}/upstream/${storedPath(record.path.slice("upstream/".length))}\``, skill);
+      assert.ok(use && needs, `${skill} states when to use it and what it needs`);
+      assert.ok(["`guided`", "`rules held`", "`not routed`"].includes(disposition), `${skill} disposition ${disposition}`);
+    }
+
+    const boundary = sectionText(guide, "## Execution boundary").join("\n");
+    const runnable = [...boundary.matchAll(new RegExp(`\`vendor/${name}/upstream/([^\`\\s]+)\``, "g"))].map(match => match[1]);
+    assert.deepEqual([...new Set(runnable)].sort(), [...manifest.boundary.agentMayRun].sort());
+    for (const file of manifest.boundary.agentMayRun) assert.ok(boundary.includes(`node <skill-root>/vendor/${name}/upstream/${file} `), `run form for ${file}`);
+
+    const catalog = JSON.parse(fs.readFileSync(path.join(skillRoot, "references/component-source-catalog.json"), "utf8"));
+    const records = catalog.docs.filter(record => record.provenance?.source === name);
+    assert.deepEqual(records.map(record => record.localPaths.guide), [guideFile]);
+    assert.ok(fs.readFileSync(path.join(skillRoot, "SKILL.md"), "utf8").includes(`| \`${guideFile}\` |`), "SKILL.md route row");
+  });
+}
