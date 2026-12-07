@@ -38,8 +38,9 @@ function solidPng(r, g, b, w = 64, h = 40) {
 
 const rules = (report) => report.findings.map((finding) => `${finding.rule}:${finding.slot || ""}`);
 
-test("every template renders at each listed size with its default slots and passes check", () => {
-  const ids = bank.templateIds();
+test("every layout template renders at each listed size with its default slots and passes check", () => {
+  // Screen components (kind "component") draw no copy; tests/template-components.test.cjs covers them.
+  const ids = bank.templateIds().filter((id) => !bank.isComponent(bank.loadManifest(id)));
   assert.equal(ids.length, 78);
   for (const id of ids) {
     const manifest = bank.loadManifest(id);
@@ -71,7 +72,8 @@ test("manifests are complete and the committed template.svg is the default rende
     const svg = bank.render(id).svg;
     const drawn = new Set([...svg.matchAll(/data-slot="([^"]+)" data-kind="(text|lettering|image)"/g)].map((m) => m[1]));
     for (const name of drawn) assert.ok(bank.slotSpec(manifest, name), `${id} draws declared slot ${name}`);
-    for (const key of Object.keys(manifest.slots).filter((name) => !manifest.slots[name].collage)) {
+    // a component's slots are optional: drawn when the caller sets them (tests/template-components.test.cjs)
+    for (const key of Object.keys(manifest.slots).filter((name) => !manifest.slots[name].collage && !bank.isComponent(manifest))) {
       assert.ok([...drawn].some((name) => bank.slotSpec(manifest, name)?.key === key), `${id} declares ${key}, which the default render draws`);
     }
     const committed = path.join(bank.TEMPLATES_ROOT, id, "template.svg");

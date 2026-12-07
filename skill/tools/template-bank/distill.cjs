@@ -253,7 +253,7 @@ const VECTOR_KEYS = ["title_cx", "title_cy", "title_area", "fig_cx", "weight_cx"
 /** Layout facts of a bank template from its default render's measured slots and zones. */
 function templateFacts(id) {
   const manifest = bank.loadManifest(id);
-  if (manifest.family === "motion") return null;
+  if (manifest.family === "motion" || bank.isComponent(manifest)) return null;
   const rendered = bank.render(id, {});
   const report = bank.check(rendered.svg);
   const [W, H] = report.canvas;
@@ -482,7 +482,7 @@ const REASONS = {
 
 function compareWithPack(styleId, draft, th) {
   const style = bank.loadStyle(styleId);
-  const manifests = bank.templateIds().map((id) => bank.loadManifest(id)).filter((m) => m.style === styleId);
+  const manifests = bank.templateIds().map((id) => bank.loadManifest(id)).filter((m) => m.style === styleId && !bank.isComponent(m));
   const param = (name) => median(manifests.map((m) => m.params?.[name]?.default).filter((v) => typeof v === "number"));
   const bgs = manifests.map((m) => m.palette?.bg?.value || m.palette?.paper?.value || m.palette?.black?.value).filter(Boolean);
   const rows = [];

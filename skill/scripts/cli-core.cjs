@@ -449,8 +449,8 @@ function publicHelp() {
     "  template adapt --receipt <file> --context <file> --json",
     "  template review --plan <file> --review <file> --json",
     "  template approve --plan <file> --approval <file> --json",
-    "  template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc] [--style <id>]   (template bank: parameterised SVG layouts with slots, knobs and provenance; --style shows a style pack: font roles, layout grammar, materials, motion grammar, checks)",
-    "  template render <id> [--set slot=value ...] [--param name=value ...] [--seed <n>] [--size WxH] [--tone <image-slot>=#RRGGBB ...] -o <out.svg> [--png <out.png>] [--font-dir <dir>] [--browser] [--chrome <exe>] [--puppeteer-module <path>]   (renders and audits the output; image slots take a file path; --seed varies the rhythm knobs; --font-dir reads the style's fonts for whole-string glyph coverage; --browser, or a style that asks for it, adds the browser check; exit 2 when a check fails)",
+    "  template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc|texture] [--style <id>] [--kind layout|component]   (template bank: parameterised SVG layouts and screen components with slots, knobs and provenance; components also list their measured parts and named states; --style shows a style pack: font roles, layout grammar, materials, motion grammar, checks)",
+    "  template render <id> [--state <name>] [--set slot=value ...] [--param name=value ...] [--seed <n>] [--size WxH] [--tone <image-slot>=#RRGGBB ...] -o <out.svg> [--png <out.png>] [--font-dir <dir>] [--browser] [--chrome <exe>] [--puppeteer-module <path>]   (renders and audits the output; --state applies a named parameter preset and --param wins over it; image slots take a file path; --seed varies the rhythm knobs and seeds a component's generators; --font-dir reads the style's fonts for whole-string glyph coverage; --browser, or a style that asks for it, adds the browser check; exit 2 when a check fails)",
     "  template distill <provenance.csv> --images <dir> -o <out-dir> [--annotations <annotations.csv|labels.jsonl>] [--category A,B] [--id <style-id>] [--compare <style-id>] [--ablate] [--ffmpeg <exe>] [--chrome <exe>] [--puppeteer-module <path>]   (reference board -> style pack draft: thresholds from the reference distribution, layout archetypes with the nearest template or a skeleton, font roles from stroke contrast, report of supported rules and gaps; --compare diffs a hand-made pack; --ablate renders with and without each rule; images are never copied)",
     "  template check <file.svg|file.html> [--tone <image-slot>=#RRGGBB ...] [--browser] [--size WxH] [--chrome <exe>] [--puppeteer-module <path>]   (measured: text fit, minimum size, contrast, figure and crop zones, accent budget, alignment, rhythm; in the browser also ink overlap, off-canvas, collage over text, contrast with the text hidden and glyph coverage, for injected layers and hand-written SVG or HTML too; images in [data-layer=ground] or listed as ground in a materials composite receipt are text ground, not collage; receipt-linked composites add their checks and the character's face and hands against the text ink (safe-area-type); every finding has a fix; 0 pass, 2 fail)",
     "  doctor [--json]   (readable install and tool report; --json for machine output) | status --change-root <dir>",
@@ -2693,7 +2693,7 @@ function templateStyleWantsBrowser(svgText) {
 function templateBankCommand(parsed, root, action, operand) {
   if (action === "list") {
     if (operand) fail("cli", "template list takes no positional argument", { code: "UNKNOWN_ARGUMENT" });
-    return { result: templateBankCall(() => templateBank.listTemplates({ family: option(parsed, "--family"), style: option(parsed, "--style") })), exitCode: 0 };
+    return { result: templateBankCall(() => templateBank.listTemplates({ family: option(parsed, "--family"), style: option(parsed, "--style"), kind: option(parsed, "--kind") })), exitCode: 0 };
   }
   const browserFlag = option(parsed, "--browser") === true;
   if (action === "check") {
@@ -2746,7 +2746,7 @@ function templateBankCommand(parsed, root, action, operand) {
     }
   }
   const fontDir = option(parsed, "--font-dir") === null ? null : contained(root, option(parsed, "--font-dir"), "--font-dir");
-  const rendered = templateBankCall(() => templateBank.render(operand, { set, params: keyValues(parsed, "--param"), size: option(parsed, "--size"), seed: seedRaw === null ? null : Number(seedRaw), fontDir, layerSources }));
+  const rendered = templateBankCall(() => templateBank.render(operand, { set, params: keyValues(parsed, "--param"), state: option(parsed, "--state"), size: option(parsed, "--size"), seed: seedRaw === null ? null : Number(seedRaw), fontDir, layerSources }));
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, rendered.svg);
   const wantBrowser = browserFlag || templateBank.loadStyle(rendered.style).checks.browserOnRender === true;
@@ -2761,7 +2761,7 @@ function templateBankCommand(parsed, root, action, operand) {
   return {
     result: {
       status: report.status === "passed" ? "rendered" : "rendered-with-findings",
-      template: rendered.template, style: rendered.style, size: rendered.size, output, ...(png ? { png } : {}),
+      template: rendered.template, style: rendered.style, size: rendered.size, ...(rendered.state ? { state: rendered.state } : {}), output, ...(png ? { png } : {}),
       ...(seedRaw === null ? {} : { seed: Number(seedRaw), varied: Object.fromEntries(rendered.varied.map((name) => [name, rendered.params[name]])) }),
       ...(rendered.fontSwitches.length ? { fontSwitches: rendered.fontSwitches } : {}),
       ...(rendered.edl ? { edl: rendered.edl } : {}),

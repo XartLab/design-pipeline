@@ -43,4 +43,18 @@ function discStripes(cx, cy, r, bands) {
 
 function invalid(message) { return Object.assign(new Error(message), { code: "OPTION_VALUE_INVALID" }); }
 
-module.exports = { f1, esc, rotatePoint, rbox, tilt, rng, ngon, discStripes, invalid };
+// Options of a drawing primitive (parts/<name>.cjs) against its declared ranges: { name: { min, max,
+// default, integer? } }. Missing options take the default; a value outside its range is an error.
+function partOptions(part, ranges, opts = {}) {
+  const out = { ...opts };
+  for (const [name, spec] of Object.entries(ranges)) {
+    const value = opts[name] === undefined ? spec.default : opts[name];
+    if (typeof value !== "number" || !Number.isFinite(value) || value < spec.min || value > spec.max || (spec.integer && !Number.isInteger(value))) {
+      throw invalid(`${part}: ${name} must be ${spec.integer ? "an integer" : "a number"} in [${spec.min}, ${spec.max}], got ${value}. Fix: keep the component parameter that feeds it inside its range`);
+    }
+    out[name] = value;
+  }
+  return out;
+}
+
+module.exports = { f1, esc, rotatePoint, rbox, tilt, rng, ngon, discStripes, invalid, partOptions };

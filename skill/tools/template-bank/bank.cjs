@@ -1,9 +1,11 @@
 "use strict";
 
-// Template bank: parameterised SVG layout templates rendered by id with knobs and audited on
-// render. Each template is templates/<id>/manifest.json (slots, parameters with ranges, palette
-// roles, sizes, provenance) plus a layout function in layouts.cjs. template.svg beside the
-// manifest is the default render, kept in step by tests.
+// Template bank: parameterised SVG templates rendered by id with knobs and audited on render. Each
+// template is templates/<id>/manifest.json (slots, parameters with ranges, palette roles, sizes,
+// provenance) plus a layout function: a LAYOUTS entry in a shared layouts*.cjs module, or the
+// template's own templates/<id>/layout.cjs. template.svg beside the manifest is the default render,
+// kept in step by tests. A manifest with kind "component" is a screen component (a ground, overlay
+// or mark drawn from parameters at any size in its aspect range); without kind it is a layout.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -13,8 +15,6 @@ const measure = require("./measure.cjs");
 const coverage = require("./coverage.cjs");
 const layerContract = require("./layers.cjs");
 const compositor = require("../art-motion/composite.cjs");
-const LAYOUTS = Object.assign({}, ...["layouts.cjs", "layouts-shinbo.cjs", "layouts-citypop.cjs", "layouts-xerox.cjs", "layouts-litho.cjs", "layouts-pixel.cjs", "layouts-hud.cjs", "layouts-cyanotype.cjs", "layouts-street.cjs", "layouts-survey.cjs", "layouts-lattice.cjs", "layouts-voyage.cjs", "layouts-ink.cjs", "layouts-crisis.cjs", "layouts-atomic.cjs"]
-  .filter((file) => fs.existsSync(path.join(__dirname, file))).map((file) => require(`./${file}`).LAYOUTS));
 
 const TEMPLATES_ROOT = path.join(__dirname, "templates");
 const STYLES_ROOT = path.join(__dirname, "styles");
@@ -33,6 +33,35 @@ class BankError extends Error {
 
 function templateIds() {
   return fs.readdirSync(TEMPLATES_ROOT, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+}
+
+// Layout registry. sources: [{ file, layouts: { <id>: function } }]. An id defined in two files is
+// an error that names both, so a template folder never silently replaces a shared layout.
+function collectLayouts(sources) {
+  const layouts = {};
+  const owner = {};
+  for (const { file, layouts: table } of sources) {
+    for (const [id, fn] of Object.entries(table || {})) {
+      if (typeof fn !== "function") throw new BankError(`${file}: the layout for ${id} is not a function`);
+      if (Object.hasOwn(layouts, id)) throw new BankError(`layout ${id} is defined twice, in ${owner[id]} and in ${file}. Fix: keep one of them`);
+      layouts[id] = fn;
+      owner[id] = file;
+    }
+  }
+  return layouts;
+}
+
+// Shared modules (layouts.cjs, layouts-<pack>.cjs, each exporting LAYOUTS) and one layout.cjs per
+// template folder (module.exports = function layout(d)), read on first use.
+let layoutTable = null;
+function layoutRegistry() {
+  if (layoutTable) return layoutTable;
+  const shared = fs.readdirSync(__dirname).filter((file) => /^layouts(-[a-z0-9]+)?\.cjs$/.test(file)).sort()
+    .map((file) => ({ file: `tools/template-bank/${file}`, layouts: require(`./${file}`).LAYOUTS }));
+  const own = templateIds().filter((id) => fs.existsSync(path.join(TEMPLATES_ROOT, id, "layout.cjs")))
+    .map((id) => ({ file: `tools/template-bank/templates/${id}/layout.cjs`, layouts: { [id]: require(path.join(TEMPLATES_ROOT, id, "layout.cjs")) } }));
+  layoutTable = collectLayouts([...shared, ...own]);
+  return layoutTable;
 }
 
 // A style pack groups templates: font roles, layout grammar, materials, motion grammar and the
@@ -75,7 +104,7 @@ function loadManifest(id) {
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(TEMPLATES_ROOT, id, "manifest.json"), "utf8"));
   if (manifest.schema !== MANIFEST_SCHEMA || manifest.id !== id) throw new BankError(`templates/${id}/manifest.json must have schema ${MANIFEST_SCHEMA} and id ${id}`);
-  if (!LAYOUTS[id]) throw new BankError(`template ${id} has no layout`);
+  if (!layoutRegistry()[id]) throw new BankError(`template ${id} has no layout. Fix: add templates/${id}/layout.cjs exporting its layout function`);
   const style = loadStyle(manifest.style);
   if (!manifest.palette) manifest.palette = style.palette;
   if (!manifest.palette) throw new BankError(`template ${id} has no palette and its style ${manifest.style} declares none`);
@@ -84,7 +113,60 @@ function loadManifest(id) {
     try { layerContract.validateContract(manifest.layers, { id, palette }); } catch (error) { throw new BankError(error.message); }
     for (const [slot, spec] of Object.entries(manifest.slots)) if (spec.layer !== undefined && (spec.kind !== "image" || !layerContract.ROLES.includes(spec.layer))) throw new BankError(`${id} slot ${slot}: layer is for image slots and names a contract role (${layerContract.ROLES.join(", ")})`);
   }
+  validateComponentKeys(manifest);
   return manifest;
+}
+
+const isComponent = (manifest) => manifest.kind === "component";
+const parseWxH = (raw) => { const m = /^(\d{2,5})x(\d{2,5})$/i.exec(String(raw ?? "")); return m ? [Number(m[1]), Number(m[2])] : null; };
+
+// What a `parts` entry stands for: a parameter, a slot (key or pattern), art the caller supplies in
+// an image layer ("art-slot"), or a part drawn fixed ("fixed:<reason>"). null when it names nothing.
+function partTarget(manifest, value) {
+  if (typeof value !== "string") return null;
+  if (value === "art-slot") return { kind: "art-slot" };
+  if (value.startsWith("fixed:")) return value.slice(6).trim() ? { kind: "fixed", reason: value.slice(6).trim() } : null;
+  if (Object.hasOwn(manifest.params, value)) return { kind: "param", name: value };
+  if (Object.hasOwn(manifest.slots, value)) return { kind: "slot", name: value };
+  return null;
+}
+
+// Optional manifest keys, checked at load: kind, parts, states, provenance.confidence, and the free
+// aspect (aspectRange, minSize). A component must map its parts and state its confidence.
+function validateComponentKeys(manifest) {
+  const where = `templates/${manifest.id}/manifest.json`;
+  const fail = (message) => { throw new BankError(`${where}: ${message}`); };
+  if (manifest.kind !== undefined && manifest.kind !== "component") fail(`kind must be "component" or absent (a layout template), got ${JSON.stringify(manifest.kind)}`);
+  const confidence = manifest.provenance?.confidence;
+  if (confidence !== undefined && !["measured", "estimated"].includes(confidence)) fail(`provenance.confidence must be measured or estimated, got ${JSON.stringify(confidence)}`);
+  if (isComponent(manifest) && confidence === undefined) fail("a component states provenance.confidence (measured or estimated)");
+  if (manifest.aspect === "free") {
+    const range = manifest.aspectRange;
+    if (!Array.isArray(range) || range.length !== 2 || !(range[0] > 0) || !(range[1] >= range[0])) fail("aspect \"free\" needs aspectRange [min, max]: width / height, 0 < min <= max");
+    const min = parseWxH(manifest.minSize);
+    if (!min) fail("aspect \"free\" needs minSize \"WxH\"");
+    for (const size of [`${manifest.canvas.width}x${manifest.canvas.height}`, ...manifest.sizes]) {
+      const [w, h] = parseWxH(size) || [0, 0];
+      if (w / h < range[0] - 1e-9 || w / h > range[1] + 1e-9 || w < min[0] || h < min[1]) fail(`size ${size} is outside aspectRange [${range.join(", ")}] or below minSize ${manifest.minSize}`);
+    }
+  } else if (manifest.aspectRange !== undefined || manifest.minSize !== undefined) {
+    fail("aspectRange and minSize belong to aspect \"free\"");
+  }
+  if (isComponent(manifest) && (!manifest.parts || typeof manifest.parts !== "object" || !Object.keys(manifest.parts).length)) fail("a component maps every measured part in parts: { <part>: <parameter> | <slot> | \"art-slot\" | \"fixed:<reason>\" }");
+  for (const [part, value] of Object.entries(manifest.parts || {})) {
+    if (!partTarget(manifest, value)) fail(`parts.${part} is ${JSON.stringify(value)}, which is no parameter or slot of this template. Fix: use one of ${[...Object.keys(manifest.params), ...Object.keys(manifest.slots)].join(", ")}, "art-slot" or "fixed:<reason>"`);
+  }
+  for (const [name, preset] of Object.entries(manifest.states || {})) {
+    if (!/^[a-z][a-z0-9-]*$/.test(name) || !preset || typeof preset !== "object" || !Object.keys(preset).length) fail(`state ${JSON.stringify(name)} must be a lowercase name with a non-empty object of parameter values`);
+    for (const [key, value] of Object.entries(preset)) {
+      if (key.startsWith("palette.")) {
+        if (!Object.hasOwn(manifest.palette, key.slice(8)) || !/^#[0-9a-fA-F]{6}$/.test(String(value))) fail(`state ${name}: ${key} must name a palette role (${Object.keys(manifest.palette).join(", ")}) and give a #RRGGBB colour`);
+        continue;
+      }
+      if (!Object.hasOwn(manifest.params, key)) fail(`state ${name} sets ${key}, which is no parameter of this template. Fix: use one of ${Object.keys(manifest.params).join(", ")} or palette.<role>`);
+      try { coerceParam(key, manifest.params[key], value); } catch (error) { fail(`state ${name}: ${error.message}`); }
+    }
+  }
 }
 
 function styleSummary(style, templates) {
@@ -95,22 +177,30 @@ function styleSummary(style, templates) {
     materials: { procedural: style.materials.procedural || [], collage: style.materials.collage || [], sources: style.materials.sources, budget: style.materials.budget || null },
     motion: style.motion || style.motionNote || null,
     checks: style.checks,
-    templates: templates.filter((m) => m.style === style.id).map((m) => m.id),
+    templates: templates.filter((m) => m.style === style.id && !isComponent(m)).map((m) => m.id),
+    components: templates.filter((m) => m.style === style.id && isComponent(m)).map((m) => m.id),
   };
 }
 
-function listTemplates({ family, style } = {}) {
+const KINDS = ["layout", "component"];
+const kindOf = (manifest) => (isComponent(manifest) ? "component" : "layout");
+
+function listTemplates({ family, style, kind } = {}) {
   const all = templateIds().map(loadManifest);
   const families = [...new Set(all.map((m) => m.family))].sort();
   if (family && !families.includes(family)) throw new BankError(`unknown family ${JSON.stringify(family)}. Fix: use one of ${families.join(", ")}`, "OPTION_VALUE_INVALID");
+  if (kind && !KINDS.includes(kind)) throw new BankError(`unknown kind ${JSON.stringify(kind)}. Fix: use one of ${KINDS.join(", ")}`, "OPTION_VALUE_INVALID");
   if (style) loadStyle(style);
-  const templates = all.filter((m) => (!family || m.family === family) && (!style || m.style === style)).map((m) => ({
-    id: m.id, family: m.family, style: m.style, title: m.title, use: m.use, sizes: m.sizes,
+  const templates = all.filter((m) => (!family || m.family === family) && (!style || m.style === style) && (!kind || kindOf(m) === kind)).map((m) => ({
+    id: m.id, kind: kindOf(m), family: m.family, style: m.style, title: m.title, use: m.use, sizes: m.sizes,
+    ...(m.aspect === "free" ? { aspect: m.aspect, aspectRange: m.aspectRange, minSize: m.minSize } : {}),
     slots: Object.entries(m.slots).map(([name, slot]) => `${name}:${slot.kind}${slot.maxChars ? `<=${slot.maxChars}` : ""}`),
     knobs: Object.entries(m.params).filter(([, p]) => p.class === "rhythm").map(([name]) => name),
+    ...(m.parts ? { parts: m.parts } : {}),
+    ...(m.states ? { states: Object.keys(m.states) } : {}),
   }));
-  const styles = (style ? [style] : styleIds()).map((id) => (style ? styleSummary(loadStyle(id), all) : { id, title: loadStyle(id).title, templates: all.filter((m) => m.style === id).length }));
-  return { status: "templates", families, styles, templates, next: "Render one with: template render <id> --set slot=value --param k=v --size WxH -o out.svg; template list --style <id> shows a style pack's font roles, grammar, materials, motion and checks" };
+  const styles = (style ? [style] : styleIds()).map((id) => (style ? styleSummary(loadStyle(id), all) : { id, title: loadStyle(id).title, templates: all.filter((m) => m.style === id && !isComponent(m)).length, components: all.filter((m) => m.style === id && isComponent(m)).length }));
+  return { status: "templates", families, styles, templates, next: "Render one with: template render <id> [--state <name>] --set slot=value --param k=v --size WxH -o out.svg; template list --kind component lists the screen components; template list --style <id> shows a style pack's font roles, grammar, materials, motion and checks" };
 }
 
 // ---- slots and parameters ---------------------------------------------------------------------
@@ -136,6 +226,13 @@ function parseSize(manifest, raw) {
   if (!match) throw new BankError(`--size must be WxH, got ${raw}. Fix: use one of ${manifest.sizes.join(", ")}`, "OPTION_VALUE_INVALID");
   const W = Number(match[1]);
   const H = Number(match[2]);
+  if (manifest.aspect === "free") {
+    const [lo, hi] = manifest.aspectRange;
+    const [minW, minH] = parseWxH(manifest.minSize);
+    if (W / H < lo - 1e-9 || W / H > hi + 1e-9) throw new BankError(`--size ${raw} is ${(W / H).toFixed(3)} wide per unit of height; ${manifest.id} renders from ${lo} to ${hi}. Fix: pick a size whose width / height is in [${lo}, ${hi}], for example ${manifest.sizes.join(", ")}`, "OPTION_VALUE_INVALID");
+    if (W < minW || H < minH) throw new BankError(`--size ${raw} is below the minimum ${manifest.minSize} of ${manifest.id}. Fix: render at ${minW}x${minH} or larger`, "OPTION_VALUE_INVALID");
+    return { W, H };
+  }
   if (Math.abs(W / H - W0 / H0) > 0.005 * (W0 / H0)) {
     throw new BankError(`--size ${raw} changes the aspect of ${manifest.id} (${manifest.aspect}). Fix: use one of ${manifest.sizes.join(", ")} or another ${manifest.aspect} size; for another ratio pick a template of that ratio`, "OPTION_VALUE_INVALID");
   }
@@ -158,10 +255,10 @@ function coerceParam(name, spec, raw) {
   if (type === "boolean") {
     if (raw === true || raw === "true" || raw === "1" || raw === "on") return true;
     if (raw === false || raw === "false" || raw === "0" || raw === "off") return false;
-    throw new BankError(`--param ${name} must be true or false, got ${raw}`, "OPTION_VALUE_INVALID");
+    throw new BankError(`--param ${name} must be true or false, got ${raw}. Fix: pass true or false`, "OPTION_VALUE_INVALID");
   }
   if (type === "enum") {
-    if (!spec.values.includes(raw)) throw new BankError(`--param ${name} must be one of ${spec.values.join(", ")}, got ${raw}`, "OPTION_VALUE_INVALID");
+    if (!spec.values.includes(raw)) throw new BankError(`--param ${name} must be one of ${spec.values.join(", ")}, got ${raw}. Fix: pick one of those values`, "OPTION_VALUE_INVALID");
     return raw;
   }
   const value = Number(raw);
@@ -171,20 +268,29 @@ function coerceParam(name, spec, raw) {
   return value;
 }
 
-function resolveParams(manifest, overrides = {}, seed = null) {
+// A named state is a preset of parameter values (manifest.states); explicit --param values win.
+function statePreset(manifest, state) {
+  if (state === null || state === undefined) return {};
+  const names = Object.keys(manifest.states || {});
+  if (!names.includes(state)) throw new BankError(`unknown state ${JSON.stringify(state)} in ${manifest.id}. Fix: ${names.length ? `use one of ${names.join(", ")}` : "drop --state; this template declares no states"}`, "OPTION_VALUE_INVALID");
+  return manifest.states[state];
+}
+
+function resolveParams(manifest, overrides = {}, seed = null, state = null) {
   const params = {};
   const palette = Object.fromEntries(Object.entries(manifest.palette).map(([role, spec]) => [role, spec.value]));
   const random = seed === null || seed === undefined ? null : mulberry32(Number(seed));
   const varied = [];
+  const given = { ...statePreset(manifest, state), ...overrides };
   for (const [name, spec] of Object.entries(manifest.params)) {
     params[name] = spec.default;
-    if (random && spec.class === "rhythm" && (spec.type || "number") !== "boolean" && spec.type !== "enum" && !Object.hasOwn(overrides, name)) {
+    if (random && spec.class === "rhythm" && (spec.type || "number") !== "boolean" && spec.type !== "enum" && !Object.hasOwn(given, name)) {
       const raw = spec.min + random() * (spec.max - spec.min);
       params[name] = spec.type === "integer" ? Math.round(raw) : Number(raw.toFixed(4));
       varied.push(name);
     }
   }
-  for (const [name, raw] of Object.entries(overrides)) {
+  for (const [name, raw] of Object.entries(given)) {
     if (name.startsWith("palette.")) {
       const role = name.slice(8);
       if (!Object.hasOwn(palette, role)) throw new BankError(`unknown palette role ${role} in ${manifest.id}. Fix: use one of ${Object.keys(palette).join(", ")}`, "OPTION_VALUE_INVALID");
@@ -226,6 +332,8 @@ class Doc {
     this.families = Object.fromEntries(Object.entries(this.roles).map(([role, spec]) => [role, this.stackCss(spec.stack, spec.generic)]));
     this.edl = null;
     this.rhythm = null;
+    this.seed = 1; // the generators' seed (components): --seed, else 1
+    this.drewText = false;
   }
 
   stackCss(stack, generic) { return stack.map((f) => `'${f}'`).concat(generic || "serif").join(","); }
@@ -359,6 +467,7 @@ class Doc {
   // o.content: text the layout derives (a summary, a legend); such slots are declared derived.
   text(name, x, y, size, o = {}) {
     const { spec, text: given } = this.value(name);
+    this.drewText = true;
     const text = o.content !== undefined ? o.content : given;
     const role = o.role || "ink";
     const anchor = o.anchor || "start";
@@ -405,6 +514,7 @@ class Doc {
   // Text the glyph set cannot draw (CJK) falls back to the manifest's open CJK font.
   lettering(name, x, y, h, o = {}) {
     const { spec, text } = this.value(name);
+    this.drewText = true;
     const role = o.role || "ink";
     const anchor = o.anchor || "start";
     const params = {};
@@ -464,7 +574,9 @@ class Doc {
       ...(this.rhythm ? { rhythm: this.rhythm } : {}),
     };
     const showGuides = this.p.guides === true;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.W}" height="${this.H}" viewBox="0 0 ${this.W} ${this.H}" data-template="${this.m.id}">`
+    // a text-free component says so on its root, as a text-free page does for the browser check
+    const noText = isComponent(this.m) && !this.drewText ? " data-no-text=\"1\"" : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.W}" height="${this.H}" viewBox="0 0 ${this.W} ${this.H}" data-template="${this.m.id}"${noText}>`
       + `<metadata id="template-params">${esc(JSON.stringify(meta))}</metadata>`
       + `<metadata id="template-check">${esc(JSON.stringify(rules))}</metadata>`
       + "<defs>"
@@ -533,7 +645,7 @@ function fontFacesIn(dir, style) {
 }
 
 // ---- render --------------------------------------------------------------------------------
-function render(id, { set = {}, params: overrides = {}, size = null, seed = null, fontDir = null, layerSources = null } = {}) {
+function render(id, { set = {}, params: overrides = {}, state = null, size = null, seed = null, fontDir = null, layerSources = null } = {}) {
   const manifest = loadManifest(id);
   const { W, H } = parseSize(manifest, size);
   for (const [name, value] of Object.entries(set)) {
@@ -543,11 +655,12 @@ function render(id, { set = {}, params: overrides = {}, size = null, seed = null
     if (found.spec.kind === "image" && !String(value).startsWith("data:image/")) throw new BankError(`slot ${name} is an image slot; pass a png, jpg, webp or svg file path`, "OPTION_VALUE_INVALID");
     if (found.spec.kind !== "image" && /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) throw new BankError(`slot ${name} contains control characters`, "OPTION_VALUE_INVALID");
   }
-  const { params, palette, varied } = resolveParams(manifest, overrides, seed);
+  const { params, palette, varied } = resolveParams(manifest, overrides, seed, state);
   const faces = fontFacesIn(fontDir, loadStyle(manifest.style));
   const doc = new Doc(manifest, W, H, params, palette, set, faces);
+  if (seed !== null && seed !== undefined) doc.seed = Number(seed);
   try {
-    LAYOUTS[id](doc);
+    layoutRegistry()[id](doc);
   } catch (error) {
     if (error instanceof BankError) throw error;
     throw new BankError(error.message, error.code || "TEMPLATE_INVALID");
@@ -555,11 +668,11 @@ function render(id, { set = {}, params: overrides = {}, size = null, seed = null
   const unknownSet = Object.keys(set).filter((name) => !doc.used.has(name));
   if (unknownSet.length) throw new BankError(`slot ${unknownSet.join(", ")} is not drawn with the current parameters (for example a count parameter is lower). Fix: raise the count or drop the --set`, "OPTION_VALUE_INVALID");
   const values = Object.fromEntries(Object.entries(set).map(([name, value]) => [name, String(value).startsWith("data:") ? `${String(value).slice(0, 32)}…` : value]));
-  const meta = { template: id, style: manifest.style, canvas: [W, H], params, palette, slots: values, ...(seed === null || seed === undefined ? {} : { seed: Number(seed), varied }), ...(doc.fontSwitches.length ? { fontSwitches: doc.fontSwitches } : {}), ...(faces.length ? { fontFaces: faces.map((f) => path.basename(f.file)) } : {}), provenance: manifest.provenance.summary };
+  const meta = { template: id, style: manifest.style, canvas: [W, H], ...(state === null || state === undefined ? {} : { state }), params, palette, slots: values, ...(seed === null || seed === undefined ? {} : { seed: Number(seed), varied }), ...(doc.fontSwitches.length ? { fontSwitches: doc.fontSwitches } : {}), ...(faces.length ? { fontFaces: faces.map((f) => path.basename(f.file)) } : {}), provenance: manifest.provenance.summary };
   // composite receipts behind image slots (materials composite): the browser check reads their
   // measurements and the character's face and hand boxes from there
   if (layerSources && Object.keys(layerSources).length) meta.layerSources = layerSources;
-  return { svg: doc.svg(meta), template: id, style: manifest.style, size: `${W}x${H}`, params, palette, varied, fontSwitches: doc.fontSwitches, fontFaces: faces, ...(doc.edl ? { edl: doc.edl } : {}) };
+  return { svg: doc.svg(meta), template: id, style: manifest.style, size: `${W}x${H}`, ...(state === null || state === undefined ? {} : { state }), params, palette, varied, fontSwitches: doc.fontSwitches, fontFaces: faces, ...(doc.edl ? { edl: doc.edl } : {}) };
 }
 
 // ---- check ---------------------------------------------------------------------------------
@@ -969,4 +1082,4 @@ function check(svgText, options = {}) {
   };
 }
 
-module.exports = { Doc, BankError, MANIFEST_SCHEMA, STYLE_SCHEMA, CHECK_SCHEMA, PARAM_CLASSES, RULES, TEMPLATES_ROOT, STYLES_ROOT, check, checkRhythm, imageAspect, listTemplates, loadManifest, loadStyle, parseSize, render, resolveParams, slotSpec, styleIds, templateIds, pixelRequests, validateStyle };
+module.exports = { Doc, BankError, MANIFEST_SCHEMA, STYLE_SCHEMA, CHECK_SCHEMA, PARAM_CLASSES, RULES, TEMPLATES_ROOT, STYLES_ROOT, check, checkRhythm, collectLayouts, imageAspect, isComponent, listTemplates, loadManifest, loadStyle, parseSize, partTarget, render, resolveParams, slotSpec, styleIds, templateIds, pixelRequests, validateComponentKeys, validateStyle };
