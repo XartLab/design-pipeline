@@ -1,7 +1,7 @@
 # Math-first rules
 
 Compute what arithmetic decides, measure what it cannot, and leave a person only what neither
-covers. The five layout functions live in `tools/room-model/room-model.cjs` (CommonJS, no dependencies;
+covers. The layout and path functions live in `tools/room-model/room-model.cjs` (CommonJS, no dependencies;
 `require` it from a project test); the selection rules and the scale functions live beside it
 (`tools/rule-model`, `tools/scale-model`). Each returns a neutral value (`0`, `false`, zero counts) for
 input outside its domain and never throws.
@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line` and `audit.touch-hover` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover` and `audit.transition-continuity` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -280,3 +280,74 @@ Class: Measured. Whether the page looks balanced, calm or well weighted stays Vi
 Not decided, so not implemented: a brand hue the neutrals must avoid (V-01d); whether
 `(any-hover: hover)` guards a rule; how many characters a "single orphan" means beyond the
 probe's number; and the rest of the matrix's touch and page rules (V-23a, V-23d, V-23e).
+
+## Path continuity (`stepContinuity`, `endShift`, `retraces`, `easesOut`)
+
+Four more pure functions in `tools/room-model/room-model.cjs`, with the same reading rules (a neutral
+value, never a throw, outside the domain). A *path* is a list of samples in time order; a sample is a
+number, or a list of numbers (the four edges of a box); the distance between two samples is the
+largest difference of any coordinate.
+
+| Function | Input | Answer |
+| --- | --- | --- |
+| `stepContinuity(samples, maxStepPx)` | a path of two or more samples, `maxStepPx` 0 or more | `{ ok, step, index }`: the largest step between neighbouring samples, the index of the later sample of that step (the first on a tie), and whether it is within `maxStepPx`; `{ ok: false, step: 0, index: -1 }` for a path it cannot judge |
+| `endShift(before, after)` | two finite numbers | `after - before`, signed (a height gained is positive); `0` outside the domain |
+| `retraces(forward, backward, tolerancePx)` | two paths of the same length and sample size, `tolerancePx` 0 or more | true when sample k of `backward` is within the tolerance of sample n-1-k of `forward`, for every sample and coordinate |
+| `easesOut(timingFunction)` | a CSS keyword (`linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`) or `cubic-bezier(x1, y1, x2, y2)` with x1 and x2 in 0..1 | true when the speed at time 0 is above the speed at time 1 (slope of the first and last control-point leg, read through a zero leg to the next one; a vertical leg is infinite); `linear`, `ease-in`, a symmetric `ease-in-out`, `steps()`, `linear()` and anything unread are false |
+
+`easesOut` is the strict reading of "starts faster than it ends": `ease-in-out` and `cubic-bezier(0.2,
+0, 0, 1)` start and end at the same speed (0) and are false. The comparison allows 1e-9 relative
+rounding, so a curve written as a straight line is false whatever its spelling.
+
+Class: Property (fast-check properties, a sampled-speed oracle for `easesOut`, and mutants a
+property must reject; `tests/room-model.test.cjs`). Whether a path looks continuous is Visual.
+
+## `audit.transition-continuity`
+
+The measured counterpart of the four functions. Declare `declare.transitions` in an audit probe as
+`[{ "trigger": "#menu-button", "action": "click", "target": "#menu", "neighbours": [".page-body"],
+"maxStepPx": 12 }]` (one to ten entries). `action` is `click`, `hover` or `focus`; `neighbours`
+(one to six selectors) are the elements that must not jump; `maxStepPx` is required and has no default.
+Optional keys switch one more measurement each on:
+
+| Key | Measurement |
+| --- | --- |
+| `endShiftPx` | each neighbour's top edge ends this far from where it started, within 0.5 px (`endShift`); no neighbour is newly cut by an ancestor with `overflow: hidden` or `clip` |
+| `anchor` with `originMaxPx` | the target's `transform-origin`, in page coordinates, is within `originMaxPx` of the anchor's centre (read at the end; a transform left on the target is indeterminate) |
+| `requireEaseOut` | every animated opacity, transform, size or position property of the target and neighbours has a timing function for which `easesOut` is true; `steps()` and `linear()` are indeterminate |
+| `reverse` | a selector of the control that undoes the action (`click` it; for `hover` it is left and for `focus` blurred); switches on the interruption: the same action is run, reversed at 50 %, and no declared box may step by more than `maxStepPx` at the reversal |
+| `retrace` (px, needs `reverse`) | the way back is the entrance mirrored: `retraces` over the 21 sampled moments of each declared box, within this tolerance |
+
+The check performs the action as events from the page (as `audit.overlay-room` does), collects the
+animations it started (`document.getAnimations()`), pauses them, and for i = 0..20 sets each to i/20
+of the longest end time, forces layout and reads the boxes (`getBoundingClientRect`, so a transform is
+what is sampled). It never waits for time, so the same page reads the same on a fast and a slow
+machine. It fails when the action starts no animation ("no transition", with the size of the jump);
+when a box changes between before and after but only opacity or colour is animated; when a neighbour
+steps more than `maxStepPx` between two neighbouring moments (the finding names the neighbour and the
+two moments, "before the action" being the first); and for each key above that is off. It is
+indeterminate when the boxes move on each of two frames and no animation is running (motion written
+by script per frame cannot be seeked), when a transform remains at the end of an origin reading, and
+when an easing is not a keyword or `cubic-bezier()`. A selector that matches nothing fails. The page
+is put back in a `finally`: every attribute, focus, animations the check started cancelled, endless
+animations held and run again. Running animations that end, left by an earlier reading, are taken
+to their end first. It is the third check that changes the page and runs after `audit.overlay-room`,
+last. A CSS-only `:hover` rule is not sent by script and reads as no transition; declare the click or
+focus the page listens to.
+
+Only the first wave is read: an animation a handler starts when another ends, or one a script adds
+after two frames, is not seen. Neighbour and target are each the first match of their selector.
+
+Fix: animate the change (a transition on the properties that change, or `Element.animate`); animate
+movement as well as opacity when a box moves; give a neighbour the same duration and curve as the
+element that pushes it; reverse from the current value (a CSS transition, not a keyframe animation).
+Class: Measured. Whether it feels continuous stays Visual and reads "not verified".
+
+Not decided, so not implemented (and so not defaulted): `maxStepPx`, `originMaxPx`, `retrace` and
+`endShiftPx` are the probe's numbers, none comes from a source; the 20 sampled intervals and the
+50 % reversal are the design's, not a recommendation; which axis a shift means beyond the vertical
+position of a neighbour's top edge; a second-wave animation; whether an exit should ease out (UC-03)
+or mirror its entrance (retrace): the two cannot both hold, so `retrace` is never implied; duration
+and total motion budget; materials, blur and layered effects (V-10a, V-13a, V-13b, V-18d, V-21b);
+elasticity.
+

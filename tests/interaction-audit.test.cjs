@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 32 codes, seventeen optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 32);
+test("the audit contract has 33 codes, eighteen optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 33);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 32 codes, seventeen optional checks and the documen
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,12 +150,14 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [] });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
   assert.deepEqual(audit.auditViewports(PROBES.clean, { width: 1, height: 1 }), PROBES.clean.viewports);
 });
+
+const transitionEntry = (more = {}) => ({ trigger: "button", action: "click", target: "#panel", neighbours: [".next"], maxStepPx: 10, ...more });
 
 test("malformed audit probes are rejected before any browser starts; motion and journey probes keep their contract", (t) => {
   const designExample = { id: "page-audit", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["Inter", "system-ui"], fontSizes: [12, 14, 16, 20, 24, 32, 48] }, declare: { numbers: [".price"], stacks: [".card-list"], controlContainers: [".toolbar"], alignGroups: [{ selector: ".hero", items: ".hero > *", edge: "start" }], radiusPairs: [{ outer: ".card", inner: ".card > img" }], contentBoxes: [".card"] } };
@@ -231,6 +233,29 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["touch with an unknown key", (probe) => { probe.declare.touch = [{ selector: "button", hover: true }]; }, /declare\.touch\[0\] has unsupported properties: hover/],
     ["touch that is empty", (probe) => { probe.declare.touch = []; }, /declare\.touch must be a list of 1 to 20/],
     ["overlays that is not a list", (probe) => { probe.declare.overlays = { trigger: "button" }; }, /declare\.overlays must be a list of 1 to 20/],
+    ["empty transitions", (probe) => { probe.declare.transitions = []; }, /declare\.transitions must be a list of 1 to 10/],
+    ["eleven transitions", (probe) => { probe.declare.transitions = Array.from({ length: 11 }, () => transitionEntry()); }, /declare\.transitions must be a list of 1 to 10/],
+    ["transitions that is not a list", (probe) => { probe.declare.transitions = transitionEntry(); }, /declare\.transitions must be a list of 1 to 10/],
+    ["transition without maxStepPx", (probe) => { const entry = transitionEntry(); delete entry.maxStepPx; probe.declare.transitions = [entry]; }, /declare\.transitions\[0\] is missing maxStepPx/],
+    ["transition without a target", (probe) => { const entry = transitionEntry(); delete entry.target; probe.declare.transitions = [entry]; }, /declare\.transitions\[0\] is missing target/],
+    ["transition without neighbours", (probe) => { const entry = transitionEntry(); delete entry.neighbours; probe.declare.transitions = [entry]; }, /declare\.transitions\[0\] is missing neighbours/],
+    ["transition with an empty neighbour list", (probe) => { probe.declare.transitions = [transitionEntry({ neighbours: [] })]; }, /declare\.transitions\[0\]\.neighbours must be a list of 1 to 6 selectors/],
+    ["transition with seven neighbours", (probe) => { probe.declare.transitions = [transitionEntry({ neighbours: Array.from({ length: 7 }, (_, at) => `.n${at}`) })]; }, /declare\.transitions\[0\]\.neighbours must be a list of 1 to 6 selectors/],
+    ["transition with an empty neighbour selector", (probe) => { probe.declare.transitions = [transitionEntry({ neighbours: [" "] })]; }, /declare\.transitions\[0\]\.neighbours\[0\] must be a non-empty selector/],
+    ["transition with an unknown action", (probe) => { probe.declare.transitions = [transitionEntry({ action: "drag" })]; }, /declare\.transitions\[0\]\.action must be one of click, hover, focus/],
+    ["transition with a zero maxStepPx", (probe) => { probe.declare.transitions = [transitionEntry({ maxStepPx: 0 })]; }, /declare\.transitions\[0\]\.maxStepPx must be a positive number of pixels/],
+    ["transition with a text maxStepPx", (probe) => { probe.declare.transitions = [transitionEntry({ maxStepPx: "5" })]; }, /declare\.transitions\[0\]\.maxStepPx must be a positive number of pixels/],
+    ["transition with an infinite maxStepPx", (probe) => { probe.declare.transitions = [transitionEntry({ maxStepPx: Infinity })]; }, /declare\.transitions\[0\]\.maxStepPx must be a positive number of pixels/],
+    ["transition with a text endShiftPx", (probe) => { probe.declare.transitions = [transitionEntry({ endShiftPx: "0" })]; }, /declare\.transitions\[0\]\.endShiftPx must be a number of pixels/],
+    ["transition with an anchor and no originMaxPx", (probe) => { probe.declare.transitions = [transitionEntry({ anchor: "button" })]; }, /declare\.transitions\[0\] needs anchor and originMaxPx together/],
+    ["transition with originMaxPx and no anchor", (probe) => { probe.declare.transitions = [transitionEntry({ originMaxPx: 4 })]; }, /declare\.transitions\[0\] needs anchor and originMaxPx together/],
+    ["transition with a negative originMaxPx", (probe) => { probe.declare.transitions = [transitionEntry({ anchor: "button", originMaxPx: -1 })]; }, /declare\.transitions\[0\]\.originMaxPx must be a number of 0 or more/],
+    ["transition with a text requireEaseOut", (probe) => { probe.declare.transitions = [transitionEntry({ requireEaseOut: "yes" })]; }, /declare\.transitions\[0\]\.requireEaseOut must be true or false/],
+    ["transition with a retrace and no reverse", (probe) => { probe.declare.transitions = [transitionEntry({ retrace: 3 })]; }, /declare\.transitions\[0\] retrace needs reverse/],
+    ["transition with a negative retrace", (probe) => { probe.declare.transitions = [transitionEntry({ reverse: "button", retrace: -1 })]; }, /declare\.transitions\[0\]\.retrace must be a tolerance of 0 or more pixels/],
+    ["transition with an empty reverse", (probe) => { probe.declare.transitions = [transitionEntry({ reverse: "" })]; }, /declare\.transitions\[0\]\.reverse must be a non-empty selector/],
+    ["transition with an empty trigger", (probe) => { probe.declare.transitions = [transitionEntry({ trigger: " " })]; }, /declare\.transitions\[0\]\.trigger must be a non-empty selector/],
+    ["transition with an unknown key", (probe) => { probe.declare.transitions = [transitionEntry({ duration: 200 })]; }, /declare\.transitions\[0\] has unsupported properties: duration/],
   ]) {
     const probe = clone(PROBES.clean);
     mutate(probe);
@@ -339,7 +364,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 32 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 33 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -410,7 +435,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its seventeen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its eighteen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -1061,6 +1086,419 @@ test("overlay room: the page is left as found after a passing, a failing and a n
   assert.equal(room.failedCount, 2, "the overlay past the edge and the one that never opens");
   assert.equal(await view.evaluate(() => document.getElementById("o-restore").hidden), true);
   assert.equal(await view.evaluate(() => document.activeElement === document.body), true, "focus is back where it was");
+});
+
+// Transition continuity: one fixture page, one case per declaration. Each component is a passing version and the
+// ways it fails; the page's own handlers answer the events the audit sends, as a real component's do.
+const transitionStyle = `
+body { margin: 0; padding: 16px; }
+.case { position: relative; height: 260px; margin: 0 0 8px; }
+button.t { display: block; width: 100px; height: 40px; margin: 0; padding: 0; }
+.menu { position: absolute; left: 0; top: 44px; width: 160px; height: 100px; background: #e4e4e7; visibility: hidden; opacity: 0; transform: translateY(-60px); transform-origin: 50px -24px; }
+.menu.open { visibility: visible; opacity: 1; transform: none; }
+.after { position: absolute; left: 0; top: 160px; width: 160px; height: 40px; background: #d4d4d8; }
+/* dropdown, the passing one: it eases out on the way in and eases in on the way out, along the same path */
+.dd-ok .menu { transition: transform 300ms ease-in, opacity 300ms ease-in, visibility 300ms; }
+.dd-ok .menu.open { transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+/* 0 ms: the same change with nothing animated */
+.dd-jump .menu, .dd-jump .menu.open { transition: none; }
+/* opacity only: the box appears at once, only its opacity is animated */
+.dd-fade .menu { transform: none; max-height: 0; overflow: hidden; transition: opacity 300ms ease-out, visibility 300ms; }
+.dd-fade .menu.open { max-height: 100px; }
+/* a neighbour that holds still and jumps at the end */
+.dd-step .menu { transition: transform 300ms ease-in, opacity 300ms ease-in, visibility 300ms; }
+.dd-step .menu.open { transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+.dd-step .after { transition: transform 300ms steps(1, jump-end); }
+.dd-step .menu.open ~ .after { transform: translateY(120px); }
+/* a keyframe entrance: undoing it half way restarts from the first frame */
+.dd-restart .menu.open { animation: dd-in 300ms ease-out forwards; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; transform: none; } }
+/* the way out has the same curve as the way in: it does not retrace */
+.dd-samecurve .menu, .dd-samecurve .menu.open { transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+/* the origin is far from the anchor */
+.dd-origin .menu { transform-origin: 160px 100px; transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+.dd-origin .menu.open { transform: none; }
+.dd-ok .menu.open, .dd-origin .menu.open { transition-timing-function: ease-out; }
+/* a transform that stays at the end */
+.dd-scaled .menu { transform: scale(0.9); transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+.dd-scaled .menu.open { transform: scale(1.05); }
+/* easing cases: only the curve changes */
+.e0 .menu, .e1 .menu, .e2 .menu, .e3 .menu, .e4 .menu, .e5 .menu, .e6 .menu, .e7 .menu, .e8 .menu, .e9 .menu, .e10 .menu, .e11 .menu { transition: transform 300ms, opacity 300ms, visibility 300ms; }
+.e0 .menu { transition-timing-function: linear; }
+.e1 .menu { transition-timing-function: ease; }
+.e2 .menu { transition-timing-function: ease-in; }
+.e3 .menu { transition-timing-function: ease-out; }
+.e4 .menu { transition-timing-function: ease-in-out; }
+.e5 .menu { transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.e6 .menu { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+.e7 .menu { transition-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+.e8 .menu { transition-timing-function: steps(4, end); }
+.e9 .menu { transition-timing-function: cubic-bezier(0, 1, 1, 0); }
+.e10 .menu { transition-timing-function: cubic-bezier(0, 0.5, 1, 1); }
+.e11 .menu { transition-timing-function: cubic-bezier(0.3, 0.1, 0.7, 0.9); }
+/* drawer: slides in from the right edge of its frame */
+.frame { position: relative; width: 300px; height: 120px; overflow: hidden; background: #f4f4f5; }
+.drawer { position: absolute; right: 0; top: 0; width: 160px; height: 120px; background: #e4e4e7; transform: translateX(100%); }
+.drawer.open { transform: none; }
+.rest { position: absolute; left: 0; top: 0; width: 100px; height: 120px; background: #d4d4d8; }
+.dr-ok .drawer { transition: transform 250ms ease-in; }
+.dr-ok .drawer.open { transition: transform 250ms ease-out; }
+.dr-jump .drawer, .dr-jump .drawer.open { transition: transform 0ms; }
+.dr-fade .drawer { opacity: 0; transition: opacity 250ms ease-out; }
+.dr-fade .drawer.open { opacity: 1; }
+/* accordion: an in-flow panel; the next block is pushed down by its height */
+.panel { height: 0; overflow: hidden; background: #e4e4e7; }
+.panel.open { height: 120px; }
+.next { height: 40px; background: #d4d4d8; }
+.ac-ok .panel { transition: height 300ms ease-in; }
+.ac-ok .panel.open { transition: height 300ms ease-out; }
+.ac-jump .panel, .ac-jump .panel.open { transition: none; }
+.ac-fade .panel { opacity: 0; transition: opacity 300ms ease-out; }
+.ac-fade .panel.open { opacity: 1; }
+.ac-step .panel { transition: height 300ms ease-in; }
+.ac-step .panel.open { transition: height 300ms ease-out; }
+.ac-step .next { position: absolute; top: 40px; left: 0; width: 100%; transition: top 300ms steps(1, jump-end); }
+.ac-step .panel.open + .next { top: 160px; }
+.ac-open .panel { transition: height 300ms ease-out; }
+.ac-samecurve .panel, .ac-samecurve .panel.open { transition: height 300ms ease-out; }
+.ac-restart .panel.open { animation: ac-in 300ms ease-out forwards; }
+@keyframes ac-in { from { height: 0; } to { height: 120px; } }
+.ac-clip .box { height: 100px; overflow: hidden; }
+.ac-clip .panel { transition: height 300ms ease-in; }
+.ac-clip .panel.open { transition: height 300ms ease-out; }
+/* hover and focus triggers; a script-driven one; a trigger that does nothing */
+.sc-box { position: absolute; left: 0; top: 44px; width: 160px; height: 40px; background: #e4e4e7; }
+/* a pre-existing endless animation: held during the reading and running again after it */
+#spin { display: inline-block; animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+/* the way in and out of the passing dropdown, for the hover, focus, deferred and unclosed cases */
+.dd-plain .menu { transition: transform 300ms ease-in, opacity 300ms ease-in, visibility 300ms; }
+.dd-plain .menu.open { transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+/* fade only, and its box stays where it is: nothing jumps */
+.dd-still .menu { transform: none; transition: opacity 300ms ease-out, visibility 300ms; }
+/* a fade that jumps its box while the trigger's own mark turns: the animation that runs is not the target's */
+.dd-decoy .menu { transform: none; max-height: 0; overflow: hidden; transition: opacity 300ms ease-out, visibility 300ms; }
+.dd-decoy .menu.open { max-height: 100px; }
+.dd-decoy .t { transition: transform 300ms ease-out; } .dd-decoy .t[aria-expanded="true"] { transform: rotate(8deg); }
+/* the neighbour is cut by its clipping box before the change starts */
+.ac-preclip .box { height: 20px; overflow: hidden; }
+.ac-preclip .panel { transition: height 300ms ease-in; } .ac-preclip .panel.open { transition: height 300ms ease-out; }
+/* opens with a transition and closes at once */
+.dd-instant .menu { transition: none; }
+.dd-instant .menu.open { transition: transform 300ms ease-out, opacity 300ms ease-out, visibility 300ms; }
+.dd-scripted .menu, .dd-scripted .menu.open { transition: none; }
+.dd-nothing .menu, .dd-nothing .menu.open { transition: none; }
+`;
+
+const DROPDOWNS = ["dd-ok", "dd-jump", "dd-fade", "dd-still", "dd-decoy", "dd-instant", "dd-step", "dd-restart", "dd-samecurve", "dd-origin", "dd-scaled"];
+const EASINGS = ["linear", "ease", "ease-in", "ease-out", "ease-in-out", "cubic-bezier(0.16, 1, 0.3, 1)", "cubic-bezier(0.4, 0, 0.2, 1)", "cubic-bezier(0.2, 0, 0, 1)", "steps(4, end)", "cubic-bezier(0, 1, 1, 0)", "cubic-bezier(0, 0.5, 1, 1)", "cubic-bezier(0.3, 0.1, 0.7, 0.9)"];
+const dropdown = (name, classes = name) => `<div class="case ${classes}" id="c-${name}"><button type="button" class="t" id="t-${name}" aria-expanded="false">Open</button><div class="menu" id="m-${name}">Menu ${name}</div><div class="after" id="a-${name}">After</div></div>`;
+const drawer = (name) => `<div class="case ${name}" id="c-${name}"><button type="button" class="t" id="t-${name}">Open</button><div class="frame"><div class="rest" id="a-${name}">Page</div><div class="drawer" id="m-${name}">Drawer</div></div></div>`;
+const accordion = (name, wrap = false) => `<div class="case ${name}" id="c-${name}"><button type="button" class="t" id="t-${name}">Toggle</button>${wrap ? '<div class="box">' : ""}<div class="panel" id="m-${name}">Panel</div><div class="next" id="a-${name}">Next</div>${wrap ? "</div>" : ""}</div>`;
+const transitionBody = [
+  '<span id="spin">o</span>',
+  ...DROPDOWNS.map((name) => dropdown(name)),
+  ...EASINGS.map((_, at) => dropdown(`e${at}`)),
+  ...["hover", "focus", "deferred", "unclosed", "closure"].map((name) => dropdown(name, "dd-plain")),
+  dropdown("deferred-jump", "dd-jump"),
+  dropdown("ext", "dd-plain").replace(/<\/div>$/, '<button type="button" id="x-ext">Close</button></div>'),
+  dropdown("scripted", "dd-scripted"), dropdown("nothing", "dd-nothing"),
+  ...["dr-ok", "dr-jump", "dr-fade"].map(drawer),
+  ...["ac-ok", "ac-jump", "ac-fade", "ac-step", "ac-restart", "ac-samecurve"].map((name) => accordion(name)),
+  accordion("ac-open").replace('class="panel"', 'class="panel open"'),
+  accordion("ac-clip", true), accordion("ac-preclip", true),
+  '<button type="button" id="elsewhere">Elsewhere</button>',
+].join("\n");
+// The page's own script answers the events the audit sends. "hover" opens on pointer enter and closes on
+// leave, "focus" on focus and blur, "deferred" applies its change on the next frame, "unclosed" can only
+// open ("ext" is closed by a control of its own, "deferred-jump" applies a change that is not animated one frame
+// late), "closure" keeps its state in a variable (a put-back of the class alone leaves it open), "scripted" moves
+// its menu by script one pixel per frame, "nothing" has no handler.
+const transitionScript = `
+const toggle = (name) => { const menu = document.getElementById("m-" + name); const open = !menu.classList.contains("open"); menu.classList.toggle("open", open); document.getElementById("t-" + name).setAttribute("aria-expanded", String(open)); };
+const by = (id) => document.getElementById(id);
+for (const trigger of document.querySelectorAll("button.t")) {
+  const name = trigger.id.slice(2);
+  if (["hover", "focus", "deferred", "deferred-jump", "ext", "unclosed", "closure", "scripted", "nothing"].includes(name)) continue;
+  trigger.addEventListener("click", () => toggle(name));
+}
+by("t-hover").addEventListener("pointerenter", () => by("m-hover").classList.add("open"));
+by("t-hover").addEventListener("pointerleave", () => by("m-hover").classList.remove("open"));
+by("t-focus").addEventListener("focus", () => by("m-focus").classList.add("open"));
+by("t-focus").addEventListener("blur", () => by("m-focus").classList.remove("open"));
+by("t-deferred").addEventListener("click", () => requestAnimationFrame(() => by("m-deferred").classList.toggle("open")));
+by("t-unclosed").addEventListener("click", () => by("m-unclosed").classList.add("open"));
+by("t-deferred-jump").addEventListener("click", () => requestAnimationFrame(() => by("m-deferred-jump").classList.toggle("open")));
+by("t-ext").addEventListener("click", () => by("m-ext").classList.add("open"));
+by("x-ext").addEventListener("click", () => by("m-ext").classList.remove("open"));
+let closureOpen = false;
+by("t-closure").addEventListener("click", () => { closureOpen = !closureOpen; by("m-closure").classList.toggle("open", closureOpen); });
+by("t-scripted").addEventListener("click", () => {
+  const menu = by("m-scripted"); let y = -60; menu.classList.add("open");
+  const step = () => { y = Math.min(0, y + 1); menu.style.transform = "translateY(" + y + "px)"; if (y < 0) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});`;
+const transitionHtml = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>${transitionStyle}</style></head><body>${transitionBody}<script>${transitionScript}</script></body></html>`;
+
+const transitionProbe = (id, ...transitions) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif"] }, declare: { transitions } });
+const transitionOne = (id, ...transitions) => ({ ...transitionProbe(id, ...transitions), viewports: [{ width: 1280, height: 800 }] });
+const transitionFor = (name, more = {}) => ({ trigger: `#t-${name}`, action: "click", target: `#m-${name}`, neighbours: [`#a-${name}`], maxStepPx: 20, ...more });
+const transitionFindings = (row, viewport = "1280x800") => row.findings.filter((finding) => finding.code === "audit.transition-continuity" && finding.viewport === viewport);
+const transitionCheck = (row, viewport = "1280x800") => row.coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === "audit.transition-continuity");
+const transitionMessages = (row, viewport) => transitionFindings(row, viewport).map((finding) => finding.message.replace(`${viewport || "1280x800"}: `, ""));
+const FULL = { endShiftPx: 0, anchor: null, requireEaseOut: true };
+// ease-out progress at a fraction of the time: the oracle for what a seeked transition must read.
+function progressAt(curve, time) {
+  const at = (a, b, t) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t ** 2 * b + t ** 3;
+  let low = 0; let high = 1;
+  for (let i = 0; i < 80; i += 1) { const mid = (low + high) / 2; if (at(curve[0], curve[2], mid) < time) low = mid; else high = mid; }
+  return at(curve[1], curve[3], (low + high) / 2);
+}
+const EASE_OUT = [0, 0, 0.58, 1];
+
+test("transition continuity: a dropdown, a drawer and an accordion that ease out, retrace and reverse cleanly pass every measurement at both viewports", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "transition-pass", [
+    transitionProbe("dropdown", transitionFor("dd-ok", { endShiftPx: 0, anchor: "#t-dd-ok", originMaxPx: 10, requireEaseOut: true, reverse: "#t-dd-ok", retrace: 3 })),
+    transitionProbe("drawer", transitionFor("dr-ok", { endShiftPx: 0, requireEaseOut: true, reverse: "#t-dr-ok", retrace: 3 })),
+    transitionProbe("accordion", transitionFor("ac-ok", { maxStepPx: 15, endShiftPx: 120, requireEaseOut: true, reverse: "#t-ac-ok", retrace: 3 })),
+    transitionOne("closing", transitionFor("ac-open", { maxStepPx: 15, endShiftPx: -120, requireEaseOut: true })),
+    transitionOne("still", transitionFor("dd-still")),
+    transitionOne("target-not-judged", transitionFor("dd-ok", { maxStepPx: 3 })),
+    transitionOne("preclip", transitionFor("ac-preclip", { maxStepPx: 15, endShiftPx: 120 })),
+    transitionOne("closure", transitionFor("closure"), transitionFor("closure")),
+    // overlay-room runs first and its put-back leaves a closing transition running; the reading starts from the settled page.
+    { ...transitionProbe("after-overlay", transitionFor("dd-ok", { reverse: "#t-dd-ok", retrace: 3 })), declare: { overlays: [{ trigger: "#t-dd-ok", overlay: "#m-dd-ok", action: "click" }], transitions: [transitionFor("dd-ok", { reverse: "#t-dd-ok", retrace: 3 })] } },
+  ], { html: transitionHtml });
+  for (const id of ["dropdown", "drawer", "accordion", "after-overlay"]) for (const viewport of VIEWPORTS) {
+    const row = overlayRow(result, id);
+    assert.deepEqual(transitionFindings(row, viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([transitionCheck(row, viewport).status, transitionCheck(row, viewport).checked], ["passed", 1], `${id} at ${viewport}`);
+  }
+  // A fade that moves nothing is a fade; the neighbour alone is judged for steps; a neighbour already cut is not newly clipped;
+  // two readings of a control that keeps its state in a variable both see it closed again.
+  for (const id of ["closing", "still", "target-not-judged", "preclip"]) assert.deepEqual([transitionFindings(overlayRow(result, id)), transitionCheck(overlayRow(result, id)).status], [[], "passed"], id);
+  assert.deepEqual([transitionFindings(overlayRow(result, "closure")), transitionCheck(overlayRow(result, "closure")).checked], [[], 2]);
+});
+
+test("transition continuity: each failing component fails by the measurement it breaks and by nothing else", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "transition-fail", [
+    transitionProbe("dd-jump", transitionFor("dd-jump")),
+    transitionOne("dr-jump", transitionFor("dr-jump")),
+    transitionOne("ac-jump", transitionFor("ac-jump", { maxStepPx: 15 })),
+    transitionProbe("dd-fade", transitionFor("dd-fade")),
+    transitionOne("dr-fade", transitionFor("dr-fade")),
+    transitionOne("ac-fade", transitionFor("ac-fade", { maxStepPx: 15 })),
+    transitionOne("dd-decoy", transitionFor("dd-decoy")),
+    transitionOne("dd-instant", transitionFor("dd-instant", { reverse: "#t-dd-instant", retrace: 3 })),
+    transitionProbe("dd-step", transitionFor("dd-step")),
+    transitionOne("ac-step", transitionFor("ac-step", { maxStepPx: 15 })),
+    transitionProbe("dd-restart", transitionFor("dd-restart", { reverse: "#t-dd-restart" })),
+    transitionOne("ac-restart", transitionFor("ac-restart", { maxStepPx: 15, reverse: "#t-ac-restart" })),
+  ], { html: transitionHtml });
+  const messages = (id, viewport = "1280x800") => transitionMessages(overlayRow(result, id), viewport);
+  for (const viewport of VIEWPORTS) {
+    // A change that applies in one frame: no animation at all, however large the jump.
+    assert.deepEqual(messages("dd-jump", viewport), ["the state change has no transition"], viewport);
+    assert.equal(transitionFindings(overlayRow(result, "dd-jump"), viewport)[0].actual, "no animation runs; the boxes change by 60px at once");
+    assert.equal(transitionFindings(overlayRow(result, "dr-jump"))[0].actual, "no animation runs; the boxes change by 160px at once");
+    assert.equal(transitionFindings(overlayRow(result, "ac-jump"))[0].actual, "no animation runs; the boxes change by 120px at once");
+    assert.match(transitionFindings(overlayRow(result, "dd-jump"), viewport)[0].fix, /^Animate the change/);
+    // The box changes and only opacity (and visibility) is animated.
+    assert.deepEqual(messages("dd-fade", viewport), ["the box changes but its movement is not animated"], viewport);
+    assert.equal(transitionFindings(overlayRow(result, "dd-fade"), viewport)[0].actual, "the box changes and only opacity, visibility is animated");
+    assert.deepEqual(messages("dr-fade"), ["the box changes but its movement is not animated"]);
+    assert.equal(transitionFindings(overlayRow(result, "dr-fade"))[0].actual, "the box changes and only opacity is animated");
+    assert.deepEqual(messages("ac-fade"), ["the box changes but its movement is not animated", "the neighbour #a-ac-fade jumps by 120px"], "the accordion that fades its panel also pushes its neighbour by 120px in one frame");
+    // The animation that turns the trigger's mark is not the target's.
+    assert.deepEqual(messages("dd-decoy"), ["the box changes but its movement is not animated"]);
+    assert.equal(transitionFindings(overlayRow(result, "dd-decoy"))[0].actual, "the box changes and only opacity, visibility is animated");
+    // Opens with a transition and closes at once: the way back has none, and half way it jumps to closed.
+    assert.deepEqual(messages("dd-instant"), ["the way back has no transition", "#m-dd-instant jumps by 41.08px when the transition is interrupted"]);
+    // A neighbour that holds still and then takes the whole step in the last interval.
+    assert.deepEqual(messages("dd-step", viewport), ["the neighbour #a-dd-step jumps by 120px"], viewport);
+    assert.equal(transitionFindings(overlayRow(result, "dd-step"), viewport)[0].actual, "#a-dd-step steps 120px between 95% and 100%");
+    assert.deepEqual(messages("ac-step"), ["the neighbour #a-ac-step jumps by 120px"]);
+    // A reversal that jumps: the keyframe entrance restarts from its first frame.
+    const restart = transitionFindings(overlayRow(result, "dd-restart"), viewport);
+    assert.deepEqual(restart.map((finding) => finding.selector), ["#m-dd-restart"], "only the menu moves; its neighbour stays");
+    assert.match(restart[0].fix, /^Let a transition be reversed from where it is/);
+    assert.deepEqual(messages("ac-restart"), ["#m-ac-restart jumps by 82.16px when the transition is interrupted", "#a-ac-restart jumps by 82.16px when the transition is interrupted"]);
+    for (const id of ["dd-jump", "dd-fade", "dd-step", "dd-restart"]) assert.equal(transitionCheck(overlayRow(result, id), viewport).status, "failed", id);
+    for (const finding of transitionFindings(overlayRow(result, "dd-step"), viewport)) for (const field of ["selector", "expected", "actual", "message", "fix"]) assert.equal(typeof finding[field], "string", field);
+  }
+});
+
+test("transition continuity: the sampled paths equal the arithmetic of the curves and of room-model", { skip: tools.skip }, async (t) => {
+  const { stepContinuity, retraces } = require("../skill/tools/room-model/room-model.cjs");
+  const result = await measure(t, "transition-numbers", [
+    transitionOne("restart", transitionFor("dd-restart", { reverse: "#t-dd-restart" })),
+    transitionOne("samecurve", transitionFor("dd-samecurve", { reverse: "#t-dd-samecurve", retrace: 3 })),
+    transitionOne("step", transitionFor("ac-step", { maxStepPx: 15 })),
+  ], { html: transitionHtml });
+  const number = (text) => Number(/(\d+(?:\.\d+)?)px/.exec(text)[1]);
+  // 60px of ease-out travel reversed half way: the keyframe restarts, so the box steps back by 60 times its progress at half time.
+  const half = progressAt(EASE_OUT, 0.5);
+  const restart = transitionFindings(overlayRow(result, "restart"));
+  assert.ok(Math.abs(number(restart[0].actual) - 60 * half) < 0.05, `${restart[0].actual} against ${60 * half}`);
+  // Forward and backward ease out on the same 60px: the mirrored samples at half time are 60 * |2p - 1| apart.
+  const same = transitionFindings(overlayRow(result, "samecurve"));
+  assert.equal(same.length, 1);
+  assert.ok(Math.abs(number(same[0].actual) - 60 * Math.abs(2 * half - 1)) < 0.05, `${same[0].actual} against ${60 * Math.abs(2 * half - 1)}`);
+  assert.match(same[0].actual, /at 50% of the way in$/);
+  // room-model reads the same path the same way: 21 still samples (before the action and 0 to 95%) and the last one 120px away.
+  const path = [...Array(21).fill(0), 120];
+  const step = stepContinuity(path, 15);
+  assert.deepEqual([step.ok, step.step, step.index], [false, 120, 21]);
+  assert.equal(transitionFindings(overlayRow(result, "step"))[0].actual, "#a-ac-step steps 120px between 95% and 100%");
+  const forward = Array.from({ length: 21 }, (_, at) => -60 + 60 * progressAt(EASE_OUT, at / 20));
+  const backward = Array.from({ length: 21 }, (_, at) => -60 * progressAt(EASE_OUT, at / 20));
+  assert.equal(retraces(forward, backward, 3), false, "the same curve both ways does not retrace");
+  assert.equal(retraces(forward, backward, 23), true);
+});
+
+test("transition continuity: end shift, clipping, origin and easing are each measured against the declared number", { skip: tools.skip }, async (t) => {
+  const { easesOut } = require("../skill/tools/room-model/room-model.cjs");
+  const result = await measure(t, "transition-numbers-2", [
+    transitionOne("shift", transitionFor("ac-ok", { maxStepPx: 15, endShiftPx: 100 })),
+    transitionOne("shift-ok", transitionFor("ac-ok", { maxStepPx: 15, endShiftPx: 120.4 })),
+    transitionOne("shift-off", transitionFor("ac-ok", { maxStepPx: 15, endShiftPx: 119.4 })),
+    transitionOne("step-at-limit", transitionFor("dd-step", { maxStepPx: 120 })),
+    transitionOne("step-over", transitionFor("dd-step", { maxStepPx: 119.9 })),
+    transitionOne("retrace-wide", transitionFor("dd-samecurve", { reverse: "#t-dd-samecurve", retrace: 23 })),
+    transitionOne("clip", transitionFor("ac-clip", { maxStepPx: 15, endShiftPx: 120 })),
+    transitionOne("clip-undeclared", transitionFor("ac-clip", { maxStepPx: 15 })),
+    transitionOne("origin", transitionFor("dd-origin", { anchor: "#t-dd-origin", originMaxPx: 10 })),
+    transitionOne("origin-wide", transitionFor("dd-origin", { anchor: "#t-dd-origin", originMaxPx: 170 })),
+    transitionOne("origin-ok", transitionFor("dd-ok", { anchor: "#t-dd-ok", originMaxPx: 1 })),
+    transitionOne("scaled", transitionFor("dd-scaled", { anchor: "#t-dd-scaled", originMaxPx: 10 })),
+    transitionOne("ease-a", ...EASINGS.slice(0, 6).map((_, at) => transitionFor(`e${at}`, { requireEaseOut: true }))),
+    transitionOne("ease-b", ...EASINGS.slice(6).map((_, at) => transitionFor(`e${at + 6}`, { requireEaseOut: true }))),
+    transitionOne("ease-unasked", transitionFor("e0")),
+    transitionOne("keyframe-ease", transitionFor("dd-restart", { requireEaseOut: true })),
+    transitionOne("ac-samecurve", transitionFor("ac-samecurve", { maxStepPx: 15, reverse: "#t-ac-samecurve", retrace: 3 })),
+  ], { html: transitionHtml });
+  const one = (id) => transitionMessages(overlayRow(result, id));
+  assert.deepEqual(one("shift"), ["the neighbour #a-ac-ok ends 20px away from the declared shift"]);
+  assert.equal(transitionFindings(overlayRow(result, "shift"))[0].actual, "#a-ac-ok ends 120px from where it started");
+  assert.deepEqual(one("shift-ok"), [], "0.4px off is inside the 0.5px tolerance");
+  assert.deepEqual(one("shift-off"), ["the neighbour #a-ac-ok ends 0.6px away from the declared shift"], "0.6px off the other way is outside it");
+  assert.deepEqual(one("step-at-limit"), [], "a step of exactly the limit passes");
+  assert.deepEqual(one("step-over"), ["the neighbour #a-dd-step jumps by 120px"], "a step of 120 against a limit of 119.9 fails");
+  assert.deepEqual(one("retrace-wide"), [], "22.16px apart is within a tolerance of 23");
+  assert.deepEqual(one("clip"), ["the neighbour #a-ac-clip is clipped"]);
+  assert.deepEqual(one("clip-undeclared"), [], "clipping is read with the end shift");
+  assert.deepEqual(one("origin"), ["the transition does not start at its anchor"]);
+  assert.match(transitionFindings(overlayRow(result, "origin"))[0].actual, /^the transform origin is 165\.\d+px from the centre of #t-dd-origin$/);
+  assert.deepEqual(one("origin-wide"), []);
+  assert.deepEqual(one("origin-ok"), [], "an origin on the anchor's centre is within 1px");
+  assert.deepEqual(one("scaled"), ["the origin cannot be read: a transform remains at the end"]);
+  assert.equal(overlayRow(result, "scaled").status, "failed", "an indeterminate origin does not pass the row");
+  // The page reads each curve as room-model does, the degenerate ones (a vertical first leg, a zero leg) included.
+  const eased = [...transitionFindings(overlayRow(result, "ease-a")), ...transitionFindings(overlayRow(result, "ease-b"))];
+  EASINGS.forEach((easing, at) => {
+    const found = eased.filter((finding) => finding.selector === `#m-e${at}`);
+    if (easing.startsWith("steps")) {
+      assert.match(found[0].actual, /^opacity, transform on #m-e\d+ uses steps\(4\)$/, easing);
+      assert.equal(found[0].message.endsWith("cannot be judged"), true);
+    } else {
+      assert.equal(found.length > 0, !easesOut(easing), `${easing}: the page and room-model agree`);
+      if (found.length) assert.equal(found[0].actual, `opacity, transform on #m-e${at} uses ${easing}, which does not start faster than it ends`);
+    }
+  });
+  assert.equal(transitionCheck(overlayRow(result, "ease-a")).status, "failed");
+  assert.deepEqual(one("ease-unasked"), [], "the easing is judged only when it is required");
+  assert.deepEqual(one("keyframe-ease"), [], "a keyframe entrance reads the easing of its keyframes, not the linear of the animation");
+  assert.deepEqual(one("ac-samecurve"), ["#m-ac-samecurve does not retrace its entrance", "#a-ac-samecurve does not retrace its entrance"], "the neighbour that the panel pushes is a path too");
+});
+
+test("transition continuity: hover, focus and a handler that waits a frame are driven as events; motion by script is indeterminate; nothing to animate, an unclosable control and a missing selector fail by their cause", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "transition-edges", [
+    transitionOne("hover", transitionFor("hover", { action: "hover", reverse: "#t-hover", retrace: 3 })),
+    transitionOne("focus", transitionFor("focus", { action: "focus", reverse: "#t-focus", retrace: 3 })),
+    transitionOne("deferred", transitionFor("deferred", { reverse: "#t-deferred", retrace: 3 })),
+    transitionOne("deferred-jump", transitionFor("deferred-jump")),
+    transitionOne("external-close", transitionFor("ext", { reverse: "#x-ext", retrace: 3 })),
+    transitionOne("scripted", transitionFor("scripted")),
+    transitionOne("nothing", transitionFor("nothing")),
+    transitionOne("unclosed", transitionFor("unclosed", { reverse: "#elsewhere" })),
+    transitionOne("unclosed-no-reverse", transitionFor("unclosed")),
+    transitionOne("missing", { trigger: "#no-such-trigger", action: "click", target: "#no-such-target", neighbours: ["#a-dd-ok", "#no-such-neighbour"], maxStepPx: 20, anchor: "#no-such-anchor", originMaxPx: 5, reverse: "#no-such-reverse" }),
+    transitionOne("hidden-trigger", transitionFor("dd-ok", { trigger: "#spin-hidden" })),
+    transitionOne("reverse-gone", transitionFor("dd-ok", { reverse: "#spin-hidden" })),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: transitionHtml.replace('<span id="spin">', '<span id="spin-hidden" style="display:none">x</span><span id="spin">') });
+  for (const id of ["hover", "focus", "deferred", "external-close"]) assert.deepEqual(transitionFindings(overlayRow(result, id)), [], `${id} passes`);
+  // One jump a frame late is a jump, not motion by script: only a box that moves on each of two frames is.
+  const late = transitionFindings(overlayRow(result, "deferred-jump"));
+  assert.deepEqual([late[0].message, late[0].actual], ["1280x800: the state change has no transition", "no animation runs; the boxes change by 60px at once"]);
+  const scripted = transitionFindings(overlayRow(result, "scripted"));
+  assert.deepEqual(scripted.map((finding) => finding.message), ["1280x800: the transition cannot be judged: it is driven by script, not by an animation the audit can seek"]);
+  assert.equal(transitionCheck(overlayRow(result, "scripted")).status, "indeterminate", "neither passed nor failed");
+  assert.equal(overlayRow(result, "scripted").status, "failed", "an indeterminate result does not pass the row");
+  assert.match(scripted[0].fix, /^Move the element with a CSS transition/);
+  const nothing = transitionFindings(overlayRow(result, "nothing"));
+  assert.deepEqual([nothing[0].message, nothing[0].actual], ["1280x800: the state change has no transition", "no animation runs and no declared box changes"]);
+  assert.deepEqual(transitionFindings(overlayRow(result, "unclosed")).map((finding) => finding.message), ["1280x800: the interruption cannot be measured: the repeated action ran no animation"]);
+  assert.deepEqual(transitionFindings(overlayRow(result, "unclosed-no-reverse")), [], "without a reverse the unclosable control is measured on the way in only");
+  assert.deepEqual(transitionFindings(overlayRow(result, "missing")).map((finding) => [finding.selector, finding.actual]), [
+    ["#no-such-trigger", "no element matches"], ["#no-such-target", "no element matches"], ["#no-such-neighbour", "no element matches"], ["#no-such-anchor", "no element matches"], ["#no-such-reverse", "no element matches"],
+  ]);
+  assert.equal(transitionCheck(overlayRow(result, "missing")).checked, 0, "a declaration with a missing selector measures nothing");
+  assert.deepEqual(transitionFindings(overlayRow(result, "hidden-trigger")).map((finding) => finding.message), ["1280x800: the transition trigger #spin-hidden is not visible"]);
+  assert.deepEqual(transitionFindings(overlayRow(result, "reverse-gone")).map((finding) => finding.message), ["1280x800: the reverse control #spin-hidden is not visible"]);
+  const undeclared = transitionCheck(overlayRow(result, "undeclared"));
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.transitions.*no default/);
+});
+
+// The audit reads a page and leaves it as found: attributes, focus, its own endless animation and the animations it started.
+async function readTransitions(t, probe, { throttle = 1 } = {}) {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(transitionHtml);
+  if (throttle > 1) await (await view.createCDPSession()).send("Emulation.setCPUThrottlingRate", { rate: throttle });
+  assert.deepEqual(audit.validateAuditProbe(probe), []);
+  const options = audit.auditOptions(probe);
+  const state = () => view.evaluate(() => ({ html: document.documentElement.outerHTML, focus: document.activeElement?.id || "body", animations: document.getAnimations().map((animation) => [animation.id || animation.animationName || animation.transitionProperty, animation.playState]) }));
+  const before = await state();
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const after = await state();
+  return { view, outcome, before, after };
+}
+
+test("transition continuity: the page is left as found after a passing, a failing, a never-animating, a scripted and an interrupted measurement", { skip: tools.skip }, async (t) => {
+  const probe = transitionOne("restore", transitionFor("dd-ok", { reverse: "#t-dd-ok", retrace: 3 }), transitionFor("dd-jump"), transitionFor("dd-restart", { reverse: "#t-dd-restart" }), transitionFor("ac-step", { maxStepPx: 15 }), transitionFor("unclosed"), transitionFor("hover", { action: "hover" }), transitionFor("focus", { action: "focus" }), transitionFor("scripted"), transitionFor("nothing"), transitionFor("deferred"));
+  const { view, outcome, before, after } = await readTransitions(t, probe);
+  assert.equal(after.html, before.html, "the attributes the page's handlers set are back and the document is the same");
+  assert.deepEqual(before.animations, [["spin", "running"]], "the page's own endless animation is the only one before");
+  assert.deepEqual(after.animations, [["spin", "running"]], "it is running again, and every animation the audit started is gone");
+  assert.equal(after.focus, "body", "focus is back where it was");
+  const check = outcome.checks["audit.transition-continuity"];
+  assert.deepEqual([check.checked, check.failedCount, check.indeterminateCount], [10, 4, 1], "jump, restart, step and nothing fail; the script-driven one is indeterminate");
+  assert.equal(await view.evaluate(() => document.getElementById("m-unclosed").classList.contains("open")), false, "a control that can only open is put back");
+  assert.equal(await view.evaluate(() => document.getElementById("t-dd-ok").getAttribute("aria-expanded")), "false");
+});
+
+test("transition continuity: the numbers do not depend on the clock: three readings and one under a 6x slower CPU give the same findings", { skip: tools.skip }, async (t) => {
+  const probe = transitionOne("clock", transitionFor("dd-restart", { reverse: "#t-dd-restart" }), transitionFor("ac-step", { maxStepPx: 15 }), transitionFor("dd-samecurve", { reverse: "#t-dd-samecurve", retrace: 3 }), transitionFor("dd-ok", { endShiftPx: 0, requireEaseOut: true, reverse: "#t-dd-ok", retrace: 3 }));
+  const readings = [];
+  for (const throttle of [1, 1, 1, 6]) readings.push((await readTransitions(t, probe, { throttle })).outcome.checks["audit.transition-continuity"].failed.map((finding) => finding.actual));
+  assert.equal(readings[0].length, 3, JSON.stringify(readings[0]));
+  for (const reading of readings.slice(1)) assert.deepEqual(reading, readings[0]);
+});
+
+test("transition continuity: a selector the page rejects is a contract error, not a measurement", { skip: tools.skip }, async (t) => {
+  for (const field of ["trigger", "target", "anchor", "reverse"]) {
+    const entry = transitionFor("dd-ok", { anchor: "#t-dd-ok", originMaxPx: 5, reverse: "#t-dd-ok" });
+    entry[field] = "div[[";
+    const { outcome } = await readTransitions(t, transitionOne("bad", entry));
+    assert.deepEqual(outcome.contractErrors, [`declare.transitions[0].${field} "div[[" is not a selector this page accepts (${outcome.contractErrors[0].match(/\((.*)\)$/)[1]})`], field);
+  }
+  const { outcome } = await readTransitions(t, transitionOne("bad", transitionFor("dd-ok", { neighbours: ["#a-dd-ok", "p::["] })));
+  assert.match(outcome.contractErrors[0], /^declare\.transitions\[0\]\.neighbours\[1\] "p::\[" is not a selector this page accepts/);
 });
 
 test("state room: the page is left as found, including after a failing measurement", { skip: tools.skip }, async (t) => {
