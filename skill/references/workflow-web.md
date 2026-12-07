@@ -196,28 +196,45 @@ Replicate mode only (`ui` and `web`). The reference is extracted before anything
 
 1. Register the reference as evidence: `reference-evidence.json` (v2, `intent.role: primary-target`),
    as the [reference](#reference) step and `feature-routes.md` describe.
-2. Write a draft `DESIGN.md` and `MOTION.md` from it, and at `standard` and `full` the
-   design-system package (`design-system-package.md`), compiled with `design-system compile` so
-   the owner can see the previews. `DESIGN.md` Source Decisions lists what is borrowed (adopted:
-   structure, layout rhythm, type scale, colour, motion parameters) and what is not (rejected: the
-   reference's content, copy, brand marks and logos).
-3. `next` runs the existing checks itself: the reference check (its approval, a complete video
+2. Measure the reference. For a live page, run `reference extract`, the only source of
+   `palette-evidence.json`. Then run the packaged extract-taste `measure.mjs site <page url> <tmp>`.
+   Its digest and captures add letter spacing, radii, shadows, gradients, transitions and keyframes,
+   the first screen's actions at rest and hovered, and desktop and phone screenshots. It writes no
+   evidence file. For an image, run `measure.mjs image <file> <tmp>` for the palette shares and a
+   labelled pixel grid, and `measure.mjs pick` for exact colours. The `next` instruction names
+   `measure.mjs` by its absolute path.
+3. Write a draft `DESIGN.md` and `MOTION.md` from those measurements, not by eye, and at `standard`
+   and `full` the design-system package (`design-system-package.md`), compiled with
+   `design-system compile` so the owner can see the previews. `DESIGN.md` Source Decisions lists
+   what is borrowed (adopted: structure, layout rhythm, type scale, colour, motion parameters) and
+   what is not (rejected: the reference's content, copy, brand marks and logos).
+4. `next` runs the existing checks itself: the reference check (its approval, a complete video
    analysis; a pending graybox or geometry stage is the build's work), `foundation check` for
    `DESIGN.md` and `MOTION.md`, the design-system package at `standard` and `full`, and that Source
    Decisions names what is not borrowed. While any fails it returns a `run` with `findings`, each
    with its fix. For a live-page reference, run `scripts/init-website-clone.cjs`
    (`website-cloning.md`) to write `website-cloning.json` with the protected invariants and allowed
    differences; the probe and delivery then consult its evaluator verdict.
-4. When the checks pass, `next` asks the owner to confirm the extraction: it shows `DESIGN.md`,
-   `MOTION.md`, `reference.md` and the compiled design-system previews and cover, a `tokens`
-   summary, and `borrowed` (Source Decisions). Record their words with `decide --stage extract
-   --by owner --verdict accept --answer "<the owner's words>"`, or their "no" with `--verdict
-   reject` (it becomes a rule and the extraction is revised).
+5. When the checks pass, `next` asks the owner to confirm the extraction: it shows `DESIGN.md`,
+   `MOTION.md`, `reference.md`, each taste canvas, and the compiled design-system previews and
+   cover, a `tokens` summary, and `borrowed` (Source Decisions). Record their words with
+   `decide --stage extract --by owner --verdict accept --answer "<the owner's words>"`, or their
+   "no" with `--verdict reject` (it becomes a rule and the extraction is revised).
 
-The confirmation stores the hashes of `DESIGN.md`, `MOTION.md`, `reference.md` and
-`reference-evidence.json`. Editing any of them reopens it (the ask says what changed); the
-description approval, the probe pass and the delivery bind the same files, so a re-confirmed
-extraction asks for them again. Final acceptance stays with the owner.
+A taste canvas is optional at every tier. Build one when the task is to make something else in the
+reference's style rather than reproduce the page, or when the owner wants to see the reference's
+elements rebuilt. Follow the packaged extract-taste `UPSTREAM-SKILL.md`: write
+`taste/<slug>/index.html` beside an unchanged copy of its `canvas/canvas.js`, and run
+`measure.mjs check taste/<slug>/index.html <tmp>` from the project root until it exits 0. `next`
+does not run that check. For each canvas it reports `taste-canvas-script-edited` when `canvas.js` is
+missing or differs from the packaged one, and `taste-canvas-template` when `index.html` is the
+packaged example unchanged.
+
+The confirmation stores the hashes of `DESIGN.md`, `MOTION.md`, `reference.md`,
+`reference-evidence.json` and each `taste/<slug>/index.html`. Editing any of them, or adding or
+removing a canvas, reopens it (the ask says what changed); the description approval, the probe pass
+and the delivery bind the same files, so a re-confirmed extraction asks for them again. Final
+acceptance stays with the owner.
 
 ## concepts
 
@@ -421,6 +438,11 @@ sections are reviewed once more. History is in `decisions.descriptions`.
 At `quick` build the whole page in one pass: `index.html` from the decisions you told the owner, or
 in replicate mode from the reference and its invariants. At the `full` tier, open an OpenSpec
 change under `openspec/changes/<id>/` first and build inside it.
+
+In replicate mode with a taste canvas, the build step names it. Build with it as the "Building with a
+taste" section of the packaged extract-taste `UPSTREAM-SKILL.md` says: read its `:root` values and
+header rules first, reuse the pieces' CSS, hold every Rule and Avoid line, and bring in none of the
+reference's names, words or pictures.
 
 When the component decision has settled a frontend stack (`frontend-stack resolve-stack` wrote a
 decision), `web scaffold --output <dir> --decision <decision.json>` writes a pinned Vite project for it
@@ -693,11 +715,11 @@ editor. Expose what the owner decides by looking, not layout structure.
 
 ## probe
 
-In replicate mode the probe pass also binds `reference.md` and `reference-evidence.json`, and a
-`website-cloning.json` in the project (or in its change directory) must report `complete`: `next`
-returns the evaluator command (`scripts/evaluate-website-clone.cjs`, which checks protected
-invariants, allowed differences and the declared interaction environment) until it does, at the
-probe and again at delivery.
+In replicate mode the probe pass also binds `reference.md`, `reference-evidence.json` and each
+`taste/<slug>/index.html`, and a `website-cloning.json` in the project (or in its change directory)
+must report `complete`: `next` returns the evaluator command (`scripts/evaluate-website-clone.cjs`,
+which checks protected invariants, allowed differences and the declared interaction environment)
+until it does, at the probe and again at delivery.
 
 If `interaction.json` is missing, write it, schema `design-pipeline.interaction-probe.v1`: one probe
 per key interaction (a section with no driver has none, but the page keeps at least one; see
