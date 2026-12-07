@@ -72,6 +72,29 @@ The canvas is direction input. It is not gate evidence, a receipt or Visual Acce
 not replace the replicate workflow: for `--mode replicate`, `next` still has you run
 `reference extract` and complete `palette-evidence.json` from it.
 
+## extract-taste from a video
+
+A canvas holds only what its footage shows. Choose the footage before you measure it.
+
+- **Measure the designed shots.** Use the stretch where design is on screen: interface screens,
+  title cards, graphics and type. A trailer of character and scenery shots yields a few title
+  cards and little else. For a whole trailer or film, find a cut of its designed shots (20 seconds
+  is enough) or list their time ranges, and measure only those.
+- **One canvas per edition.** A series and its later films, or a game's trailer and its interface,
+  are different looks. Give each its own canvas and name the edition in the title.
+- **Source piece.** Save a contact sheet of the chosen stretch at 2 fps as `source.png`. One
+  frame does not show a video.
+- **Frame rate.** Extract at the source frame rate (`ffprobe` reports `r_frame_rate`), not the
+  `fps=10` of the skill's Video row. At 10 fps a one-frame flash in 24 fps footage is usually
+  missed, and every timing rounds to 100 ms. Before counting frames, look for repeated or blended
+  frames: 29.97, 48 and 60 fps uploads often carry 24 fps content. Give timings in source frames.
+- **Flashing.** Slow any loop that flashes more than three times a second in the source to below
+  that, and put the source frame counts in its caption.
+- **More than 14 pieces.** `check` accepts 6 to 14 pieces. Split a larger reference into several
+  canvases by subject, each with its own signature.
+- **Motion is not checked.** `check` and `shot` capture one frame, and a browser that reports
+  reduced motion renders the loops still. Record the loops or say that motion was not checked.
+
 ## Reading the upstream text
 
 - Each upstream `SKILL.md` is stored as `UPSTREAM-SKILL.md` with unchanged bytes. An upstream link
