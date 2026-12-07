@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 33 codes, eighteen optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 33);
+test("the audit contract has 34 codes, nineteen optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 34);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +114,7 @@ test("the audit contract has 33 codes, eighteen optional checks and the document
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,18 +150,20 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [] });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
   assert.deepEqual(audit.auditViewports(PROBES.clean, { width: 1, height: 1 }), PROBES.clean.viewports);
 });
 
+const metaEntry = (relation, more = {}) => ({ relation, ...({ "theme-invariant": { selector: ".card", attribute: "data-theme", values: ["light", "dark"] }, idempotent: { selector: ".card" }, "text-fits": { selector: ".label", texts: ["long"], container: ".row" }, "density-ordered": { selector: ".row", attribute: "data-density", values: ["compact", "roomy"], metric: "height" } })[relation], ...more });
 const transitionEntry = (more = {}) => ({ trigger: "button", action: "click", target: "#panel", neighbours: [".next"], maxStepPx: 10, ...more });
 
 test("malformed audit probes are rejected before any browser starts; motion and journey probes keep their contract", (t) => {
   const designExample = { id: "page-audit", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["Inter", "system-ui"], fontSizes: [12, 14, 16, 20, 24, 32, 48] }, declare: { numbers: [".price"], stacks: [".card-list"], controlContainers: [".toolbar"], alignGroups: [{ selector: ".hero", items: ".hero > *", edge: "start" }], radiusPairs: [{ outer: ".card", inner: ".card > img" }], contentBoxes: [".card"] } };
   assert.deepEqual(audit.validateAuditProbe(designExample), [], "the design example is a valid probe");
+  for (const relation of ["theme-invariant", "idempotent", "text-fits", "density-ordered"]) assert.deepEqual(audit.validateAuditProbe({ ...designExample, declare: { metamorphic: [metaEntry(relation)] } }), [], `a valid ${relation} entry`);
   const noWaiver = /unsupported properties: (exclude|exceptions).*No probe field can skip or waive a result/;
   for (const [label, mutate, pattern] of [
     ["unknown field", (probe) => { probe.colour = "red"; }, /unsupported properties: colour/],
@@ -256,6 +258,35 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["transition with an empty reverse", (probe) => { probe.declare.transitions = [transitionEntry({ reverse: "" })]; }, /declare\.transitions\[0\]\.reverse must be a non-empty selector/],
     ["transition with an empty trigger", (probe) => { probe.declare.transitions = [transitionEntry({ trigger: " " })]; }, /declare\.transitions\[0\]\.trigger must be a non-empty selector/],
     ["transition with an unknown key", (probe) => { probe.declare.transitions = [transitionEntry({ duration: 200 })]; }, /declare\.transitions\[0\] has unsupported properties: duration/],
+    ["empty metamorphic", (probe) => { probe.declare.metamorphic = []; }, /declare\.metamorphic must be a list of 1 to 20/],
+    ["twenty-one metamorphic", (probe) => { probe.declare.metamorphic = Array.from({ length: 21 }, () => metaEntry("idempotent")); }, /declare\.metamorphic must be a list of 1 to 20/],
+    ["metamorphic that is not a list", (probe) => { probe.declare.metamorphic = metaEntry("idempotent"); }, /declare\.metamorphic must be a list of 1 to 20/],
+    ["metamorphic entry that is not an object", (probe) => { probe.declare.metamorphic = ["idempotent"]; }, /declare\.metamorphic\[0\] must be \{ "relation"/],
+    ["metamorphic without a relation", (probe) => { const entry = metaEntry("idempotent"); delete entry.relation; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing relation/],
+    ["metamorphic with an unknown relation", (probe) => { probe.declare.metamorphic = [metaEntry("idempotent", { relation: "viewport-widening" })]; }, /declare\.metamorphic\[0\]\.relation must be one of theme-invariant, idempotent, text-fits, density-ordered/],
+    ["theme-invariant without values", (probe) => { const entry = metaEntry("theme-invariant"); delete entry.values; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing values \(theme-invariant needs selector, attribute, values\)/],
+    ["theme-invariant without an attribute", (probe) => { const entry = metaEntry("theme-invariant"); delete entry.attribute; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing attribute/],
+    ["theme-invariant with one value", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { values: ["light"] })]; }, /declare\.metamorphic\[0\]\.values must be a list of 2 to 8 non-empty strings/],
+    ["theme-invariant with nine values", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { values: Array.from({ length: 9 }, (_, at) => `t${at}`) })]; }, /declare\.metamorphic\[0\]\.values must be a list of 2 to 8 non-empty strings/],
+    ["theme-invariant with an empty value", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { values: ["light", " "] })]; }, /declare\.metamorphic\[0\]\.values must be a list of 2 to 8 non-empty strings/],
+    ["theme-invariant with a number value", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { values: ["light", 2] })]; }, /declare\.metamorphic\[0\]\.values must be a list of 2 to 8 non-empty strings/],
+    ["theme-invariant with a repeated value", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { values: ["light", "light"] })]; }, /declare\.metamorphic\[0\]\.values repeats a value/],
+    ["theme-invariant with a bad attribute name", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { attribute: "data theme" })]; }, /declare\.metamorphic\[0\]\.attribute must be an attribute name/],
+    ["theme-invariant with an empty selector", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { selector: " " })]; }, /declare\.metamorphic\[0\]\.selector must be a non-empty selector/],
+    ["theme-invariant with a key of another relation", (probe) => { probe.declare.metamorphic = [metaEntry("theme-invariant", { metric: "height" })]; }, /declare\.metamorphic\[0\] has unsupported properties: metric; allowed: relation, selector, attribute, values/],
+    ["idempotent with an attribute", (probe) => { probe.declare.metamorphic = [metaEntry("idempotent", { attribute: "data-theme" })]; }, /declare\.metamorphic\[0\] has unsupported properties: attribute; allowed: relation, selector/],
+    ["idempotent without a selector", (probe) => { const entry = metaEntry("idempotent"); delete entry.selector; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing selector/],
+    ["text-fits without texts", (probe) => { const entry = metaEntry("text-fits"); delete entry.texts; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing texts/],
+    ["text-fits without a container", (probe) => { const entry = metaEntry("text-fits"); delete entry.container; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing container/],
+    ["text-fits with an empty text list", (probe) => { probe.declare.metamorphic = [metaEntry("text-fits", { texts: [] })]; }, /declare\.metamorphic\[0\]\.texts must be a list of 1 to 8 non-empty strings/],
+    ["text-fits with nine texts", (probe) => { probe.declare.metamorphic = [metaEntry("text-fits", { texts: Array.from({ length: 9 }, (_, at) => `text ${at}`) })]; }, /declare\.metamorphic\[0\]\.texts must be a list of 1 to 8 non-empty strings/],
+    ["text-fits with an empty text", (probe) => { probe.declare.metamorphic = [metaEntry("text-fits", { texts: ["long", ""] })]; }, /declare\.metamorphic\[0\]\.texts must be a list of 1 to 8 non-empty strings/],
+    ["text-fits with a text that is a string", (probe) => { probe.declare.metamorphic = [metaEntry("text-fits", { texts: "long" })]; }, /declare\.metamorphic\[0\]\.texts must be a list of 1 to 8 non-empty strings/],
+    ["text-fits with an empty container", (probe) => { probe.declare.metamorphic = [metaEntry("text-fits", { container: "" })]; }, /declare\.metamorphic\[0\]\.container must be a non-empty selector/],
+    ["density-ordered without a metric", (probe) => { const entry = metaEntry("density-ordered"); delete entry.metric; probe.declare.metamorphic = [entry]; }, /declare\.metamorphic\[0\] is missing metric/],
+    ["density-ordered with an unknown metric", (probe) => { probe.declare.metamorphic = [metaEntry("density-ordered", { metric: "margin" })]; }, /declare\.metamorphic\[0\]\.metric must be one of height, gap, padding/],
+    ["density-ordered with a tolerance", (probe) => { probe.declare.metamorphic = [metaEntry("density-ordered", { tolerance: 1 })]; }, /declare\.metamorphic\[0\] has unsupported properties: tolerance/],
+    ["the second entry is the one that is wrong", (probe) => { probe.declare.metamorphic = [metaEntry("idempotent"), metaEntry("density-ordered", { values: ["compact"] })]; }, /declare\.metamorphic\[1\]\.values must be a list of 2 to 8/],
   ]) {
     const probe = clone(PROBES.clean);
     mutate(probe);
@@ -364,7 +395,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 33 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 34 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -428,6 +459,11 @@ test("every audit code fires on the violating page at both viewports", { skip: t
     assert.ok(touch.some((finding) => /^-webkit-tap-highlight-color is rgba\(0, 0, 0, 0\.18\)$/.test(finding.actual)), `a tap highlight that is not transparent fails at ${viewport}`);
     assert.ok(touch.some((finding) => finding.selector === ".no-such-touch" && finding.actual === "no element matches"), `a touch selector that matches nothing fails at ${viewport}`);
   }
+  for (const viewport of VIEWPORTS) {
+    const meta = row.findings.filter((finding) => finding.code === "audit.metamorphic" && finding.viewport === viewport);
+    assert.ok(meta.some((finding) => finding.selector === "body > main:nth-of-type(1) > div:nth-of-type(10)" && finding.expected === ".tight boxes equal across data-theme = light, dense within 0.5px" && /^a box differs between data-theme="light" \(.*\) and data-theme="dense" \(.*\)$/.test(finding.actual)), `the box that moves with the theme fails by both boxes at ${viewport}`);
+    assert.ok(meta.some((finding) => finding.selector === ".no-such-metamorphic" && finding.actual === "no element matches"), `a metamorphic selector that matches nothing fails at ${viewport}`);
+  }
   // The remote stylesheet fails the verifier's external-request finding once for the probe, not
   // once per viewport.
   const external = row.findings.filter((finding) => finding.code === "external-request");
@@ -435,7 +471,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its eighteen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its nineteen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -1499,6 +1535,397 @@ test("transition continuity: a selector the page rejects is a contract error, no
   }
   const { outcome } = await readTransitions(t, transitionOne("bad", transitionFor("dd-ok", { neighbours: ["#a-dd-ok", "p::["] })));
   assert.match(outcome.contractErrors[0], /^declare\.transitions\[0\]\.neighbours\[1\] "p::\[" is not a selector this page accepts/);
+});
+
+// Metamorphic: one fixture page, one case per element. Each component is a version that keeps the relation
+// and the ways it breaks; the page is compared with itself under a change the probe declares.
+const metaStyle = `
+body { margin: 0; padding: 16px; } .row { height: 56px; margin: 0 0 8px; }
+.pill { display: inline-block; padding: 8px 12px; background: #e4e4e7; color: #18181b; }
+html[data-theme="dark"] .pill-ok { background: #27272a; color: #fafafa; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+html[data-theme="dark"] .pill-pad { padding: 8px 20px; }
+html[data-theme="dark"] .pill-border { border: 2px solid #52525b; }
+html[data-theme="dark"] .pill-under { padding-left: 12.4px; }
+html[data-theme="dark"] .pill-edge { padding-left: 12.5px; }
+html[data-theme="dark"] .pill-over { padding-left: 12.6px; }
+html[data-theme="contrast"] .pill-third { padding-top: 12px; }
+html[data-theme="dark"] .pill-chain { padding-left: 12.4px; } html[data-theme="contrast"] .pill-chain { padding-left: 12.8px; }
+html[data-theme="dark"] .pill-fan { padding-left: 12.4px; } html[data-theme="contrast"] .pill-fan { padding-left: 11.6px; }
+.d { box-sizing: border-box; background: #d4d4d8; margin: 0 0 4px; }
+.d-ok { height: 40px; } html[data-density="compact"] .d-ok { height: 24px; } html[data-density="comfortable"] .d-ok { height: 32px; }
+.d-flat { height: 32px; }
+.d-bad { height: 24px; } html[data-density="compact"] .d-bad { height: 40px; } html[data-density="comfortable"] .d-bad { height: 32px; }
+.d-near { height: 40px; } html[data-density="compact"] .d-near { height: 32px; } html[data-density="comfortable"] .d-near { height: 31.6px; }
+.d-far { height: 40px; } html[data-density="compact"] .d-far { height: 32px; } html[data-density="comfortable"] .d-far { height: 31.4px; }
+.d-drift { height: 40px; } html[data-density="compact"] .d-drift { height: 32px; } html[data-density="comfortable"] .d-drift { height: 31.6px; } html[data-density="roomy"] .d-drift { height: 31.2px; }
+.g { display: flex; margin: 0 0 4px; }
+.g-ok { gap: 12px; } html[data-density="compact"] .g-ok { gap: normal; } html[data-density="comfortable"] .g-ok { gap: 8px; }
+.g-bad { gap: 12px; } html[data-density="compact"] .g-bad { gap: 16px; } html[data-density="comfortable"] .g-bad { gap: 8px; }
+.g-block { display: block; }
+.p { background: #d4d4d8; margin: 0 0 4px; }
+.p-ok { padding: 12px 16px; } html[data-density="compact"] .p-ok { padding: 4px 8px; } html[data-density="comfortable"] .p-ok { padding: 8px 12px; }
+.p-bad { padding: 12px 16px; } html[data-density="compact"] .p-bad { padding: 4px 16px; } html[data-density="comfortable"] .p-bad { padding: 8px 12px; }
+.tf { position: relative; width: 320px; margin: 0 0 12px; background: #f4f4f5; }
+.tf .lab { padding: 4px 8px; background: #d4d4d8; }
+.tf-wrap .lab { display: inline-block; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.tf-nowrap .lab { display: inline-block; white-space: nowrap; }
+.tf-overlap { width: 700px; height: 40px; } .tf-overlap .lab { position: absolute; top: 0; white-space: nowrap; }
+.tf-overlap .lab-a { left: 0; } .tf-overlap .lab-b { left: 90px; }
+.tf-fx { height: 40px; } .tf-fx .lab { position: absolute; top: 0; left: 0; display: block; box-sizing: border-box; height: 20px; padding: 0; overflow: hidden; white-space: nowrap; }
+.tf-fx-04 .lab { width: 320.4px; } .tf-fx-05 .lab { width: 320.5px; } .tf-fx-06 .lab { width: 320.6px; }
+.tf-ov { width: 700px; height: 40px; } .tf-ov .lab { position: absolute; top: 0; display: block; box-sizing: border-box; height: 20px; padding: 0; overflow: hidden; white-space: nowrap; }
+.tf-ov .lab-a { left: 0; } .tf-ov .lab-b { left: 100px; width: 100px; }
+.tf-ov-04 .lab-a { width: 100.4px; } .tf-ov-05 .lab-a { width: 100.5px; } .tf-ov-06 .lab-a { width: 100.6px; }
+.tf-cousin { width: 700px; height: 40px; } .tf-cousin .cz { position: absolute; top: 8px; white-space: nowrap; } .tf-cousin .cz-a { left: 0; } .tf-cousin .cz-b { left: 90px; }
+.tf-tall { height: 40px; } .tf-tall .lab { display: block; }
+.tf-turned { transform: translateX(0); }
+.tf-hidden { display: none; }`;
+const metaBody = `
+<div class="row"><span class="pill pill-ok">Ok</span></div>
+<div class="row"><span class="pill pill-pad">Padding</span></div>
+<div class="row"><span class="pill pill-border">Border</span></div>
+<div class="row"><span class="pill pill-under">Under</span></div>
+<div class="row"><span class="pill pill-edge">Edge</span></div>
+<div class="row"><span class="pill pill-over">Over</span></div>
+<div class="row"><span class="pill pill-third">Third</span></div>
+<div class="row"><span class="pill pill-chain">Chain</span></div>
+<div class="row"><span class="pill pill-fan">Fan</span></div>
+<div class="d d-ok">ok</div><div class="d d-flat">flat</div><div class="d d-bad">bad</div><div class="d d-near">near</div><div class="d d-far">far</div><div class="d d-drift">drift</div>
+<div class="g g-ok"><span>a</span><span>b</span></div><div class="g g-bad"><span>a</span><span>b</span></div><div class="g-block"><span>a</span> <span>b</span></div>
+<div class="p p-ok">ok</div><div class="p p-bad">bad</div>
+<div class="tf tf-wrap" id="tf-wrap"><span class="lab"><i class="ic">*</i>Name</span> <span class="lab">Role</span></div>
+<div class="tf tf-nowrap" id="tf-nowrap"><span class="lab">Name</span></div>
+<div class="tf tf-overlap" id="tf-overlap"><span class="lab lab-a">Name</span><span class="lab lab-b">Role</span></div>
+<div class="tf tf-fx tf-fx-04" id="tf-fx-04"><span class="lab">Name</span></div><div class="tf tf-fx tf-fx-05" id="tf-fx-05"><span class="lab">Name</span></div><div class="tf tf-fx tf-fx-06" id="tf-fx-06"><span class="lab">Name</span></div>
+<div class="tf tf-ov tf-ov-04" id="tf-ov-04"><span class="lab lab-a">Name</span><span class="lab lab-b">Role</span></div><div class="tf tf-ov tf-ov-05" id="tf-ov-05"><span class="lab lab-a">Name</span><span class="lab lab-b">Role</span></div><div class="tf tf-ov tf-ov-06" id="tf-ov-06"><span class="lab lab-a">Name</span><span class="lab lab-b">Role</span></div>
+<div class="tf tf-cousin" id="tf-cousin"><span class="cz cz-a"><span class="lab">Name</span></span><span class="cz cz-b"><span class="lab">Role</span></span></div>
+<div class="tf tf-tall" id="tf-tall"><span class="lab">Name</span></div>
+<div class="tf tf-turned" id="tf-turned"><span class="lab">Name</span></div>
+<div class="tf tf-hidden" id="tf-hidden"><span class="lab">Name</span></div>
+<div class="tf" id="tf-nest"><span class="lab">Outer <span class="lab">inner</span></span></div>
+<span class="lab" id="tf-lone">No container</span>`;
+const metaHtml = `<!doctype html><html lang="en" data-theme="light" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>${metaStyle}</style></head><body>${metaBody}</body></html>`;
+// The probe's own strings: a long Latin one, a CJK one and a right-to-left one.
+const LONG = "Quarterly revenue reconciliation for the enterprise accounts";
+const CJK = "这是一个很长很长的中文标签用来测试布局是否会溢出它的容器";
+const RTL = "هذا نص طويل جدا مكتوب من اليمين إلى اليسار لاختبار التخطيط";
+const metaProbe = (id, ...metamorphic) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["sans-serif"] }, declare: { metamorphic } });
+const metaOne = (id, ...metamorphic) => ({ ...metaProbe(id, ...metamorphic), viewports: [{ width: 1280, height: 800 }] });
+const metaRow = (result, id) => result.probes.find((row) => row.id === id);
+const metaFindings = (row, viewport = "1280x800") => row.findings.filter((finding) => finding.code === "audit.metamorphic" && finding.viewport === viewport);
+const metaCheck = (row, viewport = "1280x800") => row.coverage.find((item) => `${item.viewport.width}x${item.viewport.height}` === viewport).checks.find((item) => item.code === "audit.metamorphic");
+const themeOf = (name, more = {}) => ({ relation: "theme-invariant", selector: `.pill-${name}`, attribute: "data-theme", values: ["light", "dark"], ...more });
+const densityOf = (selector, metric, values = ["compact", "comfortable", "roomy"]) => ({ relation: "density-ordered", selector, attribute: "data-density", values, metric });
+const fitsOf = (name, texts, more = {}) => ({ relation: "text-fits", selector: `#tf-${name} .lab`, texts, container: ".tf", ...more });
+const metaMessage = (finding, viewport = "1280x800") => finding.message.replace(`${viewport}: `, "");
+
+test("metamorphic theme-invariant: a recolour passes; padding, a border and a third theme that moves fail with both boxes; the slack is 0.5 px", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-theme", [
+    metaProbe("ok", themeOf("ok")),
+    metaProbe("pad", themeOf("pad")),
+    metaProbe("border", themeOf("border")),
+    metaProbe("under", themeOf("under")),
+    metaProbe("edge", themeOf("edge")),
+    metaProbe("over", themeOf("over")),
+    metaProbe("third-two", themeOf("third")),
+    metaProbe("third-three", themeOf("third", { values: ["light", "dark", "contrast"] })),
+    metaProbe("all", themeOf("pad", { selector: ".pill" })),
+    metaProbe("chain-pair", themeOf("chain")),
+    metaProbe("chain", themeOf("chain", { values: ["light", "dark", "contrast"] })),
+    metaProbe("fan", themeOf("fan", { values: ["light", "dark", "contrast"] })),
+  ], { html: metaHtml });
+  for (const id of ["ok", "under", "edge", "third-two", "chain-pair"]) for (const viewport of VIEWPORTS) {
+    const row = metaRow(result, id);
+    assert.deepEqual(metaFindings(row, viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([metaCheck(row, viewport).status, metaCheck(row, viewport).checked], ["passed", 1], `${id} at ${viewport}`);
+  }
+  for (const viewport of VIEWPORTS) {
+    const [pad] = metaFindings(metaRow(result, "pad"), viewport);
+    assert.equal(metaFindings(metaRow(result, "pad"), viewport).length, 1);
+    assert.equal(pad.selector, "body > div:nth-of-type(2) > span:nth-of-type(1)");
+    assert.equal(pad.expected, ".pill-pad boxes equal across data-theme = light, dark within 0.5px");
+    assert.match(pad.actual, /^a box differs between data-theme="light" \(x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?\) and data-theme="dark" \(x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?\)$/);
+    assert.equal(pad.message, `${viewport}: the box moves when data-theme changes from light to dark`);
+    assert.match(pad.fix, /^Change only paint when the theme changes/);
+    const [border] = metaFindings(metaRow(result, "border"), viewport);
+    assert.match(border.actual, /^a box differs between data-theme="light"/);
+    assert.equal(metaCheck(metaRow(result, "over"), viewport).status, "failed", "0.6 px is past the slack");
+    assert.equal(metaFindings(metaRow(result, "over"), viewport).length, 1);
+    const [third] = metaFindings(metaRow(result, "third-three"), viewport);
+    assert.match(third.actual, /^a box differs between data-theme="light" .* and data-theme="contrast" /, "light and dark agree; the third theme is the one that moves");
+    assert.match(third.message, /changes from light to contrast$/);
+    const [all] = metaFindings(metaRow(result, "all"), viewport);
+    const [chain] = metaFindings(metaRow(result, "chain"), viewport);
+    assert.equal(metaFindings(metaRow(result, "chain"), viewport).length, 1, "each step is within 0.5 px of the next, but light and contrast are 0.8 px apart: every pair is compared, not each neighbour");
+    assert.match(chain.message, /changes from light to contrast$/);
+    assert.deepEqual(metaFindings(metaRow(result, "fan"), viewport).map((finding) => finding.message.replace(`${viewport}: `, "")), ["the box moves when data-theme changes from dark to contrast"], "light is within 0.4 px of both, but dark and contrast are 0.8 px apart: the pair that differs is named");
+    assert.match(all.actual, /; 2 more elements differ$/, "the first element is named and the others counted");
+    assert.equal(all.selector, "body > div:nth-of-type(2) > span:nth-of-type(1)");
+  }
+});
+
+test("metamorphic theme-invariant: the widths it reports are the ones room-model's rectsEqual decides on", { skip: tools.skip }, async (t) => {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(metaHtml);
+  const boxes = (theme) => view.evaluate((value) => { document.documentElement.setAttribute("data-theme", value); return [...document.querySelectorAll(".pill")].map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }); }, theme);
+  const [light, dark] = [await boxes("light"), await boxes("dark")];
+  const roomModel = require("../skill/tools/room-model/room-model.cjs");
+  const verdicts = light.map((box, at) => roomModel.rectsEqual(box, dark[at], 0.5));
+  // ok, pad, border, under, edge, over, third, chain, fan: the same verdicts the page function reaches one element at a time.
+  assert.deepEqual(verdicts, [true, false, false, true, true, false, true, true, true]);
+  const options = audit.auditOptions(metaOne("parity", ...["ok", "pad", "border", "under", "edge", "over", "third"].map((name) => themeOf(name))));
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const check = outcome.checks["audit.metamorphic"];
+  assert.deepEqual(check.failed.map((finding) => finding.selector), ["body > div:nth-of-type(2) > span:nth-of-type(1)", "body > div:nth-of-type(3) > span:nth-of-type(1)", "body > div:nth-of-type(6) > span:nth-of-type(1)"]);
+});
+
+// A page whose layout is measured and written back one frame at a time: its box is not the same twice.
+const metaIdleHtml = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>.box { display: inline-block; height: 24px; width: 100px; background: #d4d4d8; } #drifts, #breathes { display: block; animation: breathe 1s infinite alternate; } @keyframes breathe { from { width: 100px; } to { width: 140px; } }</style></head><body>
+<div class="box" id="settled">Settled</div> <div class="box" id="grows">Grows</div> <div class="box" id="shrinks">Shrinks</div> <div class="box" id="breathes">Breathes</div> <div class="box" id="drifts">Drifts</div>
+<script>
+const grows = document.getElementById("grows"); const shrinks = document.getElementById("shrinks"); const drifts = document.getElementById("drifts"); let drift = 0;
+const measure = () => { grows.style.width = grows.getBoundingClientRect().width + 1 + "px"; shrinks.style.width = Math.max(10, shrinks.getBoundingClientRect().width - 1) + "px"; drift += 0.02; drifts.style.width = 100 + drift + "px"; requestAnimationFrame(measure); };
+requestAnimationFrame(measure);
+</script></body></html>`;
+
+test("metamorphic idempotent: boxes that read the same twice pass; a layout that writes back what it measures on each frame fails with both reads", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-idle", [
+    metaProbe("settled", { relation: "idempotent", selector: "#settled" }),
+    metaProbe("grows", { relation: "idempotent", selector: "#grows" }),
+    metaProbe("shrinks", { relation: "idempotent", selector: "#shrinks" }),
+    metaProbe("breathes", { relation: "idempotent", selector: "#breathes" }),
+    metaProbe("drifts", { relation: "idempotent", selector: "#drifts" }),
+    metaProbe("all", { relation: "idempotent", selector: ".box" }),
+  ], { html: metaIdleHtml });
+  for (const viewport of VIEWPORTS) {
+    assert.deepEqual(metaFindings(metaRow(result, "settled"), viewport), [], viewport);
+    assert.deepEqual([metaCheck(metaRow(result, "settled"), viewport).status, metaCheck(metaRow(result, "settled"), viewport).checked], ["passed", 1]);
+    assert.deepEqual(metaFindings(metaRow(result, "breathes"), viewport), [], "a CSS animation is switched off for the reading, so a box that only breathes is the same twice");
+    assert.deepEqual(metaFindings(metaRow(result, "drifts"), viewport), [], "a box that creeps 0.02 px a frame moves less than the 0.5 px slack between the reads");
+    for (const id of ["grows", "shrinks"]) {
+      const [finding] = metaFindings(metaRow(result, id), viewport);
+      assert.equal(metaFindings(metaRow(result, id), viewport).length, 1, `${id} at ${viewport}`);
+      assert.equal(finding.selector, `#${id}`);
+      assert.equal(finding.expected, `#${id} boxes equal when read twice with nothing done, within 0.5px`);
+      assert.match(finding.actual, /^a box reads x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)? and then x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)? two frames later$/);
+      assert.equal(finding.message, `${viewport}: the box changes between two reads with nothing done`);
+      assert.match(finding.fix, /^Make the layout settle/);
+    }
+    assert.match(metaFindings(metaRow(result, "all"), viewport)[0].actual, /; 1 more element differs$/);
+  }
+});
+
+test("metamorphic text-fits: wrapping text passes; a label that leaves its container and one that runs into its sibling fail, each naming the text", { skip: tools.skip }, async (t) => {
+  const texts = [LONG, CJK, RTL];
+  const result = await measure(t, "meta-fits", [
+    metaProbe("wrap", fitsOf("wrap", texts)),
+    metaProbe("nowrap", fitsOf("nowrap", texts)),
+    metaProbe("overlap", fitsOf("overlap", texts)),
+    metaProbe("short", fitsOf("nowrap", ["Short"])),
+    metaProbe("tall", fitsOf("tall", texts)),
+    metaProbe("tall-short", fitsOf("tall", ["Short"])),
+  ], { html: metaHtml });
+  for (const viewport of VIEWPORTS) {
+    assert.deepEqual(metaFindings(metaRow(result, "wrap"), viewport), [], `wrap at ${viewport}`);
+    assert.deepEqual([metaCheck(metaRow(result, "wrap"), viewport).status, metaCheck(metaRow(result, "wrap"), viewport).checked], ["passed", 1]);
+    assert.deepEqual(metaFindings(metaRow(result, "short"), viewport), [], "a text that fits passes, so the failure is the text and not the case");
+    const outside = metaFindings(metaRow(result, "nowrap"), viewport);
+    assert.equal(outside.length, 3, `one finding per text at ${viewport}`);
+    assert.deepEqual(outside.map((finding) => finding.expected), texts.map((text) => `#tf-nowrap .lab inside .tf for the text ${JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text)}`));
+    for (const finding of outside) {
+      assert.match(finding.actual, /^the element spans x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?, outside its container x \d+(\.\d+)? to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?$/);
+      assert.match(finding.message, /^\d+x\d+: the element leaves its container for the text "/);
+      assert.match(finding.fix, /^Let the element stay inside its container for longer text/);
+      assert.equal(finding.selector, "#tf-nowrap > span:nth-of-type(1)");
+    }
+    assert.deepEqual(metaFindings(metaRow(result, "tall-short"), viewport), [], "a text that fits passes in the same box");
+    const tall = metaFindings(metaRow(result, "tall"), viewport);
+    assert.equal(tall.length, 3, `a label that wraps past the bottom of its container fails once per text at ${viewport}`);
+    for (const finding of tall) assert.match(finding.actual, /^the element spans x 16 to 336 and y \d+(\.\d+)? to \d+(\.\d+)?, outside its container x 16 to 336 and y \d+(\.\d+)? to \d+(\.\d+)?$/, "inside on the sides, past the bottom edge");
+    const overlap = metaFindings(metaRow(result, "overlap"), viewport);
+    assert.equal(overlap.length, 3, `at ${viewport}`);
+    assert.deepEqual(overlap.map((finding) => finding.expected.replace(/for the text .*$/, "")), Array(3).fill("#tf-overlap .lab elements that do not overlap, by more than 0.5px, "));
+    for (const finding of overlap) {
+      assert.match(finding.actual, /^the element \(x 16 to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?\) overlaps the next one \(x 106 to \d+(\.\d+)? and y \d+(\.\d+)? to \d+(\.\d+)?\) over \d+(\.\d+)?px2$/);
+      assert.match(finding.message, /^\d+x\d+: the element overlaps its sibling for the text "/);
+      assert.match(finding.fix, /^Give the neighbours room for longer text/);
+    }
+  }
+});
+
+test("metamorphic text-fits: a box 0.4 or 0.5 px outside its container, or overlapping by that much, passes and 0.6 px fails; boxes with different parents are not compared", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-fits-slack", [
+    ...["04", "05", "06"].map((tail) => metaProbe(`out-${tail}`, fitsOf(`fx-${tail}`, ["Short"]))),
+    ...["04", "05", "06"].map((tail) => metaProbe(`ov-${tail}`, fitsOf(`ov-${tail}`, ["Short"]))),
+    metaProbe("cousin", fitsOf("cousin", [LONG, CJK])),
+  ], { html: metaHtml });
+  for (const viewport of VIEWPORTS) {
+    for (const id of ["out-04", "out-05", "ov-04", "ov-05", "cousin"]) assert.deepEqual(metaFindings(metaRow(result, id), viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual(metaFindings(metaRow(result, "out-06"), viewport).map((finding) => finding.message.replace(`${viewport}: `, "")), ['the element leaves its container for the text "Short"']);
+    assert.deepEqual(metaFindings(metaRow(result, "ov-06"), viewport).map((finding) => finding.message.replace(`${viewport}: `, "")), ['the element overlaps its sibling for the text "Short"']);
+    assert.match(metaFindings(metaRow(result, "ov-06"), viewport)[0].actual, /over 11\.88px2$/, "0.59375 px of width over the 20 px height");
+  }
+});
+
+test("metamorphic text-fits: the area it reports is overlapArea of the two boxes and the containment is containsRect, read from the same page", { skip: tools.skip }, async (t) => {
+  const puppeteer = require(tools.puppeteerModule);
+  const roomModel = require("../skill/tools/room-model/room-model.cjs");
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(metaHtml);
+  const probe = metaOne("parity", fitsOf("overlap", [CJK]), fitsOf("nowrap", [CJK]));
+  const options = audit.auditOptions(probe);
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const [overlap, outside] = outcome.checks["audit.metamorphic"].failed.filter((finding) => /overlap|inside/.test(finding.expected));
+  const boxes = await view.evaluate((text) => {
+    const read = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+    const labs = [...document.querySelectorAll("#tf-overlap .lab")]; const lone = document.querySelector("#tf-nowrap .lab");
+    const kept = [...labs, lone].map((el) => [el, [...el.childNodes]]);
+    for (const [el] of kept) el.textContent = text;
+    void document.body.offsetWidth;
+    const out = { labs: labs.map(read), lone: read(lone), frame: read(document.getElementById("tf-nowrap")) };
+    for (const [el, nodes] of kept) el.replaceChildren(...nodes);
+    return out;
+  }, CJK);
+  const area = roomModel.overlapArea(boxes.labs[0], boxes.labs[1]);
+  assert.ok(area > 0);
+  assert.ok(overlap.actual.endsWith(`over ${Math.round(area * 100) / 100}px2`), `${overlap.actual} against ${area}`);
+  assert.equal(roomModel.containsRect(boxes.frame, boxes.lone, 0.5), false);
+  assert.match(outside.actual, new RegExp(`^the element spans x ${Math.round(boxes.lone.left * 100) / 100} to ${Math.round(boxes.lone.right * 100) / 100} and `));
+});
+
+test("metamorphic text-fits: a transformed container and a nested match are indeterminate, a hidden element has nothing to fit, a missing container or selector fails", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-fits-edges", [
+    metaOne("turned", fitsOf("turned", [CJK])),
+    metaOne("hidden", fitsOf("hidden", [CJK])),
+    metaOne("nest", fitsOf("nest", [CJK])),
+    metaOne("lone", { relation: "text-fits", selector: "#tf-lone", texts: [CJK], container: ".tf" }),
+    metaOne("missing", { relation: "text-fits", selector: "#tf-nope .lab", texts: [CJK], container: ".tf" }),
+    metaOne("no-box", { relation: "text-fits", selector: "#tf-wrap .lab", texts: [CJK], container: ".no-such-container" }),
+  ], { html: metaHtml });
+  const turned = metaFindings(metaRow(result, "turned"));
+  assert.deepEqual(turned.map((finding) => finding.actual), ["the container has transform matrix(1, 0, 0, 1, 0, 0)"]);
+  assert.match(turned[0].message, /a transform is set on the container/);
+  assert.equal(metaCheck(metaRow(result, "turned")).status, "indeterminate");
+  assert.equal(metaRow(result, "turned").status, "failed", "an indeterminate result does not pass the row");
+  assert.deepEqual(metaFindings(metaRow(result, "hidden")).map((finding) => finding.actual), ["no match is visible"]);
+  assert.deepEqual(metaFindings(metaRow(result, "nest")).map((finding) => finding.actual), ["one match contains another"]);
+  for (const id of ["lone", "no-box"]) assert.equal(metaCheck(metaRow(result, id)).status, "failed", id);
+  assert.deepEqual(metaFindings(metaRow(result, "lone")).map((finding) => [finding.selector, finding.actual]), [[".tf", "no element matches"]]);
+  assert.match(metaFindings(metaRow(result, "lone"))[0].message, /declare\.metamorphic container selector \(an ancestor of every match\) \.tf matches no element/);
+  assert.deepEqual(metaFindings(metaRow(result, "missing")).map((finding) => [finding.selector, finding.actual]), [["#tf-nope .lab", "no element matches"]]);
+  assert.deepEqual(metaFindings(metaRow(result, "no-box")).map((finding) => [finding.selector, finding.actual]), [[".no-such-container", "no element matches"]]);
+});
+
+test("metamorphic density-ordered: heights, gaps and paddings that grow with the density pass; a compact that is roomier fails with the series; the slack is 0.5 px", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-density", [
+    metaProbe("height-ok", densityOf(".d-ok", "height")),
+    metaProbe("height-flat", densityOf(".d-flat", "height")),
+    metaProbe("height-bad", densityOf(".d-bad", "height")),
+    metaProbe("height-near", densityOf(".d-near", "height")),
+    metaProbe("height-far", densityOf(".d-far", "height")),
+    metaProbe("gap-ok", densityOf(".g-ok", "gap")),
+    metaProbe("gap-bad", densityOf(".g-bad", "gap")),
+    metaProbe("padding-ok", densityOf(".p-ok", "padding")),
+    metaProbe("padding-bad", densityOf(".p-bad", "padding")),
+    metaProbe("two", densityOf(".d-ok", "height", ["comfortable", "compact"])),
+    metaProbe("drift", densityOf(".d-drift", "height")),
+  ], { html: metaHtml });
+  for (const id of ["height-ok", "height-flat", "height-near", "gap-ok", "padding-ok"]) for (const viewport of VIEWPORTS) {
+    assert.deepEqual(metaFindings(metaRow(result, id), viewport), [], `${id} at ${viewport}`);
+    assert.deepEqual([metaCheck(metaRow(result, id), viewport).status, metaCheck(metaRow(result, id), viewport).checked], ["passed", 1], id);
+  }
+  for (const viewport of VIEWPORTS) {
+    const [bad] = metaFindings(metaRow(result, "height-bad"), viewport);
+    assert.equal(metaFindings(metaRow(result, "height-bad"), viewport).length, 1);
+    assert.equal(bad.expected, 'height of .d-bad not smaller at a roomier density (compact then comfortable then roomy) by more than 0.5px');
+    assert.equal(bad.actual, 'height reads 40px at data-density="compact", 32px at data-density="comfortable", 24px at data-density="roomy"');
+    assert.equal(bad.message, `${viewport}: the height gets smaller as the density gets roomier`);
+    assert.match(bad.fix, /^Make every step roomier than the one before/);
+    assert.equal(metaFindings(metaRow(result, "height-far"), viewport).length, 1, "31.4 px under 32 is past the slack");
+    assert.deepEqual(metaFindings(metaRow(result, "drift"), viewport).map((finding) => finding.actual), ['height reads 32px at data-density="compact", 31.59px at data-density="comfortable", 31.19px at data-density="roomy"'], "each step down is within 0.5 px, but the last is 0.81 px under the largest before it");
+    assert.deepEqual(metaFindings(metaRow(result, "gap-bad"), viewport).map((finding) => finding.message), [`${viewport}: the row-gap gets smaller as the density gets roomier`, `${viewport}: the column-gap gets smaller as the density gets roomier`]);
+    assert.match(metaFindings(metaRow(result, "gap-bad"), viewport)[0].actual, /^row-gap reads 16px at data-density="compact", 8px at data-density="comfortable", 12px at data-density="roomy"$/);
+    assert.deepEqual(metaFindings(metaRow(result, "padding-bad"), viewport).map((finding) => finding.message.replace(`${viewport}: `, "")), ["the padding-right gets smaller as the density gets roomier", "the padding-left gets smaller as the density gets roomier"], "each side is its own series: the sides that grew pass, the ones that shrank fail");
+    assert.deepEqual(metaFindings(metaRow(result, "two"), viewport).map((finding) => finding.actual), ['height reads 32px at data-density="comfortable", 24px at data-density="compact"'], "the order is the probe's: listing them the other way round is the failure");
+  }
+});
+
+test("metamorphic density-ordered: a gap that is normal in a block cannot be read, so it is indeterminate; flex and grid read normal as 0", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-density-edges", [
+    metaOne("block", densityOf(".g-block", "gap")),
+    metaOne("flex", densityOf(".g-ok", "gap", ["compact", "comfortable"])),
+  ], { html: metaHtml });
+  const block = metaFindings(metaRow(result, "block"));
+  assert.deepEqual(block.map((finding) => finding.actual), ["the gap of one element cannot be read as a length in px in one of compact, comfortable, roomy"]);
+  assert.equal(metaCheck(metaRow(result, "block")).status, "indeterminate");
+  assert.deepEqual(metaFindings(metaRow(result, "flex")), [], "normal in a flex row is 0 and 0 to 8 is roomier");
+});
+
+test("metamorphic: no declaration is not-declared, a selector that matches nothing fails, and a selector the page rejects is a contract error", { skip: tools.skip }, async (t) => {
+  const result = await measure(t, "meta-edges", [
+    metaOne("none", themeOf("none")),
+    metaOne("density-none", densityOf(".no-such", "height")),
+    { id: "undeclared", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] } },
+  ], { html: metaHtml });
+  assert.deepEqual(metaFindings(metaRow(result, "none")).map((finding) => [finding.selector, finding.actual]), [[".pill-none", "no element matches"]]);
+  assert.equal(metaCheck(metaRow(result, "none")).status, "failed");
+  assert.deepEqual(metaFindings(metaRow(result, "density-none")).map((finding) => finding.selector), [".no-such"]);
+  const undeclared = metaCheck(metaRow(result, "undeclared"));
+  assert.deepEqual([undeclared.status, undeclared.checked], ["not-declared", 0]);
+  assert.match(undeclared.hint, /^Declare .*declare\.metamorphic.*invents none/);
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setContent(metaHtml);
+  for (const [field, entry] of [["selector", themeOf("ok", { selector: "div[[" })], ["container", fitsOf("wrap", [CJK], { container: "p::[" })]]) {
+    const probe = metaOne("bad", entry);
+    assert.deepEqual(audit.validateAuditProbe(probe), []);
+    const options = audit.auditOptions(probe);
+    const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+    const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+    assert.match(outcome.contractErrors[0], new RegExp(`^declare\\.metamorphic\\[0\\]\\.${field} ".*" is not a selector this page accepts`), field);
+  }
+});
+
+test("metamorphic: the page is left as found: attributes, the text it replaced (the same nodes), the style sheet it added and focus", { skip: tools.skip }, async (t) => {
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const probe = metaOne("restore",
+    themeOf("ok"), themeOf("pad"), themeOf("third", { values: ["light", "dark", "contrast"] }),
+    { relation: "idempotent", selector: ".d" },
+    fitsOf("wrap", [CJK, RTL]), fitsOf("nowrap", [CJK]), fitsOf("overlap", [LONG]), fitsOf("turned", [CJK]), fitsOf("nest", [CJK]),
+    densityOf(".d-bad", "height"), densityOf(".g-ok", "gap"), densityOf(".p-bad", "padding"), densityOf(".g-block", "gap"),
+    themeOf("none"),
+  );
+  assert.deepEqual(audit.validateAuditProbe(probe), []);
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  await view.setContent(metaHtml);
+  await view.evaluate(() => { document.querySelector("#tf-wrap .ic").__mark = "kept"; document.querySelector("#tf-wrap .lab").__mark = "label"; document.getElementById("tf-wrap").insertAdjacentHTML("afterend", '<button id="keep" type="button">Keep</button>'); document.getElementById("keep").focus(); });
+  const state = () => view.evaluate(() => ({ html: document.documentElement.outerHTML, theme: document.documentElement.getAttribute("data-theme"), density: document.documentElement.hasAttribute("data-density"), icon: document.querySelector("#tf-wrap .ic").__mark, label: document.querySelector("#tf-wrap .lab").__mark, focus: document.activeElement?.id, sheets: document.querySelectorAll("head > style").length }));
+  const before = await state();
+  const options = audit.auditOptions(probe);
+  const reduced = await view.evaluate(audit.auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(audit.auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const after = await state();
+  assert.deepEqual(after, before, "the markup is byte for byte the same; the icon and label nodes are the ones the page had");
+  assert.equal(after.theme, "light");
+  assert.equal(after.density, false, "an attribute the page did not have is removed again");
+  assert.equal(after.icon, "kept");
+  assert.equal(after.focus, "keep");
+  const check = outcome.checks["audit.metamorphic"];
+  assert.deepEqual([check.checked, check.failedCount, check.indeterminateCount], [13, 8, 3], "13 entries measured; pad, the third theme, nowrap, overlap, height, two paddings and the missing selector fail; transform, nesting and a block gap are indeterminate");
 });
 
 test("state room: the page is left as found, including after a failing measurement", { skip: tools.skip }, async (t) => {

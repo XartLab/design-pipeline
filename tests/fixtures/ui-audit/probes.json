@@ -37,6 +37,12 @@
       ],
       "transitions": [
         { "trigger": ".toolbar .secondary", "action": "click", "target": "#plan-tip", "neighbours": [".cards"], "maxStepPx": 5, "endShiftPx": 0, "requireEaseOut": true }
+      ],
+      "metamorphic": [
+        { "relation": "theme-invariant", "selector": ".card", "attribute": "data-theme", "values": ["light", "dark"] },
+        { "relation": "idempotent", "selector": ".card" },
+        { "relation": "text-fits", "selector": ".card h2", "texts": ["Starter plan for one team with a single product and a very long name", "这是一个很长很长的中文标签用来测试布局是否会溢出"], "container": ".card" },
+        { "relation": "density-ordered", "selector": ".toolbar button", "attribute": "data-density", "values": ["compact", "comfortable", "roomy"], "metric": "height" }
       ]
     }
   },
@@ -90,6 +96,10 @@
       "transitions": [
         { "trigger": ".toolbar button", "action": "click", "target": "#tip", "neighbours": [".group"], "maxStepPx": 5 },
         { "trigger": ".toolbar button", "action": "click", "target": ".no-such-transition", "neighbours": [".group"], "maxStepPx": 5 }
+      ],
+      "metamorphic": [
+        { "relation": "theme-invariant", "selector": ".tight", "attribute": "data-theme", "values": ["light", "dense"] },
+        { "relation": "theme-invariant", "selector": ".no-such-metamorphic", "attribute": "data-theme", "values": ["light", "dense"] }
       ]
     }
   },

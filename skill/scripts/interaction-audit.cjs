@@ -96,6 +96,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.last-line",
   "audit.touch-hover",
   "audit.transition-continuity",
+  "audit.metamorphic",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -120,6 +121,7 @@ const DECLARATIONS = Object.freeze({
   "audit.last-line": "declare.headings",
   "audit.touch-hover": "declare.touch",
   "audit.transition-continuity": "declare.transitions",
+  "audit.metamorphic": "declare.metamorphic",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -145,7 +147,7 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -155,6 +157,18 @@ const OVERLAY_ACTIONS = ["hover", "focus", "click"];
 const MAX_TRANSITIONS = 10;
 const MAX_TRANSITION_NEIGHBOURS = 6;
 const TRANSITION_ACTIONS = ["click", "hover", "focus"];
+const MAX_METAMORPHIC = 20;
+const MAX_VARIATION_VALUES = 8;
+const MAX_VARIATION_TEXTS = 8;
+const METAMORPHIC_RELATIONS = ["theme-invariant", "idempotent", "text-fits", "density-ordered"];
+const DENSITY_METRICS = ["height", "gap", "padding"];
+// The keys each relation takes beyond `relation` itself; every one of them is required.
+const METAMORPHIC_KEYS = Object.freeze({
+  "theme-invariant": ["selector", "attribute", "values"],
+  idempotent: ["selector"],
+  "text-fits": ["selector", "texts", "container"],
+  "density-ordered": ["selector", "attribute", "values", "metric"],
+});
 const MAX_SCALES = 10;
 const MAX_SCALE_VALUES = 64;
 const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
@@ -195,6 +209,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.last-line": "Declare the headings whose last line must not be an orphan in declare.headings as {\"selector\", \"minLastLineChars\"}; the minimum is the owner's number and has no default.",
   "audit.touch-hover": "Declare the controls whose hover must be for a mouse only in declare.touch as {\"selector\", \"expectTapHighlight\": \"none\"}; expectTapHighlight is optional.",
   "audit.transition-continuity": "Declare the state changes whose motion must be continuous in declare.transitions as {\"trigger\", \"action\": \"click\" | \"hover\" | \"focus\", \"target\", \"neighbours\": [selectors], \"maxStepPx\"}; maxStepPx, the largest step a neighbour may take between two of the 20 sampled moments, is the owner's number and has no default. endShiftPx, anchor with originMaxPx, requireEaseOut, and reverse with retrace (a tolerance in px) switch further measurements on.",
+  "audit.metamorphic": "Declare the relations a page must keep against itself in declare.metamorphic as {\"relation\": \"theme-invariant\", \"selector\", \"attribute\", \"values\": [two or more]}, {\"relation\": \"idempotent\", \"selector\"}, {\"relation\": \"text-fits\", \"selector\", \"texts\": [strings], \"container\"} or {\"relation\": \"density-ordered\", \"selector\", \"attribute\", \"values\": [most compact first], \"metric\": \"height\" | \"gap\" | \"padding\"}; the attribute values and the texts are the probe's own, and the audit invents none.",
   "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
 
@@ -341,6 +356,7 @@ function validateAuditProbe(probe, context = {}) {
       if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
       if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
       if (Object.hasOwn(declare, "transitions")) validateTransitions(declare.transitions, error, selector, unknown);
+      if (Object.hasOwn(declare, "metamorphic")) validateMetamorphic(declare.metamorphic, error, selector, unknown);
       validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
@@ -425,6 +441,30 @@ function validateTransitions(transitions, error, selector, unknown) {
   });
 }
 
+// declare.metamorphic: { relation, ... } entries; the keys each relation needs are all required, and the
+// attribute values and texts are the probe's own: the audit has no list of themes, densities or strings.
+function validateMetamorphic(entries, error, selector, unknown) {
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_METAMORPHIC) return error(".declare.metamorphic", `must be a list of 1 to ${MAX_METAMORPHIC} { "relation", ... }`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.metamorphic[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"relation\": \"theme-invariant\" | \"idempotent\" | \"text-fits\" | \"density-ordered\", ... }");
+    if (!Object.hasOwn(entry, "relation")) return error(path, "is missing relation");
+    if (!METAMORPHIC_RELATIONS.includes(entry.relation)) return error(`${path}.relation`, `must be one of ${METAMORPHIC_RELATIONS.join(", ")}`);
+    const keys = METAMORPHIC_KEYS[entry.relation];
+    for (const key of keys) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key} (${entry.relation} needs ${keys.join(", ")})`);
+    unknown(entry, ["relation", ...keys], path);
+    for (const key of ["selector", "container"]) if (Object.hasOwn(entry, key) && keys.includes(key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "attribute") && !(nonEmpty(entry.attribute) && ATTRIBUTE_NAME.test(entry.attribute))) error(`${path}.attribute`, "must be an attribute name");
+    if (Object.hasOwn(entry, "values")) {
+      const values = entry.values;
+      if (!Array.isArray(values) || values.length < 2 || values.length > MAX_VARIATION_VALUES || !values.every(nonEmpty)) error(`${path}.values`, `must be a list of 2 to ${MAX_VARIATION_VALUES} non-empty strings`);
+      else if (new Set(values).size !== values.length) error(`${path}.values`, "repeats a value: two equal values compare a page with itself");
+    }
+    if (Object.hasOwn(entry, "texts") && (!Array.isArray(entry.texts) || !entry.texts.length || entry.texts.length > MAX_VARIATION_TEXTS || !entry.texts.every(nonEmpty))) error(`${path}.texts`, `must be a list of 1 to ${MAX_VARIATION_TEXTS} non-empty strings (the probe's own long, CJK or right-to-left text)`);
+    if (Object.hasOwn(entry, "metric") && !DENSITY_METRICS.includes(entry.metric)) error(`${path}.metric`, `must be one of ${DENSITY_METRICS.join(", ")}`);
+  });
+}
+
 // declare.scales: { property, values, tolerance, selector } entries; values are px (ms for transition-duration).
 function validateScales(scales, error, selector, unknown) {
   if (!Array.isArray(scales) || !scales.length || scales.length > MAX_SCALES) return error(".declare.scales", `must be a list of 1 to ${MAX_SCALES} { "property", "values" }`);
@@ -495,6 +535,9 @@ function auditOptions(probe) {
       transitions: (Array.isArray(declare.transitions) ? declare.transitions : []).map(({ trigger, action, target, neighbours, maxStepPx, endShiftPx, anchor, originMaxPx, requireEaseOut, retrace, reverse }) => ({
         trigger, action, target, neighbours: [...neighbours], maxStepPx, endShiftPx: endShiftPx ?? null, anchor: anchor ?? null, originMaxPx: originMaxPx ?? null, requireEaseOut: requireEaseOut === true, retrace: retrace ?? null, reverse: reverse ?? null,
       })),
+      metamorphic: (Array.isArray(declare.metamorphic) ? declare.metamorphic : []).map(({ relation, selector, attribute, values, texts, container, metric }) => ({
+        relation, selector, attribute: attribute ?? null, values: [...(values || [])], texts: [...(texts || [])], container: container ?? null, metric: metric ?? null,
+      })),
       scales: (Array.isArray(declare.scales) ? declare.scales : []).map(({ property, values, tolerance, selector }) => ({ property, values: [...values], tolerance: tolerance ?? null, selector: selector ?? null })),
       primaryZones: (Array.isArray(declare.primaryZones) ? declare.primaryZones : []).map(({ zone, primary }) => ({ zone, primary })),
       neutralSurfaces: (Array.isArray(declare.neutralSurfaces) ? declare.neutralSurfaces : []).map(({ selector, maxChroma }) => ({ selector, maxChroma })),
@@ -549,9 +592,9 @@ async function auditPage(options, pass) {
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
     "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
-    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity",
+    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"];
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
@@ -633,6 +676,16 @@ async function auditPage(options, pass) {
     transitionReverse: "Show the control that undoes the change in the changed state, or declare the control the page really offers (the trigger itself when it toggles).",
     transitionInterrupt: "Let a transition be reversed from where it is: change the state with a CSS transition (it reverses from the current value), not a keyframe animation that restarts from its first frame, and do not set the end state before the reverse starts.",
     transitionAgain: "Make the action repeatable: the second run of the same action must animate again, so the interruption can be measured.",
+    metamorphicTheme: "Change only paint when the theme changes (colour, background, shadow, opacity): padding, margin, border width, font size, weight and display must be the same in every theme, so a theme switch moves nothing.",
+    metamorphicIdle: "Make the layout settle: a box that changes between two reads with nothing done depends on a measurement taken while the page lays out (a ResizeObserver or requestAnimationFrame handler that resizes what it measures keeps changing it). Size it from CSS, or measure once and stop.",
+    metamorphicOutside: "Let the element stay inside its container for longer text: give flex and grid children min-width: 0 and overflow-wrap: anywhere, let the text wrap, or cut it with text-overflow: ellipsis in a box of fixed size, and let the container grow with its content.",
+    metamorphicOverlap: "Give the neighbours room for longer text: let the row wrap (flex-wrap: wrap), let the items shrink (min-width: 0) and wrap or truncate their text, rather than letting one run into the next.",
+    metamorphicContainer: "Leave the container without a transform (transform: none) so its box can be read, or declare the container that holds the text and does not move.",
+    metamorphicMany: "Declare a narrower selector: the elements the relation is about, not every element of a kind.",
+    metamorphicNested: "Declare selectors whose matches do not contain one another: the text of an outer match would replace the inner one.",
+    metamorphicDensity: "Make every step roomier than the one before: the height, gap and padding at a more compact density must not exceed those at a roomier one, so list the densities from most compact to most roomy and set the tokens in that order.",
+    metamorphicDensityUnread: "Make the value readable in every density: a gap needs display: flex or grid, or a length in px, and an element must have a computed value in each declared density.",
+    metamorphicHidden: "Declare an element that is visible: text-fits reads boxes, and an element with no box has nothing to fit.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -666,6 +719,10 @@ async function auditPage(options, pass) {
   declare.transitions.forEach((entry, index) => {
     for (const key of ["trigger", "target", "anchor", "reverse"]) if (entry[key]) accepts(entry[key], `declare.transitions[${index}].${key}`);
     entry.neighbours.forEach((value, at) => accepts(value, `declare.transitions[${index}].neighbours[${at}]`));
+  });
+  declare.metamorphic.forEach((entry, index) => {
+    accepts(entry.selector, `declare.metamorphic[${index}].selector`);
+    if (entry.container) accepts(entry.container, `declare.metamorphic[${index}].container`);
   });
   if (declare.feedbackEntry) {
     accepts(declare.feedbackEntry.selector, "declare.feedbackEntry.selector");
@@ -2403,7 +2460,7 @@ async function auditPage(options, pass) {
   }
 
   // ---- audit.transition-continuity: how a declared state change moves between its start and its end.
-  // The third measurement that changes the page, so it runs after audit.overlay-room, last. The action
+  // The third measurement that changes the page, so it runs after audit.overlay-room; audit.metamorphic runs after it, last. The action
   // is sent as events from the page (as in overlay-room). The animations the action starts are paused
   // and seeked, never timed: for i = 0..20 every one is set to i/20 of the longest end time, layout is
   // forced, and the declared boxes are read, so the same page gives the same numbers on every run. A
@@ -2690,6 +2747,164 @@ async function auditPage(options, pass) {
         const report = item.status === "failed" ? failed : unresolved;
         report("audit.transition-continuity", trigger, { selector: item.selector, expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
       }
+    }
+  }
+
+  // ---- audit.metamorphic: the page compared with itself under a change the probe declares. The fourth
+  // measurement that changes the page, so it runs after audit.transition-continuity, last. Every relation
+  // reads boxes with getBoundingClientRect (a transform is what is compared) after the page's fonts are
+  // ready, with transitions and animations switched off, and puts the page back in a `finally`: every
+  // attribute of every element, the text it replaced (the same child nodes, so the markup is byte for
+  // byte what it was) and the style sheet that switches motion off. The attribute values and the strings
+  // are the probe's own; the check supplies none and decides no number: the slack is tolerances.roomPx.
+  // Whether the page looks right under the change stays Visual.
+  const metamorphic = checks["audit.metamorphic"];
+  metamorphic.declared = declare.metamorphic.length > 0;
+  if (metamorphic.declared) {
+    await document.fonts.ready;
+    const FRAME_WAIT_MS = 250; // the longest a frame may take to arrive; the wait ends when it does
+    const nextFrame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(() => resolve())), new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS))]);
+    const slack = tolerance.roomPx;
+    const boxOf = (el) => { const rect = el.getBoundingClientRect(); return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }; };
+    const where = (box) => `x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`;
+    // The same arithmetic as tools/room-model rectsEqual, overlapArea, containsRect and orderedNonDecreasing
+    // (the page cannot require it); the tests hold the two together.
+    const EDGES = ["left", "top", "right", "bottom"];
+    const equal = (a, b) => EDGES.every((edge) => Math.abs(a[edge] - b[edge]) <= slack);
+    const contains = (outer, inner) => inner.left >= outer.left - slack && inner.top >= outer.top - slack && inner.right <= outer.right + slack && inner.bottom <= outer.bottom + slack;
+    const meet = (a, b) => ({ width: Math.min(a.right, b.right) - Math.max(a.left, b.left), height: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
+    // Two boxes overlap when they share more than the slack in both directions (so the area of the overlap of
+    // both boxes drawn in by half the slack is above 0); the area reported is the whole of it.
+    const overlap = (a, b) => { const { width, height } = meet(a, b); return width > slack && height > slack ? width * height : 0; };
+    const ordered = (series) => { let largest = series[0]; for (const next of series) { if (next < largest - slack) return false; if (next > largest) largest = next; } return true; };
+    const attributesOf = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    const preview = (text) => { const letters = [...text]; return JSON.stringify(letters.length > 40 ? `${letters.slice(0, 40).join("")}...` : text); };
+    const PADDING = ["padding-top", "padding-right", "padding-bottom", "padding-left"];
+    const GAPS = ["row-gap", "column-gap"];
+
+    for (const entry of declare.metamorphic) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.metamorphic", entry.selector, "declare.metamorphic selector"); continue; }
+      const containers = entry.relation === "text-fits" ? matched.map((el) => el.parentElement?.closest(entry.container) ?? null) : [];
+      if (containers.includes(null)) { noMatch("audit.metamorphic", entry.container, "declare.metamorphic container selector (an ancestor of every match)"); continue; }
+      metamorphic.checked += 1;
+      const problems = [];
+      const problem = (status, el, expected, actual, message, fix) => problems.push({ status, el, expected, actual, message, fix });
+      if (matched.length > MAX_ELEMENTS) {
+        problem("indeterminate", matched[0], `at most ${MAX_ELEMENTS} elements matching ${entry.selector}`, `${matched.length} elements match`, "the relation cannot be judged: the selector matches more elements than one audit measures", FIX.metamorphicMany);
+        for (const item of problems) unresolved("audit.metamorphic", item.el, { expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
+        continue;
+      }
+      const saved = new Map([...document.querySelectorAll("*")].map((el) => [el, attributesOf(el)]));
+      const motionOff = document.createElement("style");
+      motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+      const originals = new Map();
+      const reflow = () => { void document.body.offsetWidth; };
+      const setRoot = (value) => { root.setAttribute(entry.attribute, value); reflow(); };
+      const nameOf = (el) => selectorOf(el);
+      const measureEntry = async () => {
+        if (entry.relation === "theme-invariant") {
+          const reads = entry.values.map((value) => { setRoot(value); return matched.map(boxOf); });
+          let differing = 0;
+          let first = null;
+          matched.forEach((el, at) => {
+            let found = null;
+            for (let i = 0; i < entry.values.length && !found; i += 1) for (let j = i + 1; j < entry.values.length && !found; j += 1) if (!equal(reads[i][at], reads[j][at])) found = { i, j };
+            if (!found) return;
+            differing += 1;
+            first ||= { el, at, ...found };
+          });
+          if (first) {
+            const { el, at, i, j } = first;
+            problem("failed", el, `${entry.selector} boxes equal across ${entry.attribute} = ${entry.values.join(", ")} within ${slack}px`, `a box differs between ${entry.attribute}="${entry.values[i]}" (${where(reads[i][at])}) and ${entry.attribute}="${entry.values[j]}" (${where(reads[j][at])})${differing > 1 ? `; ${differing - 1} more ${differing === 2 ? "element differs" : "elements differ"}` : ""}`, `the box moves when ${entry.attribute} changes from ${entry.values[i]} to ${entry.values[j]}`, FIX.metamorphicTheme);
+          }
+        } else if (entry.relation === "idempotent") {
+          const first = matched.map(boxOf);
+          reflow();
+          const second = matched.map(boxOf);
+          await nextFrame();
+          await nextFrame();
+          const third = matched.map(boxOf);
+          let differing = 0;
+          let found = null;
+          matched.forEach((el, at) => {
+            const stage = !equal(first[at], second[at]) ? [first, second, "after a forced reflow"] : !equal(second[at], third[at]) ? [second, third, "two frames later"] : null;
+            if (!stage) return;
+            differing += 1;
+            found ||= { el, at, stage };
+          });
+          if (found) {
+            const { el, at, stage: [before, after, when] } = found;
+            problem("failed", el, `${entry.selector} boxes equal when read twice with nothing done, within ${slack}px`, `a box reads ${where(before[at])} and then ${where(after[at])} ${when}${differing > 1 ? `; ${differing - 1} more ${differing === 2 ? "element differs" : "elements differ"}` : ""}`, "the box changes between two reads with nothing done", FIX.metamorphicIdle);
+          }
+        } else if (entry.relation === "text-fits") {
+          const shown = matched.map((el, at) => ({ el, container: containers[at] })).filter(({ el }) => visible(el));
+          if (!shown.length) return problem("indeterminate", matched[0], `a visible element matching ${entry.selector}`, "no match is visible", "the relation cannot be judged: no matching element has a box", FIX.metamorphicHidden);
+          const turned = shown.find(({ container }) => getComputedStyle(container).transform !== "none");
+          if (turned) return problem("indeterminate", turned.container, `a container measurable without a transform for ${entry.container}`, `the container has transform ${getComputedStyle(turned.container).transform}`, "the box cannot be judged: a transform is set on the container, and a transform changes the measured box without changing the layout", FIX.metamorphicContainer);
+          if (shown.some(({ el }, at) => shown.some((other, to) => to !== at && el.contains(other.el)))) return problem("indeterminate", shown[0].el, `${entry.selector} matches that do not contain one another`, "one match contains another", "the text cannot be replaced: a match contains another match", FIX.metamorphicNested);
+          for (const { el } of shown) originals.set(el, [...el.childNodes]);
+          for (const text of entry.texts) {
+            for (const { el } of shown) el.textContent = text;
+            reflow();
+            const boxes = shown.map(({ el }) => boxOf(el));
+            const frames = shown.map(({ container }) => boxOf(container));
+            const outside = shown.map((_, at) => at).filter((at) => !contains(frames[at], boxes[at]));
+            if (outside.length) {
+              const at = outside[0];
+              problem("failed", shown[at].el, `${entry.selector} inside ${entry.container} for the text ${preview(text)}`, `the element spans ${where(boxes[at])}, outside its container ${where(frames[at])}${outside.length > 1 ? `; ${outside.length - 1} more` : ""}`, `the element leaves its container for the text ${preview(text)}`, FIX.metamorphicOutside);
+            }
+            let hit = null;
+            let hits = 0;
+            for (let at = 0; at < shown.length; at += 1) for (let to = at + 1; to < shown.length; to += 1) {
+              if (shown[at].el.parentElement !== shown[to].el.parentElement) continue;
+              const area = overlap(boxes[at], boxes[to]);
+              if (area > 0) { hits += 1; hit ||= { at, to, area }; }
+            }
+            if (hit) {
+              problem("failed", shown[hit.at].el, `${entry.selector} elements that do not overlap, by more than ${slack}px, for the text ${preview(text)}`, `the element (${where(boxes[hit.at])}) overlaps the next one (${where(boxes[hit.to])}) over ${round2(hit.area)}px2${hits > 1 ? `; ${hits - 1} more ${hits === 2 ? "pair" : "pairs"}` : ""}`, `the element overlaps its sibling for the text ${preview(text)}`, FIX.metamorphicOverlap);
+            }
+          }
+        } else {
+          const NAMES = { height: ["height"], gap: GAPS, padding: PADDING }[entry.metric];
+          const reads = entry.values.map((value) => {
+            setRoot(value);
+            return matched.map((el) => {
+              const style = getComputedStyle(el);
+              return NAMES.map((name) => {
+                if (name === "height") return el.getBoundingClientRect().height;
+                const raw = style.getPropertyValue(name).trim();
+                if (raw === "normal" && /^(inline-)?(flex|grid)$/.test(style.display)) return 0;
+                return /^-?[\d.]+(e[-+]?\d+)?px$/.test(raw) ? parseFloat(raw) : NaN;
+              });
+            });
+          });
+          const unread = matched.findIndex((_, at) => reads.some((read) => read[at].some((value) => !Number.isFinite(value))));
+          if (unread >= 0) return problem("indeterminate", matched[unread], `a ${entry.metric} the audit can read for ${entry.selector} in every density`, `the ${entry.metric} of one element cannot be read as a length in px in one of ${entry.values.join(", ")}`, `the ${entry.metric} cannot be judged`, FIX.metamorphicDensityUnread);
+          NAMES.forEach((name, n) => {
+            const at = matched.findIndex((_, index) => !ordered(reads.map((read) => read[index][n])));
+            if (at < 0) return;
+            const series = reads.map((read) => read[at][n]);
+            problem("failed", matched[at], `${name} of ${entry.selector} not smaller at a roomier density (${entry.values.join(" then ")}) by more than ${slack}px`, `${name} reads ${series.map((value, index) => `${round2(value)}px at ${entry.attribute}="${entry.values[index]}"`).join(", ")}`, `the ${name} gets smaller as the density gets roomier`, FIX.metamorphicDensity);
+          });
+        }
+      };
+      try {
+        document.head.append(motionOff);
+        await measureEntry();
+      } finally {
+        for (const [el, children] of [...originals].reverse()) el.replaceChildren(...children);
+        for (const [el, attributes] of saved) putBack(el, attributes);
+        reflow(); // the page is back while motion is still off, so putting it back starts no transition
+        motionOff.remove();
+        reflow();
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the variation may have changed.
+      for (const item of problems) (item.status === "failed" ? failed : unresolved)("audit.metamorphic", item.el, { selector: nameOf(item.el), expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
     }
   }
 

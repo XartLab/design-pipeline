@@ -69,6 +69,31 @@ const curve = fc.tuple(innerX, anyY, innerX, anyY);
 // A curve whose two end speeds differ clearly, so the sampled oracle and the formula cannot disagree by rounding.
 const clearGap = ({ start, end }) => Math.abs(start - end) > 0.05 * Math.max(1, Math.abs(start), Math.abs(end));
 
+// ---------- boxes: generators and oracles ----------
+
+const span = fc.integer({ min: -40, max: 40 });
+const extent = fc.integer({ min: 0, max: 30 });
+const boxOf = fc.tuple(span, span, extent, extent).map(([left, top, width, height]) => ({ left, top, right: left + width, bottom: top + height }));
+const slack = fc.integer({ min: 0, max: 12 });
+const EDGE_NAMES = ["left", "top", "right", "bottom"];
+// Moves one edge outwards (a larger box stays a box).
+const grown = (b, edge, by) => ({ ...b, [edge]: b[edge] + ((edge === "left" || edge === "top") ? -by : by) });
+const areaOf = (b) => (b.right - b.left) * (b.bottom - b.top);
+// The overlap counted cell by cell: the unit squares both boxes cover.
+function cellsInBoth(a, b) {
+  let count = 0;
+  for (let x = Math.min(a.left, b.left); x < Math.max(a.right, b.right); x += 1) {
+    for (let y = Math.min(a.top, b.top); y < Math.max(a.bottom, b.bottom); y += 1) {
+      if (x >= a.left && x < a.right && y >= a.top && y < a.bottom && x >= b.left && x < b.right && y >= b.top && y < b.bottom) count += 1;
+    }
+  }
+  return count;
+}
+const ladder = fc.array(fc.integer({ min: -50, max: 50 }), { minLength: 1, maxLength: 10 });
+const BAD_BOXES = [null, undefined, 3, "box", [], {}, { left: 0, top: 0, right: 1 }, { left: NaN, top: 0, right: 1, bottom: 1 }, { left: 0, top: 0, right: Infinity, bottom: 1 }, { left: "0", top: 0, right: 1, bottom: 1 }, { left: 5, top: 0, right: 1, bottom: 1 }, { left: 0, top: 5, right: 1, bottom: 1 }];
+const UNIT = { left: 0, top: 0, right: 10, bottom: 10 };
+const UPSIDE_DOWN = { left: 10, top: 0, right: 0, bottom: 10 };
+
 // ---------- properties, by function ----------
 
 const properties = {
@@ -334,6 +359,143 @@ const properties = {
       for (const bad of ["", "ease-out-back", "steps(4, end)", "linear(0, 0.5, 1)", "cubic-bezier(0, 0, 1)", "cubic-bezier(0, 0, 1, 1, 1)", "cubic-bezier(1.2, 0, 0, 1)", "cubic-bezier(1.2, 1, 0, 1)", "cubic-bezier(0, 1, 1.5, 1)", "cubic-bezier(0, 0, -0.1, 1)", "cubic-bezier(a, 0, 0, 1)", "cubic-bezier(0, 1, 0.3, 1) 2", null, undefined, 3, ["ease-out"], { x: 1 }]) assert.equal(f(bad), false, String(bad));
     },
   },
+  rectsEqual: {
+    "a box equals itself, with no tolerance": (f) => assertProperty(fc.property(boxOf, (b) => f(b, { ...b }, 0) === true)),
+    "does not depend on which box is called first": (f) => assertProperty(fc.property(boxOf, boxOf, slack, (a, b, tol) => f(a, b, tol) === f(b, a, tol))),
+    "agrees with the edge by edge comparison": (f) => assertProperty(fc.property(boxOf, boxOf, slack, (a, b, tol) => f(a, b, tol) === EDGE_NAMES.every((edge) => Math.abs(a[edge] - b[edge]) <= tol))),
+    "stays true while every edge moves by no more than the tolerance": (f) => assertProperty(fc.property(boxOf, slack, fc.nat(), (b, tol, pick) => {
+      const moved = grown(b, EDGE_NAMES[pick % 4], tol);
+      assert.equal(f(b, moved, tol), true);
+    })),
+    "turns false once one edge, whichever it is, moves further than the tolerance": (f) => assertProperty(fc.property(boxOf, slack, fc.integer({ min: 0, max: 3 }), (b, tol, which) => {
+      assert.equal(f(b, grown(b, EDGE_NAMES[which], tol + 1), tol), false);
+      assert.equal(f(grown(b, EDGE_NAMES[which], tol + 1), b, tol), false);
+    })),
+    "a box of the same size in another place is not equal": (f) => assertProperty(fc.property(boxOf, fc.integer({ min: 1, max: 20 }), fc.boolean(), (b, by, sideways) => {
+      const moved = sideways ? { ...b, left: b.left + by, right: b.right + by } : { ...b, top: b.top + by, bottom: b.bottom + by };
+      assert.equal(f(b, moved, by - 1), false);
+      assert.equal(f(b, moved, by), true);
+    })),
+    "a larger tolerance never rejects what a smaller one accepted": (f) => assertProperty(fc.property(boxOf, boxOf, slack, slack, (a, b, x, y) => {
+      const [small, large] = x <= y ? [x, y] : [y, x];
+      return !f(a, b, small) || f(a, b, large);
+    })),
+    "returns false outside the domain": (f) => {
+      for (const bad of BAD_BOXES) {
+        assert.equal(f(bad, UNIT, 1), false, JSON.stringify(bad));
+        assert.equal(f(UNIT, bad, 1), false, JSON.stringify(bad));
+      }
+      for (const tol of [-1, NaN, Infinity, "1", null, undefined]) assert.equal(f(UNIT, UNIT, tol), false, String(tol));
+      assert.equal(f(UPSIDE_DOWN, UNIT, 10), false, "an upside down box is not a box, even when its edges are close");
+    },
+  },
+  overlapArea: {
+    "is the number of unit cells both boxes cover": (f) => assertProperty(fc.property(boxOf, boxOf, (a, b) => f(a, b) === cellsInBoth(a, b))),
+    "does not depend on which box is called first": (f) => assertProperty(fc.property(boxOf, boxOf, (a, b) => f(a, b) === f(b, a))),
+    "a box overlaps itself by its own area": (f) => assertProperty(fc.property(boxOf, (b) => f(b, { ...b }) === areaOf(b))),
+    "is 0 for boxes apart in x, apart in y, or apart in both": (f) => assertProperty(fc.property(boxOf, fc.integer({ min: 0, max: 20 }), fc.integer({ min: 0, max: 20 }), fc.constantFrom("x", "y", "both"), (a, gapX, gapY, where) => {
+      const dx = a.right - a.left + gapX;
+      const dy = a.bottom - a.top + gapY;
+      const b = where === "x" ? { ...a, left: a.left + dx, right: a.right + dx } : where === "y" ? { ...a, top: a.top + dy, bottom: a.bottom + dy } : { left: a.left + dx, right: a.right + dx, top: a.top + dy, bottom: a.bottom + dy };
+      assert.equal(f(a, b), 0);
+      assert.equal(f(b, a), 0);
+    })),
+    "boxes that only share an edge or a corner do not overlap": (f) => {
+      assert.equal(f(UNIT, { left: 10, top: 0, right: 20, bottom: 10 }), 0);
+      assert.equal(f(UNIT, { left: 0, top: 10, right: 10, bottom: 20 }), 0);
+      assert.equal(f(UNIT, { left: 10, top: 10, right: 20, bottom: 20 }), 0);
+    },
+    "a box inside another overlaps by its own area": (f) => assertProperty(fc.property(boxOf, fc.integer({ min: 0, max: 10 }), fc.integer({ min: 0, max: 10 }), (outer, a, b) => {
+      const inner = { left: outer.left + Math.min(a, outer.right - outer.left), top: outer.top + Math.min(b, outer.bottom - outer.top), right: outer.right, bottom: outer.bottom };
+      assert.equal(f(outer, inner), areaOf(inner));
+    })),
+    "is never more than the smaller box": (f) => assertProperty(fc.property(boxOf, boxOf, (a, b) => f(a, b) <= Math.min(areaOf(a), areaOf(b)))),
+    "pinned: the unit box and a box offset by 4 and 6": (f) => {
+      assert.equal(f(UNIT, { left: 4, top: 6, right: 14, bottom: 16 }), 24);
+      assert.equal(f(UNIT, { left: -4, top: -6, right: 6, bottom: 4 }), 24);
+      assert.equal(f({ left: 0, top: 0, right: 30, bottom: 2 }, { left: 5, top: -10, right: 7, bottom: 10 }), 4);
+    },
+    "returns 0 outside the domain": (f) => {
+      for (const bad of BAD_BOXES) {
+        assert.equal(f(bad, UNIT), 0, JSON.stringify(bad));
+        assert.equal(f(UNIT, bad), 0, JSON.stringify(bad));
+      }
+    },
+  },
+  containsRect: {
+    "a box contains itself, with no tolerance": (f) => assertProperty(fc.property(boxOf, (b) => f(b, { ...b }, 0) === true)),
+    "agrees with the edge by edge comparison": (f) => assertProperty(fc.property(boxOf, boxOf, slack, (outer, inner, tol) => {
+      const expected = inner.left >= outer.left - tol && inner.top >= outer.top - tol && inner.right <= outer.right + tol && inner.bottom <= outer.bottom + tol;
+      assert.equal(f(outer, inner, tol), expected);
+    })),
+    "two boxes that contain each other with no tolerance are the same box": (f) => assertProperty(fc.property(boxOf, boxOf, (a, b) => {
+      assert.equal(f(a, b, 0) && f(b, a, 0), EDGE_NAMES.every((edge) => a[edge] === b[edge]));
+    })),
+    "a box shrunk on every side is contained, and not the other way round when it is smaller": (f) => assertProperty(fc.property(boxOf, fc.integer({ min: 1, max: 10 }), (b, by) => {
+      fc.pre(b.right - b.left >= 2 * by && b.bottom - b.top >= 2 * by);
+      const inner = { left: b.left + by, top: b.top + by, right: b.right - by, bottom: b.bottom - by };
+      assert.equal(f(b, inner, 0), true);
+      assert.equal(f(inner, b, 0), false);
+    })),
+    "stays true while every edge sticks out by no more than the tolerance": (f) => assertProperty(fc.property(boxOf, slack, fc.nat(), (b, tol, pick) => {
+      assert.equal(f(b, grown(b, EDGE_NAMES[pick % 4], tol), tol), true);
+    })),
+    "turns false once one edge, whichever it is, sticks out by more than the tolerance": (f) => assertProperty(fc.property(boxOf, slack, fc.integer({ min: 0, max: 3 }), (b, tol, which) => {
+      assert.equal(f(b, grown(b, EDGE_NAMES[which], tol + 1), tol), false);
+    })),
+    "a box that only overlaps is not contained": (f) => assertProperty(fc.property(boxOf, fc.integer({ min: 1, max: 10 }), (b, by) => {
+      assert.equal(f(b, { ...b, right: b.right + by, left: b.left + by }, 0), false);
+    })),
+    "a larger tolerance never rejects what a smaller one accepted": (f) => assertProperty(fc.property(boxOf, boxOf, slack, slack, (a, b, x, y) => {
+      const [small, large] = x <= y ? [x, y] : [y, x];
+      return !f(a, b, small) || f(a, b, large);
+    })),
+    "returns false outside the domain": (f) => {
+      for (const bad of BAD_BOXES) {
+        assert.equal(f(bad, UNIT, 1), false, JSON.stringify(bad));
+        assert.equal(f(UNIT, bad, 1), false, JSON.stringify(bad));
+      }
+      for (const tol of [-1, NaN, Infinity, "1", null, undefined]) assert.equal(f(UNIT, UNIT, tol), false, String(tol));
+    },
+  },
+  orderedNonDecreasing: {
+    "agrees with sorting when no tolerance is allowed": (f) => assertProperty(fc.property(ladder, (list) => {
+      const sorted = [...list].sort((a, b) => a - b);
+      assert.equal(f(list, 0), list.every((value, at) => value === sorted[at]));
+    })),
+    "a sorted list is ordered whatever the tolerance": (f) => assertProperty(fc.property(ladder, slack, (list, tol) => f([...list].sort((a, b) => a - b), tol) === true)),
+    "a list of one value is ordered": (f) => assertProperty(fc.property(fc.integer({ min: -1000, max: 1000 }), slack, (value, tol) => f([value], tol) === true)),
+    "a strictly falling list of two or more is not": (f) => assertProperty(fc.property(fc.uniqueArray(fc.integer({ min: -50, max: 50 }), { minLength: 2, maxLength: 10 }), (list) => {
+      assert.equal(f([...list].sort((a, b) => b - a), 0), false);
+    })),
+    "a drop of exactly the tolerance is allowed and one more is not": (f) => assertProperty(fc.property(fc.integer({ min: -50, max: 50 }), slack, (top, tol) => {
+      assert.equal(f([top - 10, top, top - tol], tol), true);
+      assert.equal(f([top - 10, top, top - tol - 1], tol), false);
+    })),
+    "small drops do not add up to a forgiven one: each value is held to the largest before it": (f) => assertProperty(fc.property(fc.integer({ min: -50, max: 50 }), fc.integer({ min: 1, max: 12 }), (top, tol) => {
+      assert.equal(f([top, top - tol, top - 2 * tol], tol), false);
+      assert.equal(f([top, top - tol, top - tol], tol), true);
+    })),
+    "appending a value no smaller than the largest keeps a list ordered": (f) => assertProperty(fc.property(ladder, slack, fc.nat(30), (list, tol, more) => {
+      fc.pre(f(list, tol));
+      assert.equal(f([...list, Math.max(...list) + more], tol), true);
+    })),
+    "a larger tolerance never rejects what a smaller one accepted": (f) => assertProperty(fc.property(ladder, slack, slack, (list, x, y) => {
+      const [small, large] = x <= y ? [x, y] : [y, x];
+      return !f(list, small) || f(list, large);
+    })),
+    "pinned: the comfortable density that is tighter than the compact one": (f) => {
+      assert.equal(f([32, 40, 48], 0.5), true);
+      assert.equal(f([40, 40, 48], 0.5), true);
+      assert.equal(f([32, 48, 40], 0.5), false);
+      assert.equal(f([32, 31.6, 40], 0.5), true);
+      assert.equal(f([32, 31.4, 40], 0.5), false);
+    },
+    "returns false outside the domain": (f) => {
+      for (const list of [[], [1, NaN], [NaN], [1, Infinity], [-Infinity, 1], ["1", 2], [1, null], [1, undefined], null, undefined, 3, "123", { length: 2, 0: 1, 1: 2 }]) assert.equal(f(list, 0), false, JSON.stringify(list));
+      for (const tol of [-1, NaN, Infinity, "1", null, undefined]) assert.equal(f([1, 2], tol), false, String(tol));
+    },
+  },
 };
 
 const radius = fc.double({ min: 0, max: 1000, noNaN: true });
@@ -508,6 +670,66 @@ const mutants = {
     "domain: steps counted as ease out": (text) => (/^steps\(/i.test(String(text).trim()) ? true : real.easesOut(text)),
     "domain: throws on a non-string": (text) => { if (typeof text !== "string") throw new TypeError("not a string"); return real.easesOut(text); },
   },
+  rectsEqual: {
+    "the left and right edges only": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : real.rectsEqual({ ...a, top: 0, bottom: 0 }, { ...b, top: 0, bottom: 0 }, tol)),
+    "the top and bottom edges only": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : real.rectsEqual({ ...a, left: 0, right: 0 }, { ...b, left: 0, right: 0 }, tol)),
+    "the size only, not the place": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : real.rectsEqual({ left: 0, top: 0, right: a.right - a.left, bottom: a.bottom - a.top }, { left: 0, top: 0, right: b.right - b.left, bottom: b.bottom - b.top }, tol)),
+    "the left edge only": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : real.rectsEqual({ ...UNIT, left: a.left }, { ...UNIT, left: b.left }, tol)),
+    "the top left corner only": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : Math.abs(a.left - b.left) <= tol && Math.abs(a.top - b.top) <= tol),
+    "the tolerance is ignored": (a, b) => real.rectsEqual(a, b, 0),
+    "the tolerance is doubled": (a, b, tol) => real.rectsEqual(a, b, tol * 2),
+    "the tolerance excludes its boundary": (a, b, tol) => real.rectsEqual(a, b, tol) && !(tol > 0 && EDGE_NAMES.some((edge) => Math.abs(a[edge] - b[edge]) === tol)),
+    "the differences are added up": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : EDGE_NAMES.reduce((sum, edge) => sum + Math.abs(a[edge] - b[edge]), 0) <= tol),
+    "one edge within the tolerance is enough": (a, b, tol) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.rectsEqual(a, b, tol) : EDGE_NAMES.some((edge) => Math.abs(a[edge] - b[edge]) <= tol)),
+    "domain: a missing tolerance is 0": (a, b, tol) => real.rectsEqual(a, b, tol === undefined ? 0 : tol),
+    "domain: an upside down box accepted": (a, b, tol) => (a && b && a.right < a.left ? EDGE_NAMES.every((edge) => Math.abs(a[edge] - b[edge]) <= tol) : real.rectsEqual(a, b, tol)),
+    "domain: a negative tolerance read as its size": (a, b, tol) => real.rectsEqual(a, b, tol < 0 ? -tol : tol),
+    "domain: throws on a missing box": (a, b, tol) => { if (a == null || b == null) throw new TypeError("no box"); return real.rectsEqual(a, b, tol); },
+  },
+  overlapArea: {
+    "the signed extents multiplied, so boxes apart in both axes overlap": (a, b) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.overlapArea(a, b) : (Math.min(a.right, b.right) - Math.max(a.left, b.left)) * (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))),
+    "the width of the overlap only": (a, b) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.overlapArea(a, b) : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))),
+    "the width and the height added": (a, b) => { const area = real.overlapArea(a, b); return area === 0 ? 0 : Math.min(a.right, b.right) - Math.max(a.left, b.left) + Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); },
+    "the smaller box whenever they touch at all": (a, b) => { const area = real.overlapArea(a, b); return area === 0 ? 0 : Math.min(areaOf(a), areaOf(b)); },
+    "the union's bounding box": (a, b) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.overlapArea(a, b) : real.overlapArea(a, b) === 0 ? 0 : (Math.max(a.right, b.right) - Math.min(a.left, b.left)) * (Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top))),
+    "the first box's area whenever they overlap": (a, b) => (real.overlapArea(a, b) === 0 ? 0 : areaOf(a)),
+    "the overlap counted from the first box's own edges": (a, b) => (BAD_BOXES.includes(a) || BAD_BOXES.includes(b) ? real.overlapArea(a, b) : Math.max(0, Math.min(a.right, b.right) - a.left) * Math.max(0, Math.min(a.bottom, b.bottom) - a.top)),
+    "a shared edge counts as overlapping one cell": (a, b) => { const area = real.overlapArea(a, b); return area === 0 && !BAD_BOXES.includes(a) && !BAD_BOXES.includes(b) && a.right === b.left && a.top < b.bottom && b.top < a.bottom ? 1 : area; },
+    "domain: an upside down box accepted": (a, b) => (a && b && Number.isFinite(a.left) && a.right < a.left ? real.overlapArea({ ...a, right: a.left }, b) + 1 : real.overlapArea(a, b)),
+    "domain: throws on a missing box": (a, b) => { if (a == null || b == null) throw new TypeError("no box"); return real.overlapArea(a, b); },
+  },
+  containsRect: {
+    "the boxes swapped": (outer, inner, tol) => real.containsRect(inner, outer, tol),
+    "any overlap counts": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : real.overlapArea(outer, inner) > 0),
+    "the top left corner only": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.left >= outer.left - tol && inner.top >= outer.top - tol),
+    "the bottom right corner only": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.right <= outer.right + tol && inner.bottom <= outer.bottom + tol),
+    "the horizontal edges only": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.left >= outer.left - tol && inner.right <= outer.right + tol),
+    "the size only, not the place": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.right - inner.left <= outer.right - outer.left + tol && inner.bottom - inner.top <= outer.bottom - outer.top + tol),
+    "the tolerance is ignored": (outer, inner) => real.containsRect(outer, inner, 0),
+    "the tolerance shrinks the outer box": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.left >= outer.left + tol && inner.top >= outer.top + tol && inner.right <= outer.right - tol && inner.bottom <= outer.bottom - tol),
+    "the tolerance is doubled": (outer, inner, tol) => real.containsRect(outer, inner, tol * 2),
+    "the edges must be strictly inside": (outer, inner, tol) => (BAD_BOXES.includes(outer) || BAD_BOXES.includes(inner) || !(tol >= 0) ? real.containsRect(outer, inner, tol) : inner.left > outer.left - tol && inner.top > outer.top - tol && inner.right < outer.right + tol && inner.bottom < outer.bottom + tol),
+    "domain: a missing tolerance is 0": (outer, inner, tol) => real.containsRect(outer, inner, tol === undefined ? 0 : tol),
+    "domain: a NaN edge passes": (outer, inner, tol) => (outer && inner && [outer, inner].some((b) => Number.isNaN(b.left)) ? true : real.containsRect(outer, inner, tol)),
+    "domain: throws on a missing box": (outer, inner, tol) => { if (outer == null || inner == null) throw new TypeError("no box"); return real.containsRect(outer, inner, tol); },
+  },
+  orderedNonDecreasing: {
+    "each value against the one before only, so small drops add up": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? list.every((value, at) => at === 0 || value >= list[at - 1] - tol) : real.orderedNonDecreasing(list, tol)),
+    "strictly increasing": (list, tol) => real.orderedNonDecreasing(list, tol) && (!Array.isArray(list) || list.every((value, at) => at === 0 || value !== list[at - 1] || tol > 0)),
+    "non-increasing instead": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? list.every((value, at) => at === 0 || value <= list[at - 1] + tol) : real.orderedNonDecreasing(list, tol)),
+    "the first against the last only": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? list[list.length - 1] >= list[0] - tol : real.orderedNonDecreasing(list, tol)),
+    "the first two values only": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? real.orderedNonDecreasing(list.slice(0, 2), tol) : real.orderedNonDecreasing(list, tol)),
+    "the last value is not read": (list, tol) => (Array.isArray(list) && list.length > 1 && list.every(Number.isFinite) && tol >= 0 ? real.orderedNonDecreasing(list.slice(0, -1), tol) : real.orderedNonDecreasing(list, tol)),
+    "the tolerance is ignored": (list) => real.orderedNonDecreasing(list, 0),
+    "the tolerance is doubled": (list, tol) => real.orderedNonDecreasing(list, tol * 2),
+    "the tolerance excludes its boundary": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? list.every((value, at) => value > Math.max(...list.slice(0, at + 1)) - tol || at === 0 || value >= Math.max(...list.slice(0, at)) ) && real.orderedNonDecreasing(list, tol) && !list.some((value, at) => at > 0 && tol > 0 && value === Math.max(...list.slice(0, at)) - tol) : real.orderedNonDecreasing(list, tol)),
+    "the smallest value first, ignoring the order": (list, tol) => (Array.isArray(list) && list.length && list.every(Number.isFinite) && tol >= 0 ? Math.min(...list) === list[0] || list[0] - Math.min(...list) <= tol : real.orderedNonDecreasing(list, tol)),
+    "domain: an empty list is ordered": (list, tol) => (Array.isArray(list) && !list.length && tol >= 0 ? true : real.orderedNonDecreasing(list, tol)),
+    "domain: a NaN value is skipped": (list, tol) => (Array.isArray(list) && list.some(Number.isNaN) ? real.orderedNonDecreasing(list.filter((value) => !Number.isNaN(value)), tol) : real.orderedNonDecreasing(list, tol)),
+    "domain: a missing tolerance is 0": (list, tol) => real.orderedNonDecreasing(list, tol === undefined ? 0 : tol),
+    "domain: a negative tolerance accepted": (list, tol) => (tol < 0 ? Array.isArray(list) && list.length > 0 && list.every(Number.isFinite) && list.every((value, at) => at === 0 || value >= list[at - 1]) : real.orderedNonDecreasing(list, tol)),
+    "domain: throws on a missing list": (list, tol) => { if (list == null) throw new TypeError("no list"); return real.orderedNonDecreasing(list, tol); },
+  },
 };
 
 // Recorded by running the test with each mutant on 2026-12-06 (seed 406): the property that rejects
@@ -546,7 +768,23 @@ const mutants = {
 //                ease-in-out, linear, ease-in count, ease does not count -> "pinned: the keyword table" (only)
 //                case sensitive, does not trim -> "reads case and spacing" (only); an equal speed counts -> "a curve with equal end speeds ..."
 //                domain: x beyond 1, steps counted, throws on a non-string -> "returns false outside the domain" (only)
-// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed.)
+//   rectsEqual   left and right only, top and bottom only, the size only, the left edge only, the top left corner only, tolerance ignored or doubled,
+//                differences added up, one edge enough -> "agrees with the edge by edge comparison"; size only -> "a box of the same size in another place ..."
+//                tolerance excludes its boundary -> "stays true while every edge moves by no more than the tolerance" and "a box of the same size ..."
+//                domain: missing tolerance read as 0, an upside down box, a negative tolerance read as its size, throws on a missing box -> "returns false outside the domain" (only)
+//   overlapArea  signed extents multiplied (boxes apart in both axes overlap) -> "is 0 for boxes apart in x, apart in y, or apart in both" and "is never more than the smaller box"
+//                width only, width plus height, smaller box, bounding box of the union, the first box's area, counted from the first box's edges, a shared edge
+//                counts -> "is the number of unit cells both boxes cover" (all of them) and "a box inside another ..."
+//                domain: an upside down box, throws on a missing box -> "returns 0 outside the domain" (only)
+//   containsRect the boxes swapped, top left only, bottom right only, horizontal edges only, size only, tolerance ignored, shrunk or doubled
+//                -> "agrees with the edge by edge comparison"; any overlap counts -> "a box that only overlaps is not contained" and seven more
+//                strictly inside -> "stays true while every edge sticks out ..." and "a box contains itself"
+//                domain: missing tolerance read as 0, a NaN edge, throws on a missing box -> "returns false outside the domain" (only)
+//   orderedNonDecreasing  each value against the one before only (small drops add up) -> "small drops do not add up to a forgiven one ..." (only)
+//                strictly increasing, non-increasing, first against last, first two only, last not read, smallest first -> "agrees with sorting ..." and "pinned: ..."
+//                tolerance ignored, doubled, or excluding its boundary -> "a drop of exactly the tolerance is allowed and one more is not"
+//                domain: empty list ordered, a NaN skipped, missing or negative tolerance, throws on a missing list -> "returns false outside the domain" (only)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08.)
 
 // ---------- tests ----------
 
@@ -575,8 +813,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the nine functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "overshoot", "reserve", "retraces", "stepContinuity"]);
+test("the module exports the thirteen functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "orderedNonDecreasing", "overlapArea", "overshoot", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {

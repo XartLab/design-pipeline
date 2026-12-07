@@ -65,6 +65,8 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 .tight p { margin: 0; }
 /* audit.neutral-gray (declared .tight): a blue-tinted surface where a neutral grey was meant. */
 .tight { background: #e0ecff; }
+/* audit.metamorphic (declared .tight): the dense theme adds padding, so the box moves when the theme changes. */
+[data-theme="dense"] .tight { padding: 12px; }
 /* audit.last-line (declared .orphan): a break leaves one character on the last line. */
 .orphan { margin: 0 0 16px; }
 /* audit.line-length and audit.line-height (declared .prose): 1100px lines set solid. */

@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover` and `audit.transition-continuity` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity` and `audit.metamorphic` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -331,8 +331,8 @@ by script per frame cannot be seeked), when a transform remains at the end of an
 when an easing is not a keyword or `cubic-bezier()`. A selector that matches nothing fails. The page
 is put back in a `finally`: every attribute, focus, animations the check started cancelled, endless
 animations held and run again. Running animations that end, left by an earlier reading, are taken
-to their end first. It is the third check that changes the page and runs after `audit.overlay-room`,
-last. A CSS-only `:hover` rule is not sent by script and reads as no transition; declare the click or
+to their end first. It is the third check that changes the page and runs after `audit.overlay-room`;
+`audit.metamorphic` runs after it, last. A CSS-only `:hover` rule is not sent by script and reads as no transition; declare the click or
 focus the page listens to.
 
 Only the first wave is read: an animation a handler starts when another ends, or one a script adds
@@ -351,3 +351,51 @@ or mirror its entrance (retrace): the two cannot both hold, so `retrace` is neve
 and total motion budget; materials, blur and layered effects (V-10a, V-13a, V-13b, V-18d, V-21b);
 elasticity.
 
+## Box relations (`rectsEqual`, `overlapArea`, `containsRect`, `orderedNonDecreasing`)
+
+Four more pure functions in `tools/room-model/room-model.cjs`, with the same reading rules (a neutral
+value, never a throw, outside the domain). A *box* is `{ left, top, right, bottom }` (what
+`getBoundingClientRect` reads) with `right >= left` and `bottom >= top`; a tolerance is 0 or more and has
+no default.
+
+| Function | Input | Answer |
+| --- | --- | --- |
+| `rectsEqual(a, b, tol)` | two boxes, `tol` 0 or more | true when every edge of `b` is within `tol` of the same edge of `a` |
+| `overlapArea(a, b)` | two boxes | the area of their intersection; 0 when they are apart or only share an edge or a corner |
+| `containsRect(outer, inner, tol)` | two boxes, `tol` 0 or more | true when `inner` lies inside `outer` grown by `tol` on every edge |
+| `orderedNonDecreasing(values, tol)` | a non-empty list of finite numbers, `tol` 0 or more | true when no value is more than `tol` below the largest value before it (the running maximum, so a slow drift of small drops is not forgiven); one value is ordered; an empty list is false |
+
+Class: Property (fast-check properties with a cell-counting oracle for `overlapArea`, and mutants a
+property must reject; `tests/room-model.test.cjs`).
+
+## `audit.metamorphic`
+
+The measured counterpart: the page is compared with itself under a change the probe declares
+(metamorphic testing: a relation between two runs where no run has an absolute answer). Declare
+`declare.metamorphic` in an audit probe as a list of one to twenty `{ "relation": ... }` entries; every key
+of a relation is required, and the attribute values and the strings are the probe's own: the audit has no
+list of themes, densities, languages or test strings.
+
+| Relation | Keys | Holds when |
+| --- | --- | --- |
+| `theme-invariant` | `selector`, `attribute`, `values` (two to eight, distinct) | setting `attribute` on the root element to each value, every match of `selector` has the same box (`rectsEqual`) for every pair of values; the finding names the first element that differs, the two values and both boxes, and counts the others |
+| `idempotent` | `selector` | reading the boxes of every match, forcing a reflow, reading again and, two animation frames later, once more gives the same boxes; it catches a layout that depends on a measurement taken while the page lays out (a `ResizeObserver` or `requestAnimationFrame` handler that resizes what it measures) |
+| `text-fits` | `selector`, `texts` (one to eight), `container` | with the text of every visible match replaced by each string in `texts`, each match lies inside its container (`containsRect`; the container is the nearest ancestor that matches `container`) and overlaps no other match with the same parent (`overlapArea`, by more than the slack in both directions); the finding names the text and the area. A transform on the container, a match that contains another match, or no visible match is indeterminate; a match with no container above it fails |
+| `density-ordered` | `selector`, `attribute`, `values` (two to eight, most compact first), `metric` (`height`, `gap` or `padding`) | setting `attribute` on the root to each value in that order, the metric of every match is non-decreasing (`orderedNonDecreasing`); `height` is the box height, `gap` is `row-gap` and `column-gap`, `padding` is the four sides, and every one of them is its own series, so a density that grows the top padding and shrinks the left one fails on the left. `normal` is 0 in a flex or grid container; anywhere else, or a value that is not a length in px, is indeterminate |
+
+The slack is `tolerances.roomPx`, 0.5 px, and is not overridable. Motion is switched off for the
+reading, fonts are awaited, and a transform on a measured element is read as it is (the box is what is
+compared). A selector that matches nothing fails, and so does a `container` with no match above an
+element. The check is the fourth that changes the page and runs after `audit.transition-continuity`,
+last. The page is put back in a `finally`: every attribute of every element, the replaced text (the
+same child nodes, so the markup is byte for byte what it was) and the style sheet that switches motion off.
+
+Fix: change only paint under a theme; let text wrap, shrink or truncate inside its box, and give flex and
+grid children `min-width: 0`; do not size a box from a measurement of itself; make each density step
+roomier than the one before. Class: Measured. Whether the page looks right under the change stays
+Visual and reads "not verified".
+
+Not decided, so not implemented (and so not defaulted): any theme, density or language list; any
+string; a tolerance other than the 0.5 px room slack; relations across viewports (viewport widening needs
+two passes of the driver and is a later change); a `text-fits` sibling in another parent (declare the
+parent's elements as the selector); and the metrics beyond height, gap and padding.
