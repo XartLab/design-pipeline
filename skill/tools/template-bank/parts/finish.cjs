@@ -18,7 +18,7 @@ const params = {
   scan: { min: 0, max: 1, default: 0.11 },        // darkness of the scan lines
   scanPitch: { min: 2, max: 80, default: 11 },    // px between scan lines
   vignette: { min: 0, max: 1, default: 0.78 },    // darkness of the corners
-  dust: { min: 0, max: 1, default: 0.13 },        // brightness of the dust patches and grain
+  dust: { min: 0, max: 1, default: 0.085 },        // brightness of the dust patches and grain
 };
 
 const key = (d) => d.m.id.replace(/[^a-z0-9]+/gi, "-");

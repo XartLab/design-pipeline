@@ -1,6 +1,6 @@
 "use strict";
 
-// Concentric rings laid on a ground plane and projected to the screen: full or segmented rings,
+// Concentric rings laid on a ground plane and projected to the screen: a floor grid, full or segmented rings,
 // dashed rings, radial ticks, spokes, small triangles riding a ring and a flat centre mark. The plane
 // tilts away from the viewer by `tilt` degrees; `perspective` (0 = orthographic) shrinks the far side.
 // Radii and lengths are canvas pixels in the plane; stroke widths stay screen pixels.
@@ -79,6 +79,29 @@ function spokesPaths(P, s) {
   return out;
 }
 
+// A square grid on the plane around the centre: { pitch, extent, weight, role, opacity, bands }. Lines
+// fade outwards in `bands` steps of opacity, so the floor thins towards the horizon. Returns one path
+// per band, nearest first.
+function floorPaths(P, f) {
+  const bands = Math.max(1, f.bands || 4);
+  const out = Array.from({ length: bands }, () => []);
+  const n = Math.floor(f.extent / f.pitch);
+  const step = f.pitch / 2;
+  const far = P.reach(Math.PI / 2, f.extent); // how far towards the viewer the plane stays in front
+  const piece = (a, b) => {
+    const r = Math.hypot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    if (r > f.extent || Math.max(a[1], b[1]) > far) return;
+    out[Math.min(bands - 1, Math.floor((r / f.extent) * bands))].push(polyline([P(a[0], a[1]), P(b[0], b[1])], false));
+  };
+  for (let i = -n; i <= n; i += 1) {
+    for (let t = -f.extent; t < f.extent - 1e-6; t += step) {
+      piece([i * f.pitch, t], [i * f.pitch, t + step]);
+      piece([t, i * f.pitch], [t + step, i * f.pitch]);
+    }
+  }
+  return out.map((paths) => paths.join(""));
+}
+
 // Filled triangles riding a ring and pointing along it: { r, count, size, role, phase }
 function trianglesPath(P, t) {
   return Array.from({ length: t.count }, (_, k) => {
@@ -98,11 +121,15 @@ function markPaths(cx, cy, { kind, size, spin }) {
   return kind === "hexagram" ? { fill, outline: polyline(tri(size * 0.75, spin + 180), true) } : { fill };
 }
 
-// The whole set. opts: { cx, cy, ref, tilt, perspective, glow, glowRadius, rings: [...], ticks, spokes,
+// The whole set. opts: { cx, cy, ref, tilt, perspective, glow, glowRadius, floor, rings: [...], ticks, spokes,
 // triangles, mark: { kind, size, spin, role, outlineRole, weight } }
 function draw(d, box, opts = {}) {
   const o = partOptions("rings", params, opts);
   const P = projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, perspective: o.perspective, ref: opts.ref || Math.min(box[2], box[3]) / 4 });
+  if (opts.floor?.pitch > 0 && opts.floor.extent > 0) {
+    const bands = floorPaths(P, opts.floor);
+    bands.forEach((path, k) => { if (path) stroke(d, path, { role: opts.floor.role, weight: opts.floor.weight, opacity: (opts.floor.opacity ?? 0.7) * (1 - k / bands.length) }, "floor"); });
+  }
   if (opts.spokes?.count > 0) {
     const { thin, heavy } = spokesPaths(P, opts.spokes);
     if (thin.length) stroke(d, thin.join(""), opts.spokes, "spokes");

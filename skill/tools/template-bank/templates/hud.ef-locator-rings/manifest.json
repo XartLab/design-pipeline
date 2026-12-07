@@ -4,7 +4,7 @@
   "kind": "component",
   "family": "hud",
   "title": "Locator rings on a chart: segmented outer ring, white inner ring, broken and dashed rings, centre mark, route arcs and links, over a chart ground or haze, with a filmed-screen finish",
-  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. The default is the whole filmed screen (chart ground, routes, links, finish); state bare is the rings alone on a flat ground, and with ground=none on a transparent one, to lay over the caller's own picture.",
+  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. The default is the whole filmed screen (chart ground, routes, links, finish); state tilted lays the rings on a floor grid in perspective; state bare is the rings alone, large, on a transparent ground, to lay over the caller's own picture.",
   "canvas": {
     "width": 1920,
     "height": 1080
@@ -43,12 +43,20 @@
       "type": "enum",
       "values": [
         "chart",
+        "floor",
         "haze",
         "none"
       ],
       "default": "chart",
       "class": "decoration",
-      "note": "what lies under the rings: the chart ground (texture.ef-chart-ground at its defaults), a torn smoky haze, or nothing"
+      "note": "what lies under the rings: the chart ground (texture.ef-chart-ground at its defaults), a square floor grid on the rings' own plane (it tilts with them), a torn smoky haze, or nothing"
+    },
+    "floor_pitch": {
+      "default": 0.75,
+      "min": 0.2,
+      "max": 4,
+      "class": "proportion",
+      "note": "floor grid pitch, share of R (backdrop floor)"
     },
     "cx": {
       "default": 0.5,
@@ -389,7 +397,8 @@
     "route direction": "route_heading",
     "links to end markers": "links",
     "spoke irregularity": "spoke_jitter",
-    "bloom, soft edges, colour fringe, scan lines, dust and vignette": "finish"
+    "bloom, soft edges, colour fringe, scan lines, dust and vignette": "finish",
+    "floor grid pitch": "floor_pitch"
   },
   "states": {
     "flat": {
@@ -429,21 +438,23 @@
       "ticks": 28,
       "tick_r": 1.6,
       "tick_length": 0.1,
-      "spokes": 22,
+      "spokes": 16,
       "spoke_length": 7,
       "range": 3,
       "mark": "triangle",
       "mark_spin": -90,
-      "backdrop": "haze",
+      "backdrop": "floor",
       "routes": 0,
       "links": 0,
-      "spoke_jitter": 0.85
+      "spoke_jitter": 0.8
     },
     "bare": {
       "backdrop": "none",
+      "ground": "none",
       "routes": 0,
       "links": 0,
-      "finish": 0
+      "finish": 0,
+      "radius": 0.36
     }
   },
   "provenance": {
