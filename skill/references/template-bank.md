@@ -129,7 +129,10 @@ the same check measures it. Lay several over each other, or under a layout, to b
   vignette) through `parts/finish.cjs` and a `finish` parameter (0 = the clean vector drawing). A
   `fixed:` part that names that look is a load error. What glows lights its surroundings: the ground
   is drawn first, `parts/light.cjs` shades it and opens it up again around each light, and the
-  emitters go on top (a `light` parameter, 0 = off). A component that sits on another one lays it
+  emitters go on top (a `light` parameter, 0 = off). A plane seen at an angle is seen through a
+  lens: `parts/rings.cjs` projects with a camera (`fov`, 0 = orthographic), so near parts grow, far
+  parts shrink and what lies behind the lens is cut off. Tune the look against numbers read from the
+  shot (brightness by distance, halo width, spread of the dark values), not by eye alone. A component that sits on another one lays it
   underneath by calling that layout's `layers(d, params)`, and keeps a bare state (no
   backdrop, `finish` 0; `ground=none` makes it transparent) for callers who overlay it on their own picture.
 - **Confidence.** `provenance.confidence` is `measured` or `estimated`; `spec.md` lists which numbers

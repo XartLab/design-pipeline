@@ -5,17 +5,16 @@
 // spokes, radial ticks and a wide range ring. Every radius is a share of the outer radius R, which is a
 // share of the short side S; weights are px at a 1080 short side. spin and progress are the motion.
 // Under the rings sits a backdrop (the chart ground, a floor grid on the rings' own plane, a torn haze,
-// or nothing). The rings and a few lit markers are lights: the backdrop is shaded down and comes back
-// to full brightness around them. Then come route lines through the centre and links out to small end
-// markers; the filmed-screen finish wraps all of it. With depth the rings sit on a bowl, the widest
-// floating highest, so the set reads as sunk into the ground.
+// or nothing). The rings are a light: the backdrop is shaded towards black and comes back to full
+// brightness in a wide soft pool around them. Then come route lines through the centre and links out
+// to small end markers; the filmed-screen finish wraps all of it. Tilted, the set is seen through a
+// lens (fov), and with depth the rings sit on a bowl, the widest floating highest and nearest the
+// lens, so the set reads as sunk into the ground.
 
 const rings = require("../../parts/rings.cjs");
 const routes = require("../../parts/routes.cjs");
 const haze = require("../../parts/haze.cjs");
 const light = require("../../parts/light.cjs");
-const markers = require("../../parts/markers.cjs");
-const { hash } = require("../../parts/contours.cjs");
 const finish = require("../../parts/finish.cjs");
 const chart = require("../texture.ef-chart-ground/layout.cjs");
 const chartParams = require("../texture.ef-chart-ground/manifest.json").params;
@@ -30,30 +29,20 @@ module.exports = function layout(d) {
   const cx = p.cx * W;
   const cy = p.cy * H;
   const box = [0, 0, W, H];
-  const view = { cx, cy, ref: Math.max(R, p.range * R), base: p.inner * R, tilt: p.tilt, perspective: p.perspective, depth: p.depth * R, skew: p.skew };
+  const view = { cx, cy, ref: Math.max(R, p.range * R), base: p.inner * R, tilt: p.tilt, fov: p.fov, depth: p.depth * R, skew: p.skew };
+  const P = rings.projector({ ...view, box });
   finish.draw(d, box, { amount: p.finish, unit: u, seed: d.seed }, () => {
-  let candidates = [];
   if (p.backdrop === "chart") {
     // the grid passes through the canvas centre; pan it so the rings sit off the crossing, as filmed
-    candidates = chart.layers(d, { ...CHART, ground: p.ground, arcs: 1, arc_solid: 0, pan_x: (p.cx - 0.5) * (W / S) - 0.11, pan_y: (p.cy - 0.5) * (H / S) - 0.19 });
+    chart.layers(d, { ...CHART, ground: p.ground, arcs: 1, arc_solid: 0, pan_x: (p.cx - 0.5) * (W / S) - 0.11, pan_y: (p.cy - 0.5) * (H / S) - 0.19 });
   } else {
     if (p.ground !== "none") d.rect(0, 0, W, H, p.ground);
     if (p.backdrop === "haze") haze.draw(d, box, { seed: d.seed, role: "mark", amount: 0.4, cover: 0.48, scale: 0.6, tear: 0.12, blur: 4 * u });
     if (p.backdrop === "floor") rings.floor(d, box, { ...view, floor: { pitch: p.floor_pitch * R, extent: 11 * R, weight: Math.max(0.2, 1.4 * u), role: "grid", opacity: 0.75, bands: 5 } });
   }
-  // lit markers: the filled squares and boxes of the chart clear of the rings, in a seeded order
-  const reach = p.light_reach * R;
-  const clear = (m) => Math.hypot(m.x - cx, m.y - cy) > 1.5 * R && m.x > 0.06 * W && m.x < 0.94 * W && m.y > 0.08 * H && m.y < 0.92 * H;
-  const lit = candidates.filter((m) => (m.kind === "square" || m.kind === "box") && m.role === "mark" && clear(m))
-    .map((m, k) => ({ ...m, order: hash(k, 61, d.seed) })).sort((a, b) => a.order - b.order).slice(0, p.lit_markers);
-  if (p.light > 0 && p.ground !== "none") {
-    const flat = Math.max(0.4, Math.cos((p.tilt * Math.PI) / 180));
-    light.draw(d, box, {
-      amount: p.light, ambient: p.ambient, shadeRole: "ink",
-      lights: [{ x: cx, y: cy, r: reach, ry: reach * flat, strength: 1, role: p.ring_role }, ...lit.map((m) => ({ x: m.x, y: m.y, r: 0.42 * reach, strength: 0.85, role: "white" }))],
-    });
-  }
-  if (lit.length) markers.lit(d, lit, { size: 15 * u, weight: Math.max(0.2, 2 * u), role: "white" });
+  // the rings' light: a disc of light_reach R on the plane, as the camera sees it
+  const pool = p.light > 0 ? P.disc(p.light_reach * R) : null;
+  if (p.ground !== "none") light.draw(d, box, { amount: p.light, ambient: p.ambient, mottle: 0.7 * p.finish, unit: u, seed: d.seed, lights: pool ? [{ x: pool.x, y: pool.y, r: pool.rx, ry: pool.ry, strength: 1, role: p.ring_role }] : [] });
   if (p.routes + p.links > 0) {
     routes.draw(d, box, { seed: d.seed, cx, cy, count: p.routes, links: p.links, heading: p.route_heading, radiusMin: 2.4, radiusMax: 4.2, weight: 2.6 * u, hairline: Math.max(0.2, 1.1 * u), edge: 2.2 * u, marker: 9 * u, arrow: 22 * u });
   }
@@ -68,7 +57,7 @@ module.exports = function layout(d) {
     whole(p.inner * R, p.inner_weight * u, p.inner_role),
   ];
   rings.draw(d, [0, 0, W, H], {
-    ...view, glow: p.glow, glowRadius: Math.max(0, 10 * u),
+    ...view, glow: p.glow, glowRadius: Math.max(0, 3.5 * u),
     rings: ringSet,
     spokes: p.spokes > 0 ? { count: p.spokes, r0: p.inner * R, r1: p.spoke_length * R, weight: Math.max(0.2, 1.4 * u), role: p.line_role, phase: p.spin, opacity: 0.85, jitter: p.spoke_jitter, seed: d.seed } : null,
     ticks: p.ticks > 0 ? { count: p.ticks, r: p.tick_r * R, length: p.tick_length * R, weight: Math.max(0.2, 2 * u), role: p.line_role, phase: p.spin } : null,
@@ -78,7 +67,7 @@ module.exports = function layout(d) {
   const label = d.value("label").text;
   if (label) {
     const a = (-40 * Math.PI) / 180;
-    const [x0, y0] = [cx + R * Math.cos(a), cy + R * Math.sin(a) * Math.cos((p.tilt * Math.PI) / 180)];
+    const [x0, y0] = P.point(P.ring(R, a)) || [cx, cy];
     const [x1, y1] = [x0 + 0.35 * R, y0 - 0.35 * R];
     d.raw(`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}H${(x1 + 0.12 * R).toFixed(1)}" fill="none" stroke="${d.pal[p.inner_role]}" stroke-width="${Math.max(0.2, 1.5 * u).toFixed(1)}" data-role="${p.inner_role}" data-part="label-leader"/>`);
     const size = 0.026 * S;

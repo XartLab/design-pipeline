@@ -208,7 +208,7 @@
       "min": 0,
       "max": 1,
       "class": "decoration",
-      "note": "filmed-screen finish over every layer: bloom, soft edges, colour fringe, scan lines, dust and vignette; 0 = the clean vector drawing"
+      "note": "filmed-screen finish over every layer: a tight bloom, a soft light spread around every line, soft edges, colour fringe, slow uneven dark and light patches on the ground, scan lines, dust and vignette; 0 = the clean vector drawing"
     }
   },
   "slots": {},
