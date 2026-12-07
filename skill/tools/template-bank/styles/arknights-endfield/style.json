@@ -16,8 +16,6 @@
     "arc": { "value": "#E2E2DE", "use": "bright arcs, spokes and ticks" },
     "white": { "value": "#FAFAF5", "use": "inner locator ring" },
     "signal": { "value": "#EFF53A", "use": "fluorescent yellow of the locator and accent marks (#EFF63C, #F0F543 as filmed)" },
-    "signal_ground": { "value": "#FCFB1F", "use": "fluorescent yellow ground" },
-    "signal_line": { "value": "#D9D710", "use": "contour lines on the yellow ground" },
     "relief": { "value": "#C8C8C6", "use": "light relief ground (median of the white terrain)" },
     "ink": { "value": "#161518", "use": "halftone dots and dark marks on light grounds" }
   },

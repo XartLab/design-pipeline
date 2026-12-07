@@ -123,7 +123,7 @@ const parseWxH = (raw) => { const m = /^(\d{2,5})x(\d{2,5})$/i.exec(String(raw ?
 // What a `parts` entry stands for: a parameter, a slot (key or pattern), art the caller supplies in
 // an image layer ("art-slot"), or a part drawn fixed ("fixed:<reason>"). null when it names nothing.
 // The look of the filmed screen may not be left out as fixed: it belongs to the picked shot.
-const SCREEN_LOOK = /(glow|halo|bloom|blur|scan ?lines?|fringw*|chromatic|vignette|grain|dust|film grade|camera artefacts?)/i;
+const SCREEN_LOOK = /\b(glow|halo|bloom|blur|scan ?lines?|fring\w*|chromatic|vignette|grain|dust|film grade|camera artefacts?)\b/i;
 function partTarget(manifest, value) {
   if (typeof value !== "string") return null;
   if (value === "art-slot") return { kind: "art-slot" };

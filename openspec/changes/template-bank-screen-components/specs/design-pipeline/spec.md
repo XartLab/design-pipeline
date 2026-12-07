@@ -38,8 +38,8 @@ usage error (exit 1) that lists the declared states.
 
 #### Scenario: A state with an override
 
-- **WHEN** `template render texture.ef-contour-field --state signal --param levels=10 -o a.svg` runs
-- **THEN** the render SHALL use the `signal` preset with `levels` 10 and report `state: "signal"`.
+- **WHEN** `template render texture.ef-contour-field --state overlay --param levels=10 -o a.svg` runs
+- **THEN** the render SHALL use the `overlay` preset with `levels` 10 and report `state: "overlay"`.
 
 #### Scenario: An unknown state
 

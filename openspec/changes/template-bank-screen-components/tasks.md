@@ -30,7 +30,7 @@
 ## 3. Pilots
 
 - [x] 3.1 Palette roles for the pilots in `styles/arknights-endfield/style.json`.
-- [x] 3.2 `texture.ef-contour-field` (`dark`, `signal`), `texture.ef-chart-ground` (`grid`,
+- [x] 3.2 `texture.ef-contour-field` (`dark`, `overlay`; under the finish), `texture.ef-chart-ground` (`grid`,
   `clean`), `texture.ef-halftone-band` (`relief`), `hud.ef-locator-rings` (`flat`, `tilted`, `bare`; lays the
   chart ground, a floor grid or a haze underneath and lights it, with route arcs, links, a lens
   and the finish):

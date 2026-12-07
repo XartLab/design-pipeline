@@ -186,6 +186,8 @@ test("component manifest keys are checked at load", () => {
     [(m) => { m.parts = {}; }, /maps every measured part/],
     [(m) => { m.parts.halo = "halo_size"; }, /parts\.halo is "halo_size", which is no parameter or slot.*"art-slot" or "fixed:<reason>"/],
     [(m) => { m.parts.halo = "fixed:"; }, /parts\.halo/],
+    [(m) => { m.parts["scan lines and colour fringing"] = "fixed:camera artefacts of the film grade, not drawn"; }, /leaves the look of the filmed screen undrawn.*parts\/finish\.cjs/],
+    [(m) => { m.parts["soft edge"] = "fixed:the blur of the video is not drawn"; }, /leaves the look of the filmed screen undrawn/],
     [(m) => { m.states = { Bad: { levels: 4 } }; }, /lowercase name/],
     [(m) => { m.states = { odd: { nope: 1 } }; }, /state odd sets nope, which is no parameter/],
     [(m) => { m.states = { odd: { levels: 9999 } }; }, /state odd: --param levels must be/],
@@ -197,6 +199,8 @@ test("component manifest keys are checked at load", () => {
   ];
   for (const [edit, message] of cases) assert.throws(broken(edit), message);
   assert.doesNotThrow(broken(() => {}));
+  // A fixed part that only shares letters with a look word is not the look.
+  assert.doesNotThrow(broken((m) => { m.parts["industrial marks"] = "fixed:belong to the caller's art"; }));
 });
 
 test("a layout id defined in two files is an error that names both", () => {

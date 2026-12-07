@@ -114,7 +114,7 @@ the same check measures it. Lay several over each other, or under a layout, to b
 - **Copy is the caller's.** A component draws no text unless a text slot is set; such a render's
   root carries `data-no-text="1"`, which tells the browser half that no text is expected.
 - **States** (`manifest.states`) are named parameter presets, one per measured shot:
-  `template render texture.ef-contour-field --state signal -o a.svg`. An explicit `--param` wins.
+  `template render texture.ef-contour-field --state overlay -o a.svg`. An explicit `--param` wins.
 - **Free aspect.** `aspect: "free"` with `aspectRange: [min, max]` (width / height) and `minSize`
   renders at any size inside the range; lengths scale with the short side.
 - **Motion is parameters.** Phase 1 renders still frames only: what moves is an ordinary parameter
