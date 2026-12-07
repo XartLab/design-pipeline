@@ -13,6 +13,7 @@ const { spawnSync } = require("node:child_process");
 const { decide, initState, nextAction, readState, recordGate } = require("../skill/scripts/workflow-core.cjs");
 const { routeJob } = require("../skill/scripts/job-route-core.cjs");
 const { stages: webStages } = require("../skill/scripts/workflows/web.cjs");
+const { shellPath } = require("../skill/scripts/workflows/shared.cjs");
 const { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference } = require("./helpers/replicate-flow.cjs");
 const { approveDescription, confirmPlayback, statedSkip } = require("./helpers/web-flow.cjs");
 
@@ -151,6 +152,23 @@ test("a taste canvas is optional: without taste/ the extract step reaches the ow
   }
 });
 
+test("the extract instruction measures a live page with the packaged measure.mjs site beside reference extract", () => {
+  const dir = project({ deliverable: "ui", tier: "standard" });
+  decide(dir, { by: "owner", stage: "intake", answer: "default" });
+  writeReference(dir);
+  const run = nextAction(dir);
+  assert.deepEqual([run.stage, run.type], ["extract", "run"]);
+  const measure = shellPath(path.join(TASTE_SKILL, "measure.mjs"));
+  for (const command of [`${measure} site <page url> <tmp>`, `${measure} image <file> <tmp>`, `${measure} check taste/<slug>/index.html <tmp>`]) {
+    assert.ok(run.instruction.includes(`node ${command}`), `instruction names ${command}`);
+  }
+  assert.match(run.instruction, /letter spacing, radii, shadows, gradients, transitions and keyframes/);
+  assert.match(run.instruction, /only source of palette-evidence\.json/);
+  assert.match(run.instruction, /rather than by eye/);
+  assert.match(run.instruction, /Optionally[^.]*taste canvas/);
+  assert.ok(run.guides.includes("vendor/ibelick-skills/upstream/skills/extract-taste/UPSTREAM-SKILL.md"));
+});
+
 test("a taste canvas runs on the packaged canvas.js, unchanged, and is more than the example template", () => {
   const dir = withCanvas();
   assert.equal(nextAction(dir).type, "ask", "the fixture canvas passes");
@@ -174,10 +192,30 @@ test("a taste canvas runs on the packaged canvas.js, unchanged, and is more than
   assert.deepEqual(codes(nextAction(dir)), ["taste-canvas-template"]);
 });
 
+test("the extraction ask shows each taste canvas before the design-system previews", () => {
+  const dir = withCanvas();
+  writeCanvas(dir, "night");
+  const previews = path.join(dir, ".design-pipeline", "design-system", "previews");
+  fs.mkdirSync(previews, { recursive: true });
+  fs.writeFileSync(path.join(previews, "Cover.html"), "<p>Cover</p>");
+  const ask = nextAction(dir);
+  assert.deepEqual([ask.stage, ask.type], ["extract", "ask"]);
+  const at = file => ask.show.indexOf(file);
+  const canvases = [path.join(dir, CANVAS), path.join(dir, "taste", "night", "index.html")];
+  assert.ok(canvases.every(file => at(file) >= 0), JSON.stringify(ask.show));
+  assert.ok(at(canvases[0]) < at(canvases[1]) && at(canvases[1]) < at(path.join(previews, "Cover.html")), JSON.stringify(ask.show));
+  assert.match(ask.question, /taste canvas/);
+  assert.match(ask.instruction, /taste canvas/);
+  assert.match(ask.why, /taste canvas/);
+});
+
 test("editing, adding or removing a taste canvas after the confirmation reopens it and what was built on it", () => {
   const dir = withCanvas();
   confirmExtraction(dir);
-  assert.equal(nextAction(dir).stage, "work");
+  const work = nextAction(dir);
+  assert.equal(work.stage, "work");
+  assert.match(work.instruction, /Building with a taste/);
+  assert.ok(work.instruction.includes("taste/ledger/index.html"));
   decide(dir, { by: "owner", stage: "deliver", answer: "index.html at 390px and 1280px, checked" });
   assert.equal(nextAction(dir).stage, "review");
   append(dir, CANVAS, "<!-- a later piece -->\n");
@@ -282,6 +320,10 @@ test("a web interaction pass binds the reference files and taste canvases, so ed
   writeCanvas(dir);
   extractReplicate(dir);
   decide(dir, { by: "owner", stage: "components", choice: "scratch", answer: "Write from scratch" });
+  const build = nextAction(dir);
+  assert.equal(build.stage, "build");
+  assert.match(build.instruction, /Building with a taste/);
+  assert.ok(build.instruction.includes("taste/ledger/index.html"));
   fs.writeFileSync(path.join(dir, "component-manifest.json"), JSON.stringify({ fromScratch: true, entries: [] }));
   fs.writeFileSync(path.join(dir, "index.html"), "<!doctype html><html><body><main>page</main></body></html>");
   fs.writeFileSync(path.join(dir, "interaction.json"), JSON.stringify({ probes: [{ kind: "audit" }] }));

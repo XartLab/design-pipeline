@@ -28,7 +28,8 @@ const BOUND = ["DESIGN.md", "MOTION.md", "reference.md", EVIDENCE];
 const EXTRACT_BLOCKERS = ["approval-pending", "approval-rejected", "video-analysis-incomplete"];
 // The packaged extract-taste skill (OpenSpec change bundle-ibelick-skills), relative to the skill root.
 const TASTE_SKILL = "vendor/ibelick-skills/upstream/skills/extract-taste";
-const GUIDES = ["references/reference-spec.md", "references/design-synthesis.md", "references/design-system-package.md"];
+const TASTE_GUIDE = `${TASTE_SKILL}/UPSTREAM-SKILL.md`;
+const GUIDES = ["references/reference-spec.md", "references/design-synthesis.md", "references/design-system-package.md", TASTE_GUIDE];
 const PREVIEWS = path.join(".design-pipeline", "design-system", "previews");
 const MANIFEST = "website-cloning.json";
 const CLONE_ROOTS = [["openspec", "changes"], [".openspec", "changes"], ["spec", "changes"], ["docs", "design"], ["design", "changes"]];
@@ -194,20 +195,21 @@ const EXTRACT = {
       const clone = web ? ` If the reference is a live page, also initialize its website-clone change: node ${shellPath(path.resolve(__dirname, "..", "init-website-clone.cjs"))} --change-id <id> --url <page url> --project-root ${shellPath(project)} (it writes website-cloning.json with the protected invariants and allowed differences; next then consults the evaluator's verdict at probe and delivery; references/website-cloning.md).` : "";
       return {
         type: "run",
-        instruction: `Extract the reference into a draft design foundation before anything is built: DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`}. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md; then judge that draft against the reference and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
+        instruction: `Extract the reference before anything is built: measure it, then write the draft design foundation from the measured values. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md, and it stays the only source of palette-evidence.json. Then run ${measureCommand("site", "<page url> <tmp>")} (the packaged extract-taste measuring script, ${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): its digest and captures add what reference extract does not measure (letter spacing, radii, shadows, gradients, transitions and keyframes, the first screen's actions at rest and hovered, desktop and phone screenshots) and it writes no evidence file. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. For an image reference run ${measureCommand("image", "<file> <tmp>")} (the palette with its shares and the image under a labelled pixel grid to read sizes from) and ${measureCommand("pick", "<file> x,y")} for exact colours. Then write DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`} from those measurements: judge the measured draft against the reference, take each value from a measurement rather than by eye, and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. Optionally, when the task is to make something else in the reference's style rather than reproduce this page, or the owner wants to see the reference's elements rebuilt, build a taste canvas in taste/<slug>/ as that skill says and from the project root run ${measureCommand("check", "taste/<slug>/index.html <tmp>")} until it exits 0; the confirmation then binds it. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
         findings: missing,
         command: `${cliCommand()} foundation check --root ${shellPath(project)} --project-root ${shellPath(project)} --kind all`,
         measure,
         guides: GUIDES,
-        why: "The reference is extracted into DESIGN.md and MOTION.md first; the build follows them, not a template.",
+        why: "The reference is measured and extracted into DESIGN.md and MOTION.md first; the build follows them, not a template.",
       };
     }
     const latest = extractions(state).at(-1);
     const now = currentInputs(root);
+    const pages = canvases(root).map(rel => path.join(project, rel));
     if (latest?.verdict === "reject" && !changedFiles(latest.inputs, now).length) {
       return {
         type: "run",
-        instruction: `The owner rejected this extraction ("${latest.reason}"); it is now a rule. Revise DESIGN.md, MOTION.md and the design-system package for it, then run next again.`,
+        instruction: `The owner rejected this extraction ("${latest.reason}"); it is now a rule. Revise DESIGN.md, MOTION.md${pages.length ? ", the design-system package and the taste canvas" : " and the design-system package"} for it, then run next again.`,
         guides: GUIDES,
         why: "Nothing is built from an extraction the owner has not confirmed.",
       };
@@ -217,15 +219,15 @@ const EXTRACT = {
     return {
       type: "ask",
       ...(stale.length ? { first: `The owner confirmed an extraction at ${latest.at}, but ${stale.join(", ")} changed since; show them the current one and ask again:` } : latest?.verdict === "reject" ? { first: `The owner rejected the earlier extraction ("${latest.reason}"); it changed since. Show them the revision and ask again:` } : {}),
-      question: "Here is what I extracted from the reference: the design tokens, the motion language, and what is borrowed and what is not. Confirm it, or tell me what to change?",
-      show: [...["DESIGN.md", "MOTION.md", "reference.md"].map(rel => path.join(project, rel)), ...previews(root)],
+      question: `Here is what I extracted from the reference: ${pages.length ? "the taste canvas with its elements rebuilt in code, " : ""}the design tokens, the motion language, and what is borrowed and what is not. Confirm it, or tell me what to change?`,
+      show: [...["DESIGN.md", "MOTION.md", "reference.md"].map(rel => path.join(project, rel)), ...pages, ...previews(root)],
       tokens: tokenSummary(design),
       borrowed: sourceDecisions(design),
-      recommended: "Confirm only when the borrowed list is what you want carried over and the not-borrowed list keeps the reference's content and brand out; the tokens and previews are a draft to correct now, not later.",
-      instruction: "Show the design-system cover and previews when `show` lists them, summarise `tokens`, and read out `borrowed` (the Source Decisions section) as two lists: what is borrowed and what is not. Record only the owner's own words.",
+      recommended: `Confirm only when the borrowed list is what you want carried over and the not-borrowed list keeps the reference's content and brand out; the ${pages.length ? "canvas, " : ""}tokens and previews are a draft to correct now, not later.`,
+      instruction: `${pages.length ? "Open each taste canvas `show` lists (taste/<slug>/index.html) in a browser first. " : ""}Show the design-system cover and previews when \`show\` lists them, summarise \`tokens\`, and read out \`borrowed\` (the Source Decisions section) as two lists: what is borrowed and what is not. Record only the owner's own words.`,
       record: `${decideBase(root)} --verdict accept --answer "<the owner's words confirming the extraction>"`,
       correction: `${decideBase(root)} --verdict reject --answer "<what to change, in the owner's words>"`,
-      why: "The extraction fixes what the build reproduces; the confirmation binds DESIGN.md, MOTION.md, reference.md and the reference evidence, so a later edit asks again.",
+      why: `The extraction fixes what the build reproduces; the confirmation binds DESIGN.md, MOTION.md, reference.md${pages.length ? ", the reference evidence and each taste canvas" : " and the reference evidence"}, so a later edit asks again.`,
     };
   },
 };
@@ -244,6 +246,13 @@ function recordExtraction(state, root, options) {
 // The reference files and taste canvases a web probe pass also binds in replicate mode (DESIGN.md and
 // MOTION.md are already bound by the interaction lineage).
 const boundReferenceFiles = (state, root) => (state.mode === "replicate" ? ["reference.md", EVIDENCE, ...canvases(root)].filter(rel => exists(root, rel)) : []);
+
+// What a replicate build step adds: build with the taste canvases, as extract-taste says. Empty when the
+// project has none.
+function tasteBuild(root) {
+  const pages = canvases(root);
+  return pages.length ? `Build with the taste canvas (${pages.join(", ")}) as the "Building with a taste" section of the packaged extract-taste skill says (${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): read its :root values and the rules in its header first, reuse the pieces' CSS directly, hold every Rule and Avoid line, and bring in none of the reference's names, words or pictures.` : "";
+}
 
 // --- website-clone fidelity, consulted at probe and delivery ----------------------------------------
 
@@ -306,4 +315,4 @@ function cloneAction(state, root) {
   };
 }
 
-module.exports = { EXTRACT, REFERENCE, boundReferenceFiles, cloneAction, cloneComplete, recordExtraction, sourceDecisions, tokenSummary };
+module.exports = { EXTRACT, REFERENCE, boundReferenceFiles, cloneAction, cloneComplete, recordExtraction, sourceDecisions, tasteBuild, tokenSummary };

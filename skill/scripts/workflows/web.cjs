@@ -880,10 +880,11 @@ const BUILD = {
     // section; the first screen, even on an existing page, gets the full instruction with the
     // recorded component decision first, keeping source selection ahead of implementation.
     const growing = finished && Boolean(progress?.current) && progress.accepted.length > 0;
+    const taste = state.mode === "replicate" ? replicate.tasteBuild(root) : "";
     const action = {
       type: "run",
       ...(progress?.current ? { section: progress.current } : {}),
-      instruction: `${growing ? "" : `${componentInstruction(state, root)} `}${buildScope(state, progress)} ${BUILD_CRAFT}`,
+      instruction: `${growing ? "" : `${componentInstruction(state, root)} `}${buildScope(state, progress)}${taste ? ` ${taste}` : ""} ${BUILD_CRAFT}`,
       why: growing ? "The page grows one reviewed section at a time, in the order of the approved description." : state.tier === "full" ? "Full tier keeps OpenSpec lineage." : "Lighter tiers skip specification ceremony but keep the motion and token conventions.",
       ...(findings ? { findings } : {}),
     };
