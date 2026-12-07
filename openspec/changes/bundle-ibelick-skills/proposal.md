@@ -4,7 +4,7 @@ Closes #430.
 
 ibelick/skills at `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (upstream HEAD) has 14 skill
 folders and 33 files under `skills/`. The package ships one of them, `fixing-accessibility`, as
-`skill/vendor/fixing-accessibility/`. The rules of `baseline-ui`, `fixing-metadata` and
+its own bundle under `skill/vendor/`. The rules of `baseline-ui`, `fixing-metadata` and
 `fixing-motion-performance` are held as this project's audit codes and review rows, but their
 files do not ship. The nine skills upstream added after 2026-11-30 (`extract-taste`,
 `create-canvas`, `component-canvas`, `create-design-md`, `device-frames`, `filming-software`,
@@ -28,7 +28,7 @@ does not keep up, so the bundle takes the whole `skills/` folder.
 - `scripts/import-ui-craft-sources.cjs` gains a skill-set record: scope `skills/**` plus root
   files, one manifest skill per `skills/<folder>/SKILL.md`, and a boundary list of the files an
   agent may run. A skill folder that upstream adds is imported without a scope change.
-- `skill/vendor/fixing-accessibility/` is merged into the new bundle and deleted. Its lock entry,
+- The `fixing-accessibility` bundle is merged into the new bundle and deleted. Its lock entry,
   catalog paths, package resources, notice, `.gitattributes` line, vendor index row and ablation
   path move to the new bundle. `fixing-accessibility` leaves the UI craft importer's `REVIEWED`
   table; `ui-craft-sources.md` keeps its key and section, pointing at the new path.

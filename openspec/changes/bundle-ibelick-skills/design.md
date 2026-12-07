@@ -39,7 +39,7 @@ from ibelick/skills cannot both pass it.
 - **No new evidence.** `extract-taste` writes its canvas to the project's `taste/<slug>/`. It is
   not a gate, receipt or Visual Acceptance input; replicate keeps `reference extract` and
   `palette-evidence.json`.
-- **Ablation.** The `ui-craft` layer removed `vendor/fixing-accessibility/`. It now removes
+- **Ablation.** The `ui-craft` layer removed the whole `fixing-accessibility` bundle folder. It now removes
   `vendor/ibelick-skills/upstream/skills/fixing-accessibility/`; `variants.mjs` matches nested
   prefixes, and no check requires each vendor folder to belong to a layer.
 
@@ -55,7 +55,7 @@ from ibelick/skills cannot both pass it.
 
 ## Migration
 
-`skill/vendor/fixing-accessibility/` is deleted. Every reference moves to
+The `fixing-accessibility` bundle folder under `skill/vendor/` is deleted. Every reference moves to
 `vendor/ibelick-skills/upstream/skills/fixing-accessibility/…`: `.gitattributes`,
 `THIRD_PARTY_NOTICES.md`, `evals/ablation/layers.json`, the catalog record,
 `package-resources.json`, `ui-craft-sources.md` and `tests/ui-craft-sources.test.cjs`. The lock
@@ -64,6 +64,6 @@ redirect or compatibility path remains. The skill's bytes and Git blob id do not
 
 ## Compatibility
 
-An agent that opened `vendor/fixing-accessibility/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md`
-directly finds it under `vendor/ibelick-skills/`. Guides and catalog results return the new path.
+An agent that opened the skill at its old bundle path finds it under
+`vendor/ibelick-skills/upstream/skills/fixing-accessibility/`. Guides and catalog results return the new path.
 No CLI command, flag, gate, receipt or artifact shape changes.
