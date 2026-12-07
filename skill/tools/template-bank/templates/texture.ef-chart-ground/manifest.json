@@ -3,40 +3,213 @@
   "id": "texture.ef-chart-ground",
   "kind": "component",
   "family": "texture",
-  "title": "Chart ground: dot grid, faint contours, square grid with crosses, long arcs and sparse chart markers",
+  "title": "Chart ground: dot grid, contours, square grid with crosses, thin arcs and sparse markers under a filmed-screen finish",
   "use": "The map or tactical-chart ground under a locator, a route or a data callout; copy and HUD parts go on top.",
-  "canvas": { "width": 1920, "height": 1080 },
-  "sizes": ["1920x1080", "1080x1920", "800x800", "3840x2160"],
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "800x800",
+    "3840x2160"
+  ],
   "aspect": "free",
-  "aspectRange": [0.25, 4],
+  "aspectRange": [
+    0.25,
+    4
+  ],
   "minSize": "320x320",
   "style": "arknights-endfield",
-  "accent": { "roles": ["signal"], "maxShare": 0.01 },
+  "accent": {
+    "roles": [
+      "signal"
+    ],
+    "maxShare": 0.01
+  },
   "params": {
-    "ground": { "type": "enum", "values": ["chart", "none"], "default": "chart", "class": "decoration", "note": "palette role of the ground; none leaves it transparent for an overlay" },
-    "dots": { "type": "boolean", "default": true, "class": "decoration", "note": "fine dot grid" },
-    "dot_pitch": { "default": 0.0185, "min": 0.008, "max": 0.1, "class": "proportion", "note": "dot grid pitch, share of the short side" },
-    "dot_size": { "default": 2, "min": 0.5, "max": 6, "class": "proportion", "note": "dot side, px at a 1080 short side" },
-    "dot_opacity": { "default": 0.3, "min": 0, "max": 1, "class": "decoration", "note": "dot grid opacity" },
-    "contours": { "type": "boolean", "default": true, "class": "decoration", "note": "faint contour lines under the grid" },
-    "contour_levels": { "type": "integer", "default": 13, "min": 4, "max": 40, "class": "proportion", "note": "contour density" },
-    "contour_scale": { "default": 0.4, "min": 0.1, "max": 2, "class": "proportion", "note": "contour feature size, share of the short side" },
-    "contour_opacity": { "default": 0.5, "min": 0, "max": 1, "class": "decoration", "note": "contour line opacity" },
-    "grid": { "type": "boolean", "default": true, "class": "decoration", "note": "square line grid" },
-    "grid_rows": { "type": "boolean", "default": true, "class": "decoration", "note": "draw the grid rows; false leaves vertical lines only" },
-    "grid_pitch": { "default": 0.29, "min": 0.08, "max": 1, "class": "proportion", "note": "grid pitch, share of the short side" },
-    "grid_weight": { "default": 2.5, "min": 0.5, "max": 6, "class": "proportion", "note": "grid line width, px at a 1080 short side" },
-    "cross": { "default": 9, "min": 0, "max": 40, "class": "decoration", "note": "half-length of the cross on each grid intersection, px at a 1080 short side; 0 = none" },
-    "arcs": { "type": "integer", "default": 3, "min": 0, "max": 12, "class": "decoration", "note": "long thin arcs across the field" },
-    "arc_solid": { "default": 0.34, "min": 0, "max": 1, "class": "decoration", "note": "share of arcs drawn bright and solid" },
-    "arc_dashed": { "default": 0.3, "min": 0, "max": 1, "class": "decoration", "note": "share of arcs drawn dashed; the rest are hairlines" },
-    "arc_weight": { "default": 2.5, "min": 0.5, "max": 6, "class": "proportion", "note": "solid arc width, px at a 1080 short side" },
-    "markers": { "type": "integer", "default": 8, "min": 0, "max": 60, "class": "decoration", "note": "expected chart markers inside the frame" },
-    "accent_marks": { "type": "integer", "default": 2, "min": 0, "max": 10, "class": "decoration", "note": "expected accent markers inside the frame" },
-    "marker_size": { "default": 15, "min": 4, "max": 40, "class": "proportion", "note": "side of a square marker, px at a 1080 short side" },
-    "marker_kinds": { "type": "enum", "values": ["chart", "sparse"], "default": "chart", "class": "decoration", "note": "chart: squares, boxes, triangle pairs, boxed crosses, accent bars; sparse: dotted boxes, triangles, crosses, accent triangles" },
-    "pan_x": { "default": 0, "min": -1, "max": 1, "class": "decoration", "note": "every layer's offset, share of the short side" },
-    "pan_y": { "default": 0, "min": -1, "max": 1, "class": "decoration", "note": "every layer's offset, share of the short side" }
+    "ground": {
+      "type": "enum",
+      "values": [
+        "chart",
+        "none"
+      ],
+      "default": "chart",
+      "class": "decoration",
+      "note": "palette role of the ground; none leaves it transparent for an overlay"
+    },
+    "dots": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "fine dot grid"
+    },
+    "dot_pitch": {
+      "default": 0.0185,
+      "min": 0.008,
+      "max": 0.1,
+      "class": "proportion",
+      "note": "dot grid pitch, share of the short side"
+    },
+    "dot_size": {
+      "default": 2,
+      "min": 0.5,
+      "max": 6,
+      "class": "proportion",
+      "note": "dot side, px at a 1080 short side"
+    },
+    "dot_opacity": {
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "dot grid opacity"
+    },
+    "contours": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "faint contour lines under the grid"
+    },
+    "contour_levels": {
+      "type": "integer",
+      "default": 13,
+      "min": 4,
+      "max": 40,
+      "class": "proportion",
+      "note": "contour density"
+    },
+    "contour_scale": {
+      "default": 0.4,
+      "min": 0.1,
+      "max": 2,
+      "class": "proportion",
+      "note": "contour feature size, share of the short side"
+    },
+    "contour_opacity": {
+      "default": 0.85,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "contour line opacity"
+    },
+    "grid": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "square line grid"
+    },
+    "grid_rows": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "draw the grid rows; false leaves vertical lines only"
+    },
+    "grid_pitch": {
+      "default": 0.29,
+      "min": 0.08,
+      "max": 1,
+      "class": "proportion",
+      "note": "grid pitch, share of the short side"
+    },
+    "grid_weight": {
+      "default": 2.5,
+      "min": 0.5,
+      "max": 6,
+      "class": "proportion",
+      "note": "grid line width, px at a 1080 short side"
+    },
+    "cross": {
+      "default": 9,
+      "min": 0,
+      "max": 40,
+      "class": "decoration",
+      "note": "half-length of the cross on each grid intersection, px at a 1080 short side; 0 = none"
+    },
+    "arcs": {
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "max": 12,
+      "class": "decoration",
+      "note": "long thin arcs across the field"
+    },
+    "arc_solid": {
+      "default": 0.34,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "share of arcs drawn bright and solid"
+    },
+    "arc_dashed": {
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "share of arcs drawn dashed; the rest are hairlines"
+    },
+    "arc_weight": {
+      "default": 2.5,
+      "min": 0.5,
+      "max": 6,
+      "class": "proportion",
+      "note": "solid arc width, px at a 1080 short side"
+    },
+    "markers": {
+      "type": "integer",
+      "default": 8,
+      "min": 0,
+      "max": 60,
+      "class": "decoration",
+      "note": "expected chart markers inside the frame"
+    },
+    "accent_marks": {
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 10,
+      "class": "decoration",
+      "note": "expected accent markers inside the frame"
+    },
+    "marker_size": {
+      "default": 15,
+      "min": 4,
+      "max": 40,
+      "class": "proportion",
+      "note": "side of a square marker, px at a 1080 short side"
+    },
+    "marker_kinds": {
+      "type": "enum",
+      "values": [
+        "chart",
+        "sparse"
+      ],
+      "default": "chart",
+      "class": "decoration",
+      "note": "chart: squares, boxes, triangle pairs, boxed crosses, accent bars; sparse: dotted boxes, triangles, crosses, accent triangles"
+    },
+    "pan_x": {
+      "default": 0,
+      "min": -1,
+      "max": 1,
+      "class": "decoration",
+      "note": "every layer's offset, share of the short side"
+    },
+    "pan_y": {
+      "default": 0,
+      "min": -1,
+      "max": 1,
+      "class": "decoration",
+      "note": "every layer's offset, share of the short side"
+    },
+    "finish": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "filmed-screen finish over every layer: bloom, soft edges, colour fringe, scan lines, dust and vignette; 0 = the clean vector drawing"
+    }
   },
   "slots": {},
   "relations": [
@@ -70,25 +243,42 @@
     "marker set": "marker_kinds",
     "drift": "pan_x",
     "drift vertical": "pan_y",
-    "cloud relief under the sparse chart": "art-slot",
     "scale ruler with numbers": "fixed:carries copy; a later ruler component takes the caller's numbers",
     "leader lines to callouts": "fixed:belong to the callout that the caller places",
-    "scan lines and colour fringing": "fixed:camera artefacts of the film grade, not drawn"
+    "bloom, soft edges, colour fringe, scan lines, dust and vignette": "finish",
+    "route lines and the locator": "fixed:drawn by hud.ef-locator-rings, which lays this ground under itself"
   },
   "states": {
-    "grid": { "ground": "chart", "dots": true, "contours": true, "grid": true, "grid_rows": true, "grid_pitch": 0.29, "cross": 9, "arcs": 3, "arc_solid": 0.34, "markers": 8, "accent_marks": 2, "marker_kinds": "chart" },
-    "sparse": { "ground": "chart", "dots": false, "contours": false, "grid": true, "grid_rows": false, "grid_pitch": 0.44, "grid_weight": 1.2, "cross": 0, "arcs": 0, "markers": 7, "accent_marks": 2, "marker_size": 10, "marker_kinds": "sparse" }
+    "grid": {
+      "ground": "chart",
+      "dots": true,
+      "contours": true,
+      "grid": true,
+      "grid_rows": true,
+      "grid_pitch": 0.29,
+      "cross": 9,
+      "arcs": 3,
+      "arc_solid": 0.34,
+      "markers": 8,
+      "accent_marks": 2,
+      "marker_kinds": "chart"
+    },
+    "clean": {
+      "finish": 0
+    }
   },
   "provenance": {
     "corpus": "Owner-picked reference films of the pack's game, read locally and never redistributed",
     "experiment": "screen-component pilots: frames extracted at full resolution and measured",
     "accessed": "2026-12-07",
     "confidence": "measured",
-    "sampleIds": ["chart-grid", "chart-sparse"],
+    "sampleIds": [
+      "chart-grid"
+    ],
     "measured": [
       "grid: ground #1A1A1A-#1D1C19, dot grid pitch 18-20 px at 1080 with 1-2 px dots barely above the ground, grid pitch 0.29 of the short side, crosses on intersections, 10-14 markers and 1-2 yellow bars per frame",
-      "sparse: vertical hairlines only, pitch about 0.44 of the short side, small dotted boxes, triangles and crosses, a few yellow triangles, cloud relief under everything"
+      "finish: corners fall to about a quarter of the centre ground (luma 31 centre, 6-10 top corners), scan lines about 11 px apart at 1080, red and blue split about 1 px sideways, halo only around strokes brighter than the grid"
     ],
-    "summary": "Chart ground measured on two owner-picked shots (full chart, sparse chart); see spec.md"
+    "summary": "Chart ground measured on one owner-picked shot (full chart); see spec.md"
   }
 }

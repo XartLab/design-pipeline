@@ -3,52 +3,344 @@
   "id": "hud.ef-locator-rings",
   "kind": "component",
   "family": "hud",
-  "title": "Locator rings: segmented outer ring, white inner ring, broken and dashed rings, centre mark; flat or laid on the ground with spokes",
-  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. Lay it over a chart ground; the optional label is the caller's copy.",
-  "canvas": { "width": 1920, "height": 1080 },
-  "sizes": ["1920x1080", "1080x1920", "800x800", "3840x2160"],
+  "title": "Locator rings on a chart: segmented outer ring, white inner ring, broken and dashed rings, centre mark, route arcs and links, over a chart ground or haze, with a filmed-screen finish",
+  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. The default is the whole filmed screen (chart ground, routes, links, finish); state bare is the rings alone on a flat ground, and with ground=none on a transparent one, to lay over the caller's own picture.",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "800x800",
+    "3840x2160"
+  ],
   "aspect": "free",
-  "aspectRange": [0.25, 4],
+  "aspectRange": [
+    0.25,
+    4
+  ],
   "minSize": "320x320",
   "style": "arknights-endfield",
-  "accent": { "roles": ["signal"], "maxShare": 0.02 },
+  "accent": {
+    "roles": [
+      "signal"
+    ],
+    "maxShare": 0.04
+  },
   "params": {
-    "ground": { "type": "enum", "values": ["chart", "none"], "default": "chart", "class": "decoration", "note": "palette role of the ground; none leaves it transparent for an overlay" },
-    "cx": { "default": 0.5, "min": 0, "max": 1, "class": "proportion", "note": "centre, share of the width" },
-    "cy": { "default": 0.5, "min": 0, "max": 1, "class": "proportion", "note": "centre, share of the height" },
-    "radius": { "default": 0.215, "min": 0.05, "max": 0.6, "class": "proportion", "note": "outer ring radius R, share of the short side" },
-    "ring_role": { "type": "enum", "values": ["signal", "white", "mark"], "default": "signal", "class": "decoration", "note": "palette role of the outer, broken and dashed rings, the triangles and the mark" },
-    "inner_role": { "type": "enum", "values": ["white", "signal", "mark"], "default": "white", "class": "decoration", "note": "palette role of the inner ring and the label" },
-    "line_role": { "type": "enum", "values": ["white", "mark", "line", "grid"], "default": "white", "class": "decoration", "note": "palette role of spokes and ticks" },
-    "ring_weight": { "default": 2.5, "min": 0.5, "max": 8, "class": "proportion", "note": "outer ring width, px at a 1080 short side" },
-    "bold_weight": { "default": 6, "min": 1, "max": 16, "class": "proportion", "note": "bold segment width, px at a 1080 short side" },
-    "inner_weight": { "default": 4, "min": 0.5, "max": 12, "class": "proportion", "note": "inner ring width, px at a 1080 short side" },
-    "segments": { "type": "integer", "default": 3, "min": 0, "max": 8, "class": "decoration", "note": "bold segments on the outer ring; 0 = none" },
-    "segment_share": { "default": 0.58, "min": 0.05, "max": 1, "class": "proportion", "note": "share of each segment period drawn bold" },
-    "segment_phase": { "default": 180, "min": -180, "max": 180, "class": "decoration", "note": "where the first bold segment starts, degrees" },
-    "inner": { "default": 0.237, "min": 0.08, "max": 0.7, "class": "proportion", "note": "inner ring radius, share of R" },
-    "broken": { "default": 0.345, "min": 0, "max": 0.9, "class": "proportion", "note": "broken ring radius, share of R; 0 = none" },
-    "broken_count": { "type": "integer", "default": 4, "min": 0, "max": 8, "class": "decoration", "note": "arcs in the broken ring" },
-    "dashed": { "default": 0.31, "min": 0, "max": 0.9, "class": "proportion", "note": "dashed ring radius, share of R; 0 = none" },
-    "range": { "default": 0, "min": 0, "max": 4, "class": "proportion", "note": "wide range ring radius, share of R; 0 = none" },
-    "triangles": { "type": "integer", "default": 2, "min": 0, "max": 6, "class": "decoration", "note": "small triangles riding a ring" },
-    "triangle_r": { "default": 0.45, "min": 0.1, "max": 1.5, "class": "proportion", "note": "radius the triangles ride, share of R" },
-    "ticks": { "type": "integer", "default": 0, "min": 0, "max": 72, "class": "decoration", "note": "radial ticks; 0 = none" },
-    "tick_r": { "default": 1.6, "min": 0.1, "max": 4, "class": "proportion", "note": "tick inner radius, share of R" },
-    "tick_length": { "default": 0.12, "min": 0.02, "max": 1, "class": "proportion", "note": "tick length, share of R" },
-    "spokes": { "type": "integer", "default": 0, "min": 0, "max": 48, "class": "decoration", "note": "spokes from the inner ring outwards; 0 = none" },
-    "spoke_length": { "default": 4, "min": 0.5, "max": 8, "class": "proportion", "note": "spoke reach, share of R" },
-    "mark": { "type": "enum", "values": ["hexagram", "triangle", "dot", "none"], "default": "hexagram", "class": "decoration", "note": "centre mark, drawn flat on the screen" },
-    "mark_size": { "default": 0.2, "min": 0.05, "max": 0.6, "class": "proportion", "note": "centre mark size, share of R" },
-    "mark_spin": { "default": 0, "min": -180, "max": 180, "class": "decoration", "note": "centre mark rotation, degrees; -90 points the triangle right" },
-    "tilt": { "default": 0, "min": 0, "max": 75, "class": "proportion", "note": "how far the ring plane leans back onto the ground, degrees" },
-    "perspective": { "default": 0, "min": 0, "max": 0.5, "class": "proportion", "note": "far-side shrink when tilted; 0 = flat projection" },
-    "glow": { "default": 0.55, "min": 0, "max": 1, "class": "decoration", "note": "halo around the rings" },
-    "spin": { "default": 0, "min": -360, "max": 360, "class": "decoration", "note": "rotation of segments, ticks, spokes and triangles, degrees (the spin in motion)" },
-    "progress": { "default": 1, "min": 0, "max": 1, "class": "decoration", "note": "share of every ring drawn (the draw-on in motion)" }
+    "ground": {
+      "type": "enum",
+      "values": [
+        "chart",
+        "none"
+      ],
+      "default": "chart",
+      "class": "decoration",
+      "note": "palette role of the ground; none leaves it transparent for an overlay"
+    },
+    "backdrop": {
+      "type": "enum",
+      "values": [
+        "chart",
+        "haze",
+        "none"
+      ],
+      "default": "chart",
+      "class": "decoration",
+      "note": "what lies under the rings: the chart ground (texture.ef-chart-ground at its defaults), a torn smoky haze, or nothing"
+    },
+    "cx": {
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "proportion",
+      "note": "centre, share of the width"
+    },
+    "cy": {
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "proportion",
+      "note": "centre, share of the height"
+    },
+    "radius": {
+      "default": 0.215,
+      "min": 0.05,
+      "max": 0.6,
+      "class": "proportion",
+      "note": "outer ring radius R, share of the short side"
+    },
+    "ring_role": {
+      "type": "enum",
+      "values": [
+        "signal",
+        "white",
+        "mark"
+      ],
+      "default": "signal",
+      "class": "decoration",
+      "note": "palette role of the outer, broken and dashed rings, the triangles and the mark"
+    },
+    "inner_role": {
+      "type": "enum",
+      "values": [
+        "white",
+        "signal",
+        "mark"
+      ],
+      "default": "white",
+      "class": "decoration",
+      "note": "palette role of the inner ring and the label"
+    },
+    "line_role": {
+      "type": "enum",
+      "values": [
+        "white",
+        "mark",
+        "line",
+        "grid"
+      ],
+      "default": "white",
+      "class": "decoration",
+      "note": "palette role of spokes and ticks"
+    },
+    "ring_weight": {
+      "default": 2.5,
+      "min": 0.5,
+      "max": 8,
+      "class": "proportion",
+      "note": "outer ring width, px at a 1080 short side"
+    },
+    "bold_weight": {
+      "default": 6,
+      "min": 1,
+      "max": 16,
+      "class": "proportion",
+      "note": "bold segment width, px at a 1080 short side"
+    },
+    "inner_weight": {
+      "default": 4,
+      "min": 0.5,
+      "max": 12,
+      "class": "proportion",
+      "note": "inner ring width, px at a 1080 short side"
+    },
+    "segments": {
+      "type": "integer",
+      "default": 3,
+      "min": 0,
+      "max": 8,
+      "class": "decoration",
+      "note": "bold segments on the outer ring; 0 = none"
+    },
+    "segment_share": {
+      "default": 0.58,
+      "min": 0.05,
+      "max": 1,
+      "class": "proportion",
+      "note": "share of each segment period drawn bold"
+    },
+    "segment_phase": {
+      "default": 180,
+      "min": -180,
+      "max": 180,
+      "class": "decoration",
+      "note": "where the first bold segment starts, degrees"
+    },
+    "inner": {
+      "default": 0.237,
+      "min": 0.08,
+      "max": 0.7,
+      "class": "proportion",
+      "note": "inner ring radius, share of R"
+    },
+    "broken": {
+      "default": 0.345,
+      "min": 0,
+      "max": 0.9,
+      "class": "proportion",
+      "note": "broken ring radius, share of R; 0 = none"
+    },
+    "broken_count": {
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "max": 8,
+      "class": "decoration",
+      "note": "arcs in the broken ring"
+    },
+    "dashed": {
+      "default": 0.31,
+      "min": 0,
+      "max": 0.9,
+      "class": "proportion",
+      "note": "dashed ring radius, share of R; 0 = none"
+    },
+    "range": {
+      "default": 0,
+      "min": 0,
+      "max": 4,
+      "class": "proportion",
+      "note": "wide range ring radius, share of R; 0 = none"
+    },
+    "triangles": {
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 6,
+      "class": "decoration",
+      "note": "small triangles riding a ring"
+    },
+    "triangle_r": {
+      "default": 0.45,
+      "min": 0.1,
+      "max": 1.5,
+      "class": "proportion",
+      "note": "radius the triangles ride, share of R"
+    },
+    "ticks": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 72,
+      "class": "decoration",
+      "note": "radial ticks; 0 = none"
+    },
+    "tick_r": {
+      "default": 1.6,
+      "min": 0.1,
+      "max": 4,
+      "class": "proportion",
+      "note": "tick inner radius, share of R"
+    },
+    "tick_length": {
+      "default": 0.12,
+      "min": 0.02,
+      "max": 1,
+      "class": "proportion",
+      "note": "tick length, share of R"
+    },
+    "spokes": {
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 48,
+      "class": "decoration",
+      "note": "spokes from the inner ring outwards; 0 = none"
+    },
+    "spoke_length": {
+      "default": 4,
+      "min": 0.5,
+      "max": 8,
+      "class": "proportion",
+      "note": "spoke reach, share of R"
+    },
+    "mark": {
+      "type": "enum",
+      "values": [
+        "hexagram",
+        "triangle",
+        "dot",
+        "none"
+      ],
+      "default": "hexagram",
+      "class": "decoration",
+      "note": "centre mark, drawn flat on the screen"
+    },
+    "mark_size": {
+      "default": 0.2,
+      "min": 0.05,
+      "max": 0.6,
+      "class": "proportion",
+      "note": "centre mark size, share of R"
+    },
+    "mark_spin": {
+      "default": 0,
+      "min": -180,
+      "max": 180,
+      "class": "decoration",
+      "note": "centre mark rotation, degrees; -90 points the triangle right"
+    },
+    "tilt": {
+      "default": 0,
+      "min": 0,
+      "max": 75,
+      "class": "proportion",
+      "note": "how far the ring plane leans back onto the ground, degrees"
+    },
+    "perspective": {
+      "default": 0,
+      "min": 0,
+      "max": 0.5,
+      "class": "proportion",
+      "note": "far-side shrink when tilted; 0 = flat projection"
+    },
+    "glow": {
+      "default": 0.55,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "halo around the rings"
+    },
+    "spin": {
+      "default": 0,
+      "min": -360,
+      "max": 360,
+      "class": "decoration",
+      "note": "rotation of segments, ticks, spokes and triangles, degrees (the spin in motion)"
+    },
+    "progress": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "share of every ring drawn (the draw-on in motion)"
+    },
+    "spoke_jitter": {
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "how irregular the spokes are: 0 = even, 1 = many dropped, shifted, shortened, a few heavy"
+    },
+    "routes": {
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 6,
+      "class": "decoration",
+      "note": "long route arcs through the centre, each with a hairline twin; 0 = none"
+    },
+    "route_heading": {
+      "default": 52,
+      "min": -180,
+      "max": 180,
+      "class": "decoration",
+      "note": "direction of the first route where it crosses the centre, degrees (0 = right, 90 = down)"
+    },
+    "links": {
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "max": 12,
+      "class": "decoration",
+      "note": "thin links from the centre out to small end markers; 0 = none"
+    },
+    "finish": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "filmed-screen finish over every layer: bloom, soft edges, colour fringe, scan lines, dust and vignette; 0 = the clean vector drawing"
+    }
   },
   "slots": {
-    "label": { "kind": "text", "maxChars": 24, "note": "optional label set on a leader at the upper right; drawn only when the caller sets it" }
+    "label": {
+      "kind": "text",
+      "maxChars": 24,
+      "note": "optional label set on a leader at the upper right; drawn only when the caller sets it"
+    }
   },
   "relations": [
     "All rings share one centre; every radius is a share of the outer radius.",
@@ -91,22 +383,83 @@
     "spin": "spin",
     "draw-on": "progress",
     "label": "label",
-    "route line through the centre": "fixed:belongs to the route the caller draws across the chart",
-    "flowing relief lines under the tilted rings": "art-slot"
+    "flowing relief lines under the tilted rings": "art-slot",
+    "backdrop under the rings": "backdrop",
+    "route arcs through the centre": "routes",
+    "route direction": "route_heading",
+    "links to end markers": "links",
+    "spoke irregularity": "spoke_jitter",
+    "bloom, soft edges, colour fringe, scan lines, dust and vignette": "finish"
   },
   "states": {
-    "flat": { "cx": 0.531, "cy": 0.458, "radius": 0.215, "tilt": 0, "perspective": 0, "segments": 3, "segment_share": 0.58, "segment_phase": 180, "broken_count": 4, "dashed": 0.31, "triangles": 2, "ticks": 0, "spokes": 0, "range": 0, "mark": "hexagram", "mark_spin": 0 },
-    "tilted": { "cx": 0.5, "cy": 0.32, "radius": 0.18, "tilt": 55, "perspective": 0.25, "segments": 3, "segment_share": 0.58, "segment_phase": -160, "broken_count": 4, "dashed": 0, "triangles": 2, "triangle_r": 0.5, "ticks": 28, "tick_r": 1.6, "tick_length": 0.1, "spokes": 24, "spoke_length": 7, "range": 3, "mark": "triangle", "mark_spin": -90 }
+    "flat": {
+      "cx": 0.531,
+      "cy": 0.458,
+      "radius": 0.215,
+      "tilt": 0,
+      "perspective": 0,
+      "segments": 3,
+      "segment_share": 0.58,
+      "segment_phase": 180,
+      "broken_count": 4,
+      "dashed": 0.31,
+      "triangles": 2,
+      "ticks": 0,
+      "spokes": 0,
+      "range": 0,
+      "mark": "hexagram",
+      "mark_spin": 0,
+      "backdrop": "chart",
+      "routes": 2,
+      "links": 4
+    },
+    "tilted": {
+      "cx": 0.5,
+      "cy": 0.32,
+      "radius": 0.18,
+      "tilt": 55,
+      "perspective": 0.25,
+      "segments": 3,
+      "segment_share": 0.58,
+      "segment_phase": -160,
+      "broken_count": 4,
+      "dashed": 0,
+      "triangles": 2,
+      "triangle_r": 0.5,
+      "ticks": 28,
+      "tick_r": 1.6,
+      "tick_length": 0.1,
+      "spokes": 22,
+      "spoke_length": 7,
+      "range": 3,
+      "mark": "triangle",
+      "mark_spin": -90,
+      "backdrop": "haze",
+      "routes": 0,
+      "links": 0,
+      "spoke_jitter": 0.85
+    },
+    "bare": {
+      "backdrop": "none",
+      "routes": 0,
+      "links": 0,
+      "finish": 0
+    }
   },
   "provenance": {
     "corpus": "Owner-picked reference films of the pack's game, read locally and never redistributed",
     "experiment": "screen-component pilots: frames extracted at full resolution and measured",
     "accessed": "2026-12-07",
     "confidence": "measured",
-    "sampleIds": ["locator-flat", "locator-tilted"],
+    "sampleIds": [
+      "locator-flat",
+      "locator-tilted"
+    ],
     "measured": [
       "flat: outer ring radius 0.215 of the short side, white inner ring 0.237 R, dashed ring 0.31 R, broken ring of four arcs 0.345 R, two triangles near 0.45 R, hexagram mark about 0.2 R, yellow halo",
-      "tilted: plane leaning back about 54-56 degrees, 24 spokes running out to the frame edge, past 6 R, about 28 ticks, a range ring near 3 R, triangle mark pointing right"
+      "tilted: plane leaning back about 54-56 degrees, 24 spokes running out to the frame edge, past 6 R, about 28 ticks, a range ring near 3 R, triangle mark pointing right",
+      "routes: the bold route crosses the centre heading about 50-57 degrees below the horizontal on a circle of 2.6-4 short sides, white on a dark edge, with a hairline twin and one arrowhead about 0.38 of the short side from the centre; 3-4 hairline links end in small triangles or squares",
+      "tilted spokes: about 10-12 of uneven weight and spacing, not an even fan"
     ],
     "summary": "Locator rings measured on two owner-picked shots (flat, laid on the ground); see spec.md"
   }

@@ -19,6 +19,11 @@ that break these keys SHALL fail at load.
 - **WHEN** a component's `parts` maps an element to a name that is neither a parameter nor a slot nor `"art-slot"` nor `"fixed:<reason>"`
 - **THEN** loading the manifest SHALL fail with a message that lists the valid names.
 
+#### Scenario: The filmed-screen look is left out
+
+- **WHEN** a component's `parts` maps glow, blur, scan lines, colour fringe, vignette, grain or dust to `"fixed:<reason>"`
+- **THEN** loading the manifest SHALL fail and name `parts/finish.cjs` and a `finish` parameter as the fix.
+
 #### Scenario: A wrong kind or confidence
 
 - **WHEN** a manifest declares `kind: "widget"`, or a component omits `provenance.confidence` or gives a value other than `measured` or `estimated`

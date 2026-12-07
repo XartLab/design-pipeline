@@ -17,13 +17,17 @@
 - [x] 2.3 `scripts/cli-core.cjs`: `template list --kind`, `template render --state`, help lines.
 - [x] 2.4 `tools/template-bank/distill.cjs` compares drafts with layout templates only;
   `layout-kit.cjs` `partOptions`.
-- [x] 2.5 `tools/template-bank/parts/`: `contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`.
+- [x] 2.5 `tools/template-bank/parts/`: `contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`,
+  `routes`, `haze`, `finish`.
+- [x] 2.6 A `fixed:` part that names the filmed-screen look (glow, blur, scan lines, fringe,
+  vignette, grain, dust) is a load error whose fix is `parts/finish.cjs` and a `finish` parameter.
 
 ## 3. Pilots
 
 - [x] 3.1 Palette roles for the pilots in `styles/arknights-endfield/style.json`.
 - [x] 3.2 `texture.ef-contour-field` (`dark`, `signal`), `texture.ef-chart-ground` (`grid`,
-  `sparse`), `texture.ef-halftone-band` (`relief`), `hud.ef-locator-rings` (`flat`, `tilted`):
+  `clean`), `texture.ef-halftone-band` (`relief`), `hud.ef-locator-rings` (`flat`, `tilted`, `bare`; lays the
+  chart ground or a haze underneath, with route arcs, links and the finish):
   manifest, layout, template.svg, spec.md with measured and estimated numbers.
 - [x] 3.3 Evidence: each state at 1920x1080 beside its source frame and one very different size,
   kept outside the repository.

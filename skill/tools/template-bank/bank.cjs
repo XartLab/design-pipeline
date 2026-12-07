@@ -122,6 +122,8 @@ const parseWxH = (raw) => { const m = /^(\d{2,5})x(\d{2,5})$/i.exec(String(raw ?
 
 // What a `parts` entry stands for: a parameter, a slot (key or pattern), art the caller supplies in
 // an image layer ("art-slot"), or a part drawn fixed ("fixed:<reason>"). null when it names nothing.
+// The look of the filmed screen may not be left out as fixed: it belongs to the picked shot.
+const SCREEN_LOOK = /(glow|halo|bloom|blur|scan ?lines?|fringw*|chromatic|vignette|grain|dust|film grade|camera artefacts?)/i;
 function partTarget(manifest, value) {
   if (typeof value !== "string") return null;
   if (value === "art-slot") return { kind: "art-slot" };
@@ -154,6 +156,7 @@ function validateComponentKeys(manifest) {
   }
   if (isComponent(manifest) && (!manifest.parts || typeof manifest.parts !== "object" || !Object.keys(manifest.parts).length)) fail("a component maps every measured part in parts: { <part>: <parameter> | <slot> | \"art-slot\" | \"fixed:<reason>\" }");
   for (const [part, value] of Object.entries(manifest.parts || {})) {
+    if (String(value).startsWith("fixed:") && SCREEN_LOOK.test(`${part} ${value}`)) fail(`parts.${part} leaves the look of the filmed screen undrawn (${JSON.stringify(value)}). The look is part of the picked shot. Fix: wrap the layers in parts/finish.cjs, add a finish parameter and map this part to it`);
     if (!partTarget(manifest, value)) fail(`parts.${part} is ${JSON.stringify(value)}, which is no parameter or slot of this template. Fix: use one of ${[...Object.keys(manifest.params), ...Object.keys(manifest.slots)].join(", ")}, "art-slot" or "fixed:<reason>"`);
   }
   for (const [name, preset] of Object.entries(manifest.states || {})) {

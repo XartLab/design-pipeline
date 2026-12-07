@@ -6,6 +6,7 @@
 // Radii and lengths are canvas pixels in the plane; stroke widths stay screen pixels.
 
 const { f1, partOptions } = require("../layout-kit.cjs");
+const { hash } = require("./contours.cjs");
 
 const params = {
   tilt: { min: 0, max: 80, default: 0 },
@@ -61,13 +62,21 @@ function ticksPath(P, t) {
   }).join("");
 }
 
-// Spokes from r0 to r1: { count, r0, r1, weight, role, phase }
-function spokesPath(P, s) {
-  return Array.from({ length: s.count }, (_, k) => {
-    const a = deg((s.phase || 0) + (k * 360) / s.count);
-    const r1 = P.reach(a, s.r1);
-    return polyline([P(s.r0 * Math.cos(a), s.r0 * Math.sin(a)), P(r1 * Math.cos(a), r1 * Math.sin(a))], false);
-  }).join("");
+// Spokes from r0 to r1: { count, r0, r1, weight, role, phase, jitter, seed }. With jitter the set turns
+// irregular: some spokes drop out, the rest shift off the even spacing, shorten, and a few go heavy.
+// Returns { thin, heavy } path data.
+function spokesPaths(P, s) {
+  const j = Math.max(0, Math.min(1, s.jitter || 0));
+  const seed = (s.seed ?? 1) + 977;
+  const out = { thin: [], heavy: [] };
+  for (let k = 0; k < s.count; k += 1) {
+    if (j > 0 && hash(k, 41, seed) < 0.55 * j) continue;
+    const a = deg((s.phase || 0) + ((k + (hash(k, 42, seed) - 0.5) * 0.9 * j) * 360) / s.count);
+    const r1 = P.reach(a, s.r1 * (1 - 0.45 * j * hash(k, 43, seed)));
+    const path = polyline([P(s.r0 * Math.cos(a), s.r0 * Math.sin(a)), P(r1 * Math.cos(a), r1 * Math.sin(a))], false);
+    (j > 0 && hash(k, 44, seed) < 0.3 ? out.heavy : out.thin).push(path);
+  }
+  return out;
 }
 
 // Filled triangles riding a ring and pointing along it: { r, count, size, role, phase }
@@ -94,7 +103,11 @@ function markPaths(cx, cy, { kind, size, spin }) {
 function draw(d, box, opts = {}) {
   const o = partOptions("rings", params, opts);
   const P = projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, perspective: o.perspective, ref: opts.ref || Math.min(box[2], box[3]) / 4 });
-  if (opts.spokes?.count > 0) stroke(d, spokesPath(P, opts.spokes), opts.spokes, "spokes");
+  if (opts.spokes?.count > 0) {
+    const { thin, heavy } = spokesPaths(P, opts.spokes);
+    if (thin.length) stroke(d, thin.join(""), opts.spokes, "spokes");
+    if (heavy.length) stroke(d, heavy.join(""), { ...opts.spokes, weight: opts.spokes.weight * 2.2, opacity: 1 }, "spokes");
+  }
   if (opts.ticks?.count > 0) stroke(d, ticksPath(P, opts.ticks), opts.ticks, "ticks");
   let filter = "";
   if (o.glow > 0 && o.glowRadius > 0) {

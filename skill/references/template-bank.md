@@ -124,6 +124,12 @@ the same check measures it. Lay several over each other, or under a layout, to b
 - **Parts.** `parts` maps every element measured on the source to what controls it: a parameter, a
   slot, `"art-slot"` (art the caller supplies in an image layer) or `"fixed:<reason>"` (drawn fixed
   or deliberately left out, with why). A name that resolves to nothing is a load error.
+- **The shot is the unit.** A component renders what the picked shot shows: its ground, the lines
+  that cross it and the look of the filmed screen (bloom, soft edges, colour fringe, scan lines, dust,
+  vignette) through `parts/finish.cjs` and a `finish` parameter (0 = the clean vector drawing). A
+  `fixed:` part that names that look is a load error. A component that sits on another one lays it
+  underneath by calling that layout's `layers(d, params)`, and keeps a bare state (no
+  backdrop, `finish` 0; `ground=none` makes it transparent) for callers who overlay it on their own picture.
 - **Confidence.** `provenance.confidence` is `measured` or `estimated`; `spec.md` lists which numbers
   were measured on the source and which were estimated.
 
@@ -138,8 +144,9 @@ Each component is one folder; nothing shared needs editing, so components can be
    `parts`, `states`, `provenance` with `confidence`, `sampleIds` and `measured`.
 2. `templates/<id>/layout.cjs`: `module.exports = function layout(d) { ... }`. Draw with the `Doc`
    (`d.rect`, `d.raw`, `d.text`, `d.def`), palette roles from `d.pal`, the seed from `d.seed`, and
-   the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`; each
-   exports `params` and `draw(d, box, opts)` and rejects options outside its ranges). A new primitive
+   the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`, `routes`,
+   `haze`; each exports `params` and `draw(d, box, opts)` and rejects options outside its ranges;
+   `finish.draw` takes a fourth argument, a function that draws the layers it finishes). A new primitive
    is a new `parts/<name>.cjs` with the same two exports. A layout id defined in two places is a load
    error that names both files.
 3. `templates/<id>/template.svg`: the default render, byte for byte (`bank.render(id).svg`).

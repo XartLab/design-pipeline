@@ -3,18 +3,21 @@
 // Chart ground: a dark field with a fine dot grid, faint contours, a square line grid with crosses on
 // its intersections, a few long thin arcs and a sparse scatter of chart markers. Lengths are shares of
 // the short side S; weights and marker sizes are px at a 1080 short side. pan_x / pan_y move every
-// layer together, so a drift is one parameter per frame.
+// layer together, so a drift is one parameter per frame. The filmed-screen finish (bloom, soft edges,
+// colour fringe, scan lines, dust, vignette) wraps every layer; finish 0 leaves the clean drawing.
+// layers(d, p) draws the ground without the finish, for a component that lays more on top of it.
 
 const contours = require("../../parts/contours.cjs");
 const grid = require("../../parts/grid.cjs");
 const arcs = require("../../parts/arcs.cjs");
 const markers = require("../../parts/markers.cjs");
+const finish = require("../../parts/finish.cjs");
 
 const KINDS = { chart: ["square", "square", "box", "box", "cross", "tripair", "boxcross"], sparse: ["dotbox", "tri", "cross"] };
 const ACCENT = { chart: "bar", sparse: "tri" };
 
-module.exports = function layout(d) {
-  const { W, H, p } = d;
+function layers(d, p) {
+  const { W, H } = d;
   const S = Math.min(W, H);
   const u = S / 1080;
   const box = [0, 0, W, H];
@@ -35,4 +38,10 @@ module.exports = function layout(d) {
   if (p.markers + p.accent_marks > 0) {
     markers.draw(d, box, { seed: d.seed, role: "mark", accentRole: "signal", kinds: KINDS[p.marker_kinds], accentKind: ACCENT[p.marker_kinds], count: p.markers, accentCount: p.accent_marks, size: p.marker_size * u, weight: Math.max(0.2, 3 * u), offset: pan, reach: 1 });
   }
+}
+
+module.exports = function layout(d) {
+  const { W, H, p } = d;
+  finish.draw(d, [0, 0, W, H], { amount: p.finish, unit: Math.min(W, H) / 1080, seed: d.seed }, () => layers(d, p));
 };
+module.exports.layers = layers;
