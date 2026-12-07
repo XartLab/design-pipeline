@@ -3,8 +3,8 @@
   "id": "hud.ef-locator-rings",
   "kind": "component",
   "family": "hud",
-  "title": "Locator rings on a chart: segmented outer ring, white inner ring, broken and dashed rings, centre mark, route arcs and links, over a chart ground or haze, with a filmed-screen finish",
-  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. The default is the whole filmed screen (chart ground, routes, links, finish); state tilted lays the rings on a floor grid in perspective; state bare is the rings alone, large, on a transparent ground, to lay over the caller's own picture.",
+  "title": "Locator rings on a chart: segmented outer ring, white inner ring, broken and dashed rings, centre mark, route arcs and links, over a chart ground, floor grid or haze that the rings light up, with a filmed-screen finish",
+  "use": "Marks a place on a chart or a film plate: a site, a target, a waypoint. The default is the whole filmed screen (chart ground lit by the rings and two markers, routes, links, finish); state tilted lays the rings on a floor grid in perspective with the range ring floating above, so the set reads as sunk; state bare is the rings alone, large, on a transparent ground, to lay over the caller's own picture.",
   "canvas": {
     "width": 1920,
     "height": 1080
@@ -284,12 +284,55 @@
       "class": "proportion",
       "note": "far-side shrink when tilted; 0 = flat projection"
     },
+    "depth": {
+      "default": 0,
+      "min": 0,
+      "max": 3,
+      "class": "proportion",
+      "note": "how far the widest ring floats above the ring plane, share of R; the rings between rise on a bowl, so the set reads as sunk and the ring centres part on screen when tilted; 0 = one plane"
+    },
+    "skew": {
+      "default": 0,
+      "min": -60,
+      "max": 60,
+      "class": "proportion",
+      "note": "sideways lean of the bowl's axis, degrees: the floating rings slide left or right of the centre (parallax of an orbiting camera in motion)"
+    },
     "glow": {
       "default": 0.55,
       "min": 0,
       "max": 1,
       "class": "decoration",
       "note": "halo around the rings"
+    },
+    "light": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "how strongly the rings and lit markers light the ground around them: the ground is shaded and returns to full brightness near a light, with a faint pool of the light's colour; 0 = no lighting (a pulse in motion)"
+    },
+    "light_reach": {
+      "default": 2,
+      "min": 0.5,
+      "max": 6,
+      "class": "proportion",
+      "note": "radius the rings' light reaches, share of R; a lit marker reaches 0.42 of it"
+    },
+    "ambient": {
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "brightness the ground keeps where no light reaches; 1 = no shade"
+    },
+    "lit_markers": {
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 6,
+      "class": "decoration",
+      "note": "chart markers drawn lit (bright square in corner brackets, with its own light); backdrop chart only"
     },
     "spin": {
       "default": 0,
@@ -351,9 +394,10 @@
     }
   },
   "relations": [
-    "All rings share one centre; every radius is a share of the outer radius.",
+    "On the plane all rings share one centre; every radius is a share of the outer radius. With depth the wider rings float above the plane, so on screen their centres part from the inner rings'.",
     "The inner ring is the one white ring; the rest are the accent colour.",
-    "Tilted, the rings, spokes and ticks lie on one ground plane while the centre mark stays flat to the screen."
+    "Tilted, the spokes, ticks and floor lie on one ground plane, the rings on a bowl over it, while the centre mark stays flat to the screen.",
+    "The ground is brightest around the rings and the lit markers and falls to the ambient level away from them."
   ],
   "decoration": "Glow, triangles riding a ring, dashes on the dashed ring.",
   "parts": {
@@ -383,8 +427,14 @@
     "inner ring colour": "inner_role",
     "spoke colour": "line_role",
     "ground lean": "tilt",
-    "depth": "perspective",
+    "far-side shrink": "perspective",
+    "range ring floating above the ring plane, centres parted": "depth",
+    "sideways offset of the floating ring": "skew",
     "halo": "glow",
+    "glow lighting the ground around the rings": "light",
+    "reach of that light": "light_reach",
+    "darkness of the unlit ground": "ambient",
+    "lit markers with their own halo": "lit_markers",
     "position": "cx",
     "position vertical": "cy",
     "ground tone": "ground",
@@ -420,7 +470,10 @@
       "mark_spin": 0,
       "backdrop": "chart",
       "routes": 2,
-      "links": 4
+      "links": 4,
+      "depth": 0,
+      "light": 1,
+      "lit_markers": 2
     },
     "tilted": {
       "cx": 0.5,
@@ -446,7 +499,12 @@
       "backdrop": "floor",
       "routes": 0,
       "links": 0,
-      "spoke_jitter": 0.8
+      "spoke_jitter": 0.8,
+      "depth": 0.8,
+      "skew": 35,
+      "light": 1,
+      "light_reach": 2.6,
+      "lit_markers": 0
     },
     "bare": {
       "backdrop": "none",
@@ -454,7 +512,9 @@
       "routes": 0,
       "links": 0,
       "finish": 0,
-      "radius": 0.36
+      "radius": 0.36,
+      "light": 0,
+      "lit_markers": 0
     }
   },
   "provenance": {
@@ -470,7 +530,9 @@
       "flat: outer ring radius 0.215 of the short side, white inner ring 0.237 R, dashed ring 0.31 R, broken ring of four arcs 0.345 R, two triangles near 0.45 R, hexagram mark about 0.2 R, yellow halo",
       "tilted: plane leaning back about 54-56 degrees, 24 spokes running out to the frame edge, past 6 R, about 28 ticks, a range ring near 3 R, triangle mark pointing right",
       "routes: the bold route crosses the centre heading about 50-57 degrees below the horizontal on a circle of 2.6-4 short sides, white on a dark edge, with a hairline twin and one arrowhead about 0.38 of the short side from the centre; 3-4 hairline links end in small triangles or squares",
-      "tilted spokes: about 10-12 of uneven weight and spacing, not an even fan"
+      "tilted spokes: about 10-12 of uneven weight and spacing, not an even fan",
+      "tilted depth: the middle ring and the tick ring are ellipses of ratio about 0.6 centred on or just below the mark, while the range ring is flatter (about 0.42) and centred about 0.65 R right of and 0.15 R above the mark, so it floats near 0.8 R over the ring plane",
+      "lighting: contour lines within about 2 R of the rings read near twice as bright as at the frame edge, the ground under the inner rings is lifted towards the ring colour, and one white square marker in corner brackets carries a halo about 3 marker sizes wide"
     ],
     "summary": "Locator rings measured on two owner-picked shots (flat, laid on the ground); see spec.md"
   }

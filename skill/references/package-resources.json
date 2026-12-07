@@ -1350,6 +1350,7 @@
     "tools/template-bank/parts/routes.cjs",
     "tools/template-bank/parts/haze.cjs",
     "tools/template-bank/parts/finish.cjs",
+    "tools/template-bank/parts/light.cjs",
     "tools/template-bank/templates/texture.ef-contour-field/manifest.json",
     "tools/template-bank/templates/texture.ef-contour-field/layout.cjs",
     "tools/template-bank/templates/texture.ef-contour-field/template.svg",

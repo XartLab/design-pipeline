@@ -1,8 +1,12 @@
 "use strict";
 
-// Concentric rings laid on a ground plane and projected to the screen: a floor grid, full or segmented rings,
-// dashed rings, radial ticks, spokes, small triangles riding a ring and a flat centre mark. The plane
-// tilts away from the viewer by `tilt` degrees; `perspective` (0 = orthographic) shrinks the far side.
+// Concentric rings laid on a ground plane and projected to the screen: full or segmented rings, dashed
+// rings, radial ticks, spokes, small triangles riding a ring and a flat centre mark; floor() draws a
+// square grid on the same plane. The plane tilts away from the viewer by `tilt` degrees; `perspective`
+// (0 = orthographic) shrinks the far side. With `depth` the rings sit on a bowl: each floats above the
+// plane by depth x (its share of the way from `base` to the largest radius) squared, so the widest ring
+// hangs highest, its centre parts from the inner rings' on screen and the set reads as sunk. `skew`
+// leans the bowl's axis sideways. Spokes, ticks and the floor stay on the plane.
 // Radii and lengths are canvas pixels in the plane; stroke widths stay screen pixels.
 
 const { f1, partOptions } = require("../layout-kit.cjs");
@@ -13,18 +17,26 @@ const params = {
   perspective: { min: 0, max: 0.6, default: 0 }, // ref / camera distance; ref is the largest ring radius
   glow: { min: 0, max: 1, default: 0 },          // halo strength around the rings
   glowRadius: { min: 0, max: 40, default: 4 },    // halo blur, px
+  depth: { min: 0, max: 4000, default: 0 },      // height of the largest ring above the plane, px
+  skew: { min: -70, max: 70, default: 0 },       // sideways lean of the bowl's axis, degrees
 };
 const MARKS = ["hexagram", "triangle", "dot", "none"];
 
-// (u, v) in the plane, relative to the centre, to screen (x, y). ref: radius the perspective is set for.
-function projector({ cx, cy, tilt, perspective, ref }) {
+// (u, v) in the plane and z above it, relative to the centre, to screen (x, y). ref: radius the
+// perspective is set for. P.at(r, a) is the point of the ring of radius r at plane angle a, lifted onto
+// the bowl; P.on(r, a, ring) puts a point of another radius at the height of `ring`.
+function projector({ cx, cy, tilt, perspective, ref, depth = 0, skew = 0, base = 0 }) {
   const t = (tilt * Math.PI) / 180;
   const cos = Math.cos(t); const sin = Math.sin(t);
   const distance = perspective > 0 ? ref / perspective : Infinity;
-  const P = (u, v) => {
-    const f = Number.isFinite(distance) ? distance / (distance - v * sin) : 1;
-    return [cx + u * f, cy + v * cos * f];
+  const lean = Math.tan((skew * Math.PI) / 180);
+  const P = (u, v, z = 0) => {
+    const f = Number.isFinite(distance) ? distance / (distance - Math.min(v * sin + z * cos, 0.8 * distance)) : 1;
+    return [cx + u * f, cy + (v * cos - z * sin) * f];
   };
+  P.lift = (r) => (depth > 0 && ref > base && r > base ? depth * Math.min(1, (r - base) / (ref - base)) ** 2 : 0);
+  P.on = (r, a, ring) => { const z = P.lift(ring); return P(r * Math.cos(a) + z * lean, r * Math.sin(a), z); };
+  P.at = (r, a) => P.on(r, a, r);
   // the longest radius at plane angle a that stays in front of the viewer
   P.reach = (a, r) => (Number.isFinite(distance) && Math.sin(a) * sin > 1e-9 ? Math.min(r, (0.8 * distance) / (Math.sin(a) * sin)) : r);
   return P;
@@ -36,7 +48,7 @@ const deg = (a) => (a * Math.PI) / 180;
 function arcPoints(P, r, a0, a1) {
   const step = Math.min(deg(2), 3 / Math.max(r, 1));
   const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / step));
-  return Array.from({ length: n + 1 }, (_, k) => { const a = a0 + ((a1 - a0) * k) / n; return P(r * Math.cos(a), r * Math.sin(a)); });
+  return Array.from({ length: n + 1 }, (_, k) => P.at(r, a0 + ((a1 - a0) * k) / n));
 }
 
 // One ring: { r, weight, role, segments (0 = whole), share, phase (deg), dash: [on, off] | null, opacity }
@@ -107,7 +119,7 @@ function trianglesPath(P, t) {
   return Array.from({ length: t.count }, (_, k) => {
     const a = deg((t.phase || 0) + (k * 360) / t.count);
     const tip = a + t.size / 2 / t.r; const back = a - t.size / 2 / t.r;
-    const pts = [P(t.r * Math.cos(tip), t.r * Math.sin(tip)), P((t.r + t.size * 0.55) * Math.cos(back), (t.r + t.size * 0.55) * Math.sin(back)), P((t.r - t.size * 0.55) * Math.cos(back), (t.r - t.size * 0.55) * Math.sin(back))];
+    const pts = [P.at(t.r, tip), P.on(t.r + t.size * 0.55, back, t.r), P.on(t.r - t.size * 0.55, back, t.r)];
     return polyline(pts, true);
   }).join("");
 }
@@ -121,15 +133,21 @@ function markPaths(cx, cy, { kind, size, spin }) {
   return kind === "hexagram" ? { fill, outline: polyline(tri(size * 0.75, spin + 180), true) } : { fill };
 }
 
-// The whole set. opts: { cx, cy, ref, tilt, perspective, glow, glowRadius, floor, rings: [...], ticks, spokes,
-// triangles, mark: { kind, size, spin, role, outlineRole, weight } }
+const view = (box, opts, o) => projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, perspective: o.perspective, ref: opts.ref || Math.min(box[2], box[3]) / 4, depth: o.depth, skew: o.skew, base: opts.base || 0 });
+
+// The floor grid alone, on the plane of the rings drawn with the same opts. opts.floor: see floorPaths.
+function floor(d, box, opts = {}) {
+  const P = view(box, opts, partOptions("rings", params, opts));
+  const bands = floorPaths(P, opts.floor);
+  bands.forEach((path, k) => { if (path) stroke(d, path, { role: opts.floor.role, weight: opts.floor.weight, opacity: (opts.floor.opacity ?? 0.7) * (1 - k / bands.length) }, "floor"); });
+}
+
+// The whole set. opts: { cx, cy, ref, base, tilt, perspective, depth, skew, glow, glowRadius, rings: [...],
+// ticks, spokes, triangles, mark: { kind, size, spin, role, outlineRole, weight } }. base: the radius
+// the bowl starts to rise from (the inner ring).
 function draw(d, box, opts = {}) {
   const o = partOptions("rings", params, opts);
-  const P = projector({ cx: opts.cx, cy: opts.cy, tilt: o.tilt, perspective: o.perspective, ref: opts.ref || Math.min(box[2], box[3]) / 4 });
-  if (opts.floor?.pitch > 0 && opts.floor.extent > 0) {
-    const bands = floorPaths(P, opts.floor);
-    bands.forEach((path, k) => { if (path) stroke(d, path, { role: opts.floor.role, weight: opts.floor.weight, opacity: (opts.floor.opacity ?? 0.7) * (1 - k / bands.length) }, "floor"); });
-  }
+  const P = view(box, opts, o);
   if (opts.spokes?.count > 0) {
     const { thin, heavy } = spokesPaths(P, opts.spokes);
     if (thin.length) stroke(d, thin.join(""), opts.spokes, "spokes");
@@ -162,4 +180,4 @@ function draw(d, box, opts = {}) {
   return { project: P };
 }
 
-module.exports = { params, draw, projector, MARKS };
+module.exports = { params, draw, floor, projector, MARKS };

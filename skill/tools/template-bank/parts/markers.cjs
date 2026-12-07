@@ -3,7 +3,9 @@
 // A sparse seeded scatter of small chart markers: filled squares, outline boxes, crosses, boxed
 // crosses, single triangles, triangle pairs pointing at each other, boxes with a centre dot and short
 // bars; accent markers (short bars unless `accentKind` names another kind) take the accent role. Positions are drawn over the box widened by the pan range, so
-// panning moves the same markers instead of drawing new ones; markers keep a minimum gap.
+// panning moves the same markers instead of drawing new ones; markers keep a minimum gap. draw()
+// returns the markers it placed; lit() redraws chosen ones as lit: a bright filled square inside four
+// corner brackets.
 
 const { f1, partOptions } = require("../layout-kit.cjs");
 const { hash } = require("./contours.cjs");
@@ -71,4 +73,17 @@ function draw(d, box, opts = {}) {
   return out;
 }
 
-module.exports = { params, draw, KINDS };
+// Lit markers at points [{ x, y }]: opts { size, weight, role }.
+function lit(d, points, opts = {}) {
+  const role = opts.role || "white";
+  if (!d.pal[role]) throw Object.assign(new Error(`markers: palette role ${role} is not declared`), { code: "OPTION_VALUE_INVALID" });
+  if (!points.length) return;
+  const s = opts.size ?? params.size.default;
+  const h = s * 1.15; const c = s * 0.42;
+  const squares = points.map(({ x, y }) => `M${f1(x - s / 2)} ${f1(y - s / 2)}h${f1(s)}v${f1(s)}h${f1(-s)}Z`).join("");
+  const brackets = points.map(({ x, y }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${f1(x + sx * h)} ${f1(y + sy * (h - c))}V${f1(y + sy * h)}H${f1(x + sx * (h - c))}`).join("")).join("");
+  d.raw(`<path d="${squares}" fill="${d.pal[role]}" data-role="${role}" data-part="lit-marker"/>`);
+  d.raw(`<path d="${brackets}" fill="none" stroke="${d.pal[role]}" stroke-width="${f1(opts.weight ?? 2)}" data-role="${role}" data-part="lit-marker"/>`);
+}
+
+module.exports = { params, draw, lit, KINDS };

@@ -127,7 +127,9 @@ the same check measures it. Lay several over each other, or under a layout, to b
 - **The shot is the unit.** A component renders what the picked shot shows: its ground, the lines
   that cross it and the look of the filmed screen (bloom, soft edges, colour fringe, scan lines, dust,
   vignette) through `parts/finish.cjs` and a `finish` parameter (0 = the clean vector drawing). A
-  `fixed:` part that names that look is a load error. A component that sits on another one lays it
+  `fixed:` part that names that look is a load error. What glows lights its surroundings: the ground
+  is drawn first, `parts/light.cjs` shades it and opens it up again around each light, and the
+  emitters go on top (a `light` parameter, 0 = off). A component that sits on another one lays it
   underneath by calling that layout's `layers(d, params)`, and keeps a bare state (no
   backdrop, `finish` 0; `ground=none` makes it transparent) for callers who overlay it on their own picture.
 - **Confidence.** `provenance.confidence` is `measured` or `estimated`; `spec.md` lists which numbers
@@ -145,7 +147,7 @@ Each component is one folder; nothing shared needs editing, so components can be
 2. `templates/<id>/layout.cjs`: `module.exports = function layout(d) { ... }`. Draw with the `Doc`
    (`d.rect`, `d.raw`, `d.text`, `d.def`), palette roles from `d.pal`, the seed from `d.seed`, and
    the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`, `routes`,
-   `haze`; each exports `params` and `draw(d, box, opts)` and rejects options outside its ranges;
+   `haze`, `light`; each exports `params` and `draw(d, box, opts)` and rejects options outside its ranges;
    `finish.draw` takes a fourth argument, a function that draws the layers it finishes). A new primitive
    is a new `parts/<name>.cjs` with the same two exports. A layout id defined in two places is a load
    error that names both files.

@@ -5,7 +5,8 @@
 // the short side S; weights and marker sizes are px at a 1080 short side. pan_x / pan_y move every
 // layer together, so a drift is one parameter per frame. The filmed-screen finish (bloom, soft edges,
 // colour fringe, scan lines, dust, vignette) wraps every layer; finish 0 leaves the clean drawing.
-// layers(d, p) draws the ground without the finish, for a component that lays more on top of it.
+// layers(d, p) draws the ground without the finish, for a component that lays more on top of it, and
+// returns the markers it placed.
 
 const contours = require("../../parts/contours.cjs");
 const grid = require("../../parts/grid.cjs");
@@ -36,8 +37,9 @@ function layers(d, p) {
     arcs.draw(d, box, { seed: d.seed, role: "arc", faintRole: "line", count: p.arcs, solidShare: p.arc_solid, dashedShare: Math.min(p.arc_dashed, 1 - p.arc_solid), weight: p.arc_weight * u, hairline: Math.max(0.2, 1.2 * u), dash: Math.max(1, 14 * u), radiusMin: 0.9, radiusMax: 2.4, spanMin: 25, spanMax: 70, offset: pan });
   }
   if (p.markers + p.accent_marks > 0) {
-    markers.draw(d, box, { seed: d.seed, role: "mark", accentRole: "signal", kinds: KINDS[p.marker_kinds], accentKind: ACCENT[p.marker_kinds], count: p.markers, accentCount: p.accent_marks, size: p.marker_size * u, weight: Math.max(0.2, 3 * u), offset: pan, reach: 1 });
+    return markers.draw(d, box, { seed: d.seed, role: "mark", accentRole: "signal", kinds: KINDS[p.marker_kinds], accentKind: ACCENT[p.marker_kinds], count: p.markers, accentCount: p.accent_marks, size: p.marker_size * u, weight: Math.max(0.2, 3 * u), offset: pan, reach: 1 });
   }
+  return [];
 }
 
 module.exports = function layout(d) {

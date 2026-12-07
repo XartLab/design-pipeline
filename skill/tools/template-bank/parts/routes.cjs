@@ -46,7 +46,7 @@ function draw(d, box, opts = {}) {
   const [, , bw, bh] = box;
   const S = Math.min(bw, bh); const far = Math.hypot(bw, bh);
   const { cx: px, cy: py } = opts;
-  const bold = []; const hair = []; const heads = []; const ends = { tri: [], box: [] }; const links = [];
+  const bold = []; const hair = []; const heads = []; const ends = { tri: [], box: [] }; const links = []; const points = [];
   for (let k = 0; k < o.count; k += 1) {
     const dir = deg(o.heading + (k === 0 ? 0 : (hash(k, 21, seed) * 2 - 1) * o.spread + 35 * k));
     const r = (o.radiusMin + (o.radiusMax - o.radiusMin) * hash(k, 22, seed)) * S;
@@ -69,6 +69,7 @@ function draw(d, box, opts = {}) {
     const len = (0.28 + 0.72 * hash(k, 32, seed)) * o.reach * S;
     const [x, y] = [px + len * Math.cos(a), py + len * Math.sin(a)];
     links.push(`M${f1(px)} ${f1(py)}L${f1(x)} ${f1(y)}`);
+    points.push({ x, y });
     const m = o.marker;
     if (m > 0) {
       if (hash(k, 33, seed) < 0.6) ends.tri.push(`M${f1(x)} ${f1(y - m * 0.7)}L${f1(x + m * 0.62)} ${f1(y + m * 0.45)}L${f1(x - m * 0.62)} ${f1(y + m * 0.45)}Z`);
@@ -86,7 +87,7 @@ function draw(d, box, opts = {}) {
   if (heads.length) d.raw(`<path d="${heads.join("")}" fill="${d.pal[role]}" stroke="${d.pal[dark]}" stroke-width="${f1(o.edge * 0.6)}" data-role="${role}" data-part="route-arrow"/>`);
   if (ends.tri.length) d.raw(`<path d="${ends.tri.join("")}" fill="${d.pal[role]}" data-role="${role}" data-part="link-end"/>`);
   if (ends.box.length) d.raw(`<path d="${ends.box.join("")}" fill="none" stroke="${d.pal[role]}" stroke-width="${f1(Math.max(0.2, o.marker * 0.22))}" data-role="${role}" data-part="link-end"/>`);
-  return { routes: o.count, links: o.links };
+  return { routes: o.count, links: o.links, ends: points };
 }
 
 module.exports = { params, draw };

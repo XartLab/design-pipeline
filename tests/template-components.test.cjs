@@ -227,6 +227,27 @@ test("motion markup fails the check as unsupported-geometry with a parameter fix
   }
 });
 
+test("the locator's light and depth are parameters: 0 leaves the flat, unlit drawing", () => {
+  const id = "hud.ef-locator-rings";
+  const part = (svg, name) => [...svg.matchAll(new RegExp(`<[a-z]+ [^>]*data-part="${name}"[^>]*>`, "g"))].map((m) => m[0]);
+  const lit = bank.render(id, { state: "flat" }).svg;
+  assert.equal(part(lit, "light-shade").length, 1, "one shade over the ground");
+  assert.equal(part(lit, "light-pool").length, 3, "a pool for the rings and one per lit marker");
+  assert.equal(part(lit, "lit-marker").length, 2, "lit markers are redrawn over the shade");
+  assert.ok(lit.indexOf('data-part="light-shade"') < lit.indexOf('data-part="rings"'), "the rings are drawn over the shade, unshaded");
+  const dark = bank.render(id, { state: "flat", params: { light: "0", lit_markers: "0" } }).svg;
+  assert.equal(part(dark, "light-shade").length + part(dark, "light-pool").length + part(dark, "lit-marker").length, 0, "light 0 draws no shade and no pools");
+  const half = bank.render(id, { state: "flat", params: { light: "0.5" } }).svg;
+  assert.match(part(half, "light-shade")[0], /opacity="0\.250"/, "light scales the shade: (1 - ambient 0.5) x 0.5");
+  assert.equal(part(bank.render(id, { state: "bare" }).svg, "light-shade").length, 0, "the bare overlay shades nothing");
+  // depth: the range ring's centre parts from the inner ring's; depth 0 puts them back on one centre
+  const centre = (tag) => { const pts = [...tag.match(/ d="([^"]+)"/)[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]); const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+  const spread = (svg) => { const rings = part(svg, "ring").filter((tag) => /Z"/.test(tag)).map(centre); const xs = rings.map((c) => c[0]); return Math.max(...xs) - Math.min(...xs); };
+  const sunk = bank.render(id, { state: "tilted" });
+  assert.ok(spread(sunk.svg) > 0.3 * sunk.params.radius * 1080, `tilted: ring centres part sideways by ${spread(sunk.svg).toFixed(1)}px`);
+  assert.ok(spread(bank.render(id, { state: "tilted", params: { depth: "0" } }).svg) < 1, "depth 0: every ring is centred on one vertical line");
+});
+
 test("a part rejects options outside its ranges with a fix", () => {
   for (const file of fs.readdirSync(PARTS_ROOT)) {
     const part = require(path.join(PARTS_ROOT, file));
