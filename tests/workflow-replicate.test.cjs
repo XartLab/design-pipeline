@@ -13,7 +13,7 @@ const { spawnSync } = require("node:child_process");
 const { decide, initState, nextAction, readState, recordGate } = require("../skill/scripts/workflow-core.cjs");
 const { routeJob } = require("../skill/scripts/job-route-core.cjs");
 const { stages: webStages } = require("../skill/scripts/workflows/web.cjs");
-const { confirmExtraction, extractReplicate, writeEvidence, writeFoundations, writeReference } = require("./helpers/replicate-flow.cjs");
+const { TASTE_CANVAS, confirmExtraction, extractReplicate, writeCanvas, writeEvidence, writeFoundations, writeReference } = require("./helpers/replicate-flow.cjs");
 const { approveDescription, confirmPlayback, statedSkip } = require("./helpers/web-flow.cjs");
 
 const cli = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
@@ -28,6 +28,18 @@ function project(options) {
 }
 const codes = action => (action.findings || []).map(finding => finding.code);
 const append = (dir, rel, text) => fs.appendFileSync(path.join(dir, rel), text);
+const CANVAS = path.join("taste", "ledger", "index.html");
+const TASTE_SKILL = path.dirname(TASTE_CANVAS);
+// A standard ui replicate project with everything the extract step checks and one taste canvas.
+function withCanvas() {
+  const dir = project({ deliverable: "ui", tier: "standard" });
+  decide(dir, { by: "owner", stage: "intake", answer: "default" });
+  writeReference(dir);
+  writeEvidence(dir);
+  writeFoundations(dir);
+  writeCanvas(dir);
+  return dir;
+}
 
 test("ui replicate holds at extract until the reference is registered and the foundations pass their checks", () => {
   const dir = project({ deliverable: "ui", tier: "quick" });
@@ -120,6 +132,81 @@ test("the owner confirms the extraction: the ask shows tokens, previews and the 
   assert.ok(Object.values(entry.inputs).every(hash => /^sha256:[0-9a-f]{64}$/.test(hash)));
 });
 
+test("a taste canvas is optional: without taste/ the extract step reaches the owner's confirmation at every tier", () => {
+  for (const tier of ["quick", "standard", "full"]) {
+    const dir = project({ deliverable: "ui", tier });
+    if (tier !== "quick") decide(dir, { by: "owner", stage: "intake", answer: "default" });
+    writeReference(dir);
+    writeEvidence(dir);
+    writeFoundations(dir);
+    assert.ok(!fs.existsSync(path.join(dir, "taste")));
+    const ask = nextAction(dir);
+    assert.deepEqual([ask.stage, ask.type, codes(ask)], ["extract", "ask", []], tier);
+    assert.ok(!ask.show.some(file => file.includes(`${path.sep}taste${path.sep}`)), tier);
+    assert.doesNotMatch(`${ask.question} ${ask.instruction} ${ask.why}`, /taste canvas/, tier);
+    confirmExtraction(dir);
+    const work = nextAction(dir);
+    assert.equal(work.stage, "work", tier);
+    assert.doesNotMatch(work.instruction, /Building with a taste/, `${tier}: no canvas, nothing to build with`);
+  }
+});
+
+test("a taste canvas runs on the packaged canvas.js, unchanged, and is more than the example template", () => {
+  const dir = withCanvas();
+  assert.equal(nextAction(dir).type, "ask", "the fixture canvas passes");
+  const folder = path.join(dir, "taste", "ledger");
+  fs.appendFileSync(path.join(folder, "canvas.js"), "\n// tuned\n");
+  const edited = nextAction(dir);
+  assert.deepEqual([edited.stage, edited.type], ["extract", "run"]);
+  assert.deepEqual(codes(edited), ["taste-canvas-script-edited"]);
+  assert.match(edited.findings[0].message, /taste\/ledger\/canvas\.js differs/);
+  fs.rmSync(path.join(folder, "canvas.js"));
+  assert.deepEqual(codes(nextAction(dir)), ["taste-canvas-script-edited"], "a missing canvas.js is not an unchanged one");
+  fs.copyFileSync(path.join(TASTE_CANVAS, "canvas.js"), path.join(folder, "canvas.js"));
+  fs.copyFileSync(path.join(TASTE_CANVAS, "index.html"), path.join(folder, "index.html"));
+  const template = nextAction(dir);
+  assert.deepEqual(codes(template), ["taste-canvas-template"]);
+  assert.match(template.findings[0].message, /taste\/ledger\/index\.html/);
+  // Every canvas is checked, not only the first.
+  writeCanvas(dir, "ledger");
+  writeCanvas(dir, "night");
+  fs.copyFileSync(path.join(TASTE_CANVAS, "index.html"), path.join(dir, "taste", "night", "index.html"));
+  assert.deepEqual(codes(nextAction(dir)), ["taste-canvas-template"]);
+});
+
+test("editing, adding or removing a taste canvas after the confirmation reopens it and what was built on it", () => {
+  const dir = withCanvas();
+  confirmExtraction(dir);
+  assert.equal(nextAction(dir).stage, "work");
+  decide(dir, { by: "owner", stage: "deliver", answer: "index.html at 390px and 1280px, checked" });
+  assert.equal(nextAction(dir).stage, "review");
+  append(dir, CANVAS, "<!-- a later piece -->\n");
+  const edited = nextAction(dir);
+  assert.deepEqual([edited.stage, edited.type], ["extract", "ask"]);
+  assert.match(edited.first, /taste\/ledger\/index\.html changed/);
+  assert.doesNotMatch(edited.first, /DESIGN\.md|MOTION\.md/);
+  confirmExtraction(dir);
+  assert.equal(nextAction(dir).stage, "work", "the delivery was bound to the old extraction");
+  writeCanvas(dir, "night");
+  assert.match(nextAction(dir).first, /taste\/night\/index\.html changed/);
+  confirmExtraction(dir);
+  fs.rmSync(path.join(dir, "taste", "night"), { recursive: true });
+  assert.match(nextAction(dir).first, /taste\/night\/index\.html changed/);
+  // A confirmation recorded before canvases were bound never judged one.
+  confirmExtraction(dir);
+  const state = readState(dir);
+  delete state.decisions.extractions.at(-1).inputs[CANVAS.split(path.sep).join("/")];
+  fs.writeFileSync(path.join(dir, ".design-pipeline", "state.json"), JSON.stringify(state));
+  assert.match(nextAction(dir).first, /taste\/ledger\/index\.html changed/);
+});
+
+test("a missing packaged extract-taste file fails next with its fix instead of skipping the canvas checks", t => {
+  const dir = withCanvas();
+  const existsSync = fs.existsSync;
+  t.mock.method(fs, "existsSync", file => !String(file).includes(`${path.sep}extract-taste${path.sep}`) && existsSync(file));
+  assert.throws(() => nextAction(dir), /extract-taste skill has no canvas[\\/]canvas\.js[\s\S]*Fix: reinstall the design-pipeline skill/);
+});
+
 test("editing DESIGN.md after the confirmation reopens it, and a ui delivery and review bound to the old one reopen with it", () => {
   const dir = project({ deliverable: "ui", tier: "quick" });
   extractReplicate(dir);
@@ -189,17 +276,19 @@ test("web replicate lists extract after the reference and binds the description 
   assert.equal(nextAction(dir).stage, "build");
 });
 
-test("a web interaction pass binds the reference files, so editing reference.md makes the probe stale", () => {
+test("a web interaction pass binds the reference files and taste canvases, so editing either makes the probe stale", () => {
   const dir = project({ deliverable: "web", tier: "quick" });
   statedSkip(dir);
+  writeCanvas(dir);
   extractReplicate(dir);
   decide(dir, { by: "owner", stage: "components", choice: "scratch", answer: "Write from scratch" });
   fs.writeFileSync(path.join(dir, "component-manifest.json"), JSON.stringify({ fromScratch: true, entries: [] }));
   fs.writeFileSync(path.join(dir, "index.html"), "<!doctype html><html><body><main>page</main></body></html>");
   fs.writeFileSync(path.join(dir, "interaction.json"), JSON.stringify({ probes: [{ kind: "audit" }] }));
-  recordGate(dir, "interaction", "passed", ["interaction.json", "index.html"], {}, { files: ["index.html"], tokens: ["DESIGN.md", "MOTION.md"], absent: [], remote: [] });
+  const pass = () => recordGate(dir, "interaction", "passed", ["interaction.json", "index.html"], {}, { files: ["index.html"], tokens: ["DESIGN.md", "MOTION.md"], absent: [], remote: [] });
+  pass();
   const hashes = readState(dir).gates.interaction.inputHashes;
-  assert.ok(hashes["reference.md"] && hashes["reference-evidence.json"] && hashes["DESIGN.md"] && hashes["MOTION.md"]);
+  assert.ok(hashes["reference.md"] && hashes["reference-evidence.json"] && hashes["DESIGN.md"] && hashes["MOTION.md"] && hashes["taste/ledger/index.html"]);
   assert.equal(nextAction(dir).stage, "review");
   // The reference note changes after the pass; the confirmation reopens first.
   append(dir, "reference.md", "More observations.\n");
@@ -208,6 +297,15 @@ test("a web interaction pass binds the reference files, so editing reference.md 
   const probe = nextAction(dir);
   assert.equal(probe.stage, "probe", "the pass was recorded over the old reference notes");
   assert.equal(probe.verification.status, "stale");
+  // So does a canvas the owner confirmed again.
+  pass();
+  assert.equal(nextAction(dir).stage, "review");
+  append(dir, CANVAS, "<!-- a later piece -->\n");
+  assert.equal(nextAction(dir).stage, "extract");
+  confirmExtraction(dir);
+  const again = nextAction(dir);
+  assert.equal(again.stage, "probe", "the pass was recorded over the old canvas");
+  assert.equal(again.verification.status, "stale");
 });
 
 test("a website-cloning manifest that is not complete keeps the probe open and names the evaluator", () => {

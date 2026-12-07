@@ -1,12 +1,14 @@
 "use strict";
 
-// Replicate mode for ui and web (OpenSpec change replicate-extract-first): the reference is extracted
-// into a draft DESIGN.md and MOTION.md (and, at standard and full, the design-system package) before
-// anything is built, `next` runs the existing foundation and reference checks itself, and the owner
-// confirms what is borrowed. The confirmation stores the hashes of what it judged; the web description
-// approval, the web probe and delivery, and the ui delivery and review bind to them, so a later edit
-// reopens the confirmation instead of drifting past it. No new gate or receipt: this reuses
-// `foundation check`, `reference check`, the decision history and the evaluate-website-clone verdict.
+// Replicate mode for ui and web (OpenSpec change replicate-extract-first): the reference is measured and
+// extracted into a draft DESIGN.md and MOTION.md (and, at standard and full, the design-system package)
+// before anything is built, `next` runs the existing foundation and reference checks itself, and the
+// owner confirms what is borrowed. The confirmation stores the hashes of what it judged, an optional
+// taste canvas included (OpenSpec change replicate-taste-canvas); the web description approval, the
+// web probe and delivery, and the ui delivery and review bind to them, so a later edit reopens the
+// confirmation instead of drifting past it. No new gate or receipt: this reuses `foundation check`,
+// `reference check`, the decision history and the evaluate-website-clone verdict; the canvas rules
+// stay with the packaged extract-taste `measure.mjs check`, which the agent runs.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -19,23 +21,45 @@ const { cliCommand, shellPath, exists, reference, reason } = require("./shared.c
 const { addRule } = require("./rules.cjs");
 
 const EVIDENCE = "reference-evidence.json";
-// What a confirmation judges and what later stages bind to.
+// The fixed files a confirmation judges and later stages bind to; every taste canvas joins them.
 const BOUND = ["DESIGN.md", "MOTION.md", "reference.md", EVIDENCE];
 // A reference check that is only waiting for the graybox, the geometry or a pending source is
 // work-stage business; these block leaving the extract step.
 const EXTRACT_BLOCKERS = ["approval-pending", "approval-rejected", "video-analysis-incomplete"];
+// The packaged extract-taste skill (OpenSpec change bundle-ibelick-skills), relative to the skill root.
+const TASTE_SKILL = "vendor/ibelick-skills/upstream/skills/extract-taste";
 const GUIDES = ["references/reference-spec.md", "references/design-synthesis.md", "references/design-system-package.md"];
 const PREVIEWS = path.join(".design-pipeline", "design-system", "previews");
 const MANIFEST = "website-cloning.json";
 const CLONE_ROOTS = [["openspec", "changes"], [".openspec", "changes"], ["spec", "changes"], ["docs", "design"], ["design", "changes"]];
 
+const bytes = (root, rel) => {
+  try { return fs.readFileSync(path.join(root, rel)); } catch { return null; }
+};
 const fileHash = (root, rel) => {
-  try { return "sha256:" + sha256(fs.readFileSync(path.join(root, rel))); } catch { return null; }
+  const data = bytes(root, rel);
+  return data ? "sha256:" + sha256(data) : null;
 };
 const attempt = check => {
   try { return { result: check() }; } catch (error) { return { error: String(error?.message ?? error) }; }
 };
 const decideBase = root => `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage extract`;
+
+// A file of the packaged extract-taste skill. The extract step measures with it and the canvas checks
+// compare against it, so a missing one is a broken install, never a skipped check.
+function tasteFile(rel) {
+  const file = path.resolve(__dirname, "..", "..", TASTE_SKILL, rel);
+  if (!fs.existsSync(file)) fail("workflow", `the packaged extract-taste skill has no ${rel} (${file}). Fix: reinstall the design-pipeline skill so skill/${TASTE_SKILL}/ is complete; the replicate extract step measures the reference and checks taste canvases with it`);
+  return file;
+}
+const measureCommand = (verb, args) => `node ${shellPath(tasteFile("measure.mjs"))} ${verb} ${args}`;
+
+// Every taste canvas of the project: taste/<slug>/index.html, sorted by path.
+function canvases(root) {
+  let names;
+  try { names = fs.readdirSync(path.join(path.resolve(root), "taste")); } catch { return []; }
+  return names.map(name => `taste/${name}/index.html`).filter(rel => fs.statSync(path.join(root, rel), { throwIfNoEntry: false })?.isFile()).sort();
+}
 
 // --- the reference stage: web-appropriate, not the film one -----------------------------------------
 
@@ -122,14 +146,28 @@ function findings(state, root) {
     if (system.error) add("design-system-invalid", `The design-system package is invalid: ${system.error}`, "Repair the package (references/design-system-package.md), then run next again.");
     else if (system.result.status !== "ready") add(system.result.status === "synthesis-required" ? "design-system-missing" : "design-system-invalid", `The design-system package is ${system.result.status}: ${(system.result.findings || []).map(item => `${item.file}: ${item.message}`).join("; ")}`, `Write or repair the package from the reference (references/design-system-package.md), then run ${cliCommand()} design-system check --project-root ${shellPath(project)}.`);
   }
+  // A taste canvas is optional; one that exists is checked only by its bytes against the packaged
+  // files. Its rules belong to the packaged `measure.mjs check`, which the agent runs.
+  const pages = canvases(root);
+  if (pages.length) {
+    const script = fs.readFileSync(tasteFile("canvas/canvas.js"));
+    const template = fs.readFileSync(tasteFile("canvas/index.html"));
+    for (const page of pages) {
+      const folder = path.posix.dirname(page);
+      const copy = bytes(root, `${folder}/canvas.js`);
+      if (!copy?.equals(script)) add("taste-canvas-script-edited", copy ? `${folder}/canvas.js differs from the packaged extract-taste canvas.js, which a canvas copies and never edits.` : `${folder}/canvas.js is missing: a canvas runs on an unchanged copy of the packaged extract-taste canvas.js.`, `Copy ${shellPath(tasteFile("canvas/canvas.js"))} into ${folder}/ unchanged and keep the canvas's own work in ${page} (or delete ${folder}/ when no canvas is wanted), then run next again.`);
+      if (bytes(root, page)?.equals(template)) add("taste-canvas-template", `${page} is the packaged example canvas, unchanged: none of its values, rules or pieces come from the reference.`, `Replace the example values, header rules and templates with the reference's, as the packaged extract-taste skill says (${shellPath(tasteFile("UPSTREAM-SKILL.md"))}), then from the project root run ${measureCommand("check", `${page} <tmp>`)} until it exits 0; or delete ${folder}/ when no canvas is wanted.`);
+    }
+  }
   return out;
 }
 
 // --- the confirmation ------------------------------------------------------------------------------
 
 const extractions = state => (Array.isArray(state.decisions?.extractions) ? state.decisions.extractions : []);
-const currentInputs = root => Object.fromEntries(BOUND.map(rel => [rel, fileHash(root, rel)]));
-const changedFiles = (was, now) => BOUND.filter(rel => (was?.[rel] ?? null) !== (now[rel] ?? null));
+const currentInputs = root => Object.fromEntries([...BOUND, ...canvases(root)].map(rel => [rel, fileHash(root, rel)]));
+// A canvas added, edited or removed since counts as changed, as does one an older record never bound.
+const changedFiles = (was, now) => [...new Set([...Object.keys(now), ...Object.keys(was ?? {})])].filter(rel => (was?.[rel] ?? null) !== (now[rel] ?? null));
 
 const extractFinished = (state, root) => {
   const latest = extractions(state).at(-1);
@@ -203,9 +241,9 @@ function recordExtraction(state, root, options) {
   if (options.verdict === "reject") addRule(state, words, `extraction ${history.filter(item => item.verdict === "reject").length + 1}`, { stage: "extract" });
 }
 
-// The reference files a web probe pass also binds in replicate mode (DESIGN.md and MOTION.md are
-// already bound by the interaction lineage).
-const boundReferenceFiles = (state, root) => (state.mode === "replicate" ? ["reference.md", EVIDENCE].filter(rel => exists(root, rel)) : []);
+// The reference files and taste canvases a web probe pass also binds in replicate mode (DESIGN.md and
+// MOTION.md are already bound by the interaction lineage).
+const boundReferenceFiles = (state, root) => (state.mode === "replicate" ? ["reference.md", EVIDENCE, ...canvases(root)].filter(rel => exists(root, rel)) : []);
 
 // --- website-clone fidelity, consulted at probe and delivery ----------------------------------------
 
