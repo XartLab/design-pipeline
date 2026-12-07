@@ -121,6 +121,46 @@ function retraces(forward, backward, tolerancePx) {
   return forward.every((sample, at) => distance(sample, backward[forward.length - 1 - at]) <= tolerancePx);
 }
 
+// ---------- boxes: one page compared with itself ----------
+// A box is { left, top, right, bottom } (what getBoundingClientRect reads) with right >= left and
+// bottom >= top; a tolerance is 0 or more and has no default, the caller passes the slack it accepts.
+
+const box = (value) => value !== null && typeof value === "object" && finite(value.left) && finite(value.top) && finite(value.right) && finite(value.bottom) && value.right >= value.left && value.bottom >= value.top;
+const EDGES = ["left", "top", "right", "bottom"];
+
+// Whether every edge of `b` is within `tol` of the same edge of `a`. A bad box or tolerance is false.
+function rectsEqual(a, b, tol) {
+  if (!box(a) || !box(b) || !size(tol)) return false;
+  return EDGES.every((edge) => Math.abs(a[edge] - b[edge]) <= tol);
+}
+
+// The area of the intersection of two boxes; 0 when they are apart or only touch, and for a bad box.
+function overlapArea(a, b) {
+  if (!box(a) || !box(b)) return 0;
+  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return width > 0 && height > 0 ? width * height : 0;
+}
+
+// Whether `inner` lies inside `outer` grown by `tol` on every edge. A bad box or tolerance is false.
+function containsRect(outer, inner, tol) {
+  if (!box(outer) || !box(inner) || !size(tol)) return false;
+  return inner.left >= outer.left - tol && inner.top >= outer.top - tol && inner.right <= outer.right + tol && inner.bottom <= outer.bottom + tol;
+}
+
+// Whether the values never fall more than `tol` below the largest value before them (the running
+// maximum, so a slow drift of many small drops is not forgiven). One value is ordered; an empty
+// list, a value that is not finite or a bad tolerance is false.
+function orderedNonDecreasing(values, tol) {
+  if (!Array.isArray(values) || !values.length || !values.every(finite) || !size(tol)) return false;
+  let largest = values[0];
+  for (const next of values) {
+    if (next < largest - tol) return false;
+    if (next > largest) largest = next;
+  }
+  return true;
+}
+
 const KEYWORDS = Object.freeze({
   linear: [0, 0, 1, 1],
   ease: [0.25, 0.1, 0.25, 1],
@@ -154,4 +194,4 @@ function easesOut(timingFunction) {
   return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
 }
 
-module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, stepContinuity, endShift, retraces, easesOut };
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };

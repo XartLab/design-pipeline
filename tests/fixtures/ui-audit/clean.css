@@ -75,3 +75,10 @@ th, td { padding: 8px; border-bottom: 1px solid #d4d4d8; font-size: 14px; text-a
    settles in 150 ms with an ease-out curve, moving 8px and fading, with no transform left at the end. */
 .tip { position: fixed; right: 16px; bottom: 16px; width: 200px; padding: 8px 12px; border-radius: 8px; background: #18181b; color: #fff; font-size: 14px; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms; }
 .tip.open { visibility: visible; opacity: 1; transform: none; }
+
+/* audit.metamorphic (declared): the dark theme only recolours a card, and the densities size a button by its
+   minimum height, from compact to roomy. Neither attribute is set on the page as loaded. */
+[data-theme="dark"] .card { background: #27272a; color: #fafafa; }
+[data-density="compact"] button { min-height: 32px; }
+[data-density="comfortable"] button { min-height: 40px; }
+[data-density="roomy"] button { min-height: 48px; }
