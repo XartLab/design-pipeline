@@ -86,7 +86,58 @@ const room = (c) => {
 };
 const place = (f, c) => f(c.anchor, c.overlay, c.viewport, c.options);
 
+// A row or list of items along an axis, with gaps of 0 or more between them.
+const itemsCase = fc.record({
+  axis: fc.constantFrom("x", "y"),
+  start: fc.integer({ min: -200, max: 200 }),
+  items: fc.array(fc.record({ size: fc.integer({ min: 1, max: 80 }), gap: fc.integer({ min: 0, max: 40 }), cross: fc.integer({ min: -50, max: 50 }), crossSize: fc.integer({ min: 1, max: 60 }) }), { minLength: 1, maxLength: 8 }),
+  pointer: fc.record({ x: fc.integer({ min: -300, max: 700 }), y: fc.integer({ min: -300, max: 700 }) }),
+  dragIndex: fc.nat({ max: 7 }),
+}).map((c) => {
+  let at = c.start;
+  const rects = c.items.map((item) => {
+    const r = c.axis === "x" ? { x: at, y: item.cross, width: item.size, height: item.crossSize } : { x: item.cross, y: at, width: item.crossSize, height: item.size };
+    at += item.size + item.gap;
+    return r;
+  });
+  return { axis: c.axis, rects, pointer: c.pointer, dragIndex: c.dragIndex % rects.length };
+});
+const startOf = (axis, r) => (axis === "x" ? r.x : r.y);
+const endOf = (axis, r) => (axis === "x" ? r.x + r.width : r.y + r.height);
+// The line of every gap, written once more here as the oracle.
+const gapLines = (c) => [startOf(c.axis, c.rects[0]), ...c.rects.slice(1).map((r, i) => (endOf(c.axis, c.rects[i]) + startOf(c.axis, r)) / 2), endOf(c.axis, c.rects.at(-1))];
+
+const amplitudeGen = fc.constantFrom(8, 10, 5, 3.5);
+const tiltBox = fc.record({ x: fc.integer({ min: -200, max: 200 }), y: fc.integer({ min: -200, max: 200 }), width: fc.integer({ min: 1, max: 600 }), height: fc.integer({ min: 1, max: 600 }) });
+const tiltCase = fc.record({ box: tiltBox, fx: fc.double({ min: -1, max: 2, noNaN: true }), fy: fc.double({ min: -1, max: 2, noNaN: true }), maxDeg: fc.double({ min: 0, max: 45, noNaN: true }) })
+  .map((c) => ({ ...c, pointer: { x: c.box.x + c.fx * c.box.width, y: c.box.y + c.fy * c.box.height } }));
+
+const PLACEMENTS = ["top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"];
+const tipCase = fc.record({
+  anchor: fc.record({ x: fc.integer({ min: -50, max: 1100 }), y: fc.integer({ min: -50, max: 900 }), width: fc.constantFrom(0, 0, 24, 120), height: fc.constantFrom(0, 0, 24, 60) }),
+  size: fc.record({ width: fc.integer({ min: 20, max: 300 }), height: fc.integer({ min: 20, max: 200 }) }),
+  viewport: fc.record({ width: fc.integer({ min: 420, max: 1200 }), height: fc.integer({ min: 300, max: 1000 }) }),
+  gap: fc.integer({ min: 0, max: 24 }),
+  hysteresis: fc.integer({ min: 0, max: 60 }),
+  preferred: fc.constantFrom(...PLACEMENTS),
+  previous: maybe(fc.constantFrom(...PLACEMENTS)),
+}).map((c) => ({ ...c, options: Object.fromEntries(Object.entries({ gap: c.gap, hysteresis: c.hysteresis, preferred: c.preferred, previous: c.previous }).filter(([, v]) => v !== undefined)) }));
+const tip = (f, c, patch = {}) => f(c.anchor, c.size, c.viewport, { ...c.options, ...patch });
+// The rect of a placement before any fitting, written once more here as the oracle.
+const tipRect = (c, p, gap = c.gap) => {
+  const { anchor: a, size: z } = c;
+  const x = p.includes("left") ? a.x - gap - z.width : p.includes("right") ? a.x + a.width + gap : a.x + a.width / 2 - z.width / 2;
+  const y = p.includes("top") ? a.y - gap - z.height : p.includes("bottom") ? a.y + a.height + gap : a.y + a.height / 2 - z.height / 2;
+  return { x, y, width: z.width, height: z.height };
+};
+const insideRoom = (c, r, edge = 16) => r.x >= edge && r.y >= edge && r.x + r.width <= c.viewport.width - edge && r.y + r.height <= c.viewport.height - edge;
+
+const lengthGen = fc.integer({ min: 0, max: 5000 });
+const limitGen = fc.integer({ min: 1, max: 2000 });
+const freshGen = fc.record({ ageMs: fc.integer({ min: 0, max: 100000 }), maxAgeMs: fc.integer({ min: 0, max: 100000 }), connected: bool, retries: fc.integer({ min: 0, max: 20 }), maxRetries: fc.integer({ min: 0, max: 20 }) });
+
 const garbage = fc.anything();
+const { finite, isObject, point, rect } = { finite: (v) => typeof v === "number" && Number.isFinite(v), isObject: (v) => v !== null && typeof v === "object" && !Array.isArray(v), point: (v) => isObject(v) && finite(v.x) && finite(v.y), rect: (v) => isObject(v) && finite(v.x) && finite(v.y) && finite(v.width) && finite(v.height) && v.width >= 0 && v.height >= 0 };
 // ---------- properties, by function ----------
 
 const properties = {
@@ -503,6 +554,326 @@ const properties = {
       assertProperty(fc.property(garbage, garbage, garbage, garbage, (a, o, v, p) => { f(a, o, v, p); }));
     },
   },
+  insertionIndex: {
+    "the line sits at the edge of the first or last item and at the midpoint of the gap between two": (f) => assertProperty(fc.property(itemsCase, (c) => {
+      const lines = gapLines(c);
+      const result = f(c.rects, c.pointer, c.axis);
+      assert.ok(Number.isInteger(result.index) && result.index >= 0 && result.index <= c.rects.length);
+      assert.equal(result.line, lines[result.index]);
+    })),
+    "no other gap is nearer to the pointer, and a tie takes the lower gap": (f) => assertProperty(fc.property(itemsCase, (c) => {
+      const lines = gapLines(c);
+      const at = c.axis === "x" ? c.pointer.x : c.pointer.y;
+      const result = f(c.rects, c.pointer, c.axis);
+      lines.forEach((line, g) => {
+        assert.ok(Math.abs(line - at) >= Math.abs(lines[result.index] - at) - 1e-9, "a nearer gap exists");
+        if (Math.abs(line - at) === Math.abs(lines[result.index] - at)) assert.ok(g >= result.index, "a tie goes to the lower gap");
+      });
+    })),
+    "moving the pointer forward along the axis never lowers the gap": (f) => assertProperty(fc.property(itemsCase, fc.integer({ min: 0, max: 300 }), (c, by) => {
+      const moved = c.axis === "x" ? { x: c.pointer.x + by, y: c.pointer.y } : { x: c.pointer.x, y: c.pointer.y + by };
+      assert.ok(f(c.rects, moved, c.axis).index >= f(c.rects, c.pointer, c.axis).index);
+    })),
+    "the position across the axis does not matter": (f) => assertProperty(fc.property(itemsCase, fc.integer({ min: -500, max: 500 }), (c, across) => {
+      const moved = c.axis === "x" ? { x: c.pointer.x, y: across } : { x: across, y: c.pointer.y };
+      assert.deepEqual(f(c.rects, moved, c.axis), f(c.rects, c.pointer, c.axis));
+    })),
+    "the dragged item's own slot (its gap and the next one) is marked and no other": (f) => assertProperty(fc.property(itemsCase, (c) => {
+      const result = f(c.rects, c.pointer, c.axis, { dragIndex: c.dragIndex });
+      assert.equal(result.own, result.index === c.dragIndex || result.index === c.dragIndex + 1);
+      assert.equal(f(c.rects, c.pointer, c.axis).own, false, "no dragged item, no own slot");
+      assert.equal(result.index, f(c.rects, c.pointer, c.axis).index, "the own slot does not change the gap");
+    })),
+    "pinned: three 40 px items 10 px apart": (f) => {
+      const rects = [0, 50, 100].map((x) => ({ x, y: 0, width: 40, height: 20 }));
+      assert.deepEqual(f(rects, { x: 47, y: 5 }, "x"), { index: 1, line: 45, own: false, rule: "005.insertion-line" });
+      assert.equal(f(rects, { x: -90, y: 5 }, "x").index, 0);
+      assert.equal(f([{ x: 0, y: 0, width: 10, height: 5 }, { x: 30, y: 0, width: 10, height: 5 }], { x: 10, y: 0 }, "x").index, 0, "equally near the first edge and the middle: the lower gap");
+      assert.equal(f(rects, { x: 999, y: 5 }, "x").line, 140);
+      assert.equal(f(rects, { x: 5, y: 47 }, "x").index, 0, "a row ignores y");
+      assert.equal(f(rects.map(({ x, y, width, height }) => ({ x: y, y: x, width: height, height: width })), { x: 5, y: 72 }, "y").index, 2);
+      assert.equal(f(rects, { x: 47, y: 5 }, "x", { dragIndex: 1 }).own, true);
+      assert.equal(f(rects, { x: 47, y: 5 }, "x", { dragIndex: 2 }).own, false);
+    },
+    "returns the neutral value outside the domain": (f) => {
+      const none = { index: null, line: null, own: false, rule: "none" };
+      const ok = [{ x: 0, y: 0, width: 10, height: 10 }, { x: 20, y: 0, width: 10, height: 10 }];
+      assert.notEqual(f(ok, { x: 5, y: 5 }, "x").index, null);
+      for (const args of [[[], { x: 0, y: 0 }, "x"], [null, { x: 0, y: 0 }, "x"], [ok, null, "x"], [ok, { x: NaN, y: 0 }, "x"], [ok, { x: 0, y: 0 }, "z"], [ok, { x: 0, y: 0 }, undefined], [[ok[1], ok[0]], { x: 0, y: 0 }, "x"], [[{ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 0, width: 10, height: 10 }], { x: 0, y: 0 }, "x"], [[{ x: 0, y: 0, width: -1, height: 10 }], { x: 0, y: 0 }, "x"], [ok, { x: 0, y: 0 }, "x", { dragIndex: 2 }], [ok, { x: 0, y: 0 }, "x", { dragIndex: 0.5 }], [ok, { x: 0, y: 0 }, "x", null]]) {
+        assert.deepEqual(f(...args), none, JSON.stringify(args));
+      }
+      assertProperty(fc.property(garbage, garbage, garbage, garbage, (a, b, c, d) => { f(a, b, c, d); }));
+    },
+  },
+  neighbourShift: {
+    "item n from the line moves A x 0.7^n and starts 24 ms x n later": (f) => assertProperty(fc.property(fc.integer({ min: 1, max: 30 }), fc.nat(), fc.nat(), amplitudeGen, (count, i, g, A) => {
+      const index = i % count;
+      const insertAt = g % (count + 1);
+      const result = f(index, insertAt, count, A);
+      const n = index < insertAt ? insertAt - 1 - index : index - insertAt;
+      assert.equal(result.layer, n);
+      assert.ok(Math.abs(Math.abs(result.shiftPx) - A * 0.7 ** n) < 1e-9);
+      assert.equal(result.delayMs, 24 * n);
+    })),
+    "the distance falls and the delay grows with the layer, on each side of the line": (f) => assertProperty(fc.property(fc.integer({ min: 2, max: 30 }), fc.nat(), amplitudeGen, (count, g, A) => {
+      const insertAt = g % (count + 1);
+      for (let i = 1; i < insertAt; i++) { // the left side, walking away from the line
+        const near = f(i, insertAt, count, A);
+        const far = f(i - 1, insertAt, count, A);
+        assert.ok(Math.abs(far.shiftPx) <= Math.abs(near.shiftPx) && far.delayMs >= near.delayMs);
+        assert.ok(A === 0 || Math.abs(far.shiftPx) < Math.abs(near.shiftPx));
+      }
+      for (let i = insertAt + 1; i < count; i++) {
+        const near = f(i - 1, insertAt, count, A);
+        const far = f(i, insertAt, count, A);
+        assert.ok(Math.abs(far.shiftPx) <= Math.abs(near.shiftPx) && far.delayMs >= near.delayMs);
+      }
+    })),
+    "the two sides are mirror images: equal size and delay, opposite directions, both away from the line": (f) => assertProperty(fc.property(fc.integer({ min: 2, max: 30 }), fc.nat(), fc.nat(), amplitudeGen, (count, g, k, A) => {
+      const insertAt = 1 + (g % (count - 1));
+      const reach = Math.min(insertAt, count - insertAt);
+      const n = k % reach;
+      const left = f(insertAt - 1 - n, insertAt, count, A);
+      const right = f(insertAt + n, insertAt, count, A);
+      assert.equal(left.shiftPx, -right.shiftPx);
+      assert.equal(left.delayMs, right.delayMs);
+      assert.ok(left.shiftPx <= 0 && right.shiftPx >= 0);
+      assert.ok(left.shiftPx < 0 && right.shiftPx > 0 || A === 0);
+    })),
+    "pinned: an icon row leans 10, 7 and 4.9 px with 0, 24 and 48 ms": (f) => {
+      const row = [3, 4, 5].map((i) => f(i, 3, 8, 10));
+      assert.deepEqual(row.map((r) => r.shiftPx), [10, 7, 4.8999999999999995]);
+      assert.deepEqual(row.map((r) => r.delayMs), [0, 24, 48]);
+      assert.deepEqual([2, 1, 0].map((i) => f(i, 3, 8, 8).shiftPx), [-8, -5.6, -3.9199999999999995]);
+      assert.equal(f(0, 0, 8, 10).shiftPx, 10, "a line before the first item");
+      assert.equal(f(7, 8, 8, 10).shiftPx, -10, "a line after the last item");
+    },
+    "returns the neutral value outside the domain, and without an amplitude": (f) => {
+      const none = { shiftPx: 0, delayMs: 0, layer: null, rule: "none" };
+      assert.notEqual(f(1, 2, 4, 10).rule, "none");
+      for (const args of [[1, 2, 4], [1, 2, 4, undefined], [1, 2, 4, -1], [1, 2, 4, NaN], [-1, 2, 4, 10], [4, 2, 4, 10], [1, -1, 4, 10], [1, 5, 4, 10], [1, 2, 0, 10], [1.5, 2, 4, 10], [1, 2.5, 4, 10], [1, 2, 4.5, 10], [1, 2, 4, "10"]]) {
+        assert.deepEqual(f(...args), none, JSON.stringify(args));
+      }
+      assertProperty(fc.property(garbage, garbage, garbage, garbage, (a, b, c, d) => { f(a, b, c, d); }));
+    },
+  },
+  tilt: {
+    "each angle lies within the maximum angle for any pointer, on or off the card": (f) => assertProperty(fc.property(tiltCase, (c) => {
+      const { rotateX, rotateY } = f(c.pointer, c.box, c.maxDeg);
+      assert.ok(Math.abs(rotateX) <= c.maxDeg && Math.abs(rotateY) <= c.maxDeg);
+    })),
+    "the direction matches the pointer's side of the centre: right gives +rotateY, below gives -rotateX": (f) => assertProperty(fc.property(tiltCase, (c) => {
+      fc.pre(c.fx >= 0 && c.fx <= 1 && c.fy >= 0 && c.fy <= 1 && c.maxDeg > 0);
+      const { rotateX, rotateY } = f(c.pointer, c.box, c.maxDeg);
+      assert.equal(Math.sign(rotateY), Math.sign(c.fx - 0.5));
+      assert.equal(Math.sign(rotateX), -Math.sign(c.fy - 0.5));
+    })),
+    "the angle is nx x max and -ny x max, so the edges reach the maximum and the centre is flat": (f) => assertProperty(fc.property(tiltCase, (c) => {
+      fc.pre(c.fx >= 0 && c.fx <= 1 && c.fy >= 0 && c.fy <= 1 && c.maxDeg > 0);
+      const { rotateX, rotateY } = f(c.pointer, c.box, c.maxDeg);
+      assert.ok(Math.abs(rotateY - (c.fx * 2 - 1) * c.maxDeg) < 1e-6);
+      assert.ok(Math.abs(rotateX + (c.fy * 2 - 1) * c.maxDeg) < 1e-6);
+      const { box } = c;
+      assert.equal(f({ x: box.x + box.width, y: box.y + box.height }, box, c.maxDeg).rotateY, c.maxDeg);
+      assert.equal(f({ x: box.x + box.width, y: box.y + box.height }, box, c.maxDeg).rotateX, -c.maxDeg);
+      assert.deepEqual([f({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box, c.maxDeg).rotateX, f({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, box, c.maxDeg).rotateY], [0, 0]);
+    })),
+    "mirroring the pointer through the centre negates both angles": (f) => assertProperty(fc.property(tiltCase, (c) => {
+      fc.pre(c.fx >= 0 && c.fx <= 1 && c.fy >= 0 && c.fy <= 1);
+      const a = f(c.pointer, c.box, c.maxDeg);
+      const b = f({ x: 2 * c.box.x + c.box.width - c.pointer.x, y: 2 * c.box.y + c.box.height - c.pointer.y }, c.box, c.maxDeg);
+      assert.ok(Math.abs(a.rotateX + b.rotateX) < 1e-6 && Math.abs(a.rotateY + b.rotateY) < 1e-6);
+    })),
+    "the maximum is 12 degrees unless the caller gives one": (f) => {
+      const box = { x: 0, y: 0, width: 100, height: 100 };
+      assert.equal(f({ x: 100, y: 50 }, box).rotateY, 12);
+      assert.equal(f({ x: 100, y: 50 }, box, 6).rotateY, 6);
+      assert.equal(f({ x: 50, y: 100 }, box, 16).rotateX, -16);
+    },
+    "returns the neutral value outside the domain, and for a pointer off the card": (f) => {
+      const none = { rotateX: 0, rotateY: 0, rule: "none" };
+      const box = { x: 0, y: 0, width: 100, height: 100 };
+      assert.equal(f({ x: 10, y: 10 }, box).rule, "018.tilt");
+      for (const args of [[{ x: 101, y: 50 }, box], [{ x: 50, y: -1 }, box], [{ x: NaN, y: 1 }, box], [null, box], [{ x: 1, y: 1 }, null], [{ x: 1, y: 1 }, { ...box, width: 0 }], [{ x: 1, y: 1 }, { ...box, height: -5 }], [{ x: 1, y: 1 }, box, -3], [{ x: 1, y: 1 }, box, NaN], [{ x: 1, y: 1 }, box, "12"]]) {
+        assert.deepEqual(f(...args), none, JSON.stringify(args));
+      }
+      assertProperty(fc.property(garbage, garbage, garbage, (a, b, c) => { f(a, b, c); }));
+    },
+  },
+  reverseCurvature: {
+    "the same ring bends the other way outside, with the same size": (f) => assertProperty(fc.property(fc.double({ min: 1e-3, max: 1e5, noNaN: true }), (R) => {
+      assert.equal(f(R, true), -f(R, false));
+      assert.ok(f(R, true) > 0 && f(R, false) < 0);
+    })),
+    "the size is 1 over the radius and falls as the radius grows": (f) => assertProperty(fc.property(fc.double({ min: 1e-3, max: 1e5, noNaN: true }), fc.double({ min: 1e-3, max: 1e5, noNaN: true }), (a, b) => {
+      assert.equal(Math.abs(f(a, true)), 1 / a);
+      fc.pre(a < b);
+      assert.ok(f(a, true) > f(b, true) && f(a, false) < f(b, false));
+    })),
+    "pinned: the note's 22-card ring of radius 693": (f) => {
+      assert.equal(f(693, true), 1 / 693);
+      assert.equal(f(693, false), -1 / 693);
+    },
+    "returns the neutral value outside the domain": (f) => {
+      for (const args of [[0, true], [-5, false], [NaN, true], [Infinity, true], ["693", true], [693, "yes"], [693, undefined], [693, 1], [null, null]]) assert.equal(f(...args), 0, JSON.stringify(args));
+      assertProperty(fc.property(garbage, garbage, (a, b) => { f(a, b); }));
+    },
+  },
+  placeTooltip: {
+    "any placement that is returned lies inside the viewport less 16 px": (f) => assertProperty(fc.property(tipCase, (c) => {
+      const result = tip(f, c);
+      fc.pre(result.rect !== null);
+      assert.ok(insideRoom(c, result.rect));
+      assert.ok(PLACEMENTS.includes(result.placement));
+    })),
+    "each of the eight preferred placements, where it fits, is returned as asked and clear of the trigger by the gap": (f) => assertProperty(fc.property(tipCase, (c) => {
+      for (const preferred of PLACEMENTS) {
+        const r = tipRect(c, preferred);
+        const horizontal = preferred === "top" || preferred === "bottom";
+        const x = horizontal ? Math.min(Math.max(r.x, 16), c.viewport.width - 16 - r.width) : r.x;
+        const y = horizontal || preferred.includes("-") ? r.y : Math.min(Math.max(r.y, 16), c.viewport.height - 16 - r.height);
+        fc.pre(insideRoom(c, { ...r, x, y }));
+        const result = tip(f, c, { preferred, previous: undefined });
+        assert.equal(result.placement, preferred);
+        assert.deepEqual(result.rect, { ...r, x, y });
+        const a = c.anchor;
+        const apart = result.rect.x >= a.x + a.width + c.gap - 1e-9 || result.rect.x + result.rect.width <= a.x - c.gap + 1e-9 || result.rect.y >= a.y + a.height + c.gap - 1e-9 || result.rect.y + result.rect.height <= a.y - c.gap + 1e-9;
+        assert.ok(apart, "the tooltip keeps the gap from the trigger");
+      }
+    })),
+    "when the preferred placement does not fit, the next fit comes from its mirrors before any other": (f) => assertProperty(fc.property(tipCase, (c) => {
+      const preferred = c.preferred === "top" || c.preferred === "bottom" || c.preferred === "left" || c.preferred === "right" ? "bottom-right" : c.preferred;
+      const flipH = preferred.replace(/left|right/, (m) => (m === "left" ? "right" : "left"));
+      const fitsPlain = (p) => insideRoom(c, tipRect(c, p));
+      fc.pre(!fitsPlain(preferred) && fitsPlain(flipH));
+      const result = tip(f, c, { preferred, previous: undefined });
+      assert.equal(result.placement, flipH);
+    })),
+    "after a flip at the edge it comes back only once the pointer is `hysteresis` px further in": (f) => assertProperty(fc.property(fc.integer({ min: 1, max: 60 }), fc.integer({ min: 0, max: 80 }), fc.integer({ min: 0, max: 24 }), (h, d, gap) => {
+      const size = { width: 100, height: 40 };
+      const viewport = { width: 1000, height: 800 };
+      const flipX = viewport.width - 16 - gap - size.width; // the last pointer x where bottom-right fits
+      const at = (x, previous) => f({ x, y: 300, width: 0, height: 0 }, size, viewport, { gap, hysteresis: h, previous });
+      const x = flipX - d;
+      assert.equal(at(x, "bottom-left").placement, d < h ? "bottom-left" : "bottom-right", `at ${d} px in`);
+      assert.equal(at(x, undefined).placement, "bottom-right", "without a previous placement the preferred one is taken where it fits");
+      assert.equal(at(x, "bottom-right").placement, "bottom-right");
+      assert.equal(at(flipX + 1 + d, "bottom-right").placement, "bottom-left", "past the edge it flips at once, with no hysteresis");
+      assert.equal(at(flipX + 1 + d, "bottom-left").placement, "bottom-left");
+    })),
+    "a previous placement that no longer fits is dropped": (f) => {
+      const size = { width: 100, height: 40 };
+      const viewport = { width: 1000, height: 800 };
+      const result = f({ x: 20, y: 300, width: 0, height: 0 }, size, viewport, { gap: 8, hysteresis: 24, previous: "bottom-left" });
+      assert.equal(result.placement, "bottom-right", "bottom-left would leave the window");
+    },
+    "feeding the answer back as the previous placement does not change it": (f) => assertProperty(fc.property(tipCase, (c) => {
+      const first = tip(f, c);
+      fc.pre(first.rect !== null);
+      assert.deepEqual(tip(f, c, { previous: first.placement }), first);
+    })),
+    "a side placement shifts along the edge and says so, a corner does not": (f) => {
+      const viewport = { width: 1000, height: 800 };
+      const near = f({ x: 20, y: 300, width: 24, height: 24 }, { width: 200, height: 40 }, viewport, { gap: 8, hysteresis: 24, preferred: "top" });
+      assert.deepEqual([near.placement, near.shifted, near.rect.x], ["top", true, 16]);
+      const centred = f({ x: 500, y: 300, width: 24, height: 24 }, { width: 200, height: 40 }, viewport, { gap: 8, hysteresis: 24, preferred: "top" });
+      assert.deepEqual([centred.shifted, centred.rect.x], [false, 412]);
+      const corner = f({ x: 990, y: 300, width: 0, height: 0 }, { width: 100, height: 40 }, viewport, { gap: 8, hysteresis: 24 });
+      assert.deepEqual([corner.placement, corner.shifted], ["bottom-left", false]);
+    },
+    "pinned: the pointer-following bubble sits below and right, then left near the right edge, then above near the bottom": (f) => {
+      const viewport = { width: 1000, height: 800 };
+      const call = (x, y) => f({ x, y, width: 0, height: 0 }, { width: 100, height: 40 }, viewport, { gap: 8, hysteresis: 24 });
+      assert.deepEqual([call(300, 300).placement, call(300, 300).rect], ["bottom-right", { x: 308, y: 308, width: 100, height: 40 }]);
+      assert.equal(call(900, 300).placement, "bottom-left");
+      assert.equal(call(300, 760).placement, "top-right");
+      assert.equal(call(900, 760).placement, "top-left");
+    },
+    "returns the neutral value outside the domain, without a gap or a hysteresis, or when nothing fits": (f) => {
+      const none = { rect: null, placement: null, shifted: false, rule: "none" };
+      const anchor = { x: 300, y: 300, width: 0, height: 0 };
+      const size = { width: 100, height: 40 };
+      const viewport = { width: 1000, height: 800 };
+      const options = { gap: 8, hysteresis: 24 };
+      assert.notEqual(f(anchor, size, viewport, options).rect, null);
+      for (const args of [[anchor, size, viewport], [anchor, size, viewport, null], [anchor, size, viewport, { hysteresis: 24 }], [anchor, size, viewport, { gap: 8 }], [anchor, size, viewport, { gap: -1, hysteresis: 24 }], [anchor, size, viewport, { gap: 8, hysteresis: -1 }], [anchor, size, viewport, { gap: 8, hysteresis: NaN }], [anchor, size, viewport, { ...options, preferred: "middle" }], [anchor, size, viewport, { ...options, previous: "middle" }], [anchor, size, viewport, { ...options, edge: -2 }], [null, size, viewport, options], [anchor, { width: -1, height: 4 }, viewport, options], [anchor, size, null, options], [anchor, { width: 990, height: 40 }, viewport, options], [anchor, size, { width: 1000, height: 60 }, options]]) {
+        assert.deepEqual(f(...args), none, JSON.stringify(args));
+      }
+      assertProperty(fc.property(garbage, garbage, garbage, garbage, (a, b, c, d) => { f(a, b, c, d); }));
+    },
+  },
+  countRing: {
+    "over is the length less the limit, never below 0": (f) => assertProperty(fc.property(lengthGen, limitGen, (length, limit) => {
+      const result = f(length, limit);
+      assert.equal(result.over, Math.max(0, length - limit));
+      assert.ok(result.over >= 0);
+    })),
+    "filled never exceeds the limit, and filled plus over is the length": (f) => assertProperty(fc.property(lengthGen, limitGen, (length, limit) => {
+      const result = f(length, limit);
+      assert.ok(result.filled <= limit && result.filled >= 0);
+      assert.equal(result.filled + result.over, length);
+    })),
+    "the marked range is exactly the part past the limit": (f) => assertProperty(fc.property(lengthGen, limitGen, (length, limit) => {
+      const { mark, over } = f(length, limit);
+      if (over === 0) return assert.equal(mark, null);
+      assert.deepEqual(mark, { start: limit, end: length });
+      assert.equal(mark.end - mark.start, over);
+    })),
+    "typing one more character never lowers over, and at or under the limit nothing is over": (f) => assertProperty(fc.property(lengthGen, limitGen, (length, limit) => {
+      assert.ok(f(length + 1, limit).over >= f(length, limit).over);
+      assert.ok(f(length + 1, limit).overRatio >= f(length, limit).overRatio);
+      if (length <= limit) assert.deepEqual([f(length, limit).over, f(length, limit).overRatio, f(length, limit).filled], [0, 0, length]);
+    })),
+    "overRatio is over divided by the limit": (f) => assertProperty(fc.property(lengthGen, limitGen, (length, limit) => {
+      assert.equal(f(length, limit).overRatio, f(length, limit).over / limit);
+    })),
+    "pinned: 12 characters against a limit of 10": (f) => {
+      assert.deepEqual(f(12, 10), { filled: 10, over: 2, overRatio: 0.2, mark: { start: 10, end: 12 }, rule: "I-11.count-ring" });
+      assert.deepEqual(f(10, 10).mark, null, "exactly at the limit is not over");
+      assert.equal(f(11, 10).over, 1);
+    },
+    "returns the neutral value outside the domain": (f) => {
+      const none = { filled: 0, over: 0, overRatio: 0, mark: null, rule: "none" };
+      for (const args of [[5, 0], [5, -1], [-1, 10], [1.5, 10], [5, 2.5], [NaN, 10], [5, Infinity], ["5", 10], [5, null], [undefined, undefined]]) assert.deepEqual(f(...args), none, JSON.stringify(args));
+      assertProperty(fc.property(garbage, garbage, (a, b) => { f(a, b); }));
+    },
+  },
+  freshness: {
+    "connected data is stale exactly when its age is over the threshold, live otherwise": (f) => assertProperty(fc.property(freshGen, (c) => {
+      assert.equal(f({ ...c, connected: true }), c.ageMs > c.maxAgeMs ? "stale" : "live");
+    })),
+    "an age equal to the threshold is still live, one more millisecond is stale": (f) => assertProperty(fc.property(freshGen, (c) => {
+      assert.equal(f({ ...c, connected: true, ageMs: c.maxAgeMs }), "live");
+      assert.equal(f({ ...c, connected: true, ageMs: c.maxAgeMs + 1 }), "stale");
+    })),
+    "once stale, a greater age stays stale": (f) => assertProperty(fc.property(freshGen, fc.integer({ min: 0, max: 5000 }), (c, more) => {
+      fc.pre(f({ ...c, connected: true }) === "stale");
+      assert.equal(f({ ...c, connected: true, ageMs: c.ageMs + more }), "stale");
+    })),
+    "a lost connection is reconnecting while retries remain and offline after, whatever the age": (f) => assertProperty(fc.property(freshGen, (c) => {
+      assert.equal(f({ ...c, connected: false }), c.retries < c.maxRetries ? "reconnecting" : "offline");
+    })),
+    "the answer is one of the four words, and every one of them can occur": (f) => {
+      assertProperty(fc.property(freshGen, (c) => assert.ok(["live", "stale", "reconnecting", "offline"].includes(f(c)))));
+      assert.deepEqual([f({ ageMs: 1, maxAgeMs: 5, connected: true, maxRetries: 3 }), f({ ageMs: 9, maxAgeMs: 5, connected: true, maxRetries: 3 }), f({ ageMs: 1, maxAgeMs: 5, connected: false, retries: 2, maxRetries: 3 }), f({ ageMs: 1, maxAgeMs: 5, connected: false, retries: 3, maxRetries: 3 })], ["live", "stale", "reconnecting", "offline"]);
+    },
+    "returns null for a missing threshold and never assumes one": (f) => assertProperty(fc.property(freshGen, fc.constantFrom("maxAgeMs", "maxRetries"), (c, key) => {
+      const { [key]: dropped, ...rest } = c;
+      assert.equal(f(rest), null);
+      assert.equal(f({ ...c, [key]: undefined }), null);
+      assert.equal(f({ ...c, [key]: -1 }), null);
+      assert.equal(f({ ...c, [key]: NaN }), null);
+    })),
+    "returns null outside the domain": (f) => {
+      const ok = { ageMs: 1, maxAgeMs: 5, connected: true, retries: 0, maxRetries: 3 };
+      assert.equal(f(ok), "live");
+      for (const patch of [{ ageMs: -1 }, { ageMs: NaN }, { ageMs: "1" }, { connected: "yes" }, { connected: undefined }, { maxRetries: 1.5 }]) assert.equal(f({ ...ok, ...patch }), null, JSON.stringify(patch));
+      assert.equal(f({ ...ok, connected: false, retries: undefined }), null, "a lost connection needs its retry count");
+      assert.equal(f({ ...ok, connected: false, retries: -1 }), null);
+      for (const input of [null, undefined, 1, "live", [], {}]) assert.equal(f(input), null);
+      assertProperty(fc.property(garbage, (input) => { f(input); }));
+    },
+  },
 };
 
 // ---------- mutants ----------
@@ -651,6 +1022,115 @@ const mutants = {
     "domain: a negative gap is accepted": (a, o, v, opts) => (opts && opts.gap < 0 ? formulaPlace({ gap: opts.gap })(a, o, v, opts) : real.placeOverlay(a, o, v, opts)),
     "domain: no room on the side still returns a rect": (a, o, v, opts) => formulaPlace({ zeroHeightOk: true })(a, o, v, opts),
   },
+  insertionIndex: {
+    "the line sits at the start of the item after the gap": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); return x.index !== null && x.index < r.length ? { ...x, line: a === "x" ? r[x.index].x : r[x.index].y } : x; },
+    "the line sits at the end of the item before the gap": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); return x.index !== null && x.index > 0 ? { ...x, line: a === "x" ? r[x.index - 1].x + r[x.index - 1].width : r[x.index - 1].y + r[x.index - 1].height } : x; },
+    "the gap is taken by the item the pointer is over, not the nearest line": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); if (x.index === null) return x; const at = a === "x" ? p.x : p.y; const index = r.filter((it) => (a === "x" ? it.x + it.width : it.y + it.height) <= at).length; return { ...x, index, line: x.line }; },
+    "a tie takes the upper gap": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); if (x.index === null || x.index === r.length) return x; const at = a === "x" ? p.x : p.y; const next = real.insertionIndex(r, a === "x" ? { x: at + 1e-7, y: p.y } : { x: p.x, y: at + 1e-7 }, a, o); return next.index > x.index && next.line - at === at - x.line ? next : x; },
+    "the pointer is read on the other axis": (r, p, a, o) => real.insertionIndex(r, p, a === "x" ? "y" : "x", o),
+    "the gap does not move with the pointer past the middle": (r, p, a, o) => real.insertionIndex(r, a === "x" ? { x: Math.min(p.x, 100), y: p.y } : { x: p.x, y: Math.min(p.y, 100) }, a, o),
+    "the dragged item's own gap is not marked": (r, p, a, o) => ({ ...real.insertionIndex(r, p, a, o), own: false }),
+    "only the gap before the dragged item is marked": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); return o?.dragIndex !== undefined && x.index !== null ? { ...x, own: x.index === o.dragIndex } : x; },
+    "every gap is marked as the dragged item's own": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); return o?.dragIndex !== undefined && x.index !== null ? { ...x, own: true } : x; },
+    "the dragged item shifts the gap": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); return o?.dragIndex !== undefined && x.index !== null && x.index > o.dragIndex ? { ...x, index: x.index - 1 } : x; },
+    "domain: an empty list gives gap 0": (r, p, a, o) => (Array.isArray(r) && r.length === 0 ? { index: 0, line: 0, own: false, rule: "x" } : real.insertionIndex(r, p, a, o)),
+    "domain: overlapping items are accepted": (r, p, a, o) => { const x = real.insertionIndex(r, p, a, o); if (x.index !== null || !Array.isArray(r) || !r.length || !point(p)) return x; return real.insertionIndex(r.map((it, i) => (i ? { ...it, x: it.x + 1e6, y: it.y + 1e6 } : it)), p, a, o); },
+    "domain: a bad axis is read as x": (r, p, a, o) => real.insertionIndex(r, p, a === "x" || a === "y" ? a : "x", o),
+    "domain: a dragged index past the end is accepted": (r, p, a, o) => real.insertionIndex(r, p, a, o?.dragIndex >= (r?.length ?? 0) ? {} : o),
+  },
+  neighbourShift: {
+    "the distance falls by 0.8 a layer": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, shiftPx: Math.sign(x.shiftPx) * A * 0.8 ** x.layer }; },
+    "the distance falls in a line": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, shiftPx: Math.sign(x.shiftPx) * Math.max(0, A - 3 * x.layer) }; },
+    "the distance is the same for every layer": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, shiftPx: Math.sign(x.shiftPx) * A }; },
+    "the item touching the line is layer 1": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, shiftPx: Math.sign(x.shiftPx) * A * 0.7 ** (x.layer + 1) }; },
+    "the delay is 28 ms a layer": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, delayMs: 28 * x.layer }; },
+    "every layer starts together": (i, g, n, A) => ({ ...real.neighbourShift(i, g, n, A), delayMs: 0 }),
+    "the delay shortens with the layer": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer === null ? x : { ...x, delayMs: Math.max(0, 24 * (n - x.layer)) }; },
+    "both sides lean the same way": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return { ...x, shiftPx: Math.abs(x.shiftPx) }; },
+    "both sides lean toward the line": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return { ...x, shiftPx: -x.shiftPx }; },
+    "the left side counts from the item's own gap, one layer too far": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.layer !== null && i < g ? { ...x, layer: x.layer + 1, shiftPx: -A * 0.7 ** (x.layer + 1), delayMs: 24 * (x.layer + 1) } : x; },
+    "the right side is weaker than the left": (i, g, n, A) => { const x = real.neighbourShift(i, g, n, A); return x.shiftPx > 0 ? { ...x, shiftPx: x.shiftPx * 0.9 } : x; },
+    "domain: a missing amplitude is 10": (i, g, n, A) => real.neighbourShift(i, g, n, A === undefined ? 10 : A),
+    "domain: a line past the end is clamped": (i, g, n, A) => real.neighbourShift(i, Number.isInteger(g) && g > n ? n : g, n, A),
+    "domain: an item past the end is accepted": (i, g, n, A) => (Number.isInteger(i) && i >= n && n >= 1 && Number.isInteger(g) && g >= 0 && g <= n && finite(A) ? { shiftPx: A, delayMs: 24, layer: 1, rule: "x" } : real.neighbourShift(i, g, n, A)),
+    "domain: a negative amplitude is accepted": (i, g, n, A) => (finite(A) && A < 0 ? real.neighbourShift(i, g, n, -A) : real.neighbourShift(i, g, n, A)),
+  },
+  tilt: {
+    "rotateX does not flip with the pointer's side": (p, b, m) => { const x = real.tilt(p, b, m); return { ...x, rotateX: -x.rotateX }; },
+    "rotateY follows the pointer the wrong way": (p, b, m) => { const x = real.tilt(p, b, m); return { ...x, rotateY: -x.rotateY }; },
+    "the axes are swapped": (p, b, m) => { const x = real.tilt(p, b, m); return { ...x, rotateX: x.rotateY, rotateY: x.rotateX }; },
+    "the maximum is 15 degrees": (p, b, m) => real.tilt(p, b, m === undefined ? 15 : m),
+    "the maximum argument is ignored": (p, b) => real.tilt(p, b, 12),
+    "the angle is 0 to max, not -max to max": (p, b, m) => { const x = real.tilt(p, b, m); const max = m ?? 12; return x.rule === "none" ? x : { ...x, rotateX: (x.rotateX - max) / 2, rotateY: (x.rotateY + max) / 2 }; },
+    "the angle grows with the square of the offset": (p, b, m) => { const x = real.tilt(p, b, m); const max = m ?? 12; return x.rule === "none" ? x : { ...x, rotateX: Math.sign(x.rotateX) * max * (x.rotateX / max) ** 2, rotateY: Math.sign(x.rotateY) * max * (x.rotateY / max) ** 2 }; },
+    "a pointer off the card extrapolates": (p, b, m) => { const x = real.tilt(p, b, m); if (x.rule !== "none" || !point(p) || !rect(b) || b.width <= 0 || b.height <= 0) return x; const max = m ?? 12; return { rotateX: -(((p.y - b.y) / b.height) * 2 - 1) * max, rotateY: (((p.x - b.x) / b.width) * 2 - 1) * max, rule: "018.tilt" }; },
+    "domain: a pointer off the card is clamped to the edge": (p, b, m) => { const x = real.tilt(p, b, m); if (x.rule !== "none" || !point(p) || !rect(b) || b.width <= 0 || b.height <= 0) return x; return real.tilt({ x: Math.min(Math.max(p.x, b.x), b.x + b.width), y: Math.min(Math.max(p.y, b.y), b.y + b.height) }, b, m); },
+    "domain: a negative maximum is accepted": (p, b, m) => (finite(m) && m < 0 ? real.tilt(p, b, -m) : real.tilt(p, b, m)),
+    "domain: an empty card is read as 1 px": (p, b, m) => real.tilt(p, rect(b) ? { ...b, width: Math.max(b.width, 1), height: Math.max(b.height, 1) } : b, m),
+  },
+  reverseCurvature: {
+    "both views bend the same way": (R, inside) => Math.abs(real.reverseCurvature(R, inside)),
+    "inside and outside are swapped": (R, inside) => real.reverseCurvature(R, typeof inside === "boolean" ? !inside : inside),
+    "outside is flatter than inside": (R, inside) => real.reverseCurvature(R, inside) * (inside === false ? 0.5 : 1),
+    "the curvature is the radius, not its inverse": (R, inside) => (real.reverseCurvature(R, inside) === 0 ? 0 : (inside ? 1 : -1) * R),
+    "the curvature is 2 over the radius": (R, inside) => real.reverseCurvature(R, inside) * 2,
+    "the curvature does not shrink with the radius": (R, inside) => (real.reverseCurvature(R, inside) === 0 ? 0 : (inside ? 1 : -1) / 693),
+    "domain: a zero radius gives infinity": (R, inside) => (R === 0 && typeof inside === "boolean" ? (inside ? Infinity : -Infinity) : real.reverseCurvature(R, inside)),
+    "domain: a negative radius is its size": (R, inside) => real.reverseCurvature(finite(R) ? Math.abs(R) : R, inside),
+    "domain: inside is read as truthy": (R, inside) => (finite(R) && R > 0 && typeof inside !== "boolean" ? (inside ? 1 : -1) / R : real.reverseCurvature(R, inside)),
+  },
+  placeTooltip: {
+    "it never flips back (no hysteresis)": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, previous: undefined }),
+    "the hysteresis is always 24": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, hysteresis: 24 }),
+    "the hysteresis is half": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, hysteresis: o.hysteresis / 2 }),
+    "the hysteresis is double": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, hysteresis: o.hysteresis * 2 }),
+    "the previous placement always wins while it fits": (a, s, v, o) => { const kept = o?.previous && real.placeTooltip(a, s, v, { ...o, preferred: o.previous, previous: undefined }); return kept && kept.placement === o.previous ? kept : real.placeTooltip(a, s, v, o); },
+    "a previous placement is kept even after it stops fitting": (a, s, v, o) => { const x = real.placeTooltip(a, s, v, o); if (!o?.previous || x.rect === null || x.placement === o.previous) return x; const alone = real.placeTooltip(a, s, v, { ...o, preferred: o.previous, previous: undefined }); return alone.placement === o.previous ? x : { ...x, placement: o.previous }; },
+    "the gap to the trigger is 0": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, gap: 0 }),
+    "the gap to the trigger is 8 whatever is asked": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, gap: 8 }),
+    "the room is the whole viewport": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, edge: 0 }),
+    "the room is the viewport less 8 px": (a, s, v, o) => real.placeTooltip(a, s, v, o && { ...o, edge: 8 }),
+    "it tries the opposite corner before the side mirrors": (a, s, v, o) => { const x = real.placeTooltip(a, s, v, o); if (x.rect === null || !o || x.placement === o.preferred || !o.preferred.includes("-")) return x; const swap = (p) => p.replace(/left|right/, (m) => (m === "left" ? "right" : "left")).replace(/top|bottom/, (m) => (m === "top" ? "bottom" : "top")); const opposite = real.placeTooltip(a, s, v, { ...o, preferred: swap(o.preferred), previous: undefined }); return opposite.placement === swap(o.preferred) ? opposite : x; },
+    "a side placement that sticks out falls back to a corner": (a, s, v, o) => { const x = real.placeTooltip(a, s, v, o); return x.shifted && o ? real.placeTooltip(a, s, v, { ...o, preferred: "bottom-right", previous: undefined }) : x; },
+    "a corner placement is shifted into the room instead of flipping": (a, s, v, o) => { const x = real.placeTooltip(a, s, v, o); const p = o?.preferred ?? "bottom-right"; if (x.rect === null || !p.includes("-") || x.placement === p) return x; const left = a.x + a.width + o.gap, top = a.y + a.height + o.gap; const rx = p.includes("left") ? a.x - o.gap - s.width : left; const ry = p.includes("top") ? a.y - o.gap - s.height : top; return { ...x, placement: p, shifted: true, rect: { x: Math.min(Math.max(rx, 16), v.width - 16 - s.width), y: Math.min(Math.max(ry, 16), v.height - 16 - s.height), width: s.width, height: s.height } }; },
+    "it reports no shift": (a, s, v, o) => ({ ...real.placeTooltip(a, s, v, o), shifted: false }),
+    "domain: a tooltip wider than the room is placed anyway": (a, s, v, o) => (isObject(s) && finite(s.width) && s.width > (v?.width ?? 0) - 32 && o ? real.placeTooltip(a, { ...s, width: (v.width - 32) }, v, o) : real.placeTooltip(a, s, v, o)),
+    "domain: a missing hysteresis is 24": (a, s, v, o) => real.placeTooltip(a, s, v, isObject(o) && o.hysteresis === undefined ? { ...o, hysteresis: 24 } : o),
+    "domain: a missing gap is 8": (a, s, v, o) => real.placeTooltip(a, s, v, isObject(o) && o.gap === undefined ? { ...o, gap: 8 } : o),
+    "domain: a negative gap is accepted": (a, s, v, o) => (isObject(o) && finite(o.gap) && o.gap < 0 ? real.placeTooltip(a, s, v, { ...o, gap: 0 }) : real.placeTooltip(a, s, v, o)),
+    "domain: when nothing fits the preferred one is returned anyway": (a, s, v, o) => { const x = real.placeTooltip(a, s, v, o); if (x.rect !== null || !o || !rect(a) || !isObject(s) || !isObject(v) || !finite(o.gap) || !finite(o.hysteresis) || o.gap < 0 || o.hysteresis < 0 || !PLACEMENTS.includes(o.preferred ?? "bottom-right")) return x; return { rect: { x: a.x, y: a.y, width: s.width, height: s.height }, placement: o.preferred ?? "bottom-right", shifted: false, rule: "x" }; },
+  },
+  countRing: {
+    "over goes negative under the limit": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" ? x : { ...x, over: l - m }; },
+    "over is off by one": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" ? x : { ...x, over: Math.max(0, l - m + 1) }; },
+    "over starts at the limit, so the limit itself is over": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" ? x : { ...x, over: l >= m ? l - m + 1 : 0 }; },
+    "the ring fills past the limit": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" ? x : { ...x, filled: l }; },
+    "the ring stops one short of the limit": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" ? x : { ...x, filled: Math.min(l, m - 1) }; },
+    "the mark starts after the first extra character": (l, m) => { const x = real.countRing(l, m); return x.mark ? { ...x, mark: { start: m + 1, end: l } } : x; },
+    "the mark covers the whole text": (l, m) => { const x = real.countRing(l, m); return x.mark ? { ...x, mark: { start: 0, end: l } } : x; },
+    "the mark is shown with nothing over": (l, m) => { const x = real.countRing(l, m); return x.rule !== "none" && !x.mark ? { ...x, mark: { start: m, end: m } } : x; },
+    "overRatio is over divided by the length": (l, m) => { const x = real.countRing(l, m); return x.rule === "none" || l === 0 ? x : { ...x, overRatio: x.over / l }; },
+    "overRatio is capped at 1": (l, m) => { const x = real.countRing(l, m); return { ...x, overRatio: Math.min(1, x.overRatio) }; },
+    "domain: a zero limit is accepted": (l, m) => (m === 0 && Number.isInteger(l) && l >= 0 ? { filled: 0, over: l, overRatio: Infinity, mark: l > 0 ? { start: 0, end: l } : null, rule: "x" } : real.countRing(l, m)),
+    "domain: a negative length is 0": (l, m) => real.countRing(Number.isInteger(l) && l < 0 ? 0 : l, m),
+    "domain: a fractional length is floored": (l, m) => real.countRing(Number.isFinite(l) ? Math.floor(l) : l, m),
+  },
+  freshness: {
+    "stale at the threshold itself": (i) => { const x = real.freshness(i); return x === "live" && i.ageMs === i.maxAgeMs ? "stale" : x; },
+    "stale one millisecond late": (i) => { const x = real.freshness(i); return x === "stale" && i.ageMs === i.maxAgeMs + 1 ? "live" : x; },
+    "age is never stale": (i) => { const x = real.freshness(i); return x === "stale" ? "live" : x; },
+    "a lost connection with a fresh age is live": (i) => { const x = real.freshness(i); return (x === "reconnecting" || x === "offline") && i.ageMs <= i.maxAgeMs ? "live" : x; },
+    "a lost connection with an old age is stale": (i) => { const x = real.freshness(i); return (x === "reconnecting" || x === "offline") && i.ageMs > i.maxAgeMs ? "stale" : x; },
+    "a connection that is up still reconnects when old": (i) => { const x = real.freshness(i); return x === "stale" ? "reconnecting" : x; },
+    "the retry that reaches the maximum still reconnects": (i) => { const x = real.freshness(i); return x === "offline" && i.retries === i.maxRetries ? "reconnecting" : x; },
+    "reconnecting never gives up": (i) => { const x = real.freshness(i); return x === "offline" ? "reconnecting" : x; },
+    "it gives up one retry early": (i) => { const x = real.freshness(i); return x === "reconnecting" && i.retries === i.maxRetries - 1 ? "offline" : x; },
+    "domain: a missing max age is 30 seconds": (i) => real.freshness(isObject(i) && i.maxAgeMs === undefined ? { ...i, maxAgeMs: 30000 } : i),
+    "domain: a missing retry limit is 3": (i) => real.freshness(isObject(i) && i.maxRetries === undefined ? { ...i, maxRetries: 3 } : i),
+    "domain: a missing retry count is 0": (i) => real.freshness(isObject(i) && i.connected === false && i.retries === undefined ? { ...i, retries: 0 } : i),
+    "domain: a negative age is 0": (i) => real.freshness(isObject(i) && finite(i.ageMs) && i.ageMs < 0 ? { ...i, ageMs: 0 } : i),
+    "domain: a missing connected flag is read as connected": (i) => real.freshness(isObject(i) && i.connected === undefined ? { ...i, connected: true } : i),
+  },
 };
 
 // placeOverlay written as a formula with one switch per way to get it wrong.
@@ -737,8 +1217,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the seven functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["chooseChoice", "chooseFeedback", "chooseOverlay", "chooseWait", "hoverIntent", "placeOverlay", "stagger"]);
+test("the module exports its fourteen functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["chooseChoice", "chooseFeedback", "chooseOverlay", "chooseWait", "countRing", "freshness", "hoverIntent", "insertionIndex", "neighbourShift", "placeOverlay", "placeTooltip", "reverseCurvature", "stagger", "tilt"]);
 });
 
 test("a mutant listing and a property list exist for every function", () => {

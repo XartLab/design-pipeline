@@ -129,9 +129,42 @@ Reading rules:
   increase. `placeOverlay` flips, then shifts, then limits the height, inside the viewport less
   16 px and less the sticky bars; when neither side holds the overlay it keeps the preferred side
   and limits the height (undecided in the note).
-- Not implemented, because the note's rule has no number or is outside the seven functions: the
-  tooltip's eight placements and the 24 px return hysteresis, a toast's 16 px above a bottom bar,
-  a dialog's fixed header and footer, a swap of an open card in place, touch timing.
+- Not implemented, because the note's rule has no number or is outside the seven functions: a
+  toast's 16 px above a bottom bar, a dialog's fixed header and footer, a swap of an open card in
+  place, touch timing. The tooltip's eight placements and return hysteresis are `placeTooltip`, below.
+
+### Remaining interaction rules
+
+Seven more functions in the same file, each written only from its cited source, with the same
+reading rules (neutral value instead of throwing, a note sentence quoted beside each number, what the
+source leaves open listed as "undecided" above the function). Where the source gives no number the
+number is a caller parameter with no default and the function answers with its neutral value without
+it. Class for all seven: Property (fast-check properties plus mutants a property must reject;
+`tests/rule-model.test.cjs`). Whether the drag, tilt, ring, tooltip or ring of characters looks right
+is Visual and stays "not verified" here.
+
+| Function | Input | Answer | Source |
+| --- | --- | --- | --- |
+| `insertionIndex(itemRects, pointer, axis, { dragIndex })` | item rects in order along `axis` (`"x"` row, `"y"` list), `pointer` | `{ index, line, own }`: the nearest gap (0 to n), the coordinate of its line (an edge for the first and last gap, the midpoint of the space between two items otherwise), `own` for the dragged item's own slot (no line) | 005 (V-05b) |
+| `neighbourShift(index, insertAt, count, amplitude)` | item `index`, line gap `insertAt` (0 to `count`), `amplitude` A (no default; the note gives 10 for icons, 8 for cards) | `{ shiftPx, delayMs, layer }`: `A * 0.7^n` away from the line (negative before it, positive after) and `24 * n` ms, n = 0 for the item touching the line | 005 (V-05c) |
+| `tilt(pointer, rect, maxDeg)` | pointer, card rect, `maxDeg` (default 12) | `{ rotateX, rotateY }` in degrees: `rotateY = nx * maxDeg`, `rotateX = -ny * maxDeg`, nx and ny the pointer's offset from the centre in -1..1; a pointer off the card gives 0, 0 | 018 (V-18a) |
+| `reverseCurvature(radius, inside)` | `radius > 0`, boolean | `1 / radius` inside, `-1 / radius` outside; `0` for bad input | 021 (V-21a) |
+| `placeTooltip(anchor, size, viewport, options)` | `options`: `gap` and `hysteresis` (no default), `preferred` (default `"bottom-right"`), `previous`, `edge` (16) | `{ rect, placement, shifted }`: one of top, bottom, left, right and the four corners | 026 (V-26c) |
+| `countRing(length, limit)` | whole `length >= 0`, whole `limit > 0` | `{ filled, over, overRatio, mark }`: `over = max(0, length - limit)`, `filled = min(length, limit)`, `mark = { start: limit, end: length }` when over | ianneo row 11 (I-11) |
+| `freshness({ ageMs, maxAgeMs, connected, retries, maxRetries })` | every threshold from the caller | `"live"`, `"stale"` (age over `maxAgeMs`, connected), `"reconnecting"` (not connected, `retries < maxRetries`), `"offline"`; `null` for a missing or invalid threshold | none (G-02) |
+
+Reading rules:
+
+- `placeTooltip` keeps the previous placement while it still fits, and takes the preferred one back
+  only when its rect, grown by `hysteresis` on its outer sides, fits too: the note's "24px further in"
+  is the caller's value, not a default here. A side placement shifts along the edge and says so; a
+  corner does not shift. When nothing fits it answers `rect: null`.
+- `freshness` has no source note: the four words and the strict `>` are this repository's definition,
+  and no threshold is assumed. Undecided: what an offline state does with age, and whether retries reset.
+- Undecided in the sources and left to the caller or the owner: how a pointer picks the gap
+  (`insertionIndex` takes the nearest line), how far the drag ripple reaches (every item leans), the
+  tilt of a pointer off the card (0, not an extrapolation), the order in which `placeTooltip` tries
+  placements beyond the mirrors, the arrow geometry, and what `overRatio` is divided by (the limit).
 
 ## `audit.overlay-room`
 
