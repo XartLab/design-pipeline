@@ -83,7 +83,7 @@ jobs:
 
       - name: Prepare browser runtimes
         run: |
-          npm exec -- playwright install-deps chromium
+          npm exec --workspace tools/browser-automation -- playwright install-deps chromium
           npm run browser:install
 
       - name: Allow Chrome's sandbox
