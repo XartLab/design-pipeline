@@ -1162,7 +1162,7 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   (Halcyon Orbital Lines, the Orbitville Gazette, Meridian 88) were written for this pack. The grammar was
   measured privately on an owner-supplied mood board of mid-century Space-Age print (reference only, not
   redistributed; no picture, mark, logo or font from it is used).
-- Lettering faces (`skill/tools/template-bank/fonts/jost/Jost-Bold.woff` and `fonts/league-gothic/LeagueGothic-Regular.woff`, shipped with the skill, each with its OFL.txt): byte-identical copies of the subsets below, set as outline paths by `faces.cjs`.
+- Lettering faces (`skill/tools/template-bank/fonts/inter/inter-latin-800-normal.woff`, sha256 a2fdc5be8acd75fe8f3fd9de8179828d04fd884c155cd6b63fec23b33651ec88, and `fonts/oswald/oswald-latin-400-normal.woff`, sha256 5f3966ed3a8e59e0db0e44b18b1b143df55d6fabc9497764e1b5a8612a6a196d, shipped with the skill, each with its OFL.txt): Inter ExtraBold 800 (The Inter Project Authors, https://github.com/rsms/inter) and Oswald Regular 400 (The Oswald Project Authors, https://github.com/googlefonts/OswaldFont), SIL OFL 1.1, the Latin-subset static WOFF files of the Fontsource packages `@fontsource/inter` and `@fontsource/oswald` (files/inter-latin-800-normal.woff, files/oswald-latin-400-normal.woff, fetched from cdn.jsdelivr.net on 2026-12-08), set as outline paths by `faces.cjs`.
 - Kit fonts (`examples/atomic-age-kit/fonts/`, shipped with the example, not with the skill) and test fixtures
   (`tests/fixtures/atomic-age/fonts/`, not packaged): byte-identical WOFF subsets of League Gothic (The League
   Gothic Project Authors), Jost 500 and 700 (The Jost Project Authors), Courier Prime 400 and 700 (The Courier

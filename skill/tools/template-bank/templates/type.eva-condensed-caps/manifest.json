@@ -51,7 +51,7 @@
   "slots": {
     "line": {
       "kind": "lettering",
-      "face": "league-gothic",
+      "face": "oswald-regular",
       "default": "UNIT-02",
       "maxChars": 12,
       "title": true,
@@ -78,7 +78,7 @@
     },
     "track": {
       "type": "number",
-      "default": -0.058,
+      "default": -0.067,
       "min": -0.12,
       "max": -0.02,
       "class": "proportion",
@@ -86,9 +86,9 @@
     },
     "scalex": {
       "type": "number",
-      "default": 0.97,
-      "min": 0.8,
-      "max": 1.05,
+      "default": 0.785,
+      "min": 0.6,
+      "max": 0.85,
       "class": "proportion",
       "note": "horizontal stretch of the glyphs; ignored while fit is above 0"
     },
@@ -139,14 +139,14 @@
   "states": {
     "card": {
       "cap": 0.63,
-      "scalex": 0.97,
-      "track": -0.058,
+      "scalex": 0.785,
+      "track": -0.067,
       "fit": 0
     },
     "header": {
       "cap": 0.14,
-      "scalex": 0.97,
-      "track": -0.058,
+      "scalex": 0.785,
+      "track": -0.067,
       "fit": 0.5
     }
   },
@@ -160,8 +160,8 @@
     ],
     "measured": [
       "card: white #FDFDFD on black; cap height 0.63-0.64 of the frame height; vertical stem 0.105 and bar 0.09 of the height; ink gap between glyphs 0.015 of the height (some pairs touch); advance 0.37 of the height; slant -0.5 degree (left lean of half a degree, left as 0); hyphen at middle height",
-      "font fit: League Gothic (SIL OFL 1.1) set at stretch 0.97 with tracking -0.058 cap gives glyph width 0.387 of the height (measured 0.386) and ink gap 0.015; its stems are heavier than the card's (0.143 against 0.105)"
+      "font fit: Oswald Regular 400 (SIL OFL 1.1) set at stretch 0.785 with tracking -0.067 cap gives glyph width 0.386 of the height (measured 0.386), ink gap 0.015 and stem 0.108 (measured 0.105)"
     ],
-    "summary": "Heavy condensed capitals on black, fitted from the measured card with League Gothic; see spec.md"
+    "summary": "Heavy condensed capitals on black, fitted from the measured card with Oswald; see spec.md"
   }
 }

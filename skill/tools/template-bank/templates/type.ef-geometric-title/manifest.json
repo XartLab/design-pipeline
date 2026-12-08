@@ -29,7 +29,7 @@
   "slots": {
     "line": {
       "kind": "lettering",
-      "face": "jost-bold",
+      "face": "inter-extrabold",
       "default": "New Region",
       "maxChars": 24,
       "title": true,
@@ -64,7 +64,7 @@
     },
     "track": {
       "type": "number",
-      "default": -0.059,
+      "default": -0.069,
       "min": -0.12,
       "max": 0.1,
       "class": "proportion",
@@ -72,7 +72,7 @@
     },
     "scalex": {
       "type": "number",
-      "default": 1,
+      "default": 0.96,
       "min": 0.7,
       "max": 1.3,
       "class": "proportion",
@@ -222,11 +222,11 @@
     ],
     "measured": [
       "title: cap height 0.057-0.065 of the frame height (0.12 for the outlined sticker title, from its box); stroke 0.229-0.23 of the cap; glyph width 0.686-0.738; ink gap 0.033-0.036; x-height 0.714-0.721; no slant; flat horizontal terminals",
-      "font fit: Jost Bold (SIL OFL 1.1) at tracking -0.059 cap gives ink gap 0.034; its stem is 0.246 of the cap (measured 0.229), glyph width 0.726, x-height 0.657-0.673 (measured 0.714) and it has a single-storey a"
+      "font fit: Inter ExtraBold 800 (SIL OFL 1.1) at stretch 0.96 and tracking -0.069 cap gives ink gap 0.034 and stem 0.228 of the cap (measured 0.229); its x-height is 0.750 of the cap (measured 0.714-0.721, a little tall) and its a is double-storey like the reference"
     ],
     "estimated": [
       "slab padding about 0.25 cap; keyline about 0.08 cap; echo offset about 0.07 cap, by eye"
     ],
-    "summary": "Heavy mixed-case title fitted from the measured title with Jost Bold; see spec.md"
+    "summary": "Heavy mixed-case title fitted from the measured title with Inter ExtraBold; see spec.md"
   }
 }

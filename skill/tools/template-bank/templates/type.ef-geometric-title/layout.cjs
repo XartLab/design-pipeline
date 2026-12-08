@@ -1,6 +1,6 @@
 "use strict";
 
-// type.ef-geometric-title: a heavy mixed-case line set from Jost Bold as outlines. Treatments, from
+// type.ef-geometric-title: a heavy mixed-case line set from Inter ExtraBold as outlines. Treatments, from
 // the back: ground, slab, echo copy, keyline, letters. Their lengths are cap heights. The cap is a
 // share of the 16:9 frame that fits the canvas (min(height, 9/16 width)).
 
@@ -16,7 +16,7 @@ module.exports = function layout(d) {
   if (p.slab > 0) {
     // the slab is laid by the line's own ink, so measure the line first
     const { text } = d.value("line");
-    const ink = faces.set("jost-bold", text, cx, top, cap, { fill: "#000000", anchor: "middle", track: p.track, scaleX: p.scalex });
+    const ink = faces.set("inter-extrabold", text, cx, top, cap, { fill: "#000000", anchor: "middle", track: p.track, scaleX: p.scalex });
     const pad = p.slab * cap;
     d.rect(ink.left - pad, top - pad, ink.visibleWidth + 2 * pad, cap + 2 * pad, p.slab_role, "data-part=\"slab\"");
   }

@@ -4,7 +4,7 @@
 // in the manifest (`face`), so the glyphs a string needs are known when the slot is declared and the
 // check can tell the user which characters the face cannot draw.
 //
-//   jost-bold, league-gothic   open fonts (SIL OFL 1.1, tools/template-bank/fonts/<family>/ with the
+//   inter-extrabold, oswald-regular   open fonts (SIL OFL 1.1, tools/template-bank/fonts/<family>/ with the
 //                              licence beside the file), set as outlines: no <text>, no font needed
 //                              where the SVG is shown, the same bytes on every machine
 //   seven-segment              digits, colon, point, minus and underscore drawn from bars
@@ -21,8 +21,8 @@ const segments = require("./segments.cjs");
 const FONTS = path.join(__dirname, "fonts");
 
 const FACES = {
-  "jost-bold": { kind: "outline", file: "jost/Jost-Bold.woff", label: "Jost Bold, SIL OFL 1.1" },
-  "league-gothic": { kind: "outline", file: "league-gothic/LeagueGothic-Regular.woff", label: "League Gothic, SIL OFL 1.1" },
+  "inter-extrabold": { kind: "outline", file: "inter/inter-latin-800-normal.woff", label: "Inter ExtraBold, SIL OFL 1.1" },
+  "oswald-regular": { kind: "outline", file: "oswald/oswald-latin-400-normal.woff", label: "Oswald Regular, SIL OFL 1.1" },
   "seven-segment": { kind: "segments", label: "seven-segment bars, drawn in code" },
 };
 

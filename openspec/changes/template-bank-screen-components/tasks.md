@@ -50,9 +50,9 @@
 - [x] 3.3 Evidence: each state at 1920x1080 beside its source frame and one very different size,
   kept outside the repository.
 
-- [x] 3.4 Type pilots: `type.ef-geometric-title` (`plain`, `slab`, `sticker`; Jost Bold),
+- [x] 3.4 Type pilots: `type.ef-geometric-title` (`plain`, `slab`, `sticker`; Inter ExtraBold),
   `type.ef-segment-counter` (`slatted`, `bare`; segments behind louvre slats),
-  `type.eva-condensed-caps` (`card`, `header`; League Gothic), `type.eva-segment-readout` (`lcd`,
+  `type.eva-condensed-caps` (`card`, `header`; Oswald Regular), `type.eva-segment-readout` (`lcd`,
   `emissive`), each with manifest, layout, template.svg and spec.md; the EVA two carry their own
   palette on the `crisis-command` style. The cap or digit height is a share of min(height, 9/16 width),
   so every parameter extreme passes the check at 360x1440, 360x360, 1440x360 and the listed sizes.

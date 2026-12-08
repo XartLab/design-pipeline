@@ -113,8 +113,8 @@ the same check measures it. Lay several over each other, or under a layout, to b
 
 - **Copy is the caller's.** A component draws no text unless a text slot is set; such a render's
   root carries `data-no-text="1"`, which tells the browser half that no text is expected.
-- **Type is a component too.** A `lettering` slot may name a `face` (`faces.cjs`): `jost-bold` and
-  `league-gothic` are open fonts (SIL OFL 1.1, `tools/template-bank/fonts/<family>/` with the licence beside the file)
+- **Type is a component too.** A `lettering` slot may name a `face` (`faces.cjs`): `inter-extrabold` and
+  `oswald-regular` are open fonts (SIL OFL 1.1, `tools/template-bank/fonts/<family>/` with the licence beside the file)
   set as outlines by `font-outline.cjs`, so a render needs no font and repeats byte for byte;
   `seven-segment` draws digits from bars (`segments.cjs`). Face lettering takes `track` and `scaleX` (open
   fonts: tracking in cap heights and a stretch; `fit` solves the stretch from a target ink width),
