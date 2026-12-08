@@ -1351,6 +1351,8 @@
     "tools/template-bank/parts/haze.cjs",
     "tools/template-bank/parts/finish.cjs",
     "tools/template-bank/parts/light.cjs",
+    "tools/template-bank/camera.cjs",
+    "tools/template-bank/parts/terrain.cjs",
     "tools/template-bank/templates/texture.ef-contour-field/manifest.json",
     "tools/template-bank/templates/texture.ef-contour-field/layout.cjs",
     "tools/template-bank/templates/texture.ef-contour-field/template.svg",

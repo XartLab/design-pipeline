@@ -11,6 +11,7 @@
 // filmed-screen finish wraps all of it. Tilted, the set is seen through a lens (fov); the rings stay
 // concentric on the one plane.
 
+const camera = require("../../camera.cjs");
 const rings = require("../../parts/rings.cjs");
 const routes = require("../../parts/routes.cjs");
 const haze = require("../../parts/haze.cjs");
@@ -30,7 +31,7 @@ module.exports = function layout(d) {
   const cy = p.cy * H;
   const box = [0, 0, W, H];
   const view = { cx, cy, tilt: p.tilt, fov: p.fov };
-  const P = rings.projector({ ...view, box });
+  const P = camera.projector({ ...view, box });
   finish.draw(d, box, { amount: p.finish, unit: u, seed: d.seed }, () => {
   if (p.backdrop === "chart") {
     // the grid passes through the canvas centre; pan it so the rings sit off the crossing, as filmed

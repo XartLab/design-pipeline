@@ -23,6 +23,10 @@ const params = {
   contrast: { min: 0, max: 1, default: 0.3 },     // pulls dark ground down and lines up, about a dark pivot
   vignette: { min: 0, max: 1, default: 0.6 },    // darkness of the corners
   dust: { min: 0, max: 1, default: 0.085 },        // brightness of the dust patches and grain
+  bleed: { min: 0, max: 64, default: 0 },         // px outside the box the layers paint and the filter takes in
+  focus: { min: 0, max: 1, default: 0 },          // how far the image goes out of focus away from the middle (depth of field)
+  focusBlur: { min: 0.5, max: 40, default: 6 },   // blur where it is fully out of focus, px
+  focusReach: { min: 0, max: 0.95, default: 0.45 }, // share of the way to the corner that stays sharp
 };
 
 const key = (d) => d.m.id.replace(/[^a-z0-9]+/gi, "-");
@@ -34,12 +38,24 @@ function open(d, box, opts = {}) {
   const [bx, by, bw, bh] = box;
   const u = o.unit;
   const id = `finish-${key(d)}`;
-  const region = `x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"`;
+  // with a bleed the filter also takes what the layers paint just outside the box, so the sideways
+  // split of red and blue finds colour there and leaves no tinted line along the box's edge
+  const region = `x="${f1(bx - o.bleed)}" y="${f1(by - o.bleed)}" width="${f1(bw + 2 * o.bleed)}" height="${f1(bh + 2 * o.bleed)}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"`;
   const one = (row) => `<feColorMatrix in="s" type="matrix" values="${row === 0 ? "1 0 0 0 0" : "0 0 0 0 0"} ${row === 1 ? "0 1 0 0 0" : "0 0 0 0 0"} ${row === 2 ? "0 0 1 0 0" : "0 0 0 0 0"} 0 0 0 1 0"`;
   const shift = o.fringe * a * u;
   // Only strokes brighter than the grid survive the threshold, so the ground and the contours stay flat.
   const bright = '<feComponentTransfer in="c" result="hi"><feFuncR type="linear" slope="2.2" intercept="-1"/><feFuncG type="linear" slope="2.2" intercept="-1"/><feFuncB type="linear" slope="2.2" intercept="-1"/></feComponentTransfer><feColorMatrix in="hi" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0.4 0.5 0.1 0 0" result="hl"/>';
   const halo = (name, radius, gain) => `<feGaussianBlur in="hl" stdDeviation="${f1(radius)}" result="${name}b"/><feColorMatrix in="${name}b" type="matrix" values="${gain} 0 0 0 0 0 ${gain} 0 0 0 0 0 ${gain} 0 0 0 0 0 ${gain} 0" result="${name}"/>`;
+  // Depth of field: a blurred copy of the finished picture lies over it, absent in the middle and
+  // complete at the edges, so the picture is sharp where the lens is focused and soft around it.
+  // The weight is a small picture of an elliptical ramp, stretched over the box.
+  let focus = "";
+  if (o.focus > 0 && a > 0) {
+    const ramp = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><radialGradient id="r"><stop offset="${o.focusReach.toFixed(2)}" stop-opacity="0"/><stop offset="1" stop-opacity="${(o.focus * a).toFixed(2)}"/></radialGradient><rect width="64" height="64" fill="url(#r)"/></svg>`;
+    focus = `<feImage href="data:image/svg+xml;base64,${Buffer.from(ramp).toString("base64")}" x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" preserveAspectRatio="none" result="fw"/>`
+      + `<feGaussianBlur in="fin" stdDeviation="${(o.focusBlur * u).toFixed(2)}" result="fb"/><feComposite in="fb" in2="fw" operator="in" result="fo"/>`
+      + '<feMerge><feMergeNode in="fin"/><feMergeNode in="fo"/></feMerge>';
+  }
   d.def(`<filter id="${id}" ${region}>`
     + `<feGaussianBlur in="SourceGraphic" stdDeviation="${(o.soften * a * u).toFixed(2)}" result="s"/>`
     + `${one(0)} result="r"/><feOffset in="r" dx="${(-shift).toFixed(2)}" result="ro"/>${one(1)} result="g"/>${one(2)} result="b"/><feOffset in="b" dx="${shift.toFixed(2)}" result="bo"/>`
@@ -53,7 +69,8 @@ function open(d, box, opts = {}) {
     + `<feGaussianBlur in="dl" stdDeviation="${f1(o.diffusionRadius * u)}" result="db"/><feComposite in="db" in2="c" operator="arithmetic" k2="${(o.diffusion * a).toFixed(2)}" k3="1" result="cd"/>`
     + '<feComposite in="wide" in2="cd" operator="arithmetic" k2="1" k3="1" result="w"/><feComposite in="tight" in2="w" operator="arithmetic" k2="1" k3="1" result="lit"/>'
     // contrast about a pivot a little above the ground tone: the ground sinks, the lines rise
-    + `<feComponentTransfer in="lit">${["R", "G", "B"].map((ch) => `<feFunc${ch} type="linear" slope="${(1 + o.contrast * a).toFixed(3)}" intercept="${(-0.15 * o.contrast * a).toFixed(4)}"/>`).join("")}</feComponentTransfer>`
+    + `<feComponentTransfer in="lit"${focus ? ' result="fin"' : ""}>${["R", "G", "B"].map((ch) => `<feFunc${ch} type="linear" slope="${(1 + o.contrast * a).toFixed(3)}" intercept="${(-0.15 * o.contrast * a).toFixed(4)}"/>`).join("")}</feComponentTransfer>`
+    + focus
     + "</filter>");
   d.raw(`<g data-part="finish" filter="url(#${id})">`);
   return o;

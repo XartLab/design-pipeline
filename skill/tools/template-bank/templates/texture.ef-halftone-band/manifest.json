@@ -3,38 +3,239 @@
   "id": "texture.ef-halftone-band",
   "kind": "component",
   "family": "texture",
-  "title": "Halftone band: rotated square dots, full along a centre line and fading to the edges and one end",
-  "use": "A marked zone over relief art, a route or a river course, or a graphic band on a card; the art beneath is the caller's image layer.",
-  "canvas": { "width": 1920, "height": 1080 },
-  "sizes": ["1920x1080", "1080x1920", "800x800", "3840x2160"],
+  "title": "Halftone band: square dots laid over a lit relief seen through a lens, following the valley they mark",
+  "use": "A marked zone on a relief map (a river course, a route, a basin), or a flat printed band on a card; the dots lie on the terrain and the ground is that terrain lit from one side.",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "800x800",
+    "3840x2160"
+  ],
   "aspect": "free",
-  "aspectRange": [0.25, 4],
+  "aspectRange": [
+    0.25,
+    4
+  ],
   "minSize": "320x320",
   "style": "arknights-endfield",
-  "accent": { "roles": [], "maxShare": 0 },
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
   "params": {
-    "ground": { "type": "enum", "values": ["relief", "chart", "white", "none"], "default": "relief", "class": "decoration", "note": "palette role of the ground; none leaves it transparent over the caller's art" },
-    "dot_role": { "type": "enum", "values": ["ink", "chart", "line", "mark", "white"], "default": "ink", "class": "decoration", "note": "palette role of the dots" },
-    "shape": { "type": "enum", "values": ["square", "diamond", "circle"], "default": "square", "class": "decoration", "note": "dot shape; squares and diamonds follow the lattice rotation" },
-    "cell": { "default": 0.0417, "min": 0.008, "max": 0.2, "class": "proportion", "note": "lattice pitch, share of the short side" },
-    "lattice": { "default": 28, "min": 0, "max": 90, "class": "proportion", "note": "lattice rotation, degrees" },
-    "cover": { "default": 0.62, "min": 0.05, "max": 1, "class": "proportion", "note": "largest dot side over the pitch" },
-    "angle": { "default": 245, "min": 0, "max": 360, "class": "proportion", "note": "direction the dots shrink towards, degrees, y down" },
-    "falloff": { "default": 0.6, "min": 0, "max": 4, "class": "proportion", "note": "how fast dots shrink from the centre line to the band edge (exponent)" },
-    "width": { "default": 0.31, "min": 0.02, "max": 1.5, "class": "proportion", "note": "band width, share of the frame's extent across the band" },
-    "position": { "default": 0.27, "min": -0.5, "max": 1.5, "class": "decoration", "note": "centre line across the band; 0..1 spans the frame (the sweep in motion)" },
-    "from": { "default": 0.27, "min": 0, "max": 0.6, "class": "proportion", "note": "along the band: full-size dots until here, share of the frame's extent" },
-    "to": { "default": 0.7, "min": 0.65, "max": 1.5, "class": "proportion", "note": "along the band: no dots from here (the reveal in motion)" }
+    "ground": {
+      "type": "enum",
+      "values": [
+        "white",
+        "relief",
+        "chart",
+        "none"
+      ],
+      "default": "white",
+      "class": "decoration",
+      "note": "palette role of the lit ground; none leaves the ground out for the caller's own art"
+    },
+    "dot_role": {
+      "type": "enum",
+      "values": [
+        "ink",
+        "chart",
+        "line",
+        "mark",
+        "white"
+      ],
+      "default": "ink",
+      "class": "decoration",
+      "note": "palette role of the dots"
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "square",
+        "diamond",
+        "circle"
+      ],
+      "default": "square",
+      "class": "decoration",
+      "note": "dot shape; squares and diamonds follow the lattice rotation"
+    },
+    "cell": {
+      "default": 0.0426,
+      "min": 0.008,
+      "max": 0.2,
+      "class": "proportion",
+      "note": "lattice pitch, share of the short side"
+    },
+    "lattice": {
+      "default": 37,
+      "min": 0,
+      "max": 90,
+      "class": "proportion",
+      "note": "lattice rotation, degrees"
+    },
+    "cover": {
+      "default": 0.62,
+      "min": 0.05,
+      "max": 1,
+      "class": "proportion",
+      "note": "largest dot side over the pitch"
+    },
+    "angle": {
+      "default": 246,
+      "min": 0,
+      "max": 360,
+      "class": "proportion",
+      "note": "direction the dots shrink towards on the ground plane, degrees, y towards the viewer"
+    },
+    "falloff": {
+      "default": 0.4,
+      "min": 0,
+      "max": 4,
+      "class": "proportion",
+      "note": "how fast dots shrink from the centre line to the band edge (exponent)"
+    },
+    "width": {
+      "default": 0.31,
+      "min": 0.02,
+      "max": 1.5,
+      "class": "proportion",
+      "note": "band width on the ground plane, share of the frame's extent across the band"
+    },
+    "position": {
+      "default": 0.417,
+      "min": -0.5,
+      "max": 1.5,
+      "class": "decoration",
+      "note": "centre line across the band on the ground plane; 0..1 spans the frame (the sweep in motion)"
+    },
+    "from": {
+      "default": 0.3,
+      "min": 0,
+      "max": 0.6,
+      "class": "proportion",
+      "note": "along the band: full-size dots until here, share of the frame's extent"
+    },
+    "to": {
+      "default": 0.78,
+      "min": 0.65,
+      "max": 1.5,
+      "class": "proportion",
+      "note": "along the band: no dots from here (the reveal in motion)"
+    },
+    "follow": {
+      "default": 4,
+      "min": 0,
+      "max": 8,
+      "class": "proportion",
+      "note": "how much a dot shrinks as the ground under it rises, so the band's edge runs along the relief; 0 = a straight band"
+    },
+    "tilt": {
+      "default": 47,
+      "min": 0,
+      "max": 75,
+      "class": "proportion",
+      "note": "how far the ground leans back, degrees; 0 = seen from straight above"
+    },
+    "fov": {
+      "default": 20,
+      "min": 0,
+      "max": 90,
+      "class": "proportion",
+      "note": "lens angle over the short side, degrees; 0 = orthographic"
+    },
+    "relief": {
+      "default": 0.16,
+      "min": 0,
+      "max": 0.6,
+      "class": "proportion",
+      "note": "height of the high ground over the valley floor, share of the short side; 0 = flat ground"
+    },
+    "terrain_scale": {
+      "default": 0.6,
+      "min": 0.1,
+      "max": 2,
+      "class": "proportion",
+      "note": "size of a massif, share of the short side"
+    },
+    "roughness": {
+      "default": 0.5,
+      "min": 0.3,
+      "max": 0.75,
+      "class": "proportion",
+      "note": "small-scale detail of the terrain"
+    },
+    "crags": {
+      "default": 0.8,
+      "min": 0,
+      "max": 1,
+      "class": "proportion",
+      "note": "creased detail on the flanks of the high ground"
+    },
+    "valley": {
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "class": "proportion",
+      "note": "how firmly the ground stays low under the band; 0 = the band lies on open terrain"
+    },
+    "shade": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "strength of the ground's shading; 0 = a flat ground tone"
+    },
+    "strata": {
+      "type": "integer",
+      "default": 36,
+      "min": 0,
+      "max": 120,
+      "class": "decoration",
+      "note": "level lines across the relief, the fine creasing of the model; 0 = none"
+    },
+    "shadow_role": {
+      "type": "enum",
+      "values": [
+        "ink",
+        "chart",
+        "line"
+      ],
+      "default": "ink",
+      "class": "decoration",
+      "note": "palette role the ground sinks towards on slopes turned away from the light, and of the level lines"
+    },
+    "focus": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "depth of field: how far the picture goes out of focus towards its edges; 0 = sharp all over"
+    },
+    "finish": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "the look of the filmed image: soft edges, a colour fringe and the depth of field; 0 = the clean drawing"
+    }
   },
   "slots": {},
   "relations": [
-    "One lattice: every dot sits on it, so the band reads as one printed screen.",
-    "Dot size alone carries the band's shape; spacing never changes.",
+    "One lattice on the ground: every dot sits on it, so the band reads as one screen printed on the land.",
+    "Dots and ground describe one terrain: a dot stands at the land's height, leans with its slope and is hidden by a ridge in front of it.",
+    "The band marks a valley: dots are largest on its floor and thin out where the ground rises.",
     "The band fades out towards one end, so it points somewhere."
   ],
-  "decoration": "The relief art under the band is the caller's image layer.",
+  "decoration": "The lit relief under the band is drawn by the component; ground none leaves it out for the caller's own art.",
   "parts": {
     "ground tone": "ground",
+    "shading of the relief": "shade",
+    "shadow tone": "shadow_role",
+    "fine creases of the relief": "strata",
     "dot colour": "dot_role",
     "dot shape": "shape",
     "cell size": "cell",
@@ -46,21 +247,70 @@
     "band position": "position",
     "full-size run": "from",
     "fade end": "to",
-    "relief art under the dots": "art-slot",
-    "perspective of the terrain": "fixed:the band is drawn flat; the caller's art carries the terrain's depth"
+    "dots following the relief": "follow",
+    "camera angle": "tilt",
+    "lens: near dots large, far dots small": "fov",
+    "height of the relief": "relief",
+    "size of the massifs": "terrain_scale",
+    "detail of the terrain": "roughness",
+    "creased flanks": "crags",
+    "valley under the band": "valley",
+    "soft edges and colour fringe": "finish",
+    "depth of field: sharp in the middle, out of focus towards the edges": "focus"
   },
   "states": {
-    "relief": { "ground": "relief", "dot_role": "ink", "shape": "square", "cell": 0.0417, "lattice": 28, "cover": 0.62, "angle": 245, "falloff": 0.6, "width": 0.31, "position": 0.27, "from": 0.27, "to": 0.7 }
+    "relief": {
+      "ground": "white",
+      "dot_role": "ink",
+      "shape": "square",
+      "tilt": 47,
+      "fov": 20,
+      "relief": 0.16,
+      "follow": 4,
+      "cell": 0.0426,
+      "lattice": 37,
+      "cover": 0.62,
+      "angle": 246,
+      "falloff": 0.4,
+      "width": 0.31,
+      "position": 0.417,
+      "from": 0.3,
+      "to": 0.78
+    },
+    "flat": {
+      "ground": "none",
+      "tilt": 0,
+      "fov": 0,
+      "relief": 0,
+      "follow": 0,
+      "shade": 0,
+      "strata": 0,
+      "finish": 0,
+      "lattice": 28,
+      "cell": 0.0417,
+      "angle": 245,
+      "falloff": 0.6,
+      "position": 0.27,
+      "from": 0.27,
+      "to": 0.7
+    }
   },
   "provenance": {
     "corpus": "Owner-picked reference films of the pack's game, read locally and never redistributed",
     "experiment": "screen-component pilots: frames extracted at full resolution and measured",
-    "accessed": "2026-12-07",
+    "accessed": "2026-12-08",
     "confidence": "measured",
-    "sampleIds": ["halftone-relief"],
-    "measured": [
-      "relief: near-black square dots on pale relief, lattice pitch about 45 px at 1080 rotated about 28 degrees, largest dot about 0.62 of the pitch, band about 0.31 of the frame wide, full size until 0.27 of the way and gone by 0.7"
+    "sampleIds": [
+      "halftone-relief"
     ],
-    "summary": "Halftone band measured on one owner-picked shot (dots over pale relief); see spec.md"
+    "measured": [
+      "dots: near-black squares on a white relief model; side 4 px far to 23 px near (median of each 60 px row at 1080), largest dot about 0.62 of the pitch",
+      "lattice: its two axes show at 26-29 and 134-141 degrees on screen, which is a square lattice turned 37 degrees on ground that leans back 47 degrees; pitch about 46 px on the ground",
+      "lens: the pitch grows from 35 px far to 40 px near over 360 px of screen height, a lens of about 20 degrees over the short side",
+      "band: runs from near centre to far left at about 246 degrees on the ground, full size until about 0.3 of the way and gone by 0.78; it lies on a valley floor and stops where the flanks rise",
+      "terrain tones (luma): 135 at the darkest 1%, 154 at 5%, 192 median, 209 at 95%, 214 at the brightest 1%",
+      "render at the defaults: dot side 3.5-23 px, pitch 36-44 px, axes 27-31 and 134-140 degrees, terrain luma 136 / 147 / 199 / 205 / 207"
+    ],
+    "summary": "Halftone band measured on one owner-picked shot (dots laid over a white relief model, filmed through a long lens); see spec.md"
   }
 }

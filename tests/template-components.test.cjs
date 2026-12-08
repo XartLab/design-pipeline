@@ -16,7 +16,7 @@ const CLI = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cj
 const PACKAGE_RESOURCES = path.join(__dirname, "..", "skill", "references", "package-resources.json");
 const PARTS_ROOT = path.join(__dirname, "..", "skill", "tools", "template-bank", "parts");
 const PILOTS = ["hud.ef-locator-rings", "texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band"];
-const SEEDED = ["texture.ef-chart-ground", "texture.ef-contour-field"];
+const SEEDED = ["texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band"];
 const MOTION = /<(animate|animateTransform|animateMotion|animateColor|set|script)\b|@keyframes|\banimation\s*:|\btransition\s*:/;
 
 const components = () => bank.templateIds().filter((id) => bank.isComponent(bank.loadManifest(id)));
@@ -260,6 +260,84 @@ test("the locator's light and lens are parameters: 0 leaves the flat, unlit draw
   const wide = bank.render(id, { state: "tilted", params: { fov: "100", tilt: "75", spoke_length: "8" } }).svg;
   const far = Math.max(...part(wide, "(?:spokes|floor|ring)").flatMap((tag) => [...tag.match(/ d="([^"]+)"/)[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Math.max(Math.abs(Number(m[1])), Math.abs(Number(m[2]))))));
   assert.ok(far < 20 * 1920, `points behind the lens are cut off (largest coordinate ${far.toFixed(0)})`);
+});
+
+test("the camera's line of sight through a screen point comes back to that point", () => {
+  const camera = require(path.join(PARTS_ROOT, "..", "camera.cjs"));
+  const box = [0, 0, 1920, 1080];
+  for (const view of [{ tilt: 47, fov: 20 }, { tilt: 60, fov: 70 }, { tilt: 35, fov: 0 }, { tilt: 0, fov: 0 }, { tilt: 54, fov: 55, cx: 700, cy: 400 }]) {
+    const P = camera.projector({ cx: 960, cy: 540, ...view, box });
+    for (const [x, y] of [[960, 540], [100, 1000], [1800, 300], [640, 700]]) {
+      const { origin, dir } = P.ray(x, y);
+      for (const t of [0.5, 1, 1.7]) {
+        // a point on the ray in front of the camera: take t as a share of the way to the ground plane
+        const ground = dir[2] < -1e-9 ? -origin[2] / dir[2] : 1000;
+        const p = [0, 1, 2].map((k) => origin[k] + dir[k] * ground * t);
+        const s = P.point(p);
+        assert.ok(s, JSON.stringify(view));
+        assert.ok(Math.hypot(s[0] - x, s[1] - y) < 1e-6, `${JSON.stringify(view)} (${x}, ${y}) came back as ${s}`);
+      }
+    }
+  }
+});
+
+test("the halftone band lies on its terrain: lit ground, level lines, dots that follow the relief", () => {
+  const id = "texture.ef-halftone-band";
+  const relief = bank.render(id, { state: "relief" }).svg;
+  assert.equal((relief.match(/<image /g) || []).length, 1, "one shading raster");
+  assert.match(relief, /<mask id="terrain-[^"]+"[^>]*><image href="data:image\/png;base64,/);
+  assert.match(relief, /data-part="terrain-shadow"/);
+  assert.match(relief, /data-part="strata"/);
+  assert.match(relief, /<feImage href="data:image\/svg\+xml;base64,/, "the depth of field is part of the finish");
+  const dots = (svg) => (/data-part="halftone"/.test(svg) ? (/ d="([^"]+)"[^>]*data-part="halftone"/.exec(svg)[1].match(/M/g) || []).length : 0);
+  const straight = bank.render(id, { state: "relief", params: { follow: "0" } }).svg;
+  assert.ok(dots(relief) > 100, "the band is drawn");
+  assert.ok(dots(straight) > dots(relief) + 20, `follow thins the band where the ground rises: ${dots(relief)} against ${dots(straight)} dots`);
+  assert.notEqual(bank.render(id, { state: "relief", seed: 1 }).svg, bank.render(id, { state: "relief", seed: 2 }).svg, "another seed is another terrain");
+  // sharp all over: no weight picture in the filter
+  assert.doesNotMatch(bank.render(id, { state: "relief", params: { focus: "0" } }).svg, /<feImage/);
+  // the flat state is the printed band alone: no ground, no raster, no lines, no filter
+  const flat = bank.render(id, { state: "flat" }).svg;
+  assert.doesNotMatch(flat, /<image |data-part="strata"|data-part="terrain|<filter/);
+  assert.ok(dots(flat) > 100);
+  // flat on the screen every dot is a square: four corners, equal sides
+  const first = / d="M([^Z]+)Z/.exec(flat)[1].split("L").map((pair) => pair.split(" ").map(Number));
+  assert.equal(first.length, 4);
+  const sides = first.map((p, k) => Math.hypot(p[0] - first[(k + 1) % 4][0], p[1] - first[(k + 1) % 4][1]));
+  assert.ok(Math.max(...sides) - Math.min(...sides) < 0.3, `sides ${sides}`);
+});
+
+test("a terrain surface hides what stands behind a ridge and stores its shading bytes as they are", () => {
+  const camera = require(path.join(PARTS_ROOT, "..", "camera.cjs"));
+  const terrain = require(path.join(PARTS_ROOT, "terrain.cjs"));
+  const zlib = require("node:zlib");
+  const box = [0, 0, 960, 540];
+  const P = camera.projector({ cx: 480, cy: 270, tilt: 60, fov: 40, box });
+  const level = terrain.surface(P, box, { relief: 0 });
+  const steep = terrain.surface(P, box, { relief: 0.5, seed: 3 });
+  let seen = 0; let hidden = 0; let high = 0;
+  for (let v = -400; v <= 300; v += 20) for (let u = -500; u <= 500; u += 20) {
+    const s = P.point([u, v, 0]);
+    if (!s || s[0] < 0 || s[0] > 960 || s[1] < 0 || s[1] > 540) continue; // the land is sampled where the camera looks
+    assert.equal(level.visible(u, v), true);
+    if (steep.height(u, v) > 0.3) high += 1;
+    if (steep.visible(u, v)) seen += 1; else hidden += 1;
+  }
+  assert.ok(high > 50, "the land rises");
+  assert.ok(hidden > 20 && seen > 100, `${hidden} points behind a ridge, ${seen} in sight`);
+  // the raster: a greyscale PNG whose pixel bytes are stored, not compressed
+  const pixels = Uint8Array.from({ length: 12 }, (_, k) => k * 20);
+  const png = terrain.grayPng(4, 3, pixels);
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(png.readUInt32BE(16), 4);
+  assert.equal(png.readUInt32BE(20), 3);
+  assert.deepEqual([png[24], png[25]], [8, 0], "8 bits, greyscale");
+  const idat = png.subarray(41, 41 + png.readUInt32BE(33));
+  assert.equal(png.subarray(37, 41).toString("latin1"), "IDAT");
+  const raw = zlib.inflateSync(idat);
+  assert.equal(raw.length, (4 + 1) * 3);
+  for (let y = 0; y < 3; y += 1) assert.deepEqual([...raw.subarray(y * 5 + 1, y * 5 + 5)], [...pixels.subarray(y * 4, y * 4 + 4)]);
+  assert.equal(idat[2] & 6, 0, "a stored block");
 });
 
 test("a part rejects options outside its ranges with a fix", () => {

@@ -130,8 +130,12 @@ the same check measures it. Lay several over each other, or under a layout, to b
   `fixed:` part that names that look is a load error. What glows lights its surroundings: the ground
   is drawn first, `parts/light.cjs` shades it and opens it up again around each light, and the
   emitters go on top (a `light` parameter, 0 = off). A plane seen at an angle is seen through a
-  lens: `parts/rings.cjs` projects with a camera (`fov`, 0 = orthographic), so near parts grow, far
-  parts shrink and what lies behind the lens is cut off. Tune the look against numbers read from the
+  lens: `camera.cjs` is a pinhole camera (`tilt`, `fov`, 0 = orthographic), so near parts grow, far
+  parts shrink and what lies behind the lens is cut off; a lens also has a depth of field
+  (`finish` takes `focus`: sharp in the middle, out of focus towards the edges). What lies on a
+  relief shares one terrain: `parts/terrain.cjs` samples a seeded land once (`surface`), lights it
+  (`shade`) and draws its level lines (`strata`), and a part given that surface stands on it, leans
+  with its slopes and is hidden by a ridge in front of it. Tune the look against numbers read from the
   shot (brightness by distance, halo width, spread of the dark values), not by eye alone. A component that sits on another one lays it
   underneath by calling that layout's `layers(d, params)`, and keeps a bare state (no
   backdrop, `finish` 0; `ground=none` makes it transparent) for callers who overlay it on their own picture.
@@ -151,6 +155,7 @@ Each component is one folder; nothing shared needs editing, so components can be
    (`d.rect`, `d.raw`, `d.text`, `d.def`), palette roles from `d.pal`, the seed from `d.seed`, and
    the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`, `routes`,
    `haze`, `light`; each exports `params` and `draw(d, box, opts)` and rejects options outside its ranges;
+   `camera.cjs` beside them gives the view (`projector`), and `terrain.surface` the land that parts can be laid on;
    `finish.draw` takes a fourth argument, a function that draws the layers it finishes). A new primitive
    is a new `parts/<name>.cjs` with the same two exports. A layout id defined in two places is a load
    error that names both files.

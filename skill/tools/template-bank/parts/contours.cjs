@@ -220,4 +220,4 @@ function draw(d, box, opts = {}) {
   return { levels: o.levels, lines: count };
 }
 
-module.exports = { params, draw, lines, heightField, hash };
+module.exports = { params, draw, lines, heightField, hash, trace, simplify };

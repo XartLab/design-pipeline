@@ -23,15 +23,22 @@
 - [x] 2.6 A `fixed:` part that names the filmed-screen look (glow, blur, scan lines, fringe,
   vignette, grain, dust) is a load error whose fix is `parts/finish.cjs` and a `finish` parameter.
 
-- [x] 2.7 `parts/rings.cjs`: a pinhole camera (`fov`, 0 = orthographic; the optical axis runs
-  through the middle of the box and what lies behind the lens is cut off); the rings stay concentric
-  on one plane; `floor()` draws the plane grid on its own.
+- [x] 2.7 `tools/template-bank/camera.cjs`: a pinhole camera (`fov`, 0 = orthographic; the optical axis runs
+  through the middle of the box and what lies behind the lens is cut off) with the line of sight
+  through a screen point (`ray`); `parts/rings.cjs` draws through it, the rings stay concentric on
+  one plane and `floor()` draws the plane grid on its own.
+- [x] 2.8 `parts/terrain.cjs`: a seeded land under the camera (level low ground, creased massifs,
+  an optional valley), sampled once as a `surface` that answers height, screen point and whether a
+  ridge hides a point; `shade` lights it (a greyscale raster with stored bytes as the mask of the
+  ground colour over the shadow colour) and `strata` draws its level lines. `parts/halftone.cjs`
+  lays its dots on a surface and shrinks them as the ground rises (`follow`). `parts/finish.cjs`
+  takes a depth of field (`focus`) and a `bleed` past the frame.
 
 ## 3. Pilots
 
 - [x] 3.1 Palette roles for the pilots in `styles/arknights-endfield/style.json`.
 - [x] 3.2 `texture.ef-contour-field` (`dark`, `overlay`; under the finish), `texture.ef-chart-ground` (`grid`,
-  `clean`), `texture.ef-halftone-band` (`relief`), `hud.ef-locator-rings` (`flat`, `tilted`, `bare`; lays the
+  `clean`), `texture.ef-halftone-band` (`relief`: dots laid on a lit relief seen through a long lens, with a depth of field; `flat`), `hud.ef-locator-rings` (`flat`, `tilted`, `bare`; lays the
   chart ground, a floor grid or a haze underneath and lights it, with route arcs, links, a lens
   and the finish):
   manifest, layout, template.svg, spec.md with measured and estimated numbers.
