@@ -1162,6 +1162,7 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   (Halcyon Orbital Lines, the Orbitville Gazette, Meridian 88) were written for this pack. The grammar was
   measured privately on an owner-supplied mood board of mid-century Space-Age print (reference only, not
   redistributed; no picture, mark, logo or font from it is used).
+- Lettering faces (`skill/tools/template-bank/fonts/jost/Jost-Bold.woff` and `fonts/league-gothic/LeagueGothic-Regular.woff`, shipped with the skill, each with its OFL.txt): byte-identical copies of the subsets below, set as outline paths by `faces.cjs`.
 - Kit fonts (`examples/atomic-age-kit/fonts/`, shipped with the example, not with the skill) and test fixtures
   (`tests/fixtures/atomic-age/fonts/`, not packaged): byte-identical WOFF subsets of League Gothic (The League
   Gothic Project Authors), Jost 500 and 700 (The Jost Project Authors), Courier Prime 400 and 700 (The Courier

@@ -11,6 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const lettering = require("./lettering.cjs");
+const faces = require("./faces.cjs");
 const measure = require("./measure.cjs");
 const coverage = require("./coverage.cjs");
 const layerContract = require("./layers.cjs");
@@ -114,7 +115,15 @@ function loadManifest(id) {
     for (const [slot, spec] of Object.entries(manifest.slots)) if (spec.layer !== undefined && (spec.kind !== "image" || !layerContract.ROLES.includes(spec.layer))) throw new BankError(`${id} slot ${slot}: layer is for image slots and names a contract role (${layerContract.ROLES.join(", ")})`);
   }
   validateComponentKeys(manifest);
+  validateSlotFaces(manifest);
   return manifest;
+}
+
+// A slot's `face` belongs to lettering slots and names a registered face (faces.cjs).
+function validateSlotFaces(manifest) {
+  for (const [slot, spec] of Object.entries(manifest.slots || {})) {
+    if (spec.face !== undefined && (spec.kind !== "lettering" || !faces.exists(spec.face))) throw new BankError(`templates/${manifest.id}/manifest.json: slot ${slot} names face ${JSON.stringify(spec.face)}. Fix: face belongs to lettering slots and is one of ${faces.ids().join(", ")}`);
+  }
 }
 
 const isComponent = (manifest) => manifest.kind === "component";
@@ -394,6 +403,7 @@ class Doc {
     if (spec.decor) parts.push("data-decor=\"1\"");
     if (spec.bleed) parts.push("data-bleed=\"1\"");
     if (spec.sizeParam) parts.push(`data-size-param="${esc(spec.sizeParam)}"`);
+    if (spec.face) parts.push(`data-face="${esc(spec.face)}"`);
     if (extra.box) parts.push(`data-box="${extra.box.map((v) => f1(v)).join(",")}"`);
     return parts.join(" ");
   }
@@ -517,6 +527,7 @@ class Doc {
   // Text the glyph set cannot draw (CJK) falls back to the manifest's open CJK font.
   lettering(name, x, y, h, o = {}) {
     const { spec, text } = this.value(name);
+    if (spec.face) return this.letteringFace(name, spec, text, x, y, h, o);
     this.drewText = true;
     const role = o.role || "ink";
     const anchor = o.anchor || "start";
@@ -543,6 +554,35 @@ class Doc {
       : "";
     this.body.push(`<g ${this.slotAttrs(name, spec, { box })} data-role="${role}" data-cap="${f1(h)}"${wrap}>${shadow}${set.svg}</g>`);
     return { width: set.visibleWidth, left: set.left };
+  }
+
+  // Lettering slot set from a face of faces.cjs (an open font as outlines, or seven-segment bars). The
+  // slot's box defaults to the canvas, so the check still catches a line that runs off it. Characters the
+  // face cannot draw are left out and named on the group, where the check reports them.
+  // Face options in o: track, scaleX, fit (ink width in px), slant, stroke { width, role } (a keyline
+  // behind the letters), ghost (opacity of unlit segments), width, stem, bar, gap, space, dot (segments).
+  letteringFace(name, spec, text, x, y, h, o) {
+    this.drewText = true;
+    const role = o.role || "ink";
+    const anchor = o.anchor || "start";
+    const gone = faces.missing(spec.face, text);
+    const drawn = [...String(text)].filter((ch) => !gone.includes(ch)).join("");
+    const options = { fill: this.pal[role], anchor };
+    for (const key of ["track", "scaleX", "fit", "slant", "ghost", "width", "stem", "bar", "gap", "space", "dot"]) if (o[key] !== undefined) options[key] = o[key];
+    if (o.stroke) options.stroke = { width: o.stroke.width, fill: this.pal[o.stroke.role] };
+    let set;
+    try { set = faces.set(spec.face, drawn, x, y, h, options); } catch (error) {
+      if (error.code === "OPTION_VALUE_INVALID") throw new BankError(`layout ${this.m.id} slot ${name}: ${error.message}`, "OPTION_VALUE_INVALID");
+      throw error;
+    }
+    const box = o.box ? this.clipBox(o.box) : [0, 0, this.W, this.H];
+    const echo = o.shadow
+      ? faces.set(spec.face, drawn, x + o.shadow.dx, y + o.shadow.dy, h, { ...options, stroke: undefined, ghost: 0, fill: this.pal[o.shadow.role], fit: undefined, scaleX: set.scaleX }).svg.replace("class=\"lettering\"", "class=\"lettering-shadow\"")
+      : "";
+    const wrap = o.transform ? ` transform="${o.transform}"` : "";
+    const missing = gone.length ? ` data-face-missing="${esc(gone.join(""))}"` : "";
+    this.body.push(`<g ${this.slotAttrs(name, spec, { box })} data-role="${role}" data-cap="${f1(h)}"${missing}${wrap}>${echo}${set.behind}${set.svg}</g>`);
+    return { width: set.visibleWidth, left: set.left, scaleX: set.scaleX };
   }
 
   shape(name, markup) { this.body.push(markup.replace(/^<(\w+)/, `<$1 data-slot="${esc(name)}" data-kind="shape"`)); }
@@ -958,7 +998,17 @@ function check(svgText, options = {}) {
       }
     }
     // 4. lettering keeps its style: characters the glyph set cannot draw make the slot fall back.
-    if (slot.kind === "lettering") {
+    if (slot.kind === "lettering" && slot.node.attrs["data-face"]) {
+      const face = slot.node.attrs["data-face"];
+      const gone = [...new Set([...slot.text, ...(slot.node.attrs["data-face-missing"] || "")].filter((ch) => ch !== " " && faces.missing(face, ch).length))];
+      if (gone.length) {
+        add({
+          rule: "lettering-fallback", slot: slot.slot, measured: { characters: gone, face }, limit: { glyphs: faces.glyphs(face) },
+          message: `${slot.slot} has characters the ${face} face cannot draw (${gone.join(" ")}), so they were left out of the drawing`,
+          fix: `Use only ${faces.glyphs(face)} in ${slot.slot}, or move this copy to a text slot.`,
+        });
+      }
+    } else if (slot.kind === "lettering") {
       const missing = [...new Set([...slot.text].filter((ch) => ch !== " " && !lettering.hasGlyph(ch)))];
       if (missing.length) {
         add({
@@ -1085,4 +1135,4 @@ function check(svgText, options = {}) {
   };
 }
 
-module.exports = { Doc, BankError, MANIFEST_SCHEMA, STYLE_SCHEMA, CHECK_SCHEMA, PARAM_CLASSES, RULES, TEMPLATES_ROOT, STYLES_ROOT, check, checkRhythm, collectLayouts, imageAspect, isComponent, listTemplates, loadManifest, loadStyle, parseSize, partTarget, render, resolveParams, slotSpec, styleIds, templateIds, pixelRequests, validateComponentKeys, validateStyle };
+module.exports = { Doc, BankError, MANIFEST_SCHEMA, STYLE_SCHEMA, CHECK_SCHEMA, PARAM_CLASSES, RULES, TEMPLATES_ROOT, STYLES_ROOT, check, checkRhythm, collectLayouts, imageAspect, isComponent, listTemplates, loadManifest, loadStyle, parseSize, partTarget, render, resolveParams, slotSpec, styleIds, templateIds, pixelRequests, validateComponentKeys, validateSlotFaces, validateStyle };

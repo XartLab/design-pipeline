@@ -15,7 +15,7 @@ const bank = require("../skill/tools/template-bank/bank.cjs");
 const CLI = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
 const PACKAGE_RESOURCES = path.join(__dirname, "..", "skill", "references", "package-resources.json");
 const PARTS_ROOT = path.join(__dirname, "..", "skill", "tools", "template-bank", "parts");
-const PILOTS = ["hud.ef-locator-rings", "texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band"];
+const PILOTS = ["hud.ef-locator-rings", "texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band", "type.ef-geometric-title", "type.ef-segment-counter", "type.eva-condensed-caps", "type.eva-segment-readout"];
 const SEEDED = ["texture.ef-chart-ground", "texture.ef-contour-field", "texture.ef-halftone-band"];
 const MOTION = /<(animate|animateTransform|animateMotion|animateColor|set|script)\b|@keyframes|\banimation\s*:|\btransition\s*:/;
 
@@ -347,4 +347,84 @@ test("a part rejects options outside its ranges with a fix", () => {
     const [name, spec] = Object.entries(part.params).find(([, s]) => typeof s.max === "number");
     assert.throws(() => part.draw(new bank.Doc(bank.loadManifest(PILOTS[0]), 400, 400, {}, { line: "#000000" }, {}), [0, 0, 400, 400], { [name]: spec.max + 1 }), /Fix: keep the component parameter that feeds it inside its range/, `parts/${file}`);
   }
+});
+
+// ---- lettering faces: open fonts set as outlines, seven-segment bars ---------------------------
+const faces = require("../skill/tools/template-bank/faces.cjs");
+const fontOutline = require("../skill/tools/template-bank/font-outline.cjs");
+const segments = require("../skill/tools/template-bank/segments.cjs");
+const TYPE_IDS = ["type.ef-geometric-title", "type.ef-segment-counter", "type.eva-condensed-caps", "type.eva-segment-readout"];
+const FONTS_ROOT = path.join(__dirname, "..", "skill", "tools", "template-bank", "fonts");
+
+test("every font file of a face sits beside its licence, and every slot names a face that exists", () => {
+  for (const family of fs.readdirSync(FONTS_ROOT)) {
+    const files = fs.readdirSync(path.join(FONTS_ROOT, family));
+    assert.ok(files.some((file) => /\.(woff|ttf)$/.test(file)), `${family} has a font file`);
+    assert.ok(files.includes("OFL.txt"), `${family} carries its OFL.txt`);
+  }
+  for (const id of bank.templateIds()) {
+    for (const [name, slot] of Object.entries(bank.loadManifest(id).slots)) if (slot.face) assert.ok(faces.exists(slot.face) && slot.kind === "lettering", `${id} slot ${name} face ${slot.face}`);
+  }
+  for (const id of TYPE_IDS) assert.ok(Object.values(bank.loadManifest(id).slots).some((slot) => slot.face), `${id} sets its line from a face`);
+});
+
+test("the outline reader sets an open font at the cap height asked for and the face reports what it cannot draw", () => {
+  const font = fontOutline.load(path.join(FONTS_ROOT, "jost", "Jost-Bold.woff"));
+  assert.equal(fontOutline.glyph(font, font.map.get(72)).yMax, font.cap, "H stands exactly on the cap height");
+  const a = fontOutline.text(font, "Region", { cap: 100 });
+  assert.equal(a.d, fontOutline.text(font, "Region", { cap: 100 }).d);
+  assert.ok(Math.abs(fontOutline.text(font, "Region", { cap: 100, scaleX: 2 }).ink - 2 * a.ink) < 0.2, "the stretch scales the ink width");
+  assert.ok(Math.abs(fontOutline.text(font, "Region", { cap: 100, track: 0.1 }).ink - (a.ink + 50)) < 0.2, "tracking adds after every glyph but the last");
+  assert.deepEqual(faces.missing("jost-bold", "Café 01"), ["é"]);
+  assert.deepEqual(faces.missing("seven-segment", "12:08 A"), ["A"]);
+  const line = faces.set("league-gothic", "UNIT-02", 960, 100, 300, { fill: "#FFFFFF", anchor: "middle", track: -0.058, fit: 1500 });
+  assert.ok(Math.abs(line.visibleWidth - 1500) < 1, `fit fills ${line.visibleWidth}`);
+  assert.ok(Math.abs(line.left + line.visibleWidth / 2 - 960) < 1, "middle anchors the ink");
+});
+
+test("the segment bars draw every digit from the right bars and refuse other characters", () => {
+  const bars = (svg) => (svg.match(/Z/g) || []).length;
+  for (const [text, lit] of [["8", 7], ["1", 2], ["7", 3], [":", 2]]) assert.equal(bars(segments.set(text, { height: 100 }).lit), lit, `${text} has ${lit} lit bars`);
+  assert.equal(bars(segments.set("1", { height: 100 }).lit) + bars(segments.set("1", { height: 100 }).off), 7);
+  assert.throws(() => segments.set("A", { height: 100 }), /no seven-segment glyph for "A"/);
+});
+
+test("copy a face cannot draw is left out of the drawing and reported with the characters the face has", () => {
+  for (const [id, copy] of [["type.ef-geometric-title", "Café"], ["type.eva-segment-readout", "12A"]]) {
+    const { svg } = bank.render(id, { set: { line: copy } });
+    const report = bank.check(svg);
+    assert.equal(report.status, "failed", id);
+    const finding = report.findings.find((f) => f.rule === "lettering-fallback");
+    assert.ok(finding, `${id} reports lettering-fallback: ${JSON.stringify(report.findings)}`);
+    assert.match(finding.fix, /Use only /);
+  }
+});
+
+test("the title's treatments appear only when asked for, and the counter's slats cut its height into bands", () => {
+  assert.doesNotMatch(bank.render("type.ef-geometric-title", { state: "plain" }).svg, /data-part="slab"|class="lettering-shadow"/);
+  assert.match(bank.render("type.ef-geometric-title", { state: "slab" }).svg, /data-part="slab"/);
+  assert.match(bank.render("type.ef-geometric-title", { state: "sticker" }).svg, /class="lettering-shadow"/);
+  const bands = (svg) => (svg.match(/<clipPath id="slats-[^"]*">(.*?)<\/clipPath>/s)?.[1].match(/<rect/g) || []).length;
+  assert.equal(bands(bank.render("type.ef-segment-counter", { state: "slatted" }).svg), 13);
+  assert.equal(bands(bank.render("type.ef-segment-counter", { state: "bare" }).svg), 0);
+  assert.equal(bands(bank.render("type.ef-segment-counter", { params: { slats: "20" } }).svg), 20);
+});
+
+test("the readout states carry the measured colours and the card fills the width when asked", () => {
+  const lcd = bank.render("type.eva-segment-readout", { state: "lcd" }).svg;
+  assert.match(lcd, /fill="#CCCCC9" data-role="lcd"/);
+  assert.match(lcd, /fill="#0B0B0B"/);
+  assert.match(bank.render("type.eva-segment-readout", { state: "emissive" }).svg, /fill="#54F870"/);
+  const wide = bank.render("type.eva-condensed-caps", { params: { fit: "0.9", cap: "0.3" }, size: "1920x1080" });
+  const group = wide.svg.match(/data-face="league-gothic"[^>]*>.*?<\/g>/s)[0];
+  assert.match(group, /scaleX=/);
+  assert.equal(bank.check(wide.svg).status, "passed");
+});
+
+test("a face on a slot is checked at load: lettering slots only, and a registered face", () => {
+  const base = bank.loadManifest("type.eva-condensed-caps");
+  const broken = (edit) => { const m = structuredClone(base); edit(m); return () => bank.validateSlotFaces(m); };
+  assert.doesNotThrow(broken(() => {}));
+  assert.throws(broken((m) => { m.slots.line.face = "comic-sans"; }), /names face "comic-sans".*one of jost-bold, league-gothic, seven-segment/);
+  assert.throws(broken((m) => { m.slots.line.kind = "text"; }), /face belongs to lettering slots/);
 });

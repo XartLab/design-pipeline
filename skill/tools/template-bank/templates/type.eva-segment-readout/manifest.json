@@ -1,0 +1,223 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "type",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "800x800",
+    "3840x2160"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.25,
+    4
+  ],
+  "minSize": "320x320",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "type.eva-segment-readout",
+  "style": "crisis-command",
+  "palette": {
+    "black": {
+      "value": "#000000",
+      "use": "full-black ground of the cards and the emissive readouts"
+    },
+    "white": {
+      "value": "#FDFDFD",
+      "use": "card lettering on black (#FDFDFD as filmed)"
+    },
+    "lcd": {
+      "value": "#CCCCC9",
+      "use": "pale grey ground of the positive LCD readout"
+    },
+    "lcd_ink": {
+      "value": "#0B0B0B",
+      "use": "segments of the positive LCD readout"
+    },
+    "green": {
+      "value": "#54F870",
+      "use": "emissive readout segments (#54F870 as filmed, no glow measured)"
+    }
+  },
+  "title": "Segment readout: seven-segment digits and colons drawn from bars, as a pale LCD or as green segments on black",
+  "use": "Clock, countdown or counter readout; the digits are the line slot.",
+  "slots": {
+    "line": {
+      "kind": "lettering",
+      "face": "seven-segment",
+      "default": "12:08",
+      "maxChars": 8,
+      "title": true,
+      "sizeParam": "height",
+      "note": "digits, colon, point, minus, underscore and space"
+    }
+  },
+  "params": {
+    "height": {
+      "type": "number",
+      "default": 0.28,
+      "min": 0.06,
+      "max": 0.4,
+      "class": "proportion",
+      "note": "digit height / min(height, 9/16 width); measured 0.28-0.30 large, 0.16 small"
+    },
+    "x": {
+      "type": "number",
+      "default": 0,
+      "min": -0.1,
+      "max": 0.1,
+      "class": "proportion",
+      "note": "horizontal shift of the line, share of the width; 0 = centred"
+    },
+    "y": {
+      "type": "number",
+      "default": 0,
+      "min": -0.25,
+      "max": 0.25,
+      "class": "proportion",
+      "note": "vertical shift of the line, share of the height; 0 = centred"
+    },
+    "width": {
+      "type": "number",
+      "default": 0.55,
+      "min": 0.35,
+      "max": 0.85,
+      "class": "proportion",
+      "note": "digit width / digit height; measured 0.48-0.78 on the LCD, 0.82 on the green readout"
+    },
+    "stem": {
+      "type": "number",
+      "default": 0.138,
+      "min": 0.06,
+      "max": 0.25,
+      "class": "proportion",
+      "note": "thickness of the vertical segments / height"
+    },
+    "bar": {
+      "type": "number",
+      "default": 0.102,
+      "min": 0.06,
+      "max": 0.25,
+      "class": "proportion",
+      "note": "thickness of the horizontal segments / height"
+    },
+    "gap": {
+      "type": "number",
+      "default": 0.02,
+      "min": 0,
+      "max": 0.05,
+      "class": "proportion",
+      "note": "space between neighbouring segments / height"
+    },
+    "space": {
+      "type": "number",
+      "default": 0.087,
+      "min": 0,
+      "max": 0.4,
+      "class": "proportion",
+      "note": "ink gap between digits / height; measured 0.087 on the LCD, 0.37 on the green readout"
+    },
+    "slant": {
+      "type": "number",
+      "default": 0.013,
+      "min": -0.2,
+      "max": 0.2,
+      "class": "proportion",
+      "note": "tan of the lean; measured 0.75 degree, i.e. about 0.013"
+    },
+    "ghost": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "opacity of the unlit segments behind the lit ones"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "lcd",
+        "black",
+        "none"
+      ],
+      "default": "lcd",
+      "class": "decoration",
+      "note": "palette role of the ground; none leaves it transparent"
+    },
+    "ink_role": {
+      "type": "enum",
+      "values": [
+        "lcd_ink",
+        "green",
+        "white"
+      ],
+      "default": "lcd_ink",
+      "class": "decoration",
+      "note": "palette role of the lit segments"
+    }
+  },
+  "relations": [
+    "Digits, colons and points share one height; the colon's dots are 0.13 of it.",
+    "Unlit segments are drawn only when ghost is above 0; they are the same bars at low opacity."
+  ],
+  "decoration": "Segments only: no glow, no bezel; the green state carries no bloom, as measured.",
+  "parts": {
+    "digits": "line",
+    "size": "height",
+    "position": "x",
+    "baseline": "y",
+    "digit width": "width",
+    "vertical thickness": "stem",
+    "horizontal thickness": "bar",
+    "segment gap": "gap",
+    "digit spacing": "space",
+    "lean": "slant",
+    "unlit segments": "ghost",
+    "ground": "ground",
+    "ink": "ink_role"
+  },
+  "states": {
+    "lcd": {
+      "ground": "lcd",
+      "ink_role": "lcd_ink",
+      "height": 0.28,
+      "width": 0.55,
+      "stem": 0.138,
+      "bar": 0.102,
+      "space": 0.087,
+      "slant": 0.013
+    },
+    "emissive": {
+      "ground": "black",
+      "ink_role": "green",
+      "height": 0.3,
+      "width": 0.82,
+      "stem": 0.136,
+      "bar": 0.102,
+      "space": 0.37,
+      "slant": 0.013
+    }
+  },
+  "provenance": {
+    "corpus": "Owner-picked reference films, read locally and never redistributed",
+    "experiment": "type pilots: lettering styles measured on full-resolution frames, then fitted to an open font or built as code-drawn glyphs",
+    "accessed": "2026-12-08",
+    "confidence": "measured",
+    "sampleIds": [
+      "seven-segment-positive-lcd",
+      "seven-segment-emissive"
+    ],
+    "measured": [
+      "lcd: black segments (#0B0B0B) on pale grey #CCCCC9; digit height 0.284 and 0.162 of the frame; vertical thickness 0.138, horizontal 0.102 of the height; digit width 0.48-0.78 of the height (median 0.551); ink gap 0.087; slant 0.75 degree; colon two square dots about 0.13 of the height",
+      "emissive: green #54F870 on black, no glow; digit height 0.299; thicknesses 0.136 and 0.102; digit width 0.818; ink gap 0.37; slant 0.75 degree"
+    ],
+    "summary": "Seven-segment readout in two measured colourways; see spec.md"
+  }
+}

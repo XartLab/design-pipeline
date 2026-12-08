@@ -80,6 +80,25 @@ be a usage error. Pack summaries SHALL count layout templates and components sep
 - **WHEN** `template list --kind component` runs
 - **THEN** every entry SHALL be a component with its parts and states, and the pack summaries SHALL keep their layout counts.
 
+### Requirement: A lettering slot may name the face it is set in
+
+A `lettering` slot MAY declare `face`: an open font shipped with its licence and set as outline paths, or seven-segment bars. A `face` on another slot kind, or an unregistered one, SHALL be a load error that lists the registered faces. A slot without `face` SHALL render as before.
+
+#### Scenario: Unknown face
+
+- **WHEN** a manifest declares `face` on a text slot or names a face that is not registered
+- **THEN** loading the template SHALL fail with a message that names the registered faces.
+
+#### Scenario: Copy the face cannot draw
+
+- **WHEN** a render sets a face-lettered slot to a string with a character outside the face
+- **THEN** the character SHALL be left out of the drawing and `template check` SHALL report `lettering-fallback` naming the character, with a fix that lists what the face draws.
+
+#### Scenario: Slots without a face
+
+- **WHEN** the layout templates render after this change
+- **THEN** every SVG SHALL be byte-identical to its render before the change.
+
 ### Requirement: Renders are still frames and motion is a parameter
 
 The static check SHALL fail `<animate>`, `<animateTransform>`, `<animateMotion>`, `<animateColor>`,

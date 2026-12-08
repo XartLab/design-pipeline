@@ -33,6 +33,11 @@
   ground colour over the shadow colour) and `strata` draws its level lines. `parts/halftone.cjs`
   lays its dots on a surface and shrinks them as the ground rises (`follow`). `parts/finish.cjs`
   takes a depth of field (`focus`) and a `bleed` past the frame.
+- [x] 2.9 Lettering faces: a `lettering` slot may name a `face` (`tools/template-bank/faces.cjs`):
+  an open font set as outlines (`font-outline.cjs` reads WOFF/TrueType; the files live in
+  `tools/template-bank/fonts/<family>/` with their OFL text) or seven-segment bars (`segments.cjs`).
+  `bank.cjs` sets such a slot through the face, marks it `data-face`, and the check's
+  `lettering-fallback` rule names the characters the face cannot draw. Slots without a face render as before.
 
 ## 3. Pilots
 
@@ -44,6 +49,13 @@
   manifest, layout, template.svg, spec.md with measured and estimated numbers.
 - [x] 3.3 Evidence: each state at 1920x1080 beside its source frame and one very different size,
   kept outside the repository.
+
+- [x] 3.4 Type pilots: `type.ef-geometric-title` (`plain`, `slab`, `sticker`; Jost Bold),
+  `type.ef-segment-counter` (`slatted`, `bare`; segments behind louvre slats),
+  `type.eva-condensed-caps` (`card`, `header`; League Gothic), `type.eva-segment-readout` (`lcd`,
+  `emissive`), each with manifest, layout, template.svg and spec.md; the EVA two carry their own
+  palette on the `crisis-command` style. The cap or digit height is a share of min(height, 9/16 width),
+  so every parameter extreme passes the check at 360x1440, 360x360, 1440x360 and the listed sizes.
 
 ## 4. Docs
 
