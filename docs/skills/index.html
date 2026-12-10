@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>design-pipeline · 技能</title>
 <meta name="claude:search" content="design-pipeline 技能说明页：每条设计路线的做什么、什么时候用、前后对比和可复制的提示词。深色文档站风格，侧栏目录、⌘K 搜索、卡片网格和详情页，类似 AI 技能目录站。">
-<meta name="description" content="design-pipeline 的每条路线：做什么、什么时候用、和谁搭、改了什么、怎么开口。从最轻的一档开始。">
+<meta name="description" content="design-pipeline 的每条路线：做什么、什么时候用、和谁搭、改了什么、怎么开口。">
 <style>
 :root{
   --bg:#fbfbfa;--bg-2:#f2f2f0;--card:#ffffff;--panel:#f4f4f2;--line:#e7e7e4;--line-2:#dcdcd8;
@@ -86,19 +86,6 @@ h2 .c{color:var(--fg-3)}
 .card .ct{padding:14px 8px 8px}
 .card b{font-weight:575;font-size:15px;display:flex;align-items:center;gap:8px}
 .card .ct>span{display:block;color:var(--fg-2);font-size:13.5px;line-height:1.5;margin-top:4px}
-.rung{display:inline-flex;gap:2px;margin-left:auto}
-.meta .rung,.wfsteps .rung{margin-left:6px;vertical-align:middle}
-.rung i{width:5px;height:5px;border-radius:1.5px;background:var(--line-2)}
-.rung i.f{background:var(--glow);box-shadow:0 0 4px var(--glow-a)}
-.ladder{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:8px 0 12px}
-.lrow{display:grid;grid-template-columns:130px 1fr 1fr;gap:16px;padding:14px 18px;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
-.lrow:first-child{border-top:0;color:var(--fg-3);font:11.5px var(--mono);padding:10px 18px;background:var(--bg-2)}
-.lrow b{font-weight:575}
-.lrow .r{display:flex;align-items:center;gap:10px}
-.lrow .r .rung{margin-left:0}
-.lrow em{font-style:normal;color:var(--fg-2)}
-.lrow code{justify-self:start}
-@media (max-width:700px){.lrow{grid-template-columns:1fr}}
 .dhead{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center;padding:40px 0 48px}
 @media (max-width:860px){.dhead{grid-template-columns:1fr}.dhead .pan{display:none}}
 .dhead .pan{height:180px;border-radius:16px}
@@ -222,36 +209,25 @@ const I={
   play:'<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>'
 };
 const svg=(k,sw=1.5)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const rung=n=>`<span class="rung" role="img" aria-label="第 ${n} 档">${[0,1,2,3,4].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`;
 const GROUPS=[
-  {id:'start',n:'01',name:'开始之前',d:'先选对一档、选对一条路，再动手。第一次用走这里。'},
+  {id:'start',n:'01',name:'开始之前',d:'选对一条路、定下方向，再动手。'},
   {id:'build',n:'02',name:'做出来',d:'从一个组件到一整页、一张图、一支片子。'},
   {id:'refine',n:'03',name:'精修和审查',d:'已有界面“感觉不对”的时候用。'},
-  {id:'know',n:'04',name:'垫在下面的知识',d:'缺的是知识不是流程时，第 0 档直接拿。'},
+  {id:'know',n:'04',name:'垫在下面的知识',d:'缺的是知识不是流程时直接拿。'},
   {id:'loop',n:'05',name:'收尾',d:'把这次的修正留给下一次。'}
 ];
 const WF={
-  first:{name:'第一次用',d:'从回答一个问题开始，到交付一个东西。',steps:['start-light','route','motion','quick']},
+  first:{name:'第一次用',d:'问路、问一个动效问题，再交付一个组件。',steps:['route','motion','quick']},
   build:{name:'做一个新东西',d:'没有方向到交付一整页。',steps:['direction','brand','quick','whole','measure','rules']},
   fix:{name:'修已有界面',d:'界面感觉不对，或是 GPT 写坏的前端。',steps:['refine','css','motion','measure','rules']},
   assets:{name:'出图和出片',d:'成图、信息海报、片子。',steps:['templates','sheets','distill','film']}
 };
 const S=[
- {id:'start-light',g:'start',icon:'ladder',r:0,name:'从轻到重',tl:'先拿最轻、刚好够用的一档。',
-  desc:'第一次用不先跑 doctor、不装浏览器、不开 OpenSpec。问问题只读一节，做组件走快档，要方向和评审再升档，前面的决定都保留。',
-  does:['把每个请求放进五档之一：回答、一个工具、快档、标准档、完整档','第一次用只做这一档需要的准备，缺工具时命令会报出来','往上走一档时说一句为什么','快档做完给出升档命令，升档不丢前面的决定'],
-  when:'每一次都是。你不用记档位，直接说需求，agent 自己挑最轻的那一档。',
-  pairs:['route','quick'],invoke:'next --deliverable ui',
-  demo:{type:'steps',ask:'帮我做一个命令面板组件',
-    before:{cap:'旧：默认 standard · 先装环境',lines:[['w','doctor：检查 Chrome、ffmpeg、Blender'],['w','下载上游技能库 ≈ 200 MB'],['w','标准档 intake：一串问题'],['w','出三个方向，等你挑'],['w','写 DESIGN.md + 设计系统包'],['','……还没开始做组件']]},
-    after:{cap:'新：默认 quick · 用到才准备',lines:[['ok','next --deliverable ui  → quick'],['ok','做组件'],['ok','浏览器实测：键盘、焦点、溢出'],['ok','给你看，等你点头'],['','要更多：raise → --tier standard']]},
-    note:'没有它时，第一次用要先回答一串问题、等环境装好；有了它，同样的请求直接进快档，觉得不够再升档。'},
-  prompts:['用 design-pipeline 做一个带键盘导航的命令面板','快档做完了，升到标准档，给我出三个方向']},
  {id:'route',g:'start',icon:'compass',r:0,name:'问路',tl:'不知道用哪条时，只点一条。',
   desc:'把原话交给 route，它只指一条路线，agent 只打开那一条，不翻整个目录。',
   does:['从一句话判断是哪类工作','只返回一个主入口和必须的步骤','不确定时给出两个候选，问你一个问题'],
   when:'你知道要什么结果，但不知道该从哪个指南或命令开始。',
-  pairs:['start-light','refine'],invoke:'route --query "<原话>"',
+  pairs:['direction','refine'],invoke:'route --query "<原话>"',
   demo:{type:'steps',ask:'让这个设置页安静一点',
     before:{cap:'不问路 · 全读一遍',lines:[['w','打开 SKILL.md 全部路由'],['w','读 taste-skill、good-css、ui-craft-sources'],['w','读 refine-intents 全文'],['','上下文用掉一大块']]},
     after:{cap:'问路 · 只开一扇门',lines:[['ok','route → refine'],['ok','只开 refine-intents 里“变安静”那一节'],['ok','照那一节改'],['','剩下的上下文留给活本身']]},
@@ -265,24 +241,24 @@ const S=[
   demo:{type:'bw',ask:'给这个量化工具首页出三个方向',rows:[['奶油底、衬线标题、赤陶点缀','从参考库抽三套真正不同的方向','这是模型的默认样子，不是选出来的'],['三个方向只换颜色','字体、版式、密度各不同','只换颜色不算方向'],['方向没写理由','每个方向一句“为什么适合这个产品”','没有理由就没法挑']]},
   prompts:['给这个量化工具首页出三个方向，别用奶油底加衬线那套','这页太平庸了，换几个有来头的方向给我挑']},
  {id:'quick',g:'build',icon:'cube',r:2,name:'做一个东西',tl:'一个组件、一段动效、一处修复。',
-  desc:'快档：不问方向、不建设计系统，做完在浏览器里量过再给你看。第一次用多半是这一档。',
+  desc:'一个组件、一段动效、一个镜头、一处修复：做完在浏览器里量过再给你看。',
   does:['只做你要的那一个元素','按项目已有的 token 写，不另起一套','在浏览器里实测交互、焦点、尺寸','检查结果和你的验收分开报'],
-  when:'范围就是一个元素，或者你想先试试这个工具好不好用。',
+  when:'范围就是一个元素。',
   pairs:['motion','measure'],invoke:'next --deliverable ui',
   demo:{type:'steps',ask:'做一个命令面板组件',
     before:{cap:'直接写',lines:[['w','手写弹层和 toast'],['w','transition: all 300ms'],['w','没测键盘和焦点'],['','“看着还行”就交了']]},
-    after:{cap:'快档',lines:[['ok','用项目已有的弹层原语'],['ok','只过渡 transform 和 opacity'],['ok','verify interaction：焦点回到触发器'],['ok','检查通过 ≠ 好看：等你点头']]},
-    note:'快档不加流程，只加两件事：用现成的，和真测过。'},
+    after:{cap:'用 design-pipeline',lines:[['ok','用项目已有的弹层原语'],['ok','只过渡 transform 和 opacity'],['ok','verify interaction：焦点回到触发器'],['ok','检查通过 ≠ 好看：等你点头']]},
+    note:'多出来的只有两件事：用现成的，和真测过。'},
   prompts:['做一个带键盘导航的命令面板组件，动效克制一点','这个 toast 进出场别扭，修一下']},
  {id:'whole',g:'build',icon:'layout',r:3,name:'做一整件',tl:'一整页、一套屏幕，有方向有评审。',
-  desc:'标准档：问需求、出方向、写 DESIGN.md 和设计系统包、按段落做、浏览器里量完，在节点上请你拍板。',
+  desc:'问需求、出方向、写 DESIGN.md 和设计系统包、按段落做、浏览器里量完，在节点上请你拍板。',
   does:['一次问完需求，回“default”接受全部推荐','给首屏变体让你挑','建 DESIGN.md、MOTION.md 和设计系统包','留下 diligence.md：谁在哪一步做了什么决定'],
-  when:'一个完整页面或一组屏幕，后面还会接着做同一套。快档做完觉得要更多，也来这里。',
-  pairs:['direction','replicate'],invoke:'next --tier standard',
+  when:'一个完整页面或一组屏幕，后面还会接着做同一套。',
+  pairs:['direction','replicate'],invoke:'next --deliverable web',
   demo:{type:'steps',ask:'给这个开源组件库做官网首页',
-    before:{cap:'快档',lines:[['ok','直接做首页'],['','没有方向可挑'],['','没有设计系统包']]},
-    after:{cap:'升到标准档',lines:[['ok','保留快档里已做的决定'],['ok','intake：一次问完'],['ok','三个方向 → 你挑一个'],['ok','设计系统包 + 分段构建'],['ok','评审一轮，你最后点头']]},
-    note:'升档不重来：next --tier standard，前面记下的回答、检查和规则都还在。'},
+    before:{cap:'直接做',lines:[['w','直接做首页'],['','没有方向可挑'],['','没有设计系统包']]},
+    after:{cap:'用 design-pipeline',lines:[['ok','intake：一次问完'],['ok','三个方向 → 你挑一个'],['ok','设计系统包 + 分段构建'],['ok','评审一轮，你最后点头']]},
+    note:'方向、依据和评审都留在项目里，下一页接着用。'},
   prompts:['给这个开源组件库做官网首页，先问我要什么，再给我看方向']},
  {id:'replicate',g:'build',icon:'copy',r:3,name:'照着参考做',tl:'先提取参考，再确认借什么。',
   desc:'你给了参考页面或截图：先提取成 DESIGN.md 和 MOTION.md，请你确认借哪些，再开始做。',
@@ -385,7 +361,7 @@ const S=[
   desc:'你说的每个“不对”都记成一条带原因的规则，下一次 next 的结果里带着它。检查从不替你判定好不好看。',
   does:['在提问时回“不对”，用 correction 命令记下','规则带原因，写给没参与这次的 agent','下次 next 自动带上这些规则','最终验收永远是你'],
   when:'每次被纠正之后。你自己改了代码里的值，也可以让它记成规则。',
-  pairs:['refine','start-light'],invoke:'decide --by owner',
+  pairs:['refine','measure'],invoke:'decide --by owner',
   demo:{type:'bw',ask:'不对，用半透明阴影，不要实线边框',rows:[['口头说过就忘','规则：卡片用半透明阴影，不用实线边框','写下来下次才记得'],['只记“改成阴影”','附原因：边框把密集版面切碎','有原因才能用到别的组件']]},
   prompts:['把这次我改过的地方都记成规则']}
 ];
@@ -398,18 +374,15 @@ function renderSide(cur){
   for(const g of GROUPS){h+=`<div class="k">${g.name}</div>`+S.filter(s=>s.g===g.id).map(s=>`<a href="#${s.id}" class="${cur===s.id?'on':''}">${s.name}</a>`).join('')}
   side.innerHTML=h;
 }
-const card=s=>`<a class="card" href="#${s.id}"><span class="pan">${svg(s.icon)}</span><span class="ct"><b>${s.name}${rung(s.r)}</b><span>${s.tl}</span></span></a>`;
+const card=s=>`<a class="card" href="#${s.id}"><span class="pan">${svg(s.icon)}</span><span class="ct"><b>${s.name}</b><span>${s.tl}</span></span></a>`;
 function home(){
   const bg=[...S,...S].map(s=>`<li>&gt; ${esc(s.prompts[0])}  → <b>${s.id}</b></li>`).join('');
   view.innerHTML=`<section class="hero"><div class="bgp" aria-hidden="true"><ul>${bg}</ul></div>
   <div class="eyebrow">design-pipeline · 技能</div>
-  <h1>说一句要做什么，从最轻的一档开始</h1>
-  <p class="sub">给 agent 的设计技能。问问题只读一节指南，做组件走快档，要方向和评审时再升档。每条路线都写了做什么、什么时候用、改了什么。</p>
+  <h1>说一句要做什么，拿回一份经得起看的设计</h1>
+  <p class="sub">给 agent 的设计技能：页面、界面、图、片子都走同一条线。每条路线都写了做什么、什么时候用、改了什么。</p>
   <div class="cmd"><span class="d">$</span><span class="t">/plugin install design-pipeline@design-pipeline</span><button data-copy="/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline">[copy]</button></div>
-  <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>5</b><span>档，从轻到重</span></div><div><b>0</b><span>首次必装项</span></div></div></section>
-  <section style="margin-top:56px"><h2>五档 <span class="c">0–4</span></h2><p class="lead">agent 只拿刚好够用的那一档；往上走时说一句为什么，升档不丢前面的决定。</p>
-  <div class="ladder"><div class="lrow"><span>档位</span><span>什么请求</span><span>跑什么</span></div>
-  ${[['回答',0,'一个问题、一段代码的点评','只读一节指南'],['一个工具',1,'画图、塞字、出一张模板图','tools 里一行或 template render'],['快档',2,'一个组件、动效、镜头、修复','next --deliverable ui'],['标准档',3,'一整页、一套屏幕、一支片子','next --tier standard'],['完整档',4,'大块共享工作','next --tier full']].map(([n,r,a,b])=>`<div class="lrow"><span class="r">${rung(r)}<b>${n}</b></span><em>${a}</em><code>${b}</code></div>`).join('')}</div></section>
+  <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>${Object.keys(WF).length}</b><span>条流程</span></div></div></section>
   <section style="margin-top:64px"><h2>可用的路线 <span class="c">${S.length}</span></h2><p class="lead">按实际项目里会用到的顺序排。</p>
   ${GROUPS.map(g=>`<div class="group"><div><div class="n">${g.n}</div><h3>${g.name}</h3><p>${g.d}</p></div><div class="cards">${S.filter(s=>s.g===g.id).map(card).join('')}</div></div>`).join('')}</section>
   <section style="margin-top:48px"><h2>流程</h2><p class="lead">几条路线串起来，从开始到交付。</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(WF).map(([k,w])=>`<a class="card" href="#flow-${k}"><span class="pan" style="height:90px"><span class="mono" style="color:var(--glow);text-shadow:0 0 6px var(--glow-a);font-size:22px">${String(w.steps.length).padStart(2,'0')}</span></span><span class="ct"><b>${w.name}</b><span>${w.d}</span></span></a>`).join('')}</div></section>`;
@@ -429,7 +402,7 @@ function detail(s){
   const i=S.indexOf(s),prev=S[i-1],next=S[i+1],po=partOf(s.id);
   view.innerHTML=`<section class="dhead"><div><div class="eyebrow">/${s.id}</div><h1 style="margin-top:10px">${s.name}</h1><p class="sub">${s.desc}</p>
   <div class="cmd"><span class="d">$</span><span class="t">${esc(s.invoke)}</span><button data-copy="${esc(s.invoke)}">[copy]</button></div>
-  <div class="meta">design-pipeline · 第 ${s.r} 档${rung(s.r)}</div></div><div class="pan">${svg(s.icon,1.3)}</div></section>
+  <div class="meta">design-pipeline</div></div><div class="pan">${svg(s.icon,1.3)}</div></section>
   <div class="dbody"><div>
   <section><h4>做什么</h4><ul class="dash">${s.does.map(x=>`<li>${x}</li>`).join('')}</ul></section>
   <section><h4>什么时候用</h4><p>${s.when}</p></section>
@@ -444,7 +417,7 @@ function detail(s){
 }
 function workflow(k){const w=WF[k];
   view.innerHTML=`<section class="dhead" style="grid-template-columns:1fr"><div><div class="eyebrow">流程</div><h1 style="margin-top:10px">${w.name}</h1><p class="sub">${w.d}</p></div></section>
-  <ol class="wfsteps">${w.steps.map(id=>byId[id]).map(s=>`<li><div><a href="#${s.id}"><b>${s.name}</b></a>${rung(s.r)}<p>${s.tl} <code>${esc(s.invoke)}</code></p></div></li>`).join('')}</ol>`;
+  <ol class="wfsteps">${w.steps.map(id=>byId[id]).map(s=>`<li><div><a href="#${s.id}"><b>${s.name}</b></a><p>${s.tl} <code>${esc(s.invoke)}</code></p></div></li>`).join('')}</ol>`;
 }
 function route(){
   const h=location.hash.slice(1);let cur='home';

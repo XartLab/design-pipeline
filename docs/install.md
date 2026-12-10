@@ -1,6 +1,6 @@
 # 安装与第一次运行
 
-需要 Node.js 22.12 或更新版本。两条路径都从 GitHub Release 包安装（约 **50 MB**，不含 MengTo 与 iart 两个约 200 MB 的上游技能库，它们首次需要时再下载）。第一次用不必先跑 `designer-pipeline doctor`：直接说需求，从最轻的一档开始；某条命令报出缺浏览器、ffmpeg 或 Blender 时再运行它，它会列出缺什么、每项给出一条可复制的命令，不会替你安装任何东西。
+需要 Node.js 22.12 或更新版本。两条路径都从 GitHub Release 包安装（约 **50 MB**，不含 MengTo 与 iart 两个约 200 MB 的上游技能库，它们首次需要时再下载）。装完直接说需求；某条命令报出缺浏览器、ffmpeg 或 Blender 时再运行它，它会列出缺什么、每项给出一条可复制的命令，不会替你安装任何东西。
 
 ## Claude Code
 

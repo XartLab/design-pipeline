@@ -19,8 +19,9 @@ decisions, so agents picked `standard` up front to be safe.
 - `skill/SKILL.md` gains the no-request reply and the five-rung ladder (answer, one tool, quick,
   standard, full) with the first-use rule: no `doctor`, browser install, bundle download, OpenSpec
   change or full reference read before a step needs it.
-- `docs/skills/index.html`: a per-route guide page (when to use, what you get, prompts to try,
-  weight), linked from README and docs/README.
+- `docs/skills/index.html`: a per-route guide page (what it does, when to use it, before/after,
+  prompts to try), linked from README and docs/README. The tier ladder is agent architecture and
+  stays in SKILL.md, not in user docs.
 
 ## Capabilities
 
