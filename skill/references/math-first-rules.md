@@ -68,14 +68,36 @@ interrupted mid-flight, which carries velocity in.
 Protects: a motion token states its overshoot as a number a test can read.
 Class: Property (checked against a simulated spring). Whether the motion feels right is Visual.
 
-## `innerRadius(outer, gap, min = 0)`
+## `nestedRadius(outer, inset, own, min = 0)`
 
-`max(outer - gap, min)`.
+The corner of a surface nested `inset` px inside a corner of radius `outer`, where `inset` is the
+outer surface's border plus its padding and `own` is the nested control's own radius:
 
-Protects: the inner corner of a nested surface is concentric with the outer one; same definition as
-SwiftUI's `concentric(minimum:)`. It assumes an equal inset on all sides; with unequal insets compute
-each corner on its own, as `audit.nested-radius` reports them indeterminate.
-Class: Property (the function); Measured (`audit.nested-radius` on the rendering).
+`max(outer - inset, min(outer / 2, own), own * ramp, min)`, with
+`ramp = clamp((inset - outer / 2) / (1.5 * outer), 0, 1)` (1 when `outer` is 0).
+
+| Inset | Radius | Why |
+| --- | --- | --- |
+| up to `outer / 2` | `outer - inset` | the two corners share a center ("Share the center"); the border counts ("Count the border") |
+| past `outer / 2` | at least `outer / 2` | "half the card's radius": a concentric corner that tight would look sharp |
+| rising to `2 * outer` | up to `own` | "as the edges move apart", the control reads as itself and keeps "the button's own radius" "at twice the card's radius" |
+
+Source: Haz (@diegohaz), 2026-11-30, a narrated video in three steps (H-03 in
+`docs/research/problem-matrix.md`). Its chart is drawn with the control's own radius equal to the
+card's: the floor holds to 1.25 times the outer radius and the radius rises in a straight line to
+twice the outer radius, which is the ramp above. Ours, not the source's: with an own radius below
+half the outer radius the floor is the own radius (so the curve is continuous); with a square outer
+corner the control keeps its own radius. `min` is the 4px floor of vibedesign V-04c, a caller's
+guard. `0` for a negative or non-finite input. This replaces `innerRadius`, which stopped at
+`max(outer - gap, min)` and so gave a roomy dialog's button a sharp corner.
+
+Protects: the inner corner of a nested surface is concentric while the surfaces are tight and keeps
+a readable radius when they are not; for the concentric part the same definition as SwiftUI's
+`concentric(minimum:)`. It assumes an equal inset on all sides; with unequal insets compute each
+corner on its own, as `audit.nested-radius` reports them indeterminate.
+Class: Property (`tests/room-model.test.cjs`, with a chart property and mutants that drop the floor,
+move the ramp or jump at twice the radius); Measured (`audit.nested-radius` on the rendering, with
+`own` declared in `declare.radiusPairs` once the inset is past half the outer radius).
 
 ## `audit.state-room`
 
@@ -253,7 +275,7 @@ function each names, and no function and no audit applies one unless it is named
 
 Class: Property (fast-check properties, plus mutants a property must reject, including a snap that
 rounds up on ties; `tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
-A scale for a radius is stepped from its outer corner with `innerRadius` of `room-model`; the scale
+A scale for a radius is stepped from its outer corner with `nestedRadius` of `room-model`; the scale
 functions do not know about nesting.
 
 ## `audit.scale-adherence`

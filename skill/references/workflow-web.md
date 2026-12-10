@@ -756,7 +756,7 @@ the browser starts.
 - `declare`: selectors for what the markup means, so the delivered page carries no audit
   attributes: `numbers` (changing or compared values; numeric table cells are found without it),
   `stacks`, `controlContainers`, `alignGroups` (`edge` is `start`, `center` or `end`),
-  `radiusPairs` (`outer`, `inner`), `stateRooms` (`selector` and two to eight named `states`, each setting
+  `radiusPairs` (`outer`, `inner`, and `own`: the inner surface's own radius in px, needed once the inset is past half the outer radius), `stateRooms` (`selector` and two to eight named `states`, each setting
   `attributes` and toggling `classes`; the first state is the baseline and sets nothing; at most 20),
   `feedbackEntry` (`selector` of the entry a person uses to report a problem, optional `panel` of the form it opens),
   `contentBoxes` and `bodyText` (running text: article

@@ -53,7 +53,7 @@ A token may raise a floor, never lower it below the WCAG values (24px targets, 4
 | `audit.control-inset` | Controls inside declared containers keep `minControlInsetPx` from each padding edge | 8px | `declare.controlContainers`; `spacing` → `thresholds.minControlInsetPx` | LA `control-inset`; `ID/better-layout/spacing-and-adaptivity.md` (inset from edges) |
 | `audit.layout-gap` | Visible children of declared stacks are at least `minLayoutGapPx` apart edge to edge, diagonals included | 8px | `declare.stacks`; `spacing` → `thresholds.minLayoutGapPx` | LA `layout-gap`; `ID/better-layout/grouping-and-alignment.md` (group with space) |
 | `audit.layout-alignment` | Items of a declared group share the start, center or end edge | 1px | `declare.alignGroups` | LA `layout-alignment`; `ID/better-layout/grouping-and-alignment.md` (shared edges) |
-| `audit.nested-radius` | Inner radius equals `max(0, outer - inset)` for declared pairs with even insets | 1px | `radius` tokens; `declare.radiusPairs` | LA `nested-radius`; `ID/better-ui/surfaces.md`, `MI/surfaces.md`; [math-first-rules.md](math-first-rules.md) (`innerRadius`) |
+| `audit.nested-radius` | Inner radius equals `nestedRadius` of room-model for declared pairs with even insets: `max(0, outer - inset)` up to half the outer radius, then the floor and the declared `own` radius | 1px | `radius` tokens; `declare.radiusPairs` | LA `nested-radius`; `ID/better-ui/surfaces.md`, `MI/surfaces.md`; [math-first-rules.md](math-first-rules.md) (`nestedRadius`) |
 | `audit.line-length` | The widest rendered line of declared running text, divided by the width of `0` in its font (1ch), is at most `maxLineCh` | 80ch | `typography` measure → `thresholds.maxLineCh`; `declare.bodyText` | [reading sources](#reading-motion-and-state-sources); `ID/better-typography/spacing-and-sizing.md` |
 | `audit.line-height` | Declared running text has a line-height of at least `minLineHeight` times its font size (`normal` is measured from the font) | 1.3 | `typography` leading → `thresholds.minLineHeight`; `declare.bodyText` | [reading sources](#reading-motion-and-state-sources) |
 | `audit.heading-levels` | In document order, no heading (`h1`-`h6`, `role="heading"` with `aria-level`, screen-reader-only ones included; `hidden`, `display: none` and `aria-hidden` ones excluded) is more than one level below the heading before it | none | none | [reading sources](#reading-motion-and-state-sources); `FA` |
@@ -194,9 +194,11 @@ Resolved conflicts:
   value, 18.67px.
 - Targets: 24×24px is the floor (`audit.target-size`). 40px desktop and 44px touch are advice that
   product density may waive; 48dp is not adopted.
-- Nested radius: compute concentric radii only when the layers share a visible, even inset of at
-  most 24px; otherwise keep the component's radius tokens. `DESIGN.md` radius tokens fix the inner
-  radius the outer derives from. The arithmetic is `innerRadius` in [math-first-rules.md](math-first-rules.md).
+- Nested radius: concentric (`outer - inset`, the inset counting the border) while the layers share a
+  visible, even inset of at most half the outer radius; past that the inner corner keeps half the
+  outer radius and moves to its own radius token at twice the outer radius (24px for a 12px card).
+  `DESIGN.md` radius tokens fix the own radius. The arithmetic is `nestedRadius` in
+  [math-first-rules.md](math-first-rules.md).
 - CJK text: [cjk-typography.md](cjk-typography.md) overrides the Latin measure, line height,
   tracking and emphasis-weight rules for CJK text; Latin text keeps them.
 - Press feedback: immediate feedback is required, a press scale is optional per component; when
