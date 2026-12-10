@@ -349,7 +349,7 @@ test("shot mode segments at detected cuts, spends frames per shot and places sou
   const short = analyzeVideo(root, { path: "input.mkv", output: "short", shots: true, maxFrames: 4, sampleFps: 1 }).report;
   assert.equal(short.sampling.budgetLimited, true);
   for (const segment of short.segments) assert.ok(segment.frameIds.length >= 1, `${segment.id} keeps its middle frame`);
-  assert.ok(short.sampling.limitations.some(line => /^Shot shot-00[23] .* required sampled frames/.test(line)), short.sampling.limitations.join("\n"));
+  assert.ok(short.sampling.limitations.some(line => /^3 of 3 detected shots kept fewer than their first, middle and last frames \(shot-001 to shot-003\)\. Rerun with --max-frames 9 /.test(line)), short.sampling.limitations.join("\n"));
   assert.match(fs.readFileSync(path.join(root, "short", "index.html"), "utf8"), /alt="frame-\d+ at 1\.458\d*s"/, "the overview shows the prioritized middle frame of shot two");
   const shortDescriptor = { path: "short/report.json", sha256: sha256(fs.readFileSync(path.join(root, "short", "report.json"))) };
   const recovery = checkVideoAnalysis(root, shortDescriptor, short.source).nextActions.find(action => action.kind === "resample-budget");
