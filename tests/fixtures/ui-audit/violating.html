@@ -91,6 +91,21 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 .glow { animation: glow 3s infinite; }
 @keyframes glow { 50% { filter: blur(4px); } }
 .far { margin-top: 2400px; }
+/* audit.dead-zone (declared .menu): 24px between the links belongs to no link. audit.cursor (declared .menu a): a link
+   that shows the arrow. */
+.menu { display: flex; gap: 24px; margin: 0 0 16px; }
+.menu a { cursor: default; }
+/* audit.boundary-contrast (declared .faint-field): a 1.26:1 border on white. */
+.faint-field { border: 1px solid #e4e4e7; background: #fff; font: inherit; }
+/* audit.focus-obscured (declared .row): an arrow always over the end of a scrolling row, and no scroll-padding. */
+.row-wrap { position: relative; width: 300px; margin: 0 0 16px; }
+.row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.row a { flex: none; padding: 4px 8px; white-space: nowrap; }
+.arrow { position: absolute; top: 0; bottom: 0; right: 0; width: 48px; }
+/* audit.label-proximity (declared .pairs .pair): each label is 20px above its field and 4px below the field before. */
+.pair { display: flex; flex-direction: column; gap: 20px; margin: 0 0 4px; }
+/* audit.even-inset (declared .chip): equal padding leaves more space above the capitals than beside them. */
+.chip { display: inline-block; padding: 8px; background: #f4f4f5; }
 </style>
 </head>
 <body>
@@ -125,6 +140,11 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <p class="far"><span class="spin">Turning below the fold</span></p>
   <button type="button" class="fb" data-feedback-entry></button>
   <form data-feedback-panel hidden><input required aria-label="What happened"><input aria-required="true" aria-label="Where"></form>
+  <nav class="menu" aria-label="More"><a href="#m1">Menu one</a><a href="#m2">Menu two</a><a href="#m3">Menu three</a></nav>
+  <p><input class="faint-field" aria-label="Faint field"></p>
+  <div class="row-wrap"><div class="row"><a href="#r1">Row item one</a><a href="#r2">Row item two</a><a href="#r3">Row item three</a><a href="#r4">Row item four</a><a href="#r5">Row item five</a><a href="#r6">Row item six</a></div><span class="arrow" aria-hidden="true"></span></div>
+  <form class="pairs"><div class="pair"><label for="v1">Name</label><input id="v1"></div><div class="pair"><label for="v2">Email</label><input id="v2"></div></form>
+  <p><span class="chip">Chip</span></p>
 </main>
 <div id="tip" hidden>Opens past the right edge of the window</div>
 <script>document.querySelector(".toolbar button").addEventListener("click", () => { document.getElementById("tip").hidden = false; });</script>

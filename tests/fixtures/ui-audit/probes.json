@@ -43,7 +43,13 @@
         { "relation": "idempotent", "selector": ".card" },
         { "relation": "text-fits", "selector": ".card h2", "texts": ["Starter plan for one team with a single product and a very long name", "这是一个很长很长的中文标签用来测试布局是否会溢出"], "container": ".card" },
         { "relation": "density-ordered", "selector": ".toolbar button", "attribute": "data-density", "values": ["compact", "comfortable", "roomy"], "metric": "height" }
-      ]
+      ],
+      "hoverLists": [{ "list": ".nav", "items": "a" }],
+      "boundaries": [{ "selector": ".contact input" }, { "selector": ".toolbar button", "within": ".toolbar" }],
+      "scrollers": [{ "container": "#topics", "items": "a", "covers": [".scroller .scroll-arrow"] }],
+      "fieldGroups": [{ "selector": ".contact .pair", "label": "label", "control": "input" }],
+      "cursors": [{ "selector": ".nav a", "expect": "pointer" }],
+      "evenBoxes": [{ "selector": ".badge" }]
     }
   },
   "violating": {
@@ -100,7 +106,13 @@
       "metamorphic": [
         { "relation": "theme-invariant", "selector": ".tight", "attribute": "data-theme", "values": ["light", "dense"] },
         { "relation": "theme-invariant", "selector": ".no-such-metamorphic", "attribute": "data-theme", "values": ["light", "dense"] }
-      ]
+      ],
+      "hoverLists": [{ "list": ".menu", "items": "a" }, { "list": ".no-such-menu", "items": "a" }],
+      "boundaries": [{ "selector": ".faint-field" }, { "selector": ".no-such-boundary" }],
+      "scrollers": [{ "container": ".row", "items": "a", "covers": [".row-wrap .arrow"] }, { "container": ".no-such-row", "items": "a", "covers": [".arrow"] }],
+      "fieldGroups": [{ "selector": ".pairs .pair", "label": "label", "control": "input" }],
+      "cursors": [{ "selector": ".menu a", "expect": "pointer" }],
+      "evenBoxes": [{ "selector": ".chip" }]
     }
   },
   "undeclared": {

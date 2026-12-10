@@ -20,7 +20,12 @@
   <section class="hero">
     <h1>Measure the page you ship <span class="ornament" aria-hidden="true">*</span></h1>
     <p>Every check runs in the real browser. Read the <a href="#usage">usage table</a> before you start.</p>
+    <span class="badge">New</span>
     <div class="tabs"><span class="tab" data-label="Overview">Overview</span><span class="tab" data-label="Activity">Activity</span></div>
+    <div class="scroller">
+      <div class="scroll-row" id="topics"><a href="#t1">Accessibility</a><a href="#t2">Typography</a><a href="#t3">Contrast</a><a href="#t4">Motion</a><a href="#t5">Layout</a><a href="#t6">Spacing</a><a href="#t7">Colour</a><a href="#t8">Targets</a></div>
+      <span class="scroll-arrow prev" aria-hidden="true" hidden></span><span class="scroll-arrow next" aria-hidden="true"></span>
+    </div>
     <div class="toolbar">
       <button type="button">Start trial</button>
       <button type="button" class="secondary">Compare plans</button>
@@ -52,10 +57,16 @@
     </tbody>
   </table>
   <form class="contact" id="contact">
-    <label for="email">Email</label>
-    <div class="field">
-      <input id="email" type="email" placeholder="you@example.com">
-      <button type="submit">Send</button>
+    <div class="pair">
+      <label for="name">Name</label>
+      <input id="name" autocomplete="name">
+    </div>
+    <div class="pair">
+      <label for="email">Email</label>
+      <div class="field">
+        <input id="email" type="email" placeholder="you@example.com">
+        <button type="submit">Send</button>
+      </div>
     </div>
   </form>
 </main>
@@ -67,6 +78,15 @@
 </form>
 <div class="offscreen" role="status">Plans updated</div>
 <div id="plan-tip" class="tip">Compare up to three plans side by side.</div>
+<script>
+/* The scrolling row shows an arrow at each end it can still scroll towards, and a focused topic scrolls clear of
+   the arrows: Chrome's own focus scroll leaves a topic that is already in view under the arrow. */
+const topics = document.getElementById("topics");
+const arrows = () => { topics.parentElement.querySelector(".prev").hidden = topics.scrollLeft <= 0; topics.parentElement.querySelector(".next").hidden = topics.scrollLeft >= topics.scrollWidth - topics.clientWidth - 1; };
+topics.addEventListener("scroll", arrows);
+topics.addEventListener("focusin", (event) => event.target.scrollIntoView({ block: "nearest", inline: "nearest" }));
+arrows();
+</script>
 <script>document.querySelector(".toolbar .secondary").addEventListener("click", () => { document.getElementById("plan-tip").classList.add("open"); });</script>
 </body>
 </html>

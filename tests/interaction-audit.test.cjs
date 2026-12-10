@@ -102,10 +102,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 34 codes, nineteen optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 34);
+test("the audit contract has 40 codes, twenty-five optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 40);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,9 +114,10 @@ test("the audit contract has 34 codes, nineteen optional checks and the document
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
-  const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
-  assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset"]);
+  const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, contrastMax, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
+  assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 3, 80, 1.3]);
+  assert.equal(contrastMax, null, "the contrast cap is the owner's number and has no default");
   assert.deepEqual([...fontSizes], []);
   assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 });
   assert.deepEqual(Object.keys(audit.STATE_PSEUDO_CLASSES), ["hover", "focus-visible"], ":active is not measured");
@@ -150,7 +151,9 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [] });
+  assert.equal(options.thresholds.contrastMax, null, "no cap unless the probe sets one");
+  assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { boundaries: [{ selector: ".check" }], scrollers: [{ container: ".tabs", items: "a", fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] } }).declare, { ...options.declare, stacks: [], boundaries: [{ selector: ".check", within: null }], scrollers: [{ container: ".tabs", items: "a", covers: [], fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] }, "optional keys become null or empty, and an alignment group measures boxes unless it says text");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
@@ -238,6 +241,19 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["touch with expectTapHighlight other than none", (probe) => { probe.declare.touch = [{ selector: "button", expectTapHighlight: "transparent" }]; }, /declare\.touch\[0\]\.expectTapHighlight must be none/],
     ["touch with an unknown key", (probe) => { probe.declare.touch = [{ selector: "button", hover: true }]; }, /declare\.touch\[0\] has unsupported properties: hover/],
     ["touch that is empty", (probe) => { probe.declare.touch = []; }, /declare\.touch must be a list of 1 to 20/],
+    ["a contrast cap of 1", (probe) => { probe.thresholds.contrastMax = 1; }, /thresholds\.contrastMax must be above 1/],
+    ["a contrast cap above 21", (probe) => { probe.thresholds.contrastMax = 22; }, /thresholds\.contrastMax cannot exceed 21/],
+    ["a boundary contrast of 0", (probe) => { probe.declare.boundaries = [{ selector: ".a" }]; probe.thresholds.contrastBoundary = 0; }, /thresholds\.contrastBoundary must be a positive number/],
+    ["an alignment group measuring ink", (probe) => { probe.declare.alignGroups = [{ selector: ".a", items: ".b", edge: "start", measure: "ink" }]; }, /declare\.alignGroups\[0\]\.measure has invalid value ink; allowed: box, text/],
+    ["a hover list without items", (probe) => { probe.declare.hoverLists = [{ list: "nav" }]; }, /declare\.hoverLists\[0\] is missing items/],
+    ["a boundary with an empty within", (probe) => { probe.declare.boundaries = [{ selector: ".a", within: " " }]; }, /declare\.boundaries\[0\]\.within must be a non-empty selector/],
+    ["a field group without a control", (probe) => { probe.declare.fieldGroups = [{ selector: ".field", label: "label" }]; }, /declare\.fieldGroups\[0\] is missing control/],
+    ["a cursor that is not a keyword", (probe) => { probe.declare.cursors = [{ selector: "a", expect: "hand" }]; }, /declare\.cursors\[0\]\.expect must be one of auto, default, pointer/],
+    ["even boxes that is empty", (probe) => { probe.declare.evenBoxes = []; }, /declare\.evenBoxes must be a list of 1 to 20/],
+    ["a scroller with nothing to stay clear of", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a" }]; }, /declare\.scrollers\[0\] needs covers, fadePx or both/],
+    ["a scroller with a fade of 0", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", fadePx: 0 }]; }, /declare\.scrollers\[0\]\.fadePx must be the width of the fade/],
+    ["a scroller with seven covers", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", covers: Array.from({ length: 7 }, (_, at) => `.c${at}`) }]; }, /declare\.scrollers\[0\]\.covers must be a list of 1 to 6 selectors/],
+    ["scrollers that is not a list", (probe) => { probe.declare.scrollers = { container: ".tabs" }; }, /declare\.scrollers must be a list of 1 to 20/],
     ["overlays that is not a list", (probe) => { probe.declare.overlays = { trigger: "button" }; }, /declare\.overlays must be a list of 1 to 20/],
     ["empty transitions", (probe) => { probe.declare.transitions = []; }, /declare\.transitions must be a list of 1 to 10/],
     ["eleven transitions", (probe) => { probe.declare.transitions = Array.from({ length: 11 }, () => transitionEntry()); }, /declare\.transitions must be a list of 1 to 10/],
@@ -399,7 +415,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 34 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 40 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -475,7 +491,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its nineteen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its twenty-five optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -2701,4 +2717,141 @@ test("page style checks: the page is left as found, and every declared check rep
     assert.ok(outcome.checks[code].checked > 0, `${code} measured something`);
     assert.ok(outcome.checks[code].failedCount > 0, `${code} found the violations the page holds`);
   }
+});
+
+// Haz's measured rules (H-04 dead zone, H-10 and H-15 boundary contrast, H-14 focus not obscured, H-18 label
+// proximity, H-36 cursor, H-06 and H-08 even insets): one page holding each violation beside its fix, read by
+// the real page function. Inter is inlined so the font metrics are the same on every machine.
+const INTER = `data:font/woff;base64,${fs.readFileSync(FONT).toString("base64")}`;
+const hazPage = (css, body, script = "") => `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 Inter, sans-serif"><head><style>@font-face { font-family: "Inter"; src: url("${INTER}") format("woff"); font-weight: 100 900; } body { margin: 0; padding: 8px; } ${css}</style></head><body><main>${body}</main>${script ? `<script>${script}</script>` : ""}</body></html>`;
+const hazProbe = (declare, thresholds = {}) => ({ id: "haz", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["Inter"], ...thresholds }, declare });
+const items = (check) => [...check.failed, ...check.indeterminate].map((item) => [item.selector, item.actual]);
+
+const hazHtml = hazPage(`
+.nav { display: flex; gap: 16px; margin: 0 0 16px; }
+.nav a { position: relative; padding: 4px 8px; }
+.bridged a + a::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; inline-size: 16px; }
+.col { display: flex; flex-direction: column; gap: 10px; width: 200px; margin: 0 0 16px; }
+.col a { position: relative; }
+.col.bridged a + a::before { content: ""; position: absolute; inset: auto 0 100% 0; inline-size: auto; block-size: 10px; }
+.faint { border: 1px solid #e4e4e7; background: #fff; }
+.firm { border: 1px solid #71717a; background: #fff; }
+.filled { border: 0; background: #2563eb; color: #fff; }
+.side { width: 240px; background: #fafafa; }
+.side a { display: block; position: relative; padding: 4px 16px; }
+.bar { position: absolute; top: 4px; bottom: 4px; width: 3px; background: #18181b; }
+.flush .bar { left: 0; }
+.inset .bar { left: 4px; }
+.row-wrap { position: relative; width: 300px; margin: 16px 0; }
+.row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.padded { scroll-padding-inline: 40px; }
+.row a { flex: none; padding: 4px 8px; white-space: nowrap; }
+.arrow { position: absolute; top: 0; bottom: 0; width: 32px; }
+.arrow.prev { left: 0; }
+.arrow.next { right: 0; }
+.near .pair { display: flex; flex-direction: column; gap: 20px; margin: 0 0 4px; }
+.apart .pair { display: flex; flex-direction: column; gap: 4px; margin: 0 0 20px; }
+.menu-btn { cursor: pointer; }
+.chip { display: inline-block; padding: 8px; background: #f4f4f5; }
+.even { --py: 8px; display: inline-block; padding: var(--py) calc(var(--py) + (1lh - 1cap) / 2); background: #f4f4f5; }
+.even-icon { --py: 8px; display: inline-flex; align-items: start; gap: calc(var(--py) + (1lh - 1cap) / 2); padding: var(--py) calc(var(--py) + (1lh - 1cap) / 2); background: #f4f4f5; }
+.even-icon i { display: block; width: 1lh; height: 1lh; margin-inline: calc((1cap - 1lh) / 2); background: #18181b; }
+.even-icon b { display: block; width: 1lh; height: 1lh; background: #18181b; }
+.turned { transform: scale(1.1); }
+`, `
+<nav class="nav" id="gappy"><a href="#a">Alpha</a><a href="#b">Beta</a><a href="#c">Gamma</a></nav>
+<nav class="nav bridged" id="bridged"><a href="#a">Alpha</a><a href="#b">Beta</a><a href="#c">Gamma</a></nav>
+<div class="col" id="col-gappy"><a href="#a">One</a><a href="#b">Two</a></div>
+<div class="col bridged" id="col-bridged"><a href="#a">One</a><a href="#b">Two</a></div>
+<p><input class="faint" id="faint" aria-label="Faint"> <input class="firm" id="firm" aria-label="Firm"> <input class="filled" id="filled" aria-label="Filled"> <input type="checkbox" id="native" aria-label="Native"></p>
+<div class="side flush" id="side-flush"><a href="#x">Active<span class="bar"></span></a></div>
+<div class="side inset" id="side-inset"><a href="#x">Active<span class="bar"></span></a></div>
+<div class="row-wrap" id="wrap-bare"><div class="row" id="row-bare"><a href="#1">First tab</a><a href="#2">Second tab</a><a href="#3">Third tab</a><a href="#4">Fourth tab</a><a href="#5">Fifth tab</a><a href="#6">Sixth tab</a></div><div class="arrow prev" hidden></div><div class="arrow next"></div></div>
+<div class="row-wrap" id="wrap-padded"><div class="row padded" id="row-padded"><a href="#1">First tab</a><a href="#2">Second tab</a><a href="#3">Third tab</a><a href="#4">Fourth tab</a><a href="#5">Fifth tab</a><a href="#6">Sixth tab</a></div><div class="arrow prev" hidden></div><div class="arrow next"></div></div>
+<div class="row-wrap" id="wrap-fixed"><div class="row padded" id="row-fixed"><a href="#1">First tab</a><a href="#2">Second tab</a><a href="#3">Third tab</a><a href="#4">Fourth tab</a><a href="#5">Fifth tab</a><a href="#6">Sixth tab</a></div><div class="arrow prev" hidden></div><div class="arrow next"></div></div>
+<div class="row-wrap" id="wrap-still"><div class="row" id="row-still"><span>Not a control</span><span>Nor this</span><span>Nor this one</span><span>Nor this one either</span></div></div>
+<form class="near" id="near"><div class="pair"><label for="p1">Name</label><input id="p1"></div><div class="pair"><label for="p2">Email</label><input id="p2"></div></form>
+<form class="apart" id="apart"><div class="pair"><label for="g1">Name</label><input id="g1"></div><div class="pair"><label for="g2">Email</label><input id="g2"></div></form>
+<p><button class="menu-btn" id="menu-btn" aria-haspopup="menu">Menu</button> <a href="#z" id="link">Link</a> <button type="submit" id="submit">Send</button></p>
+<p><span class="chip" id="chip">Chip</span> <span class="even" id="even">Even</span> <span class="even-icon" id="even-icon"><i></i>Icon and label</span> <span class="even-icon" id="crooked-icon"><b></b>Crooked</span> <span class="even turned" id="turned">Turned</span> <span class="even" id="empty"> </span></p>
+`, `
+for (const wrap of document.querySelectorAll(".row-wrap")) {
+  const row = wrap.querySelector(".row");
+  if (!wrap.querySelector(".prev")) continue;
+  const update = () => { wrap.querySelector(".prev").hidden = row.scrollLeft <= 0; wrap.querySelector(".next").hidden = row.scrollLeft >= row.scrollWidth - row.clientWidth - 1; };
+  row.addEventListener("scroll", update);
+  update();
+}
+document.getElementById("row-fixed").addEventListener("focusin", (event) => event.target.scrollIntoView({ block: "nearest", inline: "nearest" }));
+`);
+
+test("Haz's measured rules: each violation fails by its measurement, each fix passes, and the page is put back", { skip: tools.skip }, async (t) => {
+  const probe = hazProbe({
+    hoverLists: [{ list: "#gappy", items: "a" }, { list: "#bridged", items: "a" }, { list: "#col-gappy", items: "a" }, { list: "#col-bridged", items: "a" }],
+    boundaries: [{ selector: "#faint" }, { selector: "#firm" }, { selector: "#filled" }, { selector: "#native" }, { selector: ".bar", within: ".side" }],
+    scrollers: [{ container: "#row-bare", items: "a", covers: ["#wrap-bare .arrow"] }, { container: "#row-padded", items: "a", covers: ["#wrap-padded .arrow"] }, { container: "#row-fixed", items: "a", covers: ["#wrap-fixed .arrow"] }, { container: "#row-still", items: "span", fadePx: 24 }],
+    fieldGroups: [{ selector: "#near .pair", label: "label", control: "input" }, { selector: "#apart .pair", label: "label", control: "input" }],
+    cursors: [{ selector: "#menu-btn", expect: "default" }, { selector: "#link", expect: "pointer" }, { selector: "#submit", expect: "pointer" }],
+    evenBoxes: [{ selector: "#chip" }, { selector: "#even" }, { selector: "#even-icon" }, { selector: "#crooked-icon" }, { selector: "#turned" }, { selector: "#empty" }],
+  });
+  const { outcome, unchanged } = await readOnce(t, hazHtml, probe);
+  assert.equal(unchanged, true, "scroll positions, focus and the arrows the page's own script toggles are as they were");
+  const { checks } = outcome;
+
+  const dead = checks["audit.dead-zone"];
+  assert.equal(dead.checked, 4);
+  assert.deepEqual(items(dead).map(([selector]) => selector), ["#gappy", "#col-gappy"], "a ::before that hands the gap to the next item closes the dead zone, in a row and in a column");
+  assert.match(items(dead)[0][1], /^dead zone (3[0-2]) \/ \d+px, the first at \d+(\.\d+)?px$/, "two 16px gaps");
+  assert.match(items(dead)[1][1], /^dead zone (9|10|11) \/ \d+px/, "one 10px gap");
+
+  const edge = checks["audit.boundary-contrast"];
+  assert.equal(edge.checked, 6);
+  assert.deepEqual(items(edge), [
+    ["#faint", "border 1.26:1 (#e4e4e7 on #ffffff)"],
+    ["#side-flush > a:nth-of-type(1) > span:nth-of-type(1)", "0px from the start edge"],
+    ["#native", "not measurable: the browser draws it (appearance: auto)"],
+  ], "a faint border fails by its ratio, a firm border and a filled control pass, a native checkbox is not judged, an indicator flush with the edge fails and an inset one passes");
+
+  const focus = checks["audit.focus-obscured"];
+  assert.equal(focus.checked, 18, "six items in each of the three rows that scroll; a row that does not scroll is not read");
+  const obscured = items(focus).map(([selector]) => selector);
+  assert.ok(obscured.length >= 1 && obscured.every((selector) => /^#row-(bare|padded) > a:nth-of-type\(\d\)$/.test(selector)), `only the rows without the focusin scroll fail: ${obscured}`);
+  assert.ok(obscured.some((selector) => selector.startsWith("#row-padded")), "scroll-padding alone leaves an item already in view under the arrow");
+  assert.ok(items(focus).every(([, actual]) => /^#wrap-(bare|padded) \.arrow covers \d+(\.\d+)?x\d+(\.\d+)?px of it$/.test(actual)));
+
+  assert.deepEqual(items(checks["audit.label-proximity"]), [["#near > div:nth-of-type(2) > label:nth-of-type(1)", "20px to its own control, 4px to #p1"]]);
+  assert.equal(checks["audit.label-proximity"].checked, 4);
+
+  assert.deepEqual(items(checks["audit.cursor"]), [["body > main:nth-of-type(1) > p:nth-of-type(2) > button:nth-of-type(1)", "cursor: pointer"], ["#submit", "cursor: default"]].map(([selector, actual]) => [selector.replace("body > main:nth-of-type(1) > p:nth-of-type(2) > button:nth-of-type(1)", "#menu-btn"), actual]));
+
+  const even = checks["audit.even-inset"];
+  assert.equal(even.checked, 6);
+  const evenItems = items(even);
+  assert.deepEqual(evenItems.map(([selector]) => selector), ["#chip", "#crooked-icon", "#turned", "#empty"], "the derived padding passes with and without an icon; an icon without the inline margin does not");
+  assert.match(evenItems[0][1], /^8px beside the text, 1[2-5](\.\d+)?px above its capitals$/);
+  assert.match(evenItems[1][1], /^1[2-5](\.\d+)?px before the icon, 8px above it$/);
+  assert.equal(evenItems[2][1], "not measurable: a transform is set on the box or an ancestor");
+  assert.equal(evenItems[3][1], "not measurable: the box has no rendered text");
+});
+
+test("contrast cap and text alignment: text above thresholds.contrastMax fails, and alignment can be read from the text", { skip: tools.skip }, async (t) => {
+  const html = hazPage(`
+.dark { background: #000; padding: 8px; }
+.pure { color: #fff; }
+.soft { color: #e8e8e8; }
+.crumbs { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.crumbs a { display: block; padding: 4px 8px; }
+.pulled a { margin-inline-start: -8px; }
+h1 { margin: 0; font-size: 24px; }
+`, `
+<div class="dark"><p class="pure">Pure white on black</p><p class="soft">Off-white on black</p></div>
+<header id="pulled-head"><ul class="crumbs pulled"><li><a href="#h">Home</a></li><li><a href="#d">Docs</a></li></ul><h1>Pulled</h1></header>
+<header id="padded-head"><ul class="crumbs"><li><a href="#h">Home</a></li><li><a href="#d">Docs</a></li></ul><h1>Padded</h1></header>
+`);
+  const probe = hazProbe({ alignGroups: [{ selector: "#pulled-head", items: ".crumbs li:first-child a, h1", edge: "start", measure: "text" }, { selector: "#padded-head", items: ".crumbs li:first-child a, h1", edge: "start", measure: "text" }, { selector: "#pulled-head", items: ".crumbs li:first-child a, h1", edge: "start" }] }, { contrastMax: 18 });
+  const { outcome } = await readOnce(t, html, probe);
+  const capped = outcome.checks["audit.text-contrast"].failed.filter((item) => /cap/.test(item.message));
+  assert.deepEqual(capped.map((item) => [item.selector, item.expected, item.actual]), [["body > main:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)", "at most 18:1", "21:1 (#ffffff on #000000)"]], "off-white stays under the cap");
+  const aligned = outcome.checks["audit.layout-alignment"].failed.map((item) => [item.expected.replace(/ of .*/, ""), item.actual]);
+  assert.deepEqual(aligned, [["its text's start edge within 1px", "8px off"], ["its start edge within 1px", "8px off"]], "the hover box pulled out by its padding keeps its text on the heading's edge; padding without the pull moves the text; the box edge differs where the text agrees");
 });

@@ -89,4 +89,4 @@
 ## 下一步（#469）
 
 - 算：已全部落地。H-12 `checkNotch`、H-24 `keycap`、H-37 `pressScale`（change `haz-computed-rules`）。键帽源码的回退文字色在 l 0.57–0.65 之间对比度不足 4.5:1，写进了 math-first-rules。
-- 量：H-04 死区（沿列表轴取点，`elementFromPoint` 必须落在链接上）、H-10 边界对比度、H-14 焦点不被遮挡、H-15 指示条、H-18 接近原则、H-21 对比度上限、H-22 文字左对齐、H-36 光标。
+- 量：已全部落地（change `haz-measured-audits`）。新检查 `audit.dead-zone`（H-04）、`audit.boundary-contrast`（H-10、H-15）、`audit.focus-obscured`（H-14）、`audit.label-proximity`（H-18）、`audit.cursor`（H-36）、`audit.even-inset`（H-06、H-08 的渲染后测量）；`thresholds.contrastMax`（H-21）和对齐组的 `measure: "text"`（H-22）加在现有检查上。落地时发现两处：Haz 的死区修法（用 `::before` 把间隙交给下一项）会让 `audit.control-gap` 按热区判为相贴，已在 Precedence 里按可见间距判；Chrome 的聚焦滚动对已在视野内的条目不理会 scroll-padding，条目仍会停在箭头下面，要在 focusin 时 `scrollIntoView({ inline: "nearest" })`。
