@@ -94,6 +94,34 @@ const BAD_BOXES = [null, undefined, 3, "box", [], {}, { left: 0, top: 0, right: 
 const UNIT = { left: 0, top: 0, right: 10, bottom: 10 };
 const UPSIDE_DOWN = { left: 10, top: 0, right: 0, bottom: 10 };
 
+// ---------- rounded ends: generators and oracle ----------
+
+const half = fc.double({ min: 1, max: 200, noNaN: true });
+const cornerRadius = fc.double({ min: 0, max: 400, noNaN: true });
+// The mean room a rounded end takes, sampled rather than integrated: at height y (0 at the top) a
+// corner of radius r puts the edge r - sqrt(r^2 - d^2) in from the box edge, d = r - y above the
+// arc's centre, mirrored for the bottom corner. CSS leaves at most the half height of a larger radius.
+function sampledLoss(radius, halfHeight, n = 20000) {
+  const r = Math.min(radius, halfHeight);
+  const height = 2 * halfHeight;
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) {
+    const y = ((i + 0.5) / n) * height;
+    const d = Math.max(0, r - Math.min(y, height - y));
+    sum += r - Math.sqrt(Math.max(0, r * r - d * d));
+  }
+  return sum / n;
+}
+const near = (a, b, scale = 1) => Math.abs(a - b) <= 1e-5 * Math.max(1, scale);
+const button = fc.record({
+  py: fc.double({ min: 0, max: 40, noNaN: true }),
+  px: fc.double({ min: 0, max: 60, noNaN: true }),
+  lineHeight: fc.double({ min: 1, max: 80, noNaN: true }),
+  cap: fc.double({ min: 0, max: 1, noNaN: true }),
+  radius: fc.option(cornerRadius, { nil: undefined }),
+}).map(({ cap, radius, ...rest }) => ({ ...rest, capHeight: cap * rest.lineHeight, ...(radius === undefined ? {} : { radius }) }));
+const halfOf = (b) => b.py + b.lineHeight / 2;
+
 // ---------- properties, by function ----------
 
 const properties = {
@@ -229,6 +257,68 @@ const properties = {
     })),
     "returns 0 outside the domain": (f) => {
       for (const args of [[NaN, 1], [8, NaN], [-8, 1], [8, -1], [8, 1, -1], [8, 1, NaN], [Infinity, 1]]) assert.equal(f(...args), 0, JSON.stringify(args));
+    },
+  },
+  cornerLoss: {
+    "matches the sampled mean width the two corners take": (f) => assertProperty(fc.property(cornerRadius, half, (r, h) => {
+      assert.ok(near(f(r, h), sampledLoss(r, h), h), `r ${r}, half ${h}: ${f(r, h)} against ${sampledLoss(r, h)}`);
+    })),
+    "is 0 with square corners and half * (1 - pi / 4) for a round end": (f) => assertProperty(fc.property(half, (h) => {
+      assert.equal(f(0, h), 0);
+      assert.ok(near(f(h, h), h * (1 - Math.PI / 4), h));
+    })),
+    "a radius beyond the half height takes what a round end takes": (f) => assertProperty(fc.property(half, fc.double({ min: 1, max: 100, noNaN: true }), (h, k) => {
+      assert.ok(near(f(h * k, h), f(h, h), h));
+      assert.ok(near(f(999, h), f(h, h), h), "999px");
+    })),
+    "grows with the radius": (f) => assertProperty(fc.property(cornerRadius, cornerRadius, half, (a, b, h) => {
+      const [low, high] = a <= b ? [a, b] : [b, a];
+      return f(low, h) <= f(high, h);
+    })),
+    "scales with the button": (f) => assertProperty(fc.property(cornerRadius, half, fc.double({ min: 0.1, max: 10, noNaN: true }), (r, h, k) => {
+      assert.ok(near(f(r * k, h * k), k * f(r, h), h * k));
+    })),
+    "returns 0 outside the domain": (f) => {
+      for (const args of [[NaN, 10], [-4, 10], [4, 0], [4, -10], [4, NaN], [Infinity, 10], [4, Infinity], ["4", 10], [4]]) assert.equal(f(...args), 0, JSON.stringify(args));
+    },
+  },
+  pillInsets: {
+    "the mean space beside a label at an end is px": (f) => assertProperty(fc.property(button, (b) => {
+      const h = halfOf(b);
+      const r = Math.min(b.radius ?? h, h);
+      const space = b.px + f(b).labelEdge - sampledLoss(r, h);
+      assert.ok(near(space, b.px, h), `${JSON.stringify(b)}: ${space}`);
+    })),
+    "a 1lh icon at an end sits py from the top, the bottom and the end": (f) => assertProperty(fc.property(button, (b) => {
+      const { halfHeight, iconEdge } = f(b);
+      assert.ok(near(halfHeight, halfOf(b), halfHeight), "the height is 2 * py + lh");
+      assert.ok(near(2 * halfHeight - b.lineHeight - b.py, b.py, halfHeight), "bottom");
+      assert.ok(near(b.px + iconEdge, b.py, halfHeight), "end");
+    })),
+    "on a round end the icon's centre is the arc's centre": (f) => assertProperty(fc.property(button, (b) => {
+      const { radius, iconEdge, halfHeight } = f({ ...b, radius: undefined });
+      assert.ok(near(b.px + iconEdge + b.lineHeight / 2, radius, halfHeight));
+      assert.ok(near(b.py + b.lineHeight / 2, halfHeight, halfHeight));
+    })),
+    "the gap is py or px less the room above the cap, whichever is larger": (f) => assertProperty(fc.property(button, (b) => {
+      const { gap } = f(b);
+      assert.ok(gap >= b.py);
+      assert.ok(near(gap, Math.max(b.py, b.px - (b.lineHeight - b.capHeight) / 2), b.px));
+    })),
+    "with no radius, or one beyond the half height, the ends are round": (f) => assertProperty(fc.property(button, fc.double({ min: 1, max: 100, noNaN: true }), (b, k) => {
+      const plain = { py: b.py, px: b.px, lineHeight: b.lineHeight, capHeight: b.capHeight };
+      const round = f(plain);
+      assert.ok(near(round.radius, halfOf(b), halfOf(b)));
+      assert.deepEqual(f({ ...plain, radius: halfOf(b) * k }), round);
+    })),
+    "returns zeros outside the domain": (f) => {
+      const ok = { py: 8, px: 16, lineHeight: 20, capHeight: 14 };
+      const zeros = { halfHeight: 0, radius: 0, labelEdge: 0, iconEdge: 0, gap: 0 };
+      assert.ok(f(ok).halfHeight > 0);
+      for (const patch of [{ py: -1 }, { px: NaN }, { lineHeight: 0 }, { lineHeight: -20 }, { capHeight: 21 }, { capHeight: -1 }, { radius: -2 }, { radius: NaN }, { py: Infinity }, { lineHeight: "20" }]) {
+        assert.deepEqual(f({ ...ok, ...patch }), zeros, JSON.stringify(patch));
+      }
+      for (const bad of [undefined, null, 3, "pill", []]) assert.deepEqual(f(bad), zeros, String(bad));
     },
   },
   stepContinuity: {
@@ -615,6 +705,26 @@ const mutants = {
     "domain: negative gap accepted": (outer, gap, min = 0) => (outer >= 0 ? Math.max(outer - gap, min) : 0),
     "keeps the outer radius": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.max(outer, min) : 0),
   },
+  cornerLoss: {
+    "no r / halfHeight factor": (r, h) => (real.cornerLoss(r, h) === 0 ? 0 : Math.min(r, h) * (1 - Math.PI / 4)),
+    "pi / 2 for pi / 4": (r, h) => (real.cornerLoss(r, h) === 0 ? 0 : (Math.min(r, h) ** 2 * (1 - Math.PI / 2)) / h),
+    "one corner only, or divided by the full height": (r, h) => real.cornerLoss(r, h) / 2,
+    "no clamp at the half height": (r, h) => (real.cornerLoss(r, h) === 0 ? 0 : (r * r * (1 - Math.PI / 4)) / h),
+    "the whole corner square": (r, h) => (real.cornerLoss(r, h) === 0 ? 0 : Math.min(r, h) ** 2 / h),
+    "domain: a negative radius read as its size": (r, h) => real.cornerLoss(typeof r === "number" ? Math.abs(r) : r, h),
+    "domain: a zero height divides": (r, h) => (h === 0 && r > 0 ? Infinity : real.cornerLoss(r, h)),
+  },
+  pillInsets: {
+    "the icon edge's sign flipped": (b) => { const r = real.pillInsets(b); return r.halfHeight ? { ...r, iconEdge: -r.iconEdge } : r; },
+    "the half height counts the whole line": (b) => { const r = real.pillInsets(b); if (!r.halfHeight) return r; const h = b.py + b.lineHeight; const radius = Math.min(b.radius ?? h, h); return { ...r, halfHeight: h, radius, labelEdge: real.cornerLoss(radius, h) }; },
+    "the gap has no floor": (b) => { const r = real.pillInsets(b); return r.halfHeight ? { ...r, gap: b.px - (b.lineHeight - b.capHeight) / 2 } : r; },
+    "the gap adds the room above the cap": (b) => { const r = real.pillInsets(b); return r.halfHeight ? { ...r, gap: Math.max(b.py, b.px + (b.lineHeight - b.capHeight) / 2) } : r; },
+    "the label edge ignores the radius": (b) => { const r = real.pillInsets(b); return r.halfHeight ? { ...r, labelEdge: real.cornerLoss(r.halfHeight, r.halfHeight) } : r; },
+    "the radius is not clamped": (b) => { const r = real.pillInsets(b); return r.halfHeight && b.radius !== undefined ? { ...r, radius: b.radius } : r; },
+    "no label edge": (b) => { const r = real.pillInsets(b); return { ...r, labelEdge: 0 }; },
+    "domain: a cap above the line accepted": (b) => (b && b.capHeight > b.lineHeight ? real.pillInsets({ ...b, capHeight: b.lineHeight }) : real.pillInsets(b)),
+    "domain: throws on null": (b) => { if (b === null) throw new TypeError("null"); return real.pillInsets(b); },
+  },
   stepContinuity: {
     "first step only": (list, limit) => (list.length > 1 ? { ok: Math.abs(list[1] - list[0]) <= limit, step: Math.abs(list[1] - list[0]), index: 1 } : { ok: false, step: 0, index: -1 }),
     "last step only": (list, limit) => { const step = Math.abs(list[list.length - 1] - list[list.length - 2]); return { ok: step <= limit, step, index: list.length - 1 }; },
@@ -753,6 +863,13 @@ const mutants = {
 //                adds the gap -> "is the outer radius less the gap ..."; half the gap, keeps the outer radius
 //                -> "is the outer radius less the gap ..." (only); smaller of the two -> "never goes below the minimum"
 //                domain: negative gap accepted -> "returns 0 outside the domain" (only)
+//   cornerLoss   no r / halfHeight factor -> "matches the sampled mean width ..." (only); pi / 2, one corner, the whole
+//                corner square -> "matches the sampled mean width ..." and "is 0 with square corners ..."; no clamp -> "a radius beyond ..."
+//                domain: negative radius read as its size, a zero height divides -> "returns 0 outside the domain" (only)
+//   pillInsets   the icon edge's sign flipped -> "a 1lh icon at an end sits py ..." and "on a round end ..."; the half height counts
+//                the whole line -> four properties; the gap with no floor or adding the room above the cap -> "the gap is py or ..." (only)
+//                the label edge ignores the radius, no label edge -> "the mean space beside a label ..." (only); the radius is not clamped
+//                -> "with no radius, or one beyond ..." (only); domain: a cap above the line, throws on null -> "returns zeros outside the domain" (only)
 //   stepContinuity first step, last step, sum, signed, distance from the first sample -> "is the largest absolute difference ..."
 //                one pixel of slack, fails at the limit -> "passes exactly at the limit ..."
 //                the earlier sample -> "names the later sample ..."; the last of equal steps -> "pinned: equal steps name the first" (also the vector property)
@@ -784,7 +901,7 @@ const mutants = {
 //                strictly increasing, non-increasing, first against last, first two only, last not read, smallest first -> "agrees with sorting ..." and "pinned: ..."
 //                tolerance ignored, doubled, or excluding its boundary -> "a drop of exactly the tolerance is allowed and one more is not"
 //                domain: empty list ordered, a NaN skipped, missing or negative tolerance, throws on a missing list -> "returns false outside the domain" (only)
-// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08.)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10.)
 
 // ---------- tests ----------
 
@@ -813,8 +930,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the thirteen functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "orderedNonDecreasing", "overlapArea", "overshoot", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
+test("the module exports the fifteen functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {
