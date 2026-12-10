@@ -7,6 +7,7 @@ const path = require("node:path");
 const { canonicalTree, copyTrackedFiles, fail, inspectCheckout } = require("./git-tree-snapshot.cjs");
 
 const CONTENT_HASH_SCOPE = "selected skill and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot";
+const SET_CONTENT_HASH_SCOPE = "every skill folder and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot";
 const MIT_GRANT = "Permission is hereby granted, free of charge";
 
 // One record per bundle; the revision comes from the checkout and sources.lock.json records it. Scope is `skills/<skill>/**` plus the listed root files.
@@ -20,11 +21,6 @@ const REVIEWED = {
     repository: "https://github.com/jakubkrehel/make-interfaces-feel-better",
     skill: "make-interfaces-feel-better", rootFiles: ["LICENSE", "README.md"],
     license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Jakub Krehel" },
-  },
-  "fixing-accessibility": {
-    repository: "https://github.com/ibelick/skills",
-    skill: "fixing-accessibility", rootFiles: ["LICENSE"],
-    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Julien Thibeaut" },
   },
   shadcn: {
     repository: "https://github.com/shadcn-ui/ui",
@@ -42,6 +38,19 @@ const REVIEWED = {
   },
 };
 
+// Bundles that take every skill folder of their repository: scope `skills/**` plus the listed root
+// files, one manifest skill per `skills/<folder>/SKILL.md`, so a folder upstream adds is imported
+// without a scope change. `agentMayRun` lists the upstream files an agent may run from the packaged
+// copy; the pipeline itself runs none of them.
+const SKILL_SETS = {
+  "ibelick-skills": {
+    repository: "https://github.com/ibelick/skills",
+    rootFiles: ["LICENSE"],
+    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Julien Thibeaut" },
+    agentMayRun: ["skills/extract-taste/measure.mjs"],
+  },
+};
+
 const NOTICE_NAME = /^notice(?:\.[^/]*)?$/i;
 
 function parseArgs(argv) {
@@ -54,7 +63,7 @@ function parseArgs(argv) {
     if (!value || value.startsWith("--")) fail(`${token} requires a value`);
     options[token.slice(2)] = value;
   }
-  if (!Object.hasOwn(REVIEWED, options.name || "")) fail(`--name must be one of ${Object.keys(REVIEWED).join(", ")}`);
+  if (!Object.hasOwn(REVIEWED, options.name || "") && !Object.hasOwn(SKILL_SETS, options.name || "")) fail(`--name must be one of ${[...Object.keys(REVIEWED), ...Object.keys(SKILL_SETS)].join(", ")}`);
   if (!options.source) fail("--source is required");
   const date = options["reviewed-at"];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) fail("--reviewed-at requires a valid YYYY-MM-DD");
@@ -111,23 +120,44 @@ function verifyLicense(name, reviewed, checkout, trackedPaths) {
   return { path: `upstream/${license.file}`, license: license.spdx, copyright: license.copyright, notice: license.notice };
 }
 
+// A skill set records every `skills/<folder>/SKILL.md`; each folder needs one, named after it.
+function setSkills(name, checkout) {
+  const folders = [...new Set(checkout.indexEntries.map(item => item.path.split("/")).filter(parts => parts.length > 2).map(parts => parts[1]))].sort();
+  if (!folders.length) fail(`upstream ${name} has no skill folder under skills/`);
+  return folders.map(folder => {
+    const entry = `skills/${folder}/SKILL.md`;
+    const blob = checkout.blobs.get(entry);
+    if (!blob) fail(`upstream skills/${folder}/ has no SKILL.md; the ${name} bundle needs a decision`);
+    const metadata = skillMetadata(blob.toString("utf8"));
+    if (metadata.name !== folder) fail(`frontmatter name ${metadata.name} does not match its folder skills/${folder}/ in ${name}`);
+    return { name: metadata.name, path: `upstream/${entry}`, description: metadata.description };
+  });
+}
+
 function importSnapshot(name, source, reviewedAt) {
-  const reviewed = REVIEWED[name];
-  const prefix = `skills/${reviewed.skill}/`;
-  const entry = `${prefix}SKILL.md`;
-  for (const file of [entry, ...reviewed.rootFiles]) {
+  const set = SKILL_SETS[name];
+  const reviewed = REVIEWED[name] || set;
+  const prefix = set ? "skills/" : `skills/${reviewed.skill}/`;
+  const entry = set ? null : `${prefix}SKILL.md`;
+  for (const file of [entry, ...reviewed.rootFiles].filter(Boolean)) {
     if (!fs.existsSync(path.join(source, file))) fail(`source is not a complete ${reviewed.repository} checkout: missing ${file}`);
   }
   const trackedPaths = [];
   const checkout = inspectCheckout(source, {
     include: file => { trackedPaths.push(file); return file.startsWith(prefix) || reviewed.rootFiles.includes(file); },
   });
-  const entryBlob = checkout.blobs.get(entry);
-  if (!entryBlob) fail(`source does not track the ${name} skill entry: ${entry}`);
-  const entryText = entryBlob.toString("utf8");
   const licenseRecord = verifyLicense(name, reviewed, checkout, trackedPaths);
-  const metadata = skillMetadata(entryText);
-  if (metadata.name !== reviewed.skill) fail(`frontmatter name does not match reviewed ${name} entry: ${metadata.name}`);
+  let skills;
+  if (set) {
+    skills = setSkills(name, checkout);
+    for (const file of set.agentMayRun) if (!checkout.blobs.has(file)) fail(`upstream no longer provides ${file}, which ${name} lets agents run; the guide needs a decision`);
+  } else {
+    const entryBlob = checkout.blobs.get(entry);
+    if (!entryBlob) fail(`source does not track the ${name} skill entry: ${entry}`);
+    const metadata = skillMetadata(entryBlob.toString("utf8"));
+    if (metadata.name !== reviewed.skill) fail(`frontmatter name does not match reviewed ${name} entry: ${metadata.name}`);
+    skills = [{ name: metadata.name, path: `upstream/${entry}`, description: metadata.description }];
+  }
   const entries = checkout.indexEntries;
   const files = entries.map(item => item.path);
   const byteCount = entries.reduce((sum, item) => sum + item.size, 0);
@@ -146,11 +176,11 @@ function importSnapshot(name, source, reviewedAt) {
     copyTrackedFiles(upstream, entries, checkout.blobs);
     const treeSha256 = canonicalTree(upstream, files);
     manifest = {
-      schema: "design-pipeline.ui-craft-source.v1",
+      schema: set ? `design-pipeline.${name}-source.v1` : "design-pipeline.ui-craft-source.v1",
       name,
       source: {
         repository: reviewed.repository, revision: checkout.revision, gitTree: checkout.gitTree, committedAt: checkout.committedAt,
-        license: reviewed.license.spdx, reviewedAt, scope: [`${prefix}**`, ...reviewed.rootFiles], contentHashScope: CONTENT_HASH_SCOPE,
+        license: reviewed.license.spdx, reviewedAt, scope: [`${prefix}**`, ...reviewed.rootFiles], contentHashScope: set ? SET_CONTENT_HASH_SCOPE : CONTENT_HASH_SCOPE,
       },
       licenses: [licenseRecord],
       snapshot: {
@@ -158,8 +188,11 @@ function importSnapshot(name, source, reviewedAt) {
         executableFiles: entries.filter(item => item.mode === "100755").map(item => item.path).sort(),
         objects: entries.map(({ path: file, mode, oid, size }) => ({ path: file, mode, oid, size, sha256: crypto.createHash("sha256").update(checkout.blobs.get(file)).digest("hex") })),
       },
-      skills: [{ name: metadata.name, path: `upstream/${entry}`, description: metadata.description }],
-      boundary: { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false },
+      skills,
+      boundary: {
+        mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false,
+        ...(set ? { agentMayRun: [...set.agentMayRun] } : {}),
+      },
     };
     fs.writeFileSync(path.join(stage, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
     if (fs.existsSync(destination)) { fs.renameSync(destination, backup); movedOld = true; }
@@ -176,7 +209,7 @@ function importSnapshot(name, source, reviewedAt) {
 if (require.main === module) {
   try {
     const options = parseArgs(process.argv.slice(2));
-    if (options.help) process.stdout.write(`Usage: node scripts/import-ui-craft-sources.cjs --name ${Object.keys(REVIEWED).join("|")} --source <clean-reviewed-checkout> --reviewed-at YYYY-MM-DD\n`);
+    if (options.help) process.stdout.write(`Usage: node scripts/import-ui-craft-sources.cjs --name ${[...Object.keys(REVIEWED), ...Object.keys(SKILL_SETS)].join("|")} --source <clean-reviewed-checkout> --reviewed-at YYYY-MM-DD\n`);
     else {
       const manifest = importSnapshot(options.name, options.source, options.reviewedAt);
       process.stdout.write(`${JSON.stringify({ status: "imported", name: options.name, revision: manifest.source.revision, files: manifest.snapshot.fileCount, treeSha256: manifest.snapshot.treeSha256 })}\n`);
@@ -184,4 +217,4 @@ if (require.main === module) {
   } catch (error) { process.stderr.write(`FAIL ${error.message}\n`); process.exitCode = 1; }
 }
 
-module.exports = { REVIEWED, skillMetadata };
+module.exports = { REVIEWED, SKILL_SETS, skillMetadata };

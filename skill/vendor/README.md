@@ -23,7 +23,7 @@ links: an upstream link to `SKILL.md` means the `UPSTREAM-SKILL.md` in the same 
 | `shadcnio-react-components/` | [Component reference catalog](../references/shadcnio-react-components.md) | `manifest.json` |
 | `emil-design-eng/` | [Interaction polish](../references/ui-craft-sources.md#emil-design-eng) | `manifest.json`, scoped snapshot hash |
 | `make-interfaces-feel-better/` | [Interface details](../references/ui-craft-sources.md#make-interfaces-feel-better) | `manifest.json`, scoped snapshot hash |
-| `fixing-accessibility/` | [Accessibility fixes](../references/ui-craft-sources.md#fixing-accessibility) | `manifest.json`, scoped snapshot hash |
+| `ibelick-skills/` | [Taste capture, canvases, device frames, product photos and films, UI plans, accessibility](../references/ibelick-skills.md) | `manifest.json`, scoped snapshot hash |
 | `shadcn/` | [shadcn/ui component workflow](../references/ui-craft-sources.md#shadcn) | `manifest.json`, scoped snapshot hash |
 | `playwright-cli/` | [Exploratory browser driving](../references/ui-craft-sources.md#playwright-cli) | `manifest.json`, scoped snapshot hash |
 | `taste-skill/` | [Visual direction and interface recipes](../references/taste-skill.md) | `manifest.json`, source Git tree and snapshot hashes |

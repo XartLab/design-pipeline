@@ -16,15 +16,16 @@ Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interac
 | --- | --- |
 | `EM` | `vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` |
 | `MI/` | `vendor/make-interfaces-feel-better/upstream/skills/make-interfaces-feel-better/*.md` |
-| `FA` | `vendor/fixing-accessibility/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md` |
+| `FA` | `vendor/ibelick-skills/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md` |
 | `ID/` | `vendor/interface-discipline/upstream/skills/*/*.md` (domain skill, then file) |
 | `SC/` | `vendor/shadcn/upstream/skills/shadcn/rules/*.md` (only in a shadcn project) |
 
-Three more keys name upstream rule lists that are pinned but not vendored; the section cited after
-the key is a heading in that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines
-(`README.md` where the row says so; [record](web-interface-guidelines.md)). `BU` is
+Three more keys name pinned upstream rule lists; the section cited after the key is a heading in
+that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines (`README.md` where the row
+says so; [record](web-interface-guidelines.md)), which is not vendored. `BU` is
 `skills/baseline-ui/SKILL.md` of ibelick/skills and `FMP` is
-`skills/fixing-motion-performance/SKILL.md` of the same repository ([record](ibelick-ui-skills.md)).
+`skills/fixing-motion-performance/SKILL.md` of the same repository ([record](ibelick-ui-skills.md));
+both files ship in the `ibelick-skills` bundle for comparison.
 [Rule coverage](#rule-coverage) maps every rule of those lists to a row here.
 
 ## Measured audit
@@ -236,13 +237,15 @@ Resolved conflicts:
   [react-doctor.md](react-doctor.md).
 
 No source adds a gate, receipt field or CLI flag, or changes how Component Conformance and Visual
-Acceptance are reported. Vendored scripts, evals and agent metadata are never executed.
+Acceptance are reported. Vendored scripts, evals and agent metadata are never executed, except the
+one script the [ibelick skills guide](ibelick-skills.md#execution-boundary) names.
 
 ## Provenance
 
-Five sources are pinned, inert snapshots, each in a vendor directory named after it:
+The sources below, except React Doctor and lintapple, are pinned, inert snapshots. Each bundle's
 `manifest.json` records the reviewed repository, revision, scope, license and per-file hashes,
-and `upstream/` holds the byte-preserved files.
+and its `upstream/` holds the byte-preserved files. `fixing-accessibility` is one skill folder of
+the `ibelick-skills` bundle; each of the others has a vendor directory named after it.
 
 ### emil-design-eng
 
@@ -259,7 +262,7 @@ then one of `typography.md`, `surfaces.md`, `animations.md`, `icons.md` or `perf
 ### fixing-accessibility
 
 Julien Thibeaut's prioritized accessibility rules:
-[`SKILL.md`](../vendor/fixing-accessibility/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md). Report
+[`SKILL.md`](../vendor/ibelick-skills/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md). Report
 through the interface-discipline accessibility domain, not its standalone report shape.
 
 ### shadcn
@@ -304,7 +307,8 @@ code, a `UC-` row, project or vendored text, `pending` with the issue that will 
 receipt field and not something a review records. The two record documents,
 [web-interface-guidelines.md](web-interface-guidelines.md) and
 [ibelick-ui-skills.md](ibelick-ui-skills.md), carry the pinned revision and the hash of the rule
-files; neither source is vendored, installed or fetched at run time.
+files. Neither source is installed or fetched at run time. The three ibelick rule files ship in
+the `ibelick-skills` bundle for comparison; Vercel's file is not vendored.
 
 Not adopted, with the governing rule: Title Case for headings and buttons (sentence case is the
 default, `ID/better-writing/UPSTREAM-SKILL.md`); `<link rel="preconnect">` for asset hosts (an
