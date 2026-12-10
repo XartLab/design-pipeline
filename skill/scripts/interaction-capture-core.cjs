@@ -251,6 +251,17 @@ async function recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarg
     await sleep(shifting.settleMs);
     const recorded = await page.evaluate(collectLayoutShifts);
     assertLocalTarget();
+    // The observer is installed in every frame the page loads, so a same-origin frame keeps its own
+    // buffer: read each readable one and name its selectors by frame. A frame that cannot be read is
+    // already counted by the main frame's collector as cross-origin content, which stays blind.
+    const frames = page.frames().filter((frame) => frame !== page.mainFrame());
+    for (const [index, frame] of frames.entries()) {
+      let framed = null;
+      try { framed = await frame.evaluate(collectLayoutShifts); } catch { framed = null; }
+      if (!framed?.installed) continue;
+      for (const entry of framed.entries) recorded.entries.push({ ...entry, sources: entry.sources.map((source) => ({ ...source, selector: `iframe ${index + 1}: ${source.selector}` })) });
+      recorded.unsupported ||= framed.unsupported;
+    }
     return { ...recorded, settleMs: shifting.settleMs, holdMs: shifting.holdMs, held: held.count };
   } finally {
     page.off("request", hold);

@@ -785,7 +785,7 @@ the browser starts.
   `pushed`, `text-resize`, `resized`) and a fix. Selectors never carry page text. Shifts within
   500ms of input are listed under `afterInput` and are not findings. Each viewport's `coverage` entry gains
   `layoutShift` with the score, counts, `held` requests and `blind`: what this cannot see
-  (cross-origin frame content, movement by `transform`, off-screen elements, growth that moves
+  (same-origin frames are read, selectors prefixed `iframe N:`; cross-origin frame content, movement by `transform`, off-screen elements, growth that moves
   nothing). A pass says the measured window held; it does not say the load feels good.
 
 No probe field can skip a subtree, suppress a finding or waive a result; any other field is

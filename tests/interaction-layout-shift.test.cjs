@@ -47,6 +47,7 @@ function stage(t, name, doc) {
   fs.mkdirSync(path.join(dir, "fonts"));
   fs.copyFileSync(FONT, path.join(dir, "fonts/Inter-var.woff"));
   fs.copyFileSync(path.join(fixtures, `${name}.html`), path.join(dir, "index.html"));
+  fs.copyFileSync(path.join(fixtures, "shifty.html"), path.join(dir, "shifty.html"));
   fs.copyFileSync(path.join(fixtures, "pic.svg"), path.join(dir, "pic.svg"));
   fs.writeFileSync(path.join(dir, "interaction.json"), `${JSON.stringify(doc, null, 2)}\n`);
   return dir;
@@ -136,6 +137,17 @@ test("below the bound only a moved control is a finding; shifts after input are 
   assert.equal(audit.summarizeAudit("page-audit", [viewportResult(recording(jitter))], project, [], { layoutShift: true }).status, "passed", "a pixel of jitter on a control is listed, not failed");
 });
 
+test("a score above the bound fails even when the browser named no element", (t) => {
+  const project = tmp(t);
+  const unnamed = [{ t: 500, value: 0.2, afterInput: false, sources: [] }];
+  const summary = audit.summarizeAudit("page-audit", [viewportResult(recording(unnamed))], project, [], { layoutShift: true });
+  assert.equal(summary.status, "failed");
+  assert.deepEqual(summary.findings.map((finding) => [finding.code, finding.selector]), [["audit.layout-shift", "document"]]);
+  assert.match(summary.findings[0].actual, /score 0\.2 with no moved element/);
+  assert.equal(summary.coverage[0].layoutShift.status, "failed");
+  assert.match(shift.layoutShiftCoverageFailure({ layoutShift: { ...summary.coverage[0].layoutShift, status: "passed" } }), /incomplete layout-shift record/, "completion and verification agree");
+});
+
 test("a measurement that never ran is a contract error, not a pass", (t) => {
   const project = tmp(t);
   assert.throws(() => audit.summarizeAudit("page-audit", [viewportResult(undefined)], project, [], { layoutShift: true }), /declares layoutShift but has no layout-shift measurement/);
@@ -187,4 +199,11 @@ test("a page that declares the image size holds still, and a probe without layou
   const plain = await measure(t, "shifty", auditProbe({ layoutShift: undefined }));
   assert.ok(plain.row.coverage.every((entry) => !("layoutShift" in entry)), "no declaration, no layout-shift record");
   assert.ok(plain.recorded.probes[0].viewports.every((entry) => !("layoutShift" in entry)));
+});
+
+test("shifts inside a same-origin frame are read and named by frame", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const { row } = await measure(t, "frame-host", auditProbe());
+  const findings = row.findings.filter((finding) => finding.code === "audit.layout-shift");
+  assert.ok(findings.some((finding) => /^iframe 1: .*button/.test(finding.selector) && /it is a control/.test(finding.actual)), JSON.stringify(findings.map((finding) => finding.selector)));
+  assert.ok(row.coverage.every((entry) => entry.layoutShift.status === "failed" && entry.layoutShift.interactive >= 1));
 });

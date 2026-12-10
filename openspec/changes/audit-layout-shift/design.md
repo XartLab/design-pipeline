@@ -37,6 +37,12 @@ belongs on that load, not in a second harness.
    change (`pushed`), media without declared size (`unsized-media`), text that changed size
    (`text-resize`), else `resized`. These are labelled "likely"; the fix text says where to look.
 
+10. **Same-origin frames are read; the score does not depend on naming.** The observer is installed in
+   every frame, so each readable child frame's entries are merged with selectors prefixed
+   `iframe N:`; frame timelines start at their own navigation, so the session window across frames is
+   approximate. A score above the bound with no nameable element is a `document` finding, so
+   verification and native completion cannot disagree.
+
 ## Open questions
 
 1. Flow-driven shifts (click through a declared flow, then measure) are left out of this change.

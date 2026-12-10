@@ -198,6 +198,16 @@ function summarizeLayoutShift(probeId, where, recorded) {
       fix: FIX[group.cause] || FIX.resized,
     });
   }
+  // A score above the bound with no element the browser could name is still a failure: the score does
+  // not depend on attribution, so the finding is for the document.
+  if (over && !findings.length) {
+    findings.push({
+      code: "audit.layout-shift", severity: "error", probeId, viewport: where, pass: "layout-shift", selector: "document",
+      expected: `a layout-shift score of at most ${CLS_THRESHOLD}`, actual: `score ${cls} with no moved element the browser could name`,
+      message: `${label}: the layout moved with nothing the visitor did to explain it`,
+      fix: FIX.resized,
+    });
+  }
   if (recorded.unsupported) {
     findings.push({
       code: "audit.layout-shift", severity: "error", probeId, viewport: where, pass: "layout-shift", selector: "document",
