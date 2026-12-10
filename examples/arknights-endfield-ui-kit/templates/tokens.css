@@ -1,0 +1,66 @@
+/* Relay Terminal — generated from tokens.json */
+:root, [data-theme="field"] {
+  --ground: #1b1c1f;
+  --panel: #232428;
+  --panel-raised: #2d2e33;
+  --panel-deep: #121315;
+  --rule: #34353a;
+  --rule-strong: #7a7b82;
+  --ink: #f0f0ea;
+  --ink-muted: #c2c2bb;
+  --ink-dim: #9a9a94;
+  --accent: #dcf23a;
+  --accent-strong: #e8ff4a;
+  --primary: var(--accent);
+  --on-accent: #121315;
+  --focus-ring: #dcf23a;
+  --alert: #ff6a5f;
+  --caution: #f0b43c;
+  --ok: #6fcf8e;
+  --scrim: #000000;
+  --shadow-dialog: 0 24px 48px -16px #000000;
+  --shadow-toast: 0 12px 24px -12px #000000;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0px;
+  --radius-pill: 9999px;
+  --edge: 86px;
+  --nav-w: 288px;
+  --nav-item: 48px;
+  --row-h: 72px;
+  --lamp: 6px;
+  --bar: 2px;
+  --tip: 12px;
+  --control-h: 40px;
+  --content-max: 1600px;
+  --dur-press: 80ms;
+  --dur-hover: 120ms;
+  --dur-bleed: 160ms;
+  --dur-flash: 300ms;
+  --dur-toast: 200ms;
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --ease-in: cubic-bezier(0.42, 0, 1, 1);
+  --font-sans: "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+.title-page { font-family: var(--font-sans); font-size: 32px; line-height: 1.25; font-weight: 700; letter-spacing: 0.04em; }
+.title-dossier { font-family: var(--font-serif); font-size: 36px; line-height: 1.2; font-weight: 900; letter-spacing: 0.02em; }
+.head-section { font-family: var(--font-sans); font-size: 13px; line-height: 1.5; font-weight: 500; letter-spacing: 0.12em; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-weight: 600; }
+.label { font-family: var(--font-sans); font-size: 12px; line-height: 1.4; font-weight: 500; letter-spacing: 0.08em; }
+.readout { font-family: var(--font-sans); font-size: 20px; line-height: 1.2; font-weight: 600; }
+.readout-lg { font-family: var(--font-sans); font-size: 28px; line-height: 1.1; font-weight: 700; }
+.code { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 500; letter-spacing: 0.04em; }
+.slogan { font-family: var(--font-mono); font-size: 12px; line-height: 1.4; font-weight: 500; letter-spacing: 0.6em; }

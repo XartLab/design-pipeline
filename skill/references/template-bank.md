@@ -551,4 +551,5 @@ the median is not better than one that does not. Read the gaps in the report, de
 
 The nine `arknights-endfield` templates come from a measured study of official Arknights / Endfield promotional
 art (reference only, © HYPERGRYPH):
-`docs/research/arknights-endfield-template-study.md` in the repository.
+`docs/research/arknights-endfield-template-study.md` in the repository. The component library in the same grammar, for interfaces that run
+automated systems (run center, task panel, unit dossier, 20 components), is `examples/arknights-endfield-ui-kit`.

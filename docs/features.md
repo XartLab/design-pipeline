@@ -337,11 +337,12 @@ node skill/scripts/designer-pipeline.cjs template check page.html --browser --si
 
 `render` 写出文件后马上检查：文字放不放得下、最小字号、对比度、主体区与裁切区、强调色面积、对齐线。`check --browser` 也能查手写的 SVG 和 HTML：按墨迹算文字重叠、出画、拼贴压字、隐藏文字后看底图算对比度、被遮挡、资源缺失和缺字。每条发现都带修法；退出码 0 通过，2 未通过，需要浏览器却没有浏览器时是 1（`TOOL_MISSING`），不会当作通过。
 
-组件库示例：三套 design-system 包加静态页面模板，结构与 `design-system check`、`foundation check` 一致，页面和预览由各自的 `build/build.cjs` 从同一份组件标记生成（`--check` 报漂移），每个美术位都有出图任务单。
+组件库示例：四套 design-system 包加静态页面模板，结构与 `design-system check`、`foundation check` 一致，页面和预览由各自的 `build/build.cjs` 从同一份组件标记生成（`--check` 报漂移），每个美术位都有出图任务单。
 
 - [`examples/archive-terminal-wiki-kit/`](../examples/archive-terminal-wiki-kit/)：游戏资料站 wiki，亮暗两套主题、22 个组件、七个页面模板（首页、条目、带筛选的列表、物品、活动文章、最近更改、搜索），390 宽可用，键盘操作 47 项通过。
 - [`examples/megastructure-ink-kit/`](../examples/megastructure-ink-kit/)：巨构墨线，26 个组件、七屏官网、下潜 HUD、测绘终端，主视觉和立绘带图层契约。
 - [`examples/crisis-command-ui-kit/`](../examples/crisis-command-ui-kit/)：危机指挥终端，26 个组件、六屏组织终端站、操作台和同步监视，附 OFL 字体子集。
+- [`examples/arknights-endfield-ui-kit/`](../examples/arknights-endfield-ui-kit/)：工业场站终端（风格包 `arknights-endfield` 的界面语法），20 个组件、运行中心、委托面板、机组档案三页，390 宽可用，拉丁展示字与读数构建时画成路径，页面声明颜色角色由浏览器检查量强调色面积。
 
 模板是起点，不是成品：没有合适的模板时不要硬套，手写版式后照样用 `template check` 检查。README 里的卡牌、HUD、Steam 案例就是这样做的。说明见 [模板库指南](../skill/references/template-bank.md)。
 
