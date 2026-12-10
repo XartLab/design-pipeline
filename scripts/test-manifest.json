@@ -126,6 +126,7 @@
     "returned-command-audit.test.cjs",
     "web-concept-screening.test.cjs",
     "brand-facts-first.test.cjs",
+    "direction-board.test.cjs",
     "directions-three-sources.test.cjs",
     "look-signature.test.cjs",
     "palette-foundation.test.cjs",

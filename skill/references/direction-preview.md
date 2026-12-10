@@ -63,11 +63,18 @@ Each card carries six columns: logic and source, what is borrowed, hero, skeleto
 form taken from the content. They go in `direction-preview.json` `cards`, with the roulette's
 section, number, style, specimen path and fidelity in the card's `source`.
 
-Then build `direction-previews/thumbs.html`, six cells of about 480 by 300 (one `data-card-id` each),
-and capture it to `direction-previews/thumbs/screenshot.png`. Pick three cards and build them as full
-versions `direction-previews/dir-1.html` to `dir-3.html`, each with its `card`, a capture, and four
-recorded reasons: `alone` (good by itself), `distinct` (different from the other two), `ledger` (not
-colliding with the ledger) and `restraint` (not overdone; at most one version is marked `overdone`).
+Give each card a key screen on the shared content fixture: the three cards built in full use their
+versions `direction-previews/dir-1.html` to `dir-3.html`; each other card gets one page recorded as its
+`screen`. Each version records its `card`, its axes and four reasons: `alone` (good by itself),
+`distinct` (different from the other two), `ledger` (not colliding with the ledger) and `restraint`
+(not overdone; at most one version is marked `overdone`).
+
+`direction board --change-root <dir> [--fixture <content file>]` does the mechanical rest: it writes
+`direction-previews/thumbs.html` (six cells, one `data-card-id` each, the card's screen scaled to 480
+wide) and `direction-previews/index.html`, captures the board to `direction-previews/thumbs/screenshot.png`
+and each version to `direction-previews/dir-<n>/screenshot.png` at the receipt's viewport, binds every
+`{path, sha256}` in the receipt (and `contentFixtureSha256` from `--fixture`), then runs the preview check
+below. Rerun it after any edit; hashes are never written by hand.
 
 `direction check --stage preview` checks all of it: six cards with required fields and evidence, the
 roulette arithmetic against the catalog, the thumbnail board and capture, exactly three versions
