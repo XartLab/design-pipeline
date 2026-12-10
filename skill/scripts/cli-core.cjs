@@ -26,6 +26,7 @@ const { checkReferenceEvidence, resolveReferenceSource } = require("./reference-
 const { checkReconstruction } = require("./reconstruction-core.cjs");
 const { checkSpecReconciliation } = require("./check-spec-reconciliation.cjs");
 const { checkDirectionPreview } = require("./direction-preview-core.cjs");
+const { buildDirectionBoard } = require("./direction-board-core.cjs");
 const { MEDIA, draw: drawStyle, loadCatalog: loadStyleCatalog } = require("./directions-core.cjs");
 const { RECENT, ledgerPath, projectId: ledgerProjectId, recentEntries: recentLedgerEntries, recentSources: ledgerSources } = require("./appearance-ledger-core.cjs");
 const { checkPlayground } = require("./playground-core.cjs");
@@ -174,7 +175,7 @@ const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--a
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -464,7 +465,7 @@ function publicHelp() {
     "  fonts measure --path <font file or dir> [--text <copy>|--text-file <file>]   (cmap coverage per glyph set, weights, stroke contrast, style)",
     "  fonts refresh [--source <id> --revision <commit>|head] [--output <file>] [--discover]   (re-measure the pinned sources by HTTP range; default output is the user cache)",
     "  change init|resume|advance|migrate|repair",
-    "  foundation check [--kind design|motion|all] | direction check | direction draw --medium web|ppt|info|app [--second 0-59] [--pool <numbers>] [--east-pool <numbers>]   (the roulette: S % count + 1 in the medium's section and S % 12 + 1 in east, past styles the ledger's last three deliveries used) | playground check | reference check|resolve | reconstruction check | scene check",
+    "  foundation check [--kind design|motion|all] | direction check | direction board --change-root <dir> [--fixture <content file>]   (writes thumbs.html and index.html, captures the board and the three versions, binds every sha256 in direction-preview.json, then runs the preview check) | direction draw --medium web|ppt|info|app [--second 0-59] [--pool <numbers>] [--east-pool <numbers>]   (the roulette: S % count + 1 in the medium's section and S % 12 + 1 in east, past styles the ledger's last three deliveries used) | playground check | reference check|resolve | reconstruction check | scene check",
     "  reference analyze-video --path <video> --output <new-dir> [--project-root <dir>] [--start sec --end sec --fps 12 --max-frames 400] [--study] [--shots [--cut-threshold 0.18] [--min-shot 0.25]]   (decoded timed windows; observations pending; --study adds study.json with audio and cut-grid candidates; --shots segments by detected shot with per-shot frames, motion, sound events and picture cadence; the frame budget follows the shot count)",
     "  reference track-video --path <video> --output <new-dir> (--frames <a-b> | --start sec --end sec) --track <name=x,y,w,h> [--track ...] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--min-hold <frames>] [--project-root <dir>]   (follows pixels, rows, columns or regions frame by frame at the source rate: track.json with holds, changes, blips and ease fits by source frame number, track.csv, sheet.png with numbered frames; measurement only)",
     "  reference measure-pixels --path <png | video --frames <n>> [--region x,y,w,h] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--gap 1] [--project-root <dir>]   (exact colours without averaging, small accents, ink bounding box, run lengths and gaps along rows and columns; prints, writes nothing)",
@@ -883,6 +884,19 @@ function directionCommand(parsed, root) {
     projectRoot: option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : undefined,
   });
   return { result, exitCode: result.status === "ready" ? 0 : 2 };
+}
+
+// The board: thumbnails, comparison page, captures and every hash in the receipt, then the preview check (#456).
+function directionBoardCommand(parsed, root) {
+  const changeRoot = changeRootFrom(parsed, root);
+  const capture = (html, output, width, height) => {
+    const args = ["--output", output, "--composition", html, "--width", String(width), "--height", String(height)];
+    for (const flag of ["--chrome", "--puppeteer-module"]) if (option(parsed, flag) !== null) args.push(flag, String(option(parsed, flag)));
+    runKernel("capture-composition.cjs", args, root, { timeout: 180000 });
+  };
+  const board = buildDirectionBoard(changeRoot, { artifact: option(parsed, "--artifact") || undefined, fixture: option(parsed, "--fixture"), capture });
+  const check = checkDirectionPreview(changeRoot, { artifact: option(parsed, "--artifact"), stage: "preview" });
+  return { result: { ...check, board }, exitCode: check.status === "ready" ? 0 : 2 };
 }
 
 // The roulette draw, so the second-to-style arithmetic and the ledger skip are not done by hand.
@@ -3134,7 +3148,7 @@ const COMMANDS = {
   adapter: { run: ({ parsed, root, action }) => adapterCommand(parsed, root, action) },
   adaptation: { run: ({ parsed, root, action }) => adaptationCommand(parsed, root, action) },
   foundation: { actions: { check: { run: ({ parsed, root }) => foundationCommand(parsed, root) } } },
-  direction: { actions: { check: { run: ({ parsed, root }) => directionCommand(parsed, root) }, draw: { run: ({ parsed }) => directionDrawCommand(parsed) } } },
+  direction: { actions: { check: { run: ({ parsed, root }) => directionCommand(parsed, root) }, board: { required: ["--change-root"], run: ({ parsed, root }) => directionBoardCommand(parsed, root) }, draw: { run: ({ parsed }) => directionDrawCommand(parsed) } } },
   playground: { actions: { check: { run: ({ parsed, root }) => playgroundCommand(parsed, root) } } },
   "runtime-review": {
     actions: {

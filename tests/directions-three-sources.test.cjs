@@ -258,7 +258,7 @@ test("the ask shows three captures with their cards, the board and the alternate
   reset();
   const root = project();
   toDirections(root);
-  assert.match(nextAction(root).instruction, /Stage 0[\s\S]*direction draw[\s\S]*thumbs\.html[\s\S]*dir-1\.html/);
+  assert.match(nextAction(root).instruction, /Stage 0[\s\S]*direction draw[\s\S]*dir-1\.html[\s\S]*direction board/);
   writeDirectionSet(root);
   const ask = nextAction(root);
   assert.equal(ask.type, "ask");
