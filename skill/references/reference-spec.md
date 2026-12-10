@@ -26,12 +26,71 @@ motion. Ordered windows are sampled, not every source frame. Watch the source at
 your host supports it; report whether that actually happened.
 
 Add `--shots` when the work follows the reference shot by shot (homage, remake, MAD). Segments
-then follow detected cuts instead of 2 s windows (`--cut-threshold`, default 0.18; `--min-shot`,
-default 0.25 s, merges flashes into the earlier shot). Every shot gets its first, middle and last
-decoded frame before the regular cadence, the overview shows one labelled frame per shot, and each
-shot carries its pixel-change summary and, when the source has sound, its onsets (with relative
-strength) and silences. Detected shots are candidates: they do not fill the confirmed `shots`
-inventory. A shot the budget cannot cover is named in the limitations with its rerun.
+then follow detected cuts instead of 2 s windows. Cuts are read from every decoded frame: a change
+at or above `--cut-threshold` (default 0.18, a mean luma change over 100) counts when it stands
+out from the changed frames around it, the hits of one wipe or glitch give one cut, and a flash
+that returns to the same picture gives none. `--min-shot` (default 0.25 s) merges closer cuts
+into the earlier shot. The frame budget follows the shot count (three frames per shot, 160 to 400
+without `--max-frames`): every shot keeps its middle frame over the whole source, then first and
+last frames go to the longest shots first. One limitation line names the shots that were cut short
+and the rerun that covers them. The overview shows one labelled frame per shot, and each shot
+carries its pixel-change summary, its picture `cadence` and, when the source has sound, its
+onsets (with relative strength) and silences. Detected shots are candidates: they do not fill the
+confirmed `shots` inventory.
+
+A cut inside sustained fast motion measures like the motion around it. Such strong changes, with
+flashes and cuts closer than `--min-shot`, are listed on their shot as `unresolvedChangesSec`
+and each gets a sampled frame. Read those places frame by frame before trusting the shot count.
+
+`cadence` counts the decoded frames that show a new picture and the spacing between them. A
+24 fps animation in a 60 fps stream changes every 2 or 3 frames (`contentFps` near 24); a count
+taken in stream frames then carries up to 3 frames of quantization. It describes pixel repetition,
+not the production frame rate of the artwork.
+
+### Frame-accurate timing and pixels
+
+For timing work (hold lengths, fades, a growing bar, a dissolve) sample at the source frame rate,
+not at a fixed lower rate: 10 fps drops a 1-frame black field and a 3-frame flash of 24 fps
+content. `reference track-video` follows named regions over every decoded frame of a range:
+
+```text
+designer-pipeline reference track-video --path reference/original.mp4 --output evidence/track-title --frames 14240-14400 --track word=615,400,689,61 --track bar=0,431,600,1 --ink 48
+```
+
+`--frames a-b` are source frame indices, the `sourceFrameIndex` of `analyze-video`; `--start`
+and `--end` in seconds name the same range. `--track name=x,y,w,h` is in source pixels and
+repeats; a 1x1 region is a pixel, height 1 a row, width 1 a column. Ink is luma at or above
+`--ink` (default 96), at or below it with `--dark-ink`, or within `--ink-tolerance` of
+`--ink-color`. The command writes `track.json` (per-frame colour, luma, ink count and ink edges;
+for each series its holds and changes by frame number), `track.csv` (one row per frame) and
+`sheet.png` (up to 60 frames, each labelled with its source frame number, probes outlined). Pick
+frame numbers from the sheet, then read the segments:
+
+- a hold is `--min-hold` or more frames within tolerance (default twice the picture spacing plus
+  one, at least 4); a change runs from the first frame that left a hold to the first frame of the
+  next, `frames` is their difference and 0 is a step; `contentFrames` gives the length in pictures
+  when the range is pulled down;
+- `blips` are short plateaus inside a change that stand out from both sides: a flash, a one-frame
+  black field, a three-frame band. A flash that interrupts a held value reads as a change from
+  that value back to itself with the flash as its blip;
+- `fit` names the standard easing and length closest to a change. An ease-out moves under a pixel
+  per frame near its end, so the frame where an edge stops comes before the end of the authored
+  curve; the fit recovers the length from the whole curve and is a description, not proof of how
+  the source was made.
+
+`reference measure-pixels` measures one PNG or one video frame without resampling:
+
+```text
+designer-pipeline reference measure-pixels --path reference/original.mp4 --frames 14346 --region 0,380,960,100 --ink 48 --gap 3
+```
+
+It prints the most frequent exact colours (a 1 px line keeps its colour), saturated accents
+counted at full resolution with their share (a colour under 1% of the frame is not averaged
+away), the ink bounding box and centre, and runs along columns and rows with their lengths and
+the gaps between them. Both commands convert to full-range RGB before cropping, so a single row
+works on 4:2:0 sources and limited-range black reads 0. They measure pixels; they add no
+observation, receipt or acceptance, and what an element is stays with the reader. Cite a measured
+number in `reference.md` with its command, frame numbers and region.
 
 Add `--study` when sound, edit rhythm or construction also matter. It writes a supplementary
 `study.json`, an audio excerpt and spectrogram when the source has sound, and separate audio/visual
