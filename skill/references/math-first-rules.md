@@ -54,8 +54,8 @@ Point `{ x, y }` in `polygon` (`[{ x, y }, ...]`, at least three vertices) by ra
 Protects: a pointer moving toward a submenu does not switch the parent item. Floating UI's
 `safePolygon` and Radix's grace area are polygons with the same 0.5 px buffer; keep their behaviour
 where the project already uses them, and use this function to state the polygon in a test.
-Class: Property (the geometry); the hover behaviour itself is Visual until a pointer-path test
-exists.
+Class: Property (the geometry). The hover behaviour is `hoverIntent`'s safe zone, below, whose tests
+run the source's three pointer paths; how it feels in the product stays Visual.
 
 ## `overshoot(zeta)`
 
@@ -94,6 +94,43 @@ Fix: reserve the largest state's size (render the heaviest state hidden in the s
 minimum size from `reserve`); do not clip the content.
 Class: Measured.
 
+## `cornerLoss(radius, halfHeight)`
+
+`r^2 * (1 - pi / 4) / halfHeight` with `r = min(radius, halfHeight)`: the mean width the two corners
+of one end take from what sits beside them, over the height `2 * halfHeight`. Each corner cuts
+`r^2 (1 - pi/4)` from its r-by-r square; a radius above the half height is read as the half height,
+which is what CSS leaves of `999px` on a box wider than tall. A full round end takes
+`halfHeight * (1 - pi / 4)`, about 0.215 of the half height. `0` for a negative or non-finite radius
+or a half height that is not above 0.
+
+Protects: a label beside a rounded end looks as far from the edge as it does on a square button.
+Source: Haz (@diegohaz), 2026-11-28 (H-01). Class: Property (the function against a sampled mean of
+the arc, `tests/room-model.test.cjs`).
+
+## `pillInsets({ py, px, lineHeight, capHeight, radius })`
+
+The insets of a one-line button with block padding `py` and inline padding `px` (px), from the same
+source's CSS. `radius` defaults to the round end. Returns `{ halfHeight, radius, labelEdge, iconEdge,
+gap }`:
+
+| Value | Formula | Use |
+| --- | --- | --- |
+| `halfHeight` | `py + lineHeight / 2` | half the button's height; the round end's radius |
+| `radius` | `min(radius, halfHeight)` | the corner the button really draws |
+| `labelEdge` | `cornerLoss(radius, halfHeight)` | extra `margin-inline` on the outer side of a label that is first or last |
+| `iconEdge` | `py - px` | `margin-inline` on the outer side of a 1lh icon that is first or last (negative when px > py) |
+| `gap` | `max(py, px - (lineHeight - capHeight) / 2)` | gap between icon and label |
+
+With `labelEdge` the mean space beside the label is `px`; with `iconEdge` the icon sits `py` from the
+top, the bottom and the end, and on a round end its centre is the arc's centre. In CSS: `--pill:
+calc(var(--py) + 0.5lh)`, `border-radius: var(--pill)` (not `999px`, which no calc can read), and
+`calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill))` for the label's edge. Zeros for input
+outside the domain (a negative padding, a line height not above 0, a cap height above the line).
+
+Undecided in the source, so not computed: a label of more than one line, an icon whose drawing does
+not fill its 1lh box, corners of unequal radius.
+Class: Property (`tests/room-model.test.cjs`); Visual for whether the button looks balanced.
+
 ## Selection and intent rules (`tools/rule-model/rule-model.cjs`)
 
 Seven more pure functions, from the vibedesign notes 002, 006, 009, 016, 017, 020, 025, 026 and 027.
@@ -111,7 +148,7 @@ right is Visual.
 | `chooseFeedback(input)` | `{ cause, need, irreversible, running, fieldError, lookOnly, matters }` | toast-status, toast-action, toast-progress, notification, inline, confirm-before, badge; `dismiss` `{ minMs, maxMs }` for a toast | 016 |
 | `chooseWait(input)` | `{ shape, durationMs, layoutKnown, hasData, iconMeansAction, highSuccess, easyToReverse, highCost, countable }` | none, spinner, skeleton, progress, optimistic, ai-answer, background, keep-previous; `timing` `{ showAfterMs: 300, minShownMs: 500 }` for a spinner or skeleton | 017 |
 | `chooseChoice(input)` | `{ question: "toggle" \| "value" \| "action" \| "one-of" \| "many-of", ... }` | switch, checkbox, select (with `search`), dropdown-menu, split-button, segmented, radio | 020 |
-| `hoverIntent(input)` | `{ type: "delay", size, warm }` or `{ type: "safe-zone", previous, pointer, parent, submenu, side, hoveredMs }` | `{ openMs, closeMs, rule }`, or `{ safe, switchNow, rule }` | 025, 002 |
+| `hoverIntent(input)` | `{ type: "delay", size, warm }` or `{ type: "safe-zone", previous, pointer, popover, restMs }` | `{ openMs, closeMs, rule }`, or `{ safe, switchNow, rule }` | 025, 002, H-02 |
 | `stagger(n, params)` | `{ kind: "book", intensity, pages, closing }` or `{ kind: "list", stepMs, cap }` | `{ delayMs, angleDeg, rule }` | 006, 027 |
 | `placeOverlay(anchor, overlay, viewport, options)` | rects in px; `options`: `stickyTop`, `stickyBottom`, `gap` (8), `edge` (16), `side`, `align` | `{ rect, side, steps: { flipped, shifted, limited }, hidden, rule }` | 026 |
 
@@ -122,9 +159,16 @@ Reading rules:
   needs a decision (question 1 says toast, question 2 says notification); a content wait whose layout
   is not known; three options that are neither short nor in need of a line.
 - `hoverIntent` delays are the notes' defaults (label 500, card 700/300, preview 900/400, cascade
-  220/360 with a 1200 ms dwell cap). The safe zone is the triangle from the pointer's previous
-  position to the submenu's near edge, within the last `min(90, max(56, 43% of the parent width))`
-  of the parent, with `insidePolygon`'s 0.5 px buffer; a pointer inside the submenu ends it.
+  220/360). The safe zone is the convex hull of the pointer's previous position and the popover's
+  four corners, redrawn on every move, with `insidePolygon`'s 0.5 px buffer: every straight path to
+  the popover stays inside wherever it opens, and a pointer that turns away is out at once. A pointer
+  that rests inside for 50 ms (`restMs`, time since the last move) lets the item under it respond;
+  50 ms is under the 55 ms (drag) and 96 ms (tap) that Deber et al. (CHI 2015) found noticeable on
+  indirect touch input. A pointer inside the popover ends it. The tests run the source's three
+  paths (diagonal across the next item, a stop on it, a wide link's end to its hover card) against
+  its four ways: no fix fails the diagonal and the hover card, a 500 ms close delay fails the stop,
+  a triangle to the two nearest corners fails the stop and the hover card. This replaces note 002's
+  triangle to the near edge, its 56-90 px reach and its 1200 ms dwell cap.
 - `stagger` opening delays do not decrease with the layer; closing runs in reverse and does not
   increase. `placeOverlay` flips, then shifts, then limits the height, inside the viewport less
   16 px and less the sticky bars; when neither side holds the overlay it keeps the preferred side

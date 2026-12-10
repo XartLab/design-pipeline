@@ -84,6 +84,47 @@ function innerRadius(outer, gap, min = 0) {
   return Math.max(outer - gap, min);
 }
 
+// ---------- rounded ends: what a corner takes from the content beside it ----------
+// Source: Haz (@diegohaz), "You (and Claude) have been styling pill buttons wrong all along",
+// 2026-11-28, https://x.com/diegohaz/status/2126399656791822658. The video's final CSS:
+// ".label { --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill)) }",
+// "--pill: calc(var(--py) + 0.5lh)", "--r: var(--pill)",
+// "gap: max(var(--py), var(--px) - (1lh - 1cap) / 2)", ".icon { --edge: calc(var(--py) - var(--px)) }",
+// applied as margin-inline-start on the first child and margin-inline-end on the last.
+// Undecided in the source: a label of more than one line (halfHeight is then not py + lh / 2), an
+// icon whose drawing does not fill its 1lh box, and unequal corner radii.
+
+// The mean width that the two corners of one end take from the content beside them, averaged over
+// the height 2 * halfHeight: each corner of radius r cuts r^2 (1 - pi/4) from its r-by-r square.
+// A radius above halfHeight is read as halfHeight, which is what CSS leaves of `999px` on a box
+// wider than tall.
+function cornerLoss(radius, halfHeight) {
+  if (!size(radius) || !finite(halfHeight) || halfHeight <= 0) return 0;
+  const r = Math.min(radius, halfHeight);
+  return (r * r * (1 - Math.PI / 4)) / halfHeight;
+}
+
+// Insets of a one-line button with padding py (block) and px (inline). `radius` defaults to the
+// source's full pill. labelEdge is the extra margin on the outer side of a label at an end, so the
+// mean space beside it is px; iconEdge is the margin on the outer side of a 1lh icon at an end, so
+// the icon sits py from the top, the bottom and the end; gap separates icon and label.
+const PILL_NEUTRAL = Object.freeze({ halfHeight: 0, radius: 0, labelEdge: 0, iconEdge: 0, gap: 0 });
+function pillInsets(input) {
+  const { py, px, lineHeight, capHeight, radius } = input !== null && typeof input === "object" ? input : {};
+  const valid = size(py) && size(px) && finite(lineHeight) && lineHeight > 0
+    && size(capHeight) && capHeight <= lineHeight && (radius === undefined || size(radius));
+  if (!valid) return { ...PILL_NEUTRAL };
+  const halfHeight = py + lineHeight / 2;
+  const r = Math.min(radius ?? halfHeight, halfHeight);
+  return {
+    halfHeight,
+    radius: r,
+    labelEdge: cornerLoss(r, halfHeight),
+    iconEdge: py - px,
+    gap: Math.max(py, px - (lineHeight - capHeight) / 2),
+  };
+}
+
 // ---------- paths: transitions measured by seeking ----------
 // A path is a list of samples in time order; a sample is a number or a list of numbers (the four
 // edges of a box). The distance between two samples is the largest difference of any coordinate.
@@ -194,4 +235,4 @@ function easesOut(timingFunction) {
   return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
 }
 
-module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, cornerLoss, pillInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };
