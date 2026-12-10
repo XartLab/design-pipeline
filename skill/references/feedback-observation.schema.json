@@ -33,7 +33,8 @@
         "capability-gap",
         "quality-gap",
         "documentation-gap",
-        "feature-request"
+        "feature-request",
+        "product-issue"
       ]
     },
     "severity": {"enum": ["low", "medium", "high", "critical"]},
@@ -41,6 +42,13 @@
     "title": {"type": "string", "minLength": 3, "maxLength": 180},
     "summary": {"type": "string", "minLength": 3, "maxLength": 4000},
     "skill": {"type": "string", "minLength": 1, "maxLength": 120},
+    "component": {"type": "string", "minLength": 1, "maxLength": 120},
+    "code": {"type": "string", "minLength": 1, "maxLength": 120},
+    "versions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"type": "string", "minLength": 1, "maxLength": 120}
+    },
     "route": {"enum": ["issue", "pr"]},
     "firstSeenAt": {"type": "string", "format": "date-time"},
     "lastSeenAt": {"type": "string", "format": "date-time"},

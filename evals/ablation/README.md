@@ -81,7 +81,7 @@ runner 改自 pstack-omp 的 `evals/run.mjs` 和 `evals/lib.mjs`：变体交替�
 | `taste-skill` | `references/taste-skill.md`、`vendor/taste-skill/` | Taste suite、Taste method | 无 |
 | `design-direction-library` | `references/design-direction-library.md`、`vendor/design-direction-library/`；清单换成空清单 | design direction library、direction library | `design-direction-library-core.cjs`、`directions-core.cjs` |
 | `anti-slop-rubric` | 细则 JSON 和 schema、`anti-slop-review.md` 和 schema、`anti-slop-evidence.schema.json`、`scripts/evaluate-anti-slop.cjs` | anti-slop review、anti-slop rubric、anti-slop gate | 无 |
-| `ui-craft` | `ui-craft-sources.md`、`impeccable-contract.md`、`impeccable-product-design.md`/`.json`，以及六个上游包 | Impeccable craft floor、Impeccable gate、Impeccable contract、UI craft rule/guide/precedence | `interaction-audit.cjs` |
+| `ui-craft` | `ui-craft-sources.md`、`impeccable-contract.md`、`impeccable-product-design.md`/`.json`、`refine-intents.md`，以及 UI 工艺的上游原文（`vendor/ibelick-skills/` 里只删 `fixing-accessibility` 目录） | Impeccable craft floor、Impeccable gate、Impeccable contract、UI craft rule/guide/precedence | `interaction-audit.cjs` |
 | `design-md-foundation` | `references/design-synthesis.md`、`scripts/check-design-foundation.cjs`、`scripts/advance-design-synthesis.cjs` | requirements-driven (DESIGN.md) synthesis | `design-synthesis-core.cjs`、`init-design-synthesis.cjs` |
 | `gemini-frontend-design` | `references/gemini-frontend-design.md`、`vendor/gemini-frontend-design/` | Gemini frontend design | 无 |
 

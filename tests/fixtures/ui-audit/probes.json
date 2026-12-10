@@ -11,7 +11,39 @@
       "alignGroups": [{ "selector": ".hero", "items": ".hero > *", "edge": "start" }],
       "radiusPairs": [{ "outer": ".media", "inner": ".media > .media-inner" }],
       "contentBoxes": [".card"],
-      "bodyText": [".hero p", ".card p"]
+      "bodyText": [".hero p", ".card p"],
+      "stateRooms": [{ "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "classes": ["is-selected"] }] }],
+      "feedbackEntry": { "selector": "[data-feedback-entry]", "panel": "[data-feedback-panel]" },
+      "overlays": [{ "trigger": ".toolbar .secondary", "overlay": "#plan-tip", "action": "click" }],
+      "scales": [
+        { "property": "gap", "values": [4, 8, 12, 16, 24], "selector": ".toolbar, .cards, .tabs" },
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar, .card, button" },
+        { "property": "border-radius", "values": [4, 8, 12], "selector": ".toolbar, .card, button" },
+        { "property": "transition-duration", "values": [100, 150, 250], "selector": "button" }
+      ],
+      "primaryZones": [
+        { "zone": ".toolbar", "primary": "button:not(.secondary)" },
+        { "zone": ".field", "primary": "button" }
+      ],
+      "neutralSurfaces": [{ "selector": ".toolbar, .card, .media, td", "maxChroma": 0.02 }],
+      "wrapText": [
+        { "selector": ".card h2", "expect": "balance" },
+        { "selector": ".card p", "expect": "pretty" }
+      ],
+      "headings": [{ "selector": ".card h2", "minLastLineChars": 2 }],
+      "touch": [
+        { "selector": "button", "expectTapHighlight": "none" },
+        { "selector": ".nav a" }
+      ],
+      "transitions": [
+        { "trigger": ".toolbar .secondary", "action": "click", "target": "#plan-tip", "neighbours": [".cards"], "maxStepPx": 5, "endShiftPx": 0, "requireEaseOut": true }
+      ],
+      "metamorphic": [
+        { "relation": "theme-invariant", "selector": ".card", "attribute": "data-theme", "values": ["light", "dark"] },
+        { "relation": "idempotent", "selector": ".card" },
+        { "relation": "text-fits", "selector": ".card h2", "texts": ["Starter plan for one team with a single product and a very long name", "这是一个很长很长的中文标签用来测试布局是否会溢出"], "container": ".card" },
+        { "relation": "density-ordered", "selector": ".toolbar button", "attribute": "data-density", "values": ["compact", "comfortable", "roomy"], "metric": "height" }
+      ]
     }
   },
   "violating": {
@@ -26,7 +58,49 @@
       "alignGroups": [{ "selector": ".group", "items": ".group > p", "edge": "start" }],
       "radiusPairs": [{ "outer": ".media", "inner": ".media > .media-inner" }],
       "contentBoxes": [".box"],
-      "bodyText": [".prose"]
+      "bodyText": [".prose"],
+      "stateRooms": [
+        { "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }] },
+        { "selector": ".no-such-tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }] }
+      ],
+      "feedbackEntry": { "selector": "[data-feedback-entry]", "panel": "[data-feedback-panel]" },
+      "overlays": [
+        { "trigger": ".toolbar button", "overlay": "#tip", "action": "click" },
+        { "trigger": ".toolbar button", "overlay": ".no-such-overlay", "action": "click" }
+      ],
+      "scales": [
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".toolbar" },
+        { "property": "padding", "values": [4, 8, 12, 16], "selector": ".no-such-scale" }
+      ],
+      "primaryZones": [
+        { "zone": ".group", "primary": "p" },
+        { "zone": ".tight", "primary": ".shifted" },
+        { "zone": ".no-such-zone", "primary": "p" }
+      ],
+      "neutralSurfaces": [
+        { "selector": ".tight", "maxChroma": 0.02 },
+        { "selector": ".no-such-surface", "maxChroma": 0.02 }
+      ],
+      "wrapText": [
+        { "selector": ".serif", "expect": "balance" },
+        { "selector": ".no-such-wrap", "expect": "pretty" }
+      ],
+      "headings": [
+        { "selector": ".orphan", "minLastLineChars": 2 },
+        { "selector": ".no-such-heading", "minLastLineChars": 2 }
+      ],
+      "touch": [
+        { "selector": ".states .pale", "expectTapHighlight": "none" },
+        { "selector": ".no-such-touch" }
+      ],
+      "transitions": [
+        { "trigger": ".toolbar button", "action": "click", "target": "#tip", "neighbours": [".group"], "maxStepPx": 5 },
+        { "trigger": ".toolbar button", "action": "click", "target": ".no-such-transition", "neighbours": [".group"], "maxStepPx": 5 }
+      ],
+      "metamorphic": [
+        { "relation": "theme-invariant", "selector": ".tight", "attribute": "data-theme", "values": ["light", "dense"] },
+        { "relation": "theme-invariant", "selector": ".no-such-metamorphic", "attribute": "data-theme", "values": ["light", "dense"] }
+      ]
     }
   },
   "undeclared": {

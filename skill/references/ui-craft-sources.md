@@ -16,15 +16,16 @@ Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interac
 | --- | --- |
 | `EM` | `vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` |
 | `MI/` | `vendor/make-interfaces-feel-better/upstream/skills/make-interfaces-feel-better/*.md` |
-| `FA` | `vendor/fixing-accessibility/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md` |
+| `FA` | `vendor/ibelick-skills/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md` |
 | `ID/` | `vendor/interface-discipline/upstream/skills/*/*.md` (domain skill, then file) |
 | `SC/` | `vendor/shadcn/upstream/skills/shadcn/rules/*.md` (only in a shadcn project) |
 
-Three more keys name upstream rule lists that are pinned but not vendored; the section cited after
-the key is a heading in that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines
-(`README.md` where the row says so; [record](web-interface-guidelines.md)). `BU` is
+Three more keys name pinned upstream rule lists; the section cited after the key is a heading in
+that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines (`README.md` where the row
+says so; [record](web-interface-guidelines.md)), which is not vendored. `BU` is
 `skills/baseline-ui/SKILL.md` of ibelick/skills and `FMP` is
-`skills/fixing-motion-performance/SKILL.md` of the same repository ([record](ibelick-ui-skills.md)).
+`skills/fixing-motion-performance/SKILL.md` of the same repository ([record](ibelick-ui-skills.md));
+both files ship in the `ibelick-skills` bundle for comparison.
 [Rule coverage](#rule-coverage) maps every rule of those lists to a row here.
 
 ## Measured audit
@@ -39,7 +40,7 @@ A token may raise a floor, never lower it below the WCAG values (24px targets, 4
 | `audit.font-family` | First computed family of visible text (code excluded) is a declared family | none; `thresholds.fonts` is required | `typography` families → `thresholds.fonts` | LA `font-family`; `ID/better-typography/choosing-fonts.md`, `MI/typography.md` |
 | `audit.font-loading` | No `document.fonts` face reports `error` | none | none | LA `font-loading`; `ID/better-typography/UPSTREAM-SKILL.md` (load intended weights) |
 | `audit.font-size` | Visible and generated text is at least `minFontPx`; with `fontSizes`, on that scale within 0.1px | 12px | `typography` scale → `thresholds.fontSizes`, `thresholds.minFontPx` | LA `font-size`; `ID/better-typography/spacing-and-sizing.md` |
-| `audit.tabular-numbers` | Digits 0-9 of declared numbers and inferred numeric cells render at equal advance within 0.5px | none | `declare.numbers` | LA `tabular-numbers`; `MI/typography.md`, `ID/better-typography/variable-fonts-and-opentype.md` |
+| `audit.tabular-numbers` | Digits 0-9 of declared numbers and inferred numeric cells render at equal advance within 0.5px | none | `declare.numbers` | LA `tabular-numbers`; `MI/typography.md`, `ID/better-typography/variable-fonts-and-opentype.md`; [math-first-rules.md](math-first-rules.md) (`digitRoom`) |
 | `audit.numeric-alignment` | Inferred numeric table cells align to the end edge | none | none | LA `numeric-alignment`; `ID/better-layout/grouping-and-alignment.md` |
 | `audit.text-contrast` | WCAG 2 ratio of visible and generated text over a resolved solid background (generated text over its own background, or the one behind its box, placed by its insets and margins); gradient, image, translucent, shadowed or overlapped paint, generated text that is transformed, relatively offset, sticky or unplaceable, even on its own background, and opacity, a filter or blending on the text or any ancestor, are `indeterminate` | 4.5:1; 3:1 at ≥24px or bold ≥18.67px | `colors` roles are what is measured; stricter targets → `thresholds.contrastNormal`, `contrastLarge` | LA `text-contrast`; `FA`, `ID/better-colors/contrast.md` |
 | `audit.root-background` | The root paints an opaque background color | none | `colors` background | LA `root-background` |
@@ -52,18 +53,29 @@ A token may raise a floor, never lower it below the WCAG values (24px targets, 4
 | `audit.control-inset` | Controls inside declared containers keep `minControlInsetPx` from each padding edge | 8px | `declare.controlContainers`; `spacing` → `thresholds.minControlInsetPx` | LA `control-inset`; `ID/better-layout/spacing-and-adaptivity.md` (inset from edges) |
 | `audit.layout-gap` | Visible children of declared stacks are at least `minLayoutGapPx` apart edge to edge, diagonals included | 8px | `declare.stacks`; `spacing` → `thresholds.minLayoutGapPx` | LA `layout-gap`; `ID/better-layout/grouping-and-alignment.md` (group with space) |
 | `audit.layout-alignment` | Items of a declared group share the start, center or end edge | 1px | `declare.alignGroups` | LA `layout-alignment`; `ID/better-layout/grouping-and-alignment.md` (shared edges) |
-| `audit.nested-radius` | Inner radius equals `max(0, outer - inset)` for declared pairs with even insets | 1px | `radius` tokens; `declare.radiusPairs` | LA `nested-radius`; `ID/better-ui/surfaces.md`, `MI/surfaces.md` |
+| `audit.nested-radius` | Inner radius equals `max(0, outer - inset)` for declared pairs with even insets | 1px | `radius` tokens; `declare.radiusPairs` | LA `nested-radius`; `ID/better-ui/surfaces.md`, `MI/surfaces.md`; [math-first-rules.md](math-first-rules.md) (`innerRadius`) |
 | `audit.line-length` | The widest rendered line of declared running text, divided by the width of `0` in its font (1ch), is at most `maxLineCh` | 80ch | `typography` measure → `thresholds.maxLineCh`; `declare.bodyText` | [reading sources](#reading-motion-and-state-sources); `ID/better-typography/spacing-and-sizing.md` |
 | `audit.line-height` | Declared running text has a line-height of at least `minLineHeight` times its font size (`normal` is measured from the font) | 1.3 | `typography` leading → `thresholds.minLineHeight`; `declare.bodyText` | [reading sources](#reading-motion-and-state-sources) |
 | `audit.heading-levels` | In document order, no heading (`h1`-`h6`, `role="heading"` with `aria-level`, screen-reader-only ones included; `hidden`, `display: none` and `aria-hidden` ones excluded) is more than one level below the heading before it | none | none | [reading sources](#reading-motion-and-state-sources); `FA` |
 | `audit.reduced-motion` | Loaded once with `prefers-reduced-motion: reduce` and once without, both read 1s after load: no content (text or media) visible without the preference at that moment is hidden under it by opacity 0, `visibility`, or a transform or clip that puts it out of view or to zero size, and no running animation or transition moves anything but opacity or color; motion on or inside `role="status"`, `role="progressbar"`, `role="alert"` or `aria-busy="true"` (spinners, progress, skeletons) is essential motion and exempt | 1s | none | [motion sources](#reading-motion-and-state-sources); `FA`, `ID/better-accessibility/motion-and-zoom.md` |
 | `audit.state-contrast` | With `:hover` and `:focus-visible` forced on every control (CDP `CSS.forcePseudoState`), text whose color or background color the state changes meets the text-contrast floors, and each focusable control shows a `:focus-visible` outline, ring, border or background change of at least `contrastFocus` against what it sits on (the browser's two-tone `outline-style: auto` ring passes). A state drawn with a filter, translucency or a gradient that cannot be measured is listed under `notMeasured` in the coverage and does not fail. `:active` is not measured: it lasts only as long as a press, and an unstyled link's `:active` is the browser's activelink red | 3:1 | `colors` roles; stricter → `thresholds.contrastFocus`, `contrastNormal`, `contrastLarge` | [state sources](#reading-motion-and-state-sources); `FA`, `ID/better-accessibility/focus-and-keyboard.md` |
 | `audit.motion-properties` | No element (the document element included), `::before` or `::after` has a timed `transition-property: all` or a timed transition of a layout property (`width`, `height`, the four insets, `margin`, `padding`, their longhands and logical forms); transitions are read from computed style, so one that never fires is still judged. No keyframe or script animation the document holds a second after load animates a layout property; no infinite one animates `filter` or `backdrop-filter` `blur()`; no infinite one is running on an element wholly outside the viewport at that reading (paused, or skipped by `content-visibility: auto`, passes; a loop on a pseudo-element, whose box cannot be read, is listed under `notMeasured` and does not fail). Motion on or inside `role="status"`, `role="progressbar"`, `role="alert"` or `aria-busy="true"` is exempt. `min-`/`max-` sizes, border widths and grid tracks are not judged | none | none | `BU` Animation; `FMP`; `WIG` Animation; [compositor cost](animation-opportunity-and-review.md#5-compositor-cost) |
+| `audit.state-room` | A declared control's box, and each direct child's, stay within `roomPx` across its declared states (transitions off, after fonts load); an element with a `transform` is indeterminate | 0.5px | `declare.stateRooms` | [math-first-rules.md](math-first-rules.md); not covered by Cumulative Layout Shift, which ignores shifts within 500 ms of input |
+| `audit.feedback-entry` | The declared entry for telling the maker about a problem exists, is visible, lies wholly inside the viewport, has nothing over its centre (`elementFromPoint`) and has an accessible name (aria-labelledby, aria-label, a button's value, an input's label, its content, then title); the declared panel, when it is in the document, holds at most one `required` or `aria-required="true"` control. It clicks nothing: reaching the entry in one click and the panel's wording stay review items | `boundsPx` 1px | `declare.feedbackEntry` | [feedback-loop.md](feedback-loop.md); the entry's size is `audit.target-size`'s |
+| `audit.overlay-room` | A declared overlay, after its trigger gets the declared action (`hover`, `focus` or `click`, sent as events from the page; transitions off), lies inside the viewport and overlaps no declared sticky bar by more than `roomPx`; a `transform` on the overlay or its trigger is indeterminate; a selector that matches nothing, or an overlay that never appears, fails | 0.5px | `declare.overlays` | [math-first-rules.md](math-first-rules.md) (`placeOverlay`); a CSS-only `:hover` is not sent by script and reads as not opened |
+| `audit.scale-adherence` | Every computed value of a declared property (`font-size`, `gap`, `padding`, `border-radius`, `transition-duration`) on the declared elements (all visible ones, or those under `selector`) lies within the tolerance of a step of the declared scale; `0`, `auto`, `normal`, percentages and units other than px (ms) are skipped; a finding names the longhands, the value, the nearest step (the lower on a tie) and the deviation. A selector that matches nothing fails. It reads computed style and changes nothing. The scale is the owner's: none is assumed, and the presets in `scales.json` apply only when a probe lists their values | 0.5px, 1ms | `declare.scales` | [math-first-rules.md](math-first-rules.md) (`snap`, `onScale`); the choice of scale is not judged |
+| `audit.primary-count` | Each visible declared zone holds exactly one visible match of its `primary` selector; none, or two or more, fails by the count. A zone, or a `primary`, that matches nothing fails | whole count | `declare.primaryZones` | [math-first-rules.md](math-first-rules.md) (Page style checks); reads the DOM only |
+| `audit.neutral-gray` | The OKLCH chroma of a declared surface's background colour and drawn border colours is at most the declared `maxChroma`; chroma is computed in the check from the computed sRGB colour, alpha is not composited, a transparent colour is skipped | the probe's `maxChroma` (no default) | `declare.neutralSurfaces` | [math-first-rules.md](math-first-rules.md) (Page style checks); hue is not read |
+| `audit.text-wrap` | The computed `text-wrap` of a declared element is the expected `balance` or `pretty` | exact match | `declare.wrapText` | [math-first-rules.md](math-first-rules.md) (Page style checks) |
+| `audit.last-line` | The last rendered line of a declared heading, placed character by character with a `Range`, holds at least `minLastLineChars` characters (graphemes, spaces not counted); a transform, a vertical writing mode, no rendered text or more than 2000 characters is indeterminate | the probe's `minLastLineChars` (no default) | `declare.headings` | [math-first-rules.md](math-first-rules.md) (Page style checks) |
+| `audit.touch-hover` | Every `:hover` rule that can restyle a declared element is inside `@media (hover: hover)` (read from the style sheets, nothing is hovered); with `expectTapHighlight: "none"`, `-webkit-tap-highlight-color` has alpha 0; a sheet from another http(s) origin is indeterminate | alpha 0 | `declare.touch` | [math-first-rules.md](math-first-rules.md) (Page style checks) |
+| `audit.transition-continuity` | A declared state change (`click`, `hover` or `focus`, sent as events from the page) starts an animation; the animations are paused and seeked to 0, 1/20, ... 1 of the longest end time and the declared boxes read at each (a transform is sampled, not refused); a box that changes needs an animation of a transform, a size or a position, not opacity alone; no neighbour steps more than `maxStepPx` between two moments; optionally the neighbours end `endShiftPx` away and unclipped, the transform origin is within `originMaxPx` of the anchor, entering curves ease out, the way back retraces within `retrace` px, and reversing half way steps no more than `maxStepPx`. Script-driven motion (no seekable animation), a transform left at the end of an origin reading and an unreadable easing are indeterminate; a selector that matches nothing fails | the probe's `maxStepPx` (no default); 0.5px for the end shift | `declare.transitions` | [math-first-rules.md](math-first-rules.md) (Path continuity); [ui-transition-rules.md](ui-transition-rules.md) (Measured parts); UC-03, UC-04, UC-05; the third check that changes the page (`audit.metamorphic` runs after it, last) |
+| `audit.metamorphic` | A declared relation holds between the page and itself under a change the probe names: `theme-invariant` (setting the root attribute to each value moves no match by more than the slack), `idempotent` (two reads, and a third two frames later, give the same boxes), `text-fits` (each of the probe's strings leaves every match inside its container and overlapping no sibling) and `density-ordered` (height, gap or padding never falls as the density gets roomier); a transform on a `text-fits` container, nested matches or an unreadable gap are indeterminate; a selector or container that matches nothing fails | 0.5px (`tolerances.roomPx`); the values and strings are the probe's | `declare.metamorphic` | [math-first-rules.md](math-first-rules.md) (Box relations); the fourth check that changes the page, last |
 
 `audit.font-family` and every check without a `declare` input always run; `thresholds.fonts` is
 required. The optional selector checks are `audit.tabular-numbers` (declared numbers, plus inferred
 numeric cells), `audit.content-overflow`, `audit.control-inset`, `audit.layout-gap`,
-`audit.layout-alignment`, `audit.nested-radius`, and `audit.line-length` and `audit.line-height`
+`audit.layout-alignment`, `audit.nested-radius`, `audit.state-room` (`declare.stateRooms`), `audit.feedback-entry` (`declare.feedbackEntry`), `audit.overlay-room` (`declare.overlays`), `audit.scale-adherence` (`declare.scales`), `audit.primary-count` (`declare.primaryZones`), `audit.neutral-gray` (`declare.neutralSurfaces`), `audit.text-wrap` (`declare.wrapText`), `audit.last-line` (`declare.headings`), `audit.touch-hover` (`declare.touch`), `audit.transition-continuity` (`declare.transitions`), `audit.metamorphic` (`declare.metamorphic`), and `audit.line-length` and `audit.line-height`
 (running text is a role only the author knows: labels, captions, table cells and hero lines are
 not). `audit.heading-levels`, `audit.reduced-motion`, `audit.state-contrast` and
 `audit.motion-properties` need no declaration and always run. A declared selector that matches nothing is a
@@ -184,7 +196,7 @@ Resolved conflicts:
   product density may waive; 48dp is not adopted.
 - Nested radius: compute concentric radii only when the layers share a visible, even inset of at
   most 24px; otherwise keep the component's radius tokens. `DESIGN.md` radius tokens fix the inner
-  radius the outer derives from.
+  radius the outer derives from. The arithmetic is `innerRadius` in [math-first-rules.md](math-first-rules.md).
 - CJK text: [cjk-typography.md](cjk-typography.md) overrides the Latin measure, line height,
   tracking and emphasis-weight rules for CJK text; Latin text keeps them.
 - Press feedback: immediate feedback is required, a press scale is optional per component; when
@@ -225,14 +237,16 @@ Resolved conflicts:
   [react-doctor.md](react-doctor.md).
 
 No source adds a gate, receipt field or CLI flag, or changes how Component Conformance and Visual
-Acceptance are reported. Vendored scripts, evals and agent metadata are never executed.
+Acceptance are reported. Vendored scripts, evals and agent metadata are never executed, except the
+one script the [ibelick skills guide](ibelick-skills.md#execution-boundary) names.
 
 ## Provenance
 
-Seven sources are pinned snapshots, each in a vendor directory named after it; all but
-`ui-perspective-shots` are inert:
+The sources below, except React Doctor and lintapple, are pinned snapshots; all but
+`ui-perspective-shots` are inert. Each bundle's
 `manifest.json` records the reviewed repository, revision, scope, license and per-file hashes,
-and `upstream/` holds the byte-preserved files.
+and its `upstream/` holds the byte-preserved files. `fixing-accessibility` is one skill folder of
+the `ibelick-skills` bundle; each of the others has a vendor directory named after it.
 
 ### emil-design-eng
 
@@ -268,7 +282,7 @@ then one of `typography.md`, `surfaces.md`, `animations.md`, `icons.md` or `perf
 ### fixing-accessibility
 
 Julien Thibeaut's prioritized accessibility rules:
-[`SKILL.md`](../vendor/fixing-accessibility/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md). Report
+[`SKILL.md`](../vendor/ibelick-skills/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md). Report
 through the interface-discipline accessibility domain, not its standalone report shape.
 
 ### shadcn
@@ -313,7 +327,8 @@ code, a `UC-` row, project or vendored text, `pending` with the issue that will 
 receipt field and not something a review records. The two record documents,
 [web-interface-guidelines.md](web-interface-guidelines.md) and
 [ibelick-ui-skills.md](ibelick-ui-skills.md), carry the pinned revision and the hash of the rule
-files; neither source is vendored, installed or fetched at run time.
+files. Neither source is installed or fetched at run time. The three ibelick rule files ship in
+the `ibelick-skills` bundle for comparison; Vercel's file is not vendored.
 
 Not adopted, with the governing rule: Title Case for headings and buttons (sentence case is the
 default, `ID/better-writing/UPSTREAM-SKILL.md`); `<link rel="preconnect">` for asset hosts (an

@@ -260,23 +260,6 @@
       "treeSha256": "93fddd17220fdd8e24e4a367b1af88473cc9ece56af17ce6eb524bcaa72caf63"
     },
     {
-      "id": "fixing-accessibility",
-      "kind": "vendored",
-      "repo": "https://github.com/ibelick/skills",
-      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-      "reviewedAt": "2026-12-06",
-      "bundle": "fixing-accessibility",
-      "importer": [
-        "scripts/import-ui-craft-sources.cjs",
-        "--name",
-        "fixing-accessibility",
-        "--source",
-        "{source}"
-      ],
-      "committedAt": "2026-12-04T09:41:04+01:00",
-      "treeSha256": "bc4375b2fce2417ccf354e00b08cc7365e7bd11cd3ce6b5d501ff82a7d15fcd4"
-    },
-    {
       "id": "free-font-list",
       "kind": "catalog-reference",
       "repo": "https://github.com/wordshub/free-font",
@@ -757,6 +740,23 @@
       ],
       "notice": "manifest",
       "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+    },
+    {
+      "id": "ibelick-skills",
+      "kind": "vendored",
+      "repo": "https://github.com/ibelick/skills",
+      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "reviewedAt": "2026-12-07",
+      "bundle": "ibelick-skills",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "ibelick-skills",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-12-04T09:41:04+01:00",
+      "treeSha256": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155"
     },
     {
       "id": "ibelick-ui-skills-rules",

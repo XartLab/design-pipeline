@@ -13,12 +13,14 @@
     <a href="#plans">Plans</a>
     <a href="#usage">Usage</a>
     <a href="#contact">Contact</a>
+    <a href="#feedback" data-feedback-entry>Report a problem</a>
   </nav>
 </header>
 <main class="stack">
   <section class="hero">
     <h1>Measure the page you ship <span class="ornament" aria-hidden="true">*</span></h1>
     <p>Every check runs in the real browser. Read the <a href="#usage">usage table</a> before you start.</p>
+    <div class="tabs"><span class="tab" data-label="Overview">Overview</span><span class="tab" data-label="Activity">Activity</span></div>
     <div class="toolbar">
       <button type="button">Start trial</button>
       <button type="button" class="secondary">Compare plans</button>
@@ -57,6 +59,14 @@
     </div>
   </form>
 </main>
+<form id="feedback" data-feedback-panel hidden aria-label="Report a problem">
+  <label for="what">What happened</label>
+  <input id="what" required>
+  <label for="reply">Email, if you want a reply</label>
+  <input id="reply" type="email">
+</form>
 <div class="offscreen" role="status">Plans updated</div>
+<div id="plan-tip" class="tip">Compare up to three plans side by side.</div>
+<script>document.querySelector(".toolbar .secondary").addEventListener("click", () => { document.getElementById("plan-tip").classList.add("open"); });</script>
 </body>
 </html>

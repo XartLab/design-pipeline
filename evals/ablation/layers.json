@@ -69,7 +69,7 @@
         "references/refine-intents.md",
         "vendor/emil-design-eng/",
         "vendor/make-interfaces-feel-better/",
-        "vendor/fixing-accessibility/",
+        "vendor/ibelick-skills/upstream/skills/fixing-accessibility/",
         "vendor/shadcn/",
         "vendor/playwright-cli/"
       ],
@@ -122,6 +122,30 @@
       "keptCode": [],
       "pointers": [
         "Gemini frontend design"
+      ]
+    },
+    {
+      "id": "math-first-checks",
+      "title": "Math-first checks (room, rule and scale models, measured audit codes' guidance, math-first rules)",
+      "remove": [
+        "references/math-first-rules.md",
+        "references/scales.json",
+        "tools/room-model/",
+        "tools/rule-model/",
+        "tools/scale-model/"
+      ],
+      "keptCode": [
+        {
+          "path": "scripts/interaction-audit.cjs",
+          "reason": "the measured page audit; also the eval's own measurement"
+        }
+      ],
+      "pointers": [
+        "math-first rules",
+        "math-first checks",
+        "scale model",
+        "room model",
+        "rule model"
       ]
     }
   ]

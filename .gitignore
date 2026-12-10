@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 __pycache__/
 .DS_Store
 *.exe
@@ -38,6 +38,8 @@ NUL
 
 # This tracked upstream source must survive personal *.bin ignore rules.
 !/skill/vendor/mengto-skills/upstream/agent-skills/game-combat/water-crystal-skill-vfx/demo/layout/layout.bin
+# MengTo/skills tracks compiled Python caches the manifest lists; the global __pycache__/ rule must not drop them.
+!/skill/vendor/mengto-skills/upstream/**/__pycache__/
 
 # Local tool state, not product source.
 /orca/

@@ -1,0 +1,197 @@
+"use strict";
+
+// Reference arithmetic for layout checks: the definitions are in references/math-first-rules.md.
+// No dependencies. An input outside a function's domain returns its neutral value (0 or false),
+// it never throws.
+
+const finite = (value) => typeof value === "number" && Number.isFinite(value);
+const size = (value) => finite(value) && value >= 0;
+const point = (value) => value !== null && typeof value === "object" && finite(value.x) && finite(value.y);
+const ZERO = Object.freeze({ digits: 0, minus: 0, separators: 0, point: 0 });
+const MAX_DECIMALS = 100;
+
+// The largest size among the states a slot can hold; an empty or malformed list reserves nothing.
+function reserve(sizes) {
+  if (!Array.isArray(sizes) || !sizes.every(size)) return 0;
+  return sizes.reduce((largest, value) => Math.max(largest, value), 0);
+}
+
+// Digits in the integer part of |value| after rounding half up to `decimals` places. The rounding
+// works on the shortest decimal string of the number, which is what Intl.NumberFormat formats, so
+// 9.995 at two places carries into a third integer digit exactly as the formatted text does.
+function roundedIntegerDigits(value, decimals) {
+  const [mantissa, exponent = "0"] = Math.abs(value).toExponential().split("e");
+  const digits = mantissa.replace(".", "").replace(/0+$/, "") || "0";
+  if (digits === "0") return 1;
+  const integer = Number(exponent) + 1; // digits of the integer part; 0 or less for values below 1
+  const kept = integer + decimals; // significant digits that survive the rounding
+  if (kept < 0) return 1;
+  const carries = kept < digits.length && digits[kept] >= "5" && /^9*$/.test(digits.slice(0, kept));
+  return Math.max(1, integer + (carries ? 1 : 0));
+}
+
+function glyphCounts(value, decimals, grouping) {
+  const integer = roundedIntegerDigits(value, decimals);
+  return {
+    digits: integer + decimals,
+    minus: value < 0 || Object.is(value, -0) ? 1 : 0,
+    separators: grouping ? Math.floor((integer - 1) / 3) : 0,
+    point: decimals > 0 ? 1 : 0,
+  };
+}
+
+// Glyph counts of the widest text a number column shows between `min` and `max`, per endpoint,
+// formatted as en-US with signDisplay "auto". The caller multiplies each count by the measured
+// glyph width and takes the larger of the two endpoints.
+function digitRoom(min, max, { decimals = 0, grouping = true } = {}) {
+  const valid = finite(min) && finite(max) && min <= max
+    && Number.isInteger(decimals) && decimals >= 0 && decimals <= MAX_DECIMALS;
+  if (!valid) return { low: { ...ZERO }, high: { ...ZERO } };
+  const group = grouping !== false;
+  return { low: glyphCounts(min, decimals, group), high: glyphCounts(max, decimals, group) };
+}
+
+function distanceToSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+// Ray casting, or within `buffer` px of an edge. A triangle is the three-vertex polygon.
+function insidePolygon(p, polygon, buffer = 0.5) {
+  if (!point(p) || !Array.isArray(polygon) || polygon.length < 3 || !polygon.every(point) || !size(buffer)) return false;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    if (distanceToSegment(p, a, b) <= buffer) return true;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+// Peak overshoot of a damped spring's step response from rest, as a fraction of the step.
+function overshoot(zeta) {
+  if (!finite(zeta) || zeta < 0 || zeta >= 1) return 0;
+  return Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta));
+}
+
+// The inner corner of a surface inset by `gap` inside a corner of radius `outer`.
+function innerRadius(outer, gap, min = 0) {
+  if (!size(outer) || !size(gap) || !size(min)) return 0;
+  return Math.max(outer - gap, min);
+}
+
+// ---------- paths: transitions measured by seeking ----------
+// A path is a list of samples in time order; a sample is a number or a list of numbers (the four
+// edges of a box). The distance between two samples is the largest difference of any coordinate.
+
+const sampleOf = (value) => finite(value) || (Array.isArray(value) && value.length > 0 && value.every(finite));
+const coordinates = (value) => (Array.isArray(value) ? value : [value]);
+const isPath = (list) => Array.isArray(list) && list.length > 0 && list.every(sampleOf)
+  && list.every((sample) => coordinates(sample).length === coordinates(list[0]).length);
+const distance = (a, b) => coordinates(a).reduce((largest, value, at) => Math.max(largest, Math.abs(value - coordinates(b)[at])), 0);
+
+// The largest step between neighbouring samples of a path, the index of the later sample of that step
+// (the first one on a tie), and whether it is within `maxStepPx`. A path of fewer than two samples,
+// mixed sample sizes or a bad limit cannot be judged: it does not pass.
+function stepContinuity(samples, maxStepPx) {
+  const neutral = { ok: false, step: 0, index: -1 };
+  if (!isPath(samples) || samples.length < 2 || !size(maxStepPx)) return neutral;
+  let step = distance(samples[0], samples[1]);
+  let index = 1;
+  for (let at = 2; at < samples.length; at += 1) {
+    const next = distance(samples[at - 1], samples[at]);
+    if (next > step) { step = next; index = at; }
+  }
+  return { ok: step <= maxStepPx, step, index };
+}
+
+// How far the end state sits from the start state: after - before, signed (a height gained is positive).
+function endShift(before, after) {
+  return finite(before) && finite(after) ? after - before : 0;
+}
+
+// Whether a path run backwards is the path run forwards: sample k of `backward` against sample n-1-k of
+// `forward`, every coordinate within `tolerancePx`. Both paths must be equally long.
+function retraces(forward, backward, tolerancePx) {
+  if (!isPath(forward) || !isPath(backward) || forward.length !== backward.length || coordinates(forward[0]).length !== coordinates(backward[0]).length || !size(tolerancePx)) return false;
+  return forward.every((sample, at) => distance(sample, backward[forward.length - 1 - at]) <= tolerancePx);
+}
+
+// ---------- boxes: one page compared with itself ----------
+// A box is { left, top, right, bottom } (what getBoundingClientRect reads) with right >= left and
+// bottom >= top; a tolerance is 0 or more and has no default, the caller passes the slack it accepts.
+
+const box = (value) => value !== null && typeof value === "object" && finite(value.left) && finite(value.top) && finite(value.right) && finite(value.bottom) && value.right >= value.left && value.bottom >= value.top;
+const EDGES = ["left", "top", "right", "bottom"];
+
+// Whether every edge of `b` is within `tol` of the same edge of `a`. A bad box or tolerance is false.
+function rectsEqual(a, b, tol) {
+  if (!box(a) || !box(b) || !size(tol)) return false;
+  return EDGES.every((edge) => Math.abs(a[edge] - b[edge]) <= tol);
+}
+
+// The area of the intersection of two boxes; 0 when they are apart or only touch, and for a bad box.
+function overlapArea(a, b) {
+  if (!box(a) || !box(b)) return 0;
+  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  return width > 0 && height > 0 ? width * height : 0;
+}
+
+// Whether `inner` lies inside `outer` grown by `tol` on every edge. A bad box or tolerance is false.
+function containsRect(outer, inner, tol) {
+  if (!box(outer) || !box(inner) || !size(tol)) return false;
+  return inner.left >= outer.left - tol && inner.top >= outer.top - tol && inner.right <= outer.right + tol && inner.bottom <= outer.bottom + tol;
+}
+
+// Whether the values never fall more than `tol` below the largest value before them (the running
+// maximum, so a slow drift of many small drops is not forgiven). One value is ordered; an empty
+// list, a value that is not finite or a bad tolerance is false.
+function orderedNonDecreasing(values, tol) {
+  if (!Array.isArray(values) || !values.length || !values.every(finite) || !size(tol)) return false;
+  let largest = values[0];
+  for (const next of values) {
+    if (next < largest - tol) return false;
+    if (next > largest) largest = next;
+  }
+  return true;
+}
+
+const KEYWORDS = Object.freeze({
+  linear: [0, 0, 1, 1],
+  ease: [0.25, 0.1, 0.25, 1],
+  "ease-in": [0.42, 0, 1, 1],
+  "ease-out": [0, 0, 0.58, 1],
+  "ease-in-out": [0.42, 0, 0.58, 1],
+});
+const NUMBER = "[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?";
+const BEZIER = new RegExp(`^cubic-bezier\\(\\s*(${NUMBER})\\s*,\\s*(${NUMBER})\\s*,\\s*(${NUMBER})\\s*,\\s*(${NUMBER})\\s*\\)$`, "i");
+
+// dy/dx of the curve as t approaches an end, from the first control-point difference that is not zero.
+function endSlope(differences) {
+  const [x, y] = differences.find(([dx, dy]) => dx !== 0 || dy !== 0);
+  return x === 0 ? (y > 0 ? Infinity : -Infinity) : y / x;
+}
+
+// Whether a CSS timing function starts faster than it ends: the speed (progress per unit of time) at
+// time 0 is above the speed at time 1, from the slopes of the first and last control-point legs of
+// its cubic-bezier. `ease`, `ease-out` and bezier curves written so qualify; `linear`, `ease-in`, a
+// symmetric `ease-in-out`, steps, `linear()` and anything not read are false.
+function easesOut(timingFunction) {
+  if (typeof timingFunction !== "string") return false;
+  const text = timingFunction.trim().toLowerCase();
+  const points = KEYWORDS[text] || (BEZIER.exec(text) || []).slice(1).map(Number);
+  if (points.length !== 4 || !points.every(finite) || points[0] < 0 || points[0] > 1 || points[2] < 0 || points[2] > 1) return false;
+  const [x1, y1, x2, y2] = points;
+  const start = endSlope([[x1, y1], [x2 - x1, y2 - y1], [1 - x2, 1 - y2]]);
+  const end = endSlope([[1 - x2, 1 - y2], [x2 - x1, y2 - y1], [x1, y1]]);
+  if (start === end) return false;
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return start > end;
+  return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
+}
+
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };

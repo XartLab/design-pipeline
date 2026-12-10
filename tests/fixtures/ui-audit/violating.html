@@ -52,8 +52,23 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 /* audit.nested-radius (declared .media): 16px - 4px inset should give 12px, not 16px. */
 .media { margin: 0 0 16px; padding: 4px; border-radius: 16px; background: #e4e4e7; }
 .media-inner { padding: 8px; border-radius: 16px; background: #fff; }
+/* audit.state-room (declared .tab): the selected tab turns heavy and grows. */
+.tabs { display: flex; gap: 16px; margin: 0 0 16px; }
+.tab { font-weight: 400; }
+.tab[data-state="selected"] { font-weight: 800; }
+/* audit.feedback-entry (declared [data-feedback-entry]): an icon-only entry with no name, and a panel that
+   asks for two things. */
+.fb { position: fixed; right: 8px; bottom: 8px; width: 40px; height: 40px; min-height: 0; padding: 0; }
+/* audit.overlay-room (declared: the Edge button opens #tip): placed from the right edge of the window, so it lies outside. */
+#tip { position: fixed; left: 100%; top: 120px; width: 200px; }
 /* audit.layout-gap (declared .tight) */
 .tight p { margin: 0; }
+/* audit.neutral-gray (declared .tight): a blue-tinted surface where a neutral grey was meant. */
+.tight { background: #e0ecff; }
+/* audit.metamorphic (declared .tight): the dense theme adds padding, so the box moves when the theme changes. */
+[data-theme="dense"] .tight { padding: 12px; }
+/* audit.last-line (declared .orphan): a break leaves one character on the last line. */
+.orphan { margin: 0 0 16px; }
 /* audit.line-length and audit.line-height (declared .prose): 1100px lines set solid. */
 .prose { width: 1100px; margin: 0 0 16px; line-height: 1.1; }
 /* audit.heading-levels: the h3 follows the h1. */
@@ -97,6 +112,8 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <div class="group"><p>Start edge</p><p class="shifted">Shifted item</p></div>
   <div class="media"><div class="media-inner">Inner surface</div></div>
   <div class="tight"><p>One</p><p>Two</p></div>
+  <p class="orphan">Words before the break<br>a</p>
+  <div class="tabs"><span class="tab">Overview</span><span class="tab">Activity</span></div>
   <p class="prose">Running text set in a block eleven hundred pixels wide holds far more than eighty characters on each of its lines, and its leading is set solid, so the eye loses the next line on the way back.</p>
   <h3 class="skipped">A heading two levels down</h3>
   <p class="reveal">Text that only an animation reveals</p>
@@ -106,6 +123,10 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <p class="grow">Transitions its height</p>
   <p class="glow">Blurs without end</p>
   <p class="far"><span class="spin">Turning below the fold</span></p>
+  <button type="button" class="fb" data-feedback-entry></button>
+  <form data-feedback-panel hidden><input required aria-label="What happened"><input aria-required="true" aria-label="Where"></form>
 </main>
+<div id="tip" hidden>Opens past the right edge of the window</div>
+<script>document.querySelector(".toolbar button").addEventListener("click", () => { document.getElementById("tip").hidden = false; });</script>
 </body>
 </html>

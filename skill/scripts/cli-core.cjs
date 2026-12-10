@@ -169,8 +169,8 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list"]);
-const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink"]);
+const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
@@ -181,12 +181,13 @@ const KNOWN_OPTIONS = new Set([
   "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
   "--outcome", "--path", "--plan", "--probe", "--provider", "--provider-cli-path", "--query", "--receipt", "--registry", "--repository", "--request", "--review", "--root", "--route", "--severity", "--sidecar", "--skill",
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
-  "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--by", "--page-review", "--until", "--assisted-by", "--tradeoff", "--revision", "--affects",
+  "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--tradeoff", "--revision", "--affects",
   "--spec", "--stills", "--ffmpeg", "--ffprobe", "--medium", "--second", "--pool", "--east-pool",
   "--family", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
+  "--component", "--code", "--app-version", "--report",
   "--generator", "--seed", "--reference",
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
@@ -464,7 +465,9 @@ function publicHelp() {
     "  fonts refresh [--source <id> --revision <commit>|head] [--output <file>] [--discover]   (re-measure the pinned sources by HTTP range; default output is the user cache)",
     "  change init|resume|advance|migrate|repair",
     "  foundation check [--kind design|motion|all] | direction check | direction draw --medium web|ppt|info|app [--second 0-59] [--pool <numbers>] [--east-pool <numbers>]   (the roulette: S % count + 1 in the medium's section and S % 12 + 1 in east, past styles the ledger's last three deliveries used) | playground check | reference check|resolve | reconstruction check | scene check",
-    "  reference analyze-video --path <video> --output <new-dir> [--project-root <dir>] [--start sec --end sec --fps 12 --max-frames 400] [--study] [--shots [--cut-threshold 0.18] [--min-shot 0.25]]   (decoded timed windows; observations pending; --study adds study.json with audio and cut-grid candidates; --shots segments by detected shot with per-shot frames, motion and sound events)",
+    "  reference analyze-video --path <video> --output <new-dir> [--project-root <dir>] [--start sec --end sec --fps 12 --max-frames 400] [--study] [--shots [--cut-threshold 0.18] [--min-shot 0.25]]   (decoded timed windows; observations pending; --study adds study.json with audio and cut-grid candidates; --shots segments by detected shot with per-shot frames, motion, sound events and picture cadence; the frame budget follows the shot count)",
+    "  reference track-video --path <video> --output <new-dir> (--frames <a-b> | --start sec --end sec) --track <name=x,y,w,h> [--track ...] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--min-hold <frames>] [--project-root <dir>]   (follows pixels, rows, columns or regions frame by frame at the source rate: track.json with holds, changes, blips and ease fits by source frame number, track.csv, sheet.png with numbered frames; measurement only)",
+    "  reference measure-pixels --path <png | video --frames <n>> [--region x,y,w,h] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--gap 1] [--project-root <dir>]   (exact colours without averaging, small accents, ink bounding box, run lengths and gaps along rows and columns; prints, writes nothing)",
     "  reference extract --url <http(s) page> --output <dir> [--target-id <id>] [--width 1440 --height 900] [--replace]   (deterministic palette, type scale and spacing from computed styles: extraction.json, palette-evidence.json (status pending; DOM source ready, raster pending) and design-md-draft.md; a challenge or block page exits 1 REFERENCE_BLOCKED, an HTTP 4xx/5xx page REFERENCE_HTTP_STATUS, a page that renders nothing REFERENCE_EMPTY)",
     "  project inspect [--project-root <dir>] [--scope <relative-dir>] [--query <brief>] [--write --output project-analysis.json]   (read-only source evidence)",
     "  runtime-review build --change-root <dir> --manifest <file> [--root <workspace>] [--json]",
@@ -1099,6 +1102,12 @@ function referenceExtractCommand(parsed, root) {
 function analysisRoot(parsed, root) {
   return option(parsed, "--change-root") ? changeRootFrom(parsed, root)
     : option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : root;
+}
+
+// One ink rule per measurement: luma at or above --ink, at or below it with --dark-ink, or near --ink-color.
+function inkOptions(parsed) {
+  const value = name => option(parsed, name) === null ? undefined : Number(option(parsed, name));
+  return { threshold: value("--ink"), dark: option(parsed, "--dark-ink") === true, color: option(parsed, "--ink-color"), tolerance: value("--ink-tolerance") };
 }
 
 function projectInspectCommand(parsed, root) {
@@ -3151,6 +3160,15 @@ const COMMANDS = {
         const result = option(parsed, "--study") === true
           ? require("../tools/art-motion/reference.cjs").analyzeReference(analysisRoot(parsed, root), options)
           : require("./reference-video-core.cjs").analyzeVideo(analysisRoot(parsed, root), options);
+        return { result, exitCode: 0 };
+      } },
+      "track-video": { required: ["--path", "--output"], run: ({ parsed, root }) => {
+        const number = name => option(parsed, name) === null ? {} : { [{ "--start": "startSec", "--end": "endSec", "--min-hold": "minHold" }[name]]: Number(option(parsed, name)) };
+        const result = require("./reference-frames-core.cjs").trackVideo(analysisRoot(parsed, root), { path: option(parsed, "--path"), output: option(parsed, "--output"), tracks: optionList(parsed, "--track"), ...(option(parsed, "--frames") === null ? {} : { frames: option(parsed, "--frames") }), ...number("--start"), ...number("--end"), ...number("--min-hold"), ink: inkOptions(parsed) });
+        return { result, exitCode: 0 };
+      } },
+      "measure-pixels": { required: ["--path"], run: ({ parsed, root }) => {
+        const result = require("./reference-frames-core.cjs").measurePixels(analysisRoot(parsed, root), { path: option(parsed, "--path"), ...(option(parsed, "--frames") === null ? {} : { frames: option(parsed, "--frames") }), ...(option(parsed, "--region") === null ? {} : { region: option(parsed, "--region") }), ...(option(parsed, "--gap") === null ? {} : { gap: Number(option(parsed, "--gap")) }), ink: inkOptions(parsed) });
         return { result, exitCode: 0 };
       } },
     },

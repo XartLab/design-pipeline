@@ -86,6 +86,17 @@ const AUDIT_CODES = Object.freeze([
   "audit.reduced-motion",
   "audit.state-contrast",
   "audit.motion-properties",
+  "audit.state-room",
+  "audit.feedback-entry",
+  "audit.overlay-room",
+  "audit.scale-adherence",
+  "audit.primary-count",
+  "audit.neutral-gray",
+  "audit.text-wrap",
+  "audit.last-line",
+  "audit.touch-hover",
+  "audit.transition-continuity",
+  "audit.metamorphic",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -100,6 +111,17 @@ const DECLARATIONS = Object.freeze({
   "audit.nested-radius": "declare.radiusPairs",
   "audit.line-length": "declare.bodyText",
   "audit.line-height": "declare.bodyText",
+  "audit.state-room": "declare.stateRooms",
+  "audit.feedback-entry": "declare.feedbackEntry",
+  "audit.overlay-room": "declare.overlays",
+  "audit.scale-adherence": "declare.scales",
+  "audit.primary-count": "declare.primaryZones",
+  "audit.neutral-gray": "declare.neutralSurfaces",
+  "audit.text-wrap": "declare.wrapText",
+  "audit.last-line": "declare.headings",
+  "audit.touch-hover": "declare.touch",
+  "audit.transition-continuity": "declare.transitions",
+  "audit.metamorphic": "declare.metamorphic",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -118,14 +140,42 @@ const AUDIT_DEFAULTS = Object.freeze({
   minLineHeight: 1.3,
   fonts: Object.freeze([]),
   fontSizes: Object.freeze([]),
-  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005 }),
+  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 }),
 });
 
 const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"];
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic"];
+const MIN_ROOM_STATES = 2;
+const MAX_ROOM_STATES = 8;
+const MAX_STATE_ROOMS = 20;
+const MAX_OVERLAYS = 20;
+const MAX_OVERLAY_STICKY = 4;
+const OVERLAY_ACTIONS = ["hover", "focus", "click"];
+const MAX_TRANSITIONS = 10;
+const MAX_TRANSITION_NEIGHBOURS = 6;
+const TRANSITION_ACTIONS = ["click", "hover", "focus"];
+const MAX_METAMORPHIC = 20;
+const MAX_VARIATION_VALUES = 8;
+const MAX_VARIATION_TEXTS = 8;
+const METAMORPHIC_RELATIONS = ["theme-invariant", "idempotent", "text-fits", "density-ordered"];
+const DENSITY_METRICS = ["height", "gap", "padding"];
+// The keys each relation takes beyond `relation` itself; every one of them is required.
+const METAMORPHIC_KEYS = Object.freeze({
+  "theme-invariant": ["selector", "attribute", "values"],
+  idempotent: ["selector"],
+  "text-fits": ["selector", "texts", "container"],
+  "density-ordered": ["selector", "attribute", "values", "metric"],
+});
+const MAX_SCALES = 10;
+const MAX_SCALE_VALUES = 64;
+const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
+const MAX_STYLE_ENTRIES = 20;
+const WRAP_EXPECTS = ["balance", "pretty"];
+const TAP_HIGHLIGHT_EXPECTS = ["none"];
+const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const MAX_VIEWPORTS = 8;
 const MAX_VIEWPORT_PX = 4096;
@@ -150,6 +200,17 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.nested-radius": "Declare rounded surfaces nested in rounded surfaces in declare.radiusPairs as {\"outer\", \"inner\"}.",
   "audit.line-length": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.line-height": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
+  "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
+  "audit.feedback-entry": "Declare the entry a person uses to tell the maker about a problem in declare.feedbackEntry as {\"selector\", \"panel\"}; panel, the form it opens, is optional.",
+  "audit.overlay-room": "Declare overlays (menus, tooltips, popovers) that must open inside the viewport in declare.overlays as {\"trigger\", \"overlay\", \"action\": \"hover\" | \"focus\" | \"click\", \"sticky\": [fixed bars]}; sticky is optional.",
+  "audit.primary-count": "Declare the zones that hold one main action in declare.primaryZones as {\"zone\", \"primary\"}: the zone's selector, and the selector of the primary controls inside it.",
+  "audit.neutral-gray": "Declare the neutral surfaces in declare.neutralSurfaces as {\"selector\", \"maxChroma\"}; maxChroma, the largest OKLCH chroma a neutral may have, is the owner's number and has no default.",
+  "audit.text-wrap": "Declare the text whose line breaks are balanced in declare.wrapText as {\"selector\", \"expect\": \"balance\" | \"pretty\"}.",
+  "audit.last-line": "Declare the headings whose last line must not be an orphan in declare.headings as {\"selector\", \"minLastLineChars\"}; the minimum is the owner's number and has no default.",
+  "audit.touch-hover": "Declare the controls whose hover must be for a mouse only in declare.touch as {\"selector\", \"expectTapHighlight\": \"none\"}; expectTapHighlight is optional.",
+  "audit.transition-continuity": "Declare the state changes whose motion must be continuous in declare.transitions as {\"trigger\", \"action\": \"click\" | \"hover\" | \"focus\", \"target\", \"neighbours\": [selectors], \"maxStepPx\"}; maxStepPx, the largest step a neighbour may take between two of the 20 sampled moments, is the owner's number and has no default. endShiftPx, anchor with originMaxPx, requireEaseOut, and reverse with retrace (a tolerance in px) switch further measurements on.",
+  "audit.metamorphic": "Declare the relations a page must keep against itself in declare.metamorphic as {\"relation\": \"theme-invariant\", \"selector\", \"attribute\", \"values\": [two or more]}, {\"relation\": \"idempotent\", \"selector\"}, {\"relation\": \"text-fits\", \"selector\", \"texts\": [strings], \"container\"} or {\"relation\": \"density-ordered\", \"selector\", \"attribute\", \"values\": [most compact first], \"metric\": \"height\" | \"gap\" | \"padding\"}; the attribute values and the texts are the probe's own, and the audit invents none.",
+  "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -281,11 +342,171 @@ function validateAuditProbe(probe, context = {}) {
           if (Object.hasOwn(pair, "inner")) selector(pair.inner, `${path}.inner`);
         });
       }
+      if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
+      if (Object.hasOwn(declare, "feedbackEntry")) {
+        const entry = declare.feedbackEntry;
+        if (!isObject(entry)) error(".declare.feedbackEntry", "must be { \"selector\", \"panel\" }");
+        else {
+          if (!Object.hasOwn(entry, "selector")) error(".declare.feedbackEntry", "is missing selector");
+          unknown(entry, ["selector", "panel"], ".declare.feedbackEntry");
+          if (Object.hasOwn(entry, "selector")) selector(entry.selector, ".declare.feedbackEntry.selector");
+          if (Object.hasOwn(entry, "panel")) selector(entry.panel, ".declare.feedbackEntry.panel");
+        }
+      }
+      if (Object.hasOwn(declare, "overlays")) validateOverlays(declare.overlays, error, selector, unknown);
+      if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
+      if (Object.hasOwn(declare, "transitions")) validateTransitions(declare.transitions, error, selector, unknown);
+      if (Object.hasOwn(declare, "metamorphic")) validateMetamorphic(declare.metamorphic, error, selector, unknown);
+      validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
   if (probe.stress !== undefined) validateStress(probe.stress, error);
   return errors;
+}
+
+// declare.stateRooms: { selector, states } entries; the first state is the baseline and sets nothing.
+function validateStateRooms(rooms, error, selector, unknown) {
+  if (!Array.isArray(rooms) || !rooms.length || rooms.length > MAX_STATE_ROOMS) return error(".declare.stateRooms", `must be a list of 1 to ${MAX_STATE_ROOMS} { "selector", "states" }`);
+  rooms.forEach((room, index) => {
+    const path = `.declare.stateRooms[${index}]`;
+    if (!isObject(room)) return error(path, "must be { \"selector\", \"states\" }");
+    for (const key of ["selector", "states"]) if (!Object.hasOwn(room, key)) error(path, `is missing ${key}`);
+    unknown(room, ["selector", "states"], path);
+    if (Object.hasOwn(room, "selector")) selector(room.selector, `${path}.selector`);
+    if (!Object.hasOwn(room, "states")) return;
+    if (!Array.isArray(room.states) || room.states.length < MIN_ROOM_STATES || room.states.length > MAX_ROOM_STATES) return error(`${path}.states`, `must list ${MIN_ROOM_STATES} to ${MAX_ROOM_STATES} states`);
+    const names = new Set();
+    room.states.forEach((state, at) => {
+      const where = `${path}.states[${at}]`;
+      if (!isObject(state)) return error(where, "must be { \"name\", \"attributes\", \"classes\" }");
+      unknown(state, ["name", "attributes", "classes"], where);
+      if (!nonEmpty(state.name)) error(`${where}.name`, "must be a non-empty string");
+      else if (names.has(state.name)) error(`${where}.name`, `repeats the state name ${state.name}`);
+      else names.add(state.name);
+      if (at === 0 && (Object.hasOwn(state, "attributes") || Object.hasOwn(state, "classes"))) error(where, "is the baseline and sets nothing: move attributes and classes to a later state");
+      if (Object.hasOwn(state, "attributes")) {
+        if (!isObject(state.attributes)) error(`${where}.attributes`, "must be an object of attribute names to string values");
+        else for (const [name, value] of Object.entries(state.attributes)) {
+          if (!ATTRIBUTE_NAME.test(name)) error(`${where}.attributes.${name}`, "is not an attribute name");
+          else if (typeof value !== "string") error(`${where}.attributes.${name}`, "must be a string (write \"true\", not true)");
+        }
+      }
+      if (Object.hasOwn(state, "classes") && (!Array.isArray(state.classes) || !state.classes.every((name) => nonEmpty(name) && !/\s/.test(name)))) error(`${where}.classes`, "must be a list of class names without spaces");
+    });
+  });
+}
+
+// declare.overlays: { trigger, overlay, action, sticky } entries; sticky lists the fixed bars the overlay must clear.
+function validateOverlays(overlays, error, selector, unknown) {
+  if (!Array.isArray(overlays) || !overlays.length || overlays.length > MAX_OVERLAYS) return error(".declare.overlays", `must be a list of 1 to ${MAX_OVERLAYS} { "trigger", "overlay", "action" }`);
+  overlays.forEach((entry, index) => {
+    const path = `.declare.overlays[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"trigger\", \"overlay\", \"action\", \"sticky\" }");
+    for (const key of ["trigger", "overlay", "action"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["trigger", "overlay", "action", "sticky"], path);
+    for (const key of ["trigger", "overlay"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "action") && !OVERLAY_ACTIONS.includes(entry.action)) error(`${path}.action`, `must be one of ${OVERLAY_ACTIONS.join(", ")}`);
+    if (Object.hasOwn(entry, "sticky")) {
+      if (!Array.isArray(entry.sticky) || !entry.sticky.length || entry.sticky.length > MAX_OVERLAY_STICKY) error(`${path}.sticky`, `must be a list of 1 to ${MAX_OVERLAY_STICKY} selectors`);
+      else entry.sticky.forEach((value, at) => selector(value, `${path}.sticky[${at}]`));
+    }
+  });
+}
+
+// declare.transitions: { trigger, action, target, neighbours, maxStepPx } entries; the optional keys switch
+// one more measurement each on: endShiftPx (the neighbours' end shift), anchor with originMaxPx (the
+// origin), requireEaseOut, reverse (the interruption) and retrace, a tolerance that needs reverse.
+function validateTransitions(transitions, error, selector, unknown) {
+  if (!Array.isArray(transitions) || !transitions.length || transitions.length > MAX_TRANSITIONS) return error(".declare.transitions", `must be a list of 1 to ${MAX_TRANSITIONS} { "trigger", "action", "target", "neighbours", "maxStepPx" }`);
+  const number = (value, minimum) => typeof value === "number" && Number.isFinite(value) && value >= minimum;
+  transitions.forEach((entry, index) => {
+    const path = `.declare.transitions[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"trigger\", \"action\", \"target\", \"neighbours\", \"maxStepPx\" }");
+    for (const key of ["trigger", "action", "target", "neighbours", "maxStepPx"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["trigger", "action", "target", "neighbours", "maxStepPx", "endShiftPx", "anchor", "originMaxPx", "requireEaseOut", "retrace", "reverse"], path);
+    for (const key of ["trigger", "target", "anchor", "reverse"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "action") && !TRANSITION_ACTIONS.includes(entry.action)) error(`${path}.action`, `must be one of ${TRANSITION_ACTIONS.join(", ")}`);
+    if (Object.hasOwn(entry, "neighbours")) {
+      if (!Array.isArray(entry.neighbours) || !entry.neighbours.length || entry.neighbours.length > MAX_TRANSITION_NEIGHBOURS) error(`${path}.neighbours`, `must be a list of 1 to ${MAX_TRANSITION_NEIGHBOURS} selectors`);
+      else entry.neighbours.forEach((value, at) => selector(value, `${path}.neighbours[${at}]`));
+    }
+    if (Object.hasOwn(entry, "maxStepPx") && !(number(entry.maxStepPx, 0) && entry.maxStepPx > 0)) error(`${path}.maxStepPx`, "must be a positive number of pixels (the owner's number: there is no default)");
+    if (Object.hasOwn(entry, "endShiftPx") && !number(entry.endShiftPx, -Infinity)) error(`${path}.endShiftPx`, "must be a number of pixels (negative when the neighbours move up)");
+    if (Object.hasOwn(entry, "originMaxPx") && !number(entry.originMaxPx, 0)) error(`${path}.originMaxPx`, "must be a number of 0 or more");
+    if (Object.hasOwn(entry, "anchor") !== Object.hasOwn(entry, "originMaxPx")) error(path, "needs anchor and originMaxPx together");
+    if (Object.hasOwn(entry, "requireEaseOut") && typeof entry.requireEaseOut !== "boolean") error(`${path}.requireEaseOut`, "must be true or false");
+    if (Object.hasOwn(entry, "retrace") && !number(entry.retrace, 0)) error(`${path}.retrace`, "must be a tolerance of 0 or more pixels");
+    if (Object.hasOwn(entry, "retrace") && !Object.hasOwn(entry, "reverse")) error(path, "retrace needs reverse, the control that undoes the action");
+  });
+}
+
+// declare.metamorphic: { relation, ... } entries; the keys each relation needs are all required, and the
+// attribute values and texts are the probe's own: the audit has no list of themes, densities or strings.
+function validateMetamorphic(entries, error, selector, unknown) {
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_METAMORPHIC) return error(".declare.metamorphic", `must be a list of 1 to ${MAX_METAMORPHIC} { "relation", ... }`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.metamorphic[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"relation\": \"theme-invariant\" | \"idempotent\" | \"text-fits\" | \"density-ordered\", ... }");
+    if (!Object.hasOwn(entry, "relation")) return error(path, "is missing relation");
+    if (!METAMORPHIC_RELATIONS.includes(entry.relation)) return error(`${path}.relation`, `must be one of ${METAMORPHIC_RELATIONS.join(", ")}`);
+    const keys = METAMORPHIC_KEYS[entry.relation];
+    for (const key of keys) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key} (${entry.relation} needs ${keys.join(", ")})`);
+    unknown(entry, ["relation", ...keys], path);
+    for (const key of ["selector", "container"]) if (Object.hasOwn(entry, key) && keys.includes(key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "attribute") && !(nonEmpty(entry.attribute) && ATTRIBUTE_NAME.test(entry.attribute))) error(`${path}.attribute`, "must be an attribute name");
+    if (Object.hasOwn(entry, "values")) {
+      const values = entry.values;
+      if (!Array.isArray(values) || values.length < 2 || values.length > MAX_VARIATION_VALUES || !values.every(nonEmpty)) error(`${path}.values`, `must be a list of 2 to ${MAX_VARIATION_VALUES} non-empty strings`);
+      else if (new Set(values).size !== values.length) error(`${path}.values`, "repeats a value: two equal values compare a page with itself");
+    }
+    if (Object.hasOwn(entry, "texts") && (!Array.isArray(entry.texts) || !entry.texts.length || entry.texts.length > MAX_VARIATION_TEXTS || !entry.texts.every(nonEmpty))) error(`${path}.texts`, `must be a list of 1 to ${MAX_VARIATION_TEXTS} non-empty strings (the probe's own long, CJK or right-to-left text)`);
+    if (Object.hasOwn(entry, "metric") && !DENSITY_METRICS.includes(entry.metric)) error(`${path}.metric`, `must be one of ${DENSITY_METRICS.join(", ")}`);
+  });
+}
+
+// declare.scales: { property, values, tolerance, selector } entries; values are px (ms for transition-duration).
+function validateScales(scales, error, selector, unknown) {
+  if (!Array.isArray(scales) || !scales.length || scales.length > MAX_SCALES) return error(".declare.scales", `must be a list of 1 to ${MAX_SCALES} { "property", "values" }`);
+  scales.forEach((entry, index) => {
+    const path = `.declare.scales[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"property\", \"values\", \"tolerance\", \"selector\" }");
+    for (const key of ["property", "values"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["property", "values", "tolerance", "selector"], path);
+    if (Object.hasOwn(entry, "property") && !SCALE_PROPERTIES.includes(entry.property)) error(`${path}.property`, `must be one of ${SCALE_PROPERTIES.join(", ")}`);
+    if (Object.hasOwn(entry, "values") && (!Array.isArray(entry.values) || !entry.values.length || entry.values.length > MAX_SCALE_VALUES || !entry.values.every((value) => typeof value === "number" && Number.isFinite(value) && value > 0))) error(`${path}.values`, `must be a list of 1 to ${MAX_SCALE_VALUES} positive numbers`);
+    if (Object.hasOwn(entry, "tolerance") && (typeof entry.tolerance !== "number" || !Number.isFinite(entry.tolerance) || entry.tolerance < 0)) error(`${path}.tolerance`, "must be a number of 0 or more");
+    if (Object.hasOwn(entry, "selector")) selector(entry.selector, `${path}.selector`);
+  });
+}
+
+// The five page-style declarations (primaryZones, neutralSurfaces, wrapText, headings, touch): lists of
+// 1 to MAX_STYLE_ENTRIES entries, each with its required keys. A number a check needs (maxChroma,
+// minLastLineChars) is required in the entry: the audit has no default for it.
+function validateStyleChecks(declare, error, selector, unknown) {
+  const positiveInteger = (value) => Number.isInteger(value) && value > 0;
+  const finiteNonNegative = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+  const lists = [
+    { key: "primaryZones", required: ["zone", "primary"], selectors: ["zone", "primary"] },
+    { key: "neutralSurfaces", required: ["selector", "maxChroma"], selectors: ["selector"], value: ["maxChroma", finiteNonNegative, "must be a number of 0 or more"] },
+    { key: "wrapText", required: ["selector", "expect"], selectors: ["selector"], value: ["expect", (expect) => WRAP_EXPECTS.includes(expect), `must be one of ${WRAP_EXPECTS.join(", ")}`] },
+    { key: "headings", required: ["selector", "minLastLineChars"], selectors: ["selector"], value: ["minLastLineChars", positiveInteger, "must be a positive whole number"] },
+    { key: "touch", required: ["selector"], optional: ["expectTapHighlight"], selectors: ["selector"], value: ["expectTapHighlight", (expect) => TAP_HIGHLIGHT_EXPECTS.includes(expect), `must be ${TAP_HIGHLIGHT_EXPECTS.join(", ")}`] },
+  ];
+  for (const { key, required, optional = [], selectors, value } of lists) {
+    if (!Object.hasOwn(declare, key)) continue;
+    const entries = declare[key];
+    const shape = `{ ${[...required, ...optional].map((name) => `"${name}"`).join(", ")} }`;
+    if (!Array.isArray(entries) || !entries.length || entries.length > MAX_STYLE_ENTRIES) { error(`.declare.${key}`, `must be a list of 1 to ${MAX_STYLE_ENTRIES} ${shape}`); continue; }
+    entries.forEach((entry, index) => {
+      const path = `.declare.${key}[${index}]`;
+      if (!isObject(entry)) return error(path, `must be ${shape}`);
+      for (const name of required) if (!Object.hasOwn(entry, name)) error(path, `is missing ${name}`);
+      unknown(entry, [...required, ...optional], path);
+      for (const name of selectors) if (Object.hasOwn(entry, name)) selector(entry[name], `${path}.${name}`);
+      if (value && Object.hasOwn(entry, value[0]) && !value[1](entry[value[0]])) error(`${path}.${value[0]}`, value[2]);
+    });
+  }
 }
 
 // The probe's own viewports, or the probe file's single viewport.
@@ -310,6 +531,24 @@ function auditOptions(probe) {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
+      overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
+      transitions: (Array.isArray(declare.transitions) ? declare.transitions : []).map(({ trigger, action, target, neighbours, maxStepPx, endShiftPx, anchor, originMaxPx, requireEaseOut, retrace, reverse }) => ({
+        trigger, action, target, neighbours: [...neighbours], maxStepPx, endShiftPx: endShiftPx ?? null, anchor: anchor ?? null, originMaxPx: originMaxPx ?? null, requireEaseOut: requireEaseOut === true, retrace: retrace ?? null, reverse: reverse ?? null,
+      })),
+      metamorphic: (Array.isArray(declare.metamorphic) ? declare.metamorphic : []).map(({ relation, selector, attribute, values, texts, container, metric }) => ({
+        relation, selector, attribute: attribute ?? null, values: [...(values || [])], texts: [...(texts || [])], container: container ?? null, metric: metric ?? null,
+      })),
+      scales: (Array.isArray(declare.scales) ? declare.scales : []).map(({ property, values, tolerance, selector }) => ({ property, values: [...values], tolerance: tolerance ?? null, selector: selector ?? null })),
+      primaryZones: (Array.isArray(declare.primaryZones) ? declare.primaryZones : []).map(({ zone, primary }) => ({ zone, primary })),
+      neutralSurfaces: (Array.isArray(declare.neutralSurfaces) ? declare.neutralSurfaces : []).map(({ selector, maxChroma }) => ({ selector, maxChroma })),
+      wrapText: (Array.isArray(declare.wrapText) ? declare.wrapText : []).map(({ selector, expect }) => ({ selector, expect })),
+      headings: (Array.isArray(declare.headings) ? declare.headings : []).map(({ selector, minLastLineChars }) => ({ selector, minLastLineChars })),
+      touch: (Array.isArray(declare.touch) ? declare.touch : []).map(({ selector, expectTapHighlight }) => ({ selector, expectTapHighlight: expectTapHighlight ?? null })),
+      feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
+      stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
+        selector,
+        states: states.map(({ name, attributes, classes }) => ({ name, attributes: { ...attributes }, classes: [...(classes || [])] })),
+      })),
     },
   };
 }
@@ -346,15 +585,17 @@ function combineStateChecks(parts) {
 // plain JSON in `options` and `pass` (see auditPass). `pass.kind` is "audit" for the full audit
 // (which needs `pass.reducedMotion` and `pass.motion`), "reduced-motion" for the snapshot of the
 // reduce load, "rest" for the resting styles of controls, and "state" for one forced state.
-function auditPage(options, pass) {
+async function auditPage(options, pass) {
   const CODES = [
     "audit.font-family", "audit.font-loading", "audit.font-size", "audit.tabular-numbers", "audit.numeric-alignment",
     "audit.text-contrast", "audit.root-background", "audit.horizontal-overflow", "audit.viewport-bounds",
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
-    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties",
+    "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
+    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"];
+  const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
@@ -399,6 +640,53 @@ function auditPage(options, pass) {
     transitionAll: "Name the properties that change, for example transition: transform 200ms, opacity 200ms. `all` also animates every layout and paint property that changes by accident.",
     motionLayout: "Animate transform instead and leave the layout value fixed: scale() for width or height, translate() for top, left or margin. A layout property is measured again on every frame, with everything around it.",
     motionOffscreen: "Pause the loop while its element is out of view: toggle animation-play-state (or Animation.pause()) from an IntersectionObserver, or put the section under content-visibility: auto. A loading indicator is exempt once it says so: role=\"status\" or role=\"progressbar\" on it, or aria-busy=\"true\" on the region it fills.",
+    stateRoom: "Reserve the largest state's size so a state change moves nothing: render the heaviest state hidden in the same box (a bold copy of the label, visibility: hidden, height: 0) or set a minimum size from the largest state; do not clip the content.",
+    stateRoomTransform: "Declare a state that changes layout, not a transform: getBoundingClientRect includes transform, so a scale reads as a size change layout never had. Check the transform with the visual evidence instead.",
+    entryHidden: "Show the entry in the page's normal state: it must not sit behind display: none, visibility: hidden, opacity 0 or a closed container, because the person looks for it when something has gone wrong.",
+    entryOutside: "Keep the whole entry inside the viewport at this size (fixed to a corner, or in the header) and off the edge: a person who meets a problem at this width must see it without scrolling.",
+    entryCovered: "Raise the entry above what covers its centre (z-index inside the same stacking context) or move it so nothing sits over it; check banners, chat widgets and fixed bars.",
+    entryName: "Give the entry an accessible name: visible text, aria-label or aria-labelledby, for example \"Report a problem\", so a screen reader says what it does.",
+    overlayTrigger: "Show the trigger in the page's normal state: the audit acts on a visible trigger, as a person would.",
+    overlayOutside: "Keep the overlay inside the window less its margin: flip it to the side with room, shift it along the edge, and cap its height with an inner scroll (CSS anchor positioning: position-try-fallbacks: flip-block, flip-inline; or Floating UI flip, shift and size with padding).",
+    overlaySticky: "Take the sticky bar's height off the room the overlay may use (a scroll-padding or a padding in the placement), and render the overlay in the top layer so it is not placed under the bar.",
+    overlayNever: "Make the overlay appear for the declared action: attach it to the event the audit sends (pointer enter, focus or click on the trigger), or declare the action the page really listens to. A CSS-only :hover cannot be sent from the page.",
+    overlayTransform: "Declare an overlay that is placed without a transform on itself and its trigger (inset and margin, or anchor positioning); a transform changes the measured box, so the rect cannot be judged.",
+    scaleOff: "Use the nearest step of the declared scale for the value (the finding names it). When the design really needs a value between steps, add the step to the scale in the probe and in the tokens together, so the scale stays the one list.",
+    primaryMany: "Keep one primary control in the zone: give the others the secondary or tertiary style, so the one main action is the one the eye finds.",
+    primaryNone: "Give the zone its one primary control (the declared selector must match one visible control inside it), or declare the zone that really holds the main action.",
+    neutralTint: "Take the hue out of the neutral: set the surface or border to a grey whose OKLCH chroma is at most the declared maximum (equal red, green and blue values give chroma 0), and keep brand colour for the accent.",
+    wrapStyle: "Set text-wrap on the declared text to the expected value (text-wrap: balance for headings and short text, text-wrap: pretty for body text).",
+    lastLine: "Stop the last line from holding a single orphan: set text-wrap: balance or pretty on the heading, or tie the last words with a non-breaking space, so the last line carries at least the declared number of characters.",
+    lastLineUnread: "Declare a heading that has rendered text and is laid out without a transform and in horizontal writing; the last line is read from where the characters sit.",
+    touchHover: "Move every :hover rule that restyles this control into @media (hover: hover) { ... }, so a touch screen does not keep the hover style after a tap.",
+    touchSheet: "Serve the style sheet from the page's own origin (or inline it) so the audit can read its rules; a sheet the page cannot read cannot be checked for :hover rules.",
+    tapHighlight: "Set -webkit-tap-highlight-color: transparent on the control, and give it its own pressed state instead.",
+    transitionTrigger: "Show the trigger in the page's normal state: the audit acts on a visible trigger, as a person would.",
+    transitionNever: "Animate the change: give the properties that change a transition (transition: transform 200ms ease-out) or a keyframe animation, or call Element.animate; a change that applies in one frame is a jump. If the page animates on a CSS-only :hover rule, declare the click or focus that opens it: the audit sends events from the page and a :hover rule is not sent.",
+    transitionScripted: "Move the element with a CSS transition, a CSS animation or Element.animate, so the browser owns the clock and the motion can be paused and read at any moment; motion written per frame by script (requestAnimationFrame setting styles) cannot be seeked.",
+    transitionOpacity: "Animate the movement too: the box changes (it appears, grows or moves) while only opacity or colour is animated, so the change itself jumps. Add a transform (translate or scale) or the size property to the transition, or keep the box fixed and fade only.",
+    transitionStep: "Animate the neighbour with the change, or leave it still: a neighbour that takes a larger step than maxStepPx between two moments moves in a jump. Give it the same duration and curve as the element that pushes it, or reserve the room before the change.",
+    transitionShift: "Make the neighbours end where the declared shift puts them: the end shift is the height gained or lost, so check that the content, the padding and the gap add up to the number declared.",
+    transitionClipped: "Do not clip the neighbour at the end of the change: let the ancestor grow with the content, or remove overflow: hidden from the ancestor that cuts it.",
+    transitionOrigin: "Put the transform-origin of the animated element at the anchor it grows out of (transform-origin: the anchor's centre in the element's own coordinates, or anchor positioning), so the change starts where it was caused.",
+    transitionOriginTransform: "Leave the animated element without a transform once the change ends (transform: none or an identity transform), so its origin can be read from its box.",
+    transitionEase: "Use an ease-out curve on the entrance (it starts fast and settles): ease-out, or a cubic-bezier whose first control point leg is steeper than its last, for example cubic-bezier(0.23, 1, 0.32, 1).",
+    transitionEaseUnread: "Write the timing as a keyword (ease, ease-out, ...) or cubic-bezier(): the audit reads the start and end speed from the curve, and steps() and linear() are not read.",
+    transitionRetrace: "Make the way back run the entrance backwards: the same properties over the same distance, with the entrance's curve mirrored in time (an ease-out in is an ease-in out). If the project's exits ease out as UC-03 says, they do not retrace: remove retrace from the declaration, it is the owner's choice and not a rule.",
+    transitionReverse: "Show the control that undoes the change in the changed state, or declare the control the page really offers (the trigger itself when it toggles).",
+    transitionInterrupt: "Let a transition be reversed from where it is: change the state with a CSS transition (it reverses from the current value), not a keyframe animation that restarts from its first frame, and do not set the end state before the reverse starts.",
+    transitionAgain: "Make the action repeatable: the second run of the same action must animate again, so the interruption can be measured.",
+    metamorphicTheme: "Change only paint when the theme changes (colour, background, shadow, opacity): padding, margin, border width, font size, weight and display must be the same in every theme, so a theme switch moves nothing.",
+    metamorphicIdle: "Make the layout settle: a box that changes between two reads with nothing done depends on a measurement taken while the page lays out (a ResizeObserver or requestAnimationFrame handler that resizes what it measures keeps changing it). Size it from CSS, or measure once and stop.",
+    metamorphicOutside: "Let the element stay inside its container for longer text: give flex and grid children min-width: 0 and overflow-wrap: anywhere, let the text wrap, or cut it with text-overflow: ellipsis in a box of fixed size, and let the container grow with its content.",
+    metamorphicOverlap: "Give the neighbours room for longer text: let the row wrap (flex-wrap: wrap), let the items shrink (min-width: 0) and wrap or truncate their text, rather than letting one run into the next.",
+    metamorphicContainer: "Leave the container without a transform (transform: none) so its box can be read, or declare the container that holds the text and does not move.",
+    metamorphicMany: "Declare a narrower selector: the elements the relation is about, not every element of a kind.",
+    metamorphicNested: "Declare selectors whose matches do not contain one another: the text of an outer match would replace the inner one.",
+    metamorphicDensity: "Make every step roomier than the one before: the height, gap and padding at a more compact density must not exceed those at a roomier one, so list the densities from most compact to most roomy and set the tokens in that order.",
+    metamorphicDensityUnread: "Make the value readable in every density: a gap needs display: flex or grid, or a length in px, and an element must have a computed value in each declared density.",
+    metamorphicHidden: "Declare an element that is visible: text-fits reads boxes, and an element with no box has nothing to fit.",
+    entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
   const { thresholds, declare } = options;
@@ -419,6 +707,27 @@ function auditPage(options, pass) {
   for (const key of ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"]) declare[key].forEach((selector, index) => accepts(selector, `declare.${key}[${index}]`));
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
+  declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
+  declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
+  declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
+  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
+  declare.overlays.forEach((entry, index) => {
+    accepts(entry.trigger, `declare.overlays[${index}].trigger`);
+    accepts(entry.overlay, `declare.overlays[${index}].overlay`);
+    entry.sticky.forEach((value, at) => accepts(value, `declare.overlays[${index}].sticky[${at}]`));
+  });
+  declare.transitions.forEach((entry, index) => {
+    for (const key of ["trigger", "target", "anchor", "reverse"]) if (entry[key]) accepts(entry[key], `declare.transitions[${index}].${key}`);
+    entry.neighbours.forEach((value, at) => accepts(value, `declare.transitions[${index}].neighbours[${at}]`));
+  });
+  declare.metamorphic.forEach((entry, index) => {
+    accepts(entry.selector, `declare.metamorphic[${index}].selector`);
+    if (entry.container) accepts(entry.container, `declare.metamorphic[${index}].container`);
+  });
+  if (declare.feedbackEntry) {
+    accepts(declare.feedbackEntry.selector, "declare.feedbackEntry.selector");
+    if (declare.feedbackEntry.panel) accepts(declare.feedbackEntry.panel, "declare.feedbackEntry.panel");
+  }
   if (contractErrors.length) return { viewport, contractErrors };
 
   // ---- caches: style and geometry do not change while the audit reads them
@@ -1577,6 +1886,1026 @@ function auditPage(options, pass) {
     if (!(box.width > 0 || box.height > 0)) continue;
     const where = box.top >= viewport.height ? `${round2(box.top - viewport.height)}px below` : box.bottom <= 0 ? `${round2(-box.bottom)}px above` : box.left >= viewport.width ? `${round2(box.left - viewport.width)}px right of` : box.right <= 0 ? `${round2(-box.right)}px left of` : null;
     if (where) failed("audit.motion-properties", target, { selector, expected: "an infinite animation paused while its element is outside the viewport", actual: `${name} runs in an infinite loop ${where} the ${viewport.width}x${viewport.height} viewport`, message: "an infinite animation keeps running off screen", fix: FIX.motionOffscreen });
+  }
+
+  // ---- audit.feedback-entry: the declared entry for telling the maker about a problem. Measured, never
+  // clicked: it reads where the entry is, whether anything covers its centre, whether it has a name, and
+  // how many required controls the panel (when it is in the document) asks for. How many clicks it takes
+  // to reach, and whether the wording is understood, are review items the audit does not claim.
+  const feedbackCheck = checks["audit.feedback-entry"];
+  feedbackCheck.declared = declare.feedbackEntry !== null;
+  if (feedbackCheck.declared) {
+    const entry = declare.feedbackEntry;
+    // An approximation of the accessible name: aria-labelledby, aria-label, a button's value, an
+    // input's label, the visible content (images by alt, generated text included), then title.
+    const contentText = (node) => {
+      let text = "";
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) text += child.textContent;
+        else if (child instanceof Element && child.getAttribute("aria-hidden") !== "true" && styleOf(child).display !== "none" && styleOf(child).visibility !== "hidden") {
+          text += child instanceof HTMLImageElement ? child.alt : child instanceof SVGElement ? (child.querySelector(":scope > title")?.textContent || "") : contentText(child);
+        }
+      }
+      const pseudo = ["::before", "::after"].map((name) => getComputedStyle(node, name).content.match(/^"((?:[^"\\]|\\.)*)"/)?.[1] || "");
+      return `${pseudo[0]}${text}${pseudo[1]}`.replace(/\s+/g, " ").trim();
+    };
+    const accessibleName = (el) => {
+      const referenced = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean).map(contentText).join(" ").trim();
+      if (referenced) return referenced;
+      const label = (el.getAttribute("aria-label") || "").trim();
+      if (label) return label;
+      if (el instanceof HTMLInputElement && /^(button|submit|reset)$/.test(el.type) && el.value.trim()) return el.value.trim();
+      if (el instanceof HTMLInputElement && el.type === "image" && el.alt.trim()) return el.alt.trim();
+      const labelled = el.labels ? [...el.labels].map(contentText).join(" ").trim() : "";
+      return labelled || contentText(el) || (el.getAttribute("title") || "").trim();
+    };
+    const size = (box) => `${round2(box.width)}x${round2(box.height)}`;
+    const matched = [...document.querySelectorAll(entry.selector)];
+    if (!matched.length) noMatch("audit.feedback-entry", entry.selector, "declare.feedbackEntry.selector");
+    else {
+      const shown = matched.filter(visible);
+      if (!shown.length) {
+        feedbackCheck.checked += 1;
+        failed("audit.feedback-entry", matched[0], { selector: entry.selector, expected: "a visible feedback entry", actual: `${matched.length === 1 ? "the entry is" : `all ${matched.length} matches are`} not visible`, message: `the feedback entry ${entry.selector} is not visible`, fix: FIX.entryHidden });
+      }
+      for (const el of shown) {
+        feedbackCheck.checked += 1;
+        const box = rectOf(el);
+        const slack = tolerance.boundsPx;
+        const inside = box.left >= -slack && box.top >= -slack && box.right <= viewport.width + slack && box.bottom <= viewport.height + slack;
+        if (!inside) failed("audit.feedback-entry", el, { expected: `the entry inside the ${viewport.width}x${viewport.height} viewport`, actual: `the entry spans x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`, message: "the feedback entry is not inside the viewport", fix: FIX.entryOutside });
+        else {
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          if (hit && hit !== el && !el.contains(hit)) failed("audit.feedback-entry", el, { expected: "nothing over the centre of the entry", actual: `${selectorOf(hit)} covers its centre`, message: `the feedback entry is covered by ${selectorOf(hit)}`, related: hit, fix: FIX.entryCovered });
+        }
+        if (!accessibleName(el)) failed("audit.feedback-entry", el, { expected: "an accessible name (text, aria-label or aria-labelledby)", actual: "the entry has no name", message: "the feedback entry has no accessible name", fix: FIX.entryName });
+      }
+    }
+    // The panel is judged where it is in the document, open or not; one the product renders only when
+    // opened is absent here and is not measured, and its absence does not fail the check.
+    for (const panel of entry.panel ? [...document.querySelectorAll(entry.panel)] : []) {
+      feedbackCheck.checked += 1;
+      const required = [...panel.querySelectorAll('[required], [aria-required="true"]')];
+      if (required.length > 1) failed("audit.feedback-entry", panel, { expected: "at most one required control in the panel", actual: `${required.length} required controls: ${required.map(selectorOf).join(", ")}`, message: `the feedback panel requires ${required.length} controls (${required.map(selectorOf).join(", ")})`, fix: FIX.entryPanel });
+    }
+  }
+
+  // ---- audit.scale-adherence: every computed value of a declared property sits on the declared scale.
+  // It reads computed style only and changes nothing. Zero, `auto`, `normal`, percentages and anything
+  // not in px (ms for durations) are skipped; the nearest step takes the lower one on a tie, as
+  // tools/scale-model snap does.
+  const scaleAdherence = checks["audit.scale-adherence"];
+  scaleAdherence.declared = declare.scales.length > 0;
+  if (scaleAdherence.declared) {
+    const SIDES = ["top", "right", "bottom", "left"];
+    const LONGHANDS = {
+      "font-size": ["font-size"],
+      gap: ["row-gap", "column-gap"],
+      padding: SIDES.map((side) => `padding-${side}`),
+      "border-radius": ["top-left", "top-right", "bottom-right", "bottom-left"].map((corner) => `border-${corner}-radius`),
+      "transition-duration": ["transition-duration"],
+    };
+    const lengths = (raw, milliseconds) => raw.split(milliseconds ? /\s*,\s*/ : /\s+/).flatMap((token) => {
+      const match = (milliseconds ? /^(\d*\.?\d+)(ms|s)$/ : /^(\d*\.?\d+)(px)$/).exec(token.trim());
+      if (!match) return [];
+      const value = Number(match[1]) * (match[2] === "s" ? 1000 : 1);
+      return value > 0 ? [value] : [];
+    });
+    const nearestStep = (value, steps) => [...steps].sort((a, b) => a - b).reduce((best, step) => (Math.abs(value - step) < Math.abs(value - best) ? step : best));
+    for (const entry of declare.scales) {
+      const milliseconds = entry.property === "transition-duration";
+      const unit = milliseconds ? "ms" : "px";
+      const slack = entry.tolerance ?? (milliseconds ? SCALE_TOLERANCE.ms : SCALE_TOLERANCE.px);
+      let scoped = elements;
+      if (entry.selector) {
+        const matched = [...document.querySelectorAll(entry.selector)];
+        if (!matched.length) { noMatch("audit.scale-adherence", entry.selector, "declare.scales selector"); continue; }
+        scoped = matched.filter(visible);
+      }
+      const steps = [...entry.values].sort((a, b) => a - b);
+      const listed = steps.length > 12 ? `${steps.slice(0, 12).join(", ")}, ...` : steps.join(", ");
+      for (const el of scoped) {
+        const style = styleOf(el);
+        const off = new Map(); // value -> { names, nearest }
+        let read = 0;
+        for (const name of LONGHANDS[entry.property]) {
+          const values = lengths(style.getPropertyValue(name), milliseconds);
+          read += values.length;
+          for (const value of values) {
+            const nearest = nearestStep(value, steps);
+            if (Math.abs(value - nearest) <= slack) continue;
+            const known = off.get(value) || { names: [], nearest };
+            if (!known.names.includes(name)) known.names.push(name);
+            off.set(value, known);
+          }
+        }
+        if (!read) continue;
+        scaleAdherence.checked += 1;
+        for (const [value, { names, nearest }] of off) {
+          failed("audit.scale-adherence", el, {
+            expected: `${entry.property} on the scale ${listed} ${unit} within ${slack}${unit}`,
+            actual: `${names.join(", ")} ${names.length > 1 ? "are" : "is"} ${round2(value)}${unit}; nearest step ${round2(nearest)}${unit}, off by ${round2(Math.abs(value - nearest))}${unit}`,
+            message: `${entry.property} ${round2(value)}${unit} is off the declared scale (nearest step ${round2(nearest)}${unit})`,
+            fix: FIX.scaleOff,
+          });
+        }
+      }
+    }
+  }
+
+  // ---- the five page-style checks (primary-count, neutral-gray, text-wrap, last-line, touch-hover).
+  // Each reads computed style, geometry or the style sheets' rules and changes nothing: no attribute,
+  // class or style is set, no event is sent and nothing is scrolled. A selector that matches nothing
+  // fails; an element that is not visible is not measured; every number a check compares with comes
+  // from the probe, none is assumed.
+
+  // audit.primary-count: each visible declared zone holds exactly one visible primary control.
+  const primaryCount = checks["audit.primary-count"];
+  primaryCount.declared = declare.primaryZones.length > 0;
+  if (primaryCount.declared) {
+    for (const entry of declare.primaryZones) {
+      const zones = [...document.querySelectorAll(entry.zone)];
+      if (!zones.length) { noMatch("audit.primary-count", entry.zone, "declare.primaryZones zone"); continue; }
+      if (!matchesSome(entry.primary)) { noMatch("audit.primary-count", entry.primary, "declare.primaryZones primary"); continue; }
+      for (const zone of zones.filter(visible)) {
+        const found = [...zone.querySelectorAll(entry.primary)].filter(visible);
+        primaryCount.checked += 1;
+        if (found.length === 1) continue;
+        const named = found.slice(0, 5).map(selectorOf).join(", ");
+        failed("audit.primary-count", zone, {
+          expected: `one visible ${entry.primary} in ${entry.zone}`,
+          actual: found.length ? `${found.length} visible ${entry.primary} in the zone: ${named}${found.length > 5 ? ", ..." : ""}` : `0 visible ${entry.primary} in the zone`,
+          message: found.length ? `the zone holds ${found.length} primary controls, not one` : "the zone holds no primary control",
+          fix: found.length ? FIX.primaryMany : FIX.primaryNone,
+        });
+      }
+    }
+  }
+
+  // audit.neutral-gray: the OKLCH chroma of a declared surface's background and border colours stays
+  // within the declared maximum. The chroma is computed here from the computed sRGB colour with
+  // Bjorn Ottosson's OKLab matrices (https://bottosson.github.io/posts/oklab/); the colour's own
+  // channels are read, its alpha is not composited, and a fully transparent colour is skipped.
+  const neutralGray = checks["audit.neutral-gray"];
+  neutralGray.declared = declare.neutralSurfaces.length > 0;
+  if (neutralGray.declared) {
+    const srgbToLinear = (value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const oklabChroma = ({ r, g, b }) => {
+      const [lr, lg, lb] = [r, g, b].map(srgbToLinear);
+      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+      return Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+    };
+    const round4 = (value) => Math.round(value * 10000) / 10000;
+    const chromaOf = (color) => Math.round(oklabChroma(color) * 1e6) / 1e6; // 1e-6 absorbs the matrices' own rounding error on greys
+    const SIDES = ["top", "right", "bottom", "left"];
+    for (const entry of declare.neutralSurfaces) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.neutral-gray", entry.selector, "declare.neutralSurfaces selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const style = styleOf(el);
+        const read = [["background-color", style.backgroundColor]];
+        for (const side of SIDES) if (parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 && !/^(none|hidden)$/.test(style.getPropertyValue(`border-${side}-style`))) read.push([`border-${side}-color`, style.getPropertyValue(`border-${side}-color`)]);
+        const byColour = new Map(); // computed colour -> property names
+        for (const [name, value] of read) byColour.set(value, [...(byColour.get(value) || []), name]);
+        let measured = 0;
+        for (const [value, names] of byColour) {
+          const color = parseColor(value);
+          if (!color) {
+            unresolved("audit.neutral-gray", el, { expected: `a colour chroma can be read from ${names.join(", ")}`, actual: `${names.join(", ")} is ${value}, which the page cannot turn into sRGB`, message: `the colour of ${names.join(", ")} cannot be read`, fix: FIX.neutralTint });
+            measured += 1;
+            continue;
+          }
+          if (color.a === 0) continue;
+          measured += 1;
+          const chroma = chromaOf(color);
+          if (chroma <= entry.maxChroma) continue;
+          failed("audit.neutral-gray", el, {
+            expected: `${names.join(", ")} with an OKLCH chroma of at most ${entry.maxChroma}`,
+            actual: `${names.join(", ")} ${names.length > 1 ? "are" : "is"} ${value}, chroma ${round4(chroma)}; the maximum is ${entry.maxChroma}`,
+            message: `${names.join(", ")} is tinted: chroma ${round4(chroma)} is above ${entry.maxChroma}`,
+            fix: FIX.neutralTint,
+          });
+        }
+        if (measured) neutralGray.checked += 1;
+      }
+    }
+  }
+
+  // audit.text-wrap: the computed text-wrap of each declared element is the expected one.
+  const textWrap = checks["audit.text-wrap"];
+  textWrap.declared = declare.wrapText.length > 0;
+  if (textWrap.declared) {
+    for (const entry of declare.wrapText) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.text-wrap", entry.selector, "declare.wrapText selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const style = styleOf(el);
+        const actual = style.getPropertyValue("text-wrap") || style.getPropertyValue("text-wrap-style");
+        textWrap.checked += 1;
+        if (actual === entry.expect) continue;
+        failed("audit.text-wrap", el, {
+          expected: `text-wrap: ${entry.expect}`,
+          actual: `text-wrap: ${actual}`,
+          message: `text-wrap is ${actual}, not ${entry.expect}`,
+          fix: FIX.wrapStyle,
+        });
+      }
+    }
+  }
+
+  // audit.last-line: the last rendered line of each declared heading holds at least the declared
+  // number of characters. Each character (a grapheme, spaces not counted) is placed with a Range;
+  // the last line is the characters whose boxes share the lowest character's line. A transform on
+  // the element or an ancestor, a vertical writing mode, a heading with no rendered text, or one
+  // with more characters than the audit reads, cannot be judged and is indeterminate.
+  const lastLine = checks["audit.last-line"];
+  lastLine.declared = declare.headings.length > 0;
+  if (lastLine.declared) {
+    const MAX_LAST_LINE_CHARS = 2000;
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const turned = (el) => {
+      for (let node = el; node; node = node.parentElement) {
+        const style = styleOf(node);
+        if (style.transform !== "none" || style.rotate !== "none" || style.scale !== "none") return `${node === el ? "the heading has" : `${selectorOf(node)} has`} a transform`;
+      }
+      return null;
+    };
+    for (const entry of declare.headings) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.last-line", entry.selector, "declare.headings selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        lastLine.checked += 1;
+        const cannot = (actual, message) => unresolved("audit.last-line", el, { expected: `a last line that can be read from ${entry.selector}`, actual, message, fix: FIX.lastLineUnread });
+        const reason = turned(el);
+        if (reason) { cannot(reason, `the last line cannot be judged: ${reason}, and a transform changes the measured boxes`); continue; }
+        if (styleOf(el).writingMode !== "horizontal-tb") { cannot(`writing-mode is ${styleOf(el).writingMode}`, "the last line cannot be judged: the writing mode is not horizontal"); continue; }
+        if (el.textContent.length > MAX_LAST_LINE_CHARS) { cannot(`more than ${MAX_LAST_LINE_CHARS} characters`, `the last line cannot be judged: the element holds more than ${MAX_LAST_LINE_CHARS} characters`); continue; }
+        const marks = [];
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const { segment, index } of segmenter.segment(node.data)) {
+            if (!/\S/.test(segment)) continue;
+            range.setStart(node, index);
+            range.setEnd(node, index + segment.length);
+            const box = [...range.getClientRects()].find((rect) => rect.width > 0 && rect.height > 0);
+            if (box) marks.push({ segment, top: box.top, bottom: box.bottom });
+          }
+        }
+        if (!marks.length) { cannot("no rendered text", "the last line cannot be judged: the element has no rendered text"); continue; }
+        const lowest = marks.reduce((best, mark) => (mark.top + mark.bottom > best.top + best.bottom ? mark : best));
+        const online = marks.filter((mark) => Math.min(mark.bottom, lowest.bottom) - Math.max(mark.top, lowest.top) >= 0.5 * Math.min(mark.bottom - mark.top, lowest.bottom - lowest.top));
+        if (online.length >= entry.minLastLineChars) continue;
+        const text = online.map((mark) => mark.segment).join("");
+        failed("audit.last-line", el, {
+          expected: `at least ${entry.minLastLineChars} character${entry.minLastLineChars === 1 ? "" : "s"} on the last line`,
+          actual: `the last line holds ${online.length} character${online.length === 1 ? "" : "s"}: ${JSON.stringify(text.length > 40 ? `${text.slice(0, 40)}...` : text)}`,
+          message: `the last line holds ${online.length} character${online.length === 1 ? "" : "s"}, fewer than ${entry.minLastLineChars}`,
+          fix: FIX.lastLine,
+        });
+      }
+    }
+  }
+
+  // audit.touch-hover: every :hover rule that can restyle a declared element sits inside
+  // @media (hover: hover), read from the style sheets' rules (the hover is not performed); with
+  // expectTapHighlight "none", the computed -webkit-tap-highlight-color must also be transparent.
+  // A :hover rule is matched with :hover read as always true and pseudo-elements left off; a media
+  // query list counts when every query in it holds (hover: hover) and none is negated.
+  const touchHover = checks["audit.touch-hover"];
+  touchHover.declared = declare.touch.length > 0;
+  if (touchHover.declared) {
+    const hoverRules = []; // { selector, guarded }
+    const unreadable = [];
+    const guards = (mediaText) => mediaText.split(",").every((query) => /\(\s*hover\s*:\s*hover\s*\)/i.test(query) && !/\bnot\b/i.test(query));
+    const joinNested = (selector, parent) => (parent ? (selector.includes("&") ? selector.replace(/&/g, `:is(${parent})`) : `${parent} ${selector}`) : selector);
+    const collect = (rules, guarded, parent) => {
+      for (const rule of rules) {
+        if (typeof rule.selectorText === "string") {
+          const full = joinNested(rule.selectorText, parent);
+          if (/:hover/i.test(full) && rule.style.length) hoverRules.push({ selector: full, guarded });
+          collect(rule.cssRules || [], guarded, full);
+        } else if (rule.constructor.name === "CSSNestedDeclarations") {
+          if (parent && /:hover/i.test(parent) && rule.style.length) hoverRules.push({ selector: parent, guarded });
+        } else if (rule.styleSheet) {
+          collect(rule.styleSheet.cssRules, guarded || (Boolean(rule.media?.mediaText) && guards(rule.media.mediaText)), parent);
+        } else if (rule.cssRules) {
+          collect(rule.cssRules, guarded || (rule.constructor.name === "CSSMediaRule" && guards(rule.media.mediaText)), parent);
+        }
+      }
+    };
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+      try {
+        collect(sheet.cssRules, Boolean(sheet.media?.mediaText) && guards(sheet.media.mediaText), "");
+      } catch {
+        // A sheet that did not load (a missing file) throws the same way and applies no rule; only a sheet
+        // served from another http(s) origin is a sheet the page could not read.
+        if (/^https?:/.test(sheet.href || "") && new URL(sheet.href).origin !== location.origin) unreadable.push(sheet.href);
+      }
+    }
+    for (const href of unreadable) {
+      unresolved("audit.touch-hover", null, { selector: href, expected: "a style sheet whose rules the page can read", actual: `${href} cannot be read`, message: `the :hover rules of ${href} cannot be read`, fix: FIX.touchSheet });
+    }
+    const splitList = (text) => {
+      const parts = [];
+      let depth = 0;
+      let from = 0;
+      for (let at = 0; at < text.length; at += 1) {
+        if ("([".includes(text[at])) depth += 1;
+        else if (")]".includes(text[at])) depth -= 1;
+        else if (text[at] === "," && depth === 0) { parts.push(text.slice(from, at)); from = at + 1; }
+      }
+      parts.push(text.slice(from));
+      return parts;
+    };
+    const hoverMatches = (el, selector) => splitList(selector).some((part) => {
+      if (!/:hover/i.test(part)) return false;
+      try {
+        return el.matches(part.replace(/::?(before|after|first-line|first-letter|marker|placeholder|selection)\b/gi, "").replace(/:hover/gi, ":is(*)"));
+      } catch {
+        return false;
+      }
+    });
+    for (const entry of declare.touch) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.touch-hover", entry.selector, "declare.touch selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        touchHover.checked += 1;
+        const loose = hoverRules.filter((rule) => !rule.guarded && hoverMatches(el, rule.selector));
+        if (loose.length) {
+          failed("audit.touch-hover", el, {
+            expected: "every :hover rule that restyles the element inside @media (hover: hover)",
+            actual: `${loose[0].selector} is outside @media (hover: hover)${loose.length > 1 ? `, and ${loose.length - 1} more :hover rule${loose.length > 2 ? "s" : ""}` : ""}`,
+            message: "the :hover style is not limited to devices that hover",
+            fix: FIX.touchHover,
+          });
+        }
+        if (entry.expectTapHighlight === "none") {
+          const value = styleOf(el).getPropertyValue("-webkit-tap-highlight-color");
+          const color = parseColor(value);
+          if (!color) unresolved("audit.touch-hover", el, { expected: "a -webkit-tap-highlight-color the page can read", actual: `-webkit-tap-highlight-color is ${value}`, message: "the tap highlight colour cannot be read", fix: FIX.tapHighlight });
+          else if (color.a !== 0) {
+            failed("audit.touch-hover", el, {
+              expected: "-webkit-tap-highlight-color: transparent",
+              actual: `-webkit-tap-highlight-color is ${value}`,
+              message: "the tap highlight is not transparent",
+              fix: FIX.tapHighlight,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // ---- audit.state-room: a control's box across its declared states. This is the one measurement
+  // that changes the page, so it runs after every other check, reads geometry directly (styleOf and
+  // rectOf hold the resting values), and puts back every attribute and class it set in a `finally`.
+  const stateRoom = checks["audit.state-room"];
+  stateRoom.declared = declare.stateRooms.length > 0;
+  if (stateRoom.declared) {
+    await document.fonts.ready;
+    const readBox = (el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, height: rect.height, transform: getComputedStyle(el).transform };
+    };
+    const format = (box) => `${round2(box.width)}x${round2(box.height)}`;
+    for (const room of declare.stateRooms) {
+      const matched = [...document.querySelectorAll(room.selector)];
+      if (!matched.length) { noMatch("audit.state-room", room.selector, "declare.stateRooms selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const outcome = { el, notes: [], differences: [], transformed: null };
+        const touched = [...new Set(room.states.flatMap((state) => Object.keys(state.attributes)))];
+        if (room.states.some((state) => state.classes.length)) touched.push("class");
+        const original = new Map([...new Set(touched)].map((name) => [name, el.getAttribute(name)]));
+        const motionOff = document.createElement("style");
+        motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+        const restore = () => {
+          for (const [name, value] of original) {
+            if (value === null) el.removeAttribute(name);
+            else el.setAttribute(name, value);
+          }
+        };
+        try {
+          document.head.append(motionOff);
+          const baseline = [];
+          for (const [at, state] of room.states.entries()) {
+            restore();
+            for (const [name, value] of Object.entries(state.attributes)) el.setAttribute(name, value);
+            for (const name of state.classes) el.classList.toggle(name);
+            void el.offsetWidth; // force the reflow the next read depends on
+            const boxes = [readBox(el), ...[...el.children].map(readBox)];
+            const turned = boxes.find((box) => box.transform !== "none");
+            if (turned) outcome.transformed ||= `transform ${turned.transform} in ${state.name}`;
+            if (at === 0) { baseline.push(...boxes); continue; }
+            if (boxes.length !== baseline.length) { outcome.notes.push(`${state.name} has ${boxes.length - 1} direct children, ${room.states[0].name} has ${baseline.length - 1}`); continue; }
+            const parts = [];
+            boxes.forEach((box, index) => {
+              if (Math.abs(box.width - baseline[index].width) > tolerance.roomPx || Math.abs(box.height - baseline[index].height) > tolerance.roomPx) {
+                parts.push(`${index === 0 ? "the element" : `child ${index}`} ${format(baseline[index])} to ${format(box)}`);
+              }
+            });
+            if (parts.length) outcome.differences.push({ state: state.name, base: format(baseline[0]), now: format(boxes[0]), parts });
+          }
+        } finally {
+          restore();
+          motionOff.remove();
+          void el.offsetWidth;
+        }
+        // Recorded after the page is back as found: selectorOf reads the id the states may have changed.
+        stateRoom.checked += 1;
+        const baseName = room.states[0].name;
+        if (outcome.transformed || outcome.notes.length) {
+          unresolved("audit.state-room", el, {
+            expected: `a box measurable in every state of ${room.selector}`,
+            actual: outcome.transformed || outcome.notes[0],
+            message: outcome.transformed ? "the box cannot be judged: a transform is set, and a transform changes the measured box without changing the layout" : "the box cannot be judged: the states do not share the same direct children",
+            fix: FIX.stateRoomTransform,
+          });
+          continue;
+        }
+        for (const difference of outcome.differences) {
+          failed("audit.state-room", el, {
+            expected: `${baseName} and ${difference.state} within ${tolerance.roomPx}px: ${difference.base}`,
+            actual: `${difference.state} ${difference.now} against ${baseName} ${difference.base} (${difference.parts.join("; ")})`,
+            message: `the box changes size between ${baseName} and ${difference.state}`,
+            fix: FIX.stateRoom,
+          });
+        }
+      }
+    }
+  }
+
+  // ---- audit.overlay-room: where a declared overlay lands once its trigger is acted on. The second
+  // measurement that changes the page, so it runs after audit.state-room, last. The action is sent as
+  // events from the page (pointer enter, focus, click): a hover that only a CSS :hover rule answers is
+  // never sent by script, and reads as an overlay that did not open. Transitions and animations are
+  // switched off for the reading, the page is put back in a `finally`, and a transform on the overlay
+  // or its trigger makes the box indeterminate. Whether the overlay looks right is Visual.
+  const overlayRoom = checks["audit.overlay-room"];
+  overlayRoom.declared = declare.overlays.length > 0;
+  if (overlayRoom.declared) {
+    await document.fonts.ready;
+    const OVERLAY_WAIT_MS = 1000; // the longest an overlay may take to appear, and again to stop moving
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const boxOf = (el) => el.getBoundingClientRect();
+    const live = (el) => Boolean(el?.isConnected) && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && boxOf(el).width > 0 && boxOf(el).height > 0;
+    const firstLive = (selector) => [...document.querySelectorAll(selector)].find(live) || null;
+    const say = (target, types, init = {}) => {
+      for (const [type, bubbles, Kind] of types) target.dispatchEvent(new Kind(type, { bubbles, cancelable: true, composed: true, view: window, pointerType: "mouse", ...init }));
+    };
+    const ENTER = [["pointerover", true, PointerEvent], ["pointerenter", false, PointerEvent], ["mouseover", true, MouseEvent], ["mouseenter", false, MouseEvent], ["pointermove", true, PointerEvent], ["mousemove", true, MouseEvent]];
+    const LEAVE = [["pointerout", true, PointerEvent], ["pointerleave", false, PointerEvent], ["mouseout", true, MouseEvent], ["mouseleave", false, MouseEvent]];
+    const saveAttributes = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    const span = (box) => `x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`;
+    for (const entry of declare.overlays) {
+      const triggers = [...document.querySelectorAll(entry.trigger)];
+      if (!triggers.length) { noMatch("audit.overlay-room", entry.trigger, "declare.overlays trigger selector"); continue; }
+      overlayRoom.checked += 1;
+      const trigger = triggers.find(live);
+      if (!trigger) {
+        failed("audit.overlay-room", triggers[0], { selector: entry.trigger, expected: "a visible trigger", actual: `${triggers.length === 1 ? "the trigger is" : `all ${triggers.length} matches are`} not visible`, message: `the overlay trigger ${entry.trigger} is not visible`, fix: FIX.overlayTrigger });
+        continue;
+      }
+      const bars = [];
+      let barMissing = false;
+      for (const selector of entry.sticky) {
+        const found = [...document.querySelectorAll(selector)];
+        if (!found.length) { noMatch("audit.overlay-room", selector, "declare.overlays sticky selector"); barMissing = true; }
+        else bars.push(...found.filter(live).map((el) => ({ el, selector })));
+      }
+      if (barMissing) continue;
+      const previousFocus = document.activeElement;
+      const savedTrigger = saveAttributes(trigger);
+      const savedOverlays = new Map([...document.querySelectorAll(entry.overlay)].map((el) => [el, saveAttributes(el)]));
+      const motionOff = document.createElement("style");
+      motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+      const outcome = { overlay: null, missing: false, transformed: null, outside: null, covered: [] };
+      let overlay = null;
+      try {
+        document.head.append(motionOff);
+        const at = boxOf(trigger);
+        const where = { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 };
+        if (entry.action === "hover") say(trigger, ENTER, where);
+        else if (entry.action === "focus") {
+          trigger.focus({ preventScroll: true });
+          if (document.activeElement !== trigger) trigger.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+        } else trigger.click();
+        const opened = performance.now() + OVERLAY_WAIT_MS;
+        while (performance.now() < opened && !(overlay = firstLive(entry.overlay))) await waitMs(25);
+        if (overlay) {
+          const stable = performance.now() + OVERLAY_WAIT_MS;
+          let last = JSON.stringify(boxOf(overlay));
+          while (performance.now() < stable) {
+            await waitMs(25);
+            const now = JSON.stringify(boxOf(overlay));
+            if (now === last) break;
+            last = now;
+          }
+          const turned = [trigger, overlay].find((el) => getComputedStyle(el).transform !== "none");
+          if (turned) outcome.transformed = `${turned === overlay ? "the overlay" : "the trigger"} has transform ${getComputedStyle(turned).transform}`;
+          else {
+            const box = boxOf(overlay);
+            const slack = tolerance.roomPx;
+            if (box.left < -slack || box.top < -slack || box.right > viewport.width + slack || box.bottom > viewport.height + slack) outcome.outside = span(box);
+            for (const bar of bars) {
+              const barBox = boxOf(bar.el);
+              const across = Math.min(box.right, barBox.right) - Math.max(box.left, barBox.left);
+              const down = Math.min(box.bottom, barBox.bottom) - Math.max(box.top, barBox.top);
+              if (across > slack && down > slack) outcome.covered.push({ ...bar, depth: round2(down), box: span(barBox) });
+            }
+            outcome.box = span(box);
+          }
+        } else outcome.missing = [...document.querySelectorAll(entry.overlay)].length === 0 ? "none" : "hidden";
+      } finally {
+        try {
+          if (overlay?.matches(":popover-open")) overlay.hidePopover();
+          if (overlay instanceof HTMLDialogElement && overlay.open) overlay.close();
+        } catch { /* the page's own close handler already ran */ }
+        if (entry.action === "hover") say(trigger, LEAVE);
+        else if (entry.action === "focus") {
+          if (document.activeElement === trigger) trigger.blur();
+          trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+          if (previousFocus && previousFocus !== document.body && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+        } else if (live(overlay)) {
+          for (const type of ["keydown", "keyup"]) (document.activeElement || document).dispatchEvent(new KeyboardEvent(type, { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+          await waitMs(25);
+          if (live(overlay)) trigger.click();
+        }
+        putBack(trigger, savedTrigger);
+        for (const [el, saved] of savedOverlays) putBack(el, saved);
+        motionOff.remove();
+        void document.body.offsetWidth;
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the action may have changed.
+      if (outcome.missing === "none") { noMatch("audit.overlay-room", entry.overlay, "declare.overlays overlay selector"); continue; }
+      if (outcome.missing) {
+        failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `the overlay visible after ${entry.action} on ${entry.trigger}`, actual: "the overlay matches an element that stays hidden", message: `the overlay ${entry.overlay} did not appear after ${entry.action}`, fix: FIX.overlayNever });
+        continue;
+      }
+      if (outcome.transformed) {
+        unresolved("audit.overlay-room", trigger, { selector: entry.overlay, expected: `a box measurable without a transform for ${entry.overlay}`, actual: outcome.transformed, message: "the overlay cannot be judged: a transform is set, and a transform changes the measured box without changing the layout", fix: FIX.overlayTransform });
+        continue;
+      }
+      if (outcome.outside) failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `the overlay inside the ${viewport.width}x${viewport.height} viewport after ${entry.action}`, actual: `the overlay spans ${outcome.outside}`, message: "the overlay leaves the viewport", fix: FIX.overlayOutside });
+      for (const bar of outcome.covered) {
+        failed("audit.overlay-room", trigger, { selector: entry.overlay, expected: `no overlap with the sticky bar ${bar.selector} by more than ${tolerance.roomPx}px`, actual: `the overlay (${outcome.box}) overlaps ${bar.selector} (${bar.box}) by ${bar.depth}px`, message: `the overlay overlaps the sticky bar ${bar.selector}`, related: bar.el, fix: FIX.overlaySticky });
+      }
+    }
+  }
+
+  // ---- audit.transition-continuity: how a declared state change moves between its start and its end.
+  // The third measurement that changes the page, so it runs after audit.overlay-room; audit.metamorphic runs after it, last. The action
+  // is sent as events from the page (as in overlay-room). The animations the action starts are paused
+  // and seeked, never timed: for i = 0..20 every one is set to i/20 of the longest end time, layout is
+  // forced, and the declared boxes are read, so the same page gives the same numbers on every run. A
+  // box is read through getBoundingClientRect, transform included: the transform is what is sampled.
+  // Motion a script writes per frame has no animation to seek and is indeterminate. The page is put
+  // back in a `finally`: animations cancelled, attributes and focus restored. Whether the motion feels
+  // continuous stays Visual; the numbers (maxStepPx, endShiftPx, originMaxPx, retrace) are the probe's.
+  const transitionContinuity = checks["audit.transition-continuity"];
+  transitionContinuity.declared = declare.transitions.length > 0;
+  if (transitionContinuity.declared) {
+    await document.fonts.ready;
+    const STEPS = 20; // the moments a transition is read at, after the one before the action
+    const FRAME_WAIT_MS = 250; // the longest a frame may take to arrive
+    const AT_REST_PX = 0.01; // a box that moves less than this between two frames is not moving
+    const SPATIAL = /^(?:transform|translate|scale|rotate|perspective|width|height|min-width|min-height|max-width|max-height|block-size|inline-size|top|right|bottom|left|inset(?:-.+)?|margin(?:-.+)?|padding(?:-.+)?|flex-basis|grid-template-(?:rows|columns)|font-size|gap|row-gap|column-gap)$/;
+    const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const nextFrame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(() => resolve())), waitMs(FRAME_WAIT_MS)]);
+    const live = (el) => Boolean(el?.isConnected) && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+    const edges = (el) => { const box = el.getBoundingClientRect(); return [box.left, box.top, box.right, box.bottom]; };
+    const apart = (a, b) => a.reduce((largest, value, at) => Math.max(largest, Math.abs(value - b[at])), 0);
+    // The same arithmetic as tools/room-model stepContinuity, retraces and easesOut (the page cannot require it).
+    const largestStep = (path) => path.slice(1).reduce((best, box, at) => { const step = apart(path[at], box); return step > best.step ? { step, index: at + 1 } : best; }, { step: 0, index: 1 });
+    const worstMirror = (forward, backward) => forward.reduce((worst, box, at) => { const gap = apart(box, backward[forward.length - 1 - at]); return gap > worst.gap ? { gap, index: at } : worst; }, { gap: 0, index: 0 });
+    const KEYWORDS = { linear: [0, 0, 1, 1], ease: [0.25, 0.1, 0.25, 1], "ease-in": [0.42, 0, 1, 1], "ease-out": [0, 0, 0.58, 1], "ease-in-out": [0.42, 0, 0.58, 1] };
+    const curveOf = (text) => {
+      const named = KEYWORDS[String(text).trim().toLowerCase()];
+      if (named) return named;
+      const match = /^cubic-bezier\(\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*,\s*([^,()\s]+)\s*\)$/i.exec(String(text).trim());
+      const points = match ? match.slice(1).map(Number) : [];
+      return points.length === 4 && points.every(Number.isFinite) && points[0] >= 0 && points[0] <= 1 && points[2] >= 0 && points[2] <= 1 ? points : null;
+    };
+    const legSlope = (legs) => { const [x, y] = legs.find(([dx, dy]) => dx !== 0 || dy !== 0); return x === 0 ? (y > 0 ? Infinity : -Infinity) : y / x; };
+    const startsFaster = ([x1, y1, x2, y2]) => {
+      const start = legSlope([[x1, y1], [x2 - x1, y2 - y1], [1 - x2, 1 - y2]]);
+      const end = legSlope([[1 - x2, 1 - y2], [x2 - x1, y2 - y1], [x1, y1]]);
+      if (start === end) return false;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return start > end;
+      return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
+    };
+    const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const propertiesOf = (animation) => {
+      if (animation.transitionProperty) return [animation.transitionProperty];
+      const names = new Set();
+      for (const frame of animation.effect?.getKeyframes?.() || []) for (const name of Object.keys(frame)) if (!["offset", "easing", "composite", "computedOffset"].includes(name)) names.add(kebab(name));
+      return [...names];
+    };
+    const easingOf = (animation) => {
+      const timing = animation.effect.getTiming().easing;
+      if (timing !== "linear" || !(animation instanceof CSSAnimation)) return timing;
+      return animation.effect.getKeyframes().find((frame) => frame.easing)?.easing ?? timing;
+    };
+    const lengthOf = (animation) => { const end = animation.effect?.getComputedTiming().endTime; return typeof end === "number" && Number.isFinite(end) ? end : 0; };
+    const identity = (value) => value === "none" || (/^matrix\(/.test(value) && value.slice(7, -1).split(",").map(Number).every((number, at) => Math.abs(number - [1, 0, 0, 1, 0, 0][at]) < 0.001));
+    const say = (target, types, init = {}) => {
+      for (const [type, bubbles, Kind] of types) target.dispatchEvent(new Kind(type, { bubbles, cancelable: true, composed: true, view: window, pointerType: "mouse", ...init }));
+    };
+    const ENTER = [["pointerover", true, PointerEvent], ["pointerenter", false, PointerEvent], ["mouseover", true, MouseEvent], ["mouseenter", false, MouseEvent], ["pointermove", true, PointerEvent], ["mousemove", true, MouseEvent]];
+    const LEAVE = [["pointerout", true, PointerEvent], ["pointerleave", false, PointerEvent], ["mouseout", true, MouseEvent], ["mouseleave", false, MouseEvent]];
+    const perform = (action, el) => {
+      if (action === "hover") { const at = el.getBoundingClientRect(); say(el, ENTER, { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2 }); }
+      else if (action === "focus") {
+        el.focus({ preventScroll: true });
+        if (document.activeElement !== el) el.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+      } else el.click();
+    };
+    const undo = (action, el) => {
+      if (action === "hover") say(el, LEAVE);
+      else if (action === "focus") {
+        if (document.activeElement === el) el.blur();
+        el.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+      } else el.click();
+    };
+    const attributesOf = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    // An ancestor that clips (overflow hidden or clip) cuts a box that lies outside its padding box.
+    const clippedBy = (el) => {
+      const box = el.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return null;
+      for (let up = el.parentElement; up && up !== root; up = up.parentElement) {
+        const style = getComputedStyle(up);
+        const cut = (value) => value === "hidden" || value === "clip";
+        const at = up.getBoundingClientRect();
+        const slack = tolerance.roomPx;
+        const left = at.left + up.clientLeft;
+        const top = at.top + up.clientTop;
+        const outX = cut(style.overflowX) && (box.left < left - slack || box.right > left + up.clientWidth + slack);
+        const outY = cut(style.overflowY) && (box.top < top - slack || box.bottom > top + up.clientHeight + slack);
+        if (outX || outY) return up;
+      }
+      return null;
+    };
+    const percent = (index) => `${round2(((index - 1) / STEPS) * 100)}%`;
+    const moment = (index) => (index === 0 ? "before the action" : percent(index));
+
+    for (const entry of declare.transitions) {
+      const selectors = [entry.target, ...entry.neighbours];
+      const missing = [["trigger", entry.trigger], ["target", entry.target], ...entry.neighbours.map((value) => ["neighbours", value]), ...(entry.anchor ? [["anchor", entry.anchor]] : []), ...(entry.reverse ? [["reverse", entry.reverse]] : [])].filter(([, value]) => !document.querySelector(value));
+      for (const [field, value] of missing) noMatch("audit.transition-continuity", value, `declare.transitions ${field} selector`);
+      if (missing.length) continue;
+      transitionContinuity.checked += 1;
+      const trigger = [...document.querySelectorAll(entry.trigger)].find(live);
+      if (!trigger) {
+        failed("audit.transition-continuity", document.querySelector(entry.trigger), { selector: entry.trigger, expected: "a visible trigger", actual: "the trigger is not visible", message: `the transition trigger ${entry.trigger} is not visible`, fix: FIX.transitionTrigger });
+        continue;
+      }
+      const tracked = selectors.map((selector) => document.querySelector(selector));
+      const anchor = entry.anchor ? document.querySelector(entry.anchor) : null;
+      const saved = new Map([...document.querySelectorAll("*")].map((el) => [el, attributesOf(el)]));
+      const previousFocus = document.activeElement;
+      const wasLive = live(tracked[0]);
+      const problems = [];
+      const problem = (status, selector, expected, actual, message, fix) => problems.push({ status, selector, expected, actual, message, fix });
+      const now = () => tracked.map(edges);
+      // A transition still running from an earlier reading (overlay-room's put-back starts one) would be paused
+      // half way and hide the change it is reversed by: running ones that end are taken to their end first, the
+      // endless ones are held and run again after.
+      for (const animation of document.getAnimations()) if (animation.playState === "running" && lengthOf(animation) > 0) try { animation.finish(); } catch { /* it ends on its own */ }
+      void document.body.offsetWidth;
+      let seen = new Set(document.getAnimations());
+      const paused = [...seen].filter((animation) => animation.playState === "running");
+      for (const animation of paused) try { animation.pause(); } catch { /* an animation that cannot be paused keeps running */ }
+      const fresh = () => document.getAnimations().filter((animation) => !seen.has(animation));
+      const hold = (list) => { for (const animation of list) try { animation.pause(); } catch { /* infinite and reversed ones stay as they are */ } };
+      const settle = (list) => { for (const animation of list) try { animation.finish(); } catch { /* an animation that cannot finish is cancelled with the rest */ } void document.body.offsetWidth; };
+      // Runs one interaction and returns the animations it started; when it started none, waits two frames
+      // for a handler that applies its change on the next one.
+      const play = async (interaction) => {
+        seen = new Set(document.getAnimations());
+        interaction();
+        void document.body.offsetWidth;
+        const frames = [now()];
+        let moving = fresh();
+        let seekable = moving.filter((animation) => lengthOf(animation) > 0);
+        for (let tick = 0; tick < 2 && !seekable.length; tick += 1) {
+          await nextFrame();
+          frames.push(now());
+          moving = fresh();
+          seekable = moving.filter((animation) => lengthOf(animation) > 0);
+        }
+        return { moving, seekable, frames, total: Math.max(0, ...seekable.map(lengthOf)) };
+      };
+      // The boxes at 0, 1/20, ... 20/20 of the run, with every animation of it held at that moment.
+      const seek = (run) => {
+        hold(run.moving);
+        const path = [];
+        for (let i = 0; i <= STEPS; i += 1) {
+          for (const animation of run.seekable) animation.currentTime = (i / STEPS) * run.total;
+          void document.body.offsetWidth;
+          path.push(now());
+        }
+        return path;
+      };
+      const original = new Set(seen);
+      const measureEntry = async () => {
+        const before = now();
+        const clippedBefore = tracked.map((el) => clippedBy(el));
+        const forwardRun = await play(() => perform(entry.action, trigger));
+        if (!forwardRun.seekable.length) {
+          const motion = forwardRun.frames.slice(1).map((frame, at) => frame.some((box, index) => apart(box, forwardRun.frames[at][index]) > AT_REST_PX));
+          const jump = Math.max(...before.map((box, index) => apart(box, forwardRun.frames[forwardRun.frames.length - 1][index])));
+          if (motion.length === 2 && motion.every(Boolean)) problem("indeterminate", entry.target, `an animation of the browser started by ${entry.action} on ${entry.trigger}`, "no animation runs and the boxes move on each of two frames", "the transition cannot be judged: it is driven by script, not by an animation the audit can seek", FIX.transitionScripted);
+          else problem("failed", entry.target, `an animation of the browser started by ${entry.action} on ${entry.trigger}`, jump > tolerance.roomPx ? `no animation runs; the boxes change by ${round2(jump)}px at once` : "no animation runs and no declared box changes", "the state change has no transition", FIX.transitionNever);
+          return;
+        }
+        const forward = seek(forwardRun);
+        const end = forward[STEPS];
+        const relevant = forwardRun.seekable.filter((animation) => tracked.some((el) => animation.effect.target && el.contains(animation.effect.target)));
+        // Not only opacity: a box that changes needs an animation of position, size or a transform.
+        const changed = tracked.some((el, index) => apart(before[index], end[index]) > tolerance.roomPx);
+        const animated = [...new Set(relevant.flatMap(propertiesOf))];
+        if (changed && !animated.some((name) => SPATIAL.test(name))) problem("failed", entry.target, "an animation of a transform, a size or a position property where a box changes", `the box changes and ${animated.length ? `only ${animated.join(", ")} is animated` : "nothing on the target or its neighbours is animated"}`, "the box changes but its movement is not animated", FIX.transitionOpacity);
+        // Neighbours continuous: the largest step of each between two moments.
+        tracked.forEach((el, index) => {
+          if (!index) return;
+          const { step, index: at } = largestStep([before[index], ...forward.map((sampled) => sampled[index])]);
+          if (step > entry.maxStepPx) problem("failed", selectors[index], `no step above ${entry.maxStepPx}px between two neighbouring moments of the ${STEPS} the transition is read at`, `${selectors[index]} steps ${round2(step)}px between ${moment(at - 1)} and ${moment(at)}`, `the neighbour ${selectors[index]} jumps by ${round2(step)}px`, FIX.transitionStep);
+        });
+        if (entry.endShiftPx !== null) {
+          tracked.forEach((el, index) => {
+            if (!index) return;
+            const shift = end[index][1] - before[index][1];
+            if (Math.abs(shift - entry.endShiftPx) > tolerance.roomPx) problem("failed", selectors[index], `the end shift ${round2(entry.endShiftPx)}px within ${tolerance.roomPx}px`, `${selectors[index]} ends ${round2(shift)}px from where it started`, `the neighbour ${selectors[index]} ends ${round2(Math.abs(shift - entry.endShiftPx))}px away from the declared shift`, FIX.transitionShift);
+            const cut = clippedBefore[index] ? null : clippedBy(el);
+            if (cut) problem("failed", selectors[index], "the neighbour inside every clipping ancestor at the end", `${selectors[index]} is cut by an ancestor with overflow hidden at the end`, `the neighbour ${selectors[index]} is clipped`, FIX.transitionClipped);
+          });
+        }
+        if (anchor) {
+          const style = getComputedStyle(tracked[0]);
+          if (!identity(style.transform)) problem("indeterminate", entry.target, "an element without a transform at the end", `the target ends with transform ${style.transform}`, "the origin cannot be read: a transform remains at the end", FIX.transitionOriginTransform);
+          else {
+            const [x, y] = style.transformOrigin.split(/\s+/).map(parseFloat);
+            const box = tracked[0].getBoundingClientRect();
+            const at = anchor.getBoundingClientRect();
+            const far = Math.hypot(box.left + x - (at.left + at.width / 2), box.top + y - (at.top + at.height / 2));
+            if (far > entry.originMaxPx) problem("failed", entry.target, `the transform origin within ${entry.originMaxPx}px of the centre of ${entry.anchor}`, `the transform origin is ${round2(far)}px from the centre of ${entry.anchor}`, "the transition does not start at its anchor", FIX.transitionOrigin);
+          }
+        }
+        if (entry.requireEaseOut) {
+          // One finding per element and curve, naming the properties that run on it (a discrete one such as visibility has no curve to read).
+          const curves = new Map();
+          for (const animation of relevant) {
+            const names = propertiesOf(animation).filter((name) => name === "opacity" || SPATIAL.test(name));
+            if (!names.length) continue;
+            const key = `${tracked.findIndex((el) => el.contains(animation.effect.target))} ${easingOf(animation)}`;
+            curves.set(key, [...new Set([...(curves.get(key) || []), ...names])]);
+          }
+          for (const [key, names] of curves) {
+            const text = key.slice(key.indexOf(" ") + 1);
+            const name = `${names.join(", ")} on ${selectors[Number(key.slice(0, key.indexOf(" ")))]}`;
+            const curve = curveOf(text);
+            if (!curve) problem("indeterminate", entry.target, "a timing function the audit can read: a keyword or cubic-bezier()", `${name} uses ${text}`, `the easing ${text} cannot be judged`, FIX.transitionEaseUnread);
+            else if (!startsFaster(curve)) problem("failed", entry.target, "a timing function that starts faster than it ends", `${name} uses ${text}, which does not start faster than it ends`, "the transition does not ease out", FIX.transitionEase);
+          }
+        }
+        if (entry.reverse === null) return;
+        settle(forwardRun.moving);
+        const undoer = () => [...document.querySelectorAll(entry.reverse)].find(live);
+        const first = undoer();
+        if (!first) { problem("failed", entry.reverse, "the control that undoes the change visible in the changed state", "the reverse control is not visible after the action", `the reverse control ${entry.reverse} is not visible`, FIX.transitionReverse); return; }
+        const backRun = await play(() => undo(entry.action, first));
+        if (entry.retrace !== null) {
+          if (!backRun.seekable.length) problem("failed", entry.target, "an animation that runs the entrance backwards", `no animation runs when ${entry.reverse} undoes the change`, "the way back has no transition", FIX.transitionRetrace);
+          else {
+            const backward = seek(backRun);
+            tracked.forEach((el, index) => {
+              const worst = worstMirror(forward.map((sampled) => sampled[index]), backward.map((sampled) => sampled[index]));
+              if (worst.gap > entry.retrace) problem("failed", selectors[index], `the way back within ${entry.retrace}px of the entrance run backwards`, `${selectors[index]} is ${round2(worst.gap)}px from its forward path at ${percent(worst.index + 1)} of the way in`, `${selectors[index]} does not retrace its entrance`, FIX.transitionRetrace);
+            });
+          }
+        }
+        // Interruptible: the same change again, undone half way; the position at the moment of reversal
+        // must be the position the moment before.
+        settle(backRun.moving);
+        const again = await play(() => perform(entry.action, trigger));
+        if (!again.seekable.length) { problem("indeterminate", entry.target, "the action to animate again", `no animation runs when ${entry.action} on ${entry.trigger} is repeated`, "the interruption cannot be measured: the repeated action ran no animation", FIX.transitionAgain); return; }
+        hold(again.moving);
+        for (const animation of again.seekable) animation.currentTime = again.total / 2;
+        void document.body.offsetWidth;
+        const middle = now();
+        const second = undoer();
+        if (!second) { problem("failed", entry.reverse, "the control that undoes the change visible half way through it", "the reverse control is not visible half way", `the reverse control ${entry.reverse} is not visible half way`, FIX.transitionReverse); return; }
+        const interrupt = await play(() => undo(entry.action, second));
+        hold(interrupt.moving);
+        for (const animation of interrupt.seekable) animation.currentTime = 0;
+        void document.body.offsetWidth;
+        const reversed = now();
+        tracked.forEach((el, index) => {
+          const step = apart(middle[index], reversed[index]);
+          if (step > entry.maxStepPx) problem("failed", selectors[index], `no step above ${entry.maxStepPx}px at the moment of reversal`, `${selectors[index]} steps ${round2(step)}px when the change is reversed half way`, `${selectors[index]} jumps by ${round2(step)}px when the transition is interrupted`, FIX.transitionInterrupt);
+        });
+      };
+      try {
+        await measureEntry();
+      } finally {
+        try {
+          if (entry.action === "click" && !wasLive && live(tracked[0])) {
+            for (const type of ["keydown", "keyup"]) (document.activeElement || document).dispatchEvent(new KeyboardEvent(type, { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
+            await waitMs(25);
+            if (live(tracked[0])) trigger.click();
+          }
+          if (tracked[0].matches(":popover-open")) tracked[0].hidePopover();
+          if (tracked[0] instanceof HTMLDialogElement && tracked[0].open) tracked[0].close();
+        } catch { /* the page's own close handler already ran */ }
+        if (entry.action === "hover") say(trigger, LEAVE);
+        else if (entry.action === "focus") {
+          if (document.activeElement === trigger) trigger.blur();
+          trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }));
+        }
+        if (previousFocus && previousFocus !== document.body && previousFocus.isConnected && document.activeElement !== previousFocus) previousFocus.focus({ preventScroll: true });
+        // What the action started is cancelled, and again after the attributes are back: putting them back
+        // starts the transitions that run to the state before.
+        const cancelStarted = () => { for (const animation of document.getAnimations()) if (!original.has(animation)) try { animation.cancel(); } catch { /* already gone */ } };
+        cancelStarted();
+        for (const [el, attributes] of saved) putBack(el, attributes);
+        void document.body.offsetWidth;
+        cancelStarted();
+        for (const animation of paused) try { animation.play(); } catch { /* an animation that finished meanwhile */ }
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the action may have changed.
+      for (const item of problems) {
+        const report = item.status === "failed" ? failed : unresolved;
+        report("audit.transition-continuity", trigger, { selector: item.selector, expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
+      }
+    }
+  }
+
+  // ---- audit.metamorphic: the page compared with itself under a change the probe declares. The fourth
+  // measurement that changes the page, so it runs after audit.transition-continuity, last. Every relation
+  // reads boxes with getBoundingClientRect (a transform is what is compared) after the page's fonts are
+  // ready, with transitions and animations switched off, and puts the page back in a `finally`: every
+  // attribute of every element, the text it replaced (the same child nodes, so the markup is byte for
+  // byte what it was) and the style sheet that switches motion off. The attribute values and the strings
+  // are the probe's own; the check supplies none and decides no number: the slack is tolerances.roomPx.
+  // Whether the page looks right under the change stays Visual.
+  const metamorphic = checks["audit.metamorphic"];
+  metamorphic.declared = declare.metamorphic.length > 0;
+  if (metamorphic.declared) {
+    await document.fonts.ready;
+    const FRAME_WAIT_MS = 250; // the longest a frame may take to arrive; the wait ends when it does
+    const nextFrame = () => Promise.race([new Promise((resolve) => requestAnimationFrame(() => resolve())), new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS))]);
+    const slack = tolerance.roomPx;
+    const boxOf = (el) => { const rect = el.getBoundingClientRect(); return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom }; };
+    const where = (box) => `x ${round2(box.left)} to ${round2(box.right)} and y ${round2(box.top)} to ${round2(box.bottom)}`;
+    // The same arithmetic as tools/room-model rectsEqual, overlapArea, containsRect and orderedNonDecreasing
+    // (the page cannot require it); the tests hold the two together.
+    const EDGES = ["left", "top", "right", "bottom"];
+    const equal = (a, b) => EDGES.every((edge) => Math.abs(a[edge] - b[edge]) <= slack);
+    const contains = (outer, inner) => inner.left >= outer.left - slack && inner.top >= outer.top - slack && inner.right <= outer.right + slack && inner.bottom <= outer.bottom + slack;
+    const meet = (a, b) => ({ width: Math.min(a.right, b.right) - Math.max(a.left, b.left), height: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
+    // Two boxes overlap when they share more than the slack in both directions (so the area of the overlap of
+    // both boxes drawn in by half the slack is above 0); the area reported is the whole of it.
+    const overlap = (a, b) => { const { width, height } = meet(a, b); return width > slack && height > slack ? width * height : 0; };
+    const ordered = (series) => { let largest = series[0]; for (const next of series) { if (next < largest - slack) return false; if (next > largest) largest = next; } return true; };
+    const attributesOf = (el) => new Map(el.getAttributeNames().map((name) => [name, el.getAttribute(name)]));
+    const putBack = (el, saved) => {
+      for (const name of el.getAttributeNames()) if (!saved.has(name)) el.removeAttribute(name);
+      for (const [name, value] of saved) if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    };
+    const preview = (text) => { const letters = [...text]; return JSON.stringify(letters.length > 40 ? `${letters.slice(0, 40).join("")}...` : text); };
+    const PADDING = ["padding-top", "padding-right", "padding-bottom", "padding-left"];
+    const GAPS = ["row-gap", "column-gap"];
+
+    for (const entry of declare.metamorphic) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.metamorphic", entry.selector, "declare.metamorphic selector"); continue; }
+      const containers = entry.relation === "text-fits" ? matched.map((el) => el.parentElement?.closest(entry.container) ?? null) : [];
+      if (containers.includes(null)) { noMatch("audit.metamorphic", entry.container, "declare.metamorphic container selector (an ancestor of every match)"); continue; }
+      metamorphic.checked += 1;
+      const problems = [];
+      const problem = (status, el, expected, actual, message, fix) => problems.push({ status, el, expected, actual, message, fix });
+      if (matched.length > MAX_ELEMENTS) {
+        problem("indeterminate", matched[0], `at most ${MAX_ELEMENTS} elements matching ${entry.selector}`, `${matched.length} elements match`, "the relation cannot be judged: the selector matches more elements than one audit measures", FIX.metamorphicMany);
+        for (const item of problems) unresolved("audit.metamorphic", item.el, { expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
+        continue;
+      }
+      const saved = new Map([...document.querySelectorAll("*")].map((el) => [el, attributesOf(el)]));
+      const motionOff = document.createElement("style");
+      motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+      const originals = new Map();
+      const reflow = () => { void document.body.offsetWidth; };
+      const setRoot = (value) => { root.setAttribute(entry.attribute, value); reflow(); };
+      const nameOf = (el) => selectorOf(el);
+      const measureEntry = async () => {
+        if (entry.relation === "theme-invariant") {
+          const reads = entry.values.map((value) => { setRoot(value); return matched.map(boxOf); });
+          let differing = 0;
+          let first = null;
+          matched.forEach((el, at) => {
+            let found = null;
+            for (let i = 0; i < entry.values.length && !found; i += 1) for (let j = i + 1; j < entry.values.length && !found; j += 1) if (!equal(reads[i][at], reads[j][at])) found = { i, j };
+            if (!found) return;
+            differing += 1;
+            first ||= { el, at, ...found };
+          });
+          if (first) {
+            const { el, at, i, j } = first;
+            problem("failed", el, `${entry.selector} boxes equal across ${entry.attribute} = ${entry.values.join(", ")} within ${slack}px`, `a box differs between ${entry.attribute}="${entry.values[i]}" (${where(reads[i][at])}) and ${entry.attribute}="${entry.values[j]}" (${where(reads[j][at])})${differing > 1 ? `; ${differing - 1} more ${differing === 2 ? "element differs" : "elements differ"}` : ""}`, `the box moves when ${entry.attribute} changes from ${entry.values[i]} to ${entry.values[j]}`, FIX.metamorphicTheme);
+          }
+        } else if (entry.relation === "idempotent") {
+          const first = matched.map(boxOf);
+          reflow();
+          const second = matched.map(boxOf);
+          await nextFrame();
+          await nextFrame();
+          const third = matched.map(boxOf);
+          let differing = 0;
+          let found = null;
+          matched.forEach((el, at) => {
+            const stage = !equal(first[at], second[at]) ? [first, second, "after a forced reflow"] : !equal(second[at], third[at]) ? [second, third, "two frames later"] : null;
+            if (!stage) return;
+            differing += 1;
+            found ||= { el, at, stage };
+          });
+          if (found) {
+            const { el, at, stage: [before, after, when] } = found;
+            problem("failed", el, `${entry.selector} boxes equal when read twice with nothing done, within ${slack}px`, `a box reads ${where(before[at])} and then ${where(after[at])} ${when}${differing > 1 ? `; ${differing - 1} more ${differing === 2 ? "element differs" : "elements differ"}` : ""}`, "the box changes between two reads with nothing done", FIX.metamorphicIdle);
+          }
+        } else if (entry.relation === "text-fits") {
+          const shown = matched.map((el, at) => ({ el, container: containers[at] })).filter(({ el }) => visible(el));
+          if (!shown.length) return problem("indeterminate", matched[0], `a visible element matching ${entry.selector}`, "no match is visible", "the relation cannot be judged: no matching element has a box", FIX.metamorphicHidden);
+          const turned = shown.find(({ container }) => getComputedStyle(container).transform !== "none");
+          if (turned) return problem("indeterminate", turned.container, `a container measurable without a transform for ${entry.container}`, `the container has transform ${getComputedStyle(turned.container).transform}`, "the box cannot be judged: a transform is set on the container, and a transform changes the measured box without changing the layout", FIX.metamorphicContainer);
+          if (shown.some(({ el }, at) => shown.some((other, to) => to !== at && el.contains(other.el)))) return problem("indeterminate", shown[0].el, `${entry.selector} matches that do not contain one another`, "one match contains another", "the text cannot be replaced: a match contains another match", FIX.metamorphicNested);
+          for (const { el } of shown) originals.set(el, [...el.childNodes]);
+          for (const text of entry.texts) {
+            for (const { el } of shown) el.textContent = text;
+            reflow();
+            const boxes = shown.map(({ el }) => boxOf(el));
+            const frames = shown.map(({ container }) => boxOf(container));
+            const outside = shown.map((_, at) => at).filter((at) => !contains(frames[at], boxes[at]));
+            if (outside.length) {
+              const at = outside[0];
+              problem("failed", shown[at].el, `${entry.selector} inside ${entry.container} for the text ${preview(text)}`, `the element spans ${where(boxes[at])}, outside its container ${where(frames[at])}${outside.length > 1 ? `; ${outside.length - 1} more` : ""}`, `the element leaves its container for the text ${preview(text)}`, FIX.metamorphicOutside);
+            }
+            let hit = null;
+            let hits = 0;
+            for (let at = 0; at < shown.length; at += 1) for (let to = at + 1; to < shown.length; to += 1) {
+              if (shown[at].el.parentElement !== shown[to].el.parentElement) continue;
+              const area = overlap(boxes[at], boxes[to]);
+              if (area > 0) { hits += 1; hit ||= { at, to, area }; }
+            }
+            if (hit) {
+              problem("failed", shown[hit.at].el, `${entry.selector} elements that do not overlap, by more than ${slack}px, for the text ${preview(text)}`, `the element (${where(boxes[hit.at])}) overlaps the next one (${where(boxes[hit.to])}) over ${round2(hit.area)}px2${hits > 1 ? `; ${hits - 1} more ${hits === 2 ? "pair" : "pairs"}` : ""}`, `the element overlaps its sibling for the text ${preview(text)}`, FIX.metamorphicOverlap);
+            }
+          }
+        } else {
+          const NAMES = { height: ["height"], gap: GAPS, padding: PADDING }[entry.metric];
+          const reads = entry.values.map((value) => {
+            setRoot(value);
+            return matched.map((el) => {
+              const style = getComputedStyle(el);
+              return NAMES.map((name) => {
+                if (name === "height") return el.getBoundingClientRect().height;
+                const raw = style.getPropertyValue(name).trim();
+                if (raw === "normal" && /^(inline-)?(flex|grid)$/.test(style.display)) return 0;
+                return /^-?[\d.]+(e[-+]?\d+)?px$/.test(raw) ? parseFloat(raw) : NaN;
+              });
+            });
+          });
+          const unread = matched.findIndex((_, at) => reads.some((read) => read[at].some((value) => !Number.isFinite(value))));
+          if (unread >= 0) return problem("indeterminate", matched[unread], `a ${entry.metric} the audit can read for ${entry.selector} in every density`, `the ${entry.metric} of one element cannot be read as a length in px in one of ${entry.values.join(", ")}`, `the ${entry.metric} cannot be judged`, FIX.metamorphicDensityUnread);
+          NAMES.forEach((name, n) => {
+            const at = matched.findIndex((_, index) => !ordered(reads.map((read) => read[index][n])));
+            if (at < 0) return;
+            const series = reads.map((read) => read[at][n]);
+            problem("failed", matched[at], `${name} of ${entry.selector} not smaller at a roomier density (${entry.values.join(" then ")}) by more than ${slack}px`, `${name} reads ${series.map((value, index) => `${round2(value)}px at ${entry.attribute}="${entry.values[index]}"`).join(", ")}`, `the ${name} gets smaller as the density gets roomier`, FIX.metamorphicDensity);
+          });
+        }
+      };
+      try {
+        document.head.append(motionOff);
+        await measureEntry();
+      } finally {
+        for (const [el, children] of [...originals].reverse()) el.replaceChildren(...children);
+        for (const [el, attributes] of saved) putBack(el, attributes);
+        reflow(); // the page is back while motion is still off, so putting it back starts no transition
+        motionOff.remove();
+        reflow();
+      }
+      // Recorded after the page is back as found: selectorOf reads the id the variation may have changed.
+      for (const item of problems) (item.status === "failed" ? failed : unresolved)("audit.metamorphic", item.el, { selector: nameOf(item.el), expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
+    }
   }
 
   // audit.state-contrast is measured by the state passes after this one; the driver puts their sum

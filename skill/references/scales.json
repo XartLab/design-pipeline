@@ -1,0 +1,10 @@
+{
+  "note": "Options a person names. No function and no audit applies one unless it is named; choosing the ratio or the grid for a product is the owner's decision. Each entry holds the function to call and its arguments; spacing, size and radius values are px, durations ms.",
+  "presets": {
+    "grid-4": { "function": "gridScale", "valuesIn": "px", "arguments": { "unit": 4, "steps": [1, 2, 3, 4, 5, 6, 8, 10, 12, 16] } },
+    "grid-8": { "function": "gridScale", "valuesIn": "px", "arguments": { "unit": 8, "steps": [1, 2, 3, 4, 5, 6, 8, 10, 12] } },
+    "major-third": { "function": "modularScale", "valuesIn": "px", "arguments": { "base": 16, "ratio": 1.25, "below": 2, "above": 5 } },
+    "perfect-fourth": { "function": "modularScale", "valuesIn": "px", "arguments": { "base": 16, "ratio": 1.333, "below": 2, "above": 5 } },
+    "duration-3": { "function": "durationScale", "valuesIn": "ms", "arguments": { "base": 100, "ratio": 2, "steps": 3 } }
+  }
+}

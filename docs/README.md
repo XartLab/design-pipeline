@@ -17,7 +17,7 @@
 
 BMAD 安装及输出、本机 agent skills、工具状态和根目录 `skills-lock.json` 只留本地。
 根目录隐藏路径默认不入库；公开例外为 `.github/`、`.gitignore` 和 `.gitattributes`。
-共享的 agent 入口使用根目录 `AGENTS.md`、`CLAUDE.md` 与 `skill/SKILL.md`，不依赖本机安装目录。
+共享的 agent 入口使用根目录 `AGENTS.md` 与 `skill/SKILL.md`，不依赖本机安装目录。
 
 ## 目录职责
 

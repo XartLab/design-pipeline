@@ -439,6 +439,10 @@ Create or update `brief.md` with:
 
 Keep this short. It is an execution contract, not a product essay.
 
+### Reference rating
+
+When the owner cannot name the target, do not ask them to describe it. Offer two or three concrete references (screens, pages, existing components) and take a 1-5 rating with a one-line reason each. Record what the ratings reject as well as what they pick. Where an established answer exists for the problem, bring it first and let the owner react to it.
+
 ### Form sanity backstop
 
 Before choosing a visual direction, declare the deliverable form from the user's or controller's
@@ -620,6 +624,10 @@ and to runs whose source is `pending`. `3d` and `hybrid` routes record the grayb
 in `reference-evidence.json`. Camera navigation is required only when the approved interaction model
 is inspectable or navigable.
 
+### Declare scales and probes
+
+Before building, declare the scales the work must stay on (`declare.scales`: type, spacing, radius, duration; presets in [scales.json](scales.json), models in `tools/scale-model`). Declare the probes the audit needs: stateful controls, long-text containers, overlays, transitions, theme and density pairs. A declaration the spec leaves out reads `not-declared` in the audit, not passed ([math-first-rules.md](math-first-rules.md)).
+
 ## Stage 4: Tasks
 
 Execute visual subtasks through the native `next --change-root <change> --plan <tasks-plan>` entry.
@@ -793,7 +801,7 @@ stored preferences, complete accessibility or structural/visual fidelity.
 Use `visual.review: true` for the first meaningful visual sample, a direction change or an uncertain
 critical difference. Once its technical evidence passes, `next` returns `ask` / `visual-review`
 with the exact target, property, output and checks. Show the actual frame or clip and ask about
-that property. Only a real owner reply permits `decide ... --verdict accept --artifact <same-metadata.json>`;
+that property. Only a real owner reply permits `decide <task> --verdict accept --artifact <same-metadata.json>`;
 this accepts this task/version, not the whole deliverable. To reopen an already completed target,
 use `--verdict reject --artifact <same-metadata.json> --answer <specific-feedback>`. Keep its old
 evidence; the existing dependency invalidation reopens affected downstream tasks. Rejection after
@@ -802,6 +810,11 @@ Changed inputs, probes, outputs or reports invalidate prior acceptance. Legacy c
 observed execution become stale. Tasks without review retain automatic technical advancement.
 Technical verification, Component Conformance and owner Visual Acceptance are separate results;
 local records assume a trusted installed harness and cannot authenticate same-permission tampering.
+Layout and motion arithmetic reports its results by class, as a reading of that split: Property
+(`room-model`, `rule-model` and `scale-model` property tests) and Measured (`verify interaction` audit results, transition continuity and the metamorphic relations among them) are Component
+Conformance evidence; Visual is owner Visual Acceptance, and reads "not verified" until the owner
+accepts rendered evidence. A passed Property or Measured result never fills the Visual line, and a
+report without one is incomplete, not accepted ([math-first-rules.md](math-first-rules.md)).
 
 State the intended customer interaction in the goal. Default output presents that experience;
 authoring controls, model records, diagnostics and source links use an explicit inspection/evaluation
@@ -987,6 +1000,10 @@ Rules:
 - Use real visual assets or generated bitmap assets when the task is a website, landing page, portfolio, or visual product surface.
 - Use stable dimensions for fixed-format UI elements so hover, labels, icons, loading states, and dynamic text do not shift layout.
 - Ensure mobile and desktop text fits without overlap.
+
+### Self-check loop
+
+Generate, then run `verify interaction` against the declared probes. Fix every `failed` result and re-run until none remain; `indeterminate` and `not-declared` are listed, never counted as passed. The rules act after generation, not inside the prompt. What the audit cannot compute is left for the owner's Visual Acceptance, shown as paired renders to compare, not a score.
 
 ## Stage 6: Gate Review
 
