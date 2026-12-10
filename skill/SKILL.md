@@ -11,13 +11,37 @@ The CLI is `node "<skill-root>/scripts/designer-pipeline.cjs"` (below: `designer
 it from the user's project, or pass `--root <project>` for project files. Skill scripts and
 resources stay relative to `<skill-root>` regardless of the working directory.
 
+## When invoked with no request
+
+If the skill is loaded with nothing to do yet, reply in the user's language with one line on what it
+makes and three example asks (one answer, one supporting tool, one deliverable), then wait. Run no
+command.
+
+## Start light, move up on need
+
+Take the lowest rung that delivers what was asked. Climb only when the work shows the need, and say
+in one line why. On first use in a project (no `.design-pipeline/state.json`) run nothing heavier
+than the rung needs: no `doctor`, browser install, bundle download, OpenSpec change or full
+reference read up front. Run `doctor` only when a command reports a missing tool.
+
+| Rung | The ask | What runs | Move up when |
+| --- | --- | --- | --- |
+| 0 Answer | A question or a critique of a snippet ("which curve for this dropdown?") | one guide section: `designer-pipeline skill --reference <name> --section <heading>` | the user wants it built |
+| 1 One tool | One supporting job: a drawing, fitted text, a template render, a comparison | the matching `tools/README.md` row or `template render` | it becomes a deliverable to review |
+| 2 Quick | One component, motion, shot or fix to deliver | `next --deliverable <kind>` (tier omitted = `quick`) | the owner wants directions, a design system or a review round |
+| 3 Standard | One whole page, screen set, film or edit | `next --tier standard`: keeps every decision already made | the work is shared, multi-part or needs a spec |
+| 4 Full | Large shared work | `next --tier full`: adds the OpenSpec change | |
+
+A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over.
+Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
+
 ## Route the task
 
 Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |
 | --- | --- | --- |
-| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
+| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` (starts at rung 2, quick) | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | The user gave a reference page or screenshot to follow | `designer-pipeline next --project-root <project> --deliverable web\|ui --mode replicate` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | One supporting job: drawing, image placement, text fitting, comparison, motion maps | `tools/README.md` | one selected guide → its implementation/example |
 | Cover, key visual, title card, banner, UI panel or title-card cut from a style pack template | `references/template-bank.md` | `template list [--style]` → `template render <id>` (checked on render; `template check --browser` for any SVG or HTML) |
@@ -67,6 +91,8 @@ showing a draft. A returned `blocked` action (exit 2) names what is missing in `
 `instruction`; ask the user for it and never work around it.
 
 For a new complete deliverable, choose its kind and tier from the request; let the user override.
+Omitted, the tier is `quick` (a film with a bound Stage 0 plan is `standard`); raise it with
+`next --tier standard|full` when the work needs more.
 Use `--mode replicate` when reproducing a supplied reference: for ui and web, `next` first has you
 extract the reference into DESIGN.md and MOTION.md (and the design-system package), checks them
 itself, and asks the owner to confirm what is borrowed before anything is built. `quick` covers one

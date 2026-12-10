@@ -548,7 +548,7 @@ test("a persisted film route hands off to the film workflow, not a toolchain req
       const { handoff } = routed.output;
       assert.equal(handoff.command, "next");
       assert.equal(handoff.requestPath, undefined);
-      assert.match(handoff.note, /defaults to standard/);
+      assert.match(handoff.note, /a film with a bound plan is standard/);
       assert.deepEqual(handoff.argv.slice(2), ["next", "--root", root, "--project-root", root, "--deliverable", "film", "--job-plan", "job-plan.json"]);
       const child = spawnSync(handoff.argv[0], handoff.argv.slice(1), { cwd: root, encoding: "utf8", windowsHide: true });
       assert.equal(child.status, 0, child.stdout || child.stderr);

@@ -503,7 +503,7 @@ function publicHelp() {
     "  film methods --project-root <dir> --input <plan.json> [--write] [--replace]",
     "  film templates [--query <terms> | --template <id>] [--all]",
     "  film capture-timeline --composition <index.html> | --url <preview url> [--composition-id main] [--output timeline.json] [--chrome <exe>] [--puppeteer-module <path>]",
-    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--job-plan <job-plan.json>]   (one next step; film binds the Stage 0 plan, product-launch-video films need an admitted product source; exit 2 when blocked)",
+    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--tier standard|full (raise an existing project)] [--job-plan <job-plan.json>]   (one next step; --tier defaults to quick; film binds the Stage 0 plan, product-launch-video films need an admitted product source; exit 2 when blocked)",
     "  decide --root <absolute-project-root> --project-root <absolute-project-root> --stage intake|reference|extract|concept|components|description|section|sample|review|deliver --by owner|agent [--delegate <checkpoint> ...] [--keep <checkpoint> ...] [--choice n|A|B|C|mad|pv|skip|<ids>] [--verdict accept|reject] [--answer <text>] [--evidence <file>] [--anti-goal <text>] [--tradeoff <text>] [--scope object|project] [--promote <from> ...] [--revision bytes|commitment] [--affects <ids>|all|none] [--ref <reference> ...] [--mix <part>=<id> ...] [--taste <the owner's taste statement> ...]",
     "    components requires --choice <project|github|index|discover|scratch, comma-separated> and --answer <text>; scratch cannot be combined; github requires a https://github.com/<owner>/<repo> URL in --answer; discover lets the agent find open-source GitHub repositories and record each with a pinned revision and license evidence; on web, --verdict reject --answer records a decision-round correction as a rule bound to the result under review",
     "    --later [--until <ISO time with offset, e.g. 2026-10-16T09:00:00+08:00>] records that the owner will answer the current owner ask later (no other decide flag beside it): until then next returns blocked (kind owner, exit 2) with the deferred ask; it asks again after the time, when what is asked or the page it is about changes, when another ask is current, or once the owner's answer is recorded",
@@ -2213,7 +2213,7 @@ function jobRouteCommand(parsed, root) {
         command: "next",
         action: "bind-film",
         argv: [process.execPath, cli, "next", "--root", root, "--project-root", root, "--deliverable", "film", "--job-plan", planRel],
-        note: `Add --tier quick|standard|full to choose the size (omitted, --tier defaults to standard). An existing film project rebinds with \`${cliCommand()} next --root ${shellPath(root)} --project-root ${shellPath(root)} --job-plan ${shellPath(planRel)}\`. Follow the action next returns; binding the plan grants no visual acceptance.`,
+        note: `Add --tier quick|standard|full to choose the size (omitted, a film with a bound plan is standard and anything else starts quick; raise it later with next --tier standard|full, decisions kept). An existing film project rebinds with \`${cliCommand()} next --root ${shellPath(root)} --project-root ${shellPath(root)} --job-plan ${shellPath(planRel)}\`. Follow the action next returns; binding the plan grants no visual acceptance.`,
       };
     } else {
       const [choicesPath, requestPath] = ["stack-input.json", "toolchain-request.json"].map((name) => {
@@ -3412,6 +3412,7 @@ const COMMANDS = {
       const project = contained(root, option(parsed, "--project-root", "."), "--project-root");
       if (option(parsed, "--deliverable")) workflow.initState(project, { deliverable: option(parsed, "--deliverable"), tier: option(parsed, "--tier"), mode: option(parsed, "--mode"), director: option(parsed, "--director"), assistedBy: option(parsed, "--assisted-by"), replace: option(parsed, "--replace") === true, jobPlan: option(parsed, "--job-plan") || undefined });
       else if (option(parsed, "--job-plan")) workflow.bindStateJobPlan(project, option(parsed, "--job-plan"));
+      if (!option(parsed, "--deliverable") && option(parsed, "--tier")) workflow.raiseTier(project, option(parsed, "--tier"));
       const result = workflow.nextAction(project);
       return { result, exitCode: result.type === "blocked" ? 2 : 0 };
     },

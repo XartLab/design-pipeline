@@ -229,7 +229,7 @@ test("initState binds a named, absolute or discovered Stage 0 plan by its projec
 
   const none = project(t);
   assert.equal(projectJobPlan(none), null);
-  initState(none, { deliverable: "film" });
+  initState(none, { deliverable: "film", tier: "standard" });
   assert.equal(readState(none).jobPlan, undefined, "no plan, no binding");
   writePlan(none, PRODUCT_QUERY);
   assert.equal(projectJobPlan(none), null, "an existing film binds a later plan only through bindStateJobPlan");
