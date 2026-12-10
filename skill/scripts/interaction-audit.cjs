@@ -97,6 +97,12 @@ const AUDIT_CODES = Object.freeze([
   "audit.touch-hover",
   "audit.transition-continuity",
   "audit.metamorphic",
+  "audit.dead-zone",
+  "audit.boundary-contrast",
+  "audit.focus-obscured",
+  "audit.label-proximity",
+  "audit.cursor",
+  "audit.even-inset",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -122,6 +128,12 @@ const DECLARATIONS = Object.freeze({
   "audit.touch-hover": "declare.touch",
   "audit.transition-continuity": "declare.transitions",
   "audit.metamorphic": "declare.metamorphic",
+  "audit.dead-zone": "declare.hoverLists",
+  "audit.boundary-contrast": "declare.boundaries",
+  "audit.focus-obscured": "declare.scrollers",
+  "audit.label-proximity": "declare.fieldGroups",
+  "audit.cursor": "declare.cursors",
+  "audit.even-inset": "declare.evenBoxes",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -136,6 +148,8 @@ const AUDIT_DEFAULTS = Object.freeze({
   contrastNormal: 4.5,
   contrastLarge: 3,
   contrastFocus: 3,
+  contrastBoundary: 3,
+  contrastMax: null,
   maxLineCh: 80,
   minLineHeight: 1.3,
   fonts: Object.freeze([]),
@@ -144,10 +158,10 @@ const AUDIT_DEFAULTS = Object.freeze({
 });
 
 const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"];
-const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
+const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -177,6 +191,9 @@ const WRAP_EXPECTS = ["balance", "pretty"];
 const TAP_HIGHLIGHT_EXPECTS = ["none"];
 const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
+const ALIGN_MEASURES = ["box", "text"];
+const MAX_SCROLLER_COVERS = 6;
+const CURSORS = ["auto", "default", "pointer", "text", "move", "grab", "grabbing", "not-allowed", "help", "wait", "progress", "crosshair", "cell", "context-menu", "copy", "alias", "none", "zoom-in", "zoom-out", "col-resize", "row-resize", "ew-resize", "ns-resize"];
 const MAX_VIEWPORTS = 8;
 const MAX_VIEWPORT_PX = 4096;
 const MAX_CONTRAST = 21;
@@ -211,6 +228,12 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.transition-continuity": "Declare the state changes whose motion must be continuous in declare.transitions as {\"trigger\", \"action\": \"click\" | \"hover\" | \"focus\", \"target\", \"neighbours\": [selectors], \"maxStepPx\"}; maxStepPx, the largest step a neighbour may take between two of the 20 sampled moments, is the owner's number and has no default. endShiftPx, anchor with originMaxPx, requireEaseOut, and reverse with retrace (a tolerance in px) switch further measurements on.",
   "audit.metamorphic": "Declare the relations a page must keep against itself in declare.metamorphic as {\"relation\": \"theme-invariant\", \"selector\", \"attribute\", \"values\": [two or more]}, {\"relation\": \"idempotent\", \"selector\"}, {\"relation\": \"text-fits\", \"selector\", \"texts\": [strings], \"container\"} or {\"relation\": \"density-ordered\", \"selector\", \"attribute\", \"values\": [most compact first], \"metric\": \"height\" | \"gap\" | \"padding\"}; the attribute values and the texts are the probe's own, and the audit invents none.",
   "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
+  "audit.dead-zone": "Declare the lists whose items a pointer moves along (navigation bars, menus, tab lists) in declare.hoverLists as {\"list\", \"items\"}: the space between the items must belong to an item.",
+  "audit.boundary-contrast": "Declare the controls and indicators whose edge must stand out from the surface (checkboxes, inputs, the active navigation bar) in declare.boundaries as {\"selector\", \"within\"}; within, a container whose inline edges the part must keep off, is optional.",
+  "audit.focus-obscured": "Declare the scrolling rows whose items take keyboard focus (scrollable tabs, carousels) in declare.scrollers as {\"container\", \"items\", \"covers\": [arrows and overlays], \"fadePx\"}; covers and fadePx are optional.",
+  "audit.label-proximity": "Declare the form's field groups in declare.fieldGroups as {\"selector\", \"label\", \"control\"}: each label must sit nearer its own control than any other.",
+  "audit.cursor": "Declare the cursor each kind of control shows in declare.cursors as {\"selector\", \"expect\"}, for example links and submit buttons pointer, menu buttons default.",
+  "audit.even-inset": "Declare the boxes whose label must show the same space above as beside it (buttons, badges, menu items) in declare.evenBoxes as {\"selector\"}.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -308,6 +331,7 @@ function validateAuditProbe(probe, context = {}) {
       const value = thresholds[key];
       if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) error(`.thresholds.${key}`, "must be a positive number");
       else if (key.startsWith("contrast") && value > MAX_CONTRAST) error(`.thresholds.${key}`, `cannot exceed ${MAX_CONTRAST}, the highest contrast ratio there is`);
+      else if (key === "contrastMax" && value <= 1) error(`.thresholds.${key}`, "must be above 1: it is the highest contrast text may have");
     }
     if (!Object.hasOwn(thresholds, "fonts")) error(".thresholds.fonts", `is missing; it ${FONTS_FIX}`);
     else if (!Array.isArray(thresholds.fonts) || !thresholds.fonts.length || !thresholds.fonts.every(nonEmpty)) error(".thresholds.fonts", FONTS_FIX);
@@ -325,7 +349,8 @@ function validateAuditProbe(probe, context = {}) {
           const path = `.declare.alignGroups[${index}]`;
           if (!isObject(group)) return error(path, "must be { \"selector\", \"items\", \"edge\" }");
           for (const key of ["selector", "items", "edge"]) if (!Object.hasOwn(group, key)) error(path, `is missing ${key}`);
-          unknown(group, ["selector", "items", "edge"], path);
+          unknown(group, ["selector", "items", "edge", "measure"], path);
+          if (Object.hasOwn(group, "measure") && !ALIGN_MEASURES.includes(group.measure)) error(`${path}.measure`, `has invalid value ${String(group.measure)}; allowed: ${ALIGN_MEASURES.join(", ")}`);
           if (Object.hasOwn(group, "selector")) selector(group.selector, `${path}.selector`);
           if (Object.hasOwn(group, "items")) selector(group.items, `${path}.items`);
           if (Object.hasOwn(group, "edge") && !EDGES.includes(group.edge)) error(`${path}.edge`, `has invalid value ${String(group.edge)}; allowed: ${EDGES.join(", ")}`);
@@ -358,6 +383,7 @@ function validateAuditProbe(probe, context = {}) {
       if (Object.hasOwn(declare, "scales")) validateScales(declare.scales, error, selector, unknown);
       if (Object.hasOwn(declare, "transitions")) validateTransitions(declare.transitions, error, selector, unknown);
       if (Object.hasOwn(declare, "metamorphic")) validateMetamorphic(declare.metamorphic, error, selector, unknown);
+      if (Object.hasOwn(declare, "scrollers")) validateScrollers(declare.scrollers, error, selector, unknown);
       validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
@@ -466,6 +492,24 @@ function validateMetamorphic(entries, error, selector, unknown) {
   });
 }
 
+// declare.scrollers: { container, items, covers, fadePx } entries; covers and fadePx are optional.
+function validateScrollers(entries, error, selector, unknown) {
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_STYLE_ENTRIES) return error(".declare.scrollers", `must be a list of 1 to ${MAX_STYLE_ENTRIES} { "container", "items", "covers", "fadePx" }`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.scrollers[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"container\", \"items\", \"covers\", \"fadePx\" }");
+    for (const key of ["container", "items"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["container", "items", "covers", "fadePx"], path);
+    for (const key of ["container", "items"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    if (Object.hasOwn(entry, "covers")) {
+      if (!Array.isArray(entry.covers) || !entry.covers.length || entry.covers.length > MAX_SCROLLER_COVERS) error(`${path}.covers`, `must be a list of 1 to ${MAX_SCROLLER_COVERS} selectors`);
+      else entry.covers.forEach((value, at) => selector(value, `${path}.covers[${at}]`));
+    }
+    if (Object.hasOwn(entry, "fadePx") && !(typeof entry.fadePx === "number" && Number.isFinite(entry.fadePx) && entry.fadePx > 0)) error(`${path}.fadePx`, "must be the width of the fade at a scrolled edge, a positive number of pixels");
+    if (Object.hasOwn(entry, "container") && Object.hasOwn(entry, "items") && !Object.hasOwn(entry, "covers") && !Object.hasOwn(entry, "fadePx")) error(path, "needs covers, fadePx or both: what the focused item must stay clear of");
+  });
+}
+
 // declare.scales: { property, values, tolerance, selector } entries; values are px (ms for transition-duration).
 function validateScales(scales, error, selector, unknown) {
   if (!Array.isArray(scales) || !scales.length || scales.length > MAX_SCALES) return error(".declare.scales", `must be a list of 1 to ${MAX_SCALES} { "property", "values" }`);
@@ -481,7 +525,8 @@ function validateScales(scales, error, selector, unknown) {
   });
 }
 
-// The five page-style declarations (primaryZones, neutralSurfaces, wrapText, headings, touch): lists of
+// The list declarations (primaryZones, neutralSurfaces, wrapText, headings, touch, hoverLists, boundaries,
+// fieldGroups, cursors, evenBoxes): lists of
 // 1 to MAX_STYLE_ENTRIES entries, each with its required keys. A number a check needs (maxChroma,
 // minLastLineChars) is required in the entry: the audit has no default for it.
 function validateStyleChecks(declare, error, selector, unknown) {
@@ -493,6 +538,11 @@ function validateStyleChecks(declare, error, selector, unknown) {
     { key: "wrapText", required: ["selector", "expect"], selectors: ["selector"], value: ["expect", (expect) => WRAP_EXPECTS.includes(expect), `must be one of ${WRAP_EXPECTS.join(", ")}`] },
     { key: "headings", required: ["selector", "minLastLineChars"], selectors: ["selector"], value: ["minLastLineChars", positiveInteger, "must be a positive whole number"] },
     { key: "touch", required: ["selector"], optional: ["expectTapHighlight"], selectors: ["selector"], value: ["expectTapHighlight", (expect) => TAP_HIGHLIGHT_EXPECTS.includes(expect), `must be ${TAP_HIGHLIGHT_EXPECTS.join(", ")}`] },
+    { key: "hoverLists", required: ["list", "items"], selectors: ["list", "items"] },
+    { key: "boundaries", required: ["selector"], optional: ["within"], selectors: ["selector", "within"] },
+    { key: "fieldGroups", required: ["selector", "label", "control"], selectors: ["selector", "label", "control"] },
+    { key: "cursors", required: ["selector", "expect"], selectors: ["selector"], value: ["expect", (expect) => CURSORS.includes(expect), `must be one of ${CURSORS.join(", ")}`] },
+    { key: "evenBoxes", required: ["selector"], selectors: ["selector"] },
   ];
   for (const { key, required, optional = [], selectors, value } of lists) {
     if (!Object.hasOwn(declare, key)) continue;
@@ -530,7 +580,7 @@ function auditOptions(probe) {
     },
     declare: {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
-      alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
+      alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge, measure }) => ({ selector, items, edge, measure: measure ?? "box" })),
       radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner, own }) => ({ outer, inner, own: own ?? null })),
       overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
       transitions: (Array.isArray(declare.transitions) ? declare.transitions : []).map(({ trigger, action, target, neighbours, maxStepPx, endShiftPx, anchor, originMaxPx, requireEaseOut, retrace, reverse }) => ({
@@ -545,6 +595,12 @@ function auditOptions(probe) {
       wrapText: (Array.isArray(declare.wrapText) ? declare.wrapText : []).map(({ selector, expect }) => ({ selector, expect })),
       headings: (Array.isArray(declare.headings) ? declare.headings : []).map(({ selector, minLastLineChars }) => ({ selector, minLastLineChars })),
       touch: (Array.isArray(declare.touch) ? declare.touch : []).map(({ selector, expectTapHighlight }) => ({ selector, expectTapHighlight: expectTapHighlight ?? null })),
+      hoverLists: (Array.isArray(declare.hoverLists) ? declare.hoverLists : []).map(({ list, items }) => ({ list, items })),
+      boundaries: (Array.isArray(declare.boundaries) ? declare.boundaries : []).map(({ selector, within }) => ({ selector, within: within ?? null })),
+      scrollers: (Array.isArray(declare.scrollers) ? declare.scrollers : []).map(({ container, items, covers, fadePx }) => ({ container, items, covers: [...(covers || [])], fadePx: fadePx ?? null })),
+      fieldGroups: (Array.isArray(declare.fieldGroups) ? declare.fieldGroups : []).map(({ selector, label, control }) => ({ selector, label, control })),
+      cursors: (Array.isArray(declare.cursors) ? declare.cursors : []).map(({ selector, expect }) => ({ selector, expect })),
+      evenBoxes: (Array.isArray(declare.evenBoxes) ? declare.evenBoxes : []).map(({ selector }) => ({ selector })),
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -594,8 +650,9 @@ async function auditPage(options, pass) {
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
     "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
     "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic",
+    "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset"];
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
@@ -690,6 +747,18 @@ async function auditPage(options, pass) {
     metamorphicHidden: "Declare an element that is visible: text-fits reads boxes, and an element with no box has nothing to fit.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
+    contrastCap: "Lower the contrast of the text below the declared maximum: use an off-white on a dark surface or an off-black on a light one (for example #e8e8e8 on #111), or give people a setting for it.",
+    deadZone: "Let the space between the items belong to an item: on every item after the first, a ::before as wide as the gap on the side toward the previous item (position: absolute; inset-inline-end: 100%; inline-size: var(--gap), or inset-block-end: 100%; block-size: var(--gap) in a column), so the pointer never leaves the list's items.",
+    deadZoneUnread: "Declare a list whose items lie in one row or one column and are on screen at this size; the gaps are read with elementFromPoint.",
+    boundary: "Put the contrast on the edge: give the control a border (or the indicator a fill) at least thresholds.contrastBoundary:1 against the surface it sits on; a fill that blends with the surface does not count as the boundary.",
+    boundaryUnread: "Draw the control's edge with CSS (appearance: none and a border or background) on an opaque surface, so its colour can be read against what it sits on.",
+    boundaryEdge: "Keep the part off the container's inline edges: inset it from both sides (margin-inline or inset-inline), so it neither merges with the screen edge nor sits where a scrollbar appears.",
+    focusObscured: "Keep the focused item clear of what sits over the row: set scroll-padding-inline (or scroll-padding-block) on the scroll container to the width of the arrows and the fade, and on focusin call event.target.scrollIntoView({ block: \"nearest\", inline: \"nearest\" }): Chrome's own focus scroll leaves an item that is already in view where it is, under the arrow, and only scrollIntoView honours the padding for it.",
+    focusUnread: "Declare items that can take focus (a link, a button, or tabindex=\"0\") inside a container that scrolls.",
+    proximity: "Move the label nearer its own control than to any other: make the space between field groups larger than the space between a label and its control (for example 8px inside a group and 24px between groups), or align the labels with subgrid.",
+    cursor: "Set the cursor the declaration expects: cursor: pointer on links and submit buttons, the default cursor on controls that open a menu in place.",
+    evenInset: "Derive the inline padding from the block padding: padding-inline: calc(var(--py) + (1lh - 1cap) / 2), so the space beside the label equals the space seen above its capitals (boxInsets in math-first-rules.md).",
+    evenInsetUnread: "Declare a box with one line of rendered text, laid out without a transform, whose font the page has loaded; the space above the capitals is read from the font's metrics.",
   };
   const { thresholds, declare } = options;
   const tolerance = thresholds.tolerances;
@@ -712,7 +781,15 @@ async function auditPage(options, pass) {
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
   declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
   declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
-  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
+  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch", "cursors", "evenBoxes"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
+  declare.hoverLists.forEach((entry, index) => { accepts(entry.list, `declare.hoverLists[${index}].list`); accepts(entry.items, `declare.hoverLists[${index}].items`); });
+  declare.boundaries.forEach((entry, index) => { accepts(entry.selector, `declare.boundaries[${index}].selector`); if (entry.within) accepts(entry.within, `declare.boundaries[${index}].within`); });
+  declare.fieldGroups.forEach((entry, index) => { for (const key of ["selector", "label", "control"]) accepts(entry[key], `declare.fieldGroups[${index}].${key}`); });
+  declare.scrollers.forEach((entry, index) => {
+    accepts(entry.container, `declare.scrollers[${index}].container`);
+    accepts(entry.items, `declare.scrollers[${index}].items`);
+    entry.covers.forEach((value, at) => accepts(value, `declare.scrollers[${index}].covers[${at}]`));
+  });
   declare.overlays.forEach((entry, index) => {
     accepts(entry.trigger, `declare.overlays[${index}].trigger`);
     accepts(entry.overlay, `declare.overlays[${index}].overlay`);
@@ -1198,6 +1275,8 @@ async function auditPage(options, pass) {
     const shown = color.a < 1 ? { r: color.r * color.a + background.color.r * (1 - color.a), g: color.g * color.a + background.color.g * (1 - color.a), b: color.b * color.a + background.color.b * (1 - color.a), a: 1 } : color;
     const ratio = contrastRatio(shown, background.color);
     if (ratio < need) failed(code, el, { selector, expected, actual: `${Math.floor(ratio * 100) / 100}:1 (${hex(shown)} on ${hex(background.color)})${when}`, message: `text contrast${when} is ${Math.floor(ratio * 100) / 100}:1, below ${need}:1`, fix: as.fix });
+    // thresholds.contrastMax (no default): text may not reach full contrast either, pure white on pure black (Haz, H-21).
+    else if (code === "audit.text-contrast" && thresholds.contrastMax !== null && ratio > thresholds.contrastMax) failed(code, el, { selector, expected: `at most ${thresholds.contrastMax}:1`, actual: `${Math.ceil(ratio * 100) / 100}:1 (${hex(shown)} on ${hex(background.color)})`, message: `text contrast is ${Math.ceil(ratio * 100) / 100}:1, above the ${thresholds.contrastMax}:1 cap`, fix: FIX.contrastCap });
   };
   const textEffects = (style) => (style.textShadow === "none" ? parseFloat(style.webkitTextStrokeWidth) > 0 ? "the text has a stroke" : null : "the text has a shadow");
   // The element's other pseudo-element shares its stacking context. Out of flow, it paints over this
@@ -1623,6 +1702,11 @@ async function auditPage(options, pass) {
     }
   };
   const controlGap = checks["audit.control-gap"];
+  // The items of a declared hover list keep their visible gap apart, not their hit areas: a ::before that
+  // hands the gap to the next item is the fix audit.dead-zone asks for (Haz, H-04), and the visible gap is
+  // what tells the targets apart. Their target size still counts the pseudo-element.
+  const hoverItems = new Set(declare.hoverLists.flatMap((entry) => [...document.querySelectorAll(entry.list)].flatMap((list) => [...list.querySelectorAll(entry.items)])));
+  const spacingBox = (el) => (hoverItems.has(el) ? rectOf(el) : hitArea(el));
   const groups = new Map();
   for (const el of controls) {
     if (!el.parentElement) continue;
@@ -1631,7 +1715,7 @@ async function auditPage(options, pass) {
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     controlGap.checked += group.length;
-    checkGap("audit.control-gap", group, thresholds.minControlGapPx, FIX.controlGap, "controls", hitArea);
+    checkGap("audit.control-gap", group, thresholds.minControlGapPx, FIX.controlGap, "controls", spacingBox);
   }
 
   const controlInset = checks["audit.control-inset"];
@@ -1684,14 +1768,28 @@ async function auditPage(options, pass) {
       if (targets.length < 2) continue;
       alignment.checked += targets.length;
       const rtl = styleOf(container).direction === "rtl";
+      // measure "text": the edge of the item's rendered text, not of its box (a hover box pulled out with
+      // a negative margin keeps its text on the column, Haz H-22).
+      const textBounds = (item) => {
+        const rects = [];
+        const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.data.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          rects.push(...[...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0));
+        }
+        return rects.length ? { left: Math.min(...rects.map((rect) => rect.left)), right: Math.max(...rects.map((rect) => rect.right)) } : null;
+      };
       const position = (item) => {
-        const rect = rectOf(item);
+        const rect = group.measure === "text" ? textBounds(item) || rectOf(item) : rectOf(item);
         return group.edge === "center" ? (rect.left + rect.right) / 2 : rect[(group.edge === "start") === rtl ? "right" : "left"];
       };
       const reference = targets[0];
       for (const item of targets.slice(1)) {
         const distance = Math.abs(position(item) - position(reference));
-        if (distance > tolerance.alignmentPx) failed("audit.layout-alignment", item, { expected: `its ${group.edge} edge within ${tolerance.alignmentPx}px of ${selectorOf(reference)}`, actual: `${round2(distance)}px off`, message: `an item is ${round2(distance)}px off the group's ${group.edge} edge`, fix: FIX.alignment, related: reference });
+        const what = group.measure === "text" ? "text's" : "";
+        if (distance > tolerance.alignmentPx) failed("audit.layout-alignment", item, { expected: `its ${what ? `${what} ` : ""}${group.edge} edge within ${tolerance.alignmentPx}px of ${selectorOf(reference)}`, actual: `${round2(distance)}px off`, message: `an item${what ? "'s text" : ""} is ${round2(distance)}px off the group's ${group.edge} edge`, fix: FIX.alignment, related: reference });
       }
     }
   }
@@ -2268,6 +2366,167 @@ async function auditPage(options, pass) {
             });
           }
         }
+      }
+    }
+  }
+
+  // ---- Haz's measured rules that read style and geometry only (H-10 and H-15, H-18, H-36, H-06 and H-08).
+
+  // audit.boundary-contrast: the edge a part is recognised by (its drawn border, else its fill) against
+  // the surface it sits on, at least thresholds.contrastBoundary (WCAG 1.4.11; Haz: the 3:1 belongs on the
+  // edge, not the fill). With `within`, the part also keeps off that container's inline edges (an active
+  // navigation bar neither flush with the screen edge nor where a scrollbar appears).
+  const boundary = checks["audit.boundary-contrast"];
+  boundary.declared = declare.boundaries.length > 0;
+  if (boundary.declared) {
+    const SIDES = ["top", "right", "bottom", "left"];
+    const NATIVE = 'input[type="checkbox"], input[type="radio"], input[type="range"], select, progress, meter';
+    const over = (top, base) => (top.a >= 1 ? top : { r: top.r * top.a + base.r * (1 - top.a), g: top.g * top.a + base.g * (1 - top.a), b: top.b * top.a + base.b * (1 - top.a), a: 1 });
+    for (const entry of declare.boundaries) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.boundary-contrast", entry.selector, "declare.boundaries selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        boundary.checked += 1;
+        const style = styleOf(el);
+        const need = thresholds.contrastBoundary;
+        const expected = `an edge at least ${need}:1 against the surface it sits on`;
+        const cannot = (reason) => unresolved("audit.boundary-contrast", el, { expected, actual: `not measurable: ${reason}`, message: `the boundary contrast cannot be measured: ${reason}`, fix: FIX.boundaryUnread });
+        if (entry.within) {
+          const container = el.parentElement?.closest(entry.within);
+          if (!container) failed("audit.boundary-contrast", el, { expected: `an ancestor matching ${entry.within}`, actual: "no ancestor matches", message: `the part has no ancestor matching ${entry.within}`, fix: FIX.noMatch });
+          else {
+            const part = rectOf(el);
+            const box = rectOf(container);
+            const touching = [["start", part.left - box.left], ["end", box.right - part.right]].filter(([, gap]) => gap < tolerance.alignmentPx);
+            if (styleOf(container).direction === "rtl") touching.forEach((side) => { side[0] = side[0] === "start" ? "end" : "start"; });
+            if (touching.length) failed("audit.boundary-contrast", el, { expected: `at least ${tolerance.alignmentPx}px from both inline edges of ${selectorOf(container)}`, actual: touching.map(([side, gap]) => `${round2(gap)}px from the ${side} edge`).join(", "), message: `the part touches the ${touching.map(([side]) => side).join(" and ")} edge of its container`, fix: FIX.boundaryEdge, related: container });
+          }
+        }
+        if (el.matches(NATIVE) && style.appearance !== "none") { cannot(`the browser draws it (appearance: ${style.appearance})`); continue; }
+        const effect = groupEffect(el);
+        if (effect) { cannot(effect); continue; }
+        const surface = el.parentElement ? resolveBackground(el.parentElement, [rectOf(el)]) : { reason: "it has no parent surface" };
+        if (!surface.color) { cannot(surface.reason); continue; }
+        const fill = parseColor(style.backgroundColor);
+        const base = fill && fill.a > 0 ? over(fill, surface.color) : surface.color;
+        const drawn = SIDES.filter((side) => parseFloat(style.getPropertyValue(`border-${side}-width`)) >= 1 && !/^(none|hidden)$/.test(style.getPropertyValue(`border-${side}-style`)))
+          .map((side) => parseColor(style.getPropertyValue(`border-${side}-color`)))
+          .filter((color) => color && color.a > 0);
+        let edge = null;
+        let part = "border";
+        if (drawn.length) edge = drawn.map((color) => over(color, base)).reduce((worst, color) => (contrastRatio(color, surface.color) < contrastRatio(worst, surface.color) ? color : worst));
+        else if (style.backgroundImage !== "none") { cannot("it is drawn with a background image or gradient"); continue; }
+        else if (fill && fill.a > 0) { edge = base; part = "fill"; }
+        else { cannot("it draws neither a border nor a fill"); continue; }
+        const ratio = contrastRatio(edge, surface.color);
+        if (ratio >= need) continue;
+        failed("audit.boundary-contrast", el, { expected, actual: `${part} ${Math.floor(ratio * 100) / 100}:1 (${hex(edge)} on ${hex(surface.color)})`, message: `the ${part} is ${Math.floor(ratio * 100) / 100}:1 against the surface, below ${need}:1`, fix: FIX.boundary });
+      }
+    }
+  }
+
+  // audit.label-proximity: in each declared form, every label sits nearer its own control than any other
+  // control of the same declaration (the distance between two boxes is the gap between their nearest
+  // edges, 0 when they overlap). Haz's subgrid form: 12px to its field, 28px to the next.
+  const proximity = checks["audit.label-proximity"];
+  proximity.declared = declare.fieldGroups.length > 0;
+  if (proximity.declared) {
+    const gapBetween = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+    for (const entry of declare.fieldGroups) {
+      if (!matchesSome(entry.selector)) { noMatch("audit.label-proximity", entry.selector, "declare.fieldGroups selector"); continue; }
+      if (!matchesSome(entry.label)) { noMatch("audit.label-proximity", entry.label, "declare.fieldGroups label"); continue; }
+      if (!matchesSome(entry.control)) { noMatch("audit.label-proximity", entry.control, "declare.fieldGroups control"); continue; }
+      const pairs = [...document.querySelectorAll(entry.selector)].filter(visible)
+        .map((group) => ({ label: [...group.querySelectorAll(entry.label)].find(visible), control: [...group.querySelectorAll(entry.control)].find(visible) }))
+        .filter((pair) => pair.label && pair.control && hasBox(pair.label) && hasBox(pair.control));
+      if (pairs.length < 2) continue;
+      for (const pair of pairs) {
+        proximity.checked += 1;
+        const own = gapBetween(rectOf(pair.label), rectOf(pair.control));
+        const nearest = pairs.filter((other) => other !== pair)
+          .map((other) => ({ control: other.control, distance: gapBetween(rectOf(pair.label), rectOf(other.control)) }))
+          .reduce((best, item) => (item.distance < best.distance ? item : best));
+        if (own < nearest.distance) continue;
+        failed("audit.label-proximity", pair.label, { expected: `nearer its own control (${selectorOf(pair.control)}) than any other`, actual: `${round2(own)}px to its own control, ${round2(nearest.distance)}px to ${selectorOf(nearest.control)}`, message: `the label is ${round2(own)}px from its own control and ${round2(nearest.distance)}px from another`, fix: FIX.proximity, related: nearest.control });
+      }
+    }
+  }
+
+  // audit.cursor: the computed cursor of each declared element is the declared one (Haz: links and
+  // submit buttons point, a button that opens a menu in place keeps the default cursor).
+  const cursor = checks["audit.cursor"];
+  cursor.declared = declare.cursors.length > 0;
+  for (const entry of declare.cursors) {
+    const matched = [...document.querySelectorAll(entry.selector)];
+    if (!matched.length) { noMatch("audit.cursor", entry.selector, "declare.cursors selector"); continue; }
+    for (const el of matched.filter(visible)) {
+      cursor.checked += 1;
+      const actual = styleOf(el).cursor;
+      if (actual === entry.expect) continue;
+      failed("audit.cursor", el, { expected: `cursor: ${entry.expect}`, actual: `cursor: ${actual}`, message: `the cursor is ${actual}, not ${entry.expect}`, fix: FIX.cursor });
+    }
+  }
+
+  // audit.even-inset: the space seen beside a declared box's text equals the space seen above its
+  // capitals, within tolerance.alignmentPx (boxInsets of room-model: px = py + (1lh - 1cap) / 2). The
+  // capitals' top is read from the font: the first character's box is its content area, so the baseline
+  // lies the font's ascent (as layout rounds it) below its top and the capitals the ink height of "H"
+  // (read at 1000px and scaled, so hinting does not round it) above the baseline. A
+  // character box that does not match the font's ascent and descent, a transform, a vertical writing
+  // mode or a box without text is indeterminate. With an icon first (an element with a box and no text),
+  // the space before the icon is compared with the space above it instead.
+  const evenInset = checks["audit.even-inset"];
+  evenInset.declared = declare.evenBoxes.length > 0;
+  if (evenInset.declared) {
+    await document.fonts.ready;
+    const metrics = document.createElement("canvas").getContext("2d");
+    for (const entry of declare.evenBoxes) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.even-inset", entry.selector, "declare.evenBoxes selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        evenInset.checked += 1;
+        const expected = `the space beside the text within ${tolerance.alignmentPx}px of the space above its capitals`;
+        const cannot = (reason) => unresolved("audit.even-inset", el, { expected, actual: `not measurable: ${reason}`, message: `the inset cannot be judged: ${reason}`, fix: FIX.evenInsetUnread });
+        if (transformedBy(el)) { cannot("a transform is set on the box or an ancestor"); continue; }
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let first = null;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.data.trim()) { first = node; break; }
+        if (!first) { cannot("the box has no rendered text"); continue; }
+        const textStyle = styleOf(first.parentElement);
+        if (textStyle.writingMode !== "horizontal-tb") { cannot(`writing-mode is ${textStyle.writingMode}`); continue; }
+        const at = first.data.search(/\S/);
+        const range = document.createRange();
+        range.setStart(first, at);
+        range.setEnd(first, at + 1);
+        const glyph = [...range.getClientRects()].find((rect) => rect.width > 0 && rect.height > 0);
+        if (!glyph) { cannot("its first character has no box"); continue; }
+        metrics.font = `${textStyle.fontStyle} ${textStyle.fontWeight} 1000px ${textStyle.fontFamily}`;
+        const cap = (metrics.measureText("H").actualBoundingBoxAscent / 1000) * parseFloat(textStyle.fontSize);
+        metrics.font = `${textStyle.fontStyle} ${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`;
+        const face = metrics.measureText(first.data[at]);
+        const content = face.fontBoundingBoxAscent + face.fontBoundingBoxDescent;
+        if (!(cap > 0) || Math.abs(glyph.height - content) > 1) { cannot(`the character box is ${round2(glyph.height)}px high, the font's ascent and descent ${round2(content)}px`); continue; }
+        const box = rectOf(el);
+        const rtl = styleOf(el).direction === "rtl";
+        const before = (rect) => (rtl ? box.right - rect.right : rect.left - box.left);
+        // An icon before the text (an element with a box and no text, in flow) is what the space beside is
+        // measured to; the source puts the same space above it, before it and between it and the text.
+        const icon = [...el.querySelectorAll("*")]
+          .filter((node) => !node.textContent.trim() && visible(node) && hasBox(node) && !/^(absolute|fixed)$/.test(styleOf(node).position))
+          .map((node) => ({ node, rect: rectOf(node) }))
+          .filter(({ rect }) => before(rect) < before(glyph) - EPSILON)
+          .sort((a, b) => before(a.rect) - before(b.rect))[0];
+        if (icon) {
+          const start = before(icon.rect);
+          const top = icon.rect.top - box.top;
+          if (Math.abs(top - start) <= tolerance.alignmentPx) continue;
+          failed("audit.even-inset", el, { expected: `the space before the icon within ${tolerance.alignmentPx}px of the space above it`, actual: `${round2(start)}px before the icon, ${round2(top)}px above it`, message: `the space before the icon (${round2(start)}px) is not the space above it (${round2(top)}px)`, fix: FIX.evenInset, related: icon.node });
+          continue;
+        }
+        const above = glyph.top + face.fontBoundingBoxAscent - cap - box.top;
+        const beside = before(glyph);
+        if (Math.abs(above - beside) <= tolerance.alignmentPx) continue;
+        failed("audit.even-inset", el, { expected, actual: `${round2(beside)}px beside the text, ${round2(above)}px above its capitals`, message: `the space beside the text (${round2(beside)}px) is not the space above its capitals (${round2(above)}px)`, fix: FIX.evenInset });
       }
     }
   }
@@ -2918,6 +3177,155 @@ async function auditPage(options, pass) {
       }
       // Recorded after the page is back as found: selectorOf reads the id the variation may have changed.
       for (const item of problems) (item.status === "failed" ? failed : unresolved)("audit.metamorphic", item.el, { selector: nameOf(item.el), expected: item.expected, actual: item.actual, message: item.message, fix: item.fix });
+    }
+  }
+
+  // ---- Haz's measured rules that act on the page (H-04, H-14). Both scroll; H-14 also moves focus.
+  // Scroll positions and focus are put back before anything is recorded, and smooth scrolling,
+  // transitions and animations are switched off while they read.
+  const actOff = document.createElement("style");
+  actOff.textContent = "*, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }";
+  const twoFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const scrollState = (el) => {
+    const saved = [];
+    for (let node = el; node; node = node.parentElement) saved.push([node, node.scrollLeft, node.scrollTop]);
+    const page = [scrollX, scrollY];
+    return () => {
+      for (const [node, left, top] of saved) { node.scrollLeft = left; node.scrollTop = top; }
+      scrollTo(page[0], page[1]);
+    };
+  };
+
+  // audit.dead-zone: along each line of a declared list's items, points 1px apart from the first item's
+  // start to the last item's end, through the middle of the band the items share, must each hit an item
+  // (elementFromPoint; a ::before answers as its element). Haz's navigation: "dead zone 16 / 216 px",
+  // then "0 / 272 px". The list is scrolled into view for the reading.
+  const deadZone = checks["audit.dead-zone"];
+  deadZone.declared = declare.hoverLists.length > 0;
+  if (deadZone.declared) {
+    for (const entry of declare.hoverLists) {
+      const lists = [...document.querySelectorAll(entry.list)];
+      if (!lists.length) { noMatch("audit.dead-zone", entry.list, "declare.hoverLists list"); continue; }
+      if (!matchesSome(entry.items)) { noMatch("audit.dead-zone", entry.items, "declare.hoverLists items"); continue; }
+      for (const list of lists.filter(visible)) {
+        const items = [...list.querySelectorAll(entry.items)].filter((item) => visible(item) && hasBox(item));
+        if (items.length < 2) continue;
+        const restore = scrollState(list);
+        const lines = [];
+        try {
+          document.head.append(actOff);
+          list.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+          const boxes = items.map((item) => ({ item, rect: item.getBoundingClientRect() }));
+          const shared = (a, b, low, high) => Math.min(a[high], b[high]) - Math.max(a[low], b[low]) > 0;
+          const row = shared(boxes[0].rect, boxes[1].rect, "top", "bottom");
+          const [low, high, crossLow, crossHigh] = row ? ["left", "right", "top", "bottom"] : ["top", "bottom", "left", "right"];
+          for (const box of boxes) {
+            const line = lines.find((candidate) => shared(candidate.band, box.rect, crossLow, crossHigh));
+            if (line) { line.boxes.push(box); line.band = { [crossLow]: Math.max(line.band[crossLow], box.rect[crossLow]), [crossHigh]: Math.min(line.band[crossHigh], box.rect[crossHigh]) }; }
+            else lines.push({ boxes: [box], band: { [crossLow]: box.rect[crossLow], [crossHigh]: box.rect[crossHigh] } });
+          }
+          for (const line of lines) {
+            if (line.boxes.length < 2) continue;
+            const from = Math.min(...line.boxes.map((box) => box.rect[low]));
+            const to = Math.max(...line.boxes.map((box) => box.rect[high]));
+            const cross = (line.band[crossLow] + line.band[crossHigh]) / 2;
+            const limit = row ? innerWidth : innerHeight;
+            line.total = Math.floor(to - from);
+            line.dead = [];
+            line.unread = from < 0 || to > limit || cross < 0 || cross > (row ? innerHeight : innerWidth);
+            if (line.unread) continue;
+            for (let at = from + 0.5; at < to; at += 1) {
+              const hit = row ? document.elementFromPoint(at, cross) : document.elementFromPoint(cross, at);
+              if (!line.boxes.some(({ item }) => item === hit || item.contains(hit))) line.dead.push(at);
+            }
+          }
+        } finally {
+          actOff.remove();
+          restore();
+          await twoFrames(); // the page's own scroll handlers run before anything else is read
+        }
+        for (const line of lines.filter((candidate) => candidate.boxes.length >= 2)) {
+          deadZone.checked += 1;
+          if (line.unread) {
+            unresolved("audit.dead-zone", list, { expected: "every point between the first and the last item on an item", actual: "the items do not fit on screen at this size", message: "the dead zone cannot be read: the line of items does not fit in the viewport", fix: FIX.deadZoneUnread });
+            continue;
+          }
+          if (!line.dead.length) continue;
+          const first = line.dead[0];
+          failed("audit.dead-zone", list, {
+            expected: "every point between the first and the last item on an item",
+            actual: `dead zone ${line.dead.length} / ${line.total}px, the first at ${round2(first)}px`,
+            message: `${line.dead.length} of ${line.total}px between the items reach no item`,
+            fix: FIX.deadZone,
+          });
+        }
+      }
+    }
+  }
+
+  // audit.focus-obscured: each item of a declared scrolling row, once focused (focus scrolls it, honouring
+  // scroll-padding), is clear of the declared covers (arrows, overlays) and, with fadePx, of the fade at
+  // each edge the row can still scroll towards. Haz's scrollable tabs: keyboard focus skips the arrows and
+  // the fade with scroll-padding. At most 50 items per row are focused; focus and scroll are put back.
+  const focusObscured = checks["audit.focus-obscured"];
+  focusObscured.declared = declare.scrollers.length > 0;
+  if (focusObscured.declared) {
+    const MAX_FOCUSED = 50;
+    const shown = (el) => el.isConnected && el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+    const previous = document.activeElement;
+    for (const entry of declare.scrollers) {
+      const containers = [...document.querySelectorAll(entry.container)];
+      if (!containers.length) { noMatch("audit.focus-obscured", entry.container, "declare.scrollers container"); continue; }
+      if (!matchesSome(entry.items)) { noMatch("audit.focus-obscured", entry.items, "declare.scrollers items"); continue; }
+      for (const container of containers.filter(visible)) {
+        const horizontal = container.scrollWidth > container.clientWidth + 1;
+        if (!horizontal && container.scrollHeight <= container.clientHeight + 1) continue;
+        const items = [...container.querySelectorAll(entry.items)].slice(0, MAX_FOCUSED);
+        const restore = scrollState(container);
+        const problems = [];
+        try {
+          document.head.append(actOff);
+          for (const item of items) {
+            item.focus({ focusVisible: true });
+            if (document.activeElement !== item) { problems.push({ status: "indeterminate", el: item, actual: "the item does not take focus" }); continue; }
+            await twoFrames();
+            const rect = item.getBoundingClientRect();
+            const style = getComputedStyle(container);
+            const outer = container.getBoundingClientRect();
+            const view = { left: outer.left + parseFloat(style.borderLeftWidth), top: outer.top + parseFloat(style.borderTopWidth) };
+            Object.assign(view, { right: view.left + container.clientWidth, bottom: view.top + container.clientHeight });
+            const hits = [];
+            for (const selector of entry.covers) {
+              for (const cover of document.querySelectorAll(selector)) {
+                if (cover === item || cover.contains(item) || item.contains(cover) || !shown(cover)) continue;
+                const box = cover.getBoundingClientRect();
+                const width = Math.min(rect.right, box.right) - Math.max(rect.left, box.left);
+                const height = Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top);
+                if (width > tolerance.roomPx && height > tolerance.roomPx) hits.push(`${selector} covers ${round2(width)}x${round2(height)}px of it`);
+              }
+            }
+            if (entry.fadePx !== null) {
+              const [start, end, position, room, low, high] = horizontal ? ["left", "right", Math.abs(container.scrollLeft), container.scrollWidth - container.clientWidth, rect.left, rect.right] : ["top", "bottom", container.scrollTop, container.scrollHeight - container.clientHeight, rect.top, rect.bottom];
+              if (position > 0.5 && low - view[start] < entry.fadePx - tolerance.roomPx) hits.push(`${round2(low - view[start])}px from the ${start} edge, inside its ${entry.fadePx}px fade`);
+              if (position < room - 0.5 && view[end] - high < entry.fadePx - tolerance.roomPx) hits.push(`${round2(view[end] - high)}px from the ${end} edge, inside its ${entry.fadePx}px fade`);
+            }
+            if (rect.right <= view.left || rect.left >= view.right || rect.bottom <= view.top || rect.top >= view.bottom) hits.push("outside the scroll container's visible area");
+            problems.push({ status: hits.length ? "failed" : "passed", el: item, actual: hits.join("; ") });
+          }
+        } finally {
+          if (document.activeElement && document.activeElement !== previous) document.activeElement.blur();
+          if (previous && previous !== document.body && typeof previous.focus === "function") previous.focus({ preventScroll: true });
+          actOff.remove();
+          restore();
+          await twoFrames();
+        }
+        for (const problem of problems) {
+          focusObscured.checked += 1;
+          const expected = `clear of ${[...entry.covers, ...(entry.fadePx !== null ? [`a ${entry.fadePx}px fade`] : [])].join(", ")} once focused`;
+          if (problem.status === "failed") failed("audit.focus-obscured", problem.el, { expected, actual: problem.actual, message: "the focused item is obscured", fix: FIX.focusObscured });
+          else if (problem.status === "indeterminate") unresolved("audit.focus-obscured", problem.el, { expected, actual: problem.actual, message: "the item cannot be judged: it does not take focus", fix: FIX.focusUnread });
+        }
+      }
     }
   }
 

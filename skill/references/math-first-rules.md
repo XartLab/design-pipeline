@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity` and `audit.metamorphic` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor` and `audit.even-inset` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -180,8 +180,8 @@ Source: Haz (@diegohaz), 2026-01-17, 2026-11-23 and 2026-11-25, with the CodePen
 (H-06 and H-08). Undecided in the source, so not computed: an icon drawing that does not fill its
 box, a font whose caps are not centred in the line box. Pair it with `pillInsets` for a rounded end
 and `nestedRadius` for the corner.
-Class: Property (`tests/room-model.test.cjs`, against the box laid out by hand); Visual for whether
-the box looks balanced. No audit measures a rendered box yet (#469).
+Class: Property (`tests/room-model.test.cjs`, against the box laid out by hand); Measured on the
+rendered box by `audit.even-inset` (see Haz's measured rules); Visual for whether the box looks balanced.
 
 ## `checkNotch({ check, gap })`
 
@@ -421,6 +421,27 @@ Class: Measured. Whether the page looks balanced, calm or well weighted stays Vi
 Not decided, so not implemented: a brand hue the neutrals must avoid (V-01d); whether
 `(any-hover: hover)` guards a rule; how many characters a "single orphan" means beyond the
 probe's number; and the rest of the matrix's touch and page rules (V-23a, V-23d, V-23e).
+
+## Haz's measured rules
+
+Six checks of `verify interaction` measure what Haz (@diegohaz) argues (#469). Each is optional,
+declared in the audit probe, and compares with a number from the rule or the probe, never a guess.
+
+| Check | Declaration | Fails when |
+| --- | --- | --- |
+| `audit.dead-zone` | `declare.hoverLists`: `[{ "list": "nav", "items": "a" }]` | a point between the first and the last item of a line of items, 1px apart through the middle of their shared band, hits no item (`elementFromPoint`). The fix is a `::before` on every item after the first, as wide as the gap, toward the previous item; `audit.control-gap` then keeps the items' visible boxes apart, not their hit areas |
+| `audit.boundary-contrast` | `declare.boundaries`: `[{ "selector": "input" }, { "selector": ".nav .bar", "within": ".sidebar" }]` | the drawn border (else the fill) is under `thresholds.contrastBoundary` (3:1) against the surface; with `within`, the part is closer than 1px to that container's start or end edge |
+| `audit.focus-obscured` | `declare.scrollers`: `[{ "container": ".tabs", "items": "a", "covers": [".tabs-arrow"], "fadePx": 24 }]` | a focused item overlaps a visible cover by more than 0.5px, sits inside the fade at an edge the row can still scroll towards, or ends outside the row's visible area. `scroll-padding` alone is not enough in Chrome: its focus scroll leaves an item that is already in view where it is, under the arrow; a `focusin` handler calling `scrollIntoView({ block: "nearest", inline: "nearest" })` honours the padding |
+| `audit.label-proximity` | `declare.fieldGroups`: `[{ "selector": ".field", "label": "label", "control": "input, select, textarea" }]` | a label is as near another control as its own (gap between nearest edges) |
+| `audit.cursor` | `declare.cursors`: `[{ "selector": "a[href], button[type=submit]", "expect": "pointer" }, { "selector": "[aria-haspopup=menu]", "expect": "default" }]` | the computed cursor is not the declared keyword |
+| `audit.even-inset` | `declare.evenBoxes`: `[{ "selector": ".badge, .button" }]` | the space beside the first text and the space above its capitals differ by more than 1px; with an icon first, the space before the icon and the space above it. The cap height is the ink of "H" read at 1000px; the baseline is the character box's top plus the font's ascent. A centred label in a box wider than its content fails: the rule is for boxes that hug their content |
+
+Two existing checks gained an input: `thresholds.contrastMax` caps text contrast in
+`audit.text-contrast` (H-21; no default), and `"measure": "text"` on a `declare.alignGroups` entry
+aligns the items' rendered text instead of their boxes (H-22: a breadcrumb's hover box pulled out
+with a negative margin keeps its text on the heading's edge).
+
+Class: Measured (Component Conformance). Whether the result looks right is Visual.
 
 ## Path continuity (`stepContinuity`, `endShift`, `retraces`, `easesOut`)
 

@@ -14,7 +14,9 @@ a { color: #1d4ed8; }
 
 .site { max-width: 960px; margin: 0 auto 24px; }
 .nav { display: flex; flex-wrap: wrap; gap: 16px; }
-.nav a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; font-size: 14px; }
+.nav a { position: relative; display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; font-size: 14px; }
+/* audit.dead-zone (declared .nav): the gap before each link belongs to it, so the pointer never leaves the links. */
+.nav a + a::before { content: ""; position: absolute; inset-block: 0; inset-inline-end: 100%; inline-size: 16px; }
 
 .stack { display: flex; flex-direction: column; gap: 32px; max-width: 960px; margin: 0 auto; }
 
@@ -64,8 +66,11 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 8px; border-bottom: 1px solid #d4d4d8; font-size: 14px; text-align: left; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 
-.contact { display: flex; flex-direction: column; gap: 8px; }
+.contact { display: flex; flex-direction: column; gap: 24px; }
+/* audit.label-proximity (declared .contact .pair): 8px from a label to its control, 24px between the pairs. */
+.pair { display: flex; flex-direction: column; gap: 8px; }
 .contact label { font-size: 14px; }
+.pair > input { min-height: 40px; padding: 0 12px; border: 1px solid #71717a; border-radius: 8px; background: #fff; color: #18181b; font: inherit; }
 .field { display: flex; flex-wrap: wrap; gap: 12px; }
 .field input { flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid #71717a; border-radius: 8px; background: #fff; color: #18181b; font: inherit; }
 .field input::placeholder { color: #52525b; opacity: 1; }
@@ -82,3 +87,16 @@ th, td { padding: 8px; border-bottom: 1px solid #d4d4d8; font-size: 14px; text-a
 [data-density="compact"] button { min-height: 32px; }
 [data-density="comfortable"] button { min-height: 40px; }
 [data-density="roomy"] button { min-height: 48px; }
+
+/* audit.even-inset (declared .badge): the inline padding is derived from the block padding, so the space beside the
+   label equals the space seen above its capitals. */
+.badge { --py: 4px; display: inline-block; padding: var(--py) calc(var(--py) + (1lh - 1cap) / 2); border-radius: 4px; background: #f4f4f5; font-size: 14px; line-height: 1.5; }
+
+/* audit.focus-obscured (declared #topics): a row that scrolls at both sizes, an arrow over each end it can scroll
+   towards, and scroll-padding as wide as an arrow and its space. */
+.scroller { position: relative; align-self: stretch; max-width: 480px; }
+.scroll-row { display: flex; gap: 8px; overflow-x: auto; scroll-padding-inline: 40px; scrollbar-width: none; }
+.scroll-row a { flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 0 8px; font-size: 14px; }
+.scroll-arrow { position: absolute; top: 0; bottom: 0; width: 32px; }
+.scroll-arrow.prev { left: 0; }
+.scroll-arrow.next { right: 0; }
