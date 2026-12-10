@@ -5,4 +5,4 @@
 
 ## 2. Follow-up (own change)
 
-- [ ] 2.1 Split `tests/interaction-audit.test.cjs` into several registered files so the partition can balance it; then lower the limit to about twice the slowest shard.
+- [ ] 2.1 (#451) Split `tests/interaction-audit.test.cjs` into several registered files so the partition can balance it; then lower the limit to about twice the slowest shard.
