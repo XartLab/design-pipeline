@@ -145,6 +145,65 @@ function laidOut(b, r) {
     iconOnlyWidth: 2 * r.px + icon + 2 * r.iconMarginInline,
   };
 }
+// ---------- notch, press and keycap: generators and oracles ----------
+
+// polygon(round r) as CSS Shapes rounds it: at each vertex a circle tangent to both edges, its
+// radius cut to tan(angle / 2) times half the shorter edge, so no tangent point passes an edge's middle.
+const minus = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const length = (v) => Math.hypot(v[0], v[1]);
+const unit = (v) => [v[0] / length(v), v[1] / length(v)];
+function roundedVertices(points, r) {
+  return points.map((v, i) => {
+    const prev = points[(i + points.length - 1) % points.length];
+    const next = points[(i + 1) % points.length];
+    const u1 = unit(minus(prev, v));
+    const u2 = unit(minus(next, v));
+    const angle = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+    const radius = Math.min(r, Math.tan(angle / 2) * Math.min(length(minus(prev, v)), length(minus(next, v))) / 2);
+    const bisector = unit([u1[0] + u2[0], u1[1] + u2[1]]);
+    const out = radius / Math.sin(angle / 2);
+    return { radius, tangent: radius / Math.tan(angle / 2), centre: [v[0] + bisector[0] * out, v[1] + bisector[1] * out] };
+  });
+}
+// The source's card: the notch's four points, then the card's other corners far away.
+function notchCard(radius, offset) {
+  const c = offset;
+  const far = 20 * c + 400;
+  const points = [[0, c], [c, 2 * c], [2 * c, c], [c, 0], [far, 0], [far, far], [0, far]];
+  return { points, vertices: roundedVertices(points, radius) };
+}
+const notchInput = fc.record({ check: pixels(1, 64), gap: pixels(0, 16) });
+const pressInput = fc.record({ width: pixels(2, 800), height: pixels(2, 800), inset: fc.option(pixels(0.25, 1), { nil: undefined }) })
+  .map(({ inset, ...rest }) => (inset === undefined ? rest : { ...rest, inset }));
+
+// Independent of the module: an sRGB colour to OKLCH (Ottosson's forward matrices) and WCAG 2 contrast
+// straight from the sRGB channels.
+const linear = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+function toOklch([r8, g8, b8]) {
+  const [r, g, b] = [r8, g8, b8].map((v) => linear(v / 255));
+  const l_ = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m_ = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s_ = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l_ + 0.793617785 * m_ - 0.0040720468 * s_;
+  const a = 1.9779984951 * l_ - 2.428592205 * m_ + 0.4505937099 * s_;
+  const bb = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.808675766 * s_;
+  return { l: Math.min(1, Math.max(0, L)), c: Math.hypot(a, bb), h: ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360 };
+}
+function contrasts([r8, g8, b8]) {
+  const y = 0.2126 * linear(r8 / 255) + 0.7152 * linear(g8 / 255) + 0.0722 * linear(b8 / 255);
+  return { white: 1.05 / (y + 0.05), black: (y + 0.05) / 0.05 };
+}
+const PEN_FACES = [[0x2f, 0x31, 0x36], [0xef, 0xf2, 0xf8], [0xf7, 0xd2, 0x2a], [0x3f, 0xc1, 0x68], [0xd7, 0x33, 0x37], [0x00, 0x57, 0xa5]];
+const rgb = fc.oneof({ weight: 1, arbitrary: fc.constantFrom(...PEN_FACES) }, { weight: 6, arbitrary: fc.tuple(fc.integer({ min: 0, max: 255 }), fc.integer({ min: 0, max: 255 }), fc.integer({ min: 0, max: 255 })) });
+const faceInput = fc.record({
+  l: fc.integer({ min: 0, max: 10000 }).map((n) => n / 10000),
+  c: fc.integer({ min: 0, max: 370 }).map((n) => n / 1000),
+  h: fc.integer({ min: 0, max: 3599 }).map((n) => n / 10),
+});
+const keySize = pixels(4, 200);
+const LIP_SLOPE = 1 + 0.09 * 100;
+const DISH_SLOPE = 1 + 0.03 * 100;
+
 const cardRadius = pixels(0.5, 64);
 const inset = pixels(0, 200);
 const ownRadius = pixels(0, 64);
@@ -401,6 +460,118 @@ const properties = {
         assert.deepEqual(f({ ...ok, ...patch }), zeros, JSON.stringify(patch));
       }
       for (const bad of [undefined, null, 3, "box", []]) assert.deepEqual(f(bad), zeros, String(bad));
+    },
+  },
+  checkNotch: {
+    "the cut is gap from the check all the way round": (f) => assertProperty(fc.property(notchInput, (n) => {
+      const { radius, offset } = f(n);
+      const { vertices } = notchCard(radius, offset);
+      for (const at of [1, 2]) {
+        const v = vertices[at];
+        assert.ok(near(v.radius, radius, radius), `vertex ${at} rounded to ${v.radius}, not ${radius}`);
+        assert.ok(near(v.centre[0], offset, offset) && near(v.centre[1], offset, offset), `vertex ${at} centred at ${v.centre}, the check at ${offset}`);
+        assert.ok(near(v.radius - n.check / 2, n.gap, radius), "the gap");
+      }
+    })),
+    "the cut is one smooth curve from edge to edge": (f) => assertProperty(fc.property(notchInput, (n) => {
+      const { radius, offset } = f(n);
+      const { points, vertices } = notchCard(radius, offset);
+      for (const [a, b] of [[0, 1], [1, 2], [2, 3]]) {
+        const edge = length(minus(points[b], points[a]));
+        assert.ok(near(vertices[a].tangent + vertices[b].tangent, edge, edge), `no straight piece between vertices ${a} and ${b}`);
+      }
+    })),
+    "scales with the check and the gap": (f) => assertProperty(fc.property(notchInput, fc.integer({ min: 1, max: 8 }), (n, k) => {
+      const one = f(n);
+      const many = f({ check: n.check * k, gap: n.gap * k });
+      assert.ok(near(many.radius, one.radius * k, many.radius) && near(many.offset, one.offset * k, many.offset));
+    })),
+    "returns zeros outside the domain": (f) => {
+      const ok = { check: 16, gap: 3 };
+      assert.ok(f(ok).radius > 0);
+      for (const patch of [{ check: 0 }, { check: -4 }, { check: NaN }, { gap: -1 }, { gap: Infinity }, { check: "16" }]) {
+        assert.deepEqual(f({ ...ok, ...patch }), { radius: 0, offset: 0 }, JSON.stringify(patch));
+      }
+      for (const bad of [undefined, null, 3, "notch", []]) assert.deepEqual(f(bad), { radius: 0, offset: 0 }, String(bad));
+    },
+  },
+  pressScale: {
+    "each axis comes in by the inset, whatever the size": (f) => assertProperty(fc.property(pressInput, (p) => {
+      fc.pre(p.width > (p.inset ?? 1) && p.height > (p.inset ?? 1));
+      const r = f(p);
+      const inset = p.inset ?? 1;
+      assert.ok(near(p.width * r.scaleX, p.width - inset, p.width), `width ${p.width * r.scaleX}`);
+      assert.ok(near(p.height * r.scaleY, p.height - inset, p.height), `height ${p.height * r.scaleY}`);
+    })),
+    "the inset is 1px unless given": (f) => assertProperty(fc.property(pressInput, (p) => {
+      const { inset, ...plain } = p;
+      fc.pre(plain.width > 1 && plain.height > 1);
+      assert.deepEqual(f(plain), f({ ...plain, inset: 1 }));
+    })),
+    "returns no scaling outside the domain": (f) => {
+      const ok = { width: 120, height: 32 };
+      const none = { scaleX: 1, scaleY: 1 };
+      assert.ok(f(ok).scaleX < 1);
+      for (const patch of [{ width: 0 }, { height: -3 }, { width: 1 }, { height: 0.5, inset: 1 }, { inset: 0 }, { inset: -1 }, { inset: NaN }, { width: Infinity }, { width: "120" }]) {
+        assert.deepEqual(f({ ...ok, ...patch }), none, JSON.stringify(patch));
+      }
+      for (const bad of [undefined, null, 3, "press", []]) assert.deepEqual(f(bad), none, String(bad));
+    },
+  },
+  keycap: {
+    "the lip is darker and the dish lighter by the source's steps": (f) => assertProperty(fc.property(faceInput, keySize, (face, fontSize) => {
+      const r = f({ face, fontSize });
+      const steps = face.l <= 0.65 ? { lip: 0.08, dish: 0.08 } : face.l >= 0.66 ? { lip: 0.17, dish: 0.05 } : null;
+      if (steps) {
+        assert.ok(near(r.lip.l, Math.max(0, face.l - steps.lip)), `lip ${r.lip.l} at l ${face.l}`);
+        assert.ok(near(r.dish.l, Math.min(1, face.l + steps.dish)), `dish ${r.dish.l} at l ${face.l}`);
+      } else {
+        assert.ok(r.lip.l <= face.l - 0.08 + 1e-9 && r.lip.l >= face.l - 0.17 - 1e-9, `lip ${r.lip.l} on the ramp`);
+        assert.ok(r.dish.l <= face.l + 0.08 + 1e-9 && r.dish.l >= face.l + 0.05 - 1e-9, `dish ${r.dish.l} on the ramp`);
+      }
+    })),
+    "lip, face and dish keep the face's chroma and hue and stay in order inside 0 to 1": (f) => assertProperty(fc.property(faceInput, keySize, (face, fontSize) => {
+      const r = f({ face, fontSize });
+      for (const part of [r.lip, r.dish]) assert.ok(part.c === face.c && part.h === face.h, "chroma and hue");
+      assert.ok(r.lip.l >= 0 && r.lip.l <= face.l && face.l <= r.dish.l && r.dish.l <= 1, `${r.lip.l} ${face.l} ${r.dish.l}`);
+    })),
+    "lip and dish change continuously with the face, across the ramp too": (f) => assertProperty(fc.property(faceInput, fc.integer({ min: 6480, max: 6600 }), keySize, (face, ramp, fontSize) => {
+      for (const [a, b] of [[face.l, Math.min(1, face.l + 0.0001)], [ramp / 10000, ramp / 10000 + 0.002]]) {
+        const x = f({ face: { ...face, l: a }, fontSize });
+        const y = f({ face: { ...face, l: b }, fontSize });
+        assert.ok(Math.abs(x.lip.l - y.lip.l) <= LIP_SLOPE * (b - a) + 1e-9, `lip jumps between ${a} and ${b}`);
+        assert.ok(Math.abs(x.dish.l - y.dish.l) <= DISH_SLOPE * (b - a) + 1e-9, `dish jumps between ${a} and ${b}`);
+      }
+    })),
+    "the text is the one of white and black with more contrast against the face": (f) => assertProperty(fc.property(rgb, keySize, (colour, fontSize) => {
+      const { white, black } = contrasts(colour);
+      fc.pre(Math.abs(white - black) > 0.05);
+      const r = f({ face: toOklch(colour), fontSize });
+      assert.equal(r.text, black > white ? "black" : "white", `rgb(${colour}): white ${white.toFixed(2)}, black ${black.toFixed(2)}`);
+      assert.ok(Math.max(white, black) >= Math.sqrt(21) - 1e-9);
+    })),
+    "the fallback text is white on a dark face and black on a light one": (f) => assertProperty(fc.property(faceInput, keySize, (face, fontSize) => {
+      const r = f({ face, fontSize });
+      assert.equal(r.fallbackText.c, 0);
+      if (face.l <= 0.65) assert.ok(near(r.fallbackText.l, 1));
+      if (face.l >= 0.66) assert.ok(near(r.fallbackText.l, 0));
+    })),
+    "edge and corners follow the text size, the edge never under 1px": (f) => assertProperty(fc.property(faceInput, keySize, fc.integer({ min: 2, max: 6 }), (face, fontSize, k) => {
+      const one = f({ face, fontSize });
+      const big = f({ face, fontSize: fontSize * k });
+      assert.ok(one.edge >= 1 && near(one.edge, Math.max(1, 0.2 * fontSize), fontSize));
+      if (fontSize >= 5) assert.ok(near(big.edge, k * one.edge, big.edge), "the edge scales above 5px");
+      big.radius.forEach((value, at) => assert.ok(near(value, k * one.radius[at], value), `corner ${at}`));
+      assert.ok(near(one.radius[0], one.radius[1], fontSize) && near(one.radius[2], one.radius[3], fontSize) && one.radius[2] > one.radius[0], "top corners tighter than the bottom ones");
+      assert.ok(near(one.radius[2] / fontSize, 0.4, 1) && near(one.radius[0] / fontSize, 0.27, 1), "0.27em and 0.4em");
+    })),
+    "returns null outside the domain": (f) => {
+      const ok = { face: { l: 0.3, c: 0.02, h: 260 }, fontSize: 14 };
+      assert.ok(f(ok));
+      for (const patch of [{ face: { l: 1.2, c: 0, h: 0 } }, { face: { l: -0.1, c: 0, h: 0 } }, { face: { l: 0.5, c: -0.1, h: 0 } }, { face: { l: 0.5, c: 0, h: NaN } }, { face: null }, { fontSize: 0 }, { fontSize: -14 }, { fontSize: "14" }]) {
+        assert.equal(f({ ...ok, ...patch }), null, JSON.stringify(patch));
+      }
+      for (const bad of [undefined, null, 3, "kbd", []]) assert.equal(f(bad), null, String(bad));
     },
   },
   stepContinuity: {
@@ -820,6 +991,40 @@ const mutants = {
     "domain: a cap above the line accepted": (b) => (b && b.capHeight > b.lineHeight ? real.boxInsets({ ...b, capHeight: b.lineHeight }) : real.boxInsets(b)),
     "domain: an icon of no size accepted": (b) => (b && b.iconSize === 0 ? { ...real.boxInsets({ ...b, iconSize: undefined }), iconMarginBlock: b.lineHeight / 2 } : real.boxInsets(b)),
   },
+  checkNotch: {
+    "the offset is the radius": (n) => { const r = real.checkNotch(n); return { ...r, offset: r.radius }; },
+    "the offset is twice the radius": (n) => { const r = real.checkNotch(n); return { ...r, offset: 2 * r.radius }; },
+    "no gap in the radius": (n) => { const r = real.checkNotch(n); return r.radius ? { radius: n.check / 2, offset: (n.check / 2) * Math.SQRT2 } : r; },
+    "the gap counted twice": (n) => { const r = real.checkNotch(n); return r.radius ? { radius: n.check / 2 + 2 * n.gap, offset: (n.check / 2 + 2 * n.gap) * Math.SQRT2 } : r; },
+    "the gap added after the root": (n) => { const r = real.checkNotch(n); return r.radius ? { ...r, offset: (n.check / 2) * Math.SQRT2 + n.gap } : r; },
+    "domain: a negative gap accepted": (n) => (n && n.gap < 0 && n.check > 0 ? { radius: n.check / 2 + n.gap, offset: (n.check / 2 + n.gap) * Math.SQRT2 } : real.checkNotch(n)),
+    "domain: throws on null": (n) => { if (n === null) throw new TypeError("null"); return real.checkNotch(n); },
+  },
+  pressScale: {
+    "one scale for both axes, from the longer side": (p) => { const r = real.pressScale(p); return r.scaleX === 1 ? r : { scaleX: Math.max(r.scaleX, r.scaleY), scaleY: Math.max(r.scaleX, r.scaleY) }; },
+    "a fixed 97%": (p) => { const r = real.pressScale(p); return r.scaleX === 1 ? r : { scaleX: 0.97, scaleY: 0.97 }; },
+    "the inset on each side": (p) => { const r = real.pressScale(p); const inset = p.inset ?? 1; return r.scaleX === 1 ? r : { scaleX: 1 - (2 * inset) / p.width, scaleY: 1 - (2 * inset) / p.height }; },
+    "the inset taken as 2px unless given": (p) => real.pressScale(p && p.inset === undefined ? { ...p, inset: 2 } : p),
+    "domain: an inset as large as the control accepted": (p) => {
+      const inset = p && p.inset !== undefined ? p.inset : 1;
+      const small = p && [p.width, p.height].every((v) => typeof v === "number" && v > 0 && Number.isFinite(v)) && inset > 0 && Math.min(p.width, p.height) <= inset;
+      return small ? { scaleX: 1 - inset / p.width, scaleY: 1 - inset / p.height } : real.pressScale(p);
+    },
+    "domain: throws on null": (p) => { if (p === null) throw new TypeError("null"); return real.pressScale(p); },
+  },
+  keycap: {
+    "the lip skips the light step": (k) => { const r = real.keycap(k); return r ? { ...r, lip: { ...r.lip, l: Math.max(0, k.face.l - 0.08) } } : r; },
+    "the dish skips the light step": (k) => { const r = real.keycap(k); return r ? { ...r, dish: { ...r.dish, l: Math.min(1, k.face.l + 0.08) } } : r; },
+    "light switches at once at 0.65": (k) => { if (!real.keycap(k)) return null; const light = k.face.l > 0.65 ? 1 : 0; const r = real.keycap(k); return { ...r, light, lip: { ...r.lip, l: Math.max(0, k.face.l - 0.08 - 0.09 * light) }, dish: { ...r.dish, l: Math.min(1, k.face.l + 0.08 - 0.03 * light) } }; },
+    "the text follows the fallback": (k) => { const r = real.keycap(k); return r ? { ...r, text: r.light >= 0.5 ? "black" : "white" } : r; },
+    "the text is always white": (k) => { const r = real.keycap(k); return r ? { ...r, text: "white" } : r; },
+    "the lip loses its chroma": (k) => { const r = real.keycap(k); return r ? { ...r, lip: { ...r.lip, c: 0 } } : r; },
+    "lightness not clamped": (k) => { const r = real.keycap(k); return r ? { ...r, dish: { ...r.dish, l: k.face.l + 0.08 - 0.03 * r.light }, lip: { ...r.lip, l: k.face.l - 0.08 - 0.09 * r.light } } : r; },
+    "the edge has no 1px floor": (k) => { const r = real.keycap(k); return r ? { ...r, edge: 0.2 * k.fontSize } : r; },
+    "one radius for every corner": (k) => { const r = real.keycap(k); return r ? { ...r, radius: r.radius.map(() => 0.27 * k.fontSize) } : r; },
+    "domain: a lightness above 1 accepted": (k) => (k && k.face && k.face.l > 1 ? { light: 1, lip: { ...k.face }, dish: { ...k.face }, text: "black", fallbackText: { l: 0, c: 0, h: 0 }, edge: 1, radius: [0, 0, 0, 0] } : real.keycap(k)),
+    "domain: throws on null": (k) => { if (k === null) throw new TypeError("null"); return real.keycap(k); },
+  },
   stepContinuity: {
     "first step only": (list, limit) => (list.length > 1 ? { ok: Math.abs(list[1] - list[0]) <= limit, step: Math.abs(list[1] - list[0]), index: 1 } : { ok: false, step: 0, index: -1 }),
     "last step only": (list, limit) => { const step = Math.abs(list[list.length - 1] - list[list.length - 2]); return { ok: step <= limit, step, index: list.length - 1 }; },
@@ -972,6 +1177,17 @@ const mutants = {
 //                the square and the 1lh icon; no inline margin, the sign flipped -> the icon's even space, the shared centre, the
 //                square and the 1lh icon; the gap is py -> the icon's even space and the 1lh icon
 //                domain: a cap above the line, an icon of no size -> "returns zeros outside the domain" (only)
+//   checkNotch   the offset is the radius, no gap, the gap twice or after the root -> "the cut is gap from the check ...";
+//                the offset twice the radius -> that and "the cut is one smooth curve ..."
+//                domain: a negative gap accepted, throws on null -> "returns zeros outside the domain" (only)
+//   pressScale   one scale from the longer side, a fixed 97%, the inset on each side -> "each axis comes in by the inset ...";
+//                2px unless given -> that and "the inset is 1px unless given"
+//                domain: an inset as large as the control accepted, throws on null -> "returns no scaling outside the domain" (only)
+//   keycap       the lip or the dish skips the light step -> "the lip is darker and the dish lighter ..."; light switching at
+//                once at 0.65 -> "lip and dish change continuously ..."; the text from the fallback or always white -> "the text is
+//                the one of white and black ..."; the lip losing its chroma -> "... keep the face's chroma and hue ..."; lightness
+//                not clamped -> both of those; no 1px floor, one radius for every corner -> "edge and corners follow the text size ..."
+//                domain: a lightness above 1 accepted, throws on null -> "returns null outside the domain" (only)
 //   stepContinuity first step, last step, sum, signed, distance from the first sample -> "is the largest absolute difference ..."
 //                one pixel of slack, fails at the limit -> "passes exactly at the limit ..."
 //                the earlier sample -> "names the later sample ..."; the last of equal steps -> "pinned: equal steps name the first" (also the vector property)
@@ -1003,7 +1219,7 @@ const mutants = {
 //                strictly increasing, non-increasing, first against last, first two only, last not read, smallest first -> "agrees with sorting ..." and "pinned: ..."
 //                tolerance ignored, doubled, or excluding its boundary -> "a drop of exactly the tolerance is allowed and one more is not"
 //                domain: empty list ordered, a NaN skipped, missing or negative tolerance, throws on a missing list -> "returns false outside the domain" (only)
-// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10; nestedRadius recorded 2026-12-10, with every generator of these three drawn in hundredths of a pixel; boxInsets recorded 2026-12-10, drawn the same way.)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10; nestedRadius recorded 2026-12-10, with every generator of these three drawn in hundredths of a pixel; boxInsets, checkNotch, pressScale and keycap recorded 2026-12-10, drawn the same way.)
 
 // ---------- tests ----------
 
@@ -1032,8 +1248,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the sixteen functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["boxInsets", "containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "insidePolygon", "nestedRadius", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
+test("the module exports the nineteen functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["boxInsets", "checkNotch", "containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "insidePolygon", "keycap", "nestedRadius", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "pressScale", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {

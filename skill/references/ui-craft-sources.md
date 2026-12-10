@@ -155,7 +155,7 @@ finding status, removed signals) in [interface-discipline.md](interface-discipli
 | UC-24 | A control added to one surface is added to sibling surfaces carrying its peers; the primary workflow is visible without explanation text. | `ID/interface-review/UPSTREAM-SKILL.md` |
 | UC-25 | Context menus appear at once and animate only their exit. Check: no entrance transition or keyframe on the context-menu surface; an exit fade, if any, stays in the UC-03 budget. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
 | UC-26 | Values that fade toward zero (volume, glow, momentum, inertial scroll) decay exponentially, not linearly. Check: Web Audio uses `exponentialRampToValueAtTime` (or `setTargetAtTime`) toward a small positive floor, and scripted decay multiplies by a factor per frame instead of subtracting a constant. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
-| UC-27 | Squash, stretch and press deformation stays subtle: every scale axis stays within 0.95-1.05 (press feedback within the narrower 0.95-0.98 in [Precedence](#precedence)). Check: no `scale`, `scaleX` or `scaleY` keyframe or `whileTap` value outside that range on UI elements. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
+| UC-27 | Squash, stretch and press deformation stays subtle: every scale axis stays within 0.95-1.05 (press feedback comes in 1px per axis, [Precedence](#precedence)). Check: no `scale`, `scaleX` or `scaleY` keyframe or `whileTap` value outside that range on UI elements. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
 | UC-28 | Layout, not motion: a modal or dialog dims what is behind it so focus goes to the layer. Check: the backdrop has a visible tint from a project token (not `transparent`), and a non-modal popover does not dim. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
 | UC-29 | Layout, not motion: animated layers sit on the project's z-index scale, so tooltips, popovers, toasts and modals never render behind content while entering, moving or exiting. Check: each animated overlay takes a named stacking token (no ad hoc numbers), and a transform or `will-change` on an ancestor does not trap it in a lower stacking context. | from the former 12-principles bundle (raphaelsalaja/skill, archived upstream) |
 | UC-30 | React hydration: an input with `value` has `onChange` (or uses `defaultValue`); dates, times and other values that differ between server and client are rendered so both produce the same markup; `suppressHydrationWarning` sits only on the one node whose mismatch is intended, never to silence a general warning; hydration never resets a typed value or moves focus out of a field. | `WIG` Hydration Safety; `ID/better-accessibility/forms.md` |
@@ -207,7 +207,8 @@ Resolved conflicts:
 - CJK text: [cjk-typography.md](cjk-typography.md) overrides the Latin measure, line height,
   tracking and emphasis-weight rules for CJK text; Latin text keeps them.
 - Press feedback: immediate feedback is required, a press scale is optional per component; when
-  used it stays within 0.95-0.98 and is gated by reduced motion.
+  used the control comes in 1px on each axis (`pressScale` in [math-first-rules.md](math-first-rules.md)),
+  which is 0.95-0.98 for a 20-50px control and less for a wider one, and it is gated by reduced motion.
 - Duration: user-initiated UI motion finishes under 300ms; longer modal or explanatory motion must
   state why it needs the extra time ([animation-opportunity-and-review.md](animation-opportunity-and-review.md)).
 - Curves: project motion primitives win; Emil's curves are a fallback only when no primitive fits,
