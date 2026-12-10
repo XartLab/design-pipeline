@@ -4,6 +4,10 @@ All notable changes to Design Pipeline are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Web intake looks before it asks (change `intake-look-before-ask`, part of #66): the opening of a standard or full web intake carries a read-only `first` step (read the conversation, given links and files, README, pages and `DESIGN.md`; change nothing; tell the owner what was seen; ask only the remaining gap), and its first question is now the page's purpose instead of the site the owner liked. Replicate mode keeps its question and gains the same look.
+
 ### Fixed
 
 - `main` CI and `npm run sources:check` in a fresh checkout (#432): MengTo/skills `2f8cb46` tracks four `__pycache__/*.cpython-314.pyc` files, and the repository's `__pycache__/` ignore rule kept them out of the commit that moved the bundle, so every fresh checkout held 2307 of the 2311 files the manifest lists and the MengTo snapshot verified as blocked. `.gitignore` now re-includes `__pycache__/` under the MengTo upstream, and the four files are the importer's output at the locked revision; the manifest and lock are unchanged. `tests/sources-lock.test.cjs` fails when any file a bundle manifest records, or a bundle holds, matches an ignore rule, naming the rule and the fix.
