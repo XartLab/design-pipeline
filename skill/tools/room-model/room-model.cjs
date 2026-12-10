@@ -138,6 +138,28 @@ function pillInsets(input) {
   };
 }
 
+// ---------- even insets: a box whose space looks the same on every side ----------
+// Sources: Haz (@diegohaz), "CSS 🤝 Math: How to get even margins without ignoring line-height",
+// 2026-01-17 (x.com/diegohaz/status/2012202785551327265) and its CodePen "CSS 🤝🏽 Math":
+// "--px: calc(var(--py) + (1lh - 1cap)/2)", ".icon { width: 1lh; height: 1lh; margin-inline:
+// calc(var(--py) - var(--px)) }", "gap: var(--px)"; "Fixing a button with CSS and Math", 2026-11-23
+// (x.com/diegohaz/status/2124543392705364262); and "Stop centering icons with align-items: center",
+// 2026-11-25 (x.com/diegohaz/status/2125355755851153836): "align-items: start", ".icon {
+// margin-block: calc((1lh - var(--size)) / 2); margin-inline: calc((1cap - var(--size)) / 2) }".
+// The model is the source's: the caps sit in the middle of the line box, so the text shows
+// (lineHeight - capHeight) / 2 more space above it than its padding.
+// Undecided in the source: an icon drawing that does not fill its box, a font whose caps are not
+// centred in the line box.
+const BOX_NEUTRAL = Object.freeze({ px: 0, gap: 0, iconMarginBlock: 0, iconMarginInline: 0 });
+function boxInsets(input) {
+  const { py, lineHeight, capHeight, iconSize = lineHeight } = input !== null && typeof input === "object" ? input : {};
+  const valid = size(py) && finite(lineHeight) && lineHeight > 0 && size(capHeight) && capHeight <= lineHeight
+    && finite(iconSize) && iconSize > 0;
+  if (!valid) return { ...BOX_NEUTRAL };
+  const px = py + (lineHeight - capHeight) / 2;
+  return { px, gap: px, iconMarginBlock: (lineHeight - iconSize) / 2, iconMarginInline: (capHeight - iconSize) / 2 };
+}
+
 // ---------- paths: transitions measured by seeking ----------
 // A path is a list of samples in time order; a sample is a number or a list of numbers (the four
 // edges of a box). The distance between two samples is the largest difference of any coordinate.
@@ -248,4 +270,4 @@ function easesOut(timingFunction) {
   return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
 }
 
-module.exports = { reserve, digitRoom, insidePolygon, overshoot, nestedRadius, cornerLoss, pillInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, nestedRadius, cornerLoss, pillInsets, boxInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };

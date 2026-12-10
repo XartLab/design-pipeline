@@ -123,6 +123,28 @@ const button = fc.record({
   radius: fc.option(cornerRadius, { nil: undefined }),
 }).map(({ cap, radius, ...rest }) => ({ ...rest, capHeight: cap * rest.lineHeight, ...(radius === undefined ? {} : { radius }) }));
 const halfOf = (b) => b.py + b.lineHeight / 2;
+const textBox = fc.record({
+  py: pixels(0, 40),
+  lineHeight: pixels(1, 80),
+  cap: fc.integer({ min: 0, max: 100 }).map((n) => n / 100),
+  iconSize: fc.option(pixels(1, 80), { nil: undefined }),
+}).map(({ cap, iconSize, ...rest }) => ({ ...rest, capHeight: cap * rest.lineHeight, ...(iconSize === undefined ? {} : { iconSize }) }));
+// The box laid out by hand, as the source lays it out: padding py and px, the caps in the middle of
+// the first line box, the icon first in the inline direction and the text after the gap.
+function laidOut(b, r) {
+  const icon = b.iconSize ?? b.lineHeight;
+  return {
+    textTop: b.py + (b.lineHeight - b.capHeight) / 2,
+    textStart: r.px,
+    iconTop: b.py + r.iconMarginBlock,
+    iconStart: r.px + r.iconMarginInline,
+    iconToText: r.iconMarginInline + r.gap,
+    iconCentreX: r.px + r.iconMarginInline + icon / 2,
+    iconCentreY: b.py + r.iconMarginBlock + icon / 2,
+    height: 2 * b.py + b.lineHeight,
+    iconOnlyWidth: 2 * r.px + icon + 2 * r.iconMarginInline,
+  };
+}
 const cardRadius = pixels(0.5, 64);
 const inset = pixels(0, 200);
 const ownRadius = pixels(0, 64);
@@ -340,6 +362,45 @@ const properties = {
         assert.deepEqual(f({ ...ok, ...patch }), zeros, JSON.stringify(patch));
       }
       for (const bad of [undefined, null, 3, "pill", []]) assert.deepEqual(f(bad), zeros, String(bad));
+    },
+  },
+  boxInsets: {
+    "the space seen around one line of text is the same on every side": (f) => assertProperty(fc.property(textBox, (b) => {
+      const at = laidOut(b, f(b));
+      assert.ok(near(at.textStart, at.textTop, at.height), `${JSON.stringify(b)}: side ${at.textStart}, top ${at.textTop}`);
+    })),
+    "an icon has the same space above it, before it and before the text": (f) => assertProperty(fc.property(textBox, (b) => {
+      const at = laidOut(b, f(b));
+      assert.ok(near(at.iconStart, at.iconTop, at.height), "before the icon");
+      assert.ok(near(at.iconToText, at.iconTop, at.height), "between the icon and the text");
+    })),
+    "icons of any size share one centre, on the first line": (f) => assertProperty(fc.property(textBox, pixels(1, 80), (b, other) => {
+      const a = laidOut(b, f(b));
+      const c = laidOut({ ...b, iconSize: other }, f({ ...b, iconSize: other }));
+      assert.ok(near(a.iconCentreX, c.iconCentreX, a.height), "the same vertical line");
+      assert.ok(near(a.iconCentreY, b.py + b.lineHeight / 2, a.height), "the middle of the first line");
+    })),
+    "a box with only an icon is square": (f) => assertProperty(fc.property(textBox, (b) => {
+      const at = laidOut(b, f(b));
+      assert.ok(near(at.iconOnlyWidth, at.height, at.height));
+    })),
+    "a 1lh icon sits py from the top, the start and the text, as pillInsets has it": (f) => assertProperty(fc.property(textBox, (b) => {
+      const plain = { py: b.py, lineHeight: b.lineHeight, capHeight: b.capHeight };
+      const r = f(plain);
+      const at = laidOut(plain, r);
+      for (const [name, value] of [["top", at.iconTop], ["start", at.iconStart], ["text", at.iconToText]]) assert.ok(near(value, b.py, at.height), name);
+      const pill = real.pillInsets({ ...plain, px: r.px });
+      assert.ok(near(pill.iconEdge, r.iconMarginInline, at.height), "pillInsets' icon edge");
+      assert.ok(near(pill.gap, r.iconMarginInline + r.gap, at.height), "pillInsets' gap");
+    })),
+    "returns zeros outside the domain": (f) => {
+      const ok = { py: 8, lineHeight: 24, capHeight: 11.5 };
+      const zeros = { px: 0, gap: 0, iconMarginBlock: 0, iconMarginInline: 0 };
+      assert.ok(f(ok).px > 0);
+      for (const patch of [{ py: -1 }, { py: NaN }, { lineHeight: 0 }, { lineHeight: -24 }, { capHeight: 25 }, { capHeight: -1 }, { iconSize: 0 }, { iconSize: -4 }, { iconSize: NaN }, { lineHeight: "24" }, { py: Infinity }]) {
+        assert.deepEqual(f({ ...ok, ...patch }), zeros, JSON.stringify(patch));
+      }
+      for (const bad of [undefined, null, 3, "box", []]) assert.deepEqual(f(bad), zeros, String(bad));
     },
   },
   stepContinuity: {
@@ -748,6 +809,17 @@ const mutants = {
     "domain: a cap above the line accepted": (b) => (b && b.capHeight > b.lineHeight ? real.pillInsets({ ...b, capHeight: b.lineHeight }) : real.pillInsets(b)),
     "domain: throws on null": (b) => { if (b === null) throw new TypeError("null"); return real.pillInsets(b); },
   },
+  boxInsets: {
+    "px is py": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, px: b.py, gap: b.py } : r; },
+    "px adds the whole leading": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, px: b.py + (b.lineHeight - b.capHeight), gap: b.py + (b.lineHeight - b.capHeight) } : r; },
+    "the icon is centred on the caps": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, iconMarginBlock: (b.capHeight - (b.iconSize ?? b.lineHeight)) / 2 } : r; },
+    "the icon is a line high in the inline direction": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, iconMarginInline: (b.lineHeight - (b.iconSize ?? b.lineHeight)) / 2 } : r; },
+    "no inline margin on the icon": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, iconMarginInline: 0 } : r; },
+    "the inline margin's sign flipped": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, iconMarginInline: -r.iconMarginInline } : r; },
+    "the gap is py": (b) => { const r = real.boxInsets(b); return r.px ? { ...r, gap: b.py } : r; },
+    "domain: a cap above the line accepted": (b) => (b && b.capHeight > b.lineHeight ? real.boxInsets({ ...b, capHeight: b.lineHeight }) : real.boxInsets(b)),
+    "domain: an icon of no size accepted": (b) => (b && b.iconSize === 0 ? { ...real.boxInsets({ ...b, iconSize: undefined }), iconMarginBlock: b.lineHeight / 2 } : real.boxInsets(b)),
+  },
   stepContinuity: {
     "first step only": (list, limit) => (list.length > 1 ? { ok: Math.abs(list[1] - list[0]) <= limit, step: Math.abs(list[1] - list[0]), index: 1 } : { ok: false, step: 0, index: -1 }),
     "last step only": (list, limit) => { const step = Math.abs(list[list.length - 1] - list[list.length - 2]); return { ok: step <= limit, step, index: list.length - 1 }; },
@@ -895,6 +967,11 @@ const mutants = {
 //                the whole line -> four properties; the gap with no floor or adding the room above the cap -> "the gap is py or ..." (only)
 //                the label edge ignores the radius, no label edge -> "the mean space beside a label ..." (only); the radius is not clamped
 //                -> "with no radius, or one beyond ..." (only); domain: a cap above the line, throws on null -> "returns zeros outside the domain" (only)
+//   boxInsets    px is py, px adds the whole leading -> every property but the shared centre; the icon centred on the caps
+//                -> the icon's even space, the shared centre and the 1lh icon; a line-high inline slot -> the icon's even space,
+//                the square and the 1lh icon; no inline margin, the sign flipped -> the icon's even space, the shared centre, the
+//                square and the 1lh icon; the gap is py -> the icon's even space and the 1lh icon
+//                domain: a cap above the line, an icon of no size -> "returns zeros outside the domain" (only)
 //   stepContinuity first step, last step, sum, signed, distance from the first sample -> "is the largest absolute difference ..."
 //                one pixel of slack, fails at the limit -> "passes exactly at the limit ..."
 //                the earlier sample -> "names the later sample ..."; the last of equal steps -> "pinned: equal steps name the first" (also the vector property)
@@ -926,7 +1003,7 @@ const mutants = {
 //                strictly increasing, non-increasing, first against last, first two only, last not read, smallest first -> "agrees with sorting ..." and "pinned: ..."
 //                tolerance ignored, doubled, or excluding its boundary -> "a drop of exactly the tolerance is allowed and one more is not"
 //                domain: empty list ordered, a NaN skipped, missing or negative tolerance, throws on a missing list -> "returns false outside the domain" (only)
-// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10; nestedRadius recorded 2026-12-10, with every generator of these three drawn in hundredths of a pixel.)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10; nestedRadius recorded 2026-12-10, with every generator of these three drawn in hundredths of a pixel; boxInsets recorded 2026-12-10, drawn the same way.)
 
 // ---------- tests ----------
 
@@ -955,8 +1032,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the fifteen functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "insidePolygon", "nestedRadius", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
+test("the module exports the sixteen functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["boxInsets", "containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "insidePolygon", "nestedRadius", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {

@@ -83,10 +83,10 @@
 ## 对已有内容的修正
 
 - H-03 已落地（change `nested-radius-steps`）：`nestedRadius` 取代 `innerRadius`，`audit.nested-radius` 在间距超过外圆角一半时读声明的 `own`。
-- H-01 和 H-08 是同一套规则：H-08 由 py 推出 px，H-01 在 px 给定时补圆角端。`pillInsets` 现在把 px 当输入，两者不冲突；把 H-08 做成函数后，`pillInsets` 可以直接用它推出的 px。
+- H-06 和 H-08 已落地（change `even-box-insets`）：`boxInsets` 由 py 推出 px、gap 和图标的两个 margin；1lh 图标时与 `pillInsets` 的 iconEdge、gap 一致，测试里互相核对。
 - H-02 有维基百科那条视频作为第二个独立例子，支持已经做好的安全多边形。
 
 ## 下一步（#469）
 
-- 算：H-06 图标对齐、H-08 均匀内边距、H-12 缺角几何、H-24 键帽配色派生、H-37 按下内缩。
+- 算：H-12 缺角几何、H-24 键帽配色派生、H-37 按下内缩。
 - 量：H-04 死区（沿列表轴取点，`elementFromPoint` 必须落在链接上）、H-10 边界对比度、H-14 焦点不被遮挡、H-15 指示条、H-18 接近原则、H-21 对比度上限、H-22 文字左对齐、H-36 光标。
