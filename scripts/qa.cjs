@@ -142,7 +142,18 @@ try {
   report(testManifest.schema === "design-pipeline.test-manifest.v1" && Array.isArray(testManifest.tests), "test manifest schema");
   const discoveredTests = fs.readdirSync(path.join(repoRoot, "tests")).filter((name) => name.endsWith(".test.cjs")).sort();
   const declaredTests = [...testManifest.tests].sort();
-  report(JSON.stringify(discoveredTests) === JSON.stringify(declaredTests), "test manifest covers every tests/*.test.cjs");
+  const unlistedTests = discoveredTests.filter((name) => !declaredTests.includes(name));
+  const staleTests = declaredTests.filter((name) => !discoveredTests.includes(name));
+  report(unlistedTests.length === 0 && staleTests.length === 0, `test manifest covers every tests/*.test.cjs${unlistedTests.length ? `: add ${unlistedTests.join(", ")} to scripts/test-manifest.json` : ""}${staleTests.length ? `: remove ${staleTests.join(", ")} from scripts/test-manifest.json` : ""}`);
+
+  // The maintenance Node minimum lives in package.json "engines" only; maintainer documents that
+  // restate it must agree (user-runtime minimums under skill/ and docs/install.md are a separate contract).
+  const enginesMin = /(\d+\.\d+)/.exec(readJson(path.join(repoRoot, "package.json")).engines?.node || "")?.[1];
+  const nodeDrift = ["AGENTS.md", ".github/CONTRIBUTING.md", "openspec/config.yaml"].filter((file) => {
+    const text = fs.existsSync(path.join(repoRoot, file)) ? fs.readFileSync(path.join(repoRoot, file), "utf8") : "";
+    return [...text.matchAll(/Node(?:\.js)?\s+(\d+\.\d+)\+?/g)].some((m) => m[1] !== enginesMin && /maintenance|workspace|requires/i.test(text.slice(Math.max(0, m.index - 80), m.index + 40)));
+  });
+  report(Boolean(enginesMin) && nodeDrift.length === 0, `maintainer documents agree with package.json engines.node ${enginesMin}${nodeDrift.length ? `: fix the Node minimum in ${nodeDrift.join(", ")} or delete it (package.json is the source)` : ""}`);
 
   const resources = readJson(path.join(repoRoot, "skill/references/package-resources.json"));
   report(resources.schema === "design-pipeline.package-resources.v1" && resources.packageRoot === "skill" && Array.isArray(resources.required) && Array.isArray(resources.generated), "package resource manifest schema");

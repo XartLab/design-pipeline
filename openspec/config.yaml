@@ -4,7 +4,7 @@ context: |
   design-pipeline is an installable agent skill for drawing, images, typography,
   layout, frontend UI, rendering and animation. It supports bounded tools and
   complete deliverables; no narration, genre, character or fixed canvas is mandatory.
-  Runtime: Node.js CommonJS, Node 22+. Maintenance requires Node 22.12+.
+  Runtime: Node.js CommonJS, Node 22+.
   The root package.json/package-lock.json form
   a private maintenance workspace for evals/cases and tools/browser-automation;
   they are not required to install or use the packaged skill. skill/SKILL.md is the
