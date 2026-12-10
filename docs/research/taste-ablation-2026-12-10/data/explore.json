@@ -1,0 +1,178 @@
+{
+ "w80": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 1,
+  "buy_bg": "rgb(14, 203, 129)",
+  "sell_bg": "rgb(246, 70, 93)",
+  "confirm_step": null
+ },
+ "w48": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 2,
+  "buy_bg": "rgb(229, 72, 77)",
+  "sell_bg": "rgb(31, 163, 122)",
+  "confirm_step": null
+ },
+ "w71": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 3,
+  "buy_bg": "rgb(22, 160, 107)",
+  "sell_bg": "rgb(224, 80, 90)",
+  "confirm_step": null
+ },
+ "w70": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 4,
+  "buy_bg": "rgb(14, 203, 129)",
+  "sell_bg": "rgb(246, 70, 93)",
+  "confirm_step": null
+ },
+ "w41": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 1,
+  "buy_bg": "rgb(96, 165, 250)",
+  "sell_bg": "rgb(251, 191, 36)",
+  "confirm_step": null
+ },
+ "w28": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 2,
+  "buy_bg": "rgb(37, 99, 235)",
+  "sell_bg": "rgb(194, 65, 12)",
+  "confirm_step": null
+ },
+ "w63": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 3,
+  "buy_bg": "rgb(31, 95, 209)",
+  "sell_bg": "rgb(184, 85, 28)",
+  "confirm_step": null
+ },
+ "w49": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 4,
+  "buy_bg": "rgb(29, 78, 216)",
+  "sell_bg": "rgb(194, 65, 12)",
+  "confirm_step": null
+ },
+ "w18": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 1,
+  "canvas_or_svg": 2,
+  "has_heatmap_word": true,
+  "has_sweep_word": false
+ },
+ "w25": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 2,
+  "canvas_or_svg": 5,
+  "has_heatmap_word": false,
+  "has_sweep_word": true
+ },
+ "w87": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 3,
+  "canvas_or_svg": 4,
+  "has_heatmap_word": false,
+  "has_sweep_word": false
+ },
+ "w39": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 4,
+  "canvas_or_svg": 4,
+  "has_heatmap_word": false,
+  "has_sweep_word": true
+ },
+ "w16": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 1,
+  "canvas_or_svg": 3,
+  "has_heatmap_word": true,
+  "has_sweep_word": false
+ },
+ "w77": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 2,
+  "canvas_or_svg": 5,
+  "has_heatmap_word": true,
+  "has_sweep_word": true
+ },
+ "w34": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 3,
+  "canvas_or_svg": 3,
+  "has_heatmap_word": false,
+  "has_sweep_word": false
+ },
+ "w40": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 4,
+  "canvas_or_svg": 2,
+  "has_heatmap_word": true,
+  "has_sweep_word": false
+ },
+ "w46": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 1,
+  "live_resort": true
+ },
+ "w23": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 2,
+  "live_resort": true
+ },
+ "w56": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 3,
+  "live_resort": true
+ },
+ "w26": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 4,
+  "live_resort": true
+ },
+ "w31": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 1,
+  "live_resort": false
+ },
+ "w67": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 2,
+  "live_resort": true
+ },
+ "w17": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 3,
+  "live_resort": true
+ },
+ "w74": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 4,
+  "live_resort": false
+ }
+}

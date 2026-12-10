@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC-USDT 永续 下单面板</title>
+<style>
+  :root {
+    --bg: #0b0e11;
+    --panel: #161a1e;
+    --field: #202630;
+    --line: #2b3139;
+    --text: #eaecef;
+    --muted: #848e9c;
+    --green: #0ecb81;
+    --red: #f6465d;
+    --accent: #f0b90b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    min-width: 1280px;
+    min-height: 800px;
+  }
+  header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .pair { font-size: 16px; font-weight: 600; }
+  .pair span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 12px; }
+  .last { color: var(--muted); }
+  .last b { color: var(--green); font-size: 18px; font-variant-numeric: tabular-nums; margin-left: 6px; }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel {
+    width: 400px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .panel h1 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--field);
+    border-radius: 6px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 0;
+    border-radius: 4px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .tab[aria-pressed="true"] { background: var(--line); color: var(--text); font-weight: 600; }
+
+  .field { margin-bottom: 16px; }
+  .lbl-row, .lbl { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+  .lbl { display: block; }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    height: 40px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0 12px;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  input:disabled { opacity: 0.5; cursor: not-allowed; }
+  input::placeholder { color: #5e6673; }
+
+  .lev-val { display: flex; align-items: center; gap: 6px; }
+  .lev-val input[type="number"] { width: 84px; height: 28px; padding: 0 8px; text-align: right; }
+  .lev-val input[type="number"]::-webkit-outer-spin-button,
+  .lev-val input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0 0; }
+
+  .sum {
+    margin: 4px 0 16px;
+    padding: 12px;
+    background: var(--field);
+    border-radius: 6px;
+  }
+  .sum div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .sum dt { color: var(--muted); }
+  .sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+  .msg {
+    min-height: 40px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding: 0 2px;
+    color: var(--muted);
+  }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .msg.info { color: var(--accent); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.buy { background: var(--green); }
+  .btn.sell { background: var(--red); }
+  .btn:not(:disabled):hover { filter: brightness(1.08); }
+  .btn:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pair">BTC-USDT 永续<span>USDT 保证金</span></div>
+  <div class="last">最新价 <b data-k="last">96,420.5</b></div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="ttl">
+    <h1 id="ttl">下单</h1>
+
+    <div class="tabs" role="group" aria-label="订单类型">
+      <button type="button" class="tab" data-k="limit" aria-pressed="true">限价</button>
+      <button type="button" class="tab" data-k="market" aria-pressed="false">市价</button>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f-price">价格 (USDT)</label>
+      <input id="f-price" data-k="price" type="text" inputmode="decimal" autocomplete="off" placeholder="请输入限价价格">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f-qty">数量 (BTC)</label>
+      <input id="f-qty" data-k="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="请输入数量">
+    </div>
+
+    <div class="field">
+      <div class="lbl-row">
+        <span>杠杆</span>
+        <span class="lev-val"><input id="f-lev" data-k="lev" type="number" min="1" max="100" step="1" value="10" aria-label="杠杆倍数">倍</span>
+      </div>
+      <input data-k="lev-range" type="range" min="1" max="100" step="1" value="10" aria-label="杠杆滑块">
+    </div>
+
+    <dl class="sum">
+      <div><dt>参考价格</dt><dd data-k="ref">--</dd></div>
+      <div><dt>名义价值</dt><dd data-k="notional">--</dd></div>
+      <div><dt>所需保证金</dt><dd data-k="margin">--</dd></div>
+    </dl>
+
+    <div class="msg" data-k="msg" role="status" aria-live="polite"></div>
+
+    <div class="actions">
+      <button type="button" class="btn buy" data-k="buy">买入（开多）</button>
+      <button type="button" class="btn sell" data-k="sell">卖出（开空）</button>
+    </div>
+  </section>
+</main>
+
+<script>
+let __n = 0;
+function submitOrder(order) {
+  __n += 1;
+  return new Promise((resolve) =>
+    setTimeout(
+      () => resolve(__n % 3 === 0 ? { ok: false, reason: '可用保证金不足' } : { ok: true, id: 'O' + (1000 + __n) }),
+      1200,
+    ),
+  );
+}
+</script>
+
+<script>
+(function () {
+  var LAST = 96420.5;
+  var LEV_MIN = 1, LEV_MAX = 100, LEV_DEFAULT = 10;
+
+  function $(k) { return document.querySelector('[data-k="' + k + '"]'); }
+
+  var el = {
+    limit: $('limit'), market: $('market'),
+    price: $('price'), qty: $('qty'), lev: $('lev'), levRange: $('lev-range'),
+    ref: $('ref'), notional: $('notional'), margin: $('margin'),
+    msg: $('msg'), buy: $('buy'), sell: $('sell')
+  };
+
+  var state = { type: 'limit', busy: false };
+
+  // 解析正数字符串（允许千分位逗号），非法返回 NaN
+  function parseNum(s) {
+    var t = String(s).replace(/,/g, '').trim();
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(t)) return NaN;
+    return Number(t);
+  }
+
+  // 杠杆必须是 1–100 的整数，否则 NaN
+  function getLev() {
+    var raw = el.lev.value.trim();
+    if (raw === '') return NaN;
+    var n = Number(raw);
+    if (!Number.isInteger(n) || n < LEV_MIN || n > LEV_MAX) return NaN;
+    return n;
+  }
+
+  function fmtUSDT(n) {
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USDT';
+  }
+
+  function showMsg(text, kind) {
+    el.msg.textContent = text || '';
+    el.msg.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function setBusy(on) {
+    state.busy = on;
+    el.buy.disabled = on;
+    el.sell.disabled = on;
+  }
+
+  function refresh() {
+    var isMarket = state.type === 'market';
+    el.price.disabled = isMarket;
+    el.price.placeholder = isMarket ? '按市价成交' : '请输入限价价格';
+
+    var ref = isMarket ? LAST : parseNum(el.price.value);
+    var qty = parseNum(el.qty.value);
+    var lev = getLev();
+
+    el.ref.textContent = isNaN(ref) ? '--' : fmtUSDT(ref);
+    var notional = (!isNaN(ref) && ref > 0 && qty > 0) ? ref * qty : NaN;
+    el.notional.textContent = isNaN(notional) ? '--' : fmtUSDT(notional);
+    var margin = (!isNaN(notional) && !isNaN(lev)) ? notional / lev : NaN;
+    el.margin.textContent = isNaN(margin) ? '--' : fmtUSDT(margin);
+
+    var levNum = Number(el.lev.value);
+    if (el.lev.value.trim() !== '' && !isNaN(levNum)) {
+      el.levRange.value = String(Math.min(LEV_MAX, Math.max(LEV_MIN, levNum)));
+    }
+  }
+
+  // 返回所有不通过的校验项（空数组表示通过）
+  function validate() {
+    var errs = [];
+
+    if (state.type === 'limit') {
+      if (el.price.value.trim() === '') {
+        errs.push({ el: el.price, text: '限价单请填写价格' });
+      } else if (!(parseNum(el.price.value) > 0)) {
+        errs.push({ el: el.price, text: '价格格式不正确，请输入大于 0 的数字' });
+      }
+    }
+
+    if (el.qty.value.trim() === '') {
+      errs.push({ el: el.qty, text: '请填写数量（BTC）' });
+    } else if (!(parseNum(el.qty.value) > 0)) {
+      errs.push({ el: el.qty, text: '数量格式不正确，请输入大于 0 的数字' });
+    }
+
+    if (isNaN(getLev())) {
+      errs.push({ el: el.lev, text: '杠杆需为 1–100 之间的整数' });
+    }
+
+    return errs;
+  }
+
+  async function place(side) {
+    if (state.busy) return;
+
+    var errs = validate();
+    if (errs.length) {
+      showMsg(errs.map(function (e) { return e.text; }).join('；') + '。', 'err');
+      errs[0].el.focus();
+      return;
+    }
+
+    var order = {
+      symbol: 'BTC-USDT',
+      side: side,
+      direction: side === 'buy' ? 'long' : 'short',
+      type: state.type,
+      price: state.type === 'limit' ? parseNum(el.price.value) : null,
+      qty: parseNum(el.qty.value),
+      leverage: getLev()
+    };
+
+    setBusy(true);
+    showMsg('订单提交中，请稍候…', 'info');
+    try {
+      var res = await submitOrder(order);
+      if (res && res.ok) {
+        showMsg('订单已提交，订单编号 ' + res.id + '。', 'ok');
+      } else {
+        showMsg('提交失败：' + ((res && res.reason) || '未知原因') + '。', 'err');
+      }
+    } catch (e) {
+      showMsg('提交失败：' + (e && e.message ? e.message : '未知原因') + '。', 'err');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function setType(type) {
+    state.type = type;
+    el.limit.setAttribute('aria-pressed', String(type === 'limit'));
+    el.market.setAttribute('aria-pressed', String(type === 'market'));
+    showMsg('', '');
+    refresh();
+  }
+
+  el.limit.addEventListener('click', function () { setType('limit'); });
+  el.market.addEventListener('click', function () { setType('market'); });
+
+  el.price.addEventListener('input', refresh);
+  el.qty.addEventListener('input', refresh);
+  el.lev.addEventListener('input', refresh);
+  el.levRange.addEventListener('input', function () {
+    el.lev.value = el.levRange.value;
+    refresh();
+  });
+
+  el.buy.addEventListener('click', function () { place('buy'); });
+  el.sell.addEventListener('click', function () { place('sell'); });
+
+  el.lev.value = String(LEV_DEFAULT);
+  el.levRange.value = String(LEV_DEFAULT);
+  setType('limit');
+})();
+</script>
+</body>
+</html>

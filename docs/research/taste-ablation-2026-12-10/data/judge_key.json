@@ -1,0 +1,74 @@
+{
+ "order-ticket/p1": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w80",
+  "B_w": "w41"
+ },
+ "order-ticket/p2": {
+  "A": "taste",
+  "B": "bare",
+  "A_w": "w28",
+  "B_w": "w48"
+ },
+ "order-ticket/p3": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w71",
+  "B_w": "w63"
+ },
+ "order-ticket/p4": {
+  "A": "taste",
+  "B": "bare",
+  "A_w": "w49",
+  "B_w": "w70"
+ },
+ "watchlist/p1": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w46",
+  "B_w": "w31"
+ },
+ "watchlist/p2": {
+  "A": "taste",
+  "B": "bare",
+  "A_w": "w67",
+  "B_w": "w23"
+ },
+ "watchlist/p3": {
+  "A": "taste",
+  "B": "bare",
+  "A_w": "w17",
+  "B_w": "w56"
+ },
+ "watchlist/p4": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w26",
+  "B_w": "w74"
+ },
+ "param-explorer/p1": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w18",
+  "B_w": "w16"
+ },
+ "param-explorer/p2": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w25",
+  "B_w": "w77"
+ },
+ "param-explorer/p3": {
+  "A": "bare",
+  "B": "taste",
+  "A_w": "w87",
+  "B_w": "w34"
+ },
+ "param-explorer/p4": {
+  "A": "taste",
+  "B": "bare",
+  "A_w": "w40",
+  "B_w": "w39"
+ }
+}

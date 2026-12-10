@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下单面板 · BTC-USDT 永续</title>
+<style>
+:root {
+  --bg: #0f1116;
+  --panel: #171a22;
+  --line: #2a303c;
+  --text: #e8ebf1;
+  --muted: #8a93a6;
+  --buy: #16a06b;
+  --sell: #e0505a;
+  --accent: #f0b90b;
+  --err: #ff6b6b;
+  --ok: #2fbf85;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", system-ui, sans-serif;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+.panel {
+  width: 380px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 18px 14px;
+}
+.head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.head h1 { font-size: 16px; margin: 0; font-weight: 600; }
+.head .sym { color: var(--muted); font-size: 12px; margin-left: 6px; }
+.last { text-align: right; }
+.last .v { font-size: 18px; font-weight: 600; color: var(--ok); font-variant-numeric: tabular-nums; }
+.last .l { font-size: 11px; color: var(--muted); }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.tab {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  padding: 8px 4px 10px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+.field { margin-bottom: 12px; }
+.field > label, .field > .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 10px;
+}
+.input-wrap:focus-within { border-color: #4a5366; }
+.input-wrap.invalid { border-color: var(--err); }
+.input-wrap input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  padding: 9px 0;
+  font-variant-numeric: tabular-nums;
+}
+.input-wrap input:disabled { color: var(--muted); cursor: not-allowed; }
+.input-wrap input::placeholder { color: #565e70; }
+.input-wrap .suffix { color: var(--muted); font-size: 12px; margin-left: 8px; white-space: nowrap; }
+.input-wrap.disabled { opacity: 0.55; }
+
+.lev-row { display: flex; gap: 10px; align-items: center; }
+.lev-row .input-wrap { width: 96px; flex: none; }
+.lev-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+.info { border-top: 1px solid var(--line); margin: 14px 0; padding-top: 10px; }
+.info .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.info .row b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn {
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 0;
+  cursor: pointer;
+}
+.btn.buy { background: var(--buy); }
+.btn.sell { background: var(--sell); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:not(:disabled):hover { filter: brightness(1.08); }
+.btn small { display: block; font-size: 11px; font-weight: 400; opacity: 0.9; margin-top: 2px; }
+
+.msg {
+  min-height: 42px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: 6px;
+  padding: 0;
+}
+.msg:not(:empty) { padding: 9px 10px; background: var(--bg); border: 1px solid var(--line); }
+.msg.err { color: var(--err); border-color: #5a2a2e; }
+.msg.ok { color: var(--ok); border-color: #22503f; }
+.msg.pending { color: var(--accent); }
+.note { margin-top: 10px; font-size: 11px; color: #5b6376; text-align: center; }
+</style>
+</head>
+<body>
+<main class="panel">
+  <header class="head">
+    <div>
+      <h1>下单<span class="sym">BTC-USDT 永续</span></h1>
+    </div>
+    <div class="last">
+      <div class="v">96,420.5</div>
+      <div class="l">最新价 (USDT)</div>
+    </div>
+  </header>
+
+  <div class="tabs" role="group" aria-label="订单类型">
+    <button type="button" class="tab" data-k="limit" aria-pressed="true">限价</button>
+    <button type="button" class="tab" data-k="market" aria-pressed="false">市价</button>
+  </div>
+
+  <div class="field">
+    <label for="price">价格 (USDT)</label>
+    <div class="input-wrap" data-wrap="price">
+      <input id="price" data-k="price" type="text" inputmode="decimal" placeholder="例如 96420.5" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="qty">数量 (BTC)</label>
+    <div class="input-wrap" data-wrap="qty">
+      <input id="qty" data-k="qty" type="text" inputmode="decimal" placeholder="例如 0.01" autocomplete="off">
+      <span class="suffix">BTC</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="lev">杠杆</label>
+    <div class="lev-row">
+      <div class="input-wrap" data-wrap="lev">
+        <input id="lev" data-k="lev" type="text" inputmode="numeric" value="10" autocomplete="off">
+        <span class="suffix">倍</span>
+      </div>
+      <input data-k="levRange" type="range" min="1" max="100" step="1" value="10" aria-label="杠杆倍数">
+    </div>
+  </div>
+
+  <section class="info" aria-label="预估">
+    <div class="row"><span>预估名义价值</span><b data-k="notional">—</b></div>
+    <div class="row"><span>所需保证金</span><b data-k="margin">—</b></div>
+  </section>
+
+  <div class="btns">
+    <button type="button" class="btn buy" data-k="buy">买入<small>开多</small></button>
+    <button type="button" class="btn sell" data-k="sell">卖出<small>开空</small></button>
+  </div>
+
+  <div class="msg" data-k="msg" role="status" aria-live="polite"></div>
+  <div class="note">模拟下单，不会真实成交</div>
+</main>
+
+<script>
+let __n = 0;
+function submitOrder(order) {
+  __n += 1;
+  return new Promise((resolve) =>
+    setTimeout(
+      () => resolve(__n % 3 === 0 ? { ok: false, reason: '可用保证金不足' } : { ok: true, id: 'O' + (1000 + __n) }),
+      1200,
+    ),
+  );
+}
+</script>
+
+<script>
+(function () {
+  const LAST = 96420.5;
+  const $ = (k) => document.querySelector('[data-k="' + k + '"]');
+  const el = {
+    limit: $('limit'),
+    market: $('market'),
+    price: $('price'),
+    qty: $('qty'),
+    lev: $('lev'),
+    levRange: $('levRange'),
+    buy: $('buy'),
+    sell: $('sell'),
+    msg: $('msg'),
+    notional: $('notional'),
+    margin: $('margin'),
+  };
+  let type = 'limit';
+  let busy = false;
+
+  // 空字符串返回 null；非数字返回 NaN
+  function parseNum(v) {
+    const s = String(v).trim();
+    if (s === '') return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function setWrapInvalid(field, bad) {
+    const wrap = document.querySelector('[data-wrap="' + field + '"]');
+    if (wrap) wrap.classList.toggle('invalid', bad);
+  }
+
+  function showMsg(text, cls) {
+    el.msg.textContent = text;
+    el.msg.className = 'msg' + (cls ? ' ' + cls : '');
+  }
+
+  function setBusy(on) {
+    busy = on;
+    el.buy.disabled = on;
+    el.sell.disabled = on;
+  }
+
+  function updateInfo() {
+    const q = parseNum(el.qty.value);
+    const lv = parseNum(el.lev.value);
+    const px = type === 'limit' ? parseNum(el.price.value) : LAST;
+    if (q > 0 && px > 0 && lv >= 1 && lv <= 100) {
+      const notional = q * px;
+      el.notional.textContent = fmt(notional) + ' USDT';
+      el.margin.textContent = fmt(notional / lv) + ' USDT';
+    } else {
+      el.notional.textContent = '—';
+      el.margin.textContent = '—';
+    }
+  }
+
+  function setType(t) {
+    type = t;
+    el.limit.setAttribute('aria-pressed', String(t === 'limit'));
+    el.market.setAttribute('aria-pressed', String(t === 'market'));
+    const isMarket = t === 'market';
+    el.price.disabled = isMarket;
+    el.price.placeholder = isMarket ? '市价，按最新价成交' : '例如 96420.5';
+    setWrapInvalid('price', false);
+    const wrap = document.querySelector('[data-wrap="price"]');
+    if (wrap) wrap.classList.toggle('disabled', isMarket);
+    updateInfo();
+  }
+
+  function validate() {
+    const errs = [];
+    if (type === 'limit') {
+      const p = parseNum(el.price.value);
+      if (p === null) errs.push({ field: 'price', text: '限价单请填写价格' });
+      else if (!(p > 0)) errs.push({ field: 'price', text: '价格需为大于 0 的数字' });
+    }
+    const q = parseNum(el.qty.value);
+    if (q === null) errs.push({ field: 'qty', text: '请填写数量（BTC）' });
+    else if (!(q > 0)) errs.push({ field: 'qty', text: '数量需为大于 0 的数字' });
+
+    const lv = parseNum(el.lev.value);
+    if (lv === null || !Number.isInteger(lv) || lv < 1 || lv > 100) {
+      errs.push({ field: 'lev', text: '杠杆需为 1–100 之间的整数' });
+    }
+    return errs;
+  }
+
+  async function place(side) {
+    if (busy) return;
+    const errs = validate();
+    ['price', 'qty', 'lev'].forEach((f) => setWrapInvalid(f, errs.some((e) => e.field === f)));
+    if (errs.length) {
+      showMsg(errs.map((e) => e.text).join('；'), 'err');
+      return;
+    }
+
+    const order = {
+      symbol: 'BTC-USDT',
+      side: side,
+      type: type,
+      price: type === 'limit' ? Number(el.price.value) : null,
+      qty: Number(el.qty.value),
+      leverage: Number(el.lev.value),
+    };
+
+    setBusy(true);
+    showMsg('提交中…', 'pending');
+    let res;
+    try {
+      res = await submitOrder(order);
+    } catch (e) {
+      res = { ok: false, reason: '提交出错，请稍后重试' };
+    }
+    setBusy(false);
+
+    if (res && res.ok) {
+      showMsg('订单已提交（' + res.id + '），等待成交。', 'ok');
+    } else {
+      showMsg('下单失败：' + ((res && res.reason) || '未知原因'), 'err');
+    }
+  }
+
+  el.limit.addEventListener('click', () => setType('limit'));
+  el.market.addEventListener('click', () => setType('market'));
+  el.buy.addEventListener('click', () => place('buy'));
+  el.sell.addEventListener('click', () => place('sell'));
+
+  el.price.addEventListener('input', () => { setWrapInvalid('price', false); updateInfo(); });
+  el.qty.addEventListener('input', () => { setWrapInvalid('qty', false); updateInfo(); });
+  el.lev.addEventListener('input', () => {
+    setWrapInvalid('lev', false);
+    const lv = parseNum(el.lev.value);
+    if (lv !== null && Number.isFinite(lv) && lv >= 1 && lv <= 100) el.levRange.value = String(lv);
+    updateInfo();
+  });
+  el.levRange.addEventListener('input', () => {
+    el.lev.value = el.levRange.value;
+    setWrapInvalid('lev', false);
+    updateInfo();
+  });
+
+  setType('limit');
+})();
+</script>
+</body>
+</html>
