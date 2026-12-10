@@ -21,7 +21,7 @@ Two computable rules from Haz (@diegohaz) have no function, or contradict one (#
   `side` and `hoveredMs` go; the cascade delay no longer reports `dwellMs`.
 - Tests: properties and mutants for both new functions; for the safe zone, properties on popovers
   in any direction and the source's three paths, plus a table test of the source's four ways.
-- `math-first-rules.md` sections; `docs/research/problem-matrix.md` gains section five, H-01 to H-07.
+- `math-first-rules.md` sections; `docs/research/problem-matrix.md` gains section five, H-01 to H-38, and `docs/research/haz-inventory.md` lists every 2026 post, article and CodePen of the source with how far each was read.
 
 ## Reused
 
@@ -30,6 +30,6 @@ new module, gate, receipt field, schema id, CLI command or flag.
 
 ## Out of scope
 
-Measuring either rule on a rendered page; anything a person must look at. H-03 to H-07 are recorded
-in the problem matrix only. The source's undecided points (a label of several lines, unequal corner
+Measuring either rule on a rendered page; anything a person must look at. H-03 to H-38 are recorded
+in the problem matrix and the inventory only; the computable and measurable ones are #469. The source's undecided points (a label of several lines, unequal corner
 radii, touch input) are not given a number.
