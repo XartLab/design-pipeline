@@ -19,3 +19,9 @@ test("the same change with a record, docs-only changes and upstream bumps pass",
 test("a record under changes/archive does not count", () => {
   assert.equal(check(["skill/scripts/a.cjs", "openspec/changes/archive/2026-01-01-x/proposal.md"]).ok, false);
 });
+
+test("packaged tools and the skill entry count as behavior; a deleted record does not count", () => {
+  assert.equal(check(["skill/tools/a/x.cjs"]).ok, false);
+  assert.equal(check(["skill/SKILL.md"]).ok, false);
+  assert.equal(check(["skill/scripts/a.cjs", "openspec/changes/x/proposal.md"], ["openspec/changes/x/proposal.md"]).ok, false);
+});
