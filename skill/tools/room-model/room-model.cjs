@@ -1,8 +1,8 @@
 "use strict";
 
-// Reference arithmetic for layout checks: the definitions are in references/math-first-rules.md.
-// No dependencies. An input outside a function's domain returns its neutral value (0 or false),
-// it never throws.
+// Reference arithmetic for layout and component checks: the definitions are in
+// references/math-first-rules.md. No dependencies. An input outside a function's domain returns its
+// neutral value (0, false or null), it never throws.
 
 const finite = (value) => typeof value === "number" && Number.isFinite(value);
 const size = (value) => finite(value) && value >= 0;
@@ -160,6 +160,68 @@ function boxInsets(input) {
   return { px, gap: px, iconMarginBlock: (lineHeight - iconSize) / 2, iconMarginInline: (capHeight - iconSize) / 2 };
 }
 
+// ---------- a check in a notched corner ----------
+// Haz (@diegohaz), checkbox cards, 2026-12-10 (x.com/diegohaz/status/2130820943236730979):
+// r = check/2 + gap, c = r·√2, border-shape: polygon(round r, 0 c, c 2c, 2c c, c 0, …). With c = r√2
+// the rounding of the two inner vertices is not clamped and both arcs are centred on the check, so
+// the cut stays `gap` from it. offset is c: the check's centre sits c from both edges of the corner.
+const NOTCH_NEUTRAL = Object.freeze({ radius: 0, offset: 0 });
+function checkNotch(input) {
+  const { check, gap } = input !== null && typeof input === "object" ? input : {};
+  if (!(finite(check) && check > 0 && size(gap))) return { ...NOTCH_NEUTRAL };
+  const radius = check / 2 + gap;
+  return { radius, offset: radius * Math.SQRT2 };
+}
+
+// ---------- pressed: 1px in on every axis ----------
+// Haz, 2025-09-08 (x.com/diegohaz/status/2097278674626031885): scale: calc(100% - 1px), so a
+// pressed control of any size comes 1px in. Per axis: scale = (size - inset) / size.
+const PRESS_NEUTRAL = Object.freeze({ scaleX: 1, scaleY: 1 });
+function pressScale(input) {
+  const { width, height, inset = 1 } = input !== null && typeof input === "object" ? input : {};
+  if (!(finite(width) && finite(height) && finite(inset) && inset > 0 && width > inset && height > inset)) return { ...PRESS_NEUTRAL };
+  return { scaleX: (width - inset) / width, scaleY: (height - inset) / height };
+}
+
+// ---------- a keycap from one colour ----------
+// Haz, CodePen "A keyboard key in pure CSS" (codepen.io/diegohaz/pen/EamrLez), 2026-12-04:
+// --light: clamp(0, (l - 0.65) * 100, 1); --lip: oklch(from var(--face) calc(l - 0.08 - 0.09 *
+// var(--light)) c h); --dish: oklch(from var(--face) calc(l + 0.08 - 0.03 * var(--light)) c h);
+// --text: contrast-color(var(--face)), fallback oklch(from var(--face) calc(1 - var(--light)) 0 0);
+// border-bottom: max(1px, 0.2em); border-radius: 0.27em 0.27em 0.4em 0.4em. Colours are OKLCH with
+// l from 0 to 1, clamped as CSS clamps them. text is the one of white and black with the higher WCAG 2
+// contrast against the face, clipped to sRGB; the browser's contrast-color() may differ near the tie.
+const clamp01 = (value) => Math.min(1, Math.max(0, value));
+function relativeLuminance({ l, c, h }) {
+  const a = c * Math.cos((h * Math.PI) / 180);
+  const b = c * Math.sin((h * Math.PI) / 180);
+  const lms = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3);
+  const rgb = [
+    4.0767416621 * lms[0] - 3.3077115913 * lms[1] + 0.2309699292 * lms[2],
+    -1.2684380046 * lms[0] + 2.6097574011 * lms[1] - 0.3413193965 * lms[2],
+    -0.0041960863 * lms[0] - 0.7034186147 * lms[1] + 1.707614701 * lms[2],
+  ].map(clamp01);
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function keycap(input) {
+  const { face, fontSize } = input !== null && typeof input === "object" ? input : {};
+  const valid = face !== null && typeof face === "object" && finite(face.l) && face.l >= 0 && face.l <= 1
+    && size(face.c) && finite(face.h) && finite(fontSize) && fontSize > 0;
+  if (!valid) return null;
+  const { l, c, h } = face;
+  const light = clamp01((l - 0.65) * 100);
+  const y = relativeLuminance(face);
+  return {
+    light,
+    lip: { l: clamp01(l - 0.08 - 0.09 * light), c, h },
+    dish: { l: clamp01(l + 0.08 - 0.03 * light), c, h },
+    text: (y + 0.05) / 0.05 > 1.05 / (y + 0.05) ? "black" : "white",
+    fallbackText: { l: 1 - light, c: 0, h: 0 },
+    edge: Math.max(1, 0.2 * fontSize),
+    radius: [0.27, 0.27, 0.4, 0.4].map((k) => k * fontSize),
+  };
+}
+
 // ---------- paths: transitions measured by seeking ----------
 // A path is a list of samples in time order; a sample is a number or a list of numbers (the four
 // edges of a box). The distance between two samples is the largest difference of any coordinate.
@@ -270,4 +332,4 @@ function easesOut(timingFunction) {
   return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
 }
 
-module.exports = { reserve, digitRoom, insidePolygon, overshoot, nestedRadius, cornerLoss, pillInsets, boxInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, nestedRadius, cornerLoss, pillInsets, boxInsets, checkNotch, pressScale, keycap, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };

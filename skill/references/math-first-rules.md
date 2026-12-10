@@ -183,6 +183,51 @@ and `nestedRadius` for the corner.
 Class: Property (`tests/room-model.test.cjs`, against the box laid out by hand); Visual for whether
 the box looks balanced. No audit measures a rendered box yet (#469).
 
+## `checkNotch({ check, gap })`
+
+A check in a notched corner (a checkbox card): the card's corner is cut around the check, `gap` from
+it. Returns `{ radius, offset }`: `radius = check / 2 + gap`, `offset = radius · √2`. In CSS:
+`border-shape: polygon(round var(--r), 0 var(--c), var(--c) calc(2 * var(--c)), calc(2 * var(--c))
+var(--c), var(--c) 0, 100% 0, 100% 100%, 0 100%)` with `--r` the radius and `--c` the offset; the
+check's centre sits `offset` from both edges of the corner. With that offset the two inner vertices
+are rounded with the full radius (CSS Shapes cuts a vertex's radius so no tangent point passes the
+middle of an edge, and here the tangent points land exactly on the middles), both arcs are centred on
+the check, and the cut runs from edge to edge as one smooth curve. Lengths in `em` keep the cut in
+proportion at every text size. The scoop form of the same source (`corner-shape: scoop`, for a check
+centred on the corner point) takes the same radius. Zeros for a check of no size or a negative gap.
+
+Source: Haz (@diegohaz), 2026-12-10 and 2026-02-06 (H-12). Class: Property (`tests/room-model.test.cjs`,
+against polygon rounding computed as CSS Shapes clamps it); Visual for the card.
+
+## `pressScale({ width, height, inset = 1 })`
+
+A pressed control comes in by `inset` px on each axis, whatever its size: `scaleX = (width − inset) /
+width`, `scaleY = (height − inset) / height`, half the inset on each side about the centre. A fixed
+`scale(0.97)` moves a 300px button 9px and a 24px one under 1px; this moves both 1px. Between 20 and
+50px the 1px inset is the familiar 0.95–0.98. No scaling (`1`, `1`) when the inset is not smaller
+than the control or the input is outside the domain.
+
+Source: Haz, 2025-09-08 (H-37), who asks for `scale: calc(100% - 1px)`, which CSS cannot write; the
+scale is set from the measured size. Class: Property; Visual for the press.
+
+## `keycap({ face: { l, c, h }, fontSize })`
+
+A keyboard key from one OKLCH colour (`l` from 0 to 1). Returns `{ light, lip, dish, text,
+fallbackText, edge, radius }`: `light = clamp(0, (l − 0.65) · 100, 1)`; the lip (bottom border)
+`l − 0.08 − 0.09 · light` and the dish (the gradient's end) `l + 0.08 − 0.03 · light`, both keeping
+`c` and `h` and clamped to 0..1; `text` is `"white"` or `"black"`, whichever has the higher WCAG 2
+contrast against the face (what `contrast-color()` picks, so always at least √21 ≈ 4.58:1);
+`fallbackText` is the source's fallback for browsers without `contrast-color()`, a grey of lightness
+`1 − light`; `edge = max(1, 0.2 · fontSize)`; `radius` is `0.27em 0.27em 0.4em 0.4em`.
+
+The source's fallback turns black at 0.65–0.66 while WCAG turns at about 0.57 for a grey, so with the
+fallback a face between those lightnesses gets white text under 4.5:1 (a grey of 0.6 gets 3.95:1).
+Where `contrast-color()` is missing, use `text` from this function instead of the fallback.
+
+Source: Haz, CodePen "A keyboard key in pure CSS" (codepen.io/diegohaz/pen/EamrLez), 2026-12-04
+(H-24). Class: Property (`tests/room-model.test.cjs`; text checked against WCAG computed straight from
+sRGB, including the pen's six faces); Visual for the key.
+
 ## Selection and intent rules (`tools/rule-model/rule-model.cjs`)
 
 Seven more pure functions, from the vibedesign notes 002, 006, 009, 016, 017, 020, 025, 026 and 027.

@@ -88,5 +88,5 @@
 
 ## 下一步（#469）
 
-- 算：H-12 缺角几何、H-24 键帽配色派生、H-37 按下内缩。
+- 算：已全部落地。H-12 `checkNotch`、H-24 `keycap`、H-37 `pressScale`（change `haz-computed-rules`）。键帽源码的回退文字色在 l 0.57–0.65 之间对比度不足 4.5:1，写进了 math-first-rules。
 - 量：H-04 死区（沿列表轴取点，`elementFromPoint` 必须落在链接上）、H-10 边界对比度、H-14 焦点不被遮挡、H-15 指示条、H-18 接近原则、H-21 对比度上限、H-22 文字左对齐、H-36 光标。
