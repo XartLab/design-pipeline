@@ -12,6 +12,7 @@ const { fail } = require("./contract-utils.cjs");
 const { resolvePuppeteer } = require("./film-capture-core.cjs");
 const { browserIdentity, resolveBrowser } = require("./browser-locate.cjs");
 const { CONTROL_SELECTOR, REDUCED_MOTION_SETTLE_MS, STATE_PSEUDO_CLASSES, auditOptions, auditPage, auditPass, combineStateChecks } = require("./interaction-audit.cjs");
+const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction-layout-shift.cjs");
 const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction-stress.cjs");
 const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction-scroll.cjs");
 const { decodePng } = require("./png-core.cjs");
@@ -226,6 +227,39 @@ async function recordStress(page, options, stressing, reducedMotion, assertLocal
   return { applied, result, truncation, reverted };
 }
 
+// The cold-load layout-shift pass: a fresh navigation with the cache off, an observer installed before
+// any page script, and every image, font, media and fetch request held `holdMs` before it is
+// answered (a local page is read from disk, so network throttling would not slow it). The page
+// settles for `settleMs` after the load, then the buffered entries are read. Interception, cache
+// setting and observer are all undone, so the next load is the one the other passes measure.
+async function recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) {
+  const held = { count: 0 };
+  const hold = (request) => {
+    if (request.isInterceptResolutionHandled()) return;
+    if (!HELD_TYPES.includes(request.resourceType()) || shifting.holdMs === 0) { request.continue(); return; }
+    held.count += 1;
+    setTimeout(() => { if (!request.isInterceptResolutionHandled()) request.continue().catch(() => {}); }, shifting.holdMs);
+  };
+  const observer = await page.evaluateOnNewDocument(observeLayoutShifts);
+  await page.setCacheEnabled(false);
+  await page.setRequestInterception(true);
+  page.on("request", hold);
+  try {
+    await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+    assertLocalTarget();
+    await page.evaluate(() => document.fonts.ready);
+    await sleep(shifting.settleMs);
+    const recorded = await page.evaluate(collectLayoutShifts);
+    assertLocalTarget();
+    return { ...recorded, settleMs: shifting.settleMs, holdMs: shifting.holdMs, held: held.count };
+  } finally {
+    page.off("request", hold);
+    await page.setRequestInterception(false).catch(() => {});
+    await page.setCacheEnabled(true).catch(() => {});
+    if (observer?.identifier) await page.removeScriptToEvaluateOnNewDocument(observer.identifier).catch(() => {});
+  }
+}
+
 // Runs in the page between state passes: every finite animation or transition the forced state
 // started jumps to its end, so a state is measured as it rests rather than halfway there.
 async function finishTransitions() {
@@ -274,6 +308,7 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
   const mark = recordedRequests.length;
   const options = auditOptions(probe);
   const stressing = stressOptions(probe);
+  const shifting = layoutShiftOptions(probe);
   const viewports = [];
   try {
     for (const viewport of probe.viewports) {
@@ -302,7 +337,9 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       // viewport starts from a fresh navigation.
       const reducedMotion = reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations };
       const stress = stressing && !result.contractErrors?.length ? await recordStress(page, options, stressing, reducedMotion, assertLocalTarget) : null;
-      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), requests: recordedRequests.slice(viewportMark) });
+      // The layout-shift pass loads the page again, so it runs after everything that reads the loaded one.
+      const layoutShift = shifting && !result.contractErrors?.length ? await recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) : null;
+      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
     }
   } finally {
     await page.emulateMediaFeatures();

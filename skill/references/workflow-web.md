@@ -773,6 +773,20 @@ the browser starts.
   gains `stress` with its status, counts, `reverted`, the `skipped` blind spots and the states it is evidence for (`long-content`,
   `overflow`); see `worst-case-content.md#measured-evidence-the-stress-pass`. A `scope` selector the
   page rejects or does not match exits 1.
+- `layoutShift` (optional): `{}` or `{ "settleMs": 3000, "holdMs": 500 }`. After the other passes,
+  the page is loaded once more at each viewport with the cache off and every image, font, media and
+  fetch request held `holdMs` (0 to 5000, default 500) before it is answered, as a slow connection
+  would deliver it late; a local page is read from disk, so network throttling would not slow it.
+  A layout-shift observer installed before any page script records each shift with the elements
+  that moved, and the page settles `settleMs` (above 0, at most 10000, default 3000). The viewport
+  fails when the largest session window (Chrome's score) is above 0.1, or when a control moved
+  4px or more at all; each element is one `audit.layout-shift` finding (`"pass": "layout-shift"`)
+  with its selector, how far and how often it moved, a likely cause (`unsized-media`, `late-insert`,
+  `pushed`, `text-resize`, `resized`) and a fix. Selectors never carry page text. Shifts within
+  500ms of input are listed under `afterInput` and are not findings. Each viewport's `coverage` entry gains
+  `layoutShift` with the score, counts, `held` requests and `blind`: what this cannot see
+  (cross-origin frame content, movement by `transform`, off-screen elements, growth that moves
+  nothing). A pass says the measured window held; it does not say the load feels good.
 
 No probe field can skip a subtree, suppress a finding or waive a result; any other field is
 rejected before the browser starts. Unresolved results are fixed in the page, not in the probe.

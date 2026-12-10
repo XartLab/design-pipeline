@@ -167,6 +167,7 @@
     "scripts/interaction-core.cjs",
     "scripts/interaction-audit.cjs",
     "scripts/interaction-stress.cjs",
+    "scripts/interaction-layout-shift.cjs",
     "scripts/interaction-capture-core.cjs",
     "scripts/capture-interaction.cjs",
     "scripts/interaction-scroll.cjs",
