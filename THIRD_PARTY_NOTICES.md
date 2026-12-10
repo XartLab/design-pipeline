@@ -804,16 +804,18 @@ and `CLAUDE.md` are excluded.
 MIT, Copyright (c) 2026 Jakub Krehel. The complete original license is
 `skill/vendor/make-interfaces-feel-better/upstream/LICENSE`.
 
-## ibelick/skills (fixing-accessibility)
+## ibelick/skills
 
-The byte-preserved scoped snapshot under `skill/vendor/fixing-accessibility/upstream/` is from
+The byte-preserved scoped snapshot under `skill/vendor/ibelick-skills/upstream/` is from
 https://github.com/ibelick/skills at reviewed commit
-`aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-06).
-Only `skills/fixing-accessibility/**` and the root `LICENSE` are retained (2 files); the website,
-CLI, sibling skills and repository-root agent files are excluded.
+`aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-07).
+Every file under `skills/` (each skill folder with its scripts, canvas files and agent metadata)
+and the root `LICENSE` are retained; `skill/vendor/ibelick-skills/manifest.json` lists them. The
+root README, cover image, plugin manifests and `opencode.json` are excluded. The pipeline runs
+none of the files; the manifest's `boundary.agentMayRun` names the one script an agent may run.
 
 MIT, Copyright (c) 2026 Julien Thibeaut. The complete original license is
-`skill/vendor/fixing-accessibility/upstream/LICENSE`.
+`skill/vendor/ibelick-skills/upstream/LICENSE`.
 
 ## shadcn-ui/ui (shadcn skill)
 

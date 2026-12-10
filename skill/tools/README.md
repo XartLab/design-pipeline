@@ -16,6 +16,7 @@ by the visual problem; using a helper does not create a film project or select a
 | Choose and obtain a font, compare real copy, handle CJK/Latin and font variants | [Font sources and selection](fonts.md) | FontLab and primary sources, project-local acquisition, actual-family and rendering checks |
 | Compare a reference and render, locate changed regions | [Visual diagnostics](visual-diagnostics/README.md) | `composition compare`, original pair, difference image and hashes |
 | Find where a sampled reference video changes | [Visual diagnostics](visual-diagnostics/README.md) | `reference analyze-video`, timed frames and spatial motion maps |
+| Measure exact colours, widths and gaps, or follow a region frame by frame | [Visual diagnostics](visual-diagnostics/README.md) | `reference measure-pixels`, `reference track-video`, source pixels and frame numbers |
 | Watercolor, impasto, flow fields, lighting, print and post effects | [Art Motion](art-motion/README.md) | Isolated, caller-sized Canvas runtime |
 | Charts, diagrams, collage, type treatments, cameras, character construction | [Art Motion](art-motion/README.md) | Callable namespaces, optional style/grammar studies and transitions |
 | Font subsets, glyph coverage, matte/sprite preparation, collage cutting, generated paper/halftone/print/line-art material and print effects, synthesis | [Asset/audio tools](art-motion/assets-audio.md) | Maintained tools with explicit inputs and fresh outputs |

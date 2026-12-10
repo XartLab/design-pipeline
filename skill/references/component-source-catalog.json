@@ -8263,23 +8263,23 @@
       "id": "source/ibelick/skills",
       "sourceId": "ibelick/skills",
       "recordType": "source",
-      "name": "fixing-accessibility",
+      "name": "ibelick-skills",
       "availability": "bundled-implementation",
       "aliases": [
         "https://github.com/ibelick/skills",
         "https://github.com/ibelick/ui-skills"
       ],
       "localPaths": {
-        "guide": "references/ui-craft-sources.md",
-        "manifest": "vendor/fixing-accessibility/manifest.json",
-        "implementation": "vendor/fixing-accessibility/upstream"
+        "guide": "references/ibelick-skills.md",
+        "manifest": "vendor/ibelick-skills/manifest.json",
+        "implementation": "vendor/ibelick-skills/upstream"
       },
       "provenance": {
-        "source": "fixing-accessibility",
+        "source": "ibelick-skills",
         "license": "MIT",
         "url": "https://github.com/ibelick/skills",
         "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-        "contentHash": "bc4375b2fce2417ccf354e00b08cc7365e7bd11cd3ce6b5d501ff82a7d15fcd4",
+        "contentHash": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
@@ -8289,7 +8289,7 @@
           "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
         ]
       },
-      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE and skills/fixing-accessibility/** snapshot; the repository's other skills are not bundled."
+      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE and skills/** snapshot (every skill folder); the repository's root README, assets and plugin manifests are not bundled."
     },
     {
       "id": "source/iart-ai/ad-video-skills",

@@ -1,0 +1,353 @@
+{
+  "schema": "design-pipeline.ibelick-skills-source.v1",
+  "name": "ibelick-skills",
+  "source": {
+    "repository": "https://github.com/ibelick/skills",
+    "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+    "gitTree": "34766c056fd94961c6a212855609533e74e70b8a",
+    "committedAt": "2026-12-04T09:41:04+01:00",
+    "license": "MIT",
+    "reviewedAt": "2026-12-07",
+    "scope": [
+      "skills/**",
+      "LICENSE"
+    ],
+    "contentHashScope": "every skill folder and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot"
+  },
+  "licenses": [
+    {
+      "path": "upstream/LICENSE",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Julien Thibeaut"
+    }
+  ],
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 34,
+    "byteCount": 382803,
+    "treeSha256": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "oid": "cac7c466df604fc44527fd89d9662626bab57354",
+        "size": 1072,
+        "sha256": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b"
+      },
+      {
+        "path": "skills/baseline-ui/SKILL.md",
+        "mode": "100644",
+        "oid": "98477ee0f2e9cc7506453ee5aa9f88d1d033ab2f",
+        "size": 3419,
+        "sha256": "fea3322f36d58fdafafce2aef56e4556dd2ac7b20876b7dff7d8be7f25fa597f"
+      },
+      {
+        "path": "skills/component-canvas/SKILL.md",
+        "mode": "100644",
+        "oid": "b692a37cc106fb1c42c1377faf405bd7c34a0f17",
+        "size": 8900,
+        "sha256": "ef2d4b55a2ab83b5e00f0e7f13d7e5efd84a2743dac701d1854fafd9d09418ea"
+      },
+      {
+        "path": "skills/create-canvas/SKILL.md",
+        "mode": "100644",
+        "oid": "374c07807fa02ed440eb5e3b868dda629a9b5f70",
+        "size": 13554,
+        "sha256": "a2043194d190b49f3aaebdd85de3466d689f87fb6c2b54207635088dba7de5d4"
+      },
+      {
+        "path": "skills/create-design-md/SKILL.md",
+        "mode": "100644",
+        "oid": "1aa15726985929fe8d95624767cdc9a524418925",
+        "size": 16208,
+        "sha256": "adba4fa94a9ca0291811ac26405e8fe15c1a6375743a80971c6f895bb837eeed"
+      },
+      {
+        "path": "skills/device-frames/SKILL.md",
+        "mode": "100644",
+        "oid": "272173e8e1917ec2ef73454cc438aa1443992c90",
+        "size": 17645,
+        "sha256": "fb743a64a514880d28a2c36433e14bab5564d92cd658b9e949c52ea32b8edb3d"
+      },
+      {
+        "path": "skills/extract-taste/canvas/canvas.js",
+        "mode": "100644",
+        "oid": "2a61567be3e259a62a7cd3dc02233a5d3d264c6b",
+        "size": 26220,
+        "sha256": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278"
+      },
+      {
+        "path": "skills/extract-taste/canvas/index.html",
+        "mode": "100644",
+        "oid": "2fbe30a39d3f80c5c399c370c3348fb33aaf7223",
+        "size": 11282,
+        "sha256": "85113ffd9e9e281ec53b96eb473244199e0762ad9c8772e2c3354a0f6d32aa89"
+      },
+      {
+        "path": "skills/extract-taste/measure.mjs",
+        "mode": "100644",
+        "oid": "45145f1160aabef7b94b95b149c772e3e1355fc3",
+        "size": 44091,
+        "sha256": "0d617d2fae0cc6b90240570309a71ad29d388aa1d21daee62b52bb908b3c8ed5"
+      },
+      {
+        "path": "skills/extract-taste/SKILL.md",
+        "mode": "100644",
+        "oid": "68766e0f155e6fbf4ce614e2c92c125696911afe",
+        "size": 13839,
+        "sha256": "dc71887f3c984484c58afb837cb88342955edf34ba50f198cb2c2a31b347c138"
+      },
+      {
+        "path": "skills/filming-software/SKILL.md",
+        "mode": "100644",
+        "oid": "38323593008ae31f1096c95dcb74e25182365f29",
+        "size": 10420,
+        "sha256": "8dfe14861f02fb05902dce8cefdc17694bca5d882e2e0171016bfb90134360b8"
+      },
+      {
+        "path": "skills/fixing-accessibility/SKILL.md",
+        "mode": "100644",
+        "oid": "e2dcd7004645277488a142be152878b7310437e1",
+        "size": 4718,
+        "sha256": "549261e8a53b53a1a20c0ddbf736821e5fc0876ad82eee76e0efab8e9ee9dadf"
+      },
+      {
+        "path": "skills/fixing-metadata/SKILL.md",
+        "mode": "100644",
+        "oid": "3c3009290827a5204e92f95d240d490d2d53c55c",
+        "size": 4439,
+        "sha256": "b8315ff95a92dcfa48c33e2b4838a31d9448bd46252aab45726549ce865d6547"
+      },
+      {
+        "path": "skills/fixing-motion-performance/SKILL.md",
+        "mode": "100644",
+        "oid": "7d22f2ecdd3305f73cf202cb9b5a0e4c1d3700e5",
+        "size": 5565,
+        "sha256": "0a2d654902bc04263ce68c8c02967ef03f17b482e855360a5463211d99d7baa9"
+      },
+      {
+        "path": "skills/improve-ui/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "54b7aa85c942d5daf7d07fdd445ecb4d5ad5b963",
+        "size": 386,
+        "sha256": "933af431364517518cbcfcd4e70eb8e8b390ead920abc48c071a4eedb6747183"
+      },
+      {
+        "path": "skills/improve-ui/references/plan-template.md",
+        "mode": "100644",
+        "oid": "e08b3dd0b3a3a4c40a3861e0326e1159558ff7b7",
+        "size": 1590,
+        "sha256": "8faca7a14659a7f951d3b89fb730a43a4ce99966cc00481bf83d82b90f34b868"
+      },
+      {
+        "path": "skills/improve-ui/SKILL.md",
+        "mode": "100644",
+        "oid": "c3ed42a578d3c0ca798ddd122fe0886e9c9acbc0",
+        "size": 7830,
+        "sha256": "fa2ac808f6d9dab7bb3620880b014d2c18e227e5b006102856038096e573e69a"
+      },
+      {
+        "path": "skills/photographing-software/SKILL.md",
+        "mode": "100644",
+        "oid": "04666294dec6f7c0c8fff1fd1793cfcf39a5696e",
+        "size": 17701,
+        "sha256": "999bc9130229c4af59c787a5b475f4fbb7f93656e4f9707d772d78d5a41aba1a"
+      },
+      {
+        "path": "skills/session-reels/export.ts",
+        "mode": "100644",
+        "oid": "3118ee3f99976692fe229486d153bc9e29eef247",
+        "size": 11514,
+        "sha256": "149bf362c1d3104b342d01cfb06208a88d743d3097b4bfb2dbc1b93450417330"
+      },
+      {
+        "path": "skills/session-reels/feed.ts",
+        "mode": "100644",
+        "oid": "ce78ba9ad025c176b39c711e2e3bb7cec42b8492",
+        "size": 2464,
+        "sha256": "6dd78c12b0b388faa033279ecf4e07e8828fc9c08db0289d226141d3ed5ef9de"
+      },
+      {
+        "path": "skills/session-reels/notes.ts",
+        "mode": "100644",
+        "oid": "00c17c71bea04279a07a97baf3a7be05e99bf9bd",
+        "size": 3481,
+        "sha256": "55b923f3be7ccf7d1ef1f315dc5eb72948bf37dcd0f03cb3e6ebe0b88fedf3ce"
+      },
+      {
+        "path": "skills/session-reels/page.css",
+        "mode": "100644",
+        "oid": "4cb87951d79f66b156d90b0640cdd41f76b615fa",
+        "size": 11408,
+        "sha256": "af340c079a064be0a2013507c5edf568055871c1320a64e43f8f57c0092955e4"
+      },
+      {
+        "path": "skills/session-reels/page.ts",
+        "mode": "100644",
+        "oid": "96c651f3a780af0b707ebcfdd4c73982c1e7d07d",
+        "size": 19570,
+        "sha256": "3e58aa68215db8398e7d67e427d5d32ce81055baf005ebbe437eb00d3b481e8c"
+      },
+      {
+        "path": "skills/session-reels/parse.ts",
+        "mode": "100644",
+        "oid": "36b5b7a7036a40a6733bb3676b83e02f527f6184",
+        "size": 17942,
+        "sha256": "e708d419016bebca0d249d5a7b0e7de05f6ab7549df14a6058f4760d7cef6ff4"
+      },
+      {
+        "path": "skills/session-reels/redact.ts",
+        "mode": "100644",
+        "oid": "db5ba8435b7239ff06ae3e1e5440f8ad98c794b8",
+        "size": 8117,
+        "sha256": "0f2970dafee2ae51d636490f2ccac9f45cabe4889424ac0b19d20258e64c0bf3"
+      },
+      {
+        "path": "skills/session-reels/reel.ts",
+        "mode": "100644",
+        "oid": "7ccc913fecd0af9b35cde2729535575139d751f3",
+        "size": 13798,
+        "sha256": "d8f38630c012cad94e378a375d1a67be894b7b1ad7ac1e565ec6d87e9071cafb"
+      },
+      {
+        "path": "skills/session-reels/render.ts",
+        "mode": "100644",
+        "oid": "6b8e7f1efb9582466fabbfc6baadafdf9215080a",
+        "size": 15017,
+        "sha256": "9d300d4100f0bfb8d5c781ddba6468432436258a5b8838c77a9ec2f62c53a543"
+      },
+      {
+        "path": "skills/session-reels/review.ts",
+        "mode": "100644",
+        "oid": "ac0bef0dd154f22988409c04f64df2a2e788ed8c",
+        "size": 803,
+        "sha256": "b6d7e42a92e93730fee301838addf359cb2bfbd77cfa2a7742f93f2c7512eef7"
+      },
+      {
+        "path": "skills/session-reels/serve.ts",
+        "mode": "100644",
+        "oid": "ddccc033f211d10436bd3122ee0dd17856abdc73",
+        "size": 11919,
+        "sha256": "e9d741b3eb450ec992faedd904b5ccb5ed8ca2d75d55cc5d008e92365667a4e7"
+      },
+      {
+        "path": "skills/session-reels/sessions.ts",
+        "mode": "100644",
+        "oid": "b4d4e4cc8d09dfc95be93654ee132e3090dfa4ab",
+        "size": 5394,
+        "sha256": "8b0c43d93127b7a9cb1b79c45daea5009211e4aa63709029deb02e0cca6beb20"
+      },
+      {
+        "path": "skills/session-reels/SKILL.md",
+        "mode": "100644",
+        "oid": "2174c4fdd8c588aa802ec6a262b73745b25ce746",
+        "size": 4825,
+        "sha256": "112dc22178469850cfe7b7afc986535dbca770719beb1981dba7b644828abf6c"
+      },
+      {
+        "path": "skills/session-reels/storyboard.ts",
+        "mode": "100644",
+        "oid": "8c43acf60d1516e93836d74f4d102cc694c5e823",
+        "size": 17633,
+        "sha256": "5022c9445109a11c20ad9ea02f741569b3314aaf7b7771b11f4b4345bfed90ef"
+      },
+      {
+        "path": "skills/session-reels/test/security.mjs",
+        "mode": "100644",
+        "oid": "71a1cfed79c2b3e4a24b4c30e916d86921531642",
+        "size": 28591,
+        "sha256": "142fcdb4826a05afa6e0e40a1ba704b3514edb9ce0e593237c1fe4df92aff6b2"
+      },
+      {
+        "path": "skills/ui-skills-root/SKILL.md",
+        "mode": "100644",
+        "oid": "c40d8458a67aa859d4ce50589d22f36f14123fb9",
+        "size": 1448,
+        "sha256": "d4e1033f910467164a9cd3931277c1b309cb87c6d23cb5f184a65bfdf92b1c9c"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "name": "baseline-ui",
+      "path": "upstream/skills/baseline-ui/SKILL.md",
+      "description": "Quickly deslop UI code by fixing spacing, hierarchy, typography, and small layout issues. Use when the interface needs a fast cleanup or polish pass."
+    },
+    {
+      "name": "component-canvas",
+      "path": "upstream/skills/component-canvas/SKILL.md",
+      "description": "Build a full-screen, interactive canvas to explore existing UI components and their variants with pan and zoom."
+    },
+    {
+      "name": "create-canvas",
+      "path": "upstream/skills/create-canvas/SKILL.md",
+      "description": "Build a freeform canvas to explore, compare, and iterate on anything."
+    },
+    {
+      "name": "create-design-md",
+      "path": "upstream/skills/create-design-md/SKILL.md",
+      "description": "Create or update a DESIGN.md from an existing product repository or public website. Use when asked to document an interface's design language, reconstruct its visual system, extract design tokens and guidance from current evidence, or give coding agents persistent UI context. Do not modify product source or promote accidental implementation patterns into design decisions."
+    },
+    {
+      "name": "device-frames",
+      "path": "upstream/skills/device-frames/SKILL.md",
+      "description": "Create device-framed screenshots, product images, videos, or live UI mockups. Use when placing an image, recording, webpage, or component inside a phone, foldable, tablet, watch, laptop, monitor, or browser frame, including App Store-style visuals and launch videos."
+    },
+    {
+      "name": "extract-taste",
+      "path": "upstream/skills/extract-taste/SKILL.md",
+      "description": "Turn any visual reference (a website, image, video or app) into a canvas of its taste in real code: palette, fonts, type scale, signature moment and key elements, for an agent to build from. Use when asked to extract, capture or study a style, to build \"in the style of\" something, or when building with a canvas already in taste/."
+    },
+    {
+      "name": "filming-software",
+      "path": "upstream/skills/filming-software/SKILL.md",
+      "description": "Make a product film of software — a website or app filmed on a real screen through a real lens, as a sequence of moving shots joined by hard cuts, rendered frame by frame to MP4. Use for launch videos, product films, feature trailers, hero loops, teasers and social clips that should look filmed rather than screen-recorded or animated, including scrolling pages, push-ins, slides, rack focus, multi-page tours and screen recordings played on a device."
+    },
+    {
+      "name": "fixing-accessibility",
+      "path": "upstream/skills/fixing-accessibility/SKILL.md",
+      "description": "Audit and fix HTML accessibility issues including ARIA labels, keyboard navigation, focus management, color contrast, and form errors. Use when adding interactive controls, forms, dialogs, or reviewing WCAG compliance."
+    },
+    {
+      "name": "fixing-metadata",
+      "path": "upstream/skills/fixing-metadata/SKILL.md",
+      "description": "Audit and fix HTML metadata including page titles, meta descriptions, canonical URLs, Open Graph tags, Twitter cards, favicons, JSON-LD structured data, and robots directives. Use when adding SEO metadata, fixing social share previews, reviewing Open Graph tags, setting up canonical URLs, or shipping new pages that need correct meta tags."
+    },
+    {
+      "name": "fixing-motion-performance",
+      "path": "upstream/skills/fixing-motion-performance/SKILL.md",
+      "description": "Audit and fix animation performance issues including layout thrashing, compositor properties, scroll-linked motion, and blur effects. Use when animations stutter, transitions jank, or reviewing CSS/JS animation performance."
+    },
+    {
+      "name": "improve-ui",
+      "path": "upstream/skills/improve-ui/SKILL.md",
+      "description": "Audit an existing product surface against its own design evidence, identify verified UI problems, and write self-contained implementation plans for another agent. Strictly read-only on product source. Use when asked to review, refine, improve, or clean up an interface without replacing its identity; investigate design-system drift; or prepare a design handoff."
+    },
+    {
+      "name": "photographing-software",
+      "path": "upstream/skills/photographing-software/SKILL.md",
+      "description": "Create photographic images of software — a website or app shown on a real-looking laptop, display, tablet or phone, shot through a camera with depth of field, room light and film finish. Use for product photos, launch visuals, hero images and social posts that should look photographed rather than mocked up, including close-ups of UI text, three-quarter desk shots and full-device shots."
+    },
+    {
+      "name": "session-reels",
+      "path": "upstream/skills/session-reels/SKILL.md",
+      "description": "Turn past coding-agent sessions into a swipeable web feed of short visual reels, one session = one reel, showing everything you've built. Opens a local page to swipe, replay and export each reel as MP4. Use when someone wants to see, browse or show what they built, a visual history of their work, a recap or highlight reel of sessions, \"what did I build this week\", or a clip to post."
+    },
+    {
+      "name": "ui-skills-root",
+      "path": "upstream/skills/ui-skills-root/SKILL.md",
+      "description": "Use before UI-related work to select the smallest useful UI Skills context through the ui-skills CLI."
+    }
+  ],
+  "boundary": {
+    "mode": "built-in-reference-adaptation",
+    "installsUpstreamDependencies": false,
+    "executesUpstreamCommands": false,
+    "fetchesRemotePrompts": false,
+    "changesProjectRuntime": false,
+    "agentMayRun": [
+      "skills/extract-taste/measure.mjs"
+    ]
+  }
+}
