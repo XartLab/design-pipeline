@@ -78,10 +78,23 @@ function overshoot(zeta) {
   return Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta));
 }
 
-// The inner corner of a surface inset by `gap` inside a corner of radius `outer`.
-function innerRadius(outer, gap, min = 0) {
-  if (!size(outer) || !size(gap) || !size(min)) return 0;
-  return Math.max(outer - gap, min);
+// ---------- nested corners ----------
+// Source: Haz (@diegohaz), "Your nested corners look off, and the fix isn't just padding
+// subtraction", 2026-11-30, https://x.com/diegohaz/status/2127073853612462480, in three steps:
+// "Share the center" (outer radius - padding = inner radius), "Count the border" (outer - border -
+// padding), and "The exception": past half the outer radius the inner corner keeps "half the card's
+// radius", then "as the edges move apart" turns into "the button's own radius" "at twice the card's
+// radius". The video's chart, drawn with the button's own radius equal to the card's, holds half the
+// radius up to 1.25 times the radius and rises in a straight line to twice the radius: the ramp
+// own * (inset - outer / 2) / (1.5 * outer), held at or above the floor.
+// Ours, not the source's: below half the outer radius the floor is the control's own radius, so the
+// curve stays continuous; an outer radius of 0 gives the control's own radius; `min` is the 4px floor
+// of vibedesign note V-04c.
+// `inset` is the distance between the two edges: the outer surface's border plus its padding.
+function nestedRadius(outer, inset, own, min = 0) {
+  if (!size(outer) || !size(inset) || !size(own) || !size(min)) return 0;
+  const ramp = outer === 0 ? 1 : Math.min(1, Math.max(0, (inset - outer / 2) / (1.5 * outer)));
+  return Math.max(outer - inset, Math.min(outer / 2, own), own * ramp, min);
 }
 
 // ---------- rounded ends: what a corner takes from the content beside it ----------
@@ -235,4 +248,4 @@ function easesOut(timingFunction) {
   return start - end > 1e-9 * Math.max(1, Math.abs(start), Math.abs(end));
 }
 
-module.exports = { reserve, digitRoom, insidePolygon, overshoot, innerRadius, cornerLoss, pillInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };
+module.exports = { reserve, digitRoom, insidePolygon, overshoot, nestedRadius, cornerLoss, pillInsets, stepContinuity, endShift, retraces, easesOut, rectsEqual, overlapArea, containsRect, orderedNonDecreasing };

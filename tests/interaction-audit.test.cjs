@@ -163,6 +163,8 @@ const transitionEntry = (more = {}) => ({ trigger: "button", action: "click", ta
 test("malformed audit probes are rejected before any browser starts; motion and journey probes keep their contract", (t) => {
   const designExample = { id: "page-audit", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts: ["Inter", "system-ui"], fontSizes: [12, 14, 16, 20, 24, 32, 48] }, declare: { numbers: [".price"], stacks: [".card-list"], controlContainers: [".toolbar"], alignGroups: [{ selector: ".hero", items: ".hero > *", edge: "start" }], radiusPairs: [{ outer: ".card", inner: ".card > img" }], contentBoxes: [".card"] } };
   assert.deepEqual(audit.validateAuditProbe(designExample), [], "the design example is a valid probe");
+  assert.deepEqual(audit.validateAuditProbe({ ...designExample, declare: { radiusPairs: [{ outer: ".card", inner: ".card > button", own: 8 }] } }), [], "a radius pair may declare the inner surface's own radius");
+  assert.deepEqual(audit.auditOptions({ ...designExample, declare: { radiusPairs: [{ outer: ".card", inner: ".card > img" }, { outer: ".dialog", inner: ".dialog > button", own: 6 }] } }).declare.radiusPairs, [{ outer: ".card", inner: ".card > img", own: null }, { outer: ".dialog", inner: ".dialog > button", own: 6 }], "an undeclared own radius is null");
   for (const relation of ["theme-invariant", "idempotent", "text-fits", "density-ordered"]) assert.deepEqual(audit.validateAuditProbe({ ...designExample, declare: { metamorphic: [metaEntry(relation)] } }), [], `a valid ${relation} entry`);
   const noWaiver = /unsupported properties: (exclude|exceptions).*No probe field can skip or waive a result/;
   for (const [label, mutate, pattern] of [
@@ -174,6 +176,8 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["empty fonts", (probe) => { probe.thresholds.fonts = []; }, /thresholds\.fonts must be a non-empty list of font family names/],
     ["empty selector", (probe) => { probe.declare.stacks = [" "]; }, /declare\.stacks\[0\] must be a non-empty selector/],
     ["non-positive threshold", (probe) => { probe.thresholds.minTargetPx = 0; }, /minTargetPx must be a positive number/],
+    ["negative own radius", (probe) => { probe.declare.radiusPairs = [{ outer: ".card", inner: ".card > img", own: -2 }]; }, /declare\.radiusPairs\[0\]\.own must be the inner surface's own radius in px, 0 or more/],
+    ["own radius as text", (probe) => { probe.declare.radiusPairs = [{ outer: ".card", inner: ".card > img", own: "8px" }]; }, /declare\.radiusPairs\[0\]\.own must be the inner surface's own radius in px/],
     ["duplicate viewport", (probe) => { probe.viewports.push({ width: 390, height: 844 }); }, /duplicates viewport 390x844/],
     ["empty body text selector", (probe) => { probe.declare.bodyText = [""]; }, /declare\.bodyText\[0\] must be a non-empty selector/],
     ["non-positive line height", (probe) => { probe.thresholds.minLineHeight = 0; }, /minLineHeight must be a positive number/],
@@ -622,6 +626,30 @@ test("opacity above the text or its background leaves contrast indeterminate", {
 const page = (style, body) => `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head><style>${style}</style></head><body style="margin:0;padding:32px">${body}</body></html>`;
 const findingsOf = (result, code) => result.findings.filter((finding) => finding.code === code);
 const statusAt = (result, code, viewport = "1280x800") => statuses(result.probes[0], viewport)[code];
+
+test("nested radius: concentric up to half the outer radius, then the floor and the control's own radius; past half without own it is indeterminate", { skip: tools.skip }, async (t) => {
+  // Every card has a 12px radius and a 1px border, so the inset is the border plus the padding.
+  // Expected (room-model nestedRadius): #tight 12 - 5 = 7; #floor (inset 13, own 12) 6; #ramp (inset 19, own 12) 8.67;
+  // #roomy (inset 25, own 6) 6; #flat is #tight at 2px, #off is #ramp at 6px, #unknown has no own radius.
+  const style = `.card { border: 1px solid #a1a1aa; border-radius: 12px; margin: 0 0 16px; background: #f4f4f5; }
+.card > div { background: #fff; height: 24px; }
+#tight, #flat { padding: 4px; } #tight > div { border-radius: 7px; } #flat > div { border-radius: 2px; }
+#floor { padding: 12px; } #floor > div { border-radius: 6px; }
+#ramp, #off, #unknown { padding: 18px; } #ramp > div { border-radius: 8.67px; } #off > div { border-radius: 6px; } #unknown > div { border-radius: 4px; }
+#roomy { padding: 24px; } #roomy > div { border-radius: 6px; }`;
+  const ids = ["tight", "flat", "floor", "ramp", "off", "unknown", "roomy"];
+  const body = ids.map((id) => `<div class="card" id="${id}"><div></div></div>`).join("");
+  const own = { floor: 12, ramp: 12, off: 12, roomy: 6 };
+  const radiusPairs = ids.map((id) => ({ outer: `#${id}`, inner: `#${id} > div`, ...(own[id] === undefined ? {} : { own: own[id] }) }));
+  const result = await measure(t, "nested", [{ id: "nested", kind: "audit", thresholds: { fonts: ["sans-serif"] }, declare: { radiusPairs } }], { html: page(style, body) });
+  const found = findingsOf(result, "audit.nested-radius").filter((finding) => finding.viewport === "1280x800");
+  assert.deepEqual(found.map((finding) => [finding.selector, finding.expected]), [
+    ["#flat > div:nth-of-type(1)", "7px inner radius (outer 12px minus the 5px inset)"],
+    ["#off > div:nth-of-type(1)", "8.67px inner radius (a 19px inset past half the outer 12px, own radius 12px)"],
+    ["#unknown > div:nth-of-type(1)", "the inner surface's own radius, declared as own"],
+  ]);
+  assert.match(found[2].fix, /own in declare\.radiusPairs/);
+});
 
 test("reading: running text longer than 80ch or set tighter than 1.3 fails, and DESIGN.md thresholds move both limits", { skip: tools.skip }, async (t) => {
   const text = "Running text needs a measure the eye can travel and return from without losing its place on the page. ".repeat(3);

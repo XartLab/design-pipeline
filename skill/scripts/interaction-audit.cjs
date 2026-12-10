@@ -197,7 +197,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.control-inset": "Declare the containers that hold controls (toolbars, input groups, cards with actions) in declare.controlContainers.",
   "audit.layout-gap": "Declare the layout stacks (section lists, card grids, form fields) in declare.stacks.",
   "audit.layout-alignment": "Declare groups whose items share an edge in declare.alignGroups as {\"selector\", \"items\", \"edge\"}.",
-  "audit.nested-radius": "Declare rounded surfaces nested in rounded surfaces in declare.radiusPairs as {\"outer\", \"inner\"}.",
+  "audit.nested-radius": "Declare rounded surfaces nested in rounded surfaces in declare.radiusPairs as {\"outer\", \"inner\"}, with the inner surface's own radius in px as \"own\" where it sits more than half the outer radius in.",
   "audit.line-length": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.line-height": "Declare the running text (article paragraphs, descriptions, long list items) in declare.bodyText.",
   "audit.state-room": "Declare controls whose box must not change between their states (tabs, toggles, buttons) in declare.stateRooms as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}]}.",
@@ -332,14 +332,15 @@ function validateAuditProbe(probe, context = {}) {
         });
       }
       if (Object.hasOwn(declare, "radiusPairs")) {
-        if (!Array.isArray(declare.radiusPairs) || !declare.radiusPairs.length) error(".declare.radiusPairs", "must be a non-empty list of { \"outer\", \"inner\" }");
+        if (!Array.isArray(declare.radiusPairs) || !declare.radiusPairs.length) error(".declare.radiusPairs", "must be a non-empty list of { \"outer\", \"inner\", optional \"own\" }");
         else declare.radiusPairs.forEach((pair, index) => {
           const path = `.declare.radiusPairs[${index}]`;
-          if (!isObject(pair)) return error(path, "must be { \"outer\", \"inner\" }");
+          if (!isObject(pair)) return error(path, "must be { \"outer\", \"inner\", optional \"own\" }");
           for (const key of ["outer", "inner"]) if (!Object.hasOwn(pair, key)) error(path, `is missing ${key}`);
-          unknown(pair, ["outer", "inner"], path);
+          unknown(pair, ["outer", "inner", "own"], path);
           if (Object.hasOwn(pair, "outer")) selector(pair.outer, `${path}.outer`);
           if (Object.hasOwn(pair, "inner")) selector(pair.inner, `${path}.inner`);
+          if (Object.hasOwn(pair, "own") && !(typeof pair.own === "number" && Number.isFinite(pair.own) && pair.own >= 0)) error(`${path}.own`, "must be the inner surface's own radius in px, 0 or more");
         });
       }
       if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
@@ -530,7 +531,7 @@ function auditOptions(probe) {
     declare: {
       ...Object.fromEntries(SELECTOR_LISTS.map((key) => [key, [...(Array.isArray(declare[key]) ? declare[key] : [])]])),
       alignGroups: (Array.isArray(declare.alignGroups) ? declare.alignGroups : []).map(({ selector, items, edge }) => ({ selector, items, edge })),
-      radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner }) => ({ outer, inner })),
+      radiusPairs: (Array.isArray(declare.radiusPairs) ? declare.radiusPairs : []).map(({ outer, inner, own }) => ({ outer, inner, own: own ?? null })),
       overlays: (Array.isArray(declare.overlays) ? declare.overlays : []).map(({ trigger, overlay, action, sticky }) => ({ trigger, overlay, action, sticky: [...(sticky || [])] })),
       transitions: (Array.isArray(declare.transitions) ? declare.transitions : []).map(({ trigger, action, target, neighbours, maxStepPx, endShiftPx, anchor, originMaxPx, requireEaseOut, retrace, reverse }) => ({
         trigger, action, target, neighbours: [...neighbours], maxStepPx, endShiftPx: endShiftPx ?? null, anchor: anchor ?? null, originMaxPx: originMaxPx ?? null, requireEaseOut: requireEaseOut === true, retrace: retrace ?? null, reverse: reverse ?? null,
@@ -626,7 +627,8 @@ async function auditPage(options, pass) {
     controlInset: "Give the container enough padding around its controls; check absolute offsets and negative margins.",
     layoutGap: "Separate the stack's children with a gap of at least the minimum.",
     alignment: "Align the group's items on the declared edge: match their margins, padding and widths.",
-    radius: "Set the inner radius to max(0, outer radius - inset); the inset includes the outer border.",
+    radius: "Set the inner radius to the nested radius (math-first-rules.md, nestedRadius): the outer radius minus the inset while the inset is at most half the outer radius; past that, half the outer radius (or the inner surface's own radius when smaller), rising to the inner surface's own radius at twice the outer radius. The inset includes the outer border.",
+    radiusOwn: "Declare the inner surface's own radius in px as own in declare.radiusPairs: past half the outer radius the nested corner moves toward it.",
     radiusUnresolved: "Use equal insets and uniform pixel radii for concentric surfaces.",
     noMatch: "Correct the selector so it names elements on the page, or remove the declaration.",
     lineLength: "Cap the measure of running text: set max-width (for example 65ch) on the text block or its column, so lines stay at or below thresholds.maxLineCh.",
@@ -1723,9 +1725,20 @@ async function auditPage(options, pass) {
           unresolved("audit.nested-radius", inner, { expected: "equal insets and one pixel radius per surface", actual: `insets ${insets.map(round2).join("/")}px, outer radius ${outerValues.join(" ")}, inner radius ${innerValues.join(" ")}`, message: "the nested radius cannot be judged: the surfaces are not evenly inset or their corners differ", fix: FIX.radiusUnresolved, related: outer });
           continue;
         }
-        const expected = Math.max(0, parseFloat(outerValues[0]) * outerScale.x - insets[0]);
+        // nestedRadius of room-model, in viewport pixels; the inset includes the outer border.
+        const outerPx = parseFloat(outerValues[0]) * outerScale.x;
+        const inset = insets[0];
+        const concentric = inset <= outerPx / 2;
+        if (!concentric && pair.own === null) {
+          unresolved("audit.nested-radius", inner, { expected: "the inner surface's own radius, declared as own", actual: `a ${round2(inset)}px inset, more than half the ${outerValues[0]} outer radius`, message: "past half the outer radius the nested corner depends on the inner surface's own radius, which is not declared", fix: FIX.radiusOwn, related: outer });
+          continue;
+        }
+        const ownPx = concentric ? 0 : pair.own * innerScale.x;
+        const ramp = outerPx === 0 ? 1 : Math.min(1, Math.max(0, (inset - outerPx / 2) / (1.5 * outerPx)));
+        const expected = concentric ? Math.max(0, outerPx - inset) : Math.max(outerPx - inset, Math.min(outerPx / 2, ownPx), ownPx * ramp);
+        const basis = concentric ? `outer ${outerValues[0]} minus the ${round2(inset)}px inset` : `a ${round2(inset)}px inset past half the outer ${outerValues[0]}, own radius ${pair.own}px`;
         const actual = parseFloat(innerValues[0]) * innerScale.x;
-        if (Math.abs(actual - expected) > tolerance.radiusPx) failed("audit.nested-radius", inner, { expected: `${round2(expected / innerScale.x)}px inner radius (outer ${outerValues[0]} minus the ${round2(insets[0])}px inset)`, actual: innerValues[0], message: "the inner radius is not concentric with the outer radius", fix: FIX.radius, related: outer });
+        if (Math.abs(actual - expected) > tolerance.radiusPx) failed("audit.nested-radius", inner, { expected: `${round2(expected / innerScale.x)}px inner radius (${basis})`, actual: innerValues[0], message: concentric ? "the inner radius is not concentric with the outer radius" : "the inner radius does not follow the nested radius past half the outer radius", fix: FIX.radius, related: outer });
       }
     }
   }

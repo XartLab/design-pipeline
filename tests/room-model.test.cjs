@@ -96,8 +96,10 @@ const UPSIDE_DOWN = { left: 10, top: 0, right: 0, bottom: 10 };
 
 // ---------- rounded ends: generators and oracle ----------
 
-const half = fc.double({ min: 1, max: 200, noNaN: true });
-const cornerRadius = fc.double({ min: 0, max: 400, noNaN: true });
+// Hundredths of a pixel, so every part of the range is drawn as often (fc.double favours tiny values).
+const pixels = (min, max) => fc.integer({ min: min * 100, max: max * 100 }).map((n) => n / 100);
+const half = pixels(1, 200);
+const cornerRadius = pixels(0, 400);
 // The mean room a rounded end takes, sampled rather than integrated: at height y (0 at the top) a
 // corner of radius r puts the edge r - sqrt(r^2 - d^2) in from the box edge, d = r - y above the
 // arc's centre, mirrored for the bottom corner. CSS leaves at most the half height of a larger radius.
@@ -114,13 +116,19 @@ function sampledLoss(radius, halfHeight, n = 20000) {
 }
 const near = (a, b, scale = 1) => Math.abs(a - b) <= 1e-5 * Math.max(1, scale);
 const button = fc.record({
-  py: fc.double({ min: 0, max: 40, noNaN: true }),
-  px: fc.double({ min: 0, max: 60, noNaN: true }),
-  lineHeight: fc.double({ min: 1, max: 80, noNaN: true }),
-  cap: fc.double({ min: 0, max: 1, noNaN: true }),
+  py: pixels(0, 40),
+  px: pixels(0, 60),
+  lineHeight: pixels(1, 80),
+  cap: fc.integer({ min: 0, max: 100 }).map((n) => n / 100),
   radius: fc.option(cornerRadius, { nil: undefined }),
 }).map(({ cap, radius, ...rest }) => ({ ...rest, capHeight: cap * rest.lineHeight, ...(radius === undefined ? {} : { radius }) }));
 const halfOf = (b) => b.py + b.lineHeight / 2;
+const cardRadius = pixels(0.5, 64);
+const inset = pixels(0, 200);
+const ownRadius = pixels(0, 64);
+const radii = (...values) => values.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0);
+// The ramp from `start` times the outer radius, reaching 1 after `span` times the outer radius more.
+const rampOf = (outer, d, start, span) => Math.min(1, Math.max(0, (d - start * outer) / (span * outer)));
 
 // ---------- properties, by function ----------
 
@@ -243,20 +251,33 @@ const properties = {
       for (const bad of [-0.5, NaN, -Infinity, Infinity, undefined, "0.5"]) assert.equal(f(bad), 0, String(bad));
     },
   },
-  innerRadius: {
-    "never goes below the minimum": (f) => assertProperty(fc.property(radius, radius, radius, (outer, gap, min) => f(outer, gap, min) >= min)),
-    "is never negative": (f) => assertProperty(fc.property(radius, radius, (outer, gap) => f(outer, gap) >= 0)),
-    "is the outer radius less the gap when that is above the minimum": (f) => assertProperty(fc.property(radius, radius, radius, (outer, gap, min) => {
-      fc.pre(outer - gap >= min);
-      return f(outer, gap, min) === outer - gap;
+  nestedRadius: {
+    "shares the center while the inset is at most half the outer radius": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, (outer, d, own) => {
+      fc.pre(d <= outer / 2);
+      assert.ok(near(f(outer, d, own), outer - d, outer));
     })),
-    "equals the outer radius with no gap": (f) => assertProperty(fc.property(radius, (outer) => f(outer, 0) === outer)),
-    "shrinks as the gap grows": (f) => assertProperty(fc.property(radius, radius, radius, (outer, a, b) => {
-      const [near, far] = a <= b ? [a, b] : [b, a];
-      return f(outer, near) >= f(outer, far);
+    "never falls below half the outer radius, or the control's own radius when that is smaller": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, (outer, d, own) => {
+      assert.ok(f(outer, d, own) >= Math.min(outer / 2, own) - 1e-9);
     })),
+    "is the control's own radius from twice the outer radius on": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, (outer, d, own) => {
+      fc.pre(d >= 2 * outer);
+      assert.ok(near(f(outer, d, own), own, own));
+    })),
+    "follows the source's chart when the control's own radius is the card's": (f) => assertProperty(fc.property(cardRadius, inset, (outer, d) => {
+      const chart = d <= outer / 2 ? outer - d : d <= 1.25 * outer ? outer / 2 : d <= 2 * outer ? outer / 2 + ((d - 1.25 * outer) / (0.75 * outer)) * (outer / 2) : outer;
+      assert.ok(near(f(outer, d, outer), chart, outer), `outer ${outer}, inset ${d}: ${f(outer, d, outer)} against ${chart}`);
+    })),
+    "moves continuously as the inset changes": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, pixels(0, 2), (outer, d, own, step) => {
+      const slope = Math.max(1, own / (1.5 * outer));
+      assert.ok(Math.abs(f(outer, d + step, own) - f(outer, d, own)) <= step * slope + 1e-9);
+    })),
+    "scales with the surfaces": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, pixels(0.1, 10), (outer, d, own, k) => {
+      assert.ok(near(f(outer * k, d * k, own * k), k * f(outer, d, own), outer * k + own * k));
+    })),
+    "never goes below the minimum": (f) => assertProperty(fc.property(cardRadius, inset, ownRadius, ownRadius, (outer, d, own, min) => f(outer, d, own, min) >= min)),
+    "is the control's own radius in a square card": (f) => assertProperty(fc.property(inset, ownRadius, (d, own) => f(0, d, own) === own)),
     "returns 0 outside the domain": (f) => {
-      for (const args of [[NaN, 1], [8, NaN], [-8, 1], [8, -1], [8, 1, -1], [8, 1, NaN], [Infinity, 1]]) assert.equal(f(...args), 0, JSON.stringify(args));
+      for (const args of [[NaN, 1, 4], [8, NaN, 4], [8, 1, NaN], [-8, 1, 4], [8, -1, 4], [8, 1, -4], [8, 1, 4, -1], [8, 1, 4, NaN], [Infinity, 1, 4], [8, 1], ["8", 1, 4]]) assert.equal(f(...args), 0, JSON.stringify(args));
     },
   },
   cornerLoss: {
@@ -267,7 +288,7 @@ const properties = {
       assert.equal(f(0, h), 0);
       assert.ok(near(f(h, h), h * (1 - Math.PI / 4), h));
     })),
-    "a radius beyond the half height takes what a round end takes": (f) => assertProperty(fc.property(half, fc.double({ min: 1, max: 100, noNaN: true }), (h, k) => {
+    "a radius beyond the half height takes what a round end takes": (f) => assertProperty(fc.property(half, pixels(1, 100), (h, k) => {
       assert.ok(near(f(h * k, h), f(h, h), h));
       assert.ok(near(f(999, h), f(h, h), h), "999px");
     })),
@@ -275,7 +296,7 @@ const properties = {
       const [low, high] = a <= b ? [a, b] : [b, a];
       return f(low, h) <= f(high, h);
     })),
-    "scales with the button": (f) => assertProperty(fc.property(cornerRadius, half, fc.double({ min: 0.1, max: 10, noNaN: true }), (r, h, k) => {
+    "scales with the button": (f) => assertProperty(fc.property(cornerRadius, half, pixels(0.1, 10), (r, h, k) => {
       assert.ok(near(f(r * k, h * k), k * f(r, h), h * k));
     })),
     "returns 0 outside the domain": (f) => {
@@ -305,7 +326,7 @@ const properties = {
       assert.ok(gap >= b.py);
       assert.ok(near(gap, Math.max(b.py, b.px - (b.lineHeight - b.capHeight) / 2), b.px));
     })),
-    "with no radius, or one beyond the half height, the ends are round": (f) => assertProperty(fc.property(button, fc.double({ min: 1, max: 100, noNaN: true }), (b, k) => {
+    "with no radius, or one beyond the half height, the ends are round": (f) => assertProperty(fc.property(button, pixels(1, 100), (b, k) => {
       const plain = { py: b.py, px: b.px, lineHeight: b.lineHeight, capHeight: b.capHeight };
       const round = f(plain);
       assert.ok(near(round.radius, halfOf(b), halfOf(b)));
@@ -696,14 +717,16 @@ const mutants = {
     "damping taken as bounce": (zeta) => real.overshoot(1 - zeta),
     "domain: negative input accepted": (zeta) => (Number.isNaN(zeta) ? 0 : zeta < 0 ? 1 : real.overshoot(zeta)),
   },
-  innerRadius: {
-    "no clamp at the minimum": (outer, gap) => (outer >= 0 && gap >= 0 ? outer - gap : 0),
-    "ignores the minimum": (outer, gap) => real.innerRadius(outer, gap, 0),
-    "adds the gap": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.max(outer + gap, min) : 0),
-    "half the gap": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.max(outer - gap / 2, min) : 0),
-    "smaller of the two instead of larger": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.min(outer - gap, min) : 0),
-    "domain: negative gap accepted": (outer, gap, min = 0) => (outer >= 0 ? Math.max(outer - gap, min) : 0),
-    "keeps the outer radius": (outer, gap, min = 0) => (outer >= 0 && gap >= 0 ? Math.max(outer, min) : 0),
+  nestedRadius: {
+    "padding subtraction only": (outer, d, own, min = 0) => (radii(outer, d, own, min) ? Math.max(outer - d, min) : 0),
+    "no floor": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? Math.max(outer - d, own * rampOf(outer, d, 0.5, 1.5), min) : real.nestedRadius(outer, d, own, min)),
+    "a third of the outer radius as the floor": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? Math.max(outer - d, Math.min(outer / 3, own), own * rampOf(outer, d, 0.5, 1.5), min) : real.nestedRadius(outer, d, own, min)),
+    "half the outer radius as the floor even above the control's own": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? Math.max(outer - d, outer / 2, own * rampOf(outer, d, 0.5, 1.5), min) : real.nestedRadius(outer, d, own, min)),
+    "its own radius only at three times the outer": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? Math.max(outer - d, Math.min(outer / 2, own), own * rampOf(outer, d, 0.5, 2.5), min) : real.nestedRadius(outer, d, own, min)),
+    "the ramp starts at the outer radius": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? Math.max(outer - d, Math.min(outer / 2, own), own * rampOf(outer, d, 1, 1), min) : real.nestedRadius(outer, d, own, min)),
+    "jumps to its own radius at twice the outer": (outer, d, own, min = 0) => (radii(outer, d, own, min) && outer > 0 ? (d >= 2 * outer ? Math.max(own, min) : Math.max(outer - d, Math.min(outer / 2, own), min)) : real.nestedRadius(outer, d, own, min)),
+    "ignores the minimum": (outer, d, own) => real.nestedRadius(outer, d, own, 0),
+    "domain: a negative inset read as zero": (outer, d, own, min = 0) => real.nestedRadius(outer, typeof d === "number" && d < 0 ? 0 : d, own, min),
   },
   cornerLoss: {
     "no r / halfHeight factor": (r, h) => (real.cornerLoss(r, h) === 0 ? 0 : Math.min(r, h) * (1 - Math.PI / 4)),
@@ -859,11 +882,13 @@ const mutants = {
 //                not 0 at critical damping -> "is 0 at and above critical damping" (only)
 //                damping taken as bounce -> "starts at 1 with no damping" and three more
 //                domain: negative input accepted -> "returns 0 outside the domain" (only)
-//   innerRadius  no clamp, ignores the minimum -> "never goes below the minimum"
-//                adds the gap -> "is the outer radius less the gap ..."; half the gap, keeps the outer radius
-//                -> "is the outer radius less the gap ..." (only); smaller of the two -> "never goes below the minimum"
-//                domain: negative gap accepted -> "returns 0 outside the domain" (only)
-//   cornerLoss   no r / halfHeight factor -> "matches the sampled mean width ..." (only); pi / 2, one corner, the whole
+//   nestedRadius padding subtraction only -> the floor, "is the control's own radius from twice ...", the chart and the square card
+//                no floor, a third as the floor -> the floor and the chart; half the outer as the floor even above the control's
+//                own -> "is the control's own radius from twice ..." (only); its own radius only at three times -> that and the chart;
+//                the ramp starts at the outer radius -> the chart and "moves continuously ..."; jumps to its own radius at twice
+//                the outer -> the chart (only); ignores the minimum -> "never goes below the minimum" (only)
+//                domain: a negative inset read as zero -> "returns 0 outside the domain" (only)
+//   cornerLoss   no r / halfHeight factor -> "matches the sampled mean width ..." (only); pi / 2 (also "grows with the radius"), one corner, the whole
 //                corner square -> "matches the sampled mean width ..." and "is 0 with square corners ..."; no clamp -> "a radius beyond ..."
 //                domain: negative radius read as its size, a zero height divides -> "returns 0 outside the domain" (only)
 //   pillInsets   the icon edge's sign flipped -> "a 1lh icon at an end sits py ..." and "on a round end ..."; the half height counts
@@ -901,7 +926,7 @@ const mutants = {
 //                strictly increasing, non-increasing, first against last, first two only, last not read, smallest first -> "agrees with sorting ..." and "pinned: ..."
 //                tolerance ignored, doubled, or excluding its boundary -> "a drop of exactly the tolerance is allowed and one more is not"
 //                domain: empty list ordered, a NaN skipped, missing or negative tolerance, throws on a missing list -> "returns false outside the domain" (only)
-// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10.)
+// (stepContinuity, endShift, retraces and easesOut recorded 2026-12-08, same seed; rectsEqual, overlapArea, containsRect and orderedNonDecreasing recorded 2026-12-08; cornerLoss and pillInsets recorded 2026-12-10; nestedRadius recorded 2026-12-10, with every generator of these three drawn in hundredths of a pixel.)
 
 // ---------- tests ----------
 
@@ -931,7 +956,7 @@ for (const [name, versions] of Object.entries(mutants)) {
 }
 
 test("the module exports the fifteen functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "innerRadius", "insidePolygon", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
+  assert.deepEqual(Object.keys(real).sort(), ["containsRect", "cornerLoss", "digitRoom", "easesOut", "endShift", "insidePolygon", "nestedRadius", "orderedNonDecreasing", "overlapArea", "overshoot", "pillInsets", "rectsEqual", "reserve", "retraces", "stepContinuity"]);
 });
 
 test("a mutant listing exists for every function", () => {
