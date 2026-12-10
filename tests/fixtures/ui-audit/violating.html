@@ -63,6 +63,12 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 #tip { position: fixed; left: 100%; top: 120px; width: 200px; }
 /* audit.layout-gap (declared .tight) */
 .tight p { margin: 0; }
+/* audit.neutral-gray (declared .tight): a blue-tinted surface where a neutral grey was meant. */
+.tight { background: #e0ecff; }
+/* audit.metamorphic (declared .tight): the dense theme adds padding, so the box moves when the theme changes. */
+[data-theme="dense"] .tight { padding: 12px; }
+/* audit.last-line (declared .orphan): a break leaves one character on the last line. */
+.orphan { margin: 0 0 16px; }
 /* audit.line-length and audit.line-height (declared .prose): 1100px lines set solid. */
 .prose { width: 1100px; margin: 0 0 16px; line-height: 1.1; }
 /* audit.heading-levels: the h3 follows the h1. */
@@ -106,6 +112,7 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <div class="group"><p>Start edge</p><p class="shifted">Shifted item</p></div>
   <div class="media"><div class="media-inner">Inner surface</div></div>
   <div class="tight"><p>One</p><p>Two</p></div>
+  <p class="orphan">Words before the break<br>a</p>
   <div class="tabs"><span class="tab">Overview</span><span class="tab">Activity</span></div>
   <p class="prose">Running text set in a block eleven hundred pixels wide holds far more than eighty characters on each of its lines, and its leading is set solid, so the eye loses the next line on the way back.</p>
   <h3 class="skipped">A heading two levels down</h3>
