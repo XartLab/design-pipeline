@@ -153,6 +153,36 @@ Undecided in the source, so not computed: a label of more than one line, an icon
 not fill its 1lh box, corners of unequal radius.
 Class: Property (`tests/room-model.test.cjs`); Visual for whether the button looks balanced.
 
+## `boxInsets({ py, lineHeight, capHeight, iconSize })`
+
+The insets of a box whose space looks the same on every side: a button, a badge, a menu item, a
+callout. Set only `py`; `iconSize` defaults to `lineHeight` (a 1lh icon). Returns
+`{ px, gap, iconMarginBlock, iconMarginInline }`:
+
+| Value | Formula | Why |
+| --- | --- | --- |
+| `px` | `py + (lineHeight - capHeight) / 2` | the caps sit in the middle of the line box, so the text shows more space above it than its padding; the sides get the same |
+| `gap` | `px` | between the icon's slot and the text |
+| `iconMarginBlock` | `(lineHeight - iconSize) / 2` | the icon is centred on the first line, with `align-items: start` |
+| `iconMarginInline` | `(capHeight - iconSize) / 2` | the icon takes a slot as wide as the caps, so icons of any size share one centre |
+
+In CSS: `--px: calc(var(--py) + (1lh - 1cap) / 2); padding: var(--py) var(--px); gap: var(--px);
+align-items: start;` and on the icon `margin-block: calc((1lh - var(--size)) / 2); margin-inline:
+calc((1cap - var(--size)) / 2)`. The results: one line of text has the same visible space on all
+four sides (16px text at line height 1.5 with `padding: 8px 16px` shows 14 above and 16 beside it);
+an icon has the same space above it, before it and before the text; a 1lh icon sits `py` from all
+three, which is `pillInsets`' `iconEdge` and `gap` for the same `px`; a box with only an icon is a
+square. `align-items: center` is wrong for a box whose text may wrap: the icon leaves the first line.
+Zeros for input outside the domain (a negative `py`, a line height not above 0, a cap height above
+the line, an icon of no size).
+
+Source: Haz (@diegohaz), 2026-01-17, 2026-11-23 and 2026-11-25, with the CodePen "CSS 🤝🏽 Math"
+(H-06 and H-08). Undecided in the source, so not computed: an icon drawing that does not fill its
+box, a font whose caps are not centred in the line box. Pair it with `pillInsets` for a rounded end
+and `nestedRadius` for the corner.
+Class: Property (`tests/room-model.test.cjs`, against the box laid out by hand); Visual for whether
+the box looks balanced. No audit measures a rendered box yet (#469).
+
 ## Selection and intent rules (`tools/rule-model/rule-model.cjs`)
 
 Seven more pure functions, from the vibedesign notes 002, 006, 009, 016, 017, 020, 025, 026 and 027.

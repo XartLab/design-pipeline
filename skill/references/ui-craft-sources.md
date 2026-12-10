@@ -199,6 +199,11 @@ Resolved conflicts:
   outer radius and moves to its own radius token at twice the outer radius (24px for a 12px card).
   `DESIGN.md` radius tokens fix the own radius. The arithmetic is `nestedRadius` in
   [math-first-rules.md](math-first-rules.md).
+- Control insets: set the block padding and derive the rest. The inline padding is
+  `py + (1lh - 1cap) / 2`, so a label shows the same space on all four sides; an icon sits at
+  `align-items: start` with `margin-block: (1lh - size) / 2` and `margin-inline: (1cap - size) / 2`;
+  the gap equals the inline padding; a button with only an icon is square. A rounded end adds
+  `pillInsets`' label edge. The arithmetic is `boxInsets` in [math-first-rules.md](math-first-rules.md).
 - CJK text: [cjk-typography.md](cjk-typography.md) overrides the Latin measure, line height,
   tracking and emphasis-weight rules for CJK text; Latin text keeps them.
 - Press feedback: immediate feedback is required, a press scale is optional per component; when
