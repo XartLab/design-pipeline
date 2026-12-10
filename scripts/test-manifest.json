@@ -74,6 +74,7 @@
     "animation-opportunity-reference.test.cjs",
     "design-system-package.test.cjs",
     "archive-terminal-wiki-kit.test.cjs",
+    "arknights-endfield-ui-kit.test.cjs",
     "atomic-age-kit.test.cjs",
     "crisis-command-ui-kit.test.cjs",
     "megastructure-ink-kit.test.cjs",
