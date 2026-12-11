@@ -39,6 +39,8 @@ Follow these from the existing docs: scroll-edge fades and overflow-only fades, 
 
 - **Code and wide tables scroll sideways, never wrap.** Use `overflow-x: auto; white-space: nowrap`. Hide the scrollbar only if an edge fade still signals more content. A wrapped code line changes meaning.
 - **Truncated text has a way back.** Anything cut off and needed by the user opens in full through a tooltip, an expand control or a detail view. File names and paths truncate in the middle where they differ. Numbers, amounts and dates are never truncated; make room instead.
+- **Grid tracks may shrink.** Tracks that hold images, long words or code use `minmax(0, 1fr)`, and a flex or grid child that holds a display heading gets `min-width: 0` with `overflow-wrap: break-word`. A bare `1fr` keeps the content's minimum width, so one long word or wide image pushes the page sideways on a phone.
+- **Wide screens grow the gutters, not the measure.** At 1920 px the container stays capped and centred; line length and grid columns stay where they were at the widest design width. A page whose paragraphs keep widening past about 75 characters has no cap.
 - **Drop missing optional fields.** An empty role or website omits its line. A lone dash or "N/A" where data is absent suggests a bug.
 - **Format through `Intl`.** Numbers, dates, lists and plurals use `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.ListFormat` and `Intl.PluralRules`. Symptoms: "1 members", raw `1284`, hard-coded month names.
 

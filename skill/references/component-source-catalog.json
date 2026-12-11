@@ -9064,6 +9064,58 @@
       "licenseScope": "Unpinned inventory: current GitHub license response includes explicit MIT license text; observed license blob SHA c2b1d20b47003d10e738777879caf8d2771b034a (a blob identity, not a historical commit verification). Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
+      "id": "source/primefaces/primereact",
+      "sourceId": "primefaces/primereact",
+      "recordType": "source",
+      "name": "PrimeReact",
+      "availability": "reference-link",
+      "aliases": [
+        "https://github.com/primefaces/primereact"
+      ],
+      "localPaths": {},
+      "provenance": {
+        "source": "PrimeReact",
+        "license": "MIT",
+        "url": "https://github.com/primefaces/primereact"
+      },
+      "license": {
+        "state": "verified",
+        "id": "MIT",
+        "evidence": [
+          "https://api.github.com/repos/primefaces/primereact/license",
+          "https://github.com/primefaces/primereact/blob/master/LICENSE.md",
+          "https://api.github.com/repos/primefaces/primereact/git/blobs/049848cd38b5ac69c01a105cbc376fd13327f1d0"
+        ]
+      },
+      "licenseScope": "Unpinned inventory: current GitHub license response includes explicit MIT license text; observed license blob SHA 049848cd38b5ac69c01a105cbc376fd13327f1d0 (a blob identity, not a historical commit verification). Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+    },
+    {
+      "id": "source/themesberg/flowbite",
+      "sourceId": "themesberg/flowbite",
+      "recordType": "source",
+      "name": "Flowbite",
+      "availability": "reference-link",
+      "aliases": [
+        "https://github.com/themesberg/flowbite"
+      ],
+      "localPaths": {},
+      "provenance": {
+        "source": "Flowbite",
+        "license": "MIT",
+        "url": "https://github.com/themesberg/flowbite"
+      },
+      "license": {
+        "state": "verified",
+        "id": "MIT",
+        "evidence": [
+          "https://api.github.com/repos/themesberg/flowbite/license",
+          "https://github.com/themesberg/flowbite/blob/main/LICENSE.md",
+          "https://api.github.com/repos/themesberg/flowbite/git/blobs/6fff4a75164b893b486c18d576a01dc0d0fc031f"
+        ]
+      },
+      "licenseScope": "Unpinned inventory: current GitHub license response includes explicit MIT license text; observed license blob SHA 6fff4a75164b893b486c18d576a01dc0d0fc031f (a blob identity, not a historical commit verification). Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+    },
+    {
       "id": "source/mengto/skills",
       "sourceId": "mengto/skills",
       "recordType": "source",
