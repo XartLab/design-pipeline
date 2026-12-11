@@ -3,10 +3,6 @@
   "tests": [
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
-    "commands.test.cjs",
-    "interrupt.test.cjs",
-    "shift.test.cjs",
-    "interaction-page.test.cjs",
     "font-catalog.test.cjs",
     "gepa-runtime.test.cjs",
     "reference-analysis-entry.test.cjs",
@@ -211,6 +207,10 @@
     "room-model.test.cjs",
     "product-feedback.test.cjs",
     "rule-model.test.cjs",
-    "scale-model.test.cjs"
+    "scale-model.test.cjs",
+    "commands.test.cjs",
+    "interrupt.test.cjs",
+    "shift.test.cjs",
+    "interaction-page.test.cjs"
   ]
 }
