@@ -68,6 +68,7 @@
     "impeccable-product-design.test.cjs",
     "interface-discipline.test.cjs",
     "gemini-frontend-design.test.cjs",
+    "hallmark-distillation.test.cjs",
     "interoperability.test.cjs",
     "mengto-skills.test.cjs",
     "animate-ui-source.test.cjs",
