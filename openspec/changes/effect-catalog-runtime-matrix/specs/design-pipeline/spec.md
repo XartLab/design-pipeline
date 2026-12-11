@@ -2,12 +2,12 @@
 
 ### Requirement: Effects are chosen from a catalog and resolved per runtime
 
-The pipeline SHALL hold an effect catalog generated from the locked blender2dkits revision and a runtime matrix in which every catalog effect has a family and needs and every native claim of a runtime cites a source. The resolver SHALL return native, composed, shader or bake for any catalog effect on any listed runtime or `+` stack of runtimes.
+The pipeline SHALL hold an effect catalog generated from the locked blender2dkits revision and a runtime matrix in which every catalog effect has a family and needs, every runtime is an adapter of `adapter-registry.json` that the matrix does not redescribe, and every native claim cites a source. The resolver SHALL return native, composed, shader or bake for any catalog effect on any listed runtime or `+` stack of runtimes.
 
 #### Scenario: A stack reaches what one runtime cannot
 
-- **WHEN** chromatic aberration is resolved on `rive`
-- **THEN** the result SHALL be `bake`, and on `rive+wgpu` it SHALL be `shader`
+- **WHEN** chromatic aberration is resolved on `rive-runtime`
+- **THEN** the result SHALL be `bake`, and on `rive-runtime+wgpu` it SHALL be `shader`
 
 #### Scenario: A new effect upstream
 

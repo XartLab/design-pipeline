@@ -14,7 +14,7 @@ const {
 } = require("./contract-utils.cjs");
 
 const SCHEMA = "design-pipeline.scene-runtime.v1";
-const FAMILIES = ["semantic-ui", "canvas-editor-2d", "scene-renderer-2d", "game-engine-2d", "fixed-camera-cinematic-3d", "scene-renderer-3d", "game-engine-3d", "geospatial-3d", "gpu-shader", "narrative-game-ui"];
+const FAMILIES = ["semantic-ui", "canvas-editor-2d", "scene-renderer-2d", "game-engine-2d", "fixed-camera-cinematic-3d", "scene-renderer-3d", "game-engine-3d", "geospatial-3d", "gpu-shader", "narrative-game-ui", "vector-animation"];
 const THREE_D_FAMILIES = ["fixed-camera-cinematic-3d", "scene-renderer-3d", "game-engine-3d", "geospatial-3d"];
 const HEADINGS = ["Runtime Thesis", "Lifecycle", "Coordinates and Camera", "Assets and Provenance", "Input", "Accessibility", "Performance Budgets", "Deterministic Evidence", "Degradation", "Cleanup Ownership"];
 const SUPPORT = ["native", "generic-workflow", "companion", "reference-only", "unsupported", "out-of-scope"];

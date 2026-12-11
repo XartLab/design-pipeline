@@ -1,6 +1,7 @@
 {
-  "schema": "design-pipeline.render-runtimes.v1",
-  "updatedAt": "2026-12-11",
+  "schema": "design-pipeline.render-runtimes.v2",
+  "updatedAt": "2026-12-12",
+  "note": "Runtimes are adapters of adapter-registry.json, which alone owns their identity, support, licence, security and family; this file records only what each adapter can do with the effect catalog.",
   "levels": {
     "native": "The runtime has this effect as a built-in feature.",
     "composed": "Built from the runtime's own primitives without custom code.",
@@ -496,13 +497,7 @@
   },
   "runtimes": [
     {
-      "id": "css",
-      "title": "CSS filters, masks and blend modes",
-      "mode": "realtime",
-      "platforms": [
-        "web"
-      ],
-      "interaction": "dom-state",
+      "adapter": "dom-css-waapi",
       "program": [],
       "native": [
         "brightness",
@@ -514,46 +509,18 @@
         "invert",
         "opacity",
         "blur",
-        "drop_shadow"
+        "drop_shadow",
+        "color_matrix",
+        "component_transfer",
+        "displace",
+        "morphology"
       ],
       "composed": [
         "linear_wipe",
         "radial_wipe",
         "iris_wipe",
         "vignette",
-        "scanlines"
-      ],
-      "notes": "filter() functions are native; wipes and vignettes are composed from linear-, conic- and radial-gradient masks or overlays, animatable through registered custom properties. No custom pixel programs.",
-      "sources": [
-        "https://drafts.fxtf.org/filter-effects/"
-      ]
-    },
-    {
-      "id": "svg-filter",
-      "title": "SVG filter primitives",
-      "mode": "realtime",
-      "platforms": [
-        "web"
-      ],
-      "interaction": "dom-state",
-      "program": [],
-      "native": [
-        "color_matrix",
-        "component_transfer",
-        "blur",
-        "drop_shadow",
-        "displace",
-        "morphology"
-      ],
-      "composed": [
-        "brightness",
-        "contrast",
-        "saturate",
-        "hue_rotate",
-        "grayscale",
-        "sepia",
-        "invert",
-        "opacity",
+        "scanlines",
         "levels",
         "threshold",
         "posterize",
@@ -568,19 +535,13 @@
         "inner_shadow",
         "bevel_alpha"
       ],
-      "notes": "feColorMatrix, feComponentTransfer, feGaussianBlur, feDropShadow, feDisplacementMap and feMorphology are direct; the composed rows chain them with feTurbulence, feConvolveMatrix, feOffset, feComposite or the lighting primitives. Filter regions are rasterised per frame, so large animated regions cost.",
+      "notes": "CSS filter() functions and SVG filter primitives (feColorMatrix, feComponentTransfer, feGaussianBlur, feDropShadow, feDisplacementMap, feMorphology) are native; wipes and vignettes compose from gradient masks, and the rest chain SVG primitives with feTurbulence, feConvolveMatrix, feOffset, feComposite or the lighting primitives. Large animated filter regions cost a raster pass per frame.",
       "sources": [
         "https://drafts.fxtf.org/filter-effects/"
       ]
     },
     {
-      "id": "webgl2",
-      "title": "WebGL 2 fragment passes",
-      "mode": "realtime",
-      "platforms": [
-        "web"
-      ],
-      "interaction": "code",
+      "adapter": "webgl2-glsl",
       "program": [
         "pixel",
         "neighborhood",
@@ -595,14 +556,7 @@
       "sources": []
     },
     {
-      "id": "webgpu",
-      "title": "WebGPU render and compute passes",
-      "mode": "realtime",
-      "platforms": [
-        "web",
-        "desktop"
-      ],
-      "interaction": "code",
+      "adapter": "webgpu-wgsl",
       "program": [
         "pixel",
         "neighborhood",
@@ -618,13 +572,7 @@
       "sources": []
     },
     {
-      "id": "pixijs",
-      "title": "PixiJS 8 filters",
-      "mode": "realtime",
-      "platforms": [
-        "web"
-      ],
-      "interaction": "code",
+      "adapter": "pixijs-v8",
       "program": [
         "pixel",
         "neighborhood",
@@ -655,14 +603,7 @@
       ]
     },
     {
-      "id": "wgpu",
-      "title": "wgpu passes in a Rust renderer",
-      "mode": "realtime",
-      "platforms": [
-        "desktop",
-        "web"
-      ],
-      "interaction": "code",
+      "adapter": "wgpu",
       "program": [
         "pixel",
         "neighborhood",
@@ -678,14 +619,7 @@
       "sources": []
     },
     {
-      "id": "vello",
-      "title": "Vello scenes (Rust)",
-      "mode": "realtime",
-      "platforms": [
-        "desktop",
-        "web"
-      ],
-      "interaction": "code",
+      "adapter": "vello",
       "program": [],
       "native": [
         "blur",
@@ -698,14 +632,7 @@
       ]
     },
     {
-      "id": "velato",
-      "title": "Velato (Lottie on Vello, Rust)",
-      "mode": "realtime",
-      "platforms": [
-        "desktop",
-        "web"
-      ],
-      "interaction": "timeline",
+      "adapter": "velato",
       "program": [],
       "native": [],
       "composed": [],
@@ -715,15 +642,7 @@
       ]
     },
     {
-      "id": "lottie-thorvg",
-      "title": "Lottie / dotLottie on ThorVG (dotlottie-rs, dotlottie-web)",
-      "mode": "realtime",
-      "platforms": [
-        "web",
-        "desktop",
-        "mobile"
-      ],
-      "interaction": "state-machine",
+      "adapter": "lottie-thorvg",
       "program": [],
       "native": [
         "blur",
@@ -740,15 +659,7 @@
       ]
     },
     {
-      "id": "rive",
-      "title": "Rive (.riv, Rive Renderer)",
-      "mode": "realtime",
-      "platforms": [
-        "web",
-        "desktop",
-        "mobile"
-      ],
-      "interaction": "data-binding",
+      "adapter": "rive-runtime",
       "program": [],
       "native": [
         "drop_shadow",
@@ -763,13 +674,7 @@
       ]
     },
     {
-      "id": "blender2dkits",
-      "title": "Blender via blender2dkits (offline)",
-      "mode": "offline",
-      "platforms": [
-        "render"
-      ],
-      "interaction": "timeline",
+      "adapter": "blender2dkits",
       "program": [
         "pixel",
         "neighborhood",

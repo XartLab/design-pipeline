@@ -23,6 +23,14 @@ under this repository's MIT licence.
 renderer must read, not how Blender implements it. It covers compositions only; component interaction motion
 stays with the motion foundation. The toolkit's second-use admission rule is not adopted.
 
+## One registry
+
+`adapter-registry.json` already owns runtime identity, support, licence, security and family. The effect matrix
+therefore keys every runtime by its registry id and records only effect reach. The seven runtimes that were
+missing are registered (third-party ones `reference-only` with unverified licences until checked), and Rive,
+Lottie and Velato form a new `vector-animation` family. A first draft kept its own runtime list; review against
+the registry replaced it.
+
 ## Model
 
 An effect has one family (colour, blur, light, distort, texture, glitch, transition, material, time) and

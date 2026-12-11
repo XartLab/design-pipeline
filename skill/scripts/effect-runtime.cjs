@@ -20,7 +20,7 @@ function resolve(effectId, runtimeId, data) {
   const { matrix } = data;
   const effect = matrix.effects[effectId];
   if (!effect) throw new Error(`unknown effect ${effectId}`);
-  const runtime = matrix.runtimes.find((item) => item.id === runtimeId);
+  const runtime = matrix.runtimes.find((item) => item.adapter === runtimeId);
   if (!runtime) throw new Error(`unknown runtime ${runtimeId}`);
   if (runtime.native.includes(effectId)) return "native";
   if (runtime.composed.includes(effectId)) return "composed";
@@ -58,7 +58,7 @@ function main() {
   }
   let effects = args.effects ? args.effects.split(",") : Object.keys(data.matrix.effects);
   if (args.family) effects = effects.filter((id) => data.matrix.effects[id]?.family === args.family);
-  const runtimes = args.runtimes ? args.runtimes.split(",") : data.matrix.runtimes.map((item) => item.id);
+  const runtimes = args.runtimes ? args.runtimes.split(",") : data.matrix.runtimes.map((item) => item.adapter);
   let rows;
   try {
     rows = plan(effects, runtimes, data);

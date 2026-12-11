@@ -27,32 +27,32 @@ The layer model, units, effect-stack and easing rules these files assume are in
 | File | What it holds | Who writes it |
 | --- | --- | --- |
 | `effect-catalog.json` | 77 effects (id, stage, parameters with defaults and ranges, summary) and 242 After Effects, Fusion and Resolve effects mapped to them, with route and estimated fidelity | Generated: `node scripts/import-blender2dkits.cjs <blender-2d-kits-beta checkout>` |
-| `render-runtimes.json` | Each effect's family and what it needs (pixel, neighbourhood, warp, generate, mask, temporal, global); each runtime's native and composed effects, programmable stages, platforms, interaction model and sources | Hand-maintained; every native claim cites a source |
+| `render-runtimes.json` | Each effect's family and what it needs (pixel, neighbourhood, warp, generate, mask, temporal, global); for each adapter of `adapter-registry.json`, the effects it has built in, the ones it composes, the needs its programmable stage meets, and the sources | Hand-maintained; every native claim cites a source. Adapter identity, support, licence and family stay in `adapter-registry.json` |
 | `scripts/effect-runtime.cjs` | Resolves an effect on a runtime to `native`, `composed`, `shader` or `bake` | Code |
 
 ## Resolve
 
 ```sh
-node skill/scripts/effect-runtime.cjs --effects glow,chromatic_aberration,duotone --runtimes rive,lottie-thorvg,webgpu
-node skill/scripts/effect-runtime.cjs --family light --runtimes rive+wgpu
+node skill/scripts/effect-runtime.cjs --effects glow,chromatic_aberration,duotone --runtimes rive-runtime,lottie-thorvg,webgpu-wgsl
+node skill/scripts/effect-runtime.cjs --family light --runtimes rive-runtime+wgpu
 node skill/scripts/effect-runtime.cjs --json
 ```
 
 The order is fixed: a native feature wins, then a composition of the runtime's own primitives, then a
 custom program on a stage that covers every need of the effect, and otherwise the effect is baked into
 an image, sequence or video. Baking always works but freezes the effect: no live parameters, no data
-binding, no resolution independence. A runtime joined with `+` (`rive+wgpu`) takes the best level
+binding, no resolution independence. A runtime joined with `+` (`rive-runtime+wgpu`) takes the best level
 any part reaches, which is how a vector runtime is paired with a pass layer.
 
 ## What the matrix says today
 
-- Vector runtimes carry few effects natively: Rive 3 (glow, drop and inner shadow through Vector
+- Vector runtimes carry few effects natively: `rive-runtime` 3 (glow, drop and inner shadow through Vector
   Feathering), Lottie on ThorVG 4 (blur, drop shadow, tint as duotone, tritone as a gradient map),
   Vello 2 (blur, drop shadow), Velato none verified.
 - Programmable passes carry everything: WebGPU and wgpu reach all 77 as shaders, WebGL 2 all but the
   whole-row sort. PixiJS adds five built-in filters on top.
 - So a component that needs rich effects pairs a vector runtime (shape, state, data binding) with a
-  pass layer (WebGPU in the browser, wgpu in Rust). `rive+wgpu` and `lottie-thorvg+webgpu` leave
+  pass layer (WebGPU in the browser, wgpu in Rust). `rive-runtime+wgpu` and `lottie-thorvg+webgpu-wgsl` leave
   nothing to bake.
 - Blender (blender2dkits) has every effect, measured, but only offline: it is the reference render
   and the asset factory, never the component runtime.
@@ -68,8 +68,13 @@ purpose.
 When a reference names a tool's effect ("AE Glow", "Resolve Halation"), look it up in
 `effect-catalog.json` `translations` (names and Chinese aliases) to get the catalog id, then resolve.
 
+Runtimes are named by their `adapter-registry.json` id (`dom-css-waapi` covers CSS filters and SVG filter
+primitives; `webgl2-glsl`, `webgpu-wgsl`, `pixijs-v8`, `wgpu`, `vello`, `velato`, `lottie-thorvg`, `rive-runtime`,
+`blender2dkits`). Rive, Lottie and Velato form the `vector-animation` family in `graphics-runtime-catalog.json`.
+
 ## Keeping it current
 
 Rerun the importer when blender2dkits gains effects, then classify each new id in
 `render-runtimes.json` `effects`; the test fails until every catalog id is classified. When a runtime
-ships a new built-in effect, add it to that runtime's `native` list with the source that says so.
+ships a new built-in effect, add it to that runtime's `native` list with the source that says so. A new runtime
+is registered in `adapter-registry.json` first; the test rejects a matrix entry the registry does not know.
