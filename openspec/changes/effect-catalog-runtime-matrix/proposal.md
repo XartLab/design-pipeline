@@ -19,6 +19,7 @@ translation table; the owner asked for them to be brought over and reused.
 - `layer-scene-contract.md`: blender2dkits' core design rules without Blender (one layer model, four
   slots, frame-pixel units, CSS sRGB colour, ordered effect stacks, hard-cut keys with explicit curves,
   a self-describing scene with describe, diff and to-script, determinism and measured acceptance).
+- An `effects` plugin command (stage think, computed+judged): pick effects, resolve them, record them in motion.md.
 - `effect-catalog.md` guide, a capability-routing row, the adapted-reference lock entry and notices.
 
 ## Capabilities
