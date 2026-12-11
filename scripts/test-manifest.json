@@ -108,7 +108,7 @@
     "interaction-evaluate.test.cjs",
     "interaction-capture.test.cjs",
     "interaction-cli.test.cjs",
-    "interaction-audit.test.cjs",
+    "interaction-audit-1.test.cjs",
     "interaction-stress.test.cjs",
     "interaction-scroll.test.cjs",
     "page-compare.test.cjs",
@@ -207,6 +207,11 @@
     "room-model.test.cjs",
     "product-feedback.test.cjs",
     "rule-model.test.cjs",
-    "scale-model.test.cjs"
+    "scale-model.test.cjs",
+    "interaction-audit-2.test.cjs",
+    "interaction-audit-3.test.cjs",
+    "interaction-audit-4.test.cjs",
+    "interaction-audit-5.test.cjs",
+    "interaction-audit-6.test.cjs"
   ]
 }

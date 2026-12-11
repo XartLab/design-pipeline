@@ -5,7 +5,13 @@
 // stage's audit requirement, and the interaction gate's rendered-dependency lineage.
 
 const assert = require("node:assert/strict");
-const test = require("node:test");
+const nodeTest = require("node:test");
+// The audit suite takes about twenty minutes in one process, longer than a CI shard allows, so the
+// interaction-audit-<i>.test.cjs files each run every sixth test (DP_TEST_PART="i/6"). Run this
+// file directly to run all of them.
+const part = /^(\d+)\/(\d+)$/.exec(process.env.DP_TEST_PART || "");
+let seen = 0;
+const test = part ? (...args) => (seen++ % Number(part[2]) === Number(part[1]) - 1 ? nodeTest(...args) : undefined) : nodeTest;
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
