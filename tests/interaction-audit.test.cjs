@@ -2732,6 +2732,14 @@ test("share card: not declared without declare.metadata; a declared page needs e
   assert.equal(relative["audit.share-card"].failed[0].actual, '"/card.png"');
   const apart = await headRead(t, HEAD_OK + SHARE_OK.replace('og:url" content="https://example.com/pricing"', 'og:url" content="https://example.com/other"'), shared);
   assert.deepEqual(messages(apart["audit.share-card"]), ["og:url differs from the canonical link"]);
+  const badPort = await headRead(t, HEAD_OK + SHARE_OK.replace("https://example.com/card.png", "https://example.com:bad/card.png"), shared);
+  assert.deepEqual(messages(badPort["audit.share-card"]), ["the og:image is not an absolute URL"], "a URL that does not parse is not absolute");
+  const badPair = await headRead(t, HEAD_OK + SHARE_OK.replace(/https:\/\/example\.com\/pricing/g, "https://example.com:bad/pricing"), shared);
+  assert.equal(badPair["audit.share-card"].failedCount, 2, "a canonical and an og:url that match but do not parse both fail");
+  const svg = await readOnce(t, headPage('<link rel="icon" href="/a.svg">').replace("<p>Hello</p>", '<svg width="10" height="10"><title>Search</title></svg>'), headProbe());
+  assert.deepEqual(messages(svg.outcome.checks["audit.page-metadata"]), ["the page has no title"], "an SVG title cannot stand in for the page title");
+  const both = await readOnce(t, headPage(HEAD_OK).replace("<p>Hello</p>", '<svg width="10" height="10"><title>Search</title></svg>'), headProbe());
+  assert.equal(both.outcome.checks["audit.page-metadata"].failedCount, 0, "an inline SVG title next to a page title is not a second title");
   const cased = await headRead(t, HEAD_OK + SHARE_OK.replace('og:url" content="https://example.com/pricing"', 'og:url" content="https://EXAMPLE.com/pricing"'), shared);
   assert.equal(cased["audit.share-card"].failedCount, 0, "the same URL with another case of the host is equal");
 });

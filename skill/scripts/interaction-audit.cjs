@@ -1831,9 +1831,10 @@ async function auditPage(options, pass) {
     const meta = (name) => [...document.querySelectorAll("meta")].filter((tag) => (tag.getAttribute("name") || "").toLowerCase() === name || (tag.getAttribute("property") || "").toLowerCase() === name);
     const links = (rel) => [...document.querySelectorAll("link[rel]")].filter((tag) => tag.getAttribute("rel").toLowerCase().split(/\s+/).includes(rel));
     const text = (value) => (value || "").trim();
-    const absolute = (value) => /^https?:\/\/[^\s/]+/i.test(value);
+    const absolute = (value) => { try { const parsed = new URL(value); return /^https?:$/.test(parsed.protocol) && Boolean(parsed.hostname); } catch { return false; } };
     const normalise = (value) => { try { return new URL(value).href; } catch { return value; } };
-    const titles = [...document.querySelectorAll("title")];
+    // An SVG <title> is an accessible name, not the page title: only HTML-namespace titles count.
+    const titles = [...document.querySelectorAll("title")].filter((title) => title.namespaceURI === "http://www.w3.org/1999/xhtml");
     pageMetadata.checked += 1;
     if (titles.length === 0 || !text(titles[0].textContent)) failed("audit.page-metadata", titles[0] || document.head, { selector: titles[0] ? undefined : "head", expected: "one <title> with text", actual: titles.length ? "an empty <title>" : "no <title>", message: titles.length ? "the page title is empty" : "the page has no title", fix: FIX.metaTitle });
     else if (titles.length > 1) failed("audit.page-metadata", titles[1], { expected: "one <title>", actual: titles.map((title) => JSON.stringify(text(title.textContent))).join(", "), message: `the page has ${titles.length} titles`, fix: FIX.metaTitle });
@@ -1879,12 +1880,12 @@ async function auditPage(options, pass) {
       const url = field("og:url", "og:url", meta("og:url"));
       field("twitter:card", "twitter:card", meta("twitter:card"));
       field("apple-touch-icon link", "apple-touch-icon", links("apple-touch-icon"));
-      for (const [what, value, tag] of [["canonical link", canonical, links("canonical")[0]], ["og:image", image, meta("og:image")[0]]]) {
+      for (const [what, value, tag] of [["canonical link", canonical, links("canonical")[0]], ["og:image", image, meta("og:image")[0]], ["og:url", url, meta("og:url")[0]]]) {
         shareCard.checked += 1;
         if (value && !absolute(value)) failed("audit.share-card", tag, { expected: "an absolute http(s) URL", actual: JSON.stringify(value), message: `the ${what} is not an absolute URL`, fix: FIX.shareAbsolute });
       }
       shareCard.checked += 1;
-      if (canonical && url && absolute(canonical) && normalise(canonical) !== normalise(url)) failed("audit.share-card", meta("og:url")[0], { expected: `og:url equal to the canonical ${canonical}`, actual: JSON.stringify(url), message: "og:url differs from the canonical link", fix: FIX.shareUrl });
+      if (absolute(canonical) && absolute(url) && normalise(canonical) !== normalise(url)) failed("audit.share-card", meta("og:url")[0], { expected: `og:url equal to the canonical ${canonical}`, actual: JSON.stringify(url), message: "og:url differs from the canonical link", fix: FIX.shareUrl });
     }
   }
 
