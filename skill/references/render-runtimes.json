@@ -1,0 +1,868 @@
+{
+  "schema": "design-pipeline.render-runtimes.v1",
+  "updatedAt": "2026-12-11",
+  "levels": {
+    "native": "The runtime has this effect as a built-in feature.",
+    "composed": "Built from the runtime's own primitives without custom code.",
+    "shader": "Needs a custom program on the runtime's programmable stage.",
+    "bake": "Rendered ahead of time into an image, sequence or video the runtime plays; loses live parameters and resolution independence."
+  },
+  "needs": {
+    "pixel": "Each output pixel depends only on the same input pixel.",
+    "neighborhood": "Samples pixels around the output pixel (blur, glow, edges).",
+    "warp": "Samples the input at moved coordinates.",
+    "generate": "Draws new content from noise or geometry.",
+    "mask": "Builds an alpha mask from a progress value.",
+    "temporal": "Depends on motion between frames.",
+    "global": "Depends on a whole row or frame (sorting)."
+  },
+  "effects": {
+    "brightness": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "contrast": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "saturate": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "hue_rotate": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "grayscale": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "sepia": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "invert": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "opacity": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "levels": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "gradient_map": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "duotone": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "threshold": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "posterize": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "color_matrix": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "component_transfer": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "blur": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "soft": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "pixelate": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "drop_shadow": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "glow": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "chromatic_aberration": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "vignette": {
+      "family": "light",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "displace": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "morphology": {
+      "family": "texture",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "turbulent_displace": {
+      "family": "distort",
+      "needs": [
+        "warp",
+        "generate"
+      ]
+    },
+    "corner_pin": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "optics_compensation": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "lens_distortion": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "wave_warp": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "bulge": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "scan_jitter": {
+      "family": "glitch",
+      "needs": [
+        "warp",
+        "generate"
+      ]
+    },
+    "band_tear": {
+      "family": "glitch",
+      "needs": [
+        "warp"
+      ]
+    },
+    "pixel_sort": {
+      "family": "glitch",
+      "needs": [
+        "global"
+      ]
+    },
+    "pixel_stretch": {
+      "family": "glitch",
+      "needs": [
+        "warp"
+      ]
+    },
+    "linear_wipe": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "radial_wipe": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "venetian_blinds": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "iris_wipe": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "block_dissolve": {
+      "family": "transition",
+      "needs": [
+        "mask",
+        "generate"
+      ]
+    },
+    "gradient_wipe": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "gradient_wipe_matte": {
+      "family": "transition",
+      "needs": [
+        "mask"
+      ]
+    },
+    "directional_blur": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "radial_blur": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "motion_blur": {
+      "family": "time",
+      "needs": [
+        "temporal"
+      ]
+    },
+    "ae_glow": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "hue_saturation": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "curves": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "film_grain": {
+      "family": "texture",
+      "needs": [
+        "generate"
+      ]
+    },
+    "color_balance": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "unsharp_mask": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "lumetri": {
+      "family": "color",
+      "needs": [
+        "pixel",
+        "neighborhood"
+      ]
+    },
+    "color_corrector": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "hue_curves": {
+      "family": "color",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "halation": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "noise": {
+      "family": "texture",
+      "needs": [
+        "generate"
+      ]
+    },
+    "light_rays": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "lens_flare": {
+      "family": "light",
+      "needs": [
+        "generate"
+      ]
+    },
+    "find_edges": {
+      "family": "texture",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "roughen_edges": {
+      "family": "texture",
+      "needs": [
+        "warp",
+        "generate"
+      ]
+    },
+    "simple_choker": {
+      "family": "texture",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "bevel_alpha": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "inner_shadow": {
+      "family": "light",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "twirl": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "offset": {
+      "family": "distort",
+      "needs": [
+        "warp"
+      ]
+    },
+    "lens_blur": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "tilt_shift": {
+      "family": "blur",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "scanlines": {
+      "family": "texture",
+      "needs": [
+        "pixel"
+      ]
+    },
+    "edge_hollow": {
+      "family": "texture",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "ionization": {
+      "family": "glitch",
+      "needs": [
+        "warp",
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "photomosh": {
+      "family": "glitch",
+      "needs": [
+        "warp",
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "dissolve": {
+      "family": "transition",
+      "needs": [
+        "mask",
+        "generate"
+      ]
+    },
+    "trace_paper": {
+      "family": "material",
+      "needs": [
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "ink_bleed": {
+      "family": "material",
+      "needs": [
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "ink_extract": {
+      "family": "material",
+      "needs": [
+        "neighborhood"
+      ]
+    },
+    "paper_edge": {
+      "family": "material",
+      "needs": [
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "homogenize": {
+      "family": "material",
+      "needs": [
+        "neighborhood",
+        "generate"
+      ]
+    },
+    "sheet_clip": {
+      "family": "material",
+      "needs": [
+        "mask"
+      ]
+    }
+  },
+  "runtimes": [
+    {
+      "id": "css",
+      "title": "CSS filters, masks and blend modes",
+      "mode": "realtime",
+      "platforms": [
+        "web"
+      ],
+      "interaction": "dom-state",
+      "program": [],
+      "native": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert",
+        "opacity",
+        "blur",
+        "drop_shadow"
+      ],
+      "composed": [
+        "linear_wipe",
+        "radial_wipe",
+        "iris_wipe",
+        "vignette",
+        "scanlines"
+      ],
+      "notes": "filter() functions are native; wipes and vignettes are composed from linear-, conic- and radial-gradient masks or overlays, animatable through registered custom properties. No custom pixel programs.",
+      "sources": [
+        "https://drafts.fxtf.org/filter-effects/"
+      ]
+    },
+    {
+      "id": "svg-filter",
+      "title": "SVG filter primitives",
+      "mode": "realtime",
+      "platforms": [
+        "web"
+      ],
+      "interaction": "dom-state",
+      "program": [],
+      "native": [
+        "color_matrix",
+        "component_transfer",
+        "blur",
+        "drop_shadow",
+        "displace",
+        "morphology"
+      ],
+      "composed": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert",
+        "opacity",
+        "levels",
+        "threshold",
+        "posterize",
+        "gradient_map",
+        "duotone",
+        "noise",
+        "film_grain",
+        "turbulent_displace",
+        "find_edges",
+        "unsharp_mask",
+        "glow",
+        "inner_shadow",
+        "bevel_alpha"
+      ],
+      "notes": "feColorMatrix, feComponentTransfer, feGaussianBlur, feDropShadow, feDisplacementMap and feMorphology are direct; the composed rows chain them with feTurbulence, feConvolveMatrix, feOffset, feComposite or the lighting primitives. Filter regions are rasterised per frame, so large animated regions cost.",
+      "sources": [
+        "https://drafts.fxtf.org/filter-effects/"
+      ]
+    },
+    {
+      "id": "webgl2",
+      "title": "WebGL 2 fragment passes",
+      "mode": "realtime",
+      "platforms": [
+        "web"
+      ],
+      "interaction": "code",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal"
+      ],
+      "native": [],
+      "composed": [],
+      "notes": "Any pixel, neighbourhood, warp, generated or mask effect is a fragment shader over render targets; motion blur needs a velocity buffer or accumulation. Whole-row sorts have no compute stage here, so they bake.",
+      "sources": []
+    },
+    {
+      "id": "webgpu",
+      "title": "WebGPU render and compute passes",
+      "mode": "realtime",
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "interaction": "code",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal",
+        "global"
+      ],
+      "native": [],
+      "composed": [],
+      "notes": "Everything WebGL 2 does, plus compute passes for whole-row or whole-frame work such as pixel sorting.",
+      "sources": []
+    },
+    {
+      "id": "pixijs",
+      "title": "PixiJS 8 filters",
+      "mode": "realtime",
+      "platforms": [
+        "web"
+      ],
+      "interaction": "code",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal"
+      ],
+      "native": [
+        "opacity",
+        "blur",
+        "color_matrix",
+        "displace",
+        "noise"
+      ],
+      "composed": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert"
+      ],
+      "notes": "Built-in AlphaFilter, BlurFilter, ColorMatrixFilter, DisplacementFilter and NoiseFilter; ColorMatrixFilter has presets for the CSS colour functions. Anything else is Filter.from with a GLSL or WGSL fragment shader; the community pixi-filters package adds more ready filters.",
+      "sources": [
+        "https://pixijs.com/8.x/guides/components/filters.md"
+      ]
+    },
+    {
+      "id": "wgpu",
+      "title": "wgpu passes in a Rust renderer",
+      "mode": "realtime",
+      "platforms": [
+        "desktop",
+        "web"
+      ],
+      "interaction": "code",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal",
+        "global"
+      ],
+      "native": [],
+      "composed": [],
+      "notes": "Custom WGSL render and compute passes beside a vector renderer such as Vello; the same shaders run on WebGPU in the browser.",
+      "sources": []
+    },
+    {
+      "id": "vello",
+      "title": "Vello scenes (Rust)",
+      "mode": "realtime",
+      "platforms": [
+        "desktop",
+        "web"
+      ],
+      "interaction": "code",
+      "program": [],
+      "native": [
+        "blur",
+        "drop_shadow"
+      ],
+      "composed": [],
+      "notes": "Filter effects follow the W3C model; Gaussian blur, drop shadow, flood and offset are implemented, single-primitive only. Other effects run as a wgpu pass (runtime wgpu) or are baked.",
+      "sources": [
+        "https://docs.rs/crate/vello_common/0.0.8/source/src/filter/mod.rs"
+      ]
+    },
+    {
+      "id": "velato",
+      "title": "Velato (Lottie on Vello, Rust)",
+      "mode": "realtime",
+      "platforms": [
+        "desktop",
+        "web"
+      ],
+      "interaction": "timeline",
+      "program": [],
+      "native": [],
+      "composed": [],
+      "notes": "Parses and renders Lottie up to what Vello renders; position keyframe easing and time remapping are missing. No Lottie layer effect is verified here.",
+      "sources": [
+        "https://docs.rs/crate/velato/0.11.0"
+      ]
+    },
+    {
+      "id": "lottie-thorvg",
+      "title": "Lottie / dotLottie on ThorVG (dotlottie-rs, dotlottie-web)",
+      "mode": "realtime",
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "interaction": "state-machine",
+      "program": [],
+      "native": [
+        "blur",
+        "drop_shadow",
+        "duotone",
+        "gradient_map"
+      ],
+      "composed": [],
+      "notes": "ThorVG renders Gaussian and motion blur, drop shadow, tint, tritone, fill and colour replacement; Tint maps to duotone and Tritone to a gradient map of at most three stops. dotLottie adds themes and state machines. Most After Effects effects are dropped when exporting to Lottie, so check the export before relying on a row.",
+      "sources": [
+        "https://thorvg.org/about",
+        "https://docs.lottiefiles.com/en/integrations/after-effects/09_lottie-compatibility",
+        "https://github.com/LottieFiles/dotlottie-web"
+      ]
+    },
+    {
+      "id": "rive",
+      "title": "Rive (.riv, Rive Renderer)",
+      "mode": "realtime",
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "interaction": "data-binding",
+      "program": [],
+      "native": [
+        "drop_shadow",
+        "glow",
+        "inner_shadow"
+      ],
+      "composed": [],
+      "notes": "Vector Feathering softens a fill or stroke for glows, drop and inner shadows; it needs the Rive Renderer (the web Canvas2D packages drop it). Per-fill blend modes, trim and dash path effects, state machines and View Model data binding. No per-pixel filters.",
+      "sources": [
+        "https://rive.app/docs/editor/fundamentals/vector-feathering",
+        "https://rive.app/docs/editor/data-binding/overview"
+      ]
+    },
+    {
+      "id": "blender2dkits",
+      "title": "Blender via blender2dkits (offline)",
+      "mode": "offline",
+      "platforms": [
+        "render"
+      ],
+      "interaction": "timeline",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal",
+        "global"
+      ],
+      "native": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert",
+        "opacity",
+        "levels",
+        "gradient_map",
+        "duotone",
+        "threshold",
+        "posterize",
+        "color_matrix",
+        "component_transfer",
+        "blur",
+        "soft",
+        "pixelate",
+        "drop_shadow",
+        "glow",
+        "chromatic_aberration",
+        "vignette",
+        "displace",
+        "morphology",
+        "turbulent_displace",
+        "corner_pin",
+        "optics_compensation",
+        "lens_distortion",
+        "wave_warp",
+        "bulge",
+        "scan_jitter",
+        "band_tear",
+        "pixel_sort",
+        "pixel_stretch",
+        "linear_wipe",
+        "radial_wipe",
+        "venetian_blinds",
+        "iris_wipe",
+        "block_dissolve",
+        "gradient_wipe",
+        "gradient_wipe_matte",
+        "directional_blur",
+        "radial_blur",
+        "motion_blur",
+        "ae_glow",
+        "hue_saturation",
+        "curves",
+        "film_grain",
+        "color_balance",
+        "unsharp_mask",
+        "lumetri",
+        "color_corrector",
+        "hue_curves",
+        "halation",
+        "noise",
+        "light_rays",
+        "lens_flare",
+        "find_edges",
+        "roughen_edges",
+        "simple_choker",
+        "bevel_alpha",
+        "inner_shadow",
+        "twirl",
+        "offset",
+        "lens_blur",
+        "tilt_shift",
+        "scanlines",
+        "edge_hollow",
+        "ionization",
+        "photomosh",
+        "dissolve",
+        "trace_paper",
+        "ink_bleed",
+        "ink_extract",
+        "paper_edge",
+        "homogenize",
+        "sheet_clip"
+      ],
+      "composed": [],
+      "notes": "Every catalog effect exists here as a measured implementation; output is frames or video, so it reaches realtime runtimes only as baked images.",
+      "sources": [
+        "https://github.com/2233admin/blender-2d-kits-beta"
+      ]
+    }
+  ]
+}

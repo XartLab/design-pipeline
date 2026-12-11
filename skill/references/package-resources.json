@@ -1568,6 +1568,10 @@
     "tools/product-feedback/product-feedback.cjs",
     "tools/scale-model/scale-model.cjs",
     "references/scales.json",
-    "references/math-first-rules.md"
+    "references/math-first-rules.md",
+    "references/effect-catalog.md",
+    "references/effect-catalog.json",
+    "references/render-runtimes.json",
+    "scripts/effect-runtime.cjs"
   ]
 }
