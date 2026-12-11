@@ -194,7 +194,7 @@ test("bundled design-system knowledge is agent-discoverable without installing A
   const options = run(["design-system", "options", "--root", repoRoot]);
   assert.equal(options.status, 0, options.stderr || options.stdout);
   const mengtoManifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill/vendor/mengto-skills/manifest.json"), "utf8"));
-  assert.deepEqual(options.output.counts, { styling: 5, uiLibraries: 15, shadcnPresets: 8, iconSources: 1, indexedSkills: mengtoManifest.skills.length });
+  assert.deepEqual(options.output.counts, { styling: 5, uiLibraries: 17, shadcnPresets: 8, iconSources: 1, indexedSkills: mengtoManifest.skills.length });
 
   const profiles = run(["design-system", "profiles", "--root", repoRoot]);
   assert.equal(profiles.status, 0, profiles.stderr || profiles.stdout);

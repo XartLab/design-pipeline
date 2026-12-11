@@ -1,5 +1,8 @@
 # 文档
 
+- [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
+- [对照 Emil 的 21 个技能](research/emil-skills-parity.md)：哪些有、哪些藏着、哪些缺，以及技能操作体验的问题。
+- [技能说明页](skills/index.html)：每条路线什么时候用、拿到什么、怎么开口。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
 - [项目动效规范](../MOTION.md)：本仓库的静态呈现，以及目标项目的动效边界。

@@ -118,6 +118,7 @@ function pluginManifest() {
         repository: "https://github.com/XartLab/design-pipeline",
         license: "MIT",
         skills: "./",
+        commands: "./commands/",
       },
       null,
       2,
