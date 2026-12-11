@@ -39,11 +39,20 @@ signature interaction per page; density is not noise.
 
 Render, critique, refine. A single round is a gamble.
 
-1. **Round one.** Build the full page from direction, DNA and density.
+1. **Round one.** On a page with a hero, build the first screen alone from direction, DNA and density, render
+   it at 1280 x 800, and critique it cold before the rest exists: the headline, one sentence and the primary
+   action are visible without scrolling, and the signature is on that screen. Then build the full page. An app
+   screen, dashboard or tool has no hero stage: build it whole.
 2. **Render.** Open it in a real browser, capture desktop at 1280px or wider. At 1x, check that the page reads
    at a glance. Then capture two or three 4x close-ups of the hero, the main illustration and key components:
    look for soft edges, broken lines, lines that touch nothing, bare surfaces and empty corners. A region with
-   nothing to see when zoomed is unfinished; add real detail that belongs to the part, not noise. If motion
+   nothing to see when zoomed is unfinished; add real detail that belongs to the part, not noise. When a
+   direction preview was selected, put it and the build side by side at the same size with `composition compare
+   --source <preview.png> --image <build.png>` and check that the selected relationship, its scale, material,
+   depth and light did not shrink on the way to the build; recover what shrank before critiquing anything else.
+   Scale the preview's blur radii and texture sizes with the resolution, or the build reads flatter than the
+   preview. Shrink the capture to 320 px wide as well: if the main read and the reading direction are gone, the
+   hierarchy is not strong enough. If motion
    exists, check frames at slow speed for jumps. If no browser is available, read the code and simulate the render.
 3. **Four-view critique.** Each view names its weakest point; name at least four and at most six in total.
    - *Art director:* which screen is most template-like? Does the hero earn the headline?
@@ -67,3 +76,8 @@ guarantee the floor, and this file is for reaching the ceiling.
 The three mechanisms (reference DNA, craft density, two-round loop) are adapted concepts from
 `qiaomu-design` (`references/craft-loop.md`, MIT, reviewed at commit `ccd9cecb5b1f1e994eebf7bd814f2f0c35fe3bea`).
 Wording, the menu and the constraints here are this repository's own. `codeCopied: false`.
+
+Hero first is adapted from Hallmark's hero stage ([hallmark.md](hallmark.md)). The preview-to-build
+comparison and the 320 px read are adapted from the OneShot cut-in workflow of `blender2dkits`
+(`workflows/oneshot_cutin`, GPL-3.0-or-later, reviewed at commit `6faf9e93afd9b361fb96353de7bb897e2844d718`);
+concepts only, no text or code copied.
