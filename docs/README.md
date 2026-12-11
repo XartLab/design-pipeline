@@ -1,5 +1,6 @@
 # 文档
 
+- [对照 Emil 的 21 个技能](research/emil-skills-parity.md)：哪些有、哪些藏着、哪些缺，以及技能操作体验的问题。
 - [技能说明页](skills/index.html)：每条路线什么时候用、拿到什么、怎么开口。
 - [安装与第一次运行](install.md)、[功能详解](features.md)、[维护者指南](maintainers.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
