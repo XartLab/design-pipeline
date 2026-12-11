@@ -39,3 +39,34 @@
 - 在 design-pipeline 旁边出一组**薄的命令技能**，一件事一个，底下调用现有工具：`/break-ui`、`/review-motion`、`/learn-taste`、`/find-motion`、`/pick-library`、`/prototype`，再加独立仓库 deslop-frontend（修 GPT 写的前端）。
 - 补上缺的两种测量：interrupt-ui（每个动画在中途打断，量跳变和重来）、fix-layout-shift（PerformanceObserver 测 CLS + 慢网 + 两种宽度 + 前后录屏）。
 - 每个命令在说明页（`docs/skills/`）有一页：什么时候用、改了什么（前后对比）、怎么开口。
+
+## 课程版的另外 23 个技能（aiforui.dev 课程页，2026-12-11 读取）
+
+课程页写的是「46 个技能」，页上露出了名字的有 44 个：公开仓库的 21 个，加下面 23 个。只有 `/writing-skills` 有说明（写出 agent 真会照做的技能：严格、聚焦、讲清理由），其余只有名字。下表**按名字推断**，没读过课程正文。
+
+| 课程技能 | 我们的对应 | 状态 |
+|---|---|---|
+| design-foundations | design-direction-library、craft-density-and-review-loop | 🟡 藏着 |
+| typography | cjk-typography、fonts.md、`fonts query` | 🟡 藏着 |
+| color | palette 基础检查、design-system tokens | 🟡 藏着 |
+| surfaces | tactile-product-ui、visual-craft | 🟡 藏着 |
+| component-design | component-capabilities、设计系统包 | 🟡 藏着，且绑在工作流里 |
+| design-vocabulary | motion-vocabulary 只管动效，不管版式和视觉的词 | 🟠 部分 |
+| ui-polish / interaction-details | refine-intents、ui-craft-sources | 🟡 藏着 |
+| forms-and-inputs | web-interface-guidelines、交互实测 | 🟠 部分 |
+| touch-and-accessibility | fixing-accessibility（伴随技能）、`verify interaction` | 🟡 藏着 |
+| ui-review | anti-slop-review、design-review-dimensions | 🟡 藏着 |
+| unslop-design | anti-slop-review + sloplint 映射 | 🟡 有，产出是证据文件，不是修复清单 |
+| unslop-writing | Agentskills / pstack 里的 `unslop` | ✅ 别的仓库里有 |
+| performance | 散在 good-css | 🟠 部分 |
+| prep-for-prod | qa-checklist、门禁 | 🟡 藏着 |
+| package-my-work | 产品片管线 + /animatic（PR 视频） | 🟡 有，但入口很重 |
+| ask-lapse | 慢放、逐帧审动效：runtime-review、动效验证 | 🟠 部分；没有慢放审阅工具 |
+| product-thinking | intake、brief | 🟡 只在 standard 档里 |
+| get-creative | 三方向法、风格轮盘 | 🟡 藏着 |
+| build-a-tool | tunables 面板；pstack 的 build-the-lever | 🟠 部分 |
+| borrow-a-brain | 不清楚内容 | ❓ 待读 |
+| engineering-vocabulary | 没有 | 🔴 没有 |
+| writing-skills | Agentskills 的写技能规范、skill-creator | ✅ 别的仓库里有 |
+
+**合起来 44 个：** 能直接用 4、藏着或绑在工作流里 21、部分 11、没有 4（interrupt-ui、fix-layout-shift、apple-design、engineering-vocabulary）、待读 1、不适用 2（animate-expo、ask-sonner）。理论上全能做到：缺的 4 个里，两个是新测量，两个是知识整理；其余都是现有能力换成一件事一个命令。
