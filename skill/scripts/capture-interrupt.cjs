@@ -192,7 +192,7 @@ async function measure(opts) {
         const returned = Math.max(Math.hypot(back.x - start.x, back.y - start.y), Math.abs(back.w - start.w), Math.abs(back.h - start.h), Math.abs(back.opacity - start.opacity) * 100);
         if (span > 1 && returned > span * 0.5) { results.push({ trigger: cand.label, action: cand.action, element: i, status: "one-way", reason: "repeating the action does not undo it (a tab or radio, not a toggle); nothing to interrupt" }); continue; }
         const reference = full.frames.slice(0, fullEnd + 1).map((f) => ({ t: f.t - full.info.begun, s: f.els[i] || start }));
-        const r = analyze({ start, end, frames: cut.frames.map((f) => f.els[i] || start), reverseAt, times: cut.frames.map((f) => f.t - cut.info.begun), reference });
+        const r = analyze({ start, end, frames: cut.frames.map((f) => f.els[i] || start), reverseAt, times: cut.frames.map((f) => f.t - cut.info.begun), reference, exit: full.frames.slice(fullEnd).filter((f) => f.els[i]).map((f) => f.els[i]) });
         results.push({ trigger: cand.label, action: cand.action, element: i, durationMs: Math.round(full.info.duration), keyframes: full.info.keyframes, ...r });
       }
     }

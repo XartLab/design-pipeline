@@ -41,6 +41,14 @@ test("finishing early is a snap even under the speed limit, when the uninterrupt
   assert.ok(r.findings[0].measured.progressUninterrupted < 0.9);
 });
 
+test("a reversal at the component's own closing speed is not a jump", () => {
+  const forward = ramp(120, 100, 12).map((y) => box(y, 1));
+  const back = ramp(100, 120, 4).map((y) => box(y, 1));
+  const args = { start: box(120, 1), end: box(80, 1), frames: [...forward, ...back], reverseAt: 12 };
+  assert.equal(analyze(args).findings[0].code, "interrupt.jump");
+  assert.equal(analyze({ ...args, exit: ramp(80, 120, 6).map((y) => box(y, 1)) }).status, "passed");
+});
+
 test("snapping back to the start is reported", () => {
   const forward = ramp(120, 100, 12).map((y) => box(y, 0.5));
   const back = Array.from({ length: 6 }, () => box(120, 0));

@@ -16,7 +16,7 @@ Computed job: every result is measured; report the numbers.
 Steps:
 
 1. Run `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json` (add `--selector <css>` to limit it to some triggers). It finds buttons, toggles and hover transitions itself; no probe file.
-2. For each animated element it runs the change to the end, then again reversed halfway, and samples every frame. A jump is a frame-to-frame step over 3x the speed before the reversal and over 4 px (or opacity over 0.15).
+2. For each animated element it runs the change to the end and closed again, then again reversed halfway through its travel (Escape when a modal covers its trigger), and samples every frame. A jump is a frame-to-frame step over 3x the faster of the opening and closing speeds and over 4 px (or opacity over 0.15); reaching the end sooner than the uninterrupted run is a snap even under that limit.
 3. Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.
 4. Fix the failing ones, then run the same command again; report the before and after counts.
 

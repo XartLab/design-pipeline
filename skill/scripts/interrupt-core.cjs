@@ -24,7 +24,7 @@ const median = (xs) => {
 // times/reference (optional): ms since the change for each frame, and the uninterrupted run as
 // [{t, s}]. With them, reaching the end sooner than the uninterrupted run would is a snap even
 // when the step is under the speed limit.
-function analyze({ start, end, frames, reverseAt, times, reference }) {
+function analyze({ start, end, frames, reverseAt, times, reference, exit }) {
   const travel = Math.max(geoStep(start, end), 0);
   const fade = Math.abs(start.opacity - end.opacity);
   if (travel < 1 && fade < 0.05) return { status: "static", reason: "the state change does not move or fade this element" };
@@ -33,8 +33,11 @@ function analyze({ start, end, frames, reverseAt, times, reference }) {
   const before = frames.slice(0, reverseAt);
   const steps = before.slice(1).map((f, i) => geoStep(before[i], f));
   const fadeSteps = before.slice(1).map((f, i) => Math.abs(f.opacity - before[i].opacity));
-  const expected = median(steps.filter((d) => d > 0.01));
-  const expectedFade = median(fadeSteps.filter((d) => d > 0.001));
+  // exit: the uninterrupted closing run; a reversal moving at the component's own closing speed is no jump.
+  const exitSteps = (exit || []).slice(1).map((f, i) => geoStep(exit[i], f));
+  const exitFades = (exit || []).slice(1).map((f, i) => Math.abs(f.opacity - exit[i].opacity));
+  const expected = Math.max(median(steps.filter((d) => d > 0.01)), median(exitSteps.filter((d) => d > 0.01)));
+  const expectedFade = Math.max(median(fadeSteps.filter((d) => d > 0.001)), median(exitFades.filter((d) => d > 0.001)));
   const limit = Math.max(JUMP_RATIO * expected, MIN_JUMP_PX);
   const fadeLimit = Math.max(JUMP_RATIO * expectedFade, MIN_JUMP_OPACITY);
 
