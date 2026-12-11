@@ -68,6 +68,7 @@
     "impeccable-product-design.test.cjs",
     "interface-discipline.test.cjs",
     "gemini-frontend-design.test.cjs",
+    "hallmark-distillation.test.cjs",
     "interoperability.test.cjs",
     "mengto-skills.test.cjs",
     "animate-ui-source.test.cjs",
@@ -212,6 +213,10 @@
     "interaction-audit-3.test.cjs",
     "interaction-audit-4.test.cjs",
     "interaction-audit-5.test.cjs",
-    "interaction-audit-6.test.cjs"
+    "interaction-audit-6.test.cjs",
+    "commands.test.cjs",
+    "interrupt.test.cjs",
+    "shift.test.cjs",
+    "interaction-page.test.cjs"
   ]
 }

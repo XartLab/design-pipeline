@@ -169,12 +169,12 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress"]);
 const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -183,7 +183,7 @@ const KNOWN_OPTIONS = new Set([
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
   "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--tradeoff", "--revision", "--affects",
   "--spec", "--stills", "--ffmpeg", "--ffprobe", "--medium", "--second", "--pool", "--east-pool",
-  "--family", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
+  "--family", "--selector", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
@@ -483,7 +483,7 @@ function publicHelp() {
     "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>]] [--chrome <exe>]",
     "  evidence refs --project-root <dir> [--chrome <exe>] [--puppeteer-module <path>]   (numbers the built index.html's visible elements at 1440x900 and as an emulated 390x844 phone: writes evidence/refs.json and a badged evidence/refs.png, and evidence/refs-mobile.json and refs-mobile.png with m: references; each current capture is kept, never rewritten; index.html is not changed)",
     "  evidence review-page --project-root <dir>   (writes evidence/review.html: index.html with <base href=\"../\"> and a comment overlay for the owner's current section or final review; needs a current evidence/refs.json; index.html is not changed)",
-    "  verify motion|components|audio|composition|interaction|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
+    "  verify motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
     "    verify components --matrix <file> [--evidence-root <dir>] [--require-files]",
     "    verify motion --receipt <file> [--require-lifecycle]",
     "    verify audio --audio <wav|mp3|mp4> [--storyboard <storyboard.json>] [--target web|podcast|broadcast]",
@@ -491,6 +491,9 @@ function publicHelp() {
     "    verify film-storyboard --storyboard <storyboard.json>",
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
+    "    verify interrupt --url <page.html|http url> [--selector <css>] [--size 1280x800] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (each animated trigger run to the end, then reversed halfway; reports jumps (over 3x the frame speed and 4 px), snaps to the end or start, and ignored reversals, each with a fix; exit 2 when one fails)",
+    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; exit 2 when CLS is over the limit at any width)",
+    "    verify interaction --page <file.html> [--fonts <family,...>] [--stress]   (no probe file: audits the page at 1280 and 390 wide, with the worst-case content pass under --stress; fonts from --fonts or DESIGN.md)",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
     "  composition capture --composition <html> | --url <url> --output <dir> [--width 1920 --height 1080] [--seek <sec>]",
@@ -1463,13 +1466,48 @@ function verifyCommand(parsed, root, action) {
     const result = checkComponentMatrix(readJson(file, "component states"), { evidenceRoot, requireFiles: option(parsed, "--require-files") === true });
     return { result, exitCode: result.status === "passed" ? 0 : 2 };
   }
+  if (action === "interrupt") {
+    const url = requireOption(parsed, "--url");
+    const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
+    const args = ["--url", target];
+    for (const flag of ["--selector", "--size", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    const kernel = runKernel("capture-interrupt.cjs", args, root, { timeout: 180000 });
+    if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.results)) fail("interrupt capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
+    const { ok: _ok, ...rest } = kernel.value;
+    const result = { ...rest, schema: "design-pipeline.interrupt-report.v1" };
+    if (option(parsed, "--output")) {
+      const out = contained(root, option(parsed, "--output"), "--output", false);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    return { result, exitCode: result.status === "passed" ? 0 : 2 };
+  }
+  if (action === "shift") {
+    const url = requireOption(parsed, "--url");
+    const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
+    const args = ["--url", target];
+    for (const flag of ["--widths", "--network", "--max-cls", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    if (option(parsed, "--frames")) args.push("--frames", contained(root, option(parsed, "--frames"), "--frames", false));
+    const kernel = runKernel("capture-shift.cjs", args, root, { timeout: 300000 });
+    if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.widths)) fail("shift capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
+    const { ok: _ok, ...rest } = kernel.value;
+    const result = { ...rest, schema: "design-pipeline.shift-report.v1" };
+    if (option(parsed, "--output")) {
+      const out = contained(root, option(parsed, "--output"), "--output", false);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    return { result, exitCode: result.status === "passed" ? 0 : 2 };
+  }
   if (action === "interaction") {
     // The probe file and the destination are resolved before the kernel spawns anything: a malformed
     // probe or an --output outside --root is a contract error the caller can fix without Chrome ever
     // being involved.
-    const probeFile = artifact(parsed, root, "--probe");
-    // The workflow project whose gate this records: --project-root, else the probe file's directory.
-    const project = option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : path.dirname(probeFile);
+    const auto = option(parsed, "--page") && !option(parsed, "--probe") ? autoAuditProbe(parsed, root) : null;
+    const probeFile = auto ? auto.probe : artifact(parsed, root, "--probe");
+    // The workflow project whose gate this records: --project-root, else the page's directory for
+    // --page, else the probe file's directory.
+    const project = option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : auto ? auto.project : path.dirname(probeFile);
     if (!pathInside(project, probeFile)) fail("cli", "--probe must be inside --project-root. Fix: keep interaction.json in the project it verifies, or pass that project as --project-root", { code: "PATH_ESCAPE" });
     const outDir = contained(root, option(parsed, "--output", path.join(path.dirname(probeFile), "evidence")), "--output", false);
     const { result, resultFile, localPage, kernel } = observeInteraction(root, {
@@ -1486,6 +1524,33 @@ function verifyCommand(parsed, root, action) {
     return { result, exitCode: result.status === "passed" ? 0 : 2 };
   }
   fail("cli", `unknown verify action ${String(action)}`, { code: "UNKNOWN_COMMAND" });
+}
+
+// `verify interaction --page <file.html>` needs no hand-written probe: it writes an audit probe
+// at both default widths (plus the stress pass with --stress) next to the page, where it can be
+// rerun or extended with declarations; a hand-written probe of the same name is never overwritten.
+// The audit's font check needs the intended families: --fonts, else DESIGN.md's fontFamily tokens.
+function autoAuditProbe(parsed, root) {
+  const page = contained(root, option(parsed, "--page"), "--page");
+  if (!/\.html?$/i.test(page)) fail("cli", "--page must be a local .html file", { code: "OPTION_VALUE_INVALID" });
+  const project = path.dirname(page);
+  let fonts = option(parsed, "--fonts") ? option(parsed, "--fonts").split(",").map((f) => f.trim()).filter(Boolean) : [];
+  for (let dir = project; !fonts.length && pathInside(root, dir); dir = path.dirname(dir)) {
+    const design = path.join(dir, "DESIGN.md");
+    if (fs.existsSync(design)) fonts = [...new Set([...fs.readFileSync(design, "utf8").matchAll(/fontFamily:\s*["']?([^"',\n]+)/g)].map((m) => m[1].trim()))];
+    if (dir === root || dir === path.dirname(dir)) break;
+  }
+  if (!fonts.length) fail("cli", "the audit checks fonts against the intended families. Fix: pass --fonts <family,...>, or give DESIGN.md typography fontFamily tokens", { code: "OPTION_REQUIRED" });
+  const probe = path.join(project, `interaction.${path.basename(page).replace(/\.html?$/i, "")}.json`);
+  if (fs.existsSync(probe) && !String(readJson(probe, "interaction probe").id || "").startsWith("auto-")) fail("cli", `${path.basename(probe)} already exists and was written by hand. Fix: run it with --probe ${path.basename(probe)}`, { code: "OUTPUT_COLLISION" });
+  const doc = {
+    schema: "design-pipeline.interaction-probe.v1",
+    id: `auto-${path.basename(page)}`,
+    url: path.relative(path.dirname(probe), page).split(path.sep).join("/"),
+    probes: [{ id: "page", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts }, ...(option(parsed, "--stress") ? { stress: {} } : {}) }],
+  };
+  fs.writeFileSync(probe, `${JSON.stringify(doc, null, 2)}\n`);
+  return { probe, project };
 }
 
 function patternCommand(parsed, root, action) {
