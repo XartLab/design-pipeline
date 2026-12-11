@@ -154,12 +154,12 @@ function bindStateJobPlan(root, file) {
 }
 
 // Tier from the request size when the agent does not choose: one element is quick, a whole
-// deliverable is standard, shared or multi-part work is full.
+// deliverable is standard, shared or multi-part work is full. Omitted, a project starts light
+// (quick; standard when a Stage 0 plan is bound) and moves up with raiseTier when the work needs it; decisions already made are kept.
 function initState(root, options = {}) {
   if (readState(root) && !options.replace) fail("workflow", "this project already has .design-pipeline/state.json. Fix: run next, or pass --replace to start over", { code: "OUTPUT_EXISTS" });
   assertEnum(options.deliverable, DELIVERABLES, "deliverable", "workflow");
-  const tier = options.tier || "standard";
-  assertEnum(tier, TIERS, "tier", "workflow");
+  if (options.tier) assertEnum(options.tier, TIERS, "tier", "workflow");
   const mode = options.mode || "brief";
   assertEnum(mode, MODES, "mode", "workflow");
   // A film binds its Stage 0 plan: the named file, else a job-plan.json at the project root.
@@ -168,6 +168,8 @@ function initState(root, options = {}) {
   let jobPlan = null;
   if (named) jobPlan = newJobPlan(root, options.jobPlan);
   else if (options.deliverable === "film" && fs.existsSync(path.join(root, JOB_PLAN))) jobPlan = newJobPlan(root, JOB_PLAN);
+  // A bound Stage 0 plan has already sized the work; otherwise start light.
+  const tier = options.tier || (jobPlan ? "standard" : "quick");
   const state = { schema: SCHEMA, deliverable: options.deliverable, tier, mode, director: options.director || null, assistedBy: options.assistedBy || null, ...(jobPlan ? { jobPlan } : {}), decisions: {}, gates: {}, rules: [], createdAt: new Date().toISOString() };
   state.delegation = roles.defaultDelegation(state, stagesFor(state).map(stage => stage.id));
   writeState(root, state);
@@ -197,7 +199,7 @@ function askSubject(state, root, stageId, action) {
 function nextAction(root, { deferral = true } = {}) {
   const state = readState(root);
   if (!state) {
-    return { type: "ask", stage: "start", language: LANGUAGE, question: "What are we making, and how big is it?", recommended: "film/standard for a promo or explainer; edit/standard for PV or MAD; quick for a single motion, shot or component; full only for large shared work.", record: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --deliverable film|edit|web|ui --tier quick|standard|full [--mode brief|replicate] [--job-plan job-plan.json]`, line: "No project state yet: choose the deliverable and tier." };
+    return { type: "ask", stage: "start", language: LANGUAGE, question: "What are we making, and how big is it?", recommended: "Start light: quick (the default) for a single motion, shot, component or a first try; standard when the owner wants directions, a design system and review (film/standard for a promo, edit/standard for PV or MAD); full only for large shared work. A quick project moves up later with next --tier standard|full and keeps its decisions.", record: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --deliverable film|edit|web|ui --tier quick|standard|full [--mode brief|replicate] [--job-plan job-plan.json]`, line: "No project state yet: choose the deliverable and tier." };
   }
   stateJobPlan(root, state);
   const stages = stagesFor(state);
@@ -250,7 +252,9 @@ function nextAction(root, { deferral = true } = {}) {
     if (key) Object.defineProperty(result, "askKey", { value: key, enumerable: false });
     return result;
   }
-  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
+  const up = TIERS[TIERS.indexOf(state.tier) + 1];
+  const raise = up ? { raise: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --tier ${up}` } : {};
+  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
 }
 
 // A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; ui
@@ -980,4 +984,19 @@ function decideVisualTask(changeRoot, options = {}) {
   return { status: failure ? "blocked" : "recorded", taskId: current.id, ...(failure ? { failure } : {}), visualAcceptance: "not-evaluated", next: nextVisualTask(changeRoot) };
 }
 
-module.exports = { DELIVERABLES, SCHEMA, STATE, TIERS, bindStateJobPlan, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate };
+// Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
+// the stages the larger tier adds come up in next as not done. Never moves down.
+function raiseTier(root, tier) {
+  const state = readState(root);
+  if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
+  assertEnum(tier, TIERS, "tier", "workflow");
+  const from = TIERS.indexOf(state.tier), to = TIERS.indexOf(tier);
+  if (to === from) return state;
+  if (to < from) fail("workflow", `the project is already ${state.tier}; a tier never moves down. Fix: keep ${state.tier}, or start over with next --deliverable ${state.deliverable} --tier ${tier} --replace`, { code: "OPTION_CONFLICT" });
+  state.tier = tier;
+  state.raised = [...(state.raised || []), { from: TIERS[from], to: tier, at: new Date().toISOString() }];
+  writeState(root, state);
+  return state;
+}
+
+module.exports = { DELIVERABLES, SCHEMA, STATE, TIERS, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate };

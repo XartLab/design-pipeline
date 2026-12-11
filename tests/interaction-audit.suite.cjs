@@ -5,7 +5,13 @@
 // stage's audit requirement, and the interaction gate's rendered-dependency lineage.
 
 const assert = require("node:assert/strict");
-const test = require("node:test");
+const nodeTest = require("node:test");
+// The audit suite takes about twenty minutes in one process, longer than a CI shard allows, so the
+// interaction-audit-<i>.test.cjs files each run every sixth test (DP_TEST_PART="i/6"). Run this
+// file directly to run all of them.
+const part = /^(\d+)\/(\d+)$/.exec(process.env.DP_TEST_PART || "");
+let seen = 0;
+const test = part ? (...args) => (seen++ % Number(part[2]) === Number(part[1]) - 1 ? nodeTest(...args) : undefined) : nodeTest;
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -102,10 +108,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 34 codes, nineteen optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 34);
+test("the audit contract has 36 codes, twenty optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 36);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -114,7 +120,7 @@ test("the audit contract has 34 codes, nineteen optional checks and the document
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 80, 1.3]);
   assert.deepEqual([...fontSizes], []);
@@ -150,7 +156,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null });
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
   assert.deepEqual(clone(options), options, "page.evaluate receives plain JSON");
   assert.deepEqual(validateProbeFile(probeDoc("defaults", { id: "page-audit", kind: "audit", thresholds: { fonts: ["Inter"] } })).probes[0].viewports, [{ width: 1280, height: 800 }]);
@@ -395,7 +401,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 34 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 36 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -471,7 +477,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its nineteen optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its twenty optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -2673,4 +2679,81 @@ test("page style checks: the page is left as found, and every declared check rep
     assert.ok(outcome.checks[code].checked > 0, `${code} measured something`);
     assert.ok(outcome.checks[code].failedCount > 0, `${code} found the violations the page holds`);
   }
+});
+
+// Page metadata (audit.page-metadata, audit.share-card): one page per case; the audit reads the head
+// and leaves the document as it was.
+const HEAD_OK = '<title>Pricing</title><link rel="icon" href="/favicon.svg">';
+const SHARE_OK = [
+  '<meta name="description" content="Plans and prices.">',
+  '<link rel="canonical" href="https://example.com/pricing">',
+  '<meta property="og:title" content="Pricing">', '<meta property="og:description" content="Plans and prices.">',
+  '<meta property="og:type" content="website">', '<meta property="og:image" content="https://example.com/card.png">',
+  '<meta property="og:url" content="https://example.com/pricing">', '<meta name="twitter:card" content="summary_large_image">',
+  '<link rel="apple-touch-icon" href="/touch.png">',
+].join("");
+const headPage = (head) => `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head>${head}</head><body><main><p>Hello</p></main></body></html>`;
+const headProbe = (metadata) => ({ id: "meta", kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] }, ...(metadata ? { declare: { metadata } } : {}) });
+const headRead = async (t, head, metadata) => {
+  const { outcome, unchanged } = await readOnce(t, headPage(head), headProbe(metadata));
+  assert.ok(unchanged, "reading the head leaves the document as it was");
+  return outcome.checks;
+};
+const messages = (check) => check.failed.map((finding) => finding.message);
+
+test("page metadata: a clean head passes; each head fault fails by its tag", { skip: tools.skip }, async (t) => {
+  const clean = await headRead(t, HEAD_OK);
+  assert.deepEqual([clean["audit.page-metadata"].failedCount, clean["audit.page-metadata"].checked > 0], [0, true]);
+  const cases = [
+    ["", ["the page has no title", "the head has no favicon link"]],
+    ['<title> </title><link rel="icon" href="/a.svg">', ["the page title is empty"]],
+    ['<title>A</title><title>B</title><link rel="icon" href="/a.svg">', ["the page has 2 titles"]],
+    [HEAD_OK + '<meta name="description" content="a"><meta name="description" content="b">', ["the head has 2 meta description tags"]],
+    [HEAD_OK + '<link rel="canonical" href="https://a.test/"><link rel="canonical" href="https://b.test/">', ["the head has 2 canonical link tags"]],
+    [HEAD_OK + '<meta name="robots" content="noindex"><meta name="robots" content="all">', ["the head has 2 meta robots tags"]],
+    [HEAD_OK + '<meta name="description" content="a <b>x</b> tag">', ["the meta description holds markup"]],
+    [HEAD_OK + '<link rel="canonical" href=" ">', ["the canonical link has no URL"]],
+    [HEAD_OK + '<script type="application/ld+json">{"a": 1,}</script>', ["a JSON-LD script is not valid JSON"]],
+    ['<title>A</title><link rel="apple-touch-icon" href="/t.png">', ["the head has no favicon link"]],
+  ];
+  for (const [head, expected] of cases) assert.deepEqual(messages((await headRead(t, head))["audit.page-metadata"]), expected, head);
+  const good = await headRead(t, HEAD_OK + '<script type="application/ld+json">{"@type": "WebPage"}</script><link rel="shortcut icon" href="/x.ico">');
+  assert.equal(good["audit.page-metadata"].failedCount, 0, "valid JSON-LD and a shortcut icon pass");
+});
+
+test("share card: not declared without declare.metadata; a declared page needs every card field, absolute URLs and og:url equal to the canonical", { skip: tools.skip }, async (t) => {
+  const undeclared = await headRead(t, HEAD_OK);
+  assert.deepEqual([undeclared["audit.share-card"].declared, undeclared["audit.share-card"].checked, undeclared["audit.share-card"].failedCount], [false, 0, 0]);
+  const shared = { shareable: true };
+  const ok = await headRead(t, HEAD_OK + SHARE_OK, shared);
+  assert.deepEqual([ok["audit.share-card"].failedCount, ok["audit.share-card"].checked > 0], [0, true]);
+  const bare = await headRead(t, HEAD_OK, shared);
+  assert.equal(bare["audit.share-card"].failedCount, 9, "an empty card misses nine fields");
+  const without = (tag) => HEAD_OK + SHARE_OK.replace(tag, "");
+  assert.deepEqual(messages((await headRead(t, without('<meta property="og:type" content="website">'), shared))["audit.share-card"]), ["a shared page has no og:type"]);
+  assert.deepEqual(messages((await headRead(t, without('<meta name="twitter:card" content="summary_large_image">'), shared))["audit.share-card"]), ["a shared page has no twitter:card"]);
+  assert.deepEqual(messages((await headRead(t, without('<link rel="apple-touch-icon" href="/touch.png">'), shared))["audit.share-card"]), ["a shared page has no apple-touch-icon link"]);
+  const relative = await headRead(t, HEAD_OK + SHARE_OK.replace("https://example.com/card.png", "/card.png"), shared);
+  assert.deepEqual(messages(relative["audit.share-card"]), ["the og:image is not an absolute URL"]);
+  assert.equal(relative["audit.share-card"].failed[0].actual, '"/card.png"');
+  const apart = await headRead(t, HEAD_OK + SHARE_OK.replace('og:url" content="https://example.com/pricing"', 'og:url" content="https://example.com/other"'), shared);
+  assert.deepEqual(messages(apart["audit.share-card"]), ["og:url differs from the canonical link"]);
+  const badPort = await headRead(t, HEAD_OK + SHARE_OK.replace("https://example.com/card.png", "https://example.com:bad/card.png"), shared);
+  assert.deepEqual(messages(badPort["audit.share-card"]), ["the og:image is not an absolute URL"], "a URL that does not parse is not absolute");
+  const badPair = await headRead(t, HEAD_OK + SHARE_OK.replace(/https:\/\/example\.com\/pricing/g, "https://example.com:bad/pricing"), shared);
+  assert.equal(badPair["audit.share-card"].failedCount, 2, "a canonical and an og:url that match but do not parse both fail");
+  const svg = await readOnce(t, headPage('<link rel="icon" href="/a.svg">').replace("<p>Hello</p>", '<svg width="10" height="10"><title>Search</title></svg>'), headProbe());
+  assert.deepEqual(messages(svg.outcome.checks["audit.page-metadata"]), ["the page has no title"], "an SVG title cannot stand in for the page title");
+  const both = await readOnce(t, headPage(HEAD_OK).replace("<p>Hello</p>", '<svg width="10" height="10"><title>Search</title></svg>'), headProbe());
+  assert.equal(both.outcome.checks["audit.page-metadata"].failedCount, 0, "an inline SVG title next to a page title is not a second title");
+  const cased = await headRead(t, HEAD_OK + SHARE_OK.replace('og:url" content="https://example.com/pricing"', 'og:url" content="https://EXAMPLE.com/pricing"'), shared);
+  assert.equal(cased["audit.share-card"].failedCount, 0, "the same URL with another case of the host is equal");
+});
+
+test("declare.metadata: only { shareable: true } is a contract", () => {
+  const probe = (metadata) => ({ id: "m", kind: "audit", thresholds: { fonts: ["sans-serif"] }, declare: { metadata } });
+  assert.deepEqual(audit.validateAuditProbe(probe({ shareable: true })), []);
+  assert.match(audit.validateAuditProbe(probe({ shareable: false })).join("\n"), /\.declare\.metadata\.shareable must be true/);
+  assert.match(audit.validateAuditProbe(probe({ shareable: true, extra: 1 })).join("\n"), /unsupported properties: extra/);
+  assert.match(audit.validateAuditProbe(probe(true)).join("\n"), /\.declare\.metadata must be/);
 });

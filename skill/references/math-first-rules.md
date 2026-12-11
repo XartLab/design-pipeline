@@ -248,6 +248,9 @@ the browser starts.
 | `audit.text-wrap` | `declare.wrapText`: `[{ "selector": "h1", "expect": "balance" }]` | the computed `text-wrap` is not `expect` (`balance` or `pretty`); `nowrap balance` is not `balance` |
 | `audit.last-line` | `declare.headings`: `[{ "selector": "h1", "minLastLineChars": 2 }]` | the last rendered line holds fewer than `minLastLineChars` characters |
 | `audit.touch-hover` | `declare.touch`: `[{ "selector": "button", "expectTapHighlight": "none" }]` | a `:hover` rule that can restyle the element sits outside `@media (hover: hover)`; or, with `expectTapHighlight: "none"`, `-webkit-tap-highlight-color` has an alpha above 0 |
+| `audit.share-card` | `declare.metadata`: `{ "shareable": true }` | a shareable page lacks a meta description, an absolute canonical, `og:title`, `og:description`, `og:type`, an absolute `og:image`, an `og:url` equal to the canonical, `twitter:card` or an `apple-touch-icon` link |
+
+`audit.page-metadata` is required and has no declaration: every audited page needs one non-blank `<title>`, an icon link, at most one meta description, canonical and robots, a description without markup and JSON-LD that parses. The audit reads head attributes and makes no request; the rules a rendered head cannot show are review row `UC-45` in [ui-craft-sources.md](ui-craft-sources.md).
 
 How each reads:
 

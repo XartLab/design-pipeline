@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { decide, decideVisualTask: actualDecideVisualTask, diligence, initState, nextAction, nextVisualTask, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
+const { decide, decideVisualTask: actualDecideVisualTask, diligence, initState, nextAction, nextVisualTask, raiseTier, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
 const { advanceChange, createInitialState, inspectConsistency, writeNewChange } = require("../skill/scripts/pipeline-state-core.cjs");
 const { createArtifactMetadata } = require("../skill/scripts/artifact-core.cjs");
 const { canonicalJson, sha256 } = require("../skill/scripts/contract-utils.cjs");
@@ -1381,10 +1381,26 @@ test("art director mode routes the concept and review asks to the director", () 
 test("state is validated and not silently replaced", () => {
   const dir = tmp();
   initState(dir, { deliverable: "film" });
-  assert.equal(readState(dir).tier, "standard");
+  assert.equal(readState(dir).tier, "quick", "an omitted tier starts light");
   assert.throws(() => initState(dir, { deliverable: "film" }), /--replace/);
   assert.throws(() => initState(dir, { deliverable: "podcast", replace: true }), /allowed: film, edit, web, ui/);
   assert.throws(() => decide(tmp(), { stage: "intake", answer: "x" }), /no project state/);
+});
+
+test("a quick project moves up a tier, keeps its decisions and never moves down", () => {
+  const dir = tmp();
+  initState(dir, { deliverable: "web" });
+  assert.equal(readState(dir).tier, "quick");
+  const quickStage = nextAction(dir).stage;
+  raiseTier(dir, "standard");
+  const raised = readState(dir);
+  assert.equal(raised.tier, "standard");
+  assert.deepEqual(raised.raised.map(row => [row.from, row.to]), [["quick", "standard"]]);
+  assert.equal(nextAction(dir).tier, "standard");
+  assert.notEqual(nextAction(dir).stage, undefined, `stage after raise (was ${quickStage})`);
+  assert.equal(raiseTier(dir, "standard").tier, "standard", "same tier is a no-op");
+  assert.throws(() => raiseTier(dir, "quick"), /never moves down/);
+  assert.throws(() => raiseTier(tmp(), "full"), /no project state/);
 });
 
 test("CLI next and decide drive the workflow and gates report back", () => {
@@ -1588,7 +1604,7 @@ test("real browser verification binds the page it opened rather than another wor
     initState(dir, { deliverable: "web", tier: "quick" });
     toComponents(dir);
     prepareWebComponents(dir);
-    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
+    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><head><title>Page binding</title><link rel="icon" href="data:,"></head><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
     touch(dir, "index.html", html);
     touch(dir, "other.html", html);
     // A real static click records the visited surface; this does not claim a motion response. The

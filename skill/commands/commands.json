@@ -1,0 +1,176 @@
+{
+  "schema": "design-pipeline.commands.v1",
+  "commands": [
+    {
+      "name": "directions",
+      "stage": "think",
+      "summary": "Three real, different directions for a new page or product, each with a source and a one-line reason.",
+      "output": "Three directions (type, colour, layout, density), each with where it comes from and why it fits; the chosen one recorded in DESIGN.md.",
+      "kind": "judged",
+      "hint": "<what you are making>",
+      "steps": [
+        "Read only `designer-pipeline skill --reference design-direction-library --list`, then the sections the task needs.",
+        "Make three directions that differ in type, layout and density, not only in colour. Each names its source (designer, product or style pack) and one sentence on why it fits this product.",
+        "Compare with the user's recent deliveries in the project; replace a direction that repeats one.",
+        "Stop and let the user pick. Record the pick in DESIGN.md only after they choose."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "name-it",
+      "stage": "think",
+      "summary": "The exact word for an effect described loosely, so the next prompt can use it.",
+      "output": "The term, a one-line definition and a prompt that uses it.",
+      "kind": "judged",
+      "hint": "<describe the effect>",
+      "steps": [
+        "Read the matching section of `designer-pipeline skill --reference motion-vocabulary`.",
+        "Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line."
+      ],
+      "notes": "Motion terms only for now; visual and engineering vocabularies are planned.",
+      "ablation": "not yet"
+    },
+    {
+      "name": "build",
+      "stage": "make",
+      "summary": "One component, motion, shot or fix, built and measured in the browser.",
+      "output": "The change, plus measured checks reported separately from the owner's visual acceptance.",
+      "kind": "computed+judged",
+      "hint": "<the component or fix>",
+      "steps": [
+        "Run `designer-pipeline next --project-root . --deliverable ui` (or web, film, edit). Without --tier it starts quick.",
+        "Follow each returned action. Use the project's existing tokens, components and helpers before writing new ones.",
+        "Report the checks and ask the owner to accept the result; a passing check is not visual acceptance."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "motion",
+      "stage": "make",
+      "summary": "Decide whether something should move, then pick purpose, properties, curve, duration and interruption, and implement it.",
+      "output": "Either no animation with the reason, or the implementation with the curve and duration taken from the project's tokens.",
+      "kind": "computed+judged",
+      "hint": "<what should move>",
+      "steps": [
+        "Read `designer-pipeline skill --reference animation-thinking --list`, then only the sections for this decision; for ordinary state changes also `ui-transition-rules`.",
+        "Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.",
+        "Take curves and durations from the project's motion tokens; never invent a cubic-bezier.",
+        "Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "template",
+      "stage": "make",
+      "summary": "A cover, key visual, banner, title card or UI panel rendered from a style pack template.",
+      "output": "The rendered SVG or HTML, with its render-time check.",
+      "kind": "computed+judged",
+      "hint": "<what image, which style>",
+      "steps": [
+        "Run `designer-pipeline template list --style <style>` and pick the closest template.",
+        "Run `designer-pipeline template render <id>`; for SVG or HTML also `template check --browser`.",
+        "Show the result and the check; the owner judges how it looks."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "break",
+      "stage": "stress",
+      "summary": "Feed a component or page worst-case content and report what broke, with a fix for each.",
+      "output": "A fix list: scenario, what broke (measured), the fix.",
+      "kind": "computed",
+      "hint": "<component or page>",
+      "steps": [
+        "Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).",
+        "For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content`, render them as a fixture page and run the same command on it.",
+        "Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "measure",
+      "stage": "stress",
+      "summary": "Run the page in a real browser: keyboard, focus, overflow, hit areas, with a measured value and a fix per problem.",
+      "output": "Measured findings with fixes; re-run after fixing.",
+      "kind": "computed",
+      "hint": "<page or component>",
+      "steps": [
+        "Run `designer-pipeline verify interaction --page <page.html>`. It writes an audit probe next to the page (both widths, 1280 and 390) and runs it; fonts come from DESIGN.md's fontFamily tokens, or pass `--fonts <family,...>`.",
+        "Report each finding with its measured value and fix; re-run the same command after fixing.",
+        "To check more (overlays, transitions, state rooms), add declarations to the written `interaction.<page>.json` as `references/ui-craft-sources.md` describes and run it with `--probe`."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "review",
+      "stage": "review",
+      "summary": "Review an existing surface for template sameness, fake data, decoration without purpose and motion problems.",
+      "output": "A Before / After / Why table, one row per issue, hard problems first.",
+      "kind": "judged",
+      "hint": "<page, component or diff>",
+      "steps": [
+        "Read `designer-pipeline skill --reference anti-slop-review --section boundary`; run the mechanical lint the review names when a page or URL is available.",
+        "Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).",
+        "Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "repair",
+      "stage": "review",
+      "summary": "Front end another model wrote and the mess around it: a verified, sized repair list.",
+      "output": "Repair list (small / medium / large), plans for medium items, and what was looked at and left alone.",
+      "kind": "computed+judged",
+      "hint": "<folder or scope>",
+      "steps": [
+        "Use the `frontend-repair` skill from XartLab/Agentskills (scanner, seven-step hunt, sizing). If it is not installed, say so and point to it."
+      ],
+      "ablation": "two rounds on KATANAview (see Agentskills frontend-repair/references/ablation.md)"
+    },
+    {
+      "name": "learn",
+      "stage": "finish",
+      "summary": "Turn this session's design corrections into checks, or one-line rules when no check can express them.",
+      "output": "Proposed checks and rules with their reasons; only approved ones are written.",
+      "kind": "judged",
+      "hint": "",
+      "steps": [
+        "Collect corrections from this session: explicit ones, the user's own edits to your code, repeated nudges, reverts.",
+        "Keep only those a fresh agent would repeat elsewhere in this project.",
+        "For each, propose a check first (lint rule, token restriction, test); otherwise one sentence with its reason, written where the project keeps its rules.",
+        "Propose, then stop. Write only what the user approves; mark a guessed reason as inferred and ask."
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "interrupt",
+      "stage": "stress",
+      "summary": "Interrupt every animation halfway and measure which ones jump, restart or ignore input.",
+      "output": "Per animation: interruption result (measured position jump, restart, dropped input) and the fix.",
+      "kind": "computed",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Run `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json` (add `--selector <css>` to limit it to some triggers). It finds buttons, toggles and hover transitions itself; no probe file.",
+        "For each animated element it runs the change to the end and closed again, then again reversed halfway through its travel (Escape when a modal covers its trigger), and samples every frame. A jump is a frame-to-frame step over 3x the faster of the opening and closing speeds and over 4 px (or opacity over 0.15); reaching the end sooner than the uninterrupted run is a snap even under that limit.",
+        "Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
+        "Fix the failing ones, then run the same command again; report the before and after counts."
+      ],
+      "ablation": "KatanaUI overlays, Sonnet with vs without it: both fixed all 33 baseline failures; blind review preferred the arm without it (tighter diff, behaviour tests). Its value is acceptance: the same measurement across builds. docs/research/ablation-interrupt.md"
+    },
+    {
+      "name": "shift",
+      "stage": "stress",
+      "summary": "Load the page on a slow network at two widths, record every layout shift with its cause, fix the cause, record before and after.",
+      "output": "Per width: CLS, each shift with its score, what moved, the cause (content inserted above, an image without reserved size, a font swap) and the fix, with the screen before and after.",
+      "kind": "computed",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It loads the page on a slow 4G network at 390 and 1280 px (`--widths` to change) and records every layout shift until the page has been still for 2 s.",
+        "Each shift comes with what moved and its cause, worked out from what changed just before it above the moved element: content inserted, an image or video that got its size on load, or a font that finished loading. `--frames` saves the screen just before and after each shift.",
+        "Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
+        "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width."
+      ],
+      "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)"
+    }
+  ]
+}

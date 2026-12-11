@@ -1284,146 +1284,218 @@
         {
           "id": "fixing-metadata/correctness-and-duplication/01",
           "rule": "define metadata in one place per page, avoid competing systems",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/correctness-and-duplication/02",
           "rule": "do not emit duplicate title, description, canonical, or robots tags",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Measured for title, description, canonical and robots; a framework's second source of the same tag shows as the duplicate."
         },
         {
           "id": "fixing-metadata/correctness-and-duplication/03",
           "rule": "metadata must be deterministic, no random or unstable values",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/correctness-and-duplication/04",
           "rule": "escape and sanitize any user-generated or dynamic strings",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "The page is read as rendered: markup left in a description is measured, escaping in the source is reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/correctness-and-duplication/05",
           "rule": "every page must have safe defaults for title and description",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "A missing or blank title fails; a default description is reviewed, and required only on a page declared shareable (audit.share-card)."
         },
         {
           "id": "fixing-metadata/title-and-description/01",
           "rule": "every page must have a title",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ]
         },
         {
           "id": "fixing-metadata/title-and-description/02",
           "rule": "use a consistent title format across the site",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/title-and-description/03",
           "rule": "keep titles short and readable, avoid stuffing",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/title-and-description/04",
           "rule": "shareable or searchable pages should have a meta description",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured on a page that declares `declare.metadata.shareable`; whether a page is searchable is the owner's call."
         },
         {
           "id": "fixing-metadata/title-and-description/05",
           "rule": "descriptions must be plain text, no markdown or quote spam",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Markup characters are measured; markdown syntax and quote spam are reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/canonical-and-indexing/01",
           "rule": "canonical must point to the preferred URL for the page",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "audit.share-card",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "Measured: one canonical with a URL, and an absolute one on a shared page; that it is the preferred URL is reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/canonical-and-indexing/02",
           "rule": "use noindex only for private, duplicate, or non-public pages",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/canonical-and-indexing/03",
           "rule": "robots meta must match actual access intent",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/canonical-and-indexing/04",
           "rule": "previews or staging pages should be noindex by default when possible",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/canonical-and-indexing/05",
           "rule": "paginated pages must have correct canonical behavior",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/social-cards/01",
           "rule": "shareable pages must set Open Graph title, description, and image",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
         },
         {
           "id": "fixing-metadata/social-cards/02",
           "rule": "Open Graph and Twitter images must use absolute URLs",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
         },
         {
           "id": "fixing-metadata/social-cards/03",
           "rule": "prefer correct image dimensions and stable aspect ratios",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/social-cards/04",
           "rule": "og:url must match the canonical URL",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
         },
         {
           "id": "fixing-metadata/social-cards/05",
           "rule": "use a sensible og:type, usually website or article",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured that og:type is present; that it fits the page is reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/social-cards/06",
           "rule": "set twitter:card appropriately, summary_large_image by default",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured that twitter:card is present; the card type is reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/icons-and-manifest/01",
           "rule": "include at least one favicon that works across browsers",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Measured that an icon link with an href exists; that the file loads in every browser is not fetched."
         },
         {
           "id": "fixing-metadata/icons-and-manifest/02",
           "rule": "include apple-touch-icon when relevant",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured on a page that declares `declare.metadata.shareable`."
         },
         {
           "id": "fixing-metadata/icons-and-manifest/03",
           "rule": "manifest must be valid and referenced when used",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/icons-and-manifest/04",
@@ -1437,32 +1509,45 @@
         {
           "id": "fixing-metadata/icons-and-manifest/05",
           "rule": "icon paths should be stable and cacheable",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/structured-data/01",
           "rule": "do not add JSON-LD unless it clearly maps to real page content",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/structured-data/02",
           "rule": "JSON-LD must be valid and reflect what is actually rendered",
-          "status": "pending",
-          "issue": 353
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "Syntax is measured; that it reflects what is rendered is reviewed under UC-45."
         },
         {
           "id": "fixing-metadata/structured-data/03",
           "rule": "do not invent ratings, reviews, prices, or organization details",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/structured-data/04",
           "rule": "prefer one structured data block per page unless required",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/locale-and-alternates/01",
@@ -1475,20 +1560,26 @@
         {
           "id": "fixing-metadata/locale-and-alternates/02",
           "rule": "set og:locale when localization exists",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/locale-and-alternates/03",
           "rule": "add hreflang alternates only when pages truly exist",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/locale-and-alternates/04",
           "rule": "localized pages must canonicalize correctly per locale",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-metadata/tool-boundaries/01",
@@ -1511,8 +1602,10 @@
         {
           "id": "fixing-metadata/tool-boundaries/03",
           "rule": "follow the project's existing metadata pattern (Next.js metadata API, react-helmet, manual head, etc.)",
-          "status": "pending",
-          "issue": 353
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
         },
         {
           "id": "fixing-motion-performance/never-patterns/01",

@@ -362,6 +362,7 @@
     "vendor/holosticker/upstream/src/lib/settings.ts",
     "vendor/holosticker/upstream/src/lib/three-renderer.ts",
     "references/gemini-frontend-design.md",
+    "references/hallmark.md",
     "vendor/gemini-frontend-design/manifest.json",
     "vendor/gemini-frontend-design/upstream/LICENSE",
     "vendor/gemini-frontend-design/upstream/skills/gemini-frontend-design/UPSTREAM-SKILL.md",
@@ -1619,6 +1620,11 @@
     "tools/product-feedback/product-feedback.cjs",
     "tools/scale-model/scale-model.cjs",
     "references/scales.json",
-    "references/math-first-rules.md"
+    "references/math-first-rules.md",
+    "commands/commands.json",
+    "scripts/interrupt-core.cjs",
+    "scripts/capture-interrupt.cjs",
+    "scripts/shift-core.cjs",
+    "scripts/capture-shift.cjs"
   ]
 }

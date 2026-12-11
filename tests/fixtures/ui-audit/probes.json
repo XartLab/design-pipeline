@@ -5,6 +5,7 @@
     "viewports": [{ "width": 1280, "height": 800 }, { "width": 390, "height": 844 }],
     "thresholds": { "fonts": ["Inter"], "fontSizes": [12, 14, 16, 20, 24, 32] },
     "declare": {
+      "metadata": { "shareable": true },
       "numbers": [".price"],
       "stacks": [".stack", ".cards"],
       "controlContainers": [".toolbar"],
@@ -52,6 +53,7 @@
     "viewports": [{ "width": 1280, "height": 800 }, { "width": 390, "height": 844 }],
     "thresholds": { "fonts": ["Inter"], "fontSizes": [12, 14, 16, 20, 24, 32] },
     "declare": {
+      "metadata": { "shareable": true },
       "numbers": [".price"],
       "stacks": [".tight", ".no-such-stack"],
       "controlContainers": [".toolbar"],
