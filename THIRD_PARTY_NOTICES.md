@@ -1186,8 +1186,7 @@ Resolve translation table of blender2dkits as data: `skill/references/effect-cat
 
 - Source: https://github.com/2233admin/blender-2d-kits-beta, commit
   `7a8ed928941167715eb587adea4f5b1e9e55f668`, published under GPL-3.0-or-later.
-- The repository owner asked for this material to be reused in design-pipeline (2026-12-11). The imported
-  rows are offered under this repository's MIT licence by that owner; until the owner's relicensing note is
-  recorded here, treat `effect-catalog.json` as GPL-3.0-or-later material from that source.
+- The repository owner (2233admin) agreed on 2026-12-11 that the imported rows and the adapted contract in
+  `skill/references/layer-scene-contract.md` are used here under this repository's MIT licence.
 - No Python, node group or other code of the toolkit is bundled or run.
 

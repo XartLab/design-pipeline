@@ -1572,6 +1572,7 @@
     "references/effect-catalog.md",
     "references/effect-catalog.json",
     "references/render-runtimes.json",
-    "scripts/effect-runtime.cjs"
+    "scripts/effect-runtime.cjs",
+    "references/layer-scene-contract.md"
   ]
 }

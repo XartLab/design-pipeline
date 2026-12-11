@@ -9,7 +9,7 @@ sourceMeta:
   sourceFiles: blender2dkits/docs/API.md, blender2dkits/docs/translate.md
   reviewedAt: 2026-12-11T00:00:00.000Z
   freshnessDays: 120
-  license: GPL-3.0-or-later (owner-contributed; see THIRD_PARTY_NOTICES.md)
+  license: MIT for this use, by the owner's agreement of 2026-12-11 (upstream GPL-3.0-or-later; see THIRD_PARTY_NOTICES.md)
   useBoundary: the effect list and the After Effects / Fusion / Resolve translation rows are imported as data by scripts/import-blender2dkits.cjs; the toolkit's Python is not bundled or run
 ---
 
@@ -20,6 +20,9 @@ screen; whether it ships as CSS, a shader, a Rive file, Lottie, Vello or a Blend
 expression decision made against the matrix below, not a constraint that shrinks the design.
 
 ## The three files
+
+The layer model, units, effect-stack and easing rules these files assume are in
+[layer-scene-contract.md](layer-scene-contract.md).
 
 | File | What it holds | Who writes it |
 | --- | --- | --- |

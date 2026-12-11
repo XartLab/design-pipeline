@@ -12,6 +12,17 @@
   fill), LottieFiles' After Effects compatibility page and dotlottie-web; Rive's Vector Feathering
   and data binding docs.
 
+## Licence
+
+The owner of blender-2d-kits-beta agreed on 2026-12-11 that the imported data and the adapted contract are used
+under this repository's MIT licence.
+
+## Scene contract
+
+`layer-scene-contract.md` restates `blender2dkits/ARCHITECTURE.md` and `CONTRACT.md` without Blender: what a
+renderer must read, not how Blender implements it. It covers compositions only; component interaction motion
+stays with the motion foundation. The toolkit's second-use admission rule is not adopted.
+
 ## Model
 
 An effect has one family (colour, blur, light, distort, texture, glitch, transition, material, time) and

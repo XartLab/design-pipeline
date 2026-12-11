@@ -16,11 +16,14 @@ translation table; the owner asked for them to be brought over and reused.
   effects, programmable stages, platforms, interaction model and cited sources.
 - `scripts/effect-runtime.cjs`: resolves effect x runtime to native, composed, shader or bake, also
   for stacks such as `rive+wgpu`.
+- `layer-scene-contract.md`: blender2dkits' core design rules without Blender (one layer model, four
+  slots, frame-pixel units, CSS sRGB colour, ordered effect stacks, hard-cut keys with explicit curves,
+  a self-describing scene with describe, diff and to-script, determinism and measured acceptance).
 - `effect-catalog.md` guide, a capability-routing row, the adapted-reference lock entry and notices.
 
 ## Capabilities
 
-- `design-pipeline`: ADDED `Effects are chosen from a catalog and resolved per runtime`.
+- `design-pipeline`: ADDED `Effects are chosen from a catalog and resolved per runtime`, `Layered compositions follow one scene contract`.
 
 ## Reuse
 

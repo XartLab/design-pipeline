@@ -94,3 +94,14 @@ test("the importer reads nested parameter defaults", () => {
     { name: "mode", default: "0", range: [0, 3] },
   ]);
 });
+
+test("the layer scene contract holds the four slots, units and readback, under MIT by the owner", () => {
+  const contract = fs.readFileSync(path.join(repoRoot, "skill", "references", "layer-scene-contract.md"), "utf8");
+  for (const phrase of ["| Source |", "| Effects |", "| Drivers |", "| Structure |", "origin at the top left", "hard cut", "**describe**", "**diff**", "**to-script**"]) {
+    assert.ok(contract.includes(phrase), phrase);
+  }
+  const notices = fs.readFileSync(path.join(repoRoot, "THIRD_PARTY_NOTICES.md"), "utf8");
+  assert.match(notices, /agreed on 2026-12-11 that the imported rows and the adapted contract/);
+  const required = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill", "references", "package-resources.json"), "utf8")).required;
+  assert.ok(required.includes("references/layer-scene-contract.md"));
+});
