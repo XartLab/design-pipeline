@@ -2,7 +2,7 @@
 
 读取日期 2026-12-11，来源 github.com/emilkowalski/skills 的 README 与 aiforui.dev/skills。
 
-21 个里：**2 个能直接用，9 个有但藏着，6 个只有部分，3 个没有，1 个不适用**。主要问题不是缺能力，而是使用体验：只有一个入口、214 份 reference，很多能力只能从 `next` 工作流里走到。
+21 个里：**2 个能直接用，8 个有但藏着，6 个只有部分，3 个没有，2 个不适用**。主要问题不是缺能力，而是使用体验：只有一个入口、214 份 reference，很多能力只能从 `next` 工作流里走到。
 
 | Emil 技能 | 做什么 | 我们的对应 | 状态 |
 |---|---|---|---|
@@ -69,4 +69,4 @@
 | engineering-vocabulary | 没有 | 🔴 没有 |
 | writing-skills | Agentskills 的写技能规范、skill-creator | ✅ 别的仓库里有 |
 
-**合起来 44 个：** 能直接用 4、藏着或绑在工作流里 21、部分 11、没有 4（interrupt-ui、fix-layout-shift、apple-design、engineering-vocabulary）、待读 1、不适用 2（animate-expo、ask-sonner）。理论上全能做到：缺的 4 个里，两个是新测量，两个是知识整理；其余都是现有能力换成一件事一个命令。
+**合起来 44 个：** 能直接用 4、藏着或绑在工作流里 22、部分 11、没有 4（interrupt-ui、fix-layout-shift、apple-design、engineering-vocabulary）、待读 1、不适用 2（animate-expo、ask-sonner）。理论上全能做到：缺的 4 个里，两个是新测量，两个是知识整理；其余都是现有能力换成一件事一个命令。
