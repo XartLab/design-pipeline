@@ -61,6 +61,7 @@ job, measured layout, states that keep their place).
 | `geospatial-3d` | CesiumJS/MapLibre | Maps, terrain, globes, tiles, spatial coordinates |
 | `gpu-shader` | WebGPU/WGSL | Compute, custom materials, procedural/post effects |
 | `narrative-game-ui` | semantic DOM / existing engine | Dialogue, choices, backlog, save/load, skip/auto |
+| `vector-animation` | Rive / Lottie on ThorVG / Velato | Authored timeline or state-driven vector animation with data binding; effect reach per runtime in `render-runtimes.json` |
 
 ## Support And Trust
 

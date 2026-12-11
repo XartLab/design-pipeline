@@ -1,6 +1,6 @@
 {
   "schema": "design-pipeline.graphics-runtime-catalog.v2",
-  "updatedAt": "2026-08-13",
+  "updatedAt": "2026-12-12",
   "principles": [
     "Select a capability family before selecting a library.",
     "Preserve the target repository's accepted runtime when it satisfies the design contract.",
@@ -18,19 +18,21 @@
     {"id":"game-engine-3d","name":"3D game and simulation engine","useWhen":"Physics, animation graphs, scene tooling, input, audio, entities, or simulation lifecycle require an integrated engine.","defaultSurface":"WebGL or WebGPU with DOM overlay"},
     {"id":"geospatial-3d","name":"Geospatial and globe rendering","useWhen":"Maps, terrain, globes, tiles, coordinates, or large geospatial datasets are primary.","defaultSurface":"WebGL or WebGPU with semantic controls"},
     {"id":"gpu-shader","name":"GPU and shader effects","useWhen":"Custom material, compute, post-processing, particles, or procedural imagery requires WGSL, GLSL, or a shader graph.","defaultSurface":"WebGPU or WebGL"},
-    {"id":"narrative-game-ui","name":"Narrative and Galgame UI","useWhen":"Dialogue, choices, backlog, save/load, skip, auto-play, character layers, CG, localization, and input history form the product loop.","defaultSurface":"Semantic DOM overlay plus optional 2D scene"}
+    {"id":"narrative-game-ui","name":"Narrative and Galgame UI","useWhen":"Dialogue, choices, backlog, save/load, skip, auto-play, character layers, CG, localization, and input history form the product loop.","defaultSurface":"Semantic DOM overlay plus optional 2D scene"},
+    {"id":"vector-animation","name":"Vector animation","useWhen":"Designed timeline or state-driven vector animation (icons, HUD pieces, illustrations, entrances) is authored in a tool and played by a runtime, with data or state driving it.","defaultSurface":"Canvas, WebGL, or WebGPU with semantic DOM controls"}
   ],
   "routes": [
     {"family":"semantic-ui","adapterIds":["dom-css-waapi"]},
     {"family":"vector-data","adapterIds":["svg-d3","reflex-xy","apache-echarts"]},
     {"family":"canvas-editor-2d","adapterIds":["canvas-2d","konva","fabricjs"]},
-    {"family":"scene-renderer-2d","adapterIds":["pixijs-v8"]},
+    {"family":"scene-renderer-2d","adapterIds":["pixijs-v8","vello"]},
     {"family":"game-engine-2d","adapterIds":["phaser-v4","phaser-game-agent-mcp","phaser4-community-skill-pack"]},
-    {"family":"fixed-camera-cinematic-3d","adapterIds":["threejs-fixed-camera"]},
+    {"family":"fixed-camera-cinematic-3d","adapterIds":["threejs-fixed-camera","blender2dkits"]},
     {"family":"scene-renderer-3d","adapterIds":["threejs","react-three-fiber","threejs-webgpu-skill-pack"]},
     {"family":"game-engine-3d","adapterIds":["babylonjs","playcanvas"]},
     {"family":"geospatial-3d","adapterIds":["cesiumjs","maplibre-gl-js"]},
-    {"family":"gpu-shader","adapterIds":["webgpu-wgsl"]},
-    {"family":"narrative-game-ui","adapterIds":["narrative-dom-runtime","monogatari"]}
+    {"family":"gpu-shader","adapterIds":["webgpu-wgsl","webgl2-glsl","wgpu"]},
+    {"family":"narrative-game-ui","adapterIds":["narrative-dom-runtime","monogatari"]},
+    {"family":"vector-animation","adapterIds":["rive-runtime","lottie-thorvg","velato"]}
   ]
 }

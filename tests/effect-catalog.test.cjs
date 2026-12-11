@@ -48,39 +48,46 @@ test("every catalog effect is classified and every native claim names a catalog 
     assert.ok(effect.needs.length > 0, id);
     for (const need of effect.needs) assert.ok(needs.has(need), `${id}: ${need}`);
   }
+  const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill", "references", "adapter-registry.json"), "utf8"));
+  const adapters = new Set(registry.adapters.map((adapter) => adapter.id));
+  const seen = new Set();
   for (const runtime of matrix.runtimes) {
-    for (const id of [...runtime.native, ...runtime.composed]) assert.ok(ids.includes(id), `${runtime.id}: ${id}`);
-    for (const need of runtime.program) assert.ok(needs.has(need), `${runtime.id}: ${need}`);
-    if (runtime.native.length && runtime.id !== "blender2dkits") assert.ok(runtime.sources.length > 0, `${runtime.id} cites no source`);
+    assert.ok(adapters.has(runtime.adapter), `${runtime.adapter} is not in adapter-registry.json`);
+    assert.ok(!seen.has(runtime.adapter), `duplicate ${runtime.adapter}`);
+    seen.add(runtime.adapter);
+    assert.deepEqual(Object.keys(runtime).sort(), ["adapter", "composed", "native", "notes", "program", "sources"], `${runtime.adapter} carries facts the registry owns`);
+    for (const id of [...runtime.native, ...runtime.composed]) assert.ok(ids.includes(id), `${runtime.adapter}: ${id}`);
+    for (const need of runtime.program) assert.ok(needs.has(need), `${runtime.adapter}: ${need}`);
+    if (runtime.native.length && runtime.adapter !== "blender2dkits") assert.ok(runtime.sources.length > 0, `${runtime.adapter} cites no source`);
   }
 });
 
 test("resolution follows native, composed, shader, bake", () => {
-  assert.equal(resolve("blur", "css", data), "native");
-  assert.equal(resolve("linear_wipe", "css", data), "composed");
-  assert.equal(resolve("glow", "rive", data), "native");
+  assert.equal(resolve("blur", "dom-css-waapi", data), "native");
+  assert.equal(resolve("linear_wipe", "dom-css-waapi", data), "composed");
+  assert.equal(resolve("glow", "rive-runtime", data), "native");
   assert.equal(resolve("duotone", "lottie-thorvg", data), "native");
   assert.equal(resolve("chromatic_aberration", "vello", data), "bake");
-  assert.equal(resolve("pixel_sort", "webgl2", data), "bake");
-  assert.equal(resolve("pixel_sort", "webgpu", data), "shader");
-  assert.equal(resolve("chromatic_aberration", "rive+wgpu", data), "shader");
-  assert.equal(resolve("glow", "rive+wgpu", data), "native");
+  assert.equal(resolve("pixel_sort", "webgl2-glsl", data), "bake");
+  assert.equal(resolve("pixel_sort", "webgpu-wgsl", data), "shader");
+  assert.equal(resolve("chromatic_aberration", "rive-runtime+wgpu", data), "shader");
+  assert.equal(resolve("glow", "rive-runtime+wgpu", data), "native");
   assert.throws(() => resolve("glow", "flash", data), /unknown runtime/);
-  assert.throws(() => resolve("sparkle", "css", data), /unknown effect/);
+  assert.throws(() => resolve("sparkle", "dom-css-waapi", data), /unknown effect/);
 });
 
 test("every effect resolves on every runtime, and the offline toolkit has all of them", () => {
-  const rows = plan(ids, matrix.runtimes.map((runtime) => runtime.id), data);
+  const rows = plan(ids, matrix.runtimes.map((runtime) => runtime.adapter), data);
   for (const row of rows) {
     assert.equal(LEVELS.reduce((sum, level) => sum + row.counts[level], 0), ids.length, row.runtime);
   }
   assert.equal(rows.find((row) => row.runtime === "blender2dkits").counts.native, ids.length);
-  assert.equal(rows.find((row) => row.runtime === "webgpu").counts.bake, 0);
+  assert.equal(rows.find((row) => row.runtime === "webgpu-wgsl").counts.bake, 0);
 });
 
 test("the CLI resolves a stack and rejects an unknown option", () => {
   const cli = path.join(repoRoot, "skill", "scripts", "effect-runtime.cjs");
-  const ok = spawnSync(process.execPath, [cli, "--effects", "glow,blur", "--runtimes", "rive+wgpu", "--json"], { encoding: "utf8" });
+  const ok = spawnSync(process.execPath, [cli, "--effects", "glow,blur", "--runtimes", "rive-runtime+wgpu", "--json"], { encoding: "utf8" });
   assert.equal(ok.status, 0, ok.stderr);
   assert.deepEqual(JSON.parse(ok.stdout).rows[0].cells, { glow: "native", blur: "shader" });
   const bad = spawnSync(process.execPath, [cli, "--colour"], { encoding: "utf8" });
