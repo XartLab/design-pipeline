@@ -33,6 +33,7 @@ reference read up front. Run `doctor` only when a command reports a missing tool
 | 4 Full | Large shared work | `next --tier full`: adds the OpenSpec change | |
 
 A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over.
+One job by name: the plugin commands in `commands/` (`/design-pipeline:<name>`, listed in `commands/commands.json`) each open only what that job needs.
 Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
 
 ## Route the task

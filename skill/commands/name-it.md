@@ -1,0 +1,23 @@
+---
+description: "The exact word for an effect described loosely, so the next prompt can use it."
+argument-hint: "<describe the effect>"
+---
+
+<!-- Generated from commands.json by scripts/build-commands.cjs. Edit the JSON, not this file. -->
+
+The exact word for an effect described loosely, so the next prompt can use it.
+
+Request: $ARGUMENTS
+
+Deliver: The term, a one-line definition and a prompt that uses it.
+
+Judged job: say which findings are judgment; nothing here is measured.
+
+Steps:
+
+1. Read the matching section of `designer-pipeline skill --reference motion-vocabulary`.
+2. Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line.
+
+The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.
+
+Note: Motion terms only for now; visual and engineering vocabularies are planned.
