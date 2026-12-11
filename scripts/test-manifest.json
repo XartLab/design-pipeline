@@ -6,6 +6,7 @@
     "commands.test.cjs",
     "interrupt.test.cjs",
     "shift.test.cjs",
+    "interaction-page.test.cjs",
     "font-catalog.test.cjs",
     "gepa-runtime.test.cjs",
     "reference-analysis-entry.test.cjs",

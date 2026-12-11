@@ -6,5 +6,6 @@
 - [x] 3.1 `tests/commands.test.cjs`, registered in `scripts/test-manifest.json`; `commands/commands.json` in package resources.
 - [x] 4.1a `verify interrupt` (interrupt-core.cjs, capture-interrupt.cjs, three fixtures, tests/interrupt.test.cjs).
 - [x] 4.1b `shift` measurement.
+- [x] 4.1c `--page` entry for `measure` and `break` (no hand-written probe).
 - [ ] 4.2 One-sentence entry for `break` and `measure` (no hand-written probe).
 - [ ] 4.3 One ablation per command; record the result in `commands.json`.

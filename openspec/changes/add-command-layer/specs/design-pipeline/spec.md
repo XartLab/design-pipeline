@@ -71,3 +71,17 @@ The package SHALL ship one plugin command per built entry in `commands/commands.
 
 - **WHEN** `--frames <dir>` is given
 - **THEN** the screen just before and just after each shift SHALL be saved and linked from that shift.
+
+### Requirement: A page is audited without a hand-written probe
+
+`verify interaction --page <file.html>` SHALL write an audit probe next to the page, at 1280 and 390 wide, with the stress pass when `--stress` is given, and run it as `--probe` would, recording the gate for the page's directory.
+
+#### Scenario: Fonts come from DESIGN.md or the caller
+
+- **WHEN** `--fonts` is not given
+- **THEN** the families SHALL be read from DESIGN.md `fontFamily` tokens in the page's directory or above it inside `--root`, and the command SHALL fail with a fix naming `--fonts` when there are none.
+
+#### Scenario: A hand-written probe is kept
+
+- **WHEN** `interaction.<page>.json` exists and was not written by `--page`
+- **THEN** the command SHALL fail with `OUTPUT_COLLISION` and leave the file unchanged.
