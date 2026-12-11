@@ -46,7 +46,7 @@ const SAMPLER = () => {
     };
     tick();
   });
-  for (const type of ["pointerdown", "pointerout"]) window.addEventListener(type, () => window.__dpInt.input.push(performance.now()), true);
+  for (const type of ["pointerdown", "pointerout", "keydown"]) window.addEventListener(type, () => window.__dpInt.input.push(performance.now()), true);
   window.__dpIntStart = () => {
     const s = window.__dpInt;
     const fresh = document.getAnimations().filter((a) => !s.pre.has(a) && a.effect && a.effect.target);
@@ -101,8 +101,10 @@ async function act(page, key, action, reverse) {
   if (!handle) return false;
   const box = await handle.boundingBox();
   if (!box) return false;
-  if (action === "hover") await page.mouse.move(reverse ? 1 : box.x + box.width / 2, reverse ? 1 : box.y + box.height / 2);
-  else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  if (action === "hover") await page.mouse.move(reverse ? 1 : x, reverse ? 1 : y);
+  else if (reverse && !(await handle.evaluate((el, px, py) => el.contains(document.elementFromPoint(px, py)), x, y))) await page.keyboard.press("Escape");
+  else await page.mouse.click(x, y);
   return true;
 }
 
@@ -185,7 +187,7 @@ async function measure(opts) {
       for (let i = 0; i < n; i++) {
         const opened = full.frames[fullEnd].els[i] || full.frames.find((f) => f.els[i])?.els[i] || { x: 0, y: 0, w: 0, h: 0, opacity: 0 };
         const pick = (f) => f.els[i] || { ...opened, opacity: 0 };
-        const start = pick(full.frames[0]), end = pick(full.frames[fullEnd]), back = pick(full.frames.at(-1));
+        const start = pick(full.frames[0]), end = pick(full.frames[fullEnd]), back = full.frames.at(-1).els[i] || start;
         const span = Math.max(Math.hypot(end.x - start.x, end.y - start.y), Math.abs(end.w - start.w), Math.abs(end.h - start.h), Math.abs(end.opacity - start.opacity) * 100);
         const returned = Math.max(Math.hypot(back.x - start.x, back.y - start.y), Math.abs(back.w - start.w), Math.abs(back.h - start.h), Math.abs(back.opacity - start.opacity) * 100);
         if (span > 1 && returned > span * 0.5) { results.push({ trigger: cand.label, action: cand.action, element: i, status: "one-way", reason: "repeating the action does not undo it (a tab or radio, not a toggle); nothing to interrupt" }); continue; }
