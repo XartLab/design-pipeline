@@ -1604,7 +1604,7 @@ test("real browser verification binds the page it opened rather than another wor
     initState(dir, { deliverable: "web", tier: "quick" });
     toComponents(dir);
     prepareWebComponents(dir);
-    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
+    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><head><title>Page binding</title><link rel="icon" href="data:,"></head><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
     touch(dir, "index.html", html);
     touch(dir, "other.html", html);
     // A real static click records the visited surface; this does not claim a motion response. The
