@@ -63,6 +63,8 @@ const UI_SETUP = {
   "base-ui": () => "npm install @base-ui-components/react",
   "ark-ui": (framework) => `npm install @ark-ui/${framework}`,
   "react-aria": () => "npm install react-aria-components",
+  primereact: () => "npm install primereact",
+  flowbite: () => "npm install flowbite",
 };
 
 function validateDecision(decision) {
