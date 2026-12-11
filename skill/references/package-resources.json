@@ -1569,6 +1569,11 @@
     "tools/product-feedback/product-feedback.cjs",
     "tools/scale-model/scale-model.cjs",
     "references/scales.json",
-    "references/math-first-rules.md"
+    "references/math-first-rules.md",
+    "commands/commands.json",
+    "scripts/interrupt-core.cjs",
+    "scripts/capture-interrupt.cjs",
+    "scripts/shift-core.cjs",
+    "scripts/capture-shift.cjs"
   ]
 }

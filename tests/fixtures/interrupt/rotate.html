@@ -1,0 +1,7 @@
+<!doctype html><html><head><style>
+button{margin:40px;font:16px sans-serif;display:flex;gap:8px;align-items:center}
+.chev{width:40px;height:12px;background:#333;transition:transform 400ms ease}
+button[aria-expanded=true] .chev{transform:rotate(180deg)}
+</style></head><body>
+<button aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">Toggle <span class="chev"></span></button>
+</body></html>

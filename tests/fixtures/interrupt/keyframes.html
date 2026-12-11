@@ -1,0 +1,11 @@
+<!doctype html><html><head><style>
+body{margin:0;font:16px sans-serif}
+#p{position:absolute;top:80px;left:40px;width:200px;height:120px;background:#333;opacity:0;transform:translateY(40px)}
+#p.open{opacity:1;transform:none;animation:in 400ms ease-out}
+#p.closing{animation:out 400ms ease-in forwards}
+@keyframes in{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(40px)}}
+</style></head><body>
+<button id="b" aria-expanded="false">Toggle</button><div id="p"></div>
+<script>b.onclick=()=>{if(p.classList.contains('open')){p.classList.remove('open');p.classList.add('closing');b.setAttribute('aria-expanded','false')}else{p.classList.remove('closing');p.classList.add('open');b.setAttribute('aria-expanded','true')}}</script>
+</body></html>
