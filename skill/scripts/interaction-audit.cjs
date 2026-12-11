@@ -97,6 +97,8 @@ const AUDIT_CODES = Object.freeze([
   "audit.touch-hover",
   "audit.transition-continuity",
   "audit.metamorphic",
+  "audit.page-metadata",
+  "audit.share-card",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -122,6 +124,7 @@ const DECLARATIONS = Object.freeze({
   "audit.touch-hover": "declare.touch",
   "audit.transition-continuity": "declare.transitions",
   "audit.metamorphic": "declare.metamorphic",
+  "audit.share-card": "declare.metadata",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -147,7 +150,7 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -209,6 +212,7 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.last-line": "Declare the headings whose last line must not be an orphan in declare.headings as {\"selector\", \"minLastLineChars\"}; the minimum is the owner's number and has no default.",
   "audit.touch-hover": "Declare the controls whose hover must be for a mouse only in declare.touch as {\"selector\", \"expectTapHighlight\": \"none\"}; expectTapHighlight is optional.",
   "audit.transition-continuity": "Declare the state changes whose motion must be continuous in declare.transitions as {\"trigger\", \"action\": \"click\" | \"hover\" | \"focus\", \"target\", \"neighbours\": [selectors], \"maxStepPx\"}; maxStepPx, the largest step a neighbour may take between two of the 20 sampled moments, is the owner's number and has no default. endShiftPx, anchor with originMaxPx, requireEaseOut, and reverse with retrace (a tolerance in px) switch further measurements on.",
+  "audit.share-card": "Declare that the page is meant to be shared in declare.metadata as {\"shareable\": true}; the check then requires its description, absolute canonical, Open Graph and Twitter card fields and an apple-touch-icon.",
   "audit.metamorphic": "Declare the relations a page must keep against itself in declare.metamorphic as {\"relation\": \"theme-invariant\", \"selector\", \"attribute\", \"values\": [two or more]}, {\"relation\": \"idempotent\", \"selector\"}, {\"relation\": \"text-fits\", \"selector\", \"texts\": [strings], \"container\"} or {\"relation\": \"density-ordered\", \"selector\", \"attribute\", \"values\": [most compact first], \"metric\": \"height\" | \"gap\" | \"padding\"}; the attribute values and the texts are the probe's own, and the audit invents none.",
   "audit.scale-adherence": "Declare the scale a property must sit on in declare.scales as {\"property\": \"font-size\" | \"gap\" | \"padding\" | \"border-radius\" | \"transition-duration\", \"values\": [steps in px, or ms for durations], \"tolerance\", \"selector\"}; tolerance and selector are optional, and no scale is assumed.",
 });
@@ -343,6 +347,13 @@ function validateAuditProbe(probe, context = {}) {
         });
       }
       if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
+      if (Object.hasOwn(declare, "metadata")) {
+        if (!isObject(declare.metadata)) error(".declare.metadata", "must be { \"shareable\": true }");
+        else {
+          unknown(declare.metadata, ["shareable"], ".declare.metadata");
+          if (declare.metadata.shareable !== true) error(".declare.metadata.shareable", "must be true: omit declare.metadata for a page that is not shared");
+        }
+      }
       if (Object.hasOwn(declare, "feedbackEntry")) {
         const entry = declare.feedbackEntry;
         if (!isObject(entry)) error(".declare.feedbackEntry", "must be { \"selector\", \"panel\" }");
@@ -544,6 +555,7 @@ function auditOptions(probe) {
       wrapText: (Array.isArray(declare.wrapText) ? declare.wrapText : []).map(({ selector, expect }) => ({ selector, expect })),
       headings: (Array.isArray(declare.headings) ? declare.headings : []).map(({ selector, minLastLineChars }) => ({ selector, minLastLineChars })),
       touch: (Array.isArray(declare.touch) ? declare.touch : []).map(({ selector, expectTapHighlight }) => ({ selector, expectTapHighlight: expectTapHighlight ?? null })),
+      metadata: isObject(declare.metadata) ? { shareable: declare.metadata.shareable === true } : null,
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -592,9 +604,9 @@ async function auditPage(options, pass) {
     "audit.content-clipping", "audit.content-overflow", "audit.target-size", "audit.control-gap", "audit.control-inset",
     "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height",
     "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence",
-    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic",
+    "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card",
   ];
-  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic"];
+  const OPTIONAL = ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card"];
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
   const MAX_ITEMS = 100;
   const MAX_ELEMENTS = 5000;
@@ -686,6 +698,16 @@ async function auditPage(options, pass) {
     metamorphicDensity: "Make every step roomier than the one before: the height, gap and padding at a more compact density must not exceed those at a roomier one, so list the densities from most compact to most roomy and set the tokens in that order.",
     metamorphicDensityUnread: "Make the value readable in every density: a gap needs display: flex or grid, or a length in px, and an element must have a computed value in each declared density.",
     metamorphicHidden: "Declare an element that is visible: text-fits reads boxes, and an element with no box has nothing to fit.",
+    metaTitle: "Give the page one <title> element with the page's name in its text; a blank or repeated title leaves a tab, a history entry and a search result unnamed.",
+    metaDuplicate: "Keep one tag of this kind in the head: remove the copy a framework or template adds, so the page has one source of its metadata.",
+    metaPlain: "Write the description as plain text: no tags or markup, only the sentence that should appear under the title.",
+    metaCanonical: "Give the canonical link a non-blank href: the preferred URL of this page.",
+    metaJsonLd: "Fix the JSON-LD script so it parses as JSON (quotes, commas, no trailing comma), and keep it to facts the page shows.",
+    metaIcon: "Add <link rel=\"icon\" href=\"...\"> to the head with a path that stays the same between releases.",
+    shareField: "Add the tag to the head with a non-blank content: a page that is shared needs its description, canonical, og:title, og:description, og:type, og:image, og:url and twitter:card.",
+    shareAbsolute: "Write the URL in full, from https://: a relative path cannot be read by the site that renders the card.",
+    shareUrl: "Make og:url the same URL as the canonical link, so every share points at the preferred address.",
+    shareTouchIcon: "Add <link rel=\"apple-touch-icon\" href=\"...\"> with a 180 by 180 image, for the home screen on iOS.",
     entryPanel: "Ask for one thing first: keep at most one required control in the panel (what went wrong) and make every other field optional.",
     motionBlur: "Run the blur once, for a short effect, and stop. For a lasting glow, blur the layer once and animate its opacity.",
   };
@@ -1799,6 +1821,72 @@ async function auditPage(options, pass) {
     headingLevels.checked += 1;
     if (previous && level > previous.level + 1) failed("audit.heading-levels", el, { expected: `level ${previous.level + 1} or less after the level ${previous.level} heading ${selectorOf(previous.el)}`, actual: `level ${level}`, message: `the heading outline skips from level ${previous.level} to level ${level}`, fix: FIX.headingLevel, related: previous.el });
     previous = { el, level };
+  }
+
+  // ---- page metadata: the rendered head. Reads attributes only; it makes no request, so icon files,
+  // card images and manifests are not fetched.
+  const pageMetadata = checks["audit.page-metadata"];
+  const shareCard = checks["audit.share-card"];
+  {
+    const meta = (name) => [...document.querySelectorAll("meta")].filter((tag) => (tag.getAttribute("name") || "").toLowerCase() === name || (tag.getAttribute("property") || "").toLowerCase() === name);
+    const links = (rel) => [...document.querySelectorAll("link[rel]")].filter((tag) => tag.getAttribute("rel").toLowerCase().split(/\s+/).includes(rel));
+    const text = (value) => (value || "").trim();
+    const absolute = (value) => { try { const parsed = new URL(value); return /^https?:$/.test(parsed.protocol) && Boolean(parsed.hostname); } catch { return false; } };
+    const normalise = (value) => { try { return new URL(value).href; } catch { return value; } };
+    // An SVG <title> is an accessible name, not the page title: only HTML-namespace titles count.
+    const titles = [...document.querySelectorAll("title")].filter((title) => title.namespaceURI === "http://www.w3.org/1999/xhtml");
+    pageMetadata.checked += 1;
+    if (titles.length === 0 || !text(titles[0].textContent)) failed("audit.page-metadata", titles[0] || document.head, { selector: titles[0] ? undefined : "head", expected: "one <title> with text", actual: titles.length ? "an empty <title>" : "no <title>", message: titles.length ? "the page title is empty" : "the page has no title", fix: FIX.metaTitle });
+    else if (titles.length > 1) failed("audit.page-metadata", titles[1], { expected: "one <title>", actual: titles.map((title) => JSON.stringify(text(title.textContent))).join(", "), message: `the page has ${titles.length} titles`, fix: FIX.metaTitle });
+    const once = (what, tags, fix) => {
+      pageMetadata.checked += 1;
+      if (tags.length > 1) failed("audit.page-metadata", tags[1], { expected: `one ${what}`, actual: tags.map((tag) => JSON.stringify(tag.getAttribute("content") ?? tag.getAttribute("href") ?? "")).join(", "), message: `the head has ${tags.length} ${what} tags`, fix });
+    };
+    const descriptions = meta("description").filter((tag) => (tag.getAttribute("name") || "").toLowerCase() === "description");
+    const canonicals = links("canonical");
+    once("meta description", descriptions, FIX.metaDuplicate);
+    once("canonical link", canonicals, FIX.metaDuplicate);
+    once("meta robots", meta("robots"), FIX.metaDuplicate);
+    for (const tag of descriptions.slice(0, 1)) {
+      pageMetadata.checked += 1;
+      const content = tag.getAttribute("content") || "";
+      if (!text(content)) failed("audit.page-metadata", tag, { expected: "a description with text", actual: "an empty description", message: "the meta description is empty", fix: FIX.metaPlain });
+      else if (/[<>]/.test(content)) failed("audit.page-metadata", tag, { expected: "plain text", actual: JSON.stringify(content.slice(0, 80)), message: "the meta description holds markup", fix: FIX.metaPlain });
+    }
+    for (const tag of canonicals.slice(0, 1)) {
+      pageMetadata.checked += 1;
+      if (!text(tag.getAttribute("href"))) failed("audit.page-metadata", tag, { expected: "a canonical href", actual: "an empty href", message: "the canonical link has no URL", fix: FIX.metaCanonical });
+    }
+    for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+      pageMetadata.checked += 1;
+      try { JSON.parse(script.textContent); } catch (parseError) { failed("audit.page-metadata", script, { expected: "JSON-LD that parses", actual: String(parseError.message).slice(0, 120), message: "a JSON-LD script is not valid JSON", fix: FIX.metaJsonLd }); }
+    }
+    pageMetadata.checked += 1;
+    if (!links("icon").some((tag) => text(tag.getAttribute("href")))) failed("audit.page-metadata", document.head, { selector: "head", expected: "a link rel=icon with an href", actual: "no icon link", message: "the head has no favicon link", fix: FIX.metaIcon });
+
+    shareCard.declared = declare.metadata !== null && declare.metadata.shareable === true;
+    if (shareCard.declared) {
+      const field = (what, name, tags) => {
+        shareCard.checked += 1;
+        const value = text(tags[0] && (tags[0].getAttribute("content") ?? tags[0].getAttribute("href")));
+        if (!value) failed("audit.share-card", tags[0] || document.head, { selector: tags[0] ? undefined : "head", expected: `${what} with a value`, actual: tags[0] ? `an empty ${what}` : `no ${what}`, message: `a shared page has no ${what}`, fix: FIX.shareField });
+        else if (tags.length > 1) failed("audit.share-card", tags[1], { expected: `one ${what}`, actual: tags.map((tag) => JSON.stringify(tag.getAttribute("content") ?? tag.getAttribute("href") ?? "")).join(", "), message: `the head has ${tags.length} ${what} tags`, fix: FIX.metaDuplicate });
+        return value;
+      };
+      field("meta description", "description", meta("description").filter((tag) => (tag.getAttribute("name") || "").toLowerCase() === "description"));
+      const canonical = field("canonical link", "canonical", links("canonical"));
+      for (const name of ["og:title", "og:description", "og:type"]) field(name, name, meta(name));
+      const image = field("og:image", "og:image", meta("og:image"));
+      const url = field("og:url", "og:url", meta("og:url"));
+      field("twitter:card", "twitter:card", meta("twitter:card"));
+      field("apple-touch-icon link", "apple-touch-icon", links("apple-touch-icon"));
+      for (const [what, value, tag] of [["canonical link", canonical, links("canonical")[0]], ["og:image", image, meta("og:image")[0]], ["og:url", url, meta("og:url")[0]]]) {
+        shareCard.checked += 1;
+        if (value && !absolute(value)) failed("audit.share-card", tag, { expected: "an absolute http(s) URL", actual: JSON.stringify(value), message: `the ${what} is not an absolute URL`, fix: FIX.shareAbsolute });
+      }
+      shareCard.checked += 1;
+      if (absolute(canonical) && absolute(url) && normalise(canonical) !== normalise(url)) failed("audit.share-card", meta("og:url")[0], { expected: `og:url equal to the canonical ${canonical}`, actual: JSON.stringify(url), message: "og:url differs from the canonical link", fix: FIX.shareUrl });
+    }
   }
 
   // ---- reduced motion: the reduce pass's snapshot against this page as normally rendered

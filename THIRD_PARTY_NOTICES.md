@@ -1178,6 +1178,25 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   Government works, public domain; reproduced as halftones, duotones or a photocopy through `materials
   process`. Credited "Imagery: NASA. Not endorsed by NASA."; NASA insignia, logotype and seal are not used.
 
+## nutlope/hallmark and blender2dkits OneShot cut-in methods (distilled, not distributed)
+
+Change `distill-hallmark-and-cutin-methods` restates design mechanisms from two public repositories in
+this repository's own words and structure. No prompt text, code, theme, photo list or other asset is
+copied or distributed (`codeCopied: false`); what landed where is in
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`.
+
+- Source: https://github.com/nutlope/hallmark, reviewed commit
+  `04977e15f3dfd6ee4b74c887dac3eb52665d6c92`, MIT, Copyright (c) 2026 Hallmark contributors. Record:
+  `skill/references/hallmark.md` (every Floor item mapped; invented proof and redesign wiring became
+  rubric rules; hero first, material inventory, job placement and mirror test joined existing guides).
+- Source: https://github.com/2233admin/blender-2d-kits-beta (`blender2dkits/workflows/oneshot_cutin`
+  and `oneshot-studio/skills/oneshot-cutin/references`), reviewed commit
+  `6faf9e93afd9b361fb96353de7bb897e2844d718`, GPL-3.0-or-later. Only ideas are used (the
+  covered-relationship test, preview-to-build comparison, the 320 px read, layered-motion failure
+  shapes); none of its text or code is in this repository.
+
+Neither upstream sponsors or has reviewed this project.
+
 ## blender-2d-kits-beta effect catalog (imported data)
 
 Change `effect-catalog-runtime-matrix` imports the effect list and the After Effects / Fusion / DaVinci
@@ -1189,4 +1208,3 @@ Resolve translation table of blender2dkits as data: `skill/references/effect-cat
 - The repository owner (2233admin) agreed on 2026-12-11 that the imported rows and the adapted contract in
   `skill/references/layer-scene-contract.md` are used here under this repository's MIT licence.
 - No Python, node group or other code of the toolkit is bundled or run.
-

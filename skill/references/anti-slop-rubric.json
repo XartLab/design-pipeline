@@ -1,7 +1,7 @@
 {
   "schema": "design-pipeline.anti-slop-rubric.v1",
-  "version": "1.0.0",
-  "updatedAt": "2026-07-19",
+  "version": "1.1.0",
+  "updatedAt": "2026-12-11",
   "policy": {
     "blockingSeverities": [
       "hard"
@@ -36,6 +36,15 @@
       "contentHash": "ddb259be8994bd83beaac0c70eaa0d199175c4b54e4200bed5b82c0ec1614e23",
       "intakeState": "accepted-optional",
       "usage": "Curated calibration only: two more current AI defaults and more template chrome, paraphrased into fashion-tell-advisory. The Apache-2.0 skill is vendored inert under vendor/gemini-frontend-design and mapped in references/gemini-frontend-design.md; its bans stay advisory."
+    },
+    {
+      "id": "hallmark",
+      "url": "https://github.com/nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/SKILL.md",
+      "observedAt": "2026-12-11T03:00:00.000Z",
+      "lastModified": "2026-11-11T11:56:04.000Z",
+      "contentHash": "25a1ff92d925b2389e8409f42fb8ad7e033fceca8b5d1f07ed4ca4c28da53dc3",
+      "intakeState": "accepted-optional",
+      "usage": "Curated concepts only: invented proof and redesign wiring became hard rules, four more template tells joined fashion-tell-advisory. The MIT skill is not bundled or executed; every Floor item is mapped in references/hallmark.md."
     }
   ],
   "rules": [
@@ -139,6 +148,40 @@
       "exceptionPolicy": "none",
       "sourceIds": [
         "pols-anti-slop-law"
+      ]
+    },
+    {
+      "id": "no-invented-proof",
+      "title": "Proof is supplied, not invented",
+      "category": "provenance",
+      "severity": "hard",
+      "appliesTo": [
+        "all"
+      ],
+      "principle": "Every metric, quote, testimonial, logo, award, rating and customer or case count on the surface traces to the owner's material or a cited source. Missing proof is left out rather than filled, and a stand-in picture is declared as a stand-in.",
+      "evidenceRequired": [
+        "A list of each proof element on the surface with its source, or a statement that the surface shows none."
+      ],
+      "exceptionPolicy": "none",
+      "sourceIds": [
+        "hallmark"
+      ]
+    },
+    {
+      "id": "redesign-keeps-wiring",
+      "title": "A redesign keeps the content and the wiring",
+      "category": "integrity",
+      "severity": "hard",
+      "appliesTo": [
+        "all"
+      ],
+      "principle": "A change that rebuilds, restyles or polishes an existing page keeps every link, form, field, handler, route, id, test hook, script and heading it had, unless the owner approved the drop. Terms, disclaimers and consent text are not reworded.",
+      "evidenceRequired": [
+        "A before record of the page's links, fields, handlers, ids, test hooks and headings compared with the result, each difference restored or listed as an approved drop; or not-applicable with the reason for a new surface."
+      ],
+      "exceptionPolicy": "none",
+      "sourceIds": [
+        "hallmark"
       ]
     },
     {
@@ -251,7 +294,7 @@
       "appliesTo": [
         "all"
       ],
-      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; dark slate with a neon purple glow; a display serif paired with a generic sans by reflex; broadsheet hairline columns; one uniform SaaS card kit; template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text, decorative chips over headings or images, decorative 01/02 numbering, fake LIVE or SCROLL cues, tracked-out all-caps micro labels, italic line-break headline splits). Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
+      "principle": "Named colors, fonts, punctuation, pills, cards, gradients, shadows, and familiar layout families require context rather than automatic rejection. Current AI defaults to name when prominent: warm cream with a clay accent; near-black with one acid accent; dark slate with a neon purple glow; a display serif paired with a generic sans by reflex; broadsheet hairline columns; one uniform SaaS card kit; template chrome (an eyebrow on every heading, middle-dot meta strings, monospace data labels, arrows on button text, decorative chips over headings or images, decorative 01/02 numbering, fake LIVE or SCROLL cues, tracked-out all-caps micro labels, italic line-break headline splits, one italic word inside a roman heading, decorative status dots, a hand-drawn browser or OS window around a screenshot, an email sign-up band closing every page); a purple-to-blue or purple-to-pink gradient, gradient text or cyan glow on dark. Where the brief leaves an axis free, a default there needs a stated reason; where the brief asks for it, it is a choice.",
       "evidenceRequired": [
         "Design rationale when a commonly criticized pattern is prominent."
       ],
@@ -259,7 +302,8 @@
       "sourceIds": [
         "pols-anti-slop-law",
         "anthropic-frontend-design",
-        "gemini-frontend-design"
+        "gemini-frontend-design",
+        "hallmark"
       ]
     }
   ]
