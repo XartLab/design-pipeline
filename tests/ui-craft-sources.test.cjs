@@ -11,7 +11,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const { canonicalTree } = require("../scripts/git-tree-snapshot.cjs");
-const { REVIEWED, SKILL_SETS, skillMetadata } = require("../scripts/import-ui-craft-sources.cjs");
+const { REVIEWED, SKILL_SETS, reviewedBoundary, reviewedScope, reviewedSkills, skillMetadata } = require("../scripts/import-ui-craft-sources.cjs");
 const { storedPath } = require("../skill/scripts/upstream-path.cjs");
 const { restoreUpstreamNames, storedTree, upstreamFilesIn } = require("./helpers/upstream-names.cjs");
 const { DATE, SHA1, TIME, lockedSource } = require("./helpers/locked-source.cjs");
@@ -20,12 +20,12 @@ const repoRoot = path.resolve(__dirname, "..");
 const skillRoot = path.join(repoRoot, "skill");
 const vendorRoot = path.join(skillRoot, "vendor");
 const GUIDES = ["references/ui-craft-sources.md", "references/react-doctor.md", ...Object.keys(SKILL_SETS).map(name => `references/${name}.md`)];
-const GUIDE_ANCHORS = ["emil-design-eng", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli", "react-doctor"];
+const GUIDE_ANCHORS = ["emil-design-eng", "emilkowalski-skills", "ui-perspective-shots", "make-interfaces-feel-better", "fixing-accessibility", "shadcn", "playwright-cli", "react-doctor"];
 const BOUNDARY = { mode: "built-in-reference-adaptation", installsUpstreamDependencies: false, executesUpstreamCommands: false, fetchesRemotePrompts: false, changesProjectRuntime: false };
 
-// A bundle holds exactly its scope at the locked upstream revision: the skill folder plus the listed
-// root files. The inventory follows upstream; the lock's treeSha256 pins the bytes.
-const inScope = (name, file) => file.startsWith(`skills/${REVIEWED[name].skill}/`) || REVIEWED[name].rootFiles.includes(file);
+// A bundle holds exactly its scope at the locked upstream revision: its skill folders and extra paths
+// plus the listed root files. The inventory follows upstream; the lock's treeSha256 pins the bytes.
+const inScope = (name, file) => reviewedScope(REVIEWED[name]).some(prefix => file.startsWith(prefix)) || REVIEWED[name].rootFiles.includes(file);
 
 function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8", windowsHide: true, env: { ...process.env, ...env }, maxBuffer: 64 * 1024 * 1024 });
@@ -107,7 +107,8 @@ function verifySnapshot(name, root) {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const upstream = path.join(root, "upstream");
   const locked = lockedSource(name);
-  const entry = `skills/${reviewed.skill}/SKILL.md`;
+  const skills = reviewedSkills(reviewed);
+  const skillEntries = skills.map(skill => `skills/${skill}/SKILL.md`);
   assert.deepEqual(fs.readdirSync(root).sort(), ["manifest.json", "upstream"]);
   assert.equal(manifest.schema, "design-pipeline.ui-craft-source.v1");
   assert.equal(manifest.name, name);
@@ -117,20 +118,21 @@ function verifySnapshot(name, root) {
   assert.match(manifest.source.committedAt, TIME);
   assert.equal(manifest.source.license, reviewed.license.spdx);
   assert.match(manifest.source.reviewedAt, DATE);
-  assert.deepEqual(manifest.source.scope, [`skills/${reviewed.skill}/**`, ...reviewed.rootFiles]);
+  assert.deepEqual(manifest.source.scope, [...reviewedScope(reviewed).map(prefix => `${prefix}**`), ...reviewed.rootFiles]);
   assert.match(manifest.source.contentHashScope, /^selected skill and root metadata: .*gitTree is the upstream repository root, not this scoped snapshot$/);
 
   const files = upstreamFilesIn(upstream);
   assert.deepEqual(files.filter(file => !inScope(name, file)), [], `${name} files outside its scope`);
-  for (const file of [entry, ...reviewed.rootFiles]) assert.ok(files.includes(file), `${name} lacks ${file}`);
+  for (const file of [...skillEntries, ...reviewed.rootFiles]) assert.ok(files.includes(file), `${name} lacks ${file}`);
   verifyObjects(manifest, upstream, files, locked);
   assert.deepEqual(manifest.snapshot.executableFiles, [], `${name} holds no executable file`);
 
-  const entryText = fs.readFileSync(path.join(upstream, storedPath(entry)), "utf8");
-  const metadata = skillMetadata(entryText);
-  assert.equal(metadata.name, reviewed.skill);
-  assert.ok(metadata.description.length > 20, name);
-  assert.deepEqual(manifest.skills, [{ name: reviewed.skill, path: `upstream/${entry}`, description: metadata.description }]);
+  assert.deepEqual(manifest.skills, skillEntries.map((entry, index) => {
+    const metadata = skillMetadata(fs.readFileSync(path.join(upstream, storedPath(entry)), "utf8"));
+    assert.equal(metadata.name, skills[index]);
+    assert.ok(metadata.description.length > 20, `${name} ${skills[index]}`);
+    return { name: skills[index], path: `upstream/${entry}`, description: metadata.description };
+  }));
 
   const license = reviewed.license;
   const text = fs.readFileSync(path.join(upstream, license.file), "utf8");
@@ -143,13 +145,15 @@ function verifySnapshot(name, root) {
     assert.deepEqual(manifest.licenses, [{ path: "upstream/LICENSE", license: "Apache-2.0", copyright: license.copyright, notice: "No NOTICE file exists at the reviewed revision." }]);
     assert.deepEqual(files.filter(file => /^notice(?:\.|$)/i.test(path.posix.basename(file))), []);
   }
-  assert.deepEqual(manifest.boundary, BOUNDARY);
+  assert.deepEqual(manifest.boundary, reviewedBoundary(reviewed));
   return manifest;
 }
 
-test("the four reviewed UI craft sources and the ibelick skill set are exactly the contracted bundles; React Doctor is not vendored", () => {
-  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "make-interfaces-feel-better", "shadcn", "playwright-cli"]);
+test("the six reviewed UI craft sources and the ibelick skill set are exactly the contracted bundles; React Doctor is not vendored", () => {
+  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "emilkowalski-skills", "ui-perspective-shots", "make-interfaces-feel-better", "shadcn", "playwright-cli"]);
   assert.deepEqual(Object.keys(SKILL_SETS), ["ibelick-skills"]);
+  // Only ui-perspective-shots runs upstream code, and only in a separate shots project.
+  assert.deepEqual(Object.keys(REVIEWED).filter(name => reviewedBoundary(REVIEWED[name]).executesUpstreamCommands), ["ui-perspective-shots"]);
   assert.equal(fs.existsSync(path.join(vendorRoot, "react-doctor")), false);
   // fixing-accessibility is one folder of the ibelick-skills bundle, not a bundle of its own.
   assert.equal(fs.existsSync(path.join(vendorRoot, "fixing-accessibility")), false);
@@ -158,7 +162,7 @@ test("the four reviewed UI craft sources and the ibelick skill set are exactly t
 
 // Each bundle with its verifier, the skill folder the integrity test corrupts and a root file it removes.
 const BUNDLES = [
-  ...Object.keys(REVIEWED).map(name => ({ name, verify: verifySnapshot, skill: REVIEWED[name].skill, rootFile: REVIEWED[name].rootFiles[0] })),
+  ...Object.keys(REVIEWED).map(name => ({ name, verify: verifySnapshot, skill: reviewedSkills(REVIEWED[name])[0], rootFile: REVIEWED[name].rootFiles[0] })),
   ...Object.keys(SKILL_SETS).map(name => ({
     name, verify: verifySkillSet, rootFile: SKILL_SETS[name].rootFiles[0],
     skill: JSON.parse(fs.readFileSync(path.join(vendorRoot, name, "manifest.json"), "utf8")).skills[0].name,

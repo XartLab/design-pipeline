@@ -783,6 +783,29 @@ MIT, Copyright (c) 2026 Emil Kowalski. The complete original license is
 `skill/vendor/emil-design-eng/upstream/LICENSE`. `skill/vendor/emil-design-eng/manifest.json`
 records the scoped original Git blobs and hashes.
 
+## emilkowalski/skills (emilkowalski-skills)
+
+The byte-preserved scoped snapshot under `skill/vendor/emilkowalski-skills/upstream/` is from
+https://github.com/emilkowalski/skills at reviewed commit
+`f2a50de0df80919bea4a498af1c7d2b38bce5ebf` (reviewed 2026-12-06). It retains fifteen web skills
+under `skills/<skill>/**`, the root `LICENSE`, `ui-cheatsheet.md` and `performance-cheatsheet.md`
+(25 files); `animate-expo`, `ask-emil`, `ask-sonner`, `write-swift` and the README are excluded.
+
+MIT, Copyright (c) 2026 Emil Kowalski. The complete original license is
+`skill/vendor/emilkowalski-skills/upstream/LICENSE`.
+
+## pritamux/ui-perspective-shots
+
+The byte-preserved scoped snapshot under `skill/vendor/ui-perspective-shots/upstream/` is from
+https://github.com/pritamux/ui-perspective-shots at reviewed commit
+`907a4b54cdb197972c0149c8451cc16f246dba58` (reviewed 2026-12-06). It retains
+`skills/ui-perspective-shots/**`, `examples/demo-project/**`, `examples/demo-app/**`, the root
+`LICENSE` and `README.md` (16 files); `media/` is excluded. Its kit runs in a separate shots
+project and installs `playwright-core` there; this package installs nothing.
+
+MIT, Copyright (c) 2026 Pritam Paul. The complete original license is
+`skill/vendor/ui-perspective-shots/upstream/LICENSE`.
+
 The motion vocabulary (`skill/references/motion-vocabulary.json`, its generated
 `motion-vocabulary/*` records in `skill/references/component-source-catalog.json`, the quoted answer
 format in `skill/references/motion-vocabulary.md` and the pinned list

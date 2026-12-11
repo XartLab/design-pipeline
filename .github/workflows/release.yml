@@ -81,6 +81,12 @@ jobs:
           PACKAGE_VERSION: ${{ steps.ver.outputs.version }}
           RELEASE_MODE: "1"
 
+      - name: Package the light skill
+        run: npm run package:skill -- --manifest skill-light/references/package-resources.json --output-root dist-light
+        env:
+          PACKAGE_VERSION: ${{ steps.ver.outputs.version }}
+          RELEASE_MODE: "1"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
@@ -93,5 +99,8 @@ jobs:
             dist/design-pipeline-skill.tgz
             dist/design-pipeline-skill.zip
             dist/checksums.txt
+            dist-light/design-pipeline-light-skill.tgz
+            dist-light/design-pipeline-light-skill.zip
+            dist-light/checksums-light.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -22,6 +22,8 @@ links: an upstream link to `SKILL.md` means the `UPSTREAM-SKILL.md` in the same 
 | `design-md/` | [Design-system examples](../references/design-md.md) | `manifest.json` |
 | `shadcnio-react-components/` | [Component reference catalog](../references/shadcnio-react-components.md) | `manifest.json` |
 | `emil-design-eng/` | [Interaction polish](../references/ui-craft-sources.md#emil-design-eng) | `manifest.json`, scoped snapshot hash |
+| `emilkowalski-skills/` | [Web animation and UI skills](../references/ui-craft-sources.md#emilkowalski-skills) | `manifest.json`, scoped snapshot hash |
+| `ui-perspective-shots/` | [Launch video and stills](../references/ui-craft-sources.md#ui-perspective-shots) | `manifest.json`, scoped snapshot hash |
 | `make-interfaces-feel-better/` | [Interface details](../references/ui-craft-sources.md#make-interfaces-feel-better) | `manifest.json`, scoped snapshot hash |
 | `ibelick-skills/` | [Taste capture, canvases, device frames, product photos and films, UI plans, accessibility](../references/ibelick-skills.md) | `manifest.json`, scoped snapshot hash |
 | `shadcn/` | [shadcn/ui component workflow](../references/ui-craft-sources.md#shadcn) | `manifest.json`, scoped snapshot hash |

@@ -1,0 +1,308 @@
+{
+  "schema": "design-pipeline.ui-craft-source.v1",
+  "name": "emilkowalski-skills",
+  "source": {
+    "repository": "https://github.com/emilkowalski/skills",
+    "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "gitTree": "e51512349298d1569888da6033643a1d56b03c95",
+    "committedAt": "2026-12-02T16:34:16+01:00",
+    "license": "MIT",
+    "reviewedAt": "2026-12-06",
+    "scope": [
+      "skills/animate/**",
+      "skills/animation-performance/**",
+      "skills/animation-vocabulary/**",
+      "skills/apple-design/**",
+      "skills/break-ui/**",
+      "skills/choreograph/**",
+      "skills/find-animation-opportunities/**",
+      "skills/gestures/**",
+      "skills/improve-animations/**",
+      "skills/learn-taste/**",
+      "skills/mobile-native/**",
+      "skills/pick-ui-library/**",
+      "skills/prototype/**",
+      "skills/remove-animations/**",
+      "skills/review-animations/**",
+      "LICENSE",
+      "ui-cheatsheet.md",
+      "performance-cheatsheet.md"
+    ],
+    "contentHashScope": "selected skill and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot"
+  },
+  "licenses": [
+    {
+      "path": "upstream/LICENSE",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Emil Kowalski"
+    }
+  ],
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 25,
+    "byteCount": 238253,
+    "treeSha256": "28e989c6da7fb510b97c5196405c8e788c546d7525ce325dcfa8fc7a6885d2a1",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "oid": "57b46f1fd11dc62351ea548104a88aa3f659c11b",
+        "size": 1070,
+        "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b"
+      },
+      {
+        "path": "performance-cheatsheet.md",
+        "mode": "100644",
+        "oid": "15f73d24a3b0e8a44d96d16d996719565b3ab7d5",
+        "size": 932,
+        "sha256": "814de0807d55bb2f21944eb5be33fafbc776817e4c1bed5503ab5243f0bc6cc0"
+      },
+      {
+        "path": "skills/animate/RECIPES.md",
+        "mode": "100644",
+        "oid": "20bc376c15b16541b1e45c94b60b23d73ab59656",
+        "size": 8060,
+        "sha256": "129cddcba35dedacd307ef2de7f2c71e6d23efd9c1756dde44168241207581f9"
+      },
+      {
+        "path": "skills/animate/SKILL.md",
+        "mode": "100644",
+        "oid": "69338805e0ea1c77d6f4c1987d516f46b1657819",
+        "size": 12122,
+        "sha256": "4ce49ea635ec175b45552bae070ea07b2d6aa5367047994250c1c095b71c8585"
+      },
+      {
+        "path": "skills/animation-performance/SKILL.md",
+        "mode": "100644",
+        "oid": "c7dd441dde8d597c877e851ed9f9601249351591",
+        "size": 14002,
+        "sha256": "6481e7a611b54c0d1d229ac3ac516c05648e63aa79de88c0a1bdc5ae2666ab80"
+      },
+      {
+        "path": "skills/animation-vocabulary/SKILL.md",
+        "mode": "100644",
+        "oid": "e976138ced9ba6e9ecc3d65236c9ec24b753d9c0",
+        "size": 13363,
+        "sha256": "42df33f1583483cc441fcd76693b3399148602705d2e9b8a26665d6b1951cd0b"
+      },
+      {
+        "path": "skills/apple-design/SKILL.md",
+        "mode": "100644",
+        "oid": "97ec82d4ef630ff7f6f2fd283dc04702a63fcea4",
+        "size": 22852,
+        "sha256": "7fbacf928637e136da6d475358d0639667a3637ba772f03f8e815bb4c0b86946"
+      },
+      {
+        "path": "skills/break-ui/CATALOG.md",
+        "mode": "100644",
+        "oid": "40e348ba2c469cb8e36768223e4b1c0dd135e4fd",
+        "size": 8215,
+        "sha256": "80522dcc81039bf317bce5adcb7b499e9d9da3c98952abb4dfb34ba6c1c32360"
+      },
+      {
+        "path": "skills/break-ui/SKILL.md",
+        "mode": "100644",
+        "oid": "52be42ffb02f252e889b8ac3a45b97d9f7a0c36c",
+        "size": 14660,
+        "sha256": "fb126d176f3b6bf7dfe71f2ae6620ab3dd81e6282c672a1801720055addfce18"
+      },
+      {
+        "path": "skills/choreograph/RECIPES.md",
+        "mode": "100644",
+        "oid": "35461d735091b12a97a52e7669df5c425b825e7f",
+        "size": 10079,
+        "sha256": "c256ff760f42d905b19f97becd2c0caaf40a95b41b49770c973281374c9600cf"
+      },
+      {
+        "path": "skills/choreograph/SKILL.md",
+        "mode": "100644",
+        "oid": "965f7b1ee991adbbc301401cf2f6f6890b247572",
+        "size": 15666,
+        "sha256": "0a6802bb2fd5a3993842d48332b8ab56ae5bab369ffa8700f85f6fcff56b8478"
+      },
+      {
+        "path": "skills/find-animation-opportunities/SKILL.md",
+        "mode": "100644",
+        "oid": "8a72a1931e82d21ae24cd00834f4f0aaebf58a60",
+        "size": 9884,
+        "sha256": "331479e0d867f90d637ef3ef1bdbbd38498d144ab493442afdfbc138abc751b4"
+      },
+      {
+        "path": "skills/gestures/SKILL.md",
+        "mode": "100644",
+        "oid": "94c0e891ff6dc4479eca3c5582b34b6d591d76dd",
+        "size": 9469,
+        "sha256": "a5eed4d371a44e9e1f530dd266d8ba047dafb6f1a5a4b17b1e4bd842a6c5ed9f"
+      },
+      {
+        "path": "skills/improve-animations/AUDIT.md",
+        "mode": "100644",
+        "oid": "bde2a512b062ca768c01a6b18fc65a42c531bb15",
+        "size": 8062,
+        "sha256": "90312d201cd8ce7dc8add4147570cd47cdb6c901e9980951d9f7b4851b738524"
+      },
+      {
+        "path": "skills/improve-animations/PLAN-TEMPLATE.md",
+        "mode": "100644",
+        "oid": "53fb58d5f17b3a5505a0110942a883db65c87ec3",
+        "size": 2915,
+        "sha256": "e25250c49937e183cca5bc42a057d9f5407a0cacd30d0aad1a4b6d59d7b2a844"
+      },
+      {
+        "path": "skills/improve-animations/SKILL.md",
+        "mode": "100644",
+        "oid": "fb85fcc8c1707010ac0c64250d8a56ed0a68fe2d",
+        "size": 8666,
+        "sha256": "632be90e04261192112571b05abd5708fbb846808a4a7780717ee206daa6c6f6"
+      },
+      {
+        "path": "skills/learn-taste/SKILL.md",
+        "mode": "100644",
+        "oid": "9ea9da36bf557e063723df8641ce6b56594170d4",
+        "size": 9251,
+        "sha256": "d624b8cd475eec24c5dc3f49b0380b56c8dab8399df11b92d7c9685aa8d4d33e"
+      },
+      {
+        "path": "skills/mobile-native/SKILL.md",
+        "mode": "100644",
+        "oid": "b97d73d9bd5f6b283b03588b852b7a2ad3764673",
+        "size": 16904,
+        "sha256": "705e267bc47ea61e4c6f94d121efeebdb994055f482673b8a72f4a0dd62f1968"
+      },
+      {
+        "path": "skills/pick-ui-library/SKILL.md",
+        "mode": "100644",
+        "oid": "0daa705dd8e988bebedbb9f5383667c421273c7e",
+        "size": 4726,
+        "sha256": "23dbdc242132eda133f2fc960267010b326de32351f2b571b8d7de98e396a60d"
+      },
+      {
+        "path": "skills/prototype/PICKER.md",
+        "mode": "100644",
+        "oid": "f61186257d9b9f7a4ccd672754be030de6e1aec4",
+        "size": 7705,
+        "sha256": "6c1d7a8d1f34dbc83a2e2068cd49f42107f1d02fb4e80369bb4e978d1e026b8d"
+      },
+      {
+        "path": "skills/prototype/SKILL.md",
+        "mode": "100644",
+        "oid": "56a648d217a8665f2acdf9d6f6a21bbfb5a325f3",
+        "size": 8095,
+        "sha256": "30def86c5a5a0794a954b2a046d24c847c7129f316d79892abff73d54d79adc0"
+      },
+      {
+        "path": "skills/remove-animations/SKILL.md",
+        "mode": "100644",
+        "oid": "ccd6070c53575a9e96995de805eee9ad7d81bc58",
+        "size": 11555,
+        "sha256": "228d98a3d05637f2ff8fc2d1c2bd88c14783c8c901105cac39a7ae24a4d3e408"
+      },
+      {
+        "path": "skills/review-animations/SKILL.md",
+        "mode": "100644",
+        "oid": "70bb73c016d0dafc28c03272a205cd97ece9f06d",
+        "size": 8309,
+        "sha256": "9ceb5072ce5d5e51b07efa60817c66d06fc6492b7900b44dff5ff0f8f7bcf188"
+      },
+      {
+        "path": "skills/review-animations/STANDARDS.md",
+        "mode": "100644",
+        "oid": "065db58d4331a93c8efe4ea4e9b5f62b599527dc",
+        "size": 10347,
+        "sha256": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+      },
+      {
+        "path": "ui-cheatsheet.md",
+        "mode": "100644",
+        "oid": "a5c803280b82f72dd11ed2136caaf0ea8c139a5c",
+        "size": 1344,
+        "sha256": "d5a23c3fa6e5f8b0ab5a44df406780112b8bd494b45c47e82ad72855a4d6b004"
+      }
+    ]
+  },
+  "skills": [
+    {
+      "name": "animate",
+      "path": "upstream/skills/animate/SKILL.md",
+      "description": "Build an animation from scratch, making the decisions in the order that determines whether it feels right — should it animate at all, what purpose, which tool, which properties, which curve and duration, how it interrupts, how it exits. Writes the implementation. Use when asked to animate something, add motion, make a component feel alive, or build a transition. For critiquing existing motion use review-animations; for auditing a whole codebase use improve-animations."
+    },
+    {
+      "name": "animation-performance",
+      "path": "upstream/skills/animation-performance/SKILL.md",
+      "description": "Keep web animations inside the frame budget — animate composite-only properties, keep motion off the main thread when the page is busy, and find the cause when an animation drops frames. Use when an animation is janky, choppy, stutters, or drops frames; when choosing which property to animate; when deciding between CSS and JS animation on performance grounds; or when reaching for `will-change` or GPU layers. For choosing easing, duration, or whether to animate at all use animate; for reviewing motion as a whole use review-animations."
+    },
+    {
+      "name": "animation-vocabulary",
+      "path": "upstream/skills/animation-vocabulary/SKILL.md",
+      "description": "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a popover opens\" → Pop in; \"the iOS rubber-band scroll\" → Rubber-banding). Use when the user asks \"what's it called when…\", or describes a motion effect without knowing its name and wants the right word to prompt an AI or designer with. For naming an effect, not designing or building one."
+    },
+    {
+      "name": "apple-design",
+      "path": "upstream/skills/apple-design/SKILL.md",
+      "description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces."
+    },
+    {
+      "name": "break-ui",
+      "path": "upstream/skills/break-ui/SKILL.md",
+      "description": "Try to break a piece of UI by feeding it worst-case data — long names, unbreakable emails, one-letter names, missing fields, huge counts, zero items, long labels, non-Latin text, emoji, extreme numbers — then render it behind a \"Demo data / Worst case\" toggle and report everything that broke, with the fix for each. Use when the user asks to stress-test, break, or find edge cases in a component or screen, or to \"try the worst case\". For visual design critique use emil-design-eng; for motion use review-animations."
+    },
+    {
+      "name": "choreograph",
+      "path": "upstream/skills/choreograph/SKILL.md",
+      "description": "Coordinate several elements that animate together — decide what moves, in what order, how much they overlap, and what stays still — so a group reads as one intentional motion instead of a pile of separate animations. Use when building or fixing a staggered list, a hero entrance, a view swap inside a container, a multi-step flow, an element leaving while its siblings close the gap, a morph between rich states, or any interaction with several moving parts (icon + background + lines, panel + content, items flying into a target). Triggers on — stagger, sequence, choreography, \"one after another\", crossfade, AnimatePresence mode, hero entrance, multi-step, useAnimate, \"feels mechanical\", \"too much going on\", \"feels slow to open\"."
+    },
+    {
+      "name": "find-animation-opportunities",
+      "path": "upstream/skills/find-animation-opportunities/SKILL.md",
+      "description": "Search a codebase or UI for places that don't animate but should, and reject everything that shouldn't. Read-only; it proposes motion with exact values, it does not implement it. Use when the user asks \"what could be animated here?\" or wants to \"make this feel more alive\". For fixing existing animations, use improve-animations or review-animations instead."
+    },
+    {
+      "name": "gestures",
+      "path": "upstream/skills/gestures/SKILL.md",
+      "description": "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Base UI Drawer, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, \"doesn't follow my finger\", \"jumps when I let go\", \"can't grab it mid-animation\"."
+    },
+    {
+      "name": "improve-animations",
+      "path": "upstream/skills/improve-animations/SKILL.md",
+      "description": "Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained implementation plans for other agents (or cheaper models) to execute. Read-only on source code — it plans improvements, it does not apply them. Use when the user asks to \"improve the animations\", \"audit the motion\", \"make this app feel better\", or wants a roadmap of animation fixes rather than a review of a single diff."
+    },
+    {
+      "name": "learn-taste",
+      "path": "upstream/skills/learn-taste/SKILL.md",
+      "description": "Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check."
+    },
+    {
+      "name": "mobile-native",
+      "path": "upstream/skills/mobile-native/SKILL.md",
+      "description": "Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate \"a website in a browser\" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something \"works in Chrome but feels wrong on my phone\", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction. For motion itself use animate; for React Native use animate-expo."
+    },
+    {
+      "name": "pick-ui-library",
+      "path": "upstream/skills/pick-ui-library/SKILL.md",
+      "description": "Pick the library for a frontend task from a curated list — primitives, toasts, drawers, command menus, OTP, numbers, charts, virtualization, drag and drop, state, styling."
+    },
+    {
+      "name": "prototype",
+      "path": "upstream/skills/prototype/SKILL.md",
+      "description": "Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them live and promote the one that feels right."
+    },
+    {
+      "name": "remove-animations",
+      "path": "upstream/skills/remove-animations/SKILL.md",
+      "description": "Find the animations an interface doesn't need and remove them — motion on keyboard actions, high-frequency surfaces, functional data, and decoration with no purpose — then clean up what they leave behind. Edits code, but only to subtract; it never adds or retunes motion. Use when the user says the app \"feels slow\", \"has too much animation\", \"feels over-animated\", wants to \"tone down the motion\", or asks what animations to remove. For finding places that should animate, use find-animation-opportunities; for fixing animations that should stay, use improve-animations or review-animations."
+    },
+    {
+      "name": "review-animations",
+      "path": "upstream/skills/review-animations/SKILL.md",
+      "description": "Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned."
+    }
+  ],
+  "boundary": {
+    "mode": "built-in-reference-adaptation",
+    "installsUpstreamDependencies": false,
+    "executesUpstreamCommands": false,
+    "fetchesRemotePrompts": false,
+    "changesProjectRuntime": false
+  }
+}

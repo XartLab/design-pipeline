@@ -1,0 +1,34 @@
+{
+  "schema": "design-pipeline.package-resources.v1",
+  "packageRoot": "skill-light",
+  "package": {
+    "name": "design-pipeline-light",
+    "archive": "design-pipeline-light-skill",
+    "checksums": "checksums-light.txt",
+    "description": "Light design skill for one UI or motion job: Emil Kowalski's design-engineering skills with house rules, plus launch shots of a real UI.",
+    "install": [
+      "Claude Code: /plugin marketplace add XartLab/design-pipeline, then /plugin install design-pipeline-light@design-pipeline",
+      "Other agents: npx skills add <release archive URL> --skill design-pipeline-light -a codex -g"
+    ]
+  },
+  "shared": {
+    "root": "skill",
+    "paths": [
+      "vendor/emil-design-eng",
+      "vendor/emilkowalski-skills",
+      "vendor/ui-perspective-shots"
+    ]
+  },
+  "generated": [
+    "PACKAGE.json",
+    ".claude-plugin/plugin.json"
+  ],
+  "required": [
+    "references/house-rules.md",
+    "references/continuity-motion.md",
+    "references/ui-vocabulary.md",
+    "vendor/emil-design-eng/manifest.json",
+    "vendor/emilkowalski-skills/manifest.json",
+    "vendor/ui-perspective-shots/manifest.json"
+  ]
+}
