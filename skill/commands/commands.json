@@ -55,7 +55,7 @@
         "Read `designer-pipeline skill --reference animation-thinking --list`, then only the sections for this decision; for ordinary state changes also `ui-transition-rules`.",
         "Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.",
         "Take curves and durations from the project's motion tokens; never invent a cubic-bezier.",
-        "Implement it, then run `/design-pipeline:interrupt` on it once that command exists."
+        "Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted."
       ],
       "ablation": "not yet"
     },
@@ -146,10 +146,17 @@
     {
       "name": "interrupt",
       "stage": "stress",
-      "status": "planned",
       "summary": "Interrupt every animation halfway and measure which ones jump, restart or ignore input.",
       "output": "Per animation: interruption result (measured position jump, restart, dropped input) and the fix.",
-      "kind": "computed"
+      "kind": "computed",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Run `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json` (add `--selector <css>` to limit it to some triggers). It finds buttons, toggles and hover transitions itself; no probe file.",
+        "For each animated element it runs the change to the end, then again reversed halfway, and samples every frame. A jump is a frame-to-frame step over 3x the speed before the reversal and over 4 px (or opacity over 0.15).",
+        "Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
+        "Fix the failing ones, then run the same command again; report the before and after counts."
+      ],
+      "ablation": "not yet; calibrated on three fixtures (transition passes, keyframes snap to the end, a blocked reversal is ignored)"
     },
     {
       "name": "shift",

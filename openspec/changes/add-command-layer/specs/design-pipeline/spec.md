@@ -13,3 +13,37 @@ The package SHALL ship one plugin command per built entry in `commands/commands.
 
 - **WHEN** an entry has `"status": "planned"`
 - **THEN** no command file SHALL be generated for it.
+
+### Requirement: Animations are measured for interruption
+
+`verify interrupt --url <page>` SHALL find animated triggers without a probe file, run each change to the end and again reversed halfway through its travel, report every failing animation with measured values and a fix, and exit 2 when any fails.
+
+#### Scenario: The reversal is timed and sent like a user
+
+- **WHEN** a trigger is measured
+- **THEN** the reversal SHALL be sent as real input when the most-moving element is halfway through its travel in the uninterrupted run, timed from the page's animation clock, and every frame SHALL be sampled.
+
+#### Scenario: A step faster than the motion is a jump
+
+- **WHEN** a frame-to-frame step after the reversal exceeds three times the median step before it and 4 px (or 0.15 opacity)
+- **THEN** it SHALL be reported as a snap to the end, a snap to the start or a jump.
+
+#### Scenario: Tabs are not measured
+
+- **WHEN** repeating the action does not undo the change (a tab or a radio)
+- **THEN** the trigger SHALL be listed as one-way and not measured.
+
+#### Scenario: Keyframes snap to the end
+
+- **WHEN** a panel opens with a keyframe animation and its closing keyframes start from the open state
+- **THEN** reversing halfway SHALL be reported as `interrupt.snapped-to-end` with the jump in pixels and the limit.
+
+#### Scenario: A fast fade finishes early
+
+- **WHEN** a popover fades in quickly with keyframes and its exit keyframes start from the open state
+- **THEN** reversing it SHALL be reported as `interrupt.snapped-to-end` with the progress reached and the progress the uninterrupted run had at that time, even when the step is under the speed limit.
+
+#### Scenario: A CSS transition is interruptible
+
+- **WHEN** a panel opens with a CSS transition on transform and opacity
+- **THEN** reversing halfway SHALL pass.

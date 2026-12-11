@@ -18,6 +18,6 @@ Steps:
 1. Read `designer-pipeline skill --reference animation-thinking --list`, then only the sections for this decision; for ordinary state changes also `ui-transition-rules`.
 2. Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.
 3. Take curves and durations from the project's motion tokens; never invent a cubic-bezier.
-4. Implement it, then run `/design-pipeline:interrupt` on it once that command exists.
+4. Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

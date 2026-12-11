@@ -1569,6 +1569,8 @@
     "tools/scale-model/scale-model.cjs",
     "references/scales.json",
     "references/math-first-rules.md",
-    "commands/commands.json"
+    "commands/commands.json",
+    "scripts/interrupt-core.cjs",
+    "scripts/capture-interrupt.cjs"
   ]
 }
