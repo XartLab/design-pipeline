@@ -106,11 +106,20 @@ async function act(page, key, action, reverse) {
   return true;
 }
 
+// A fresh document each run (a same-URL goto with a hash would keep the old one), then wait until
+// client-side rendering has stopped adding triggers.
 async function prepare(page, url, selectors) {
+  await page.goto("about:blank");
   await page.goto(url, { waitUntil: "load" });
   await page.mouse.move(1, 1);
-  await sleep(150);
-  return candidates(page, selectors);
+  let list = await candidates(page, selectors);
+  for (let i = 0; i < 20; i++) {
+    await sleep(150);
+    const next = await candidates(page, selectors);
+    if (next.length === list.length && next.every((c, k) => c.label === list[k].label)) return next;
+    list = next;
+  }
+  return list;
 }
 
 async function runOnce(page, cand, interruptAt) {
