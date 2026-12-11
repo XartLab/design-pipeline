@@ -49,6 +49,21 @@
       ]
     },
     {
+      "ruleId": "no-invented-proof",
+      "outcome": "pass",
+      "evidence": [
+        "The official Endfield site shows no metrics, testimonials, logo walls or customer counts; every figure on it is the publisher's own game material."
+      ]
+    },
+    {
+      "ruleId": "redesign-keeps-wiring",
+      "outcome": "not-applicable",
+      "evidence": [
+        "Reference review of a live official site."
+      ],
+      "rationale": "This target reviews the live Endfield site as a reference; no existing page of ours was rebuilt, so there is no before record to compare."
+    },
+    {
       "ruleId": "cohesive-design-world",
       "outcome": "pass",
       "evidence": [
