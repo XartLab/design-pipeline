@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audit fixture: violating</title>
 <link rel="icon" href="data:,">
+<!-- audit.page-metadata: a second title. audit.share-card: declared shareable, with a relative og:image and nothing else. -->
+<title>Audit fixture: second title</title>
+<meta property="og:image" content="/card.png">
 <!-- external-request: a stylesheet from a server the gate cannot hash (nothing listens). -->
 <link rel="stylesheet" href="http://127.0.0.1:9/cdn.css">
 <style>

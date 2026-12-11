@@ -109,6 +109,7 @@ function indexHtml(entry, title) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <!-- data-section 标记留在静态外壳里，框架渲染不会吞掉它；每个 section 一个元素。 -->
