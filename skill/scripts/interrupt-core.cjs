@@ -11,7 +11,13 @@ const MIN_JUMP_OPACITY = 0.15;
 const centre = (s) => ({ x: s.x + s.w / 2, y: s.y + s.h / 2 });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const sizeDelta = (a, b) => Math.max(Math.abs(a.w - b.w), Math.abs(a.h - b.h));
-const geoStep = (a, b) => Math.max(dist(centre(a), centre(b)), sizeDelta(a, b));
+// A rotating element's box grows and shrinks with the angle, so its size is not progress; the arc
+// its corner travels is.
+const geoStep = (a, b) => {
+  const turn = Math.abs(((((b.a || 0) - (a.a || 0)) % 360) + 540) % 360 - 180);
+  if (turn > 0.01 || a.a || b.a) return Math.max(dist(centre(a), centre(b)), (turn * Math.PI / 180) * Math.max(a.w, a.h, b.w, b.h) / 2);
+  return Math.max(dist(centre(a), centre(b)), sizeDelta(a, b));
+};
 const median = (xs) => {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -51,7 +57,13 @@ function analyze({ start, end, frames, reverseAt, times, reference, exit }) {
     jump = Math.max(jump, step); jumpFade = Math.max(jumpFade, fadeStep); prev = f;
   }
 
-  const progress = (s) => (travel >= 1 ? geoStep(start, s) / travel : Math.abs(s.opacity - start.opacity) / fade);
+  // When it both moves and fades, it is only as far along as the lesser of the two: an element that
+  // vanishes in place has not arrived anywhere.
+  const progress = (s) => {
+    const geo = travel >= 1 ? geoStep(start, s) / travel : null;
+    const op = fade > 0.05 ? Math.abs(s.opacity - start.opacity) / fade : null;
+    return geo === null ? op ?? 0 : op === null ? geo : Math.min(geo, op);
+  };
   const at = progress(last);
   const after = progress(landed);
   const final = progress(frames[frames.length - 1]);
@@ -93,4 +105,4 @@ function report(results) {
   };
 }
 
-module.exports = { analyze, report, JUMP_RATIO, MIN_JUMP_PX };
+module.exports = { analyze, report, geoStep, JUMP_RATIO, MIN_JUMP_PX };

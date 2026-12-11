@@ -10,7 +10,9 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { resolvePuppeteer } = require("./film-capture-core.cjs");
 const { resolveBrowser } = require("./browser-locate.cjs");
-const { analyze, report } = require("./interrupt-core.cjs");
+const { analyze, report, geoStep } = require("./interrupt-core.cjs");
+
+const travel = (p, q) => Math.max(geoStep(p, q), Math.abs(p.opacity - q.opacity) * 100);
 const { fail, jsonResult } = require("./contract-utils.cjs");
 
 const SCOPE = "interrupt capture";
@@ -46,7 +48,7 @@ const SAMPLER = () => {
     };
     tick();
   });
-  for (const type of ["pointerdown", "pointerout", "keydown"]) window.addEventListener(type, () => window.__dpInt.input.push(performance.now()), true);
+  for (const type of ["pointerdown", "pointerout", "keydown", "contextmenu"]) window.addEventListener(type, () => window.__dpInt.input.push(performance.now()), true);
   window.__dpIntStart = () => {
     const s = window.__dpInt;
     const fresh = document.getAnimations().filter((a) => !s.pre.has(a) && a.effect && a.effect.target);
@@ -61,10 +63,25 @@ const SAMPLER = () => {
     s.run = true;
     const tick = () => {
       if (!s.run) return;
-      s.frames.push({ t: performance.now(), els: s.targets.map((el) => {
+      s.frames.push({ t: performance.now(), els: s.targets.map((el, k) => {
+        if (!el.isConnected && el.id) el = s.targets[k] = document.getElementById(el.id) || el;
         if (!el.isConnected) return null;
-        const r = el.getBoundingClientRect();
-        return { x: r.x, y: r.y, w: r.width, h: r.height, opacity: Number(getComputedStyle(el).opacity) };
+        const cs = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        let l = b.left, t = b.top, rr = b.right, bb = b.bottom;
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (ps.overflowX === "visible" && ps.overflowY === "visible" && ps.clipPath === "none") continue;
+          const c = p.getBoundingClientRect();
+          l = Math.max(l, c.left); t = Math.max(t, c.top); rr = Math.min(rr, c.right); bb = Math.min(bb, c.bottom);
+        }
+        if (rr - l < 0.5 || bb - t < 0.5) return null;
+        const r = { x: l, y: t, width: rr - l, height: bb - t };
+        const m = cs.transform.match(/matrix(?:3d)?\(([^)]+)\)/);
+        const v = m ? m[1].split(",").map(Number) : null;
+        const rot = cs.rotate && cs.rotate !== "none" ? parseFloat(cs.rotate.split(" ").at(-1)) || 0 : 0;
+        const a = (v ? (Math.atan2(v[1], v[0]) * 180) / Math.PI : 0) + rot;
+        return { x: r.x, y: r.y, w: r.width, h: r.height, a: Math.abs(a) > 0.01 ? a : 0, opacity: Number(cs.opacity) };
       }) });
       requestAnimationFrame(tick);
     };
@@ -88,7 +105,8 @@ async function candidates(page, selectors) {
       if (seen.has(el)) return;
       seen.add(el);
       el.setAttribute("data-dp-int", key);
-      out.push({ key, action, label: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40) });
+      const ctx = action === "click" && el.matches("[data-state]") && !el.matches("button, a, [role=button], summary, [aria-haspopup], [aria-expanded]");
+      out.push({ key, action, ctx, label: (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40) });
     };
     for (const el of pick) add(el, "click");
     for (const el of hoverable) add(el, "hover");
@@ -103,6 +121,7 @@ async function act(page, key, action, reverse) {
   if (!box) return false;
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   if (action === "hover") await page.mouse.move(reverse ? 1 : x, reverse ? 1 : y);
+  else if (action === "contextmenu") await (reverse ? page.keyboard.press("Escape") : page.mouse.click(x, y, { button: "right" }));
   else if (reverse && !(await handle.evaluate((el, px, py) => el.contains(document.elementFromPoint(px, py)), x, y))) await page.keyboard.press("Escape");
   else await page.mouse.click(x, y);
   return true;
@@ -148,10 +167,18 @@ async function runOnce(page, cand, interruptAt) {
   return { info, frames, reverseT };
 }
 
+// An element absent from a frame is invisible where it was last (or will first be) seen.
+function fill(frames, i) {
+  const first = frames.find((fr) => fr.els[i])?.els[i];
+  if (!first) return null;
+  let last = { ...first, opacity: 0 };
+  return frames.map((fr) => (fr.els[i] ? (last = fr.els[i]) : (last = { ...last, opacity: 0 })));
+}
+
 function halfway(run) {
   const until = run.frames.filter((f) => f.t < run.reverseT);
   if (until.length < 3) return 0.5;
-  const dist = (p, q) => Math.max(Math.hypot(p.x - q.x, p.y - q.y), Math.abs(p.w - q.w), Math.abs(p.h - q.h), Math.abs(p.opacity - q.opacity) * 100);
+  const dist = travel;
   let best = null;
   for (let i = 0; i < until[0].els.length; i++) {
     const a = until[0].els[i], b = until.at(-1).els[i];
@@ -174,9 +201,14 @@ async function measure(opts) {
     const page = await browser.newPage();
     await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
     const list = await prepare(page, url, opts.selectors);
-    for (const cand of list) {
+    for (let cand of list) {
       await prepare(page, url, opts.selectors);
-      const full = await runOnce(page, cand, null);
+      let full = await runOnce(page, cand, null);
+      if ((!full || !full.frames.length) && cand.ctx) {
+        cand = { ...cand, action: "contextmenu" };
+        await prepare(page, url, opts.selectors);
+        full = await runOnce(page, cand, null);
+      }
       if (!full || !full.frames.length) continue;
       await prepare(page, url, opts.selectors);
       const cut = await runOnce(page, cand, halfway(full));
@@ -185,14 +217,14 @@ async function measure(opts) {
       const fullEnd = Math.max(0, full.frames.findIndex((f) => f.t >= full.reverseT) - 1);
       const n = full.frames[0].els.length;
       for (let i = 0; i < n; i++) {
-        const opened = full.frames[fullEnd].els[i] || full.frames.find((f) => f.els[i])?.els[i] || { x: 0, y: 0, w: 0, h: 0, opacity: 0 };
-        const pick = (f) => f.els[i] || { ...opened, opacity: 0 };
-        const start = pick(full.frames[0]), end = pick(full.frames[fullEnd]), back = full.frames.at(-1).els[i] || start;
-        const span = Math.max(Math.hypot(end.x - start.x, end.y - start.y), Math.abs(end.w - start.w), Math.abs(end.h - start.h), Math.abs(end.opacity - start.opacity) * 100);
-        const returned = Math.max(Math.hypot(back.x - start.x, back.y - start.y), Math.abs(back.w - start.w), Math.abs(back.h - start.h), Math.abs(back.opacity - start.opacity) * 100);
+        const f = fill(full.frames, i), c = fill(cut.frames, i);
+        if (!f || !c) continue;
+        const start = f[0], end = f[fullEnd], back = f.at(-1);
+        const span = travel(start, end);
+        const returned = travel(back, start);
         if (span > 1 && returned > span * 0.5) { results.push({ trigger: cand.label, action: cand.action, element: i, status: "one-way", reason: "repeating the action does not undo it (a tab or radio, not a toggle); nothing to interrupt" }); continue; }
-        const reference = full.frames.slice(0, fullEnd + 1).map((f) => ({ t: f.t - full.info.begun, s: f.els[i] || start }));
-        const r = analyze({ start, end, frames: cut.frames.map((f) => f.els[i] || start), reverseAt, times: cut.frames.map((f) => f.t - cut.info.begun), reference, exit: full.frames.slice(fullEnd).filter((f) => f.els[i]).map((f) => f.els[i]) });
+        const reference = full.frames.slice(0, fullEnd + 1).map((fr, k) => ({ t: fr.t - full.info.begun, s: f[k] }));
+        const r = analyze({ start, end, frames: c, reverseAt, times: cut.frames.map((f) => f.t - cut.info.begun), reference, exit: full.frames.slice(fullEnd).filter((fr) => fr.els[i]).map((fr) => fr.els[i]) });
         results.push({ trigger: cand.label, action: cand.action, element: i, durationMs: Math.round(full.info.duration), keyframes: full.info.keyframes, ...r });
       }
     }

@@ -49,6 +49,14 @@ test("a reversal at the component's own closing speed is not a jump", () => {
   assert.equal(analyze({ ...args, exit: ramp(80, 120, 6).map((y) => box(y, 1)) }).status, "passed");
 });
 
+test("a rotating element's growing box is not progress; the arc its corner travels is", () => {
+  const { geoStep } = require("../skill/scripts/interrupt-core.cjs");
+  const at = (a, w, h) => ({ x: 100 - w / 2, y: 100 - h / 2, w, h, a, opacity: 1 });
+  assert.ok(Math.abs(geoStep(at(0, 40, 12), at(90, 12, 40)) - Math.PI * 10) < 1e-9);
+  assert.equal(geoStep(at(0, 40, 12), at(0, 40, 12)), 0);
+  assert.ok(geoStep(at(179, 40, 12), at(-179, 40, 12)) < 1);
+});
+
 test("snapping back to the start is reported", () => {
   const forward = ramp(120, 100, 12).map((y) => box(y, 0.5));
   const back = Array.from({ length: 6 }, () => box(120, 0));
@@ -99,4 +107,14 @@ test("in a browser: a CSS transition passes, keyframes snap to the end, a blocke
   const ignored = run("ignored");
   assert.equal(ignored.status, 2);
   assert.ok(ignored.result.results[0].findings.some((f) => f.code === "interrupt.ignored"));
+});
+
+test("in a browser: a rotating chevron passes; a right-click menu is found and backed out with Escape", { skip: tools.skip }, () => {
+  const rotate = run("rotate");
+  assert.equal(rotate.status, 0, JSON.stringify(rotate.result));
+  assert.equal(rotate.result.counts.passed, 1);
+  const menu = run("contextmenu");
+  assert.equal(menu.status, 2);
+  assert.equal(menu.result.results[0].action, "contextmenu");
+  assert.equal(menu.result.results[0].findings[0].code, "interrupt.snapped-to-end");
 });
