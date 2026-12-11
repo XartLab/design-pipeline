@@ -174,7 +174,7 @@ const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--a
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--widths", "--network", "--max-cls", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -483,7 +483,7 @@ function publicHelp() {
     "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>]] [--chrome <exe>]",
     "  evidence refs --project-root <dir> [--chrome <exe>] [--puppeteer-module <path>]   (numbers the built index.html's visible elements at 1440x900 and as an emulated 390x844 phone: writes evidence/refs.json and a badged evidence/refs.png, and evidence/refs-mobile.json and refs-mobile.png with m: references; each current capture is kept, never rewritten; index.html is not changed)",
     "  evidence review-page --project-root <dir>   (writes evidence/review.html: index.html with <base href=\"../\"> and a comment overlay for the owner's current section or final review; needs a current evidence/refs.json; index.html is not changed)",
-    "  verify motion|components|audio|composition|interaction|interrupt|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
+    "  verify motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
     "    verify components --matrix <file> [--evidence-root <dir>] [--require-files]",
     "    verify motion --receipt <file> [--require-lifecycle]",
     "    verify audio --audio <wav|mp3|mp4> [--storyboard <storyboard.json>] [--target web|podcast|broadcast]",
@@ -492,6 +492,7 @@ function publicHelp() {
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
     "    verify interrupt --url <page.html|http url> [--selector <css>] [--size 1280x800] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (each animated trigger run to the end, then reversed halfway; reports jumps (over 3x the frame speed and 4 px), snaps to the end or start, and ignored reversals, each with a fix; exit 2 when one fails)",
+    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; exit 2 when CLS is over the limit at any width)",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
     "  composition capture --composition <html> | --url <url> --output <dir> [--width 1920 --height 1080] [--seek <sec>]",
@@ -1473,6 +1474,23 @@ function verifyCommand(parsed, root, action) {
     if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.results)) fail("interrupt capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
     const { ok: _ok, ...rest } = kernel.value;
     const result = { ...rest, schema: "design-pipeline.interrupt-report.v1" };
+    if (option(parsed, "--output")) {
+      const out = contained(root, option(parsed, "--output"), "--output", false);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    return { result, exitCode: result.status === "passed" ? 0 : 2 };
+  }
+  if (action === "shift") {
+    const url = requireOption(parsed, "--url");
+    const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
+    const args = ["--url", target];
+    for (const flag of ["--widths", "--network", "--max-cls", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    if (option(parsed, "--frames")) args.push("--frames", contained(root, option(parsed, "--frames"), "--frames", false));
+    const kernel = runKernel("capture-shift.cjs", args, root, { timeout: 300000 });
+    if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.widths)) fail("shift capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
+    const { ok: _ok, ...rest } = kernel.value;
+    const result = { ...rest, schema: "design-pipeline.shift-report.v1" };
     if (option(parsed, "--output")) {
       const out = contained(root, option(parsed, "--output"), "--output", false);
       fs.mkdirSync(path.dirname(out), { recursive: true });

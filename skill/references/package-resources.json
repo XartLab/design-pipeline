@@ -1571,6 +1571,8 @@
     "references/math-first-rules.md",
     "commands/commands.json",
     "scripts/interrupt-core.cjs",
-    "scripts/capture-interrupt.cjs"
+    "scripts/capture-interrupt.cjs",
+    "scripts/shift-core.cjs",
+    "scripts/capture-shift.cjs"
   ]
 }

@@ -47,3 +47,27 @@ The package SHALL ship one plugin command per built entry in `commands/commands.
 
 - **WHEN** a panel opens with a CSS transition on transform and opacity
 - **THEN** reversing halfway SHALL pass.
+
+### Requirement: Layout shifts are measured with their cause
+
+`verify shift --url <page>` SHALL load the page on a throttled network at each requested width, record every layout shift until the page has been still for 2 s, give each shift a cause and a fix, and exit 2 when the CLS at any width is over `--max-cls` (default 0, so any shift of 0.001 or more fails).
+
+#### Scenario: The cause is what changed above the moved element
+
+- **WHEN** a shift happens right after an image without width and height or aspect-ratio gets its size, or within 500 ms of content inserted before the moved element, or right after a font finishes loading
+- **THEN** it SHALL be reported as `shift.image-no-size`, `shift.content-above` or `shift.font-swap` with the element and the delay, and otherwise as `shift.unknown`.
+
+#### Scenario: CLS follows Web Vitals
+
+- **WHEN** shifts are scored
+- **THEN** CLS SHALL be the largest session window, where a gap of 1 s or a window of 5 s starts a new one, ignoring shifts after recent input.
+
+#### Scenario: Reserved space passes
+
+- **WHEN** the image has width and height and the late content's slot has its final min-height
+- **THEN** the page SHALL pass at both widths.
+
+#### Scenario: Frames either side of each shift
+
+- **WHEN** `--frames <dir>` is given
+- **THEN** the screen just before and just after each shift SHALL be saved and linked from that shift.

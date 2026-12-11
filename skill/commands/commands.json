@@ -161,10 +161,17 @@
     {
       "name": "shift",
       "stage": "stress",
-      "status": "planned",
       "summary": "Load the page on a slow network at two widths, record every layout shift with its cause, fix the cause, record before and after.",
-      "output": "Each shift with its score and source element, the fix, and before/after recordings.",
-      "kind": "computed"
+      "output": "Per width: CLS, each shift with its score, what moved, the cause (content inserted above, an image without reserved size, a font swap) and the fix, with the screen before and after.",
+      "kind": "computed",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It loads the page on a slow 4G network at 390 and 1280 px (`--widths` to change) and records every layout shift until the page has been still for 2 s.",
+        "Each shift comes with what moved and its cause, worked out from what changed just before it above the moved element: content inserted, an image or video that got its size on load, or a font that finished loading. `--frames` saves the screen just before and after each shift.",
+        "Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
+        "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width."
+      ],
+      "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)"
     }
   ]
 }
