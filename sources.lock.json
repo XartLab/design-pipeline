@@ -134,7 +134,8 @@
       "revision": "7a8ed928941167715eb587adea4f5b1e9e55f668",
       "reviewedAt": "2026-12-11",
       "documents": [
-        "skill/references/effect-catalog.md"
+        "skill/references/effect-catalog.md",
+        "skill/references/visual-library.md"
       ],
       "committedAt": "2026-12-11T15:18:22+08:00"
     },
