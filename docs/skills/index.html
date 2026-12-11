@@ -147,6 +147,22 @@ table.bw td:last-child{color:var(--fg-2)}
 .trig{position:absolute;left:0;top:0;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--card);font-size:13px;display:flex;align-items:center}
 .menu{position:absolute;left:0;top:36px;width:170px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .menu div{height:22px;border-radius:5px;margin:3px 0;background:var(--line);opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);font-size:13.5px;color:var(--fg-2);display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s,border-color .15s}
+.chip span{font:11px var(--mono);color:var(--fg-3)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed=true] span{color:inherit;opacity:.6}
+.group[hidden]{display:none}
+.pairimg{padding:0}.pairimg img{width:100%;height:auto;display:block}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.gal figure{flex:0 0 86%;scroll-snap-align:start;margin:0;min-width:0}
+.gal img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:var(--bg-2)}
+.gal figcaption{font:12px var(--mono);color:var(--fg-3);padding:8px 2px 0}
+.galhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 14px}.galhead p{margin:0!important}
+.galnav{display:flex;gap:8px;flex:none}
+.galnav button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);color:var(--fg-2)}
+.galnav button:hover{color:var(--fg)}
+.galnav button:disabled{opacity:.35;cursor:default}
 .prompts{display:grid;gap:10px}
 .pr{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 14px;font:13px var(--mono)}
 .pr b{color:var(--glow);font-weight:400}
@@ -206,6 +222,7 @@ const I={
   flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
   sliders:'<path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="7" r="2"/>',
   pin:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><path d="m9.5 9 2 2 3.5-3.5"/>',
+  wrench:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.3-.7-.7-2.3z"/>',
   play:'<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>'
 };
 const svg=(k,sw=1.5)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -219,11 +236,11 @@ const GROUPS=[
 const WF={
   first:{name:'第一次用',d:'问路、问一个动效问题，再交付一个组件。',steps:['route','motion','quick']},
   build:{name:'做一个新东西',d:'没有方向到交付一整页。',steps:['direction','brand','quick','whole','measure','rules']},
-  fix:{name:'修已有界面',d:'界面感觉不对，或是 GPT 写坏的前端。',steps:['refine','css','motion','measure','rules']},
+  fix:{name:'修已有界面',d:'界面感觉不对，或是 GPT 写坏的前端。',steps:['fix-ui','refine','css','measure','rules']},
   assets:{name:'出图和出片',d:'成图、信息海报、片子。',steps:['templates','sheets','distill','film']}
 };
 const S=[
- {id:'route',g:'start',icon:'compass',r:0,name:'问路',tl:'不知道用哪条时，只点一条。',
+ {id:'route',k:'ui,web,image,film',g:'start',icon:'compass',r:0,name:'问路',tl:'不知道用哪条时，只点一条。',
   desc:'把原话交给 route，它只指一条路线，agent 只打开那一条，不翻整个目录。',
   does:['从一句话判断是哪类工作','只返回一个主入口和必须的步骤','不确定时给出两个候选，问你一个问题'],
   when:'你知道要什么结果，但不知道该从哪个指南或命令开始。',
@@ -233,14 +250,14 @@ const S=[
     after:{cap:'问路 · 只开一扇门',lines:[['ok','route → refine'],['ok','只开 refine-intents 里“变安静”那一节'],['ok','照那一节改'],['','剩下的上下文留给活本身']]},
     note:'agent 先问路再读文件，读的东西少，做的时候脑子更清楚。'},
   prompts:['用 design-pipeline，我想把后台设置页改得没那么吵，从哪开始？']},
- {id:'direction',g:'start',icon:'swatch',r:0,name:'定方向',tl:'没方向时出三个有出处的方向。',
+ {id:'direction',gallery:[{src:'../cases/gacha-event/gacha-v1-kv.jpg',cap:'抽卡活动 KV 第一版：检查 0 处问题，评审判为平庸'},{src:'../cases/gacha-event/gacha-kv.jpg',cap:'重做后：三点钟的泳池，自绘三线数字 15:00'}],k:'ui,web,image',g:'start',icon:'swatch',r:0,name:'定方向',tl:'没方向时出三个有出处的方向。',
   desc:'风格库带渲染样张、三方向法和风格轮盘，再和你最近的交付对比，避免每次落到同一个默认样子。',
   does:['从真实设计师和真实作品里拿方向，不凭空编','三个方向彼此真的不同，各带一句理由','和你最近的交付比，太像就换','选定后写进 DESIGN.md'],
   when:'新页面、新产品还没有视觉方向，或者觉得出来的东西太平庸。',
   pairs:['whole','systems'],invoke:'skill --reference design-direction-library',
-  demo:{type:'bw',ask:'给这个量化工具首页出三个方向',rows:[['奶油底、衬线标题、赤陶点缀','从参考库抽三套真正不同的方向','这是模型的默认样子，不是选出来的'],['三个方向只换颜色','字体、版式、密度各不同','只换颜色不算方向'],['方向没写理由','每个方向一句“为什么适合这个产品”','没有理由就没法挑']]},
+  demo:{type:'pair',ask:'电竞 BP 界面，别做成通用深色游戏界面',before:{src:'../cases/esports-broadcast/esports-v1-bp.jpg',cap:'第一版 · 检查 0 处问题 · 64px 下与通用深色套件差 20.1'},after:{src:'../cases/esports-broadcast/esports-bp.jpg',cap:'第二版 · 检查 0 处问题 · 差 106.4，粉色占 73%'},note:'两版检查都是 0 处问题。第一版缩到 64px 和通用深色界面分不开，评审判为平庸，按新方向整套重做。检查过了不等于好看。'},
   prompts:['给这个量化工具首页出三个方向，别用奶油底加衬线那套','这页太平庸了，换几个有来头的方向给我挑']},
- {id:'quick',g:'build',icon:'cube',r:2,name:'做一个东西',tl:'一个组件、一段动效、一处修复。',
+ {id:'quick',gallery:[{src:'../cases/tactical-hud/tactical-hud-states.jpg',cap:'HUD 组件状态表：就绪、选中、冷却、禁用、危急'},{src:'../cases/card-game/card-game-pack-screen.jpg',cap:'开包界面：悬停、选中、禁用状态'}],k:'ui,web',g:'build',icon:'cube',r:2,name:'做一个东西',tl:'一个组件、一段动效、一处修复。',
   desc:'一个组件、一段动效、一个镜头、一处修复：做完在浏览器里量过再给你看。',
   does:['只做你要的那一个元素','按项目已有的 token 写，不另起一套','在浏览器里实测交互、焦点、尺寸','检查结果和你的验收分开报'],
   when:'范围就是一个元素。',
@@ -250,7 +267,7 @@ const S=[
     after:{cap:'用 design-pipeline',lines:[['ok','用项目已有的弹层原语'],['ok','只过渡 transform 和 opacity'],['ok','verify interaction：焦点回到触发器'],['ok','检查通过 ≠ 好看：等你点头']]},
     note:'多出来的只有两件事：用现成的，和真测过。'},
   prompts:['做一个带键盘导航的命令面板组件，动效克制一点','这个 toast 进出场别扭，修一下']},
- {id:'whole',g:'build',icon:'layout',r:3,name:'做一整件',tl:'一整页、一套屏幕，有方向有评审。',
+ {id:'whole',gallery:[{src:'../cases/frontier-survey/frontier-survey-eight-sections.jpg',cap:'《远垦导线》官网八屏'},{src:'../cases/lattice-dossier/lattice-dossier-six-screens.jpg',cap:'《雾航信标》官网六屏'},{src:'../cases/street-tape/street-tape-six-sections.jpg',cap:'《回放街区》官网六屏'},{src:'../cases/celestial-voyage/celestial-voyage-four-sections-ingame.jpg',cap:'《长庚航志》官网四屏和游戏内界面'}],k:'ui,web',g:'build',icon:'layout',r:3,name:'做一整件',tl:'一整页、一套屏幕，有方向有评审。',
   desc:'问需求、出方向、写 DESIGN.md 和设计系统包、按段落做、浏览器里量完，在节点上请你拍板。',
   does:['一次问完需求，回“default”接受全部推荐','给首屏变体让你挑','建 DESIGN.md、MOTION.md 和设计系统包','留下 diligence.md：谁在哪一步做了什么决定'],
   when:'一个完整页面或一组屏幕，后面还会接着做同一套。',
@@ -260,35 +277,35 @@ const S=[
     after:{cap:'用 design-pipeline',lines:[['ok','intake：一次问完'],['ok','三个方向 → 你挑一个'],['ok','设计系统包 + 分段构建'],['ok','评审一轮，你最后点头']]},
     note:'方向、依据和评审都留在项目里，下一页接着用。'},
   prompts:['给这个开源组件库做官网首页，先问我要什么，再给我看方向']},
- {id:'replicate',g:'build',icon:'copy',r:3,name:'照着参考做',tl:'先提取参考，再确认借什么。',
+ {id:'replicate',k:'ui,web',g:'build',icon:'copy',r:3,name:'照着参考做',tl:'先提取参考，再确认借什么。',
   desc:'你给了参考页面或截图：先提取成 DESIGN.md 和 MOTION.md，请你确认借哪些，再开始做。',
   does:['从参考里量出版式、字体、色彩和动效','列出“借了什么、没借什么”等你确认','按规格做，附对比证据'],
   when:'“做成像这个一样”，要复刻结构和节奏，但内容和品牌用你自己的。',
   pairs:['whole','brand'],invoke:'next --mode replicate',
   demo:{type:'bw',ask:'照这个截图的版式做我们的定价页',rows:[['看图凭感觉写','reference extract → DESIGN.md / MOTION.md','量出来的值才能复现'],['连配色一起抄','确认单：借版式和节奏，配色用自己的','借什么由你定'],['做完说“差不多”','参考与成品并排的对比证据','差在哪看得见']]},
   prompts:['照这个截图的版式做我们的定价页，配色用我们自己的']},
- {id:'brand',g:'build',icon:'tag',r:2,name:'真实品牌',tl:'事实、品牌色、logo 都要有出处。',
+ {id:'brand',k:'ui,web,image',g:'build',icon:'tag',r:2,name:'真实品牌',tl:'事实、品牌色、logo 都要有出处。',
   desc:'需求写到真实产品时，参数、品牌色和 logo 不凭记忆写，每一条带来源，找不到 logo 就停下来问你。',
   does:['事实文件每条带 https 来源','品牌色是带 source 的 token','一个品牌一份官方 logo','缺什么就报，不猜'],
   when:'页面写到真实产品的参数、名字，或要用某个品牌的颜色和 logo。',
   pairs:['whole','systems'],invoke:'skill --reference brand-facts',
   demo:{type:'bw',ask:'做一页对比两块开发板的落地页',rows:[['参数凭记忆写','facts 文件每条附官方链接','记错一个参数整页失信'],['品牌色目测','tokens.json 里带 source 的色值','从下载的官方素材里取'],['重画一个 logo','官方 logo，一品牌一份','重画的 logo 不是 logo']]},
   prompts:['做一页对比 Raspberry Pi 5 和 Jetson Orin Nano 的落地页，参数都要能查到出处']},
- {id:'templates',g:'build',icon:'image',r:1,name:'模板出图',tl:'封面、横幅、卡面，一条命令。',
+ {id:'templates',gallery:[{src:'../cases/gacha-event/gacha-kv.jpg',cap:'活动 KV'},{src:'../cases/vector80/vector80-plates.jpg',cap:'80 年代矢量屏样张，主体按数学算出'},{src:'../cases/card-game/card-game-legendary.jpg',cap:'孤品卡：金箔框'},{src:'../cases/compositing/compositing-sizes.jpg',cap:'同一角色按图层契约合成到三个尺寸'}],k:'image',g:'build',icon:'image',r:1,name:'模板出图',tl:'封面、横幅、卡面，一条命令。',
   desc:'从风格包模板出封面、主视觉、标题卡、横幅和界面面板，渲染时就检查。',
   does:['按风格列出可用模板','一份 JSON 渲染成 SVG 或 HTML','渲染时检查溢出和字形覆盖','角色不进模板，合成阶段再放'],
   when:'要一张成图，风格包里有现成的：游戏官网、卡面、直播包装一类。',
   pairs:['distill','sheets'],invoke:'template render <id>',
   demo:{type:'img',ask:'给这个卡牌游戏做一套卡面模板',src:'../cases/card-game/card-game-set.jpg',w:1600,h:900,alt:'九张蓝晒风格的集换卡',cap:'卡面模板：九张示例卡，卡图是公有领域版画。'},
   prompts:['用 design-pipeline 给这个卡牌游戏做一套卡面模板','出一张活动横幅，用终末地风格包']},
- {id:'sheets',g:'build',icon:'doc',r:2,name:'工业档案页',tl:'真实主题的工业科幻海报。',
+ {id:'sheets',gallery:[{src:'../cases/industrial-sheets/depth-archive-sheet.jpg',cap:'盘口深度档案页：全息投影窗'}],k:'image',g:'build',icon:'doc',r:2,name:'工业档案页',tl:'真实主题的工业科幻海报。',
   desc:'一份 JSON 出整页：机构、文件号、按数据算的主图、侧栏读数。最多问四个问题。',
   does:['只问格式尺寸、发行机构、方言、密度','主图按数据算：时序、剖面、路线、结构','没写出处、超密度、侧栏溢出会报出来'],
   when:'主题有真实数据和清楚轮廓：测量、剖面、路线、结构、事件时间线。',
   pairs:['templates','brand'],invoke:'skill --reference industrial-document-sheets',
   demo:{type:'img',ask:'做一张关于泰桥倒塌的工业档案海报，A3 竖版',src:'../cases/industrial-sheets/sheet-kit-goldens.jpg',w:2400,h:1358,alt:'四张工业档案页',cap:'四份示例规格：泰桥、圭表测影、TCP 握手、韦布主镜。'},
   prompts:['做一张关于泰桥倒塌的工业档案海报，A3 竖版，密度标准']},
- {id:'film',g:'build',icon:'film',r:3,name:'产品片与 PV',tl:'分镜、渲染、配乐和音频门禁。',
+ {id:'film',gallery:[{src:'../cases/esports-broadcast/esports-opening.gif',cap:'电竞开场 8 秒节选'},{src:'../cases/gacha-event/gacha-recruit-motion.gif',cap:'招募动效'},{src:'../cases/steam-capsules/steam-adaptation-reel.gif',cap:'一个主设计变成 13 张 Steam 素材'},{src:'../cases/shinbo/shinbo-shots-strip.jpg',cap:'字幕卡快切片每个镜头的首帧'}],k:'film',g:'build',icon:'film',r:3,name:'产品片与 PV',tl:'分镜、渲染、配乐和音频门禁。',
   desc:'产品片、讲解片、PV 和 MAD 剪辑。需要 ffmpeg；概念和成片两个点请你拍板。',
   does:['先出分镜再渲染','音频门禁报数值，不假装听过','概念和成片各请你确认一次'],
   when:'要一支片子，不是一段界面动效；或有素材要剪成 PV。',
@@ -298,14 +315,21 @@ const S=[
     after:{cap:'film 工作流',lines:[['ok','分镜 → 你挑概念'],['ok','分段渲染 + 时间线检查'],['ok','音频门禁：响度、峰值数值'],['ok','成片你点头才算交付']]},
     note:'片子贵在返工，所以先定分镜，再花渲染时间。'},
   prompts:['给这个 CLI 工具做一支 30 秒产品片，英文字幕']},
- {id:'refine',g:'refine',icon:'feather',r:1,name:'精修与变安静',tl:'太吵、太满、说不上哪里不对。',
+ {id:'refine',k:'ui,web,image',g:'refine',icon:'feather',r:1,name:'精修与变安静',tl:'太吵、太满、说不上哪里不对。',
   desc:'点评、打磨、减量、压安静。先分清是哪一种，再只走那一节，结果一行一条：Before / After / Why。',
   does:['先问是太吵、太满还是不精致','只改那一类问题，不动布局','每条改动写清为什么','记进 qa.md 的评审记录'],
   when:'界面“感觉不对”，或者是 GPT 写出来的前端要修。',
   pairs:['css','measure'],invoke:'skill --reference refine-intents',
   demo:{type:'bw',ask:'这个仪表盘太吵了，压安静一点，别改布局',rows:[['五种强调色','一种强调色 + 灰阶','强调太多就没有强调'],['每张卡都有实线边框','半透明阴影或只留间距','边框把版面切碎'],['所有数字都加粗','只有主读数加粗','层级靠对比，不靠全粗']]},
   prompts:['这个仪表盘太吵了，帮我压安静一点，别改布局','这页塞太多了，帮我减']},
- {id:'measure',g:'refine',icon:'ruler',r:2,name:'实测页面',tl:'在浏览器里真跑一遍。',
+ {id:'fix-ui',k:'ui,web',g:'refine',icon:'wrench',r:1,name:'修 GPT 写的前端',tl:'能用但平庸、细节到处是坑的界面。',
+  desc:'对已有前端做一次有证据的审查：硬问题（可用性、无障碍、交互、响应式、动效安全）必须修，模板味和无目的效果要讲理由，偏好只做建议。修完实测，你说的每个“不对”记成规则。',
+  does:['按硬问题、语境问题、偏好三类出结论，每条带证据','硬问题必须修，不能用“故意的”放过','模板味、假数据、无目的特效逐条讲为什么','修完在浏览器里重跑，规则写回项目'],
+  when:'别的模型写出来的界面：能跑，但看着像模板，键盘、焦点、溢出到处是坑。',
+  pairs:['refine','measure'],invoke:'skill --reference anti-slop-review',
+  demo:{type:'bw',ask:'这个后台是 GPT 写的，帮我修',rows:[['卡片全是 <code>border</code> + 同样的圆角阴影','按层级区分，一处强调','模板味：每块都一样就没有重点'],['假的“+12.5%”和占位头像','接真数据或标成示例','假产品数据是硬伤'],['弹层关掉焦点丢到 body','焦点回到触发按钮','键盘用户会迷路'],['<code>transition: all</code> 到处都是','只过渡 transform / opacity','动到不该动的属性']],note:'先分清必须修的和见仁见智的，再动手。修的每一条都能指回证据。'},
+  prompts:['这个后台是 GPT 写的，看着很平庸，帮我修','按硬问题、语境问题、偏好三类审一下这个页面']},
+ {id:'measure',k:'ui,web',g:'refine',icon:'ruler',r:2,name:'实测页面',tl:'在浏览器里真跑一遍。',
   desc:'交互、焦点、尺寸、溢出在真浏览器里量，对照 UC- 检查清单，每条附测量值和修法。',
   does:['跑真实交互，不只截图','焦点、键盘、溢出、点击区域都量','每条问题附测量值和修法','修完重跑同一个检查'],
   when:'交付前，或者怀疑哪里会坏但还没看到。',
@@ -315,49 +339,49 @@ const S=[
     after:{cap:'verify interaction',lines:[['w','关闭弹层后焦点落到 body'],['w','长名字溢出容器'],['ok','修复后重跑：没有错误'],['','视觉验收仍然是你']]},
     note:'截图证明不了交互。量出来的数，才能说修好了。'},
   prompts:['把这个设置页在浏览器里实测一遍，焦点和键盘都要过']},
- {id:'css',g:'refine',icon:'brace',r:0,name:'CSS 审查',tl:'内置一整套 CSS 实践库。',
+ {id:'css',k:'ui,web',g:'refine',icon:'brace',r:0,name:'CSS 审查',tl:'内置一整套 CSS 实践库。',
   desc:'任何技术栈的 CSS 写法和审查，按条目给出做法和出处，改法跟着项目已有的 token。',
   does:['找出写法上的坑','每条给出处和离线样张','改法用项目已有 token'],
   when:'写样式前想确认做法，或者审一段别人写的样式。',
   pairs:['refine','motion'],invoke:'skill --reference good-css',
   demo:{type:'bw',ask:'看看这段 CSS 有什么坑',rows:[['<code>height: 100vh</code>','<code>height: 100dvh</code>','手机地址栏会盖住底部'],['<code>#3b82f6</code> 写死','<code>var(--accent)</code>','不用 token 就会漂'],['<code>z-index: 9999</code>','层级 token 或新的层叠上下文','数字只会越堆越大']]},
   prompts:['看看这段 CSS 有什么坑，按项目里已有的 token 改']},
- {id:'motion',g:'know',icon:'curve',r:0,name:'动效决策',tl:'先问该不该动，再定曲线和时长。',
+ {id:'motion',gallery:[{src:'../cases/card-game/card-game-pack-opening.gif',cap:'6 秒开包：撕开、依次翻面'},{src:'../cases/tactical-hud/tactical-hud-motion.gif',cap:'受击与击杀动效'},{src:'../cases/pixel-rpg-ui/pixel-title-loop.gif',cap:'像素标题循环：光标跳过禁用项'}],k:'ui,web,film',g:'know',icon:'curve',r:0,name:'动效决策',tl:'先问该不该动，再定曲线和时长。',
   desc:'该不该动 → 目的 → 属性 → 曲线 → 时长 → 打断 → 退场，按这个顺序定。普通状态切换另有一份规则。',
   does:['高频操作直接不动','从触发点展开，不从中心冒出来','曲线和时长取项目 token 或指南里的表','能被打断，尊重减少动效设置'],
   when:'要加动效之前，或者动效“感觉不对”。',
   pairs:['vocab','quick'],invoke:'skill --reference animation-thinking',
   demo:{type:'dropdown',ask:'这个下拉菜单的展开该用什么曲线和时长？',note:'没有它时，菜单从中心一个点慢慢放大，ease-in 让开头发黏；有了它，菜单从按钮处接近原尺寸展开，ease-out 让第一帧就有反馈。'},
   prompts:['这个下拉菜单展开该用什么曲线和时长？','这个弹层动画为什么看着慢？']},
- {id:'vocab',g:'know',icon:'chat',r:0,name:'动效叫什么',tl:'把模糊的描述变成准确的词。',
+ {id:'vocab',k:'ui,web,film',g:'know',icon:'chat',r:0,name:'动效叫什么',tl:'把模糊的描述变成准确的词。',
   desc:'“那种……的效果叫什么”：给出名字、定义和可以直接用的提法，之后提需求就用这个词。',
   does:['从描述找出准确名称','给出定义和常见实现','给一句能直接用的提法'],
   when:'你知道想要的效果，但说不出名字。',
   pairs:['motion'],invoke:'skill --reference motion-vocabulary',
   demo:{type:'bw',ask:'列表删一项、下面的往上补位的动效叫什么？',rows:[['“下面的东西往上挪一下”','布局动画（FLIP）','有名字才能准确提需求'],['“数字滚上去”','滚动数字（odometer）','不同实现，不同词'],['“跟着手指走”','1:1 跟手，松手带速度','描述手势要说清跟手']]},
   prompts:['列表删掉一项、下面的往上补位的那个动效叫什么？']},
- {id:'systems',g:'know',icon:'grid',r:0,name:'学设计系统',tl:'近两百个品牌设计系统可搜可比。',
+ {id:'systems',k:'ui,web',g:'know',icon:'grid',r:0,name:'学设计系统',tl:'近两百个品牌设计系统可搜可比。',
   desc:'DESIGN.md 实例和 198 个品牌设计系统（token、组件），搜索、检视、对比配色和字体，只作参考。',
   does:['按关键词搜品牌和 token','检视一套系统的色板和字体','对比几家的取舍'],
   when:'想看别人怎么定 token，或比较几家的配色和字体。',
   pairs:['direction','brand'],invoke:'designmd search <词>',
   demo:{type:'bw',ask:'看看几家设计系统在灰阶上怎么分',rows:[['凭印象说“大概 9 级”','designmd inspect：实际色阶和用途','印象不可靠'],['抄一家的值','记下取舍，用自己的值','参考不是照搬']]},
   prompts:['看看 Linear 和 Vercel 的设计系统在灰阶上怎么分的']},
- {id:'distill',g:'know',icon:'flask',r:1,name:'蒸馏风格包',tl:'从参考图量出一份风格包草稿。',
+ {id:'distill',k:'image,ui',g:'know',icon:'flask',r:1,name:'蒸馏风格包',tl:'从参考图量出一份风格包草稿。',
   desc:'从一组参考图量出阈值、原型、字体角色和缺口，起草风格包；--ablate 看哪条规则真的有用。',
   does:['从图里量阈值，不凭感觉写规则','列出原型和字体角色','标出参考里缺的部分','消融：去掉一条规则看结果变不变'],
   when:'要一套新的自家风格，手上有一组参考图。',
   pairs:['templates','direction'],invoke:'template distill <csv> --images <dir>',
   demo:{type:'bw',ask:'用这二十张参考图起一个风格包草稿',rows:[['规则越堆越多','--ablate：去掉没用的规则','没消融过的规则不知道有没有用'],['“大概用粗体”','字重阈值和出现比例','量出来才能复现']]},
   prompts:['用这二十张参考图起一个风格包草稿，再做一次消融']},
- {id:'tunables',g:'know',icon:'sliders',r:1,name:'可调参数',tl:'你自己调值，不用改代码。',
+ {id:'tunables',k:'web,film',g:'know',icon:'sliders',r:1,name:'可调参数',tl:'你自己调值，不用改代码。',
   desc:'把时长、颜色、文案、外观做成面板上可调的值，调好的写回项目。',
   does:['把指定的值抽成参数','生成一个参数面板','调好的值写回项目文件'],
   when:'想自己反复试数值，不想每次都让 agent 改。',
   pairs:['motion','film'],invoke:'tunables panel',
   demo:{type:'bw',ask:'把开场动画的时长和颜色做成我能调的面板',rows:[['“再快一点”来回十轮','面板上拖到满意','你自己的手比描述准'],['值散在代码里','一处管理','改一处全生效']]},
   prompts:['把这个开场动画的时长和颜色做成我能自己调的面板']},
- {id:'rules',g:'loop',icon:'pin',r:0,name:'把“不对”变成规则',tl:'这次的修正，下次不再犯。',
+ {id:'rules',k:'ui,web,image,film',g:'loop',icon:'pin',r:0,name:'把“不对”变成规则',tl:'这次的修正，下次不再犯。',
   desc:'你说的每个“不对”都记成一条带原因的规则，下一次 next 的结果里带着它。检查从不替你判定好不好看。',
   does:['在提问时回“不对”，用 correction 命令记下','规则带原因，写给没参与这次的 agent','下次 next 自动带上这些规则','最终验收永远是你'],
   when:'每次被纠正之后。你自己改了代码里的值，也可以让它记成规则。',
@@ -367,6 +391,7 @@ const S=[
 ];
 const byId=Object.fromEntries(S.map(s=>[s.id,s]));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KINDS=[['all','全部'],['ui','界面'],['web','网页'],['image','图'],['film','片子']];let kind='all';
 const view=document.getElementById('view'),side=document.getElementById('side');
 function renderSide(cur){
   let h='<div class="k">开始</div><a href="#" class="'+(cur==='home'?'on':'')+'">总览</a>';
@@ -383,15 +408,21 @@ function home(){
   <p class="sub">给 agent 的设计技能：页面、界面、图、片子都走同一条线。每条路线都写了做什么、什么时候用、改了什么。</p>
   <div class="cmd"><span class="d">$</span><span class="t">/plugin install design-pipeline@design-pipeline</span><button data-copy="/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline">[copy]</button></div>
   <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>${Object.keys(WF).length}</b><span>条流程</span></div></div></section>
-  <section style="margin-top:64px"><h2>可用的路线 <span class="c">${S.length}</span></h2><p class="lead">按实际项目里会用到的顺序排。</p>
-  ${GROUPS.map(g=>`<div class="group"><div><div class="n">${g.n}</div><h3>${g.name}</h3><p>${g.d}</p></div><div class="cards">${S.filter(s=>s.g===g.id).map(card).join('')}</div></div>`).join('')}</section>
+  <section style="margin-top:64px"><h2>可用的路线 <span class="c" id="cnt">${S.length}</span></h2><p class="lead">按实际项目里会用到的顺序排。按你要交付的东西筛一下：</p>
+  <div class="chips" role="group" aria-label="按交付物筛选">${KINDS.map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===kind}">${n}<span>${k==='all'?S.length:S.filter(s=>s.k.split(',').includes(k)).length}</span></button>`).join('')}</div>
+  <div id="groups"></div></section>
   <section style="margin-top:48px"><h2>流程</h2><p class="lead">几条路线串起来，从开始到交付。</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(WF).map(([k,w])=>`<a class="card" href="#flow-${k}"><span class="pan" style="height:90px"><span class="mono" style="color:var(--glow);text-shadow:0 0 6px var(--glow-a);font-size:22px">${String(w.steps.length).padStart(2,'0')}</span></span><span class="ct"><b>${w.name}</b><span>${w.d}</span></span></a>`).join('')}</div></section>`;
 }
+function drawGroups(){const el=document.getElementById('groups');if(!el)return;const vis=S.filter(s=>kind==='all'||s.k.split(',').includes(kind));
+  el.innerHTML=GROUPS.map(g=>{const c=vis.filter(s=>s.g===g.id);return c.length?`<div class="group"><div><div class="n">${g.n}</div><h3>${g.name}</h3><p>${g.d}</p></div><div class="cards">${c.map(card).join('')}</div></div>`:''}).join('');
+  document.getElementById('cnt').textContent=vis.length;
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));}
 function partOf(id){return Object.entries(WF).filter(([,w])=>w.steps.includes(id)).map(([k,w])=>{const i=w.steps.indexOf(id)+1;return `<a class="mini" href="#flow-${k}"><span class="ic num">${String(i).padStart(2,'0')}/${String(w.steps.length).padStart(2,'0')}</span><span><b>${w.name}</b><span>第 ${i} 步，共 ${w.steps.length} 步</span></span></a>`}).join('')}
 function demoHTML(s){
   const d=s.demo,ask=`<div class="ask"><i>&gt;</i> <b>/${s.id}</b> ${esc(d.ask)}</div>`;
   const ctrl=`<div class="ctrl"><button data-play>${svg('play')}播放</button><button data-slow aria-pressed="false">1× 慢放</button></div>`;
   if(d.type==='img')return `<div class="demo">${ask}<figure class="fig" style="margin:0;padding:0 8px 8px"><img src="${d.src}" alt="${esc(d.alt)}" width="${d.w}" height="${d.h}" loading="lazy"><figcaption>${esc(d.cap)}</figcaption></figure></div>`;
+  if(d.type==='pair')return `<div class="demo">${ask}<div class="panes">${[d.before,d.after].map((x,i)=>`<div class="pane pairimg"><span class="tag ${i?'a':''}">${i?'After':'Before'}</span><img src="${x.src}" alt="${esc(x.cap)}" loading="lazy"></div>`).join('')}</div><div class="cap"><div>${esc(d.before.cap)}</div><div>${esc(d.after.cap)}</div></div></div>`;
   if(d.type==='bw')return `<div class="demo">${ask}<div class="panes" style="display:block;padding:6px 8px"><table class="bw"><thead><tr><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
   if(d.type==='steps'){const col=(x,a)=>`<div class="pane"><span class="tag ${a?'a':''}">${a?'After':'Before'}</span><ul class="steps">${x.lines.map(([k,t])=>`<li class="${k}"><span class="m">${k==='ok'?'✓':k==='w'?'·':'›'}</span><span>${esc(t)}</span></li>`).join('')}</ul></div>`;
     return `<div class="demo" data-demo="steps">${ask}<div class="panes">${col(d.before,0)}${col(d.after,1)}</div><div class="cap"><div>${esc(d.before.cap)}</div><div>${esc(d.after.cap)}</div></div>${ctrl}</div>`}
@@ -407,6 +438,7 @@ function detail(s){
   <section><h4>做什么</h4><ul class="dash">${s.does.map(x=>`<li>${x}</li>`).join('')}</ul></section>
   <section><h4>什么时候用</h4><p>${s.when}</p></section>
   <section><h4>它改了什么</h4><p>${esc(s.demo.note||'左边是没有这条路线时常见的做法，右边是用了之后。')}</p>${demoHTML(s)}</section>
+  ${s.gallery?`<section><h4>做出来的样子</h4><div class="galhead"><p style="color:var(--fg-2)">用这条路线做出来的真实案例，共 ${s.gallery.length} 张。</p><div class="galnav"><button data-gal="-1" aria-label="上一张">←</button><button data-gal="1" aria-label="下一张">→</button></div></div><div class="gal" tabindex="0" aria-label="案例图">${s.gallery.map(g=>`<figure><img src="${g.src}" alt="${esc(g.cap)}" loading="lazy"><figcaption>${esc(g.cap)}</figcaption></figure>`).join('')}</div></section>`:''}
   <section><h4>试试这样说</h4><p style="color:var(--fg-2)">不用特别措辞，像跟同事描述问题一样说。</p><div class="prompts">${s.prompts.map(p=>`<div class="pr"><span><b>/${s.id}</b> ${esc(p)}</span><button data-copy="${esc(p)}" aria-label="复制">${svg('copy',1.8)}</button></div>`).join('')}</div></section>
   </div><aside class="rail">
   <div class="blk"><p class="rk">搭配</p>${s.pairs.map(p=>byId[p]).map(p=>`<a class="mini" href="#${p.id}"><span class="ic">${svg(p.icon,1.8)}</span><span><b>${p.name}</b><span>${p.tl}</span></span></a>`).join('')}</div>
@@ -423,7 +455,7 @@ function route(){
   const h=location.hash.slice(1);let cur='home';
   if(byId[h]){cur=h;detail(byId[cur])}
   else if(h.startsWith('flow-')&&WF[h.slice(5)]){cur='wf:'+h.slice(5);workflow(h.slice(5))}
-  else home();
+  else {home();drawGroups()}
   renderSide(cur);window.scrollTo(0,0);
   document.title='design-pipeline · '+(cur==='home'?'技能':cur.startsWith('wf:')?WF[cur.slice(3)].name:byId[cur].name);
 }
@@ -433,6 +465,8 @@ const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');
   if(c){try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}catch{say('复制不了，请手动选中')}return}
+  const ch=e.target.closest('[data-kind]');if(ch){kind=ch.dataset.kind;drawGroups();return}
+  const gb=e.target.closest('[data-gal]');if(gb){const g=gb.closest('section').querySelector('.gal');const w=g.querySelector('figure').getBoundingClientRect().width+12;g.scrollBy({left:w*+gb.dataset.gal,behavior:reduce?'auto':'smooth'});return}
   const p=e.target.closest('[data-play]');if(p){play(p.closest('.demo'));return}
   const sl=e.target.closest('[data-slow]');if(sl){const on=sl.getAttribute('aria-pressed')!=='true';sl.setAttribute('aria-pressed',on);sl.textContent=on?'0.25× 慢放':'1× 慢放'}
 });
@@ -460,6 +494,7 @@ document.getElementById('openpal').onclick=openPal;
 pal.addEventListener('click',e=>{if(e.target===pal||e.target.closest('a'))closePal()});
 q.addEventListener('input',()=>{sel=0;draw()});
 addEventListener('keydown',e=>{
+  if(e.target.classList?.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const w=e.target.querySelector('figure').getBoundingClientRect().width+12;e.target.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:reduce?'auto':'smooth'});e.preventDefault();return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('on')?closePal():openPal();return}
   if(!pal.classList.contains('on'))return;
   if(e.key==='Escape')closePal();
