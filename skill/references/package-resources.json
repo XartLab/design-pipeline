@@ -1588,6 +1588,9 @@
     "references/effect-catalog.json",
     "references/render-runtimes.json",
     "scripts/effect-runtime.cjs",
-    "references/layer-scene-contract.md"
+    "references/layer-scene-contract.md",
+    "references/visual-library.md",
+    "references/editorial-motion.json",
+    "references/visual-kits.json"
   ]
 }

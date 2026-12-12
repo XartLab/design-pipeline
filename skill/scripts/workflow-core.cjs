@@ -195,6 +195,40 @@ function askSubject(state, root, stageId, action) {
   };
 }
 
+// After a raise (OpenSpec change progressive-first-use): the stages the higher tier adds, and every stage
+// downstream of the first one added, do not count as finished on evidence recorded before the raise.
+// `raiseTier` records their ids with the raise time; a stage is held until it is recorded again, as
+// the latest of: its gate's pass, the decide call for its checkpoint (state.recordedAt), or a change
+// to the files its `evidence` names.
+function evidenceAt(state, root, stage) {
+  const evidence = stage.evidence?.(state, root) || {};
+  const times = [Number(state.gates?.[stage.gate?.name]?.at) || 0];
+  const checkpoint = roles.checkpointOf(state, stage.id);
+  if (checkpoint) times.push(Number(state.recordedAt?.[checkpoint]) || 0);
+  for (const gate of evidence.gates || []) times.push(Number(state.gates?.[gate]?.at) || 0);
+  for (const rel of evidence.files || []) {
+    try { times.push(fs.statSync(path.join(root, rel)).mtimeMs); } catch { /* absent evidence is older than any raise */ }
+  }
+  return Math.max(...times);
+}
+
+// The raise that still holds this stage, or null.
+function reopenedBy(state, root, stage) {
+  for (const row of state.raised || []) {
+    if (Array.isArray(row.reopened) && row.reopened.includes(stage.id) && evidenceAt(state, root, stage) < Date.parse(row.at)) return row;
+  }
+  return null;
+}
+
+// A project raised to full is not finished at a lower tier's delivery until an OpenSpec change
+// exists for it: any openspec/changes/<id>/ directory in the project root (archive excluded).
+const SPEC_STAGE = { ui: "work", web: "build" };
+function openSpecOutstanding(state, root, stage) {
+  if (state.tier !== "full" || stage.id !== SPEC_STAGE[state.deliverable] || !(state.raised || []).some(row => row.to === "full")) return false;
+  try { return !fs.readdirSync(path.join(root, "openspec", "changes"), { withFileTypes: true }).some(entry => entry.isDirectory() && entry.name !== "archive"); }
+  catch { return true; }
+}
+
 // `deferral: false` returns the owner ask a deferral holds back (decide --later re-defers it).
 function nextAction(root, { deferral = true } = {}) {
   const state = readState(root);
@@ -207,8 +241,12 @@ function nextAction(root, { deferral = true } = {}) {
   const done = [];
   for (const stage of stages) {
     const verification = stage.gate ? gateStatus(state, root, stage.gate.name, stage.gate.inputs(state, root)) : null;
-    if ((!stage.finished || stage.finished(state, root)) && (!verification || verification.status === "passed")) { done.push(stage.id); continue; }
-    const action = ownerFacing(withRoles(stage.action(state, root), state), state, stage.id);
+    const reopened = reopenedBy(state, root, stage), specOpen = openSpecOutstanding(state, root, stage);
+    if ((!stage.finished || stage.finished(state, root)) && (!verification || verification.status === "passed") && !reopened && !specOpen) { done.push(stage.id); continue; }
+    let raw = stage.action(state, root);
+    if (specOpen && stage.finished?.(state, root)) raw = { type: "run", instruction: `The work was delivered below the full tier. Open an OpenSpec change under openspec/changes/<id>/ in the project root (proposal.md and the spec delta for the delivered work), then run next again.`, why: "The full tier's work is not finished until an OpenSpec change exists for it." };
+    else if (reopened) raw = { ...raw, why: `${raw.why ? `${raw.why} ` : ""}This stage was recorded before the project was raised to ${reopened.to} (${reopened.at}); record it again, or revalidate it against the new decisions.`, reopened: { from: reopened.from, to: reopened.to, at: reopened.at } };
+    const action = ownerFacing(withRoles(raw, state), state, stage.id);
     // The owner's ask, unless an art director takes it (owner-attention-away): its identity is read before
     // the numbered page is captured, so a deferred next launches no browser.
     const directedAsk = action.type === "ask" && (action.director || state.director && ["concepts", "sample", "build"].includes(stage.id));
@@ -501,6 +539,7 @@ function decide(root, options = {}) {
   if (scope === "project") rules.widen(state, rulesBefore);
   rules.promote(state, promoted);
   roles.stampRecord(state, before, stage, role, options);
+  state.recordedAt = { ...(state.recordedAt || {}), [stage]: Date.now() };
   // The screenshots a person's verdict names are copied only now, after every check, so a refused call
   // writes nothing (owner-attention-mobile-compare).
   if (state.deliverable === "web") {
@@ -993,8 +1032,13 @@ function raiseTier(root, tier) {
   const from = TIERS.indexOf(state.tier), to = TIERS.indexOf(tier);
   if (to === from) return state;
   if (to < from) fail("workflow", `the project is already ${state.tier}; a tier never moves down. Fix: keep ${state.tier}, or start over with next --deliverable ${state.deliverable} --tier ${tier} --replace`, { code: "OPTION_CONFLICT" });
+  const before = stagesFor(state).map(stage => stage.id);
   state.tier = tier;
-  state.raised = [...(state.raised || []), { from: TIERS[from], to: tier, at: new Date().toISOString() }];
+  const after = stagesFor(state).map(stage => stage.id);
+  // The stages the larger tier adds and everything after the first of them: their earlier records
+  // stay in state, but do not count until they are recorded again (see reopenedBy).
+  const first = after.findIndex(id => !before.includes(id));
+  state.raised = [...(state.raised || []), { from: TIERS[from], to: tier, at: new Date().toISOString(), added: after.filter(id => !before.includes(id)), reopened: first < 0 ? [] : after.slice(first) }];
   writeState(root, state);
   return state;
 }
