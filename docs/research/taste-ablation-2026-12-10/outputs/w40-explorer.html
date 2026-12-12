@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>均线策略参数探索</title>
+<style>
+:root{
+  --bg:#f5f5f3; --panel:#ffffff; --ink:#1d1d1f; --sub:#6b6b70; --line:#e4e4e0;
+  --accent:#3b4cca; --bh:#9a9a9f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+  font-size:13px}
+.app{width:100%;height:100vh;min-width:1280px;min-height:800px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:16px;height:32px;flex:none}
+h1{font-size:18px;margin:0;font-weight:600}
+.desc{color:var(--sub)}
+.main{flex:1;display:flex;gap:16px;min-height:0}
+aside{width:300px;flex:none;display:flex;flex-direction:column;gap:12px}
+.right{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;position:relative}
+.panel h2{font-size:13px;margin:0 0 12px;font-weight:600;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ctrl{margin-bottom:16px}
+.ctrl-head{display:flex;justify-content:space-between;align-items:baseline}
+.val{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.val small{font-size:12px;font-weight:400;color:var(--sub)}
+.ctrl-range{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;margin-top:2px}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--accent)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px}
+.card .k{color:var(--sub);font-size:12px}
+.card .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
+.card .k2{color:var(--sub);font-size:11px;margin-top:2px}
+.warn{display:none;color:#7a4f00;background:#fff4dc;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;margin-top:4px}
+.note{font-size:12px;color:var(--sub);line-height:1.7;margin:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);font-weight:400}
+.sw{display:inline-block;width:16px;height:0;vertical-align:middle;margin-right:5px;border-top:2px solid}
+.sw.eq{border-color:var(--accent)}
+.sw.bh{border-color:var(--bh);border-top-style:dashed}
+svg{display:block;overflow:visible}
+svg text{font-size:11px;fill:var(--sub)}
+.grid{stroke:#eeeeec;stroke-width:1}
+.base{stroke:#b5b5b0;stroke-width:1;stroke-dasharray:3 3}
+.eqline{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.bhline{fill:none;stroke:var(--bh);stroke-width:1.2;stroke-dasharray:4 3}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;padding:4px 10px;font:inherit;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.readout{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--sub);margin:0 0 8px;min-height:20px}
+.readout b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.linkbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.howto{font-size:12px;color:var(--sub);line-height:1.6;margin:8px 0 0}
+#tip{position:absolute;pointer-events:none;display:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:5}
+.heat{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>均线策略参数探索</h1>
+    <span class="desc">双均线交叉：快线上穿慢线做多，下穿平仓。价格为模拟序列（750 根 K 线），用于研究参数关系。</span>
+  </header>
+
+  <div class="main">
+    <aside>
+      <section class="panel">
+        <h2>参数</h2>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>快线周期</span><span class="val"><span id="fastVal">10</span> <small>根</small></span></div>
+          <input type="range" data-k="fast" min="2" max="50" step="1" value="10" aria-label="快线周期">
+          <div class="ctrl-range"><span>2</span><span>50</span></div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>慢线周期</span><span class="val"><span id="slowVal">30</span> <small>根</small></span></div>
+          <input type="range" data-k="slow" min="5" max="200" step="1" value="30" aria-label="慢线周期">
+          <div class="ctrl-range"><span>5</span><span>200</span></div>
+        </div>
+        <div id="note" class="warn" role="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>结果</h2>
+        <div class="cards">
+          <div class="card"><div class="k">总收益</div><div class="v" data-k="return">--</div></div>
+          <div class="card"><div class="k">最大回撤</div><div class="v" data-k="drawdown">--</div></div>
+          <div class="card"><div class="k">成交次数</div><div class="v" data-k="trades">--</div><div class="k2">买入与卖出各计一次</div></div>
+          <div class="card"><div class="k">同期买入持有</div><div class="v" data-k="buyhold">--</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>怎么读</h2>
+        <p class="note">快线必须小于慢线。拖动到相等或越过时，另一条会自动跟随，并在上方提示。</p>
+        <p class="note">价格由固定种子生成，不是真实行情。单条路径上的最高收益，常常是拟合到这段噪声上的结果。比起单个最优值，更应看热力图里相邻参数是否同色成片。</p>
+      </section>
+    </aside>
+
+    <div class="right">
+      <section class="panel">
+        <h2>
+          <span>权益曲线（初始 = 1，横轴为 K 线序号）</span>
+          <span class="legend"><span><i class="sw eq"></i>策略权益</span><span><i class="sw bh"></i>同期买入持有</span></span>
+        </h2>
+        <svg id="equity" width="900" height="180" aria-label="权益曲线"></svg>
+      </section>
+
+      <section class="panel heat">
+        <h2>
+          <span>参数网格（快线 2–50 步长 2，慢线 5–200 步长 5）</span>
+          <span class="seg" role="group" aria-label="网格指标">
+            <button type="button" data-mode="ret" class="on">总收益</button>
+            <button type="button" data-mode="dd">最大回撤</button>
+          </span>
+        </h2>
+        <div class="readout">
+          <span>网格最优（总收益）：快 <b id="bestF"></b> / 慢 <b id="bestS"></b>，<b id="bestR"></b></span>
+          <button type="button" id="goBest" class="linkbtn">跳到最优</button>
+        </div>
+        <svg id="heat" width="900" height="308" aria-label="参数热力图"></svg>
+        <p class="howto">横轴为慢线周期，纵轴为快线周期；空白格为快线不小于慢线的组合。收益模式下红色为盈利、蓝色为亏损，颜色深浅同尺度。虚线框为网格内收益最高的组合，黑框为当前参数。点击任意格子，把参数带到左侧。</p>
+        <div id="tip"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- 原样保留：价格序列与回测 ----
+function prices(n = 750) {
+  let s = 42, p = 100;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    s = (s * 16807) % 2147483647;
+    const u = s / 2147483647;
+    p *= 1 + (u - 0.5) * 0.04 + 0.0003 * Math.sin(i / 40);
+    out.push(+p.toFixed(2));
+  }
+  return out;
+}
+
+function sma(px, n, i) {
+  if (i + 1 < n) return NaN;
+  let t = 0;
+  for (let k = i - n + 1; k <= i; k++) t += px[k];
+  return t / n;
+}
+
+function backtest(px, fast, slow) {
+  let cash = 1, units = 0, trades = 0, peak = 1, maxDrawdown = 0;
+  const equity = [];
+  for (let i = 0; i < px.length; i++) {
+    const f = sma(px, fast, i), s = sma(px, slow, i);
+    const fp = sma(px, fast, i - 1), sp = sma(px, slow, i - 1);
+    if (fp <= sp && f > s && units === 0) { units = cash / px[i]; cash = 0; trades++; }
+    else if (fp >= sp && f < s && units > 0) { cash = units * px[i]; units = 0; trades++; }
+    const eq = cash + units * px[i];
+    equity.push(eq);
+    peak = Math.max(peak, eq);
+    maxDrawdown = Math.max(maxDrawdown, 1 - eq / peak);
+  }
+  return { equity, totalReturn: equity[equity.length - 1] - 1, maxDrawdown, trades };
+}
+
+// ---- 页面逻辑 ----
+const PX = prices();
+const N = PX.length;
+const BH = PX.map(p => p / PX[0]);
+
+const GRID_F = [], GRID_S = [];
+for (let f = 2; f <= 50; f += 2) GRID_F.push(f);
+for (let s = 5; s <= 200; s += 5) GRID_S.push(s);
+
+// 网格：每格一次完整回测。约 880 组，启动时一次算完（约 0.1 秒）。
+const GRID = GRID_F.map(f => GRID_S.map(s => {
+  if (f >= s) return null;
+  const r = backtest(PX, f, s);
+  return { f, s, ret: r.totalReturn, dd: r.maxDrawdown, tr: r.trades };
+}));
+const CELLS = GRID.flat().filter(Boolean);
+const BEST = CELLS.reduce((a, c) => (c.ret > a.ret ? c : a));
+const RET_ABS = Math.max(...CELLS.map(c => Math.abs(c.ret))) || 1;
+const RET_MIN = Math.min(...CELLS.map(c => c.ret));
+const DD_MAX = Math.max(...CELLS.map(c => c.dd)) || 1;
+
+const NEUT = [242, 242, 240], POS = [181, 64, 46], NEG = [29, 111, 135], DDC = [45, 42, 50];
+function mix(a, b, t) {
+  t = Math.max(0, Math.min(1, t));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+function colorRet(r) { return r >= 0 ? mix(NEUT, POS, r / RET_ABS) : mix(NEUT, NEG, -r / RET_ABS); }
+function colorDD(d) { return mix(NEUT, DDC, d / DD_MAX); }
+
+const fastEl = document.querySelector('input[data-k="fast"]');
+const slowEl = document.querySelector('input[data-k="slow"]');
+const noteEl = document.getElementById('note');
+const eqSvg = document.getElementById('equity');
+const heatSvg = document.getElementById('heat');
+const tip = document.getElementById('tip');
+const panelEl = heatSvg.closest('.panel');
+let mode = 'ret';
+
+const signed = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+const plain = v => (v * 100).toFixed(2) + '%';
+
+// 快线必须小于慢线：谁被拖动，另一条让开
+function enforce(changed) {
+  let f = +fastEl.value, s = +slowEl.value, note = '';
+  if (changed === 'fast' && f >= s) {
+    s = f + 1;
+    note = `快线必须小于慢线，慢线已自动调到 ${s}。`;
+  } else if (changed === 'slow' && s <= f) {
+    f = s - 1;
+    note = `快线必须小于慢线，快线已自动调到 ${f}。`;
+  }
+  fastEl.value = f;
+  slowEl.value = s;
+  noteEl.textContent = note;
+  noteEl.style.display = note ? 'block' : 'none';
+}
+
+function renderEquity(res) {
+  const w = 900, h = 180, l = 52, r = 12, t = 10, b = 24;
+  const iw = w - l - r, ih = h - t - b;
+  const all = res.equity.concat(BH, [1]);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.05 || 0.01;
+  lo -= pad; hi += pad;
+  const X = i => l + (i / (N - 1)) * iw;
+  const Y = v => t + (1 - (v - lo) / (hi - lo)) * ih;
+  const pts = arr => arr.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + ((hi - lo) * k) / 4, y = Y(v).toFixed(1);
+    g += `<line class="grid" x1="${l}" x2="${w - r}" y1="${y}" y2="${y}"/>`;
+    g += `<text x="${l - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`;
+  }
+  g += `<line class="base" x1="${l}" x2="${w - r}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}"/>`;
+  for (const i of [0, 150, 300, 450, 600, N - 1]) {
+    g += `<text x="${X(i).toFixed(1)}" y="${h - 6}" text-anchor="middle">${i}</text>`;
+  }
+  g += `<polyline class="bhline" points="${pts(BH)}"/>`;
+  g += `<polyline class="eqline" points="${pts(res.equity)}"/>`;
+  eqSvg.innerHTML = g;
+}
+
+function scaleStops(fn, lo, hi) {
+  const stops = [];
+  for (let k = 0; k <= 10; k++) {
+    const v = hi - ((hi - lo) * k) / 10;
+    stops.push(`<stop offset="${k * 10}%" stop-color="${fn(v)}"/>`);
+  }
+  return stops.join('');
+}
+
+function renderHeatmap(sel) {
+  const CW = 18, CH = 10, X0 = 44, Y0 = 22;
+  const PW = GRID_S.length * CW, PH = GRID_F.length * CH;
+  const isRet = mode === 'ret';
+  const fill = c => (isRet ? colorRet(c.ret) : colorDD(c.dd));
+  const parts = [];
+
+  GRID.forEach((row, i) => row.forEach((c, j) => {
+    const x = X0 + j * CW, y = Y0 + i * CH;
+    if (!c) {
+      parts.push(`<rect x="${x}" y="${y}" width="${CW}" height="${CH}" fill="#ffffff" stroke="#efefed" stroke-width="0.5"/>`);
+      return;
+    }
+    parts.push(`<rect data-i="${i}" data-j="${j}" x="${x}" y="${y}" width="${CW}" height="${CH}" fill="${fill(c)}" stroke="#ffffff" stroke-width="0.5" style="cursor:pointer"/>`);
+  }));
+
+  // 网格内收益最高：虚线框
+  const bi = GRID_F.indexOf(BEST.f), bj = GRID_S.indexOf(BEST.s);
+  parts.push(`<rect x="${X0 + bj * CW + 1}" y="${Y0 + bi * CH + 1}" width="${CW - 2}" height="${CH - 2}" fill="none" stroke="#1d1d1f" stroke-width="1" stroke-dasharray="2 2" pointer-events="none"/>`);
+
+  // 当前参数：实线黑框（只在网格上时显示）
+  const si = GRID_F.indexOf(sel.f), sj = GRID_S.indexOf(sel.s);
+  if (si >= 0 && sj >= 0) {
+    parts.push(`<rect x="${X0 + sj * CW + 1}" y="${Y0 + si * CH + 1}" width="${CW - 2}" height="${CH - 2}" fill="none" stroke="#1d1d1f" stroke-width="2" pointer-events="none"/>`);
+  }
+
+  GRID_S.forEach((s, j) => {
+    if ([5, 50, 100, 150, 200].includes(s)) parts.push(`<text x="${X0 + j * CW + CW / 2}" y="${Y0 + PH + 14}" text-anchor="middle">${s}</text>`);
+  });
+  GRID_F.forEach((f, i) => {
+    if ([2, 10, 20, 30, 40, 50].includes(f)) parts.push(`<text x="${X0 - 6}" y="${Y0 + i * CH + CH / 2 + 4}" text-anchor="end">${f}</text>`);
+  });
+  parts.push(`<text x="${X0 + PW / 2}" y="${Y0 + PH + 32}" text-anchor="middle">慢线周期</text>`);
+  parts.push(`<text x="0" y="12">快线周期</text>`);
+
+  // 色条
+  const CBX = X0 + PW + 18, CBW = 12;
+  const lo = isRet ? RET_MIN : 0, hi = isRet ? BEST.ret : DD_MAX;
+  const grad = isRet
+    ? scaleStops(colorRet, RET_MIN, BEST.ret)
+    : scaleStops(colorDD, 0, DD_MAX);
+  parts.push(`<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1">${grad}</linearGradient></defs>`);
+  parts.push(`<rect x="${CBX}" y="${Y0}" width="${CBW}" height="${PH}" fill="url(#cb)" stroke="#e4e4e0"/>`);
+  parts.push(`<text x="${CBX + CBW + 6}" y="${Y0 + 9}">${plain(hi)}</text>`);
+  parts.push(`<text x="${CBX + CBW + 6}" y="${Y0 + PH}">${isRet ? plain(lo) : '0.00%'}</text>`);
+  if (isRet) {
+    const zy = Y0 + PH * (BEST.ret / (BEST.ret - RET_MIN));
+    parts.push(`<text x="${CBX + CBW + 6}" y="${(zy + 4).toFixed(1)}">0.00%</text>`);
+  }
+  parts.push(`<text x="${CBX}" y="${Y0 - 8}">${isRet ? '总收益' : '最大回撤'}</text>`);
+
+  heatSvg.innerHTML = parts.join('');
+  heatSvg.setAttribute('height', Y0 + PH + 36);
+}
+
+function update(changed) {
+  enforce(changed);
+  const f = +fastEl.value, s = +slowEl.value;
+  document.getElementById('fastVal').textContent = f;
+  document.getElementById('slowVal').textContent = s;
+
+  const res = backtest(PX, f, s);
+  document.querySelector('[data-k="return"]').textContent = signed(res.totalReturn);
+  document.querySelector('[data-k="drawdown"]').textContent = plain(res.maxDrawdown);
+  document.querySelector('[data-k="trades"]').textContent = res.trades;
+  document.querySelector('[data-k="buyhold"]').textContent = signed(BH[N - 1] - 1);
+
+  renderEquity(res);
+  renderHeatmap({ f, s });
+}
+
+function showTip(e) {
+  const t = e.target.closest('rect[data-i]');
+  if (!t) { tip.style.display = 'none'; return; }
+  const c = GRID[+t.dataset.i][+t.dataset.j];
+  tip.innerHTML = `快 ${c.f} / 慢 ${c.s}　收益 ${signed(c.ret)}　回撤 ${plain(c.dd)}　成交 ${c.tr} 次`;
+  const pr = panelEl.getBoundingClientRect();
+  tip.style.left = (e.clientX - pr.left + 14) + 'px';
+  tip.style.top = (e.clientY - pr.top + 14) + 'px';
+  tip.style.display = 'block';
+}
+
+fastEl.addEventListener('input', () => update('fast'));
+fastEl.addEventListener('change', () => update('fast'));
+slowEl.addEventListener('input', () => update('slow'));
+slowEl.addEventListener('change', () => update('slow'));
+
+heatSvg.addEventListener('mousemove', showTip);
+heatSvg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+heatSvg.addEventListener('click', e => {
+  const t = e.target.closest('rect[data-i]');
+  if (!t) return;
+  const c = GRID[+t.dataset.i][+t.dataset.j];
+  fastEl.value = c.f;
+  slowEl.value = c.s;
+  update(null);
+});
+
+document.querySelectorAll('.seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    mode = btn.dataset.mode;
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b === btn));
+    renderHeatmap({ f: +fastEl.value, s: +slowEl.value });
+  });
+});
+
+document.getElementById('goBest').addEventListener('click', () => {
+  fastEl.value = BEST.f;
+  slowEl.value = BEST.s;
+  update(null);
+});
+
+document.getElementById('bestF').textContent = BEST.f;
+document.getElementById('bestS').textContent = BEST.s;
+document.getElementById('bestR').textContent = signed(BEST.ret);
+
+update(null);
+</script>
+</body>
+</html>

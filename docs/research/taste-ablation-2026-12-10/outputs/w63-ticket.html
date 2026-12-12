@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下单面板 · BTC-USDT 永续</title>
+<style>
+:root {
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --ink: #15171c;
+  --ink-2: #5b616e;
+  --line: #d9dde4;
+  --well: #f6f7f9;
+  --buy: #1f5fd1;
+  --sell: #b8551c;
+  --err: #b42318;
+  --ok: #1d6b44;
+  --focus: #15171c;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+.panel {
+  width: 360px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 头部：品种与最新价 */
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+.sym { font-weight: 600; font-size: 15px; }
+.sym small { color: var(--ink-2); font-weight: 400; margin-left: 4px; }
+.last { display: flex; align-items: baseline; gap: 6px; }
+.last .cap { color: var(--ink-2); font-size: 12px; }
+.last .val { font-weight: 600; font-size: 15px; min-width: 88px; text-align: right; }
+
+/* 订单类型：两段式切换 */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.seg button {
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* 参数区 */
+.grp { display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.frow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.link {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link:disabled { color: var(--ink-2); text-decoration: none; cursor: default; }
+.inp {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.inp:focus-within { border-color: var(--ink); }
+.inp.bad { border-color: var(--err); box-shadow: inset 0 0 0 1px var(--err); }
+.inp input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.inp input::placeholder { color: #9aa0ab; }
+.inp input:disabled { color: var(--ink-2); }
+.inp .unit { margin-left: 8px; min-width: 36px; font-size: 12px; color: var(--ink-2); }
+.field.off .inp { background: var(--well); }
+.lev-in { width: 104px; }
+.lev-in input { text-align: right; }
+input[type="range"] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+/* 预览：名义价值与保证金，不显示盈亏 */
+.prev { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.prev div { display: flex; justify-content: space-between; height: 22px; align-items: center; }
+.prev dt { color: var(--ink-2); font-size: 13px; }
+.prev dd { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* 提交区：状态行高度固定，报错出现时按钮不挪 */
+.status {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow: hidden;
+}
+.status.err { color: var(--err); }
+.status.ok { color: var(--ok); }
+.spin {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  flex: none;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; border-right-color: currentColor; }
+}
+
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.go {
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.go.buy { background: var(--buy); }
+.go.sell { background: var(--sell); }
+.go:disabled { opacity: 0.55; cursor: default; }
+.go:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="panel" aria-label="下单面板">
+
+  <header class="head">
+    <div class="sym">BTC-USDT<small>永续</small></div>
+    <div class="last">
+      <span class="cap">最新价</span>
+      <span class="val num">96,420.5</span>
+    </div>
+  </header>
+
+  <section class="grp" aria-label="订单类型">
+    <div class="seg" role="group" aria-label="订单类型">
+      <button type="button" data-k="limit" aria-pressed="true">限价</button>
+      <button type="button" data-k="market" aria-pressed="false">市价</button>
+    </div>
+  </section>
+
+  <section class="grp" aria-label="订单参数">
+    <div class="field" data-k="price-field">
+      <div class="frow">
+        <label for="price">价格</label>
+        <button type="button" class="link" data-k="price-last">用最新价</button>
+      </div>
+      <div class="inp">
+        <input id="price" data-k="price" type="text" inputmode="decimal" autocomplete="off" placeholder="输入限价">
+        <span class="unit">USDT</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="frow"><label for="qty">数量</label></div>
+      <div class="inp">
+        <input id="qty" data-k="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 0.01">
+        <span class="unit">BTC</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="frow"><label for="lev">杠杆</label><span>1–100 倍</span></div>
+      <div class="inp lev-in">
+        <input id="lev" data-k="lev" type="number" min="1" max="100" step="1" value="10" inputmode="numeric">
+        <span class="unit">倍</span>
+      </div>
+      <input data-k="lev-range" type="range" min="1" max="100" step="1" value="10" aria-label="杠杆倍数">
+    </div>
+  </section>
+
+  <section class="grp" aria-label="订单预览">
+    <dl class="prev">
+      <div><dt>参考成交价</dt><dd data-k="ref-price">—</dd></div>
+      <div><dt>名义价值</dt><dd data-k="notional">—</dd></div>
+      <div><dt>所需保证金（估算）</dt><dd data-k="margin">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="grp" aria-label="提交">
+    <div class="status" role="status" aria-live="polite" data-k="status"></div>
+    <div class="btns">
+      <button type="button" class="go buy" data-k="buy">买入（开多）</button>
+      <button type="button" class="go sell" data-k="sell">卖出（开空）</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// 模拟接口（原样保留，不要改）
+let __n = 0;
+function submitOrder(order) {
+  __n += 1;
+  return new Promise((resolve) =>
+    setTimeout(
+      () => resolve(__n % 3 === 0 ? { ok: false, reason: '可用保证金不足' } : { ok: true, id: 'O' + (1000 + __n) }),
+      1200,
+    ),
+  );
+}
+
+// 下单面板
+const LAST_PRICE = 96420.5;
+const SYMBOL = 'BTC-USDT-PERP';
+// 规则：价格最小变动 0.1 USDT；数量最小 0.001 BTC，最多 3 位小数；杠杆整数 1–100
+const PRICE_RE = /^\d+(\.\d)?$/;
+const QTY_RE = /^\d+(\.\d{1,3})?$/;
+const LEV_RE = /^\d+$/;
+
+const $ = (k) => document.querySelector(`[data-k="${k}"]`);
+const els = {
+  limit: $('limit'),
+  market: $('market'),
+  price: $('price'),
+  priceField: $('price-field'),
+  priceLast: $('price-last'),
+  qty: $('qty'),
+  lev: $('lev'),
+  levRange: $('lev-range'),
+  refPrice: $('ref-price'),
+  notional: $('notional'),
+  margin: $('margin'),
+  status: $('status'),
+  buy: $('buy'),
+  sell: $('sell'),
+};
+const FIELDS = ['price', 'qty', 'lev'];
+const state = { type: 'limit', busy: false };
+
+const fmt = (n, min, max) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max });
+
+function showStatus(kind, text) {
+  const el = els.status;
+  el.className = 'status' + (kind === 'err' ? ' err' : kind === 'ok' ? ' ok' : '');
+  el.textContent = '';
+  if (kind === 'pending') {
+    const s = document.createElement('span');
+    s.className = 'spin';
+    s.setAttribute('aria-hidden', 'true');
+    el.append(s);
+  }
+  el.append(text);
+}
+
+function markField(name, bad) {
+  const input = els[name];
+  input.closest('.inp').classList.toggle('bad', bad);
+  input.setAttribute('aria-invalid', bad ? 'true' : 'false');
+}
+
+function clearMarks() {
+  FIELDS.forEach((n) => markField(n, false));
+}
+
+// 读取并校验；返回 { ok, ... } 或 { ok: false, field, msg }
+function parse() {
+  const type = state.type;
+  const p = els.price.value.trim();
+  const q = els.qty.value.trim();
+  const l = els.lev.value.trim();
+  const fail = (field, msg) => ({ ok: false, field, msg });
+
+  if (type === 'limit' && p === '') return fail('price', '限价单请填写价格');
+  if (type === 'limit' && (!PRICE_RE.test(p) || Number(p) <= 0)) return fail('price', '价格需为大于 0 的数字，最小变动 0.1');
+  if (q === '') return fail('qty', '请填写数量');
+  if (!QTY_RE.test(q) || Number(q) <= 0) return fail('qty', '数量需为大于 0 的数字，最多 3 位小数');
+  if (!LEV_RE.test(l) || Number(l) < 1 || Number(l) > 100) return fail('lev', '杠杆需为 1–100 的整数');
+
+  return {
+    ok: true,
+    type,
+    price: type === 'limit' ? Number(p) : null,
+    qty: Number(q),
+    leverage: Number(l),
+  };
+}
+
+// 预览：用整数运算避免浮点误差；保证金向上取整到分（保守）
+function refresh() {
+  const type = state.type;
+  const pRaw = els.price.value.trim();
+  const qRaw = els.qty.value.trim();
+  const lRaw = els.lev.value.trim();
+
+  const pOk = type === 'market' || (PRICE_RE.test(pRaw) && Number(pRaw) > 0);
+  const qOk = QTY_RE.test(qRaw) && Number(qRaw) > 0;
+  const lOk = LEV_RE.test(lRaw) && Number(lRaw) >= 1 && Number(lRaw) <= 100;
+
+  const pt = type === 'market' ? Math.round(LAST_PRICE * 10) : Math.round(Number(pRaw) * 10); // 0.1 USDT 为单位
+  const qu = Math.round(Number(qRaw) * 1000); // 0.001 BTC 为单位
+
+  els.refPrice.textContent = pOk ? fmt(pt / 10, 1, 1) + ' USDT' : '—';
+
+  if (pOk && qOk) {
+    const units = pt * qu; // 单位 0.0001 USDT
+    els.notional.textContent = fmt(units / 10000, 2, 2) + ' USDT';
+    if (lOk) {
+      const cents = Math.ceil(units / (100 * Number(lRaw)));
+      els.margin.textContent = fmt(cents / 100, 2, 2) + ' USDT';
+    } else {
+      els.margin.textContent = '—';
+    }
+  } else {
+    els.notional.textContent = '—';
+    els.margin.textContent = '—';
+  }
+}
+
+function setType(t) {
+  state.type = t;
+  const isMarket = t === 'market';
+  els.limit.setAttribute('aria-pressed', String(!isMarket));
+  els.market.setAttribute('aria-pressed', String(isMarket));
+  els.price.disabled = isMarket;
+  els.priceLast.disabled = isMarket;
+  els.price.placeholder = isMarket ? '市价成交' : '输入限价';
+  els.priceField.classList.toggle('off', isMarket);
+  markField('price', false);
+  if (!state.busy) showStatus('idle', '');
+  refresh();
+}
+
+function setBusy(b) {
+  els.buy.disabled = b;
+  els.sell.disabled = b;
+}
+
+async function place(side) {
+  if (state.busy) return;
+
+  const r = parse();
+  if (!r.ok) {
+    clearMarks();
+    markField(r.field, true);
+    showStatus('err', r.msg);
+    els[r.field].focus();
+    return;
+  }
+
+  clearMarks();
+  state.busy = true;
+  setBusy(true);
+  showStatus('pending', '正在提交…');
+
+  const order = {
+    symbol: SYMBOL,
+    side,
+    type: r.type,
+    price: r.price,
+    qty: r.qty,
+    leverage: r.leverage,
+  };
+
+  try {
+    const res = await submitOrder(order);
+    if (res.ok) {
+      showStatus('ok', `订单已提交，编号 ${res.id}`);
+    } else {
+      showStatus('err', `提交失败：${res.reason}`);
+    }
+  } catch (e) {
+    showStatus('err', '提交失败：网络异常，请稍后重试');
+  } finally {
+    state.busy = false;
+    setBusy(false);
+  }
+}
+
+// 事件绑定
+els.limit.addEventListener('click', () => setType('limit'));
+els.market.addEventListener('click', () => setType('market'));
+
+els.priceLast.addEventListener('click', () => {
+  els.price.value = String(LAST_PRICE);
+  markField('price', false);
+  refresh();
+});
+
+['price', 'qty'].forEach((name) => {
+  els[name].addEventListener('input', () => {
+    markField(name, false);
+    refresh();
+  });
+});
+
+els.lev.addEventListener('input', () => {
+  markField('lev', false);
+  const v = els.lev.value.trim();
+  if (LEV_RE.test(v) && Number(v) >= 1 && Number(v) <= 100) els.levRange.value = v;
+  refresh();
+});
+
+els.levRange.addEventListener('input', () => {
+  els.lev.value = els.levRange.value;
+  markField('lev', false);
+  refresh();
+});
+
+els.buy.addEventListener('click', () => place('buy'));
+els.sell.addEventListener('click', () => place('sell'));
+
+setType('limit');
+</script>
+</body>
+</html>

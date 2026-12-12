@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>自选</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#121417;color:#e7e9ec;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.app{height:100%;display:flex;flex-direction:column;padding:16px 24px;min-width:1280px}
+.bar{display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:1px solid #2a2e35}
+.bar h1{margin:0;font-size:18px;font-weight:600}
+.count{color:#8a919c;font-variant-numeric:tabular-nums}
+.hint{margin-left:auto;color:#8a919c;font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.grid{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.grid th,.grid td{padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.grid thead th{height:36px;color:#8a919c;font-weight:500;font-size:12px;border-bottom:1px solid #2a2e35}
+.grid tbody td{height:44px;border-bottom:1px solid #22262c}
+.grid tbody tr:hover{background:#181b20}
+.num{text-align:right!important}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#b4bac3}
+.name{color:#e7e9ec}
+td[data-k="price"]{font-weight:600;font-size:15px}
+.chg{font-weight:500}
+.turn{color:#b4bac3}
+.act{text-align:right!important}
+
+.sortable{cursor:pointer;user-select:none}
+.sortable:hover{color:#e7e9ec}
+.sortable:focus-visible{outline:2px solid #6aa7ff;outline-offset:-2px}
+.sortable .ind{display:inline-block;min-width:12px;opacity:.9}
+.sortable[aria-sort="none"] .ind{opacity:.4}
+
+.up{color:#ff5a4f}
+.down{color:#2fbf71}
+.flat{color:#8a919c}
+
+/* 价格变动：背景短暂着色，数字宽度不变 */
+.flash-up{animation:flash-up 400ms ease-out}
+.flash-down{animation:flash-down 400ms ease-out}
+@keyframes flash-up{from{background:rgba(255,90,79,.22)}to{background:transparent}}
+@keyframes flash-down{from{background:rgba(47,191,113,.22)}to{background:transparent}}
+@media (prefers-reduced-motion: reduce){.flash-up,.flash-down{animation:none}}
+
+.rm,.btn{font:inherit;cursor:pointer;border-radius:4px;border:1px solid #2a2e35;background:transparent;color:#8a919c;height:28px;padding:0 10px;min-width:44px}
+.rm:hover,.btn:hover{color:#e7e9ec;border-color:#4a505a}
+.rm:focus-visible,.btn:focus-visible{outline:2px solid #6aa7ff;outline-offset:2px}
+.btn{color:#e7e9ec;height:36px;padding:0 16px}
+
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#8a919c}
+.empty p{margin:0;font-size:15px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="bar">
+    <h1>自选</h1>
+    <span class="count" id="count"></span>
+    <span class="hint">红涨绿跌，并以 ▲▼ 标示 · 涨跌幅相对昨收 · 每 400ms 更新</span>
+  </header>
+
+  <table id="grid" class="grid">
+    <colgroup>
+      <col style="width:120px"><col><col style="width:160px"><col style="width:150px"><col style="width:170px"><col style="width:100px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">代码</th>
+        <th scope="col">名称</th>
+        <th scope="col" class="num">最新价</th>
+        <th scope="col" class="num sortable" data-k="sort-change" tabindex="0" aria-sort="none">涨跌幅 <span class="ind">↕</span></th>
+        <th scope="col" class="num">成交额</th>
+        <th scope="col"><span class="sr">操作</span></th>
+      </tr>
+    </thead>
+    <tbody id="body"></tbody>
+  </table>
+
+  <section id="empty" class="empty" hidden>
+    <p>自选是空的。</p>
+    <button type="button" id="restore" class="btn">恢复默认自选</button>
+  </section>
+</main>
+
+<script>
+const symbols = [
+  { code: '600519', name: '贵州茅台', price: 1530.0, prevClose: 1521.3, turnover: 4.12e9, dp: 2 },
+  { code: '300750', name: '宁德时代', price: 254.88, prevClose: 259.1, turnover: 6.35e9, dp: 2 },
+  { code: '000001', name: '平安银行', price: 11.42, prevClose: 11.38, turnover: 1.08e9, dp: 2 },
+  { code: '600234', name: '*ST科新', price: 3.07, prevClose: 3.23, turnover: 2.1e7, dp: 2 },
+  { code: '688981', name: '中芯国际', price: 92.5, prevClose: 88.71, turnover: 8.9e9, dp: 2 },
+  { code: 'AAPL', name: '苹果', price: 238.47, prevClose: 236.0, turnover: 1.27e10, dp: 2 },
+  { code: 'NVDA', name: '英伟达', price: 141.9, prevClose: 145.62, turnover: 3.5e10, dp: 2 },
+  { code: 'BRK.A', name: '伯克希尔-哈撒韦A', price: 712450.0, prevClose: 709800.0, turnover: 2.3e8, dp: 0 },
+  { code: 'BTC-USDT', name: '比特币', price: 96420.5, prevClose: 95110.2, turnover: 2.8e10, dp: 1 },
+  { code: 'ETH-USDT', name: '以太坊', price: 3611.27, prevClose: 3702.9, turnover: 1.4e10, dp: 2 },
+  { code: 'PEPE-USDT', name: 'PEPE', price: 0.00001234, prevClose: 0.00001198, turnover: 6.6e8, dp: 8 },
+  { code: 'SOL-USDT', name: 'Solana', price: 212.4, prevClose: 212.4, turnover: 3.9e9, dp: 2 },
+];
+
+let __seed = 7;
+function rand() {
+  __seed = (__seed * 16807) % 2147483647;
+  return __seed / 2147483647;
+}
+function tick(rows) {
+  for (const r of rows) {
+    r.price = +(r.price * (1 + (rand() - 0.5) * 0.004)).toFixed(r.dp);
+    r.turnover += Math.round(rand() * 1e6);
+  }
+}
+
+/* ---------- 界面 ---------- */
+
+const body = document.getElementById('body');
+const table = document.getElementById('grid');
+const emptyBox = document.getElementById('empty');
+const countEl = document.getElementById('count');
+const sortTh = document.querySelector('[data-k="sort-change"]');
+const restoreBtn = document.getElementById('restore');
+
+const els = new Map();        // code -> <tr>，行对象常驻，移除时才删
+const lastPrice = new Map();  // code -> 上一次显示的价格，用来决定闪烁方向
+let list = symbols.slice();   // 当前自选；与 symbols 共用对象，tick 直接更新它们
+let sortDir = null;           // null（默认顺序）| 'desc' | 'asc'
+let order = [];               // 当前显示顺序（codes）
+
+// 涨跌幅只在点击表头时重算；行情刷新只改数字，不挪行，避免每 400ms 乱跳
+const chgOf = r => (r.price - r.prevClose) / r.prevClose * 100;
+
+function computeOrder() {
+  const base = list.slice();
+  if (sortDir) {
+    base.sort((a, b) => sortDir === 'desc' ? chgOf(b) - chgOf(a) : chgOf(a) - chgOf(b));
+  }
+  return base.map(r => r.code);
+}
+
+function fmtPrice(v, dp) {
+  return v.toLocaleString('zh-CN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+
+function fmtChg(v) {
+  const r = Math.round(v * 100) / 100;               // 先取显示精度，颜色与文字保持一致
+  const dir = r > 0 ? 'up' : r < 0 ? 'down' : 'flat';
+  const arrow = dir === 'up' ? '▲' : dir === 'down' ? '▼' : '–';
+  const sign = dir === 'up' ? '+' : '';
+  return { dir, text: `${arrow} ${sign}${r.toFixed(2)}%` };
+}
+
+function fmtTurnover(v) {
+  if (v >= 1e8) return (v / 1e8).toFixed(2) + ' 亿';
+  if (v >= 1e4) return (v / 1e4).toFixed(2) + ' 万';
+  return v.toFixed(0);
+}
+
+function buildRow(r) {
+  const tr = document.createElement('tr');
+  tr.dataset.k = 'row';
+  tr.dataset.code = r.code;
+  tr.innerHTML =
+    '<td class="code"></td>' +
+    '<td class="name"></td>' +
+    '<td class="num" data-k="price"></td>' +
+    '<td class="num chg"></td>' +
+    '<td class="num turn"></td>' +
+    '<td class="act"><button type="button" class="rm" data-k="remove"></button></td>';
+  tr.querySelector('.code').textContent = r.code;
+  const nm = tr.querySelector('.name');
+  nm.textContent = r.name;
+  nm.title = r.name;
+  const rm = tr.querySelector('.rm');
+  rm.textContent = '移除';
+  rm.setAttribute('aria-label', '从自选移除 ' + r.name);
+  return tr;
+}
+
+function paint(r) {
+  const tr = els.get(r.code);
+  const pc = tr.querySelector('[data-k="price"]');
+  pc.textContent = fmtPrice(r.price, r.dp);
+  const last = lastPrice.get(r.code);
+  if (last !== undefined && last !== r.price) {
+    pc.classList.remove('flash-up', 'flash-down');
+    void pc.offsetWidth;                              // 重启动画
+    pc.classList.add(r.price > last ? 'flash-up' : 'flash-down');
+  }
+  lastPrice.set(r.code, r.price);
+
+  const c = fmtChg(chgOf(r));
+  const cc = tr.querySelector('.chg');
+  cc.textContent = c.text;
+  cc.className = 'num chg ' + c.dir;
+
+  tr.querySelector('.turn').textContent = fmtTurnover(r.turnover);
+}
+
+function ensureRow(r) {
+  if (els.has(r.code)) return;
+  els.set(r.code, buildRow(r));
+  lastPrice.delete(r.code);                           // 新建的行不闪
+  paint(r);
+}
+
+function updateHeader() {
+  sortTh.setAttribute('aria-sort',
+    sortDir === 'desc' ? 'descending' : sortDir === 'asc' ? 'ascending' : 'none');
+  sortTh.querySelector('.ind').textContent =
+    sortDir === 'desc' ? '▼' : sortDir === 'asc' ? '▲' : '↕';
+}
+
+function render() {
+  for (const r of list) ensureRow(r);
+  body.replaceChildren(...order.map(c => els.get(c)));
+  countEl.textContent = `共 ${list.length} 个`;
+  table.hidden = list.length === 0;
+  emptyBox.hidden = list.length !== 0;
+  updateHeader();
+}
+
+function cycleSort() {
+  sortDir = sortDir === null ? 'desc' : sortDir === 'desc' ? 'asc' : null;
+  order = computeOrder();
+  render();
+}
+
+sortTh.addEventListener('click', cycleSort);
+sortTh.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    cycleSort();
+  }
+});
+
+body.addEventListener('click', e => {
+  const btn = e.target.closest('[data-k="remove"]');
+  if (!btn) return;
+  const code = btn.closest('tr').dataset.code;
+  const tr = els.get(code);
+  const sib = tr.nextElementSibling || tr.previousElementSibling;
+  const sibCode = sib ? sib.dataset.code : null;
+
+  list = list.filter(r => r.code !== code);
+  order = order.filter(c => c !== code);
+  els.delete(code);
+  lastPrice.delete(code);
+  tr.remove();
+  render();
+
+  // 键盘焦点不丢在被删的按钮上
+  if (sibCode && els.has(sibCode)) els.get(sibCode).querySelector('.rm').focus({ preventScroll: true });
+  else if (list.length === 0) restoreBtn.focus();
+});
+
+restoreBtn.addEventListener('click', () => {
+  list = symbols.slice();
+  order = computeOrder();
+  render();
+  const first = body.querySelector('.rm');
+  if (first) first.focus({ preventScroll: true });
+});
+
+/* ---------- 启动 ---------- */
+
+order = computeOrder();
+render();
+setInterval(() => {
+  tick(symbols);
+  for (const r of list) paint(r);
+}, 400);
+</script>
+</body>
+</html>

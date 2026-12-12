@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>下单面板 · BTC-USDT 永续</title>
+<style>
+:root {
+  --bg: #0e1014;
+  --card: #161a21;
+  --field: #1d222b;
+  --field-off: #191d25;
+  --seg-on: #2a3140;
+  --line: #2b313c;
+  --text: #e8ebf0;
+  --muted: #98a1b0;
+  --buy: #2563eb;
+  --sell: #c2410c;
+  --err: #fca5a5;
+  --err-line: #7f1d1d;
+  --err-bg: #2a1215;
+  --ok: #6ee7b7;
+  --ok-line: #14532d;
+  --ok-bg: #10261d;
+  --focus: #93c5fd;
+  --motion: 120ms ease-out;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.btn, .seg button, .input {
+  transition: background-color var(--motion), border-color var(--motion), color var(--motion), opacity var(--motion);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+.ticket {
+  width: 380px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.symbol { font-weight: 600; font-size: 16px; }
+.last { color: var(--muted); font-variant-numeric: tabular-nums; }
+.last b { color: var(--text); font-weight: 600; }
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--field);
+  border-radius: 8px;
+  padding: 3px;
+  margin-top: 16px;
+}
+.seg button {
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--seg-on);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--focus);
+}
+
+.field { margin-top: 14px; }
+.field > label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.input {
+  width: 100%;
+  height: 40px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.input:disabled {
+  background: var(--field-off);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.input::placeholder { color: #6b7385; }
+.input[aria-invalid="true"] { border-color: var(--err); }
+
+.msg {
+  min-height: 20px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--err);
+}
+
+.lev-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lev-row input[type="range"] {
+  flex: 1;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--focus);
+  cursor: pointer;
+}
+.lev-num { width: 72px; text-align: right; }
+.unit { color: var(--muted); font-size: 13px; }
+
+.sum {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 6px;
+  min-height: 52px;
+  font-size: 14px;
+}
+.sum dt { color: var(--muted); }
+.sum dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status.is-err { color: var(--err); border-color: var(--err-line); background: var(--err-bg); }
+.status.is-ok { color: var(--ok); border-color: var(--ok-line); background: var(--ok-bg); }
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.btn {
+  height: 46px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.btn.buy { background: var(--buy); }
+.btn.sell { background: var(--sell); }
+.btn:disabled { opacity: 0.7; cursor: default; }
+</style>
+</head>
+<body>
+<main class="ticket">
+  <header class="head">
+    <span class="symbol">BTC-USDT 永续</span>
+    <span class="last">最新价 <b>96,420.5</b></span>
+  </header>
+
+  <div class="seg" role="group" aria-label="订单类型">
+    <button type="button" data-k="limit" aria-pressed="true">限价</button>
+    <button type="button" data-k="market" aria-pressed="false">市价</button>
+  </div>
+
+  <div class="field">
+    <label for="price">价格（USDT）</label>
+    <input id="price" class="input" data-k="price" type="text" inputmode="decimal" autocomplete="off" placeholder="输入限价" aria-describedby="price-msg">
+    <div class="msg" id="price-msg"></div>
+  </div>
+
+  <div class="field">
+    <label for="qty">数量（BTC）</label>
+    <input id="qty" class="input" data-k="qty" type="text" inputmode="decimal" autocomplete="off" placeholder="最小 0.001" aria-describedby="qty-msg">
+    <div class="msg" id="qty-msg"></div>
+  </div>
+
+  <div class="field">
+    <label for="lev">杠杆</label>
+    <div class="lev-row">
+      <input id="leverage-range" data-k="leverage-range" type="range" min="1" max="100" step="1" value="10" aria-label="杠杆倍数滑块">
+      <input id="lev" class="input lev-num" data-k="leverage" type="text" inputmode="numeric" autocomplete="off" value="10" aria-describedby="lev-msg">
+      <span class="unit">倍</span>
+    </div>
+    <div class="msg" id="lev-msg"></div>
+  </div>
+
+  <dl class="sum">
+    <dt>名义价值（USDT，市价按最新价）</dt><dd id="notional">—</dd>
+    <dt>所需保证金（估算，未计手续费）</dt><dd id="margin">—</dd>
+  </dl>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button type="button" class="btn buy" data-k="buy">买入（开多）</button>
+    <button type="button" class="btn sell" data-k="sell">卖出（开空）</button>
+  </div>
+</main>
+
+<script>
+let __n = 0;
+function submitOrder(order) {
+  __n += 1;
+  return new Promise((resolve) =>
+    setTimeout(
+      () => resolve(__n % 3 === 0 ? { ok: false, reason: '可用保证金不足' } : { ok: true, id: 'O' + (1000 + __n) }),
+      1200,
+    ),
+  );
+}
+</script>
+
+<script>
+(function () {
+  const LAST = 96420.5;
+  const LEV_MIN = 1;
+  const LEV_MAX = 100;
+  const PRICE_RE = /^\d+(\.\d)?$/;     // 价格最小变动 0.1
+  const QTY_RE = /^\d+(\.\d{1,3})?$/;  // 数量最小 0.001 BTC
+  const LEV_RE = /^\d+$/;
+  const LABEL = { buy: '买入（开多）', sell: '卖出（开空）' };
+
+  const $ = (k) => document.querySelector('[data-k="' + k + '"]');
+  const el = {
+    limit: $('limit'),
+    market: $('market'),
+    price: $('price'),
+    qty: $('qty'),
+    lev: $('leverage'),
+    levRange: $('leverage-range'),
+    buy: $('buy'),
+    sell: $('sell'),
+    priceMsg: document.getElementById('price-msg'),
+    qtyMsg: document.getElementById('qty-msg'),
+    levMsg: document.getElementById('lev-msg'),
+    notional: document.getElementById('notional'),
+    margin: document.getElementById('margin'),
+    status: document.getElementById('status'),
+  };
+
+  let type = 'limit';
+  let busy = false;
+  let showErrors = false; // 第一次提交之后才显示字段错误，之后随输入实时更新
+
+  function fmt(n, d) {
+    const parts = n.toFixed(d).split('.');
+    const int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.length > 1 ? int + '.' + parts[1] : int;
+  }
+
+  function check() {
+    const errs = {};
+    const res = {};
+    const p = el.price.value.trim();
+    const q = el.qty.value.trim();
+    const l = el.lev.value.trim();
+
+    if (type === 'limit') {
+      if (p === '') errs.price = '请填写限价价格';
+      else if (!PRICE_RE.test(p) || Number(p) <= 0) errs.price = '价格格式不对，最小变动 0.1 USDT';
+      else res.price = Number(p);
+    }
+
+    if (q === '') errs.qty = '请填写数量';
+    else if (!QTY_RE.test(q) || Number(q) <= 0) errs.qty = '数量格式不对，最小 0.001 BTC';
+    else res.qty = Number(q);
+
+    if (l === '') errs.lev = '请填写杠杆倍数';
+    else if (!LEV_RE.test(l) || Number(l) < LEV_MIN || Number(l) > LEV_MAX) errs.lev = '杠杆须为 1–100 的整数';
+    else res.leverage = Number(l);
+
+    return { errs, res, ok: Object.keys(errs).length === 0 };
+  }
+
+  function setMsg(input, msgEl, text) {
+    msgEl.textContent = text || '';
+    input.setAttribute('aria-invalid', text ? 'true' : 'false');
+  }
+
+  function render() {
+    const { errs, res } = check();
+
+    if (showErrors) {
+      setMsg(el.price, el.priceMsg, errs.price);
+      setMsg(el.qty, el.qtyMsg, errs.qty);
+      setMsg(el.lev, el.levMsg, errs.lev);
+    }
+
+    const px = type === 'market' ? LAST : res.price;
+    if (px !== undefined && res.qty !== undefined) {
+      const notional = px * res.qty;
+      el.notional.textContent = fmt(notional, 2);
+      el.margin.textContent = res.leverage !== undefined ? fmt(notional / res.leverage, 2) : '—';
+    } else {
+      el.notional.textContent = '—';
+      el.margin.textContent = '—';
+    }
+  }
+
+  function setStatus(kind, text) {
+    el.status.textContent = text;
+    el.status.className = 'status' + (kind === 'err' ? ' is-err' : kind === 'ok' ? ' is-ok' : '');
+  }
+
+  function setBusy(side) {
+    el.buy.disabled = side !== null;
+    el.sell.disabled = side !== null;
+    el.buy.textContent = side === 'buy' ? '提交中…' : LABEL.buy;
+    el.sell.textContent = side === 'sell' ? '提交中…' : LABEL.sell;
+  }
+
+  function setType(t) {
+    type = t;
+    el.limit.setAttribute('aria-pressed', String(t === 'limit'));
+    el.market.setAttribute('aria-pressed', String(t === 'market'));
+    el.price.disabled = t === 'market';
+    el.price.placeholder = t === 'market' ? '市价成交' : '输入限价';
+    render();
+  }
+
+  async function place(side) {
+    if (busy) return;
+    showErrors = true;
+    const { errs, res, ok } = check();
+    render();
+    if (!ok) {
+      setStatus('err', '未提交：请修正标红的输入');
+      (errs.price ? el.price : errs.qty ? el.qty : el.lev).focus();
+      return;
+    }
+
+    busy = true;
+    setBusy(side);
+    setStatus('', '正在提交…');
+
+    const order = {
+      symbol: 'BTC-USDT',
+      direction: side === 'buy' ? 'open_long' : 'open_short',
+      type: type,
+      price: type === 'limit' ? res.price : null,
+      qty: res.qty,
+      leverage: res.leverage,
+    };
+
+    try {
+      const r = await submitOrder(order);
+      if (r && r.ok) {
+        setStatus('ok', '订单已提交，编号 ' + r.id);
+      } else {
+        setStatus('err', '提交失败：' + ((r && r.reason) || '未知原因'));
+      }
+    } catch (e) {
+      setStatus('err', '提交失败：网络异常，请重试');
+    } finally {
+      busy = false;
+      setBusy(null);
+    }
+  }
+
+  el.limit.addEventListener('click', () => setType('limit'));
+  el.market.addEventListener('click', () => setType('market'));
+  el.price.addEventListener('input', render);
+  el.qty.addEventListener('input', render);
+  el.levRange.addEventListener('input', () => {
+    el.lev.value = el.levRange.value;
+    render();
+  });
+  el.lev.addEventListener('input', () => {
+    const v = el.lev.value.trim();
+    if (LEV_RE.test(v) && Number(v) >= LEV_MIN && Number(v) <= LEV_MAX) {
+      el.levRange.value = v;
+    }
+    render();
+  });
+  el.buy.addEventListener('click', () => place('buy'));
+  el.sell.addEventListener('click', () => place('sell'));
+
+  setType('limit');
+})();
+</script>
+</body>
+</html>

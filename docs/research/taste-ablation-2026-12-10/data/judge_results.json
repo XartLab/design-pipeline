@@ -1,0 +1,170 @@
+[
+ {
+  "scenario": "order-ticket",
+  "pair": "p1",
+  "overall_arm": "bare",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "bare",
+   "efficiency": "tie",
+   "explore": "taste"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "两边都给提示留了固定位置，状态切换时布局不跳。A 出错时价格框标红，按钮下方出现红字，买卖按钮也是常见的绿买红卖；B 出错时价格框只有蓝色的聚焦框，买卖用蓝色和黄色，不合惯例，初始状态还空着一块深色框。B 的成功提示会回显订单详情，还标了 1–100 倍范围和参考价，数字之间的关系更清楚。"
+ },
+ {
+  "scenario": "order-ticket",
+  "pair": "p2",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "taste",
+   "efficiency": "tie",
+   "explore": "taste"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "两边都留了固定的提示位。A 出错时价格框下面直接出现「请填写限价价格」，按钮上方还有一条红底横幅，该改哪里一眼就能看到；B 只是让价格框获得焦点，焦点框画了两层，还露出了原生的数字增减箭头，错误文字放在按钮下方。B 的头部层次和输入框里的单位后缀做得更好，但 A 的出错和提交中反馈更清楚（被点的那个按钮会变成「提交中…」）。"
+ },
+ {
+  "scenario": "order-ticket",
+  "pair": "p3",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "bare",
+   "efficiency": "taste",
+   "explore": "taste"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "两边出错时都把价格框标红，提示位也都固定。A 是深色主题，最新价用醒目的绿色，买卖按钮绿红配色，更像交易工具；B 有「用最新价」一键填入、数字右对齐、「1–100倍」范围提示和参考成交价，操作步骤更少，数字之间的关系也更清楚。B 用的浅色主题和蓝橙按钮不太合惯例，但功能上更好用。"
+ },
+ {
+  "scenario": "order-ticket",
+  "pair": "p4",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "taste",
+   "efficiency": "taste",
+   "explore": "taste"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "A 把最新价放在下单卡片的头部，提示框带 ×/✓ 图标和红绿边框，一眼就能看到；B 把品种和最新价放到了窗口最右边的顶栏，离下单卡片很远，视线得来回跳。B 出错时价格框是黄色边框，像聚焦色而不像报错，杠杆数字「10」也被原生的增减箭头挡住了。A 的数字也是右对齐的，提交中时被点的那个按钮上会显示转圈。"
+ },
+ {
+  "scenario": "watchlist",
+  "pair": "p1",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "taste",
+   "efficiency": "taste",
+   "explore": "tie"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "布局和移除后的焦点处理两边几乎一样，移除后也都没有撤销。B 的最新价用中性白色，跳价时单元格底色淡淡一闪，涨跌幅前加 ▲▼，价格有千分位（96,934.4、712,673），这一跳往哪走、今天往哪走都分得清；A 把最新价整列按当日涨跌染红绿，和涨跌幅列重复，也看不出逐笔方向，而且没有千分位（96934.4、712673），大数难读。"
+ },
+ {
+  "scenario": "watchlist",
+  "pair": "p2",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "bare",
+   "attention": "taste",
+   "efficiency": "taste",
+   "explore": "tie"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "A 的最新价字号大、亮白，跳价时有底色闪烁，读价格最快；B 的价格是细小的红绿字，反倒是加粗的名称最抢眼，主次弄反了。可是 A 的成交额给 AAPL、NVDA、BRK.A 也标了 ¥（¥127.02亿），币种标错了，会让人起疑，所以可预测这一项给 B。两边都没有撤销。"
+ },
+ {
+  "scenario": "watchlist",
+  "pair": "p3",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "taste",
+   "efficiency": "taste",
+   "explore": "taste"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "A 移除后底部出现「已移除 贵州茅台 撤销」，计数写成「自选 11/12」，误删能找回，状态也说得清；B 移除了就没了，「移除」还只是一个很淡的文字链接。A 的涨跌幅带 ▲▼、价格按涨跌着色；B 的价格是白色粗体，没有任何跳价或方向提示。"
+ },
+ {
+  "scenario": "watchlist",
+  "pair": "p4",
+  "overall_arm": "bare",
+  "dims_arm": {
+   "predictable": "bare",
+   "attention": "bare",
+   "efficiency": "bare",
+   "explore": "tie"
+  },
+  "multi_taste": null,
+  "multi_bare": null,
+  "reason": "B 的最新价整列每一跳都铺满高饱和的红绿色块，几乎每行都在闪，画面很吵，视线一直被拽走；A 很安静，价格按当日涨跌着色，有千分位，底部还有一行说明涨跌幅公式和成交额按各品种计价币种。B 没有千分位（96934.4）。B 底部有「按自选顺序显示」交代排序状态，A 底部写了口径说明，两边都没有撤销，所以探索打平。"
+ },
+ {
+  "scenario": "param-explorer",
+  "pair": "p1",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "taste",
+   "attention": "bare",
+   "efficiency": "tie",
+   "explore": "taste"
+  },
+  "multi_taste": true,
+  "multi_bare": true,
+  "reason": "A 的热力图快线只取部分值，改成快线 13 后当前格黑框消失、排名变成“不在网格上”；B 的快线逐个取值，标记一直跟着走，还多了回撤子图和“邻域平均/正收益 9/9”的稳健性读数。不过 B 左栏有文字重叠和截断（“同期买入持有”、“回测默认”），A 的排版更干净。"
+ },
+ {
+  "scenario": "param-explorer",
+  "pair": "p2",
+  "overall_arm": "taste",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "bare",
+   "efficiency": "tie",
+   "explore": "taste"
+  },
+  "multi_taste": true,
+  "multi_bare": true,
+  "reason": "两边都有价格/均线、权益、热力图和两条单参数扫描，改参数后布局都不动。A 是浅色主题，收益数字用绿色标出，还有“高于它的组合有 11 个/1725”这样的排名文字；B 在价格图上标了买卖点，热力图覆盖全部 8523 组并用十字线定位当前参数，扫描曲线上也有当前点，看参数和结果的关系更直接。但 B 的暗色小字更难读，收益数字也没有正负配色。"
+ },
+ {
+  "scenario": "param-explorer",
+  "pair": "p3",
+  "overall_arm": "bare",
+  "dims_arm": {
+   "predictable": "tie",
+   "attention": "taste",
+   "efficiency": "bare",
+   "explore": "bare"
+  },
+  "multi_taste": true,
+  "multi_bare": true,
+  "reason": "A 一屏放下了带金叉/死叉标记的价格图、权益曲线、大幅全网格热力图（十字线定位当前参数加最优标记）和左下的单参数曲线；B 的单参数扫描图占了很大面积，热力图反而小，也没有价格和交易点。B 版面更安静，有“怎么读”说明和扫快线/扫慢线切换，但信息密度和参数-结果之间的联动不如 A。"
+ },
+ {
+  "scenario": "param-explorer",
+  "pair": "p4",
+  "overall_arm": "bare",
+  "dims_arm": {
+   "predictable": "bare",
+   "attention": "bare",
+   "efficiency": "bare",
+   "explore": "bare"
+  },
+  "multi_taste": true,
+  "multi_bare": true,
+  "reason": "A 的热力图快线步长为 2，改成 13 后当前格黑框不见了，收益数字也是不带正负配色的黑字；B 把参数滑块和红色总收益、回撤、交易次数并排放在顶栏，价格图上有金叉/死叉，热力图覆盖全部 8523 组，当前点始终可见，单参数切片上还标出了当前值（+20.66%）。A 只有权益曲线和热力图，B 更完整，读起来也更快。"
+ }
+]

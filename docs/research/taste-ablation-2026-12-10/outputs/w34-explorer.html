@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>均线策略参数探索</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--ink:#1d2433;--mute:#6b7384;--line:#e2e0d9;--up:#c0392b;--down:#1e8a57;--acc:#2c5fa8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;font-weight:600}
+header p{margin:0;color:var(--mute);font-size:12px}
+#gridStatus{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+main{flex:1;min-height:0;display:grid;grid-template-columns:296px 1fr;gap:16px;padding:16px}
+aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+h2{font-size:13px;font-weight:600;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2 small{font-weight:400;color:var(--mute);font-size:12px}
+.ctrl label{display:flex;justify-content:space-between;margin-top:8px}
+output{font-variant-numeric:tabular-nums;font-weight:600;min-width:3ch;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 0}
+.rule{color:var(--mute);font-size:12px;margin:10px 0 4px}
+.hint{color:var(--acc);font-size:12px;min-height:18px;margin:0 0 8px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+.kpi span{display:block;color:var(--mute);font-size:12px;white-space:nowrap}
+.kpi strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:7.5ch}
+.up{color:var(--up)}
+.down{color:var(--down)}
+.read ol{margin:0 0 6px;padding-left:18px}
+.read p{margin:0;color:var(--mute);font-size:12px}
+.right{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px}
+.eq{flex:0 0 268px}
+.row{flex:1;min-height:0;display:grid;grid-template-columns:372px 1fr;gap:16px}
+.panel{display:flex;flex-direction:column;min-height:0}
+.body{position:relative;flex:1;min-height:0}
+.body>svg,.body>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tk{font:11px system-ui,sans-serif;fill:#6b7384}
+.lg{display:inline-block;width:18px;border-top:2px solid var(--ink);vertical-align:middle;margin:0 4px 0 10px}
+.lg.b{border-top:2px dashed #8a93a3}
+.seg{display:flex;gap:4px}
+.seg button{padding:2px 8px;font-size:12px}
+.cap{margin:8px 0 0;min-height:38px;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cap span{display:block;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>均线策略参数探索</h1>
+    <p>双均线交叉：快线上穿慢线做多，下穿平仓 · 合成价格 750 根（种子 42），不是真实行情</p>
+  </div>
+  <span id="gridStatus" aria-live="polite"></span>
+</header>
+<main>
+  <aside>
+    <section class="card ctrl">
+      <h2>参数</h2>
+      <label for="fastIn"><span>快线周期</span><output id="fastOut"></output></label>
+      <input type="range" id="fastIn" data-k="fast" min="2" max="50" step="1">
+      <label for="slowIn"><span>慢线周期</span><output id="slowOut"></output></label>
+      <input type="range" id="slowIn" data-k="slow" min="5" max="200" step="1">
+      <p class="rule">快线必须小于慢线。拖动一条时，另一条会自动让开。</p>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <button type="button" id="reset">重置为 10 / 30</button>
+    </section>
+    <section class="card">
+      <h2>这一组参数的结果</h2>
+      <div class="kpis">
+        <div class="kpi"><span>总收益</span><strong data-k="return">–</strong></div>
+        <div class="kpi"><span>最大回撤</span><strong data-k="drawdown">–</strong></div>
+        <div class="kpi"><span>交易次数（买卖各计）</span><strong data-k="trades">–</strong></div>
+        <div class="kpi"><span>买入持有对照</span><strong id="bh">–</strong></div>
+      </div>
+    </section>
+    <section class="card read">
+      <h2>怎么读</h2>
+      <ol>
+        <li><b>一次运行</b>：上方权益曲线，对照买入持有。</li>
+        <li><b>扫一个参数</b>：右下左，固定一条均线，只动另一条。</li>
+        <li><b>整个空间</b>：右下右，所有组合的收益。点一格即设为该参数。</li>
+      </ol>
+      <p>全景最优只说明这段价格上哪里最好，不保证将来。</p>
+    </section>
+  </aside>
+  <div class="right">
+    <section class="panel eq">
+      <h2>一次运行 · 权益曲线（收益率） <small><span class="lg"></span>策略<span class="lg b"></span>买入持有</small></h2>
+      <div class="body" id="eqWrap"><svg id="eq" role="img" aria-label="权益曲线"></svg></div>
+    </section>
+    <div class="row">
+      <section class="panel">
+        <h2>扫一个参数 · 总收益
+          <span class="seg">
+            <button type="button" id="scanFast" aria-pressed="true">扫快线</button>
+            <button type="button" id="scanSlow" aria-pressed="false">扫慢线</button>
+          </span>
+        </h2>
+        <div class="body" id="swWrap"><svg id="sw" role="img" aria-label="单参数扫描"></svg></div>
+        <p class="cap" id="swNote"></p>
+      </section>
+      <section class="panel">
+        <h2>整个空间 · 总收益 <small>横轴慢线，纵轴快线</small></h2>
+        <div class="body" id="hmWrap"><canvas id="hm" tabindex="0" role="img" aria-label="参数空间热力图"></canvas></div>
+        <p class="cap" id="cap"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+// ---- 原样放入的价格与回测（不要改）----
+function prices(n = 750) {
+  let s = 42, p = 100;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    s = (s * 16807) % 2147483647;
+    const u = s / 2147483647;
+    p *= 1 + (u - 0.5) * 0.04 + 0.0003 * Math.sin(i / 40);
+    out.push(+p.toFixed(2));
+  }
+  return out;
+}
+
+function sma(px, n, i) {
+  if (i + 1 < n) return NaN;
+  let t = 0;
+  for (let k = i - n + 1; k <= i; k++) t += px[k];
+  return t / n;
+}
+
+function backtest(px, fast, slow) {
+  let cash = 1, units = 0, trades = 0, peak = 1, maxDrawdown = 0;
+  const equity = [];
+  for (let i = 0; i < px.length; i++) {
+    const f = sma(px, fast, i), s = sma(px, slow, i);
+    const fp = sma(px, fast, i - 1), sp = sma(px, slow, i - 1);
+    if (fp <= sp && f > s && units === 0) { units = cash / px[i]; cash = 0; trades++; }
+    else if (fp >= sp && f < s && units > 0) { cash = units * px[i]; units = 0; trades++; }
+    const eq = cash + units * px[i];
+    equity.push(eq);
+    peak = Math.max(peak, eq);
+    maxDrawdown = Math.max(maxDrawdown, 1 - eq / peak);
+  }
+  return { equity, totalReturn: equity[equity.length - 1] - 1, maxDrawdown, trades };
+}
+
+// ---- 页面 ----
+const FMIN = 2, FMAX = 50, SMIN = 5, SMAX = 200;
+const NF = FMAX - FMIN + 1, NS = SMAX - SMIN + 1;
+const PX = prices();
+const BH_END = PX[PX.length - 1] / PX[0] - 1;
+// 价格固定，所以全部组合只算一次，之后的扫描都是查表。
+const ret = new Float64Array(NF * NS).fill(NaN);
+const dd = new Float64Array(NF * NS).fill(NaN);
+const tr = new Int32Array(NF * NS);
+const off = document.createElement('canvas');
+off.width = NS; off.height = NF;
+let ready = false, span = 1, best = { v: -Infinity, i: -1 };
+const st = { fast: 10, slow: 30, scan: 'fast', hover: null };
+
+const $ = id => document.getElementById(id);
+const idx = (f, s) => (f - FMIN) * NS + (s - SMIN);
+const pct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+const plain = v => (v * 100).toFixed(2) + '%';
+const sizeOf = id => { const w = $(id); return [w.clientWidth, w.clientHeight]; };
+
+function buildGrid() {
+  const total = NF * NS, CH = 300, status = $('gridStatus');
+  let k = 0;
+  const step = () => {
+    const end = Math.min(total, k + CH);
+    for (; k < end; k++) {
+      const f = FMIN + Math.floor(k / NS), s = SMIN + k % NS;
+      if (f >= s) continue;
+      const r = backtest(PX, f, s);
+      ret[k] = r.totalReturn; dd[k] = r.maxDrawdown; tr[k] = r.trades;
+    }
+    status.textContent = '全景计算 ' + Math.round(k / total * 100) + '%';
+    if (k < total) return setTimeout(step, 0);
+    let m = 0;
+    for (let j = 0; j < total; j++) {
+      const a = Math.abs(ret[j]);
+      if (a > m) m = a;
+      if (ret[j] > best.v) best = { v: ret[j], i: j };
+    }
+    span = m || 1;
+    buildHeatImage();
+    ready = true;
+    status.textContent = '';
+    render();
+  };
+  step();
+}
+
+function buildHeatImage() {
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(NS, NF), d = img.data;
+  const RED = [192, 57, 43], GRN = [30, 138, 87];
+  const mix = (c, a) => [255 + (c[0] - 255) * a, 255 + (c[1] - 255) * a, 255 + (c[2] - 255) * a];
+  for (let k = 0; k < NF * NS; k++) {
+    const v = ret[k], o = k * 4;
+    let col;
+    if (v !== v) col = [232, 234, 239];
+    else { const t = Math.max(-1, Math.min(1, v / span)); col = mix(t >= 0 ? RED : GRN, Math.abs(t)); }
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+}
+
+function render() {
+  const { fast, slow } = st;
+  const bt = backtest(PX, fast, slow);
+  $('fastOut').textContent = fast;
+  $('slowOut').textContent = slow;
+  const rEl = document.querySelector('[data-k="return"]');
+  rEl.textContent = pct(bt.totalReturn);
+  rEl.dataset.value = bt.totalReturn;
+  rEl.className = bt.totalReturn > 0 ? 'up' : bt.totalReturn < 0 ? 'down' : '';
+  document.querySelector('[data-k="drawdown"]').textContent = plain(bt.maxDrawdown);
+  document.querySelector('[data-k="trades"]').textContent = bt.trades;
+  $('bh').textContent = pct(BH_END);
+  drawEquity(bt);
+  drawSweep();
+  drawHeat();
+  showCap();
+}
+
+function drawEquity(bt) {
+  const svg = $('eq'), [w, h] = sizeOf('eqWrap');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const P = { l: 54, r: 14, t: 10, b: 22 };
+  const bh = PX.map(p => p / PX[0]);
+  let lo = 1, hi = 1;
+  for (const v of bt.equity) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  for (const v of bh) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const rawLo = lo, rawHi = hi;
+  const pad = (hi - lo) * 0.06 || 0.01;
+  lo -= pad; hi += pad;
+  const n = PX.length;
+  const X = i => P.l + i / (n - 1) * (w - P.l - P.r);
+  const Y = v => P.t + (1 - (v - lo) / (hi - lo)) * (h - P.t - P.b);
+  const line = arr => arr.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  let s = '';
+  [rawLo, 1, rawHi].forEach(v => {
+    s += `<line x1="${P.l}" x2="${w - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ecebe6"/>`;
+    s += `<text class="tk" x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v - 1)}</text>`;
+  });
+  s += `<text class="tk" x="${P.l}" y="${h - 6}">第 1 根</text>`;
+  s += `<text class="tk" x="${w - P.r}" y="${h - 6}" text-anchor="end">第 ${n} 根</text>`;
+  s += `<path d="${line(bh)}" fill="none" stroke="#8a93a3" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<path d="${line(bt.equity)}" fill="none" stroke="#1d2433" stroke-width="2"/>`;
+  svg.innerHTML = s;
+}
+
+function drawSweep() {
+  const svg = $('sw'), [w, h] = sizeOf('swWrap');
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const note = $('swNote');
+  if (!ready) { svg.innerHTML = `<text class="tk" x="${w / 2}" y="${h / 2}" text-anchor="middle">全景计算中…</text>`; note.textContent = ''; return; }
+  const P = { l: 52, r: 12, t: 10, b: 24 };
+  const { fast, slow } = st, fx = st.scan === 'fast';
+  const xs = [], ys = [];
+  if (fx) { for (let f = FMIN; f <= Math.min(FMAX, slow - 1); f++) { xs.push(f); ys.push(ret[idx(f, slow)]); } }
+  else { for (let s = fast + 1; s <= SMAX; s++) { xs.push(s); ys.push(ret[idx(fast, s)]); } }
+  const cur = fx ? fast : slow;
+  const lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+  const x0 = xs[0], x1 = xs[xs.length - 1];
+  const X = x => x1 === x0 ? (P.l + (w - P.l - P.r) / 2) : P.l + (x - x0) / (x1 - x0) * (w - P.l - P.r);
+  const Y = v => P.t + (1 - (v - lo) / ((hi - lo) || 1)) * (h - P.t - P.b);
+  let bi = 0;
+  ys.forEach((v, i) => { if (v > ys[bi]) bi = i; });
+  let s = '';
+  s += `<line x1="${P.l}" x2="${w - P.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c9ccd4"/>`;
+  [...new Set([lo, 0, hi])].forEach(v => {
+    s += `<text class="tk" x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v)}</text>`;
+  });
+  const xt = fx ? [2, 10, 20, 30, 40, 50] : [5, 50, 100, 150, 200];
+  xt.filter(v => v >= x0 && v <= x1).forEach(v => {
+    s += `<text class="tk" x="${X(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`;
+  });
+  s += `<path d="${xs.map((x, i) => (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(ys[i]).toFixed(1)).join('')}" fill="none" stroke="#1d2433" stroke-width="2"/>`;
+  s += `<circle cx="${X(xs[bi])}" cy="${Y(ys[bi])}" r="4" fill="none" stroke="#6b7384" stroke-width="1.5"/>`;
+  const ci = xs.indexOf(cur);
+  if (ci >= 0) {
+    s += `<line x1="${X(cur)}" x2="${X(cur)}" y1="${P.t}" y2="${h - P.b}" stroke="#2c5fa8" stroke-dasharray="3 3"/>`;
+    s += `<circle cx="${X(cur)}" cy="${Y(ys[ci])}" r="5" fill="#2c5fa8"/>`;
+  }
+  svg.innerHTML = s;
+  note.textContent = fx
+    ? `慢线固定为 ${slow}，横轴快线 2–${x1}。最优：快线 ${xs[bi]}，${pct(ys[bi])}（空心圈）`
+    : `快线固定为 ${fast}，横轴慢线 ${x0}–${x1}。最优：慢线 ${xs[bi]}，${pct(ys[bi])}（空心圈）`;
+}
+
+const HL = 34, HR = 8, HT = 8, HB = 22;
+function heatBox(cv) {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  return { w, h, aw: w - HL - HR, ah: h - HT - HB };
+}
+
+function drawHeat() {
+  const cv = $('hm'), dpr = window.devicePixelRatio || 1;
+  const { w, h, aw, ah } = heatBox(cv);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  if (!ready) { c.fillStyle = '#6b7384'; c.font = '13px system-ui'; c.fillText('全景计算中…', HL, HT + 14); return; }
+  c.imageSmoothingEnabled = false;
+  c.drawImage(off, HL, HT, aw, ah);
+  const cw = aw / NS, rh = ah / NF;
+  c.fillStyle = '#6b7384'; c.font = '11px system-ui';
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  [5, 50, 100, 150, 200].forEach(v => c.fillText(String(v), HL + (v - SMIN + 0.5) * cw, HT + ah + 6));
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  [2, 10, 20, 30, 40, 50].forEach(v => c.fillText(String(v), HL - 6, HT + (v - FMIN + 0.5) * rh));
+  // 最优格：空心圆点
+  const bf = FMIN + Math.floor(best.i / NS), bs = SMIN + best.i % NS;
+  const bx = HL + (bs - SMIN + 0.5) * cw, by = HT + (bf - FMIN + 0.5) * rh;
+  c.beginPath(); c.arc(bx, by, 4, 0, Math.PI * 2);
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
+  c.strokeStyle = '#1d2433'; c.lineWidth = 1.5; c.stroke();
+  // 当前参数：白色外框加深色内框
+  const bw = Math.max(cw, 6), bhh = Math.max(rh, 6);
+  const cx = HL + (st.slow - SMIN + 0.5) * cw - bw / 2, cy = HT + (st.fast - FMIN + 0.5) * rh - bhh / 2;
+  c.lineWidth = 4; c.strokeStyle = '#fff'; c.strokeRect(cx, cy, bw, bhh);
+  c.lineWidth = 2; c.strokeStyle = '#1d2433'; c.strokeRect(cx, cy, bw, bhh);
+  // 悬停格
+  if (st.hover) {
+    const hx = HL + (st.hover.s - SMIN) * cw, hy = HT + (st.hover.f - FMIN) * rh;
+    c.lineWidth = 1; c.strokeStyle = '#1d2433'; c.strokeRect(hx + 0.5, hy + 0.5, cw - 1, rh - 1);
+  }
+}
+
+function cellAt(e) {
+  const cv = $('hm'), r = cv.getBoundingClientRect();
+  const { aw, ah } = heatBox(cv);
+  const x = e.clientX - r.left - HL, y = e.clientY - r.top - HT;
+  if (!ready || x < 0 || y < 0 || x >= aw || y >= ah) return null;
+  const f = FMIN + Math.floor(y / (ah / NF)), s = SMIN + Math.floor(x / (aw / NS));
+  if (f >= s) return null;
+  return { f, s };
+}
+
+function showCap() {
+  const cap = $('cap');
+  if (!ready) { cap.innerHTML = ''; return; }
+  const legend = '<span>红为盈利，绿为亏损，颜色深浅用同一标尺；灰格是快线不小于慢线的无效组合。</span>';
+  if (st.hover) {
+    const { f, s } = st.hover, k = idx(f, s);
+    cap.innerHTML = `快 ${f} / 慢 ${s}：收益 ${pct(ret[k])}，最大回撤 ${plain(dd[k])}，交易 ${tr[k]} 次。点击即设为当前参数。` + legend;
+  } else {
+    const bf = FMIN + Math.floor(best.i / NS), bs = SMIN + best.i % NS;
+    cap.innerHTML = `全景最优（空心圆点）：快 ${bf} / 慢 ${bs}，收益 ${pct(best.v)}。这是这段价格上的结果，不保证将来。` + legend;
+  }
+}
+
+function setParams(f, s) {
+  st.fast = f; st.slow = s;
+  $('fastIn').value = f; $('slowIn').value = s;
+  $('hint').textContent = '';
+  render();
+}
+
+function onSlider(src) {
+  let f = +$('fastIn').value, s = +$('slowIn').value, note = '';
+  if (src === 'fast' && f >= s) { s = Math.min(SMAX, f + 1); note = `慢线已自动调到 ${s}，以保持快线小于慢线。`; }
+  if (src === 'slow' && s <= f) { f = Math.max(FMIN, s - 1); note = `快线已自动调到 ${f}，以保持快线小于慢线。`; }
+  st.fast = f; st.slow = s;
+  $('fastIn').value = f; $('slowIn').value = s;
+  $('hint').textContent = note;
+  render();
+}
+
+$('fastIn').addEventListener('input', () => onSlider('fast'));
+$('slowIn').addEventListener('input', () => onSlider('slow'));
+$('fastIn').addEventListener('change', () => onSlider('fast'));
+$('slowIn').addEventListener('change', () => onSlider('slow'));
+$('reset').addEventListener('click', () => setParams(10, 30));
+function setScan(mode) {
+  st.scan = mode;
+  $('scanFast').setAttribute('aria-pressed', mode === 'fast');
+  $('scanSlow').setAttribute('aria-pressed', mode === 'slow');
+  drawSweep();
+}
+$('scanFast').addEventListener('click', () => setScan('fast'));
+$('scanSlow').addEventListener('click', () => setScan('slow'));
+
+const cv = $('hm');
+cv.addEventListener('mousemove', e => { st.hover = cellAt(e); drawHeat(); showCap(); });
+cv.addEventListener('mouseleave', () => { st.hover = null; drawHeat(); showCap(); });
+cv.addEventListener('click', e => { const p = cellAt(e); if (p) setParams(p.f, p.s); });
+window.addEventListener('resize', () => render());
+
+$('fastIn').value = st.fast;
+$('slowIn').value = st.slow;
+render();
+buildGrid();
+</script>
+</body>
+</html>
