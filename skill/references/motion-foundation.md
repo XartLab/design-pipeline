@@ -89,6 +89,11 @@ Treat runtimes as adapters to the same semantic contract:
 - `degraded`: it uses a documented approximation;
 - `unsupported`: the selected primitive must not be emitted through that adapter.
 
+`runtimeCapabilities` in `motion-primitives.json` is keyed by `adapter-registry.json` ids
+(`dom-css-waapi`, `animejs`, `gsap`, `rive-runtime`, `lottie-thorvg`, ...). An adapter that is not
+listed for a primitive has not been assessed for it: check before emitting it there. Effects on top
+of a primitive resolve through `effect-runtime.cjs`, not this table.
+
 CSS and WAAPI are preferred for small state transitions. Anime.js and GSAP are optional adapters
 for choreography they materially simplify. PixiJS is an optional 2D rendering adapter only when a
 scene, object count, particle field, filter, shader, or Canvas/WebGL/WebGPU requirement justifies a
