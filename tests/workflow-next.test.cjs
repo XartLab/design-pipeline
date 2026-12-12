@@ -2102,7 +2102,9 @@ test("standard and full web intake opens with one open question and a skip comma
     assert.deepEqual(snapshot(root), before, `${label}: next only reads`);
     assert.equal(ask.type, "ask", label);
     assert.equal(ask.stage, "intake", label);
-    assert.equal(ask.first, undefined, `${label}: nothing comes before the opening question`);
+    assert.match(ask.first, /^Look before you ask, read-only:/, `${label}: the agent looks before the opening question`);
+    assert.match(ask.first, /Change no file and approve nothing/, `${label}: the look changes nothing`);
+    assert.match(ask.first, /DESIGN\.md/, `${label}: the look names its sources`);
     assert.equal(typeof ask.question, "string", label);
     assert.doesNotMatch(ask.question, /\n/, `${label}: one question, not a list`);
     assert.equal(ask.question.split("?").length - 1, 1, `${label}: exactly one question: ${ask.question}`);
