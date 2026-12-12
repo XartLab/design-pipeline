@@ -16,7 +16,7 @@ try {
     if (process.argv.includes("--motion-table")) process.stdout.write(entries.map((entry) => `### ${entry.component || entry.id}\n\n${motionTable(entry.contract)}`).join("\n"));
     else process.stdout.write(`${JSON.stringify(jsonResult(true, { mappings: entries.map((entry) => ({ entry: entry.id, ...mapContract(entry.contract, arg("--map"), entry.component || entry.id) })) }))}\n`);
   } else {
-    const result = matrix.schema === STATE_COVERAGE_SCHEMA
+    const result = String(matrix.schema).startsWith("design-pipeline.interaction-state-matrix.")
       ? checkInteractionStateCoverage(matrix)
       : checkComponentMatrix(matrix, { evidenceRoot: arg("--evidence-root") || path.dirname(file), requireFiles: process.argv.includes("--require-files") });
     process.stdout.write(`${JSON.stringify(jsonResult(true, result))}\n`);

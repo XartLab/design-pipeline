@@ -32,11 +32,17 @@ Guards are data, as equations are in `motion-foundation.md`: `{field, op, value}
 
 - a data layer whose guards leave a gap or overlap anywhere in its domain. The domain is sampled at
   each field's bounds, 0, a value with eight decimals, the empty and the longest string, every enum
-  value, null when nullable, the author's `worst` values, and every previous value for `delta`;
+  value, null when nullable, the author's `worst` values, and every constant a guard compares with,
+  on and just beside it; a `delta` field is sampled against every previous value and as each guard's
+  step, exactly and just beside it. A layer whose fields combine into more than 20,000 samples
+  blocks (`GUARD_DOMAIN_TRUNCATED`) instead of passing on a partial sample;
+- a guard that compares a trigger (a trigger is an event, written as a transition's `on`), an enum
+  value the field does not have, or `in` without a list;
 - a state no value reaches (data layers) or no event path reaches from `initial` (input layers);
 - an ordered pair of data states with no transition, a transition without a duration, or 0 ms
   without a reason;
-- a transition longer than its data's update period (`1000 / rateHz` ms) that does not `retarget`;
+- a transition longer than the update period (`1000 / rateHz` ms) of the fields its target state
+  reads that does not `retarget`, and an input event on a data layer's transition;
 - an output emitted nowhere, an invariant naming unknown states, a press that moves layout, a
   reversible move whose transition finishes instead;
 - an unknown effect, or an effect that resolves to `bake` on a data-driven layer;
@@ -48,17 +54,22 @@ acceptance: capture every state, at the worst cases, and report that separately.
 
 ## Runtime mappings
 
-`check-component-states.cjs --matrix <matrix> --map <adapter>` generates the binding from the
-contract:
+`check-component-states.cjs --matrix <matrix> --map <adapter>` generates the binding from a contract
+the gate passes (it refuses one with blockers). A layer whose guards only compare fields with values
+maps onto the runtime's own conditions; a layer that needs a converter, `in`, `any` or `not` is derived
+by the app, which writes the layer's state into one input (`<layer>State`), so no runtime is assumed to
+have the converter.
 
-- `rive-runtime`: a View Model (data as source-to-target properties, outputs as target-to-source),
-  the converters the guards use, and one state-machine layer per contract layer with `Any State`
-  for `*`.
-- `dom-css-waapi`: one `data-<layer>` attribute per layer with its ARIA attribute where one exists
-  (busy, pressed, invalid, disabled, expanded, selected), transition durations as token variables,
-  and a DOM event per output; reduced motion keeps states and sets durations to 0.
-- `lottie-thorvg` (a table to implement): dotLottie inputs, PlaybackStates and guarded transitions;
-  a guard with a converter, `in`, `any` or `not` is derived by the app, which fires an event.
+- `rive-runtime`: a View Model (data as source-to-target properties, `<layer>State` enums for derived
+  layers, outputs as target-to-source), one state-machine layer per contract layer with `Any State`
+  for `*`, conditions on View Model properties or listeners for input events.
+- `dom-css-waapi`: `data-<layer>` and `data-<layer>-from` attributes with the ARIA attribute where one
+  exists (busy, pressed, invalid, disabled, expanded, selected); token custom properties in ms;
+  durations keyed on target and previous state, so two ways into one state keep their own timing; a
+  `prefers-reduced-motion` rule that keeps states and sets durations to 0; a DOM event per output.
+- `lottie-thorvg` (a table to implement): dotLottie inputs (Numeric, String, Boolean, Event), a
+  `GlobalState` holding the transitions from `*`, PlaybackStates with guarded transitions, and the
+  outputs to fire on state entry.
 - `wgpu`, `vello` (a table to implement): a Rust enum per layer and a transition table.
 
 `--motion-table` prints the *State Machine And Interruption* rows for `motion.md`. Effects on each

@@ -44,6 +44,8 @@ function hasEvidence(value) {
 function checkInteractionStateCoverage(matrix, options = {}) {
   assertObject(matrix, "matrix", "state coverage");
   if (!Array.isArray(matrix.entries) || matrix.entries.length === 0) fail("state coverage", "entries must not be empty");
+  // v1 is replaced, not aliased: a matrix that names a schema names v2.
+  if (matrix.schema !== undefined && matrix.schema !== STATE_COVERAGE_SCHEMA) fail("state coverage", `schema ${matrix.schema} is not supported; use ${STATE_COVERAGE_SCHEMA}`);
   const blockers = [];
   const checked = [];
   matrix.entries.forEach((entry, index) => {
@@ -91,7 +93,7 @@ function checkInteractionStateCoverage(matrix, options = {}) {
     } else if (matrix.schema === STATE_COVERAGE_SCHEMA && interactive) {
       blockers.push({ code: "CONTRACT_MISSING", entry: label, message: `${label}: a v2 matrix entry carries its interaction contract` });
     }
-    checked.push({ entry: label, applicableStates: applicableNonDefault, ...(contractResult ? { reached: contractResult.reached, effects: contractResult.effects } : {}) });
+    checked.push({ entry: label, applicableStates: applicableNonDefault, ...(contractResult ? { reached: contractResult.reached, effects: contractResult.effects, sampled: contractResult.sampled } : {}) });
   });
   return blockers.length ? { status: "blocked", blockers, checked } : { status: "passed", checked };
 }

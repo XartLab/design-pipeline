@@ -90,26 +90,86 @@ function guardShape(guard, fields, where, problems) {
     return list.forEach((item, index) => guardShape(item, fields, `${where}.${keys[0]}[${index}]`, problems));
   }
   if (guard.not) return guardShape(guard.not, fields, `${where}.not`, problems);
-  if (!fields.has(guard.field)) problems.push(`${where}: unknown field ${guard.field}`);
+  const field = fields.get(guard.field);
+  if (!field) problems.push(`${where}: unknown field ${guard.field}`);
+  else if (field.type === "trigger") problems.push(`${where}: ${guard.field} is a trigger; a trigger is an event (transition "on"), not a value to compare`);
+  else if (field.type === "enum" && guard.conv === undefined) for (const value of guard.op === "in" ? [].concat(guard.value) : [guard.value]) if (!(field.values || []).includes(value) && !(value === null && field.nullable)) problems.push(`${where}: ${JSON.stringify(value)} is not a value of ${guard.field}`);
+  if (guard.op === "in" && !Array.isArray(guard.value)) problems.push(`${where}: in compares with a list`);
   if (!OPS.includes(guard.op)) problems.push(`${where}: op must be one of ${OPS.join(", ")}`);
   if (guard.conv !== undefined && !CONVERTERS.includes(guard.conv)) problems.push(`${where}: converter must be one of ${CONVERTERS.join(", ")}`);
   if (!("value" in guard)) problems.push(`${where}: a comparison needs a value`);
   return undefined;
 }
 
-// Every combination of the fields a layer reads, current and previous (for delta), capped so a wide
-// layer stays fast; the cap is reported, never silent.
-function samples(fields, data, cap = 20000) {
-  const byName = new Map(data.map((field) => [field.name, field]));
-  let rows = [{ now: {}, before: {} }];
-  for (const name of fields) {
-    const values = domain(byName.get(name) || { type: "string" });
-    const next = [];
-    for (const row of rows) for (const now of values) for (const before of [null, ...values]) next.push({ now: { ...row.now, [name]: now }, before: { ...row.before, [name]: before } });
-    rows = next;
-    if (rows.length > cap) return { rows: rows.slice(0, cap), truncated: true };
+// The constants a layer's guards compare each field with: raw values (and the members of `in`),
+// absolute values, lengths, and delta steps. Boundaries are where gaps and overlaps hide.
+function thresholds(guards) {
+  const found = new Map();
+  const of = (field) => {
+    if (!found.has(field)) found.set(field, { raw: [], delta: [], usesDelta: false });
+    return found.get(field);
+  };
+  const visit = (guard) => {
+    if (!guard) return;
+    for (const key of ["all", "any"]) (guard[key] || []).forEach(visit);
+    if (guard.not) visit(guard.not);
+    if (!guard.field) return;
+    const cut = of(guard.field);
+    const values = guard.op === "in" && Array.isArray(guard.value) ? guard.value : [guard.value];
+    const numbers = values.filter((value) => typeof value === "number");
+    if (guard.conv === undefined) {
+      cut.raw.push(...values);
+    } else if (guard.conv === "abs") {
+      for (const value of numbers) cut.raw.push(value, -value);
+    } else if (guard.conv === "length") {
+      for (const value of numbers.filter(Number.isInteger)) cut.raw.push(...[value - 1, value, value + 1].filter((n) => n >= 0).map((n) => "x".repeat(n)));
+    } else if (guard.conv === "delta") {
+      cut.usesDelta = true;
+      cut.delta.push(...numbers);
+    }
+  };
+  guards.forEach(visit);
+  return found;
+}
+
+const EPSILON = 1e-6;
+
+function fieldValues(field, cut) {
+  const values = domain(field);
+  const inRange = (value) => (!Number.isFinite(field.min) || value >= field.min) && (!Number.isFinite(field.max) || value <= field.max);
+  for (const value of cut?.raw || []) {
+    if (field.type === "number" && typeof value === "number") values.push(...[value - EPSILON, value, value + EPSILON].filter(inRange));
+    else if (field.type === "string" && typeof value === "string" && (!Number.isInteger(field.maxLength) || value.length <= field.maxLength)) values.push(value);
   }
-  return { rows, truncated: false };
+  return [...new Map(values.map((value) => [JSON.stringify(value), value])).values()];
+}
+
+// (before, now) pairs for one field. Only a field read through `delta` needs a previous value; each
+// delta step d is also sampled as exactly d and d +/- epsilon from every value that keeps it in range.
+function fieldPairs(field, cut) {
+  const values = fieldValues(field, cut);
+  if (!cut?.usesDelta) return values.map((now) => [null, now]);
+  const pairs = [];
+  for (const now of values) for (const before of [null, ...values]) pairs.push([before, now]);
+  const inRange = (value) => (!Number.isFinite(field.min) || value >= field.min) && (!Number.isFinite(field.max) || value <= field.max);
+  for (const step of cut.delta) for (const offset of [-EPSILON, 0, EPSILON]) {
+    for (const before of values.filter((value) => typeof value === "number")) if (inRange(before + step + offset)) pairs.push([before, before + step + offset]);
+  }
+  return pairs;
+}
+
+// Every combination of the fields a layer reads. Over the cap nothing is sampled and the gate blocks:
+// a partial sample would leave later fields undefined and pass for the wrong reason.
+function samples(fields, data, cap = 20000, cuts = new Map()) {
+  const byName = new Map(data.map((field) => [field.name, field]));
+  const lists = fields.map((name) => [name, fieldPairs(byName.get(name) || { type: "string" }, cuts.get(name))]);
+  const size = lists.reduce((total, [, pairs]) => total * pairs.length, 1);
+  if (size > cap) return { rows: [], truncated: true, size };
+  let rows = [{ now: {}, before: {} }];
+  for (const [name, pairs] of lists) {
+    rows = rows.flatMap((row) => pairs.map(([before, now]) => ({ now: { ...row.now, [name]: now }, before: { ...row.before, [name]: before } })));
+  }
+  return { rows, truncated: false, size };
 }
 
 // Each transition with the layer its target belongs to; the contract itself is never modified.
@@ -138,10 +198,10 @@ function checkContract(contract, label, options = {}) {
   if (!nonEmpty(contract.runtime)) add("CONTRACT_SHAPE", "names its target runtime by adapter-registry id");
   if (!layers.length) add("CONTRACT_SHAPE", "has at least one layer");
 
-  const fields = new Set();
+  const fields = new Map();
   for (const field of data) {
     if (!nonEmpty(field.name) || fields.has(field.name)) { add("DATA_FIELD", `field ${field.name} needs a unique name`); continue; }
-    fields.add(field.name);
+    fields.set(field.name, field);
     if (!FIELD_TYPES.includes(field.type)) add("DATA_FIELD", `${field.name}: type must be one of ${FIELD_TYPES.join(", ")}`);
     if (field.type === "number" && !(Number.isFinite(field.min) && Number.isFinite(field.max) && field.min < field.max)) add("DATA_RANGE", `${field.name}: a number declares min < max`);
     if (field.type === "string" && !(Number.isInteger(field.maxLength) && field.maxLength > 0)) add("DATA_RANGE", `${field.name}: a string declares maxLength`);
@@ -192,8 +252,9 @@ function checkContract(contract, label, options = {}) {
       // Partition: every sample of the fields this layer reads lands in exactly one state.
       const read = new Set();
       for (const state of dataStates) guardFields(state.when, read);
-      const { rows, truncated: cut } = samples([...read].filter((name) => fields.has(name)), data);
+      const { rows, truncated: cut, size } = samples([...read].filter((name) => fields.has(name)), data, 20000, thresholds(dataStates.map((state) => state.when)));
       truncated ||= cut;
+      if (cut) add("GUARD_DOMAIN_TRUNCATED", `layer ${layer.id}: its fields combine into ${size} samples, over 20000; split the layer or narrow the fields it reads`);
       const hits = new Map(dataStates.map((state) => [state.id, 0]));
       const gaps = [];
       const overlaps = [];
@@ -213,8 +274,11 @@ function checkContract(contract, label, options = {}) {
         if (!own.some((transition) => transition.to === to.id && (transition.from === from.id || transition.from === "*"))) add("TRANSITION_MISSING", `layer ${layer.id}: no transition ${from.id}->${to.id}`);
       }
       // Rate safety: a field that changes faster than a transition lasts either retargets or waits.
-      const rate = Math.max(0, ...[...read].map((name) => data.find((field) => field.name === name)?.rateHz || 0));
-      if (rate) for (const transition of own) {
+      for (const transition of own) {
+        if (nonEmpty(transition.on)) add("TRANSITION_TRIGGER", `layer ${layer.id}: ${transition.from}->${transition.to} follows data; an input event belongs to an input layer`);
+        const target = dataStates.find((state) => state.id === transition.to);
+        const rate = Math.max(0, ...[...guardFields(target?.when)].map((name) => fields.get(name)?.rateHz || 0));
+        if (!rate) continue;
         const ms = durationMs(transition.motion, tokens);
         if (ms !== null && ms > 1000 / rate && transition.interrupt !== "retarget") add("RATE_UNSAFE", `layer ${layer.id}: ${transition.from}->${transition.to} lasts ${ms} ms but its data changes every ${Math.round(1000 / rate)} ms; shorten it or retarget`);
       }
@@ -266,23 +330,38 @@ function checkContract(contract, label, options = {}) {
   return { blockers, reached, effects: resolvedEffects, sampled: { truncated } };
 }
 
-// Runtime mappings are generated from the contract: Rive and DOM are complete, dotLottie and Rust
-// are mapping tables a project implements.
+// Runtime mappings are generated from a contract the gate passes. A layer whose guards all compare a
+// field with a value maps onto the runtime's own conditions; a layer that needs a converter, `in`,
+// `any` or `not` is derived by the app, which writes the layer's state into one enum or string input.
 const RIVE_TYPES = { number: "number", string: "string", boolean: "boolean", enum: "enum", color: "color", trigger: "trigger", list: "list" };
 const LOTTIE_TYPES = { number: "Numeric", string: "String", boolean: "Boolean", enum: "String", color: "String", trigger: "Event", list: "Numeric" };
 const LOTTIE_OPS = { eq: "Equal", ne: "NotEqual", lt: "LessThan", le: "LessThanOrEqual", gt: "GreaterThan", ge: "GreaterThanOrEqual" };
 
-function flatten(guard) {
-  if (guard.all) return guard.all.flatMap(flatten);
-  if (guard.any || guard.not) return [{ unsupported: true }];
+function plainParts(guard) {
+  if (guard.all) { const parts = guard.all.map(plainParts); return parts.includes(null) ? null : parts.flat(); }
+  if (guard.any || guard.not || guard.conv || guard.op === "in") return null;
   return [guard];
 }
 
-function mapContract(contract, runtime, component = "Component") {
+function layerPlan(layer) {
+  const dataStates = (layer.states || []).filter((state) => state.when);
+  const derived = dataStates.some((state) => plainParts(state.when) === null);
+  return { derived, input: dataStates.length === 0 };
+}
+
+function mapContract(contract, runtime, component = "Component", options = {}) {
+  const { blockers } = checkContract(contract, component, options);
+  if (blockers.length) throw new Error(`fix the contract before mapping it: ${blockers.map((item) => item.code).join(", ")}`);
   const tokens = contract.tokens || {};
   const data = contract.data || [];
+  const outputs = contract.outputs || [];
   const transitions = placed(contract);
-  const states = (layer) => layer.states || [];
+  const layers = contract.layers.map((layer) => ({ layer, ...layerPlan(layer) }));
+  const conditionFor = (layer, derived, stateId, inputName) => {
+    if (derived) return [{ input: `${layer.id}State`, op: "eq", value: stateId }];
+    const target = layer.states.find((state) => state.id === stateId);
+    return target.when ? plainParts(target.when).map((part) => ({ input: part.field, op: part.op, value: part.value })) : [{ event: inputName }];
+  };
   if (runtime === "rive-runtime") {
     return {
       runtime,
@@ -290,62 +369,75 @@ function mapContract(contract, runtime, component = "Component") {
         name: component,
         properties: [
           ...data.map((field) => ({ name: field.name, type: RIVE_TYPES[field.type], direction: "source-to-target", ...(field.values ? { values: field.values } : {}) })),
-          ...(contract.outputs || []).map((output) => ({ name: output.name, type: RIVE_TYPES[output.type], direction: "target-to-source" })),
+          ...layers.filter((item) => item.derived).map(({ layer }) => ({ name: `${layer.id}State`, type: "enum", values: layer.states.map((state) => state.id), direction: "source-to-target", derivedByApp: true })),
+          ...outputs.map((output) => ({ name: output.name, type: RIVE_TYPES[output.type], direction: "target-to-source" })),
         ],
-        converters: [...new Set(contract.layers.flatMap((layer) => states(layer).flatMap((state) => (state.when ? flatten(state.when) : []).map((item) => item.conv).filter(Boolean))))],
       },
-      stateMachine: contract.layers.map((layer) => ({
+      stateMachine: layers.map(({ layer, derived }) => ({
         layer: layer.id,
         entry: layer.initial,
-        states: states(layer).map((state) => state.id),
+        states: layer.states.map((state) => state.id),
         transitions: transitions.filter((transition) => transition.layer === layer.id).map((transition) => ({
           from: transition.from === "*" ? "Any State" : transition.from,
           to: transition.to,
           durationMs: durationMs(transition.motion, tokens),
           interruptible: transition.interrupt !== "finish",
-          conditions: transition.on ? [{ listener: transition.on }] : (states(layer).find((state) => state.id === transition.to).when ? [{ viewModel: states(layer).find((state) => state.id === transition.to).when }] : []),
+          conditions: conditionFor(layer, derived, transition.to, transition.on).map((item) => (item.event ? { listener: item.event } : { viewModelProperty: item.input, op: item.op, value: item.value })),
         })),
       })),
-      outputs: (contract.outputs || []).map((output) => ({ property: output.name, setOnEnter: output.emit.map((emit) => emit.enter) })),
+      outputs: outputs.map((output) => ({ property: output.name, setOnEnter: output.emit.map((emit) => emit.enter) })),
     };
   }
   if (runtime === "dom-css-waapi") {
-    const css = [];
-    for (const transition of transitions) {
-      const ms = durationMs(transition.motion, tokens);
-      const value = transition.motion?.token ? `var(--${transition.motion.token})` : `${ms}ms`;
-      css.push(`[data-${transition.layer}="${transition.to}"]${transition.from === "*" ? "" : ` /* from ${transition.from} */`} { transition-duration: ${value}; }`);
+    // A transition into Y from X is keyed on both attributes; one from any state on Y alone, written first
+    // so the specific rule wins by specificity.
+    const css = [`:root { ${Object.entries(tokens).map(([name, ms]) => `--${name}: ${ms}ms;`).join(" ")} }`];
+    const ordered = [...transitions.filter((item) => item.from === "*"), ...transitions.filter((item) => item.from !== "*")];
+    for (const transition of ordered) {
+      const value = transition.motion?.token ? `var(--${transition.motion.token})` : `${durationMs(transition.motion, tokens)}ms`;
+      const from = transition.from === "*" ? "" : `[data-${transition.layer}-from="${transition.from}"]`;
+      css.push(`[data-${transition.layer}="${transition.to}"]${from} { transition-duration: ${value}; }`);
     }
+    css.push(`@media (prefers-reduced-motion: reduce) { ${layers.map(({ layer }) => `[data-${layer.id}]`).join(", ")} { transition-duration: 0ms; } }`);
     return {
       runtime,
-      attributes: contract.layers.map((layer) => ({ attribute: `data-${layer.id}`, values: states(layer).map((state) => state.id), initial: layer.initial, aria: states(layer).filter((state) => ARIA[state.id]).map((state) => ({ state: state.id, attribute: ARIA[state.id] })) })),
+      attributes: layers.map(({ layer }) => ({ attribute: `data-${layer.id}`, previous: `data-${layer.id}-from`, values: layer.states.map((state) => state.id), initial: layer.initial, aria: layer.states.filter((state) => ARIA[state.id]).map((state) => ({ state: state.id, attribute: ARIA[state.id] })) })),
       css,
-      events: (contract.outputs || []).map((output) => ({ name: `${component.toLowerCase()}:${output.name}`, dispatchOnEnter: output.emit.map((emit) => emit.enter) })),
-      reducedMotion: "transition-duration: 0ms under prefers-reduced-motion: reduce, states unchanged",
+      events: outputs.map((output) => ({ name: `${component.toLowerCase()}:${output.name}`, dispatchOnEnter: output.emit.map((emit) => emit.enter) })),
     };
   }
   if (runtime === "lottie-thorvg") {
+    const guards = (conditions) => conditions.map((item) => (item.event
+      ? { type: "Event", inputName: item.event }
+      : { type: item.input.endsWith("State") && !data.some((field) => field.name === item.input) ? "String" : LOTTIE_TYPES[data.find((field) => field.name === item.input)?.type], inputName: item.input, conditionType: LOTTIE_OPS[item.op], compareTo: item.value }));
     return {
       runtime,
       table: true,
-      inputs: [...data, ...(contract.outputs || [])].map((field) => ({ name: field.name, type: LOTTIE_TYPES[field.type] })),
-      machines: contract.layers.map((layer) => ({
-        initial: layer.initial,
-        states: states(layer).map((state) => ({ name: state.id, type: "PlaybackState" })),
-        transitions: transitions.filter((transition) => transition.layer === layer.id).map((transition) => {
-          const guard = states(layer).find((state) => state.id === transition.to).when;
-          const parts = guard ? flatten(guard) : [];
-          const appSide = parts.some((part) => part.unsupported || part.conv || part.op === "in");
-          return { from: transition.from, toState: transition.to, guards: transition.on ? [{ type: "Event", inputName: transition.on }] : appSide ? [] : parts.map((part) => ({ type: LOTTIE_TYPES[data.find((field) => field.name === part.field)?.type] || "Numeric", inputName: part.field, conditionType: LOTTIE_OPS[part.op], compareTo: part.value })), ...(appSide ? { appSide: "the app derives this state and fires an event; dotLottie guards compare an input with a value only" } : {}) };
-        }),
-      })),
+      inputs: [
+        ...data.filter((field) => layers.some(({ layer }) => layer.states.some((state) => guardFields(state.when).has(field.name)))).map((field) => ({ name: field.name, type: LOTTIE_TYPES[field.type] })),
+        ...layers.filter((item) => item.derived).map(({ layer }) => ({ name: `${layer.id}State`, type: "String", derivedByApp: true })),
+        ...[...new Set(transitions.filter((item) => item.on).map((item) => item.on))].map((name) => ({ name, type: "Event" })),
+      ],
+      machines: layers.map(({ layer, derived }) => {
+        const own = transitions.filter((transition) => transition.layer === layer.id);
+        const row = (transition) => ({ type: "Transition", toState: transition.to, guards: guards(conditionFor(layer, derived, transition.to, transition.on)) });
+        const any = own.filter((transition) => transition.from === "*");
+        return {
+          initial: layer.initial,
+          states: [
+            ...(any.length ? [{ name: `${layer.id}-global`, type: "GlobalState", transitions: any.map(row) }] : []),
+            ...layer.states.map((state) => ({ name: state.id, type: "PlaybackState", transitions: own.filter((transition) => transition.from === state.id).map(row) })),
+          ],
+        };
+      }),
+      outputs: outputs.map((output) => ({ name: output.name, onEnter: output.emit.map((emit) => emit.enter), note: "fire from the state's entry actions or the app's state-entered listener" })),
     };
   }
   if (["wgpu", "vello"].includes(runtime)) {
     return {
       runtime,
       table: true,
-      enums: contract.layers.map((layer) => ({ name: `${component}${layer.id[0].toUpperCase()}${layer.id.slice(1)}`, variants: states(layer).map((state) => state.id), initial: layer.initial })),
+      enums: layers.map(({ layer }) => ({ name: `${component}${layer.id[0].toUpperCase()}${layer.id.slice(1)}`, variants: layer.states.map((state) => state.id), initial: layer.initial })),
       transitions: transitions.map((transition) => ({ layer: transition.layer, from: transition.from, to: transition.to, durationMs: durationMs(transition.motion, tokens), interrupt: transition.interrupt, effects: transition.effects || [] })),
     };
   }

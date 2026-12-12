@@ -15,7 +15,7 @@ The owner leans to Rive for interactive components (KatanaUI #405) because its d
 
 ## Reuse
 
-- The `interaction-states` gate, its coverage fields and blocker shape, the effect resolver and catalog, the adapter registry, and motion tokens. No new gate, receipt schema, CLI command or flag; the two new options belong to the existing helper script.
+- The `interaction-states` gate, its coverage fields and blocker shape, the effect resolver and catalog, the adapter registry, and motion tokens. No new gate, receipt schema or CLI command; `--map`, `--motion-table` and `--entry` are options of the existing helper script, not CLI flags.
 
 ## Impact
 

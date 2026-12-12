@@ -44,6 +44,25 @@ test("data guards partition each layer: a gap or an overlap names a sample", () 
   assert.ok(never.blockers.some((item) => item.code === "GUARD_GAP"), "the halted values now fall through");
 });
 
+test("thresholds are sampled on and beside each boundary, raw and as a delta step", () => {
+  const split = blocked((matrix) => {
+    layer(matrix, "market").states = [
+      { id: "cheap", when: { field: "price", op: "lt", value: 10 } },
+      { id: "dear", when: { field: "price", op: "gt", value: 10 } },
+    ];
+    contract(matrix).transitions = contract(matrix).transitions.filter((item) => !["up", "down", "flat", "limit-up", "limit-down", "halted"].includes(item.to));
+    contract(matrix).transitions.push({ from: "cheap", to: "dear", motion: { token: "dur-tick" }, interrupt: "retarget" }, { from: "dear", to: "cheap", motion: { token: "dur-tick" }, interrupt: "retarget" });
+    contract(matrix).invariants.geometry = [];
+    delete layer(matrix, "market").states[0].covers;
+    layer(matrix, "pointer").states.find((state) => state.id === "idle").covers = "disabled";
+    layer(matrix, "market").initial = "cheap";
+  });
+  assert.ok(split.blockers.some((item) => item.code === "GUARD_GAP" && /"price":10\b/.test(item.message)), JSON.stringify(split.blockers));
+  const step = blocked((matrix) => { layer(matrix, "market").states.find((state) => state.id === "up").when.all[1] = { field: "price", conv: "delta", op: "gt", value: 0.5 }; });
+  assert.ok(step.blockers.some((item) => item.code === "GUARD_GAP"), "a rise of 0.5 or less is neither up nor flat");
+  assert.equal(checkInteractionStateCoverage(base()).checked[0].sampled.truncated, false);
+});
+
 test("input states are reached from the initial state, by a named event", () => {
   const matrix = base();
   contract(matrix).transitions = contract(matrix).transitions.filter((item) => item.to !== "pressed");
@@ -62,14 +81,17 @@ test("every ordered pair of data states has a timed transition; 0 ms needs a rea
   assert.ok(silent.blockers.some((item) => item.code === "TRANSITION_DURATION" && /0 ms needs a reason/.test(item.message)));
 });
 
-test("rate safety: a transition longer than the data's update period must retarget", () => {
-  const result = blocked((matrix) => { transition(matrix, "*", "halted").interrupt = "finish"; });
+test("rate safety: a transition longer than its target's data period must retarget", () => {
+  const result = blocked((matrix) => { Object.assign(transition(matrix, "*", "up"), { motion: { token: "dur-snappy" }, interrupt: "finish" }); });
   assert.ok(result.blockers.some((item) => item.code === "RATE_UNSAFE" && /160 ms .* every 100 ms/.test(item.message)), JSON.stringify(result.blockers));
   // At 5 Hz the same 160 ms transition fits inside the 200 ms period.
   const slower = base();
-  transition(slower, "*", "halted").interrupt = "finish";
+  Object.assign(transition(slower, "*", "up"), { motion: { token: "dur-snappy" }, interrupt: "finish" });
   contract(slower).data.find((field) => field.name === "price").rateHz = 5;
   assert.ok(!codes(slower).includes("RATE_UNSAFE"));
+  // halted reads only the 1 Hz status, so 160 ms with finish is safe there.
+  assert.ok(!codes((() => { const m = base(); transition(m, "*", "halted").interrupt = "finish"; return m; })()).includes("RATE_UNSAFE"));
+  assert.ok(codes((() => { const m = base(); transition(m, "*", "up").on = "click"; return m; })()).includes("TRANSITION_TRIGGER"));
 });
 
 test("effects must exist, resolve on the runtime, and not bake on a data-driven state", () => {
@@ -104,27 +126,71 @@ test("one state list: coverage states are contract states, and a v2 entry carrie
   assert.ok(!codes(legacy).includes("CONTRACT_MISSING"), "a matrix without the v2 schema is coverage only");
 });
 
-test("runtime mappings are generated from the contract", () => {
+test("runtime mappings are generated from a contract the gate passes", () => {
   const source = contract(base());
   const rive = mapContract(source, "rive-runtime", "QuoteCell");
-  assert.deepEqual(rive.viewModel.properties.map(({ name, type, direction }) => [name, type, direction]), [["price", "number", "source-to-target"], ["status", "enum", "source-to-target"], ["name", "string", "source-to-target"], ["selected", "trigger", "target-to-source"]]);
-  assert.deepEqual(rive.viewModel.converters, ["delta"]);
+  assert.deepEqual(rive.viewModel.properties.map(({ name, type, direction }) => [name, type, direction]), [["price", "number", "source-to-target"], ["status", "enum", "source-to-target"], ["name", "string", "source-to-target"], ["marketState", "enum", "source-to-target"], ["selected", "trigger", "target-to-source"]]);
+  assert.ok(rive.viewModel.properties.find((item) => item.name === "marketState").derivedByApp, "delta is derived by the app, not claimed as a Rive converter");
   assert.deepEqual(rive.stateMachine.map((item) => [item.layer, item.entry, item.transitions.length]), [["market", "flat", 6], ["pointer", "idle", 4]]);
-  assert.equal(rive.stateMachine[0].transitions[0].from, "Any State");
+  assert.deepEqual(rive.stateMachine[0].transitions[0], { from: "Any State", to: "up", durationMs: 80, interruptible: true, conditions: [{ viewModelProperty: "marketState", op: "eq", value: "up" }] });
+  assert.deepEqual(rive.stateMachine[1].transitions[0].conditions, [{ listener: "pointerenter" }]);
+
   const dom = mapContract(source, "dom-css-waapi", "QuoteCell");
-  assert.deepEqual(dom.attributes.map((item) => item.attribute), ["data-market", "data-pointer"]);
+  assert.deepEqual(dom.attributes.map((item) => [item.attribute, item.previous]), [["data-market", "data-market-from"], ["data-pointer", "data-pointer-from"]]);
   assert.deepEqual(dom.attributes[1].aria, [{ state: "pressed", attribute: "aria-pressed" }]);
+  assert.match(dom.css[0], /^:root \{ --dur-tick: 80ms; /);
   assert.ok(dom.css.includes('[data-market="up"] { transition-duration: var(--dur-tick); }'));
+  assert.ok(dom.css.includes('[data-pointer="hover"][data-pointer-from="pressed"] { transition-duration: var(--dur-hover); }'), "two ways into hover keep their own durations");
+  assert.match(dom.css.at(-1), /^@media \(prefers-reduced-motion: reduce\) \{ \[data-market\], \[data-pointer\] \{ transition-duration: 0ms; \} \}$/);
   assert.deepEqual(dom.events, [{ name: "quotecell:selected", dispatchOnEnter: ["pressed"] }]);
+
   const lottie = mapContract(source, "lottie-thorvg");
   assert.ok(lottie.table);
-  assert.ok(lottie.machines[0].transitions.find((item) => item.toState === "up").appSide, "delta has no dotLottie guard");
-  assert.deepEqual(lottie.machines[0].transitions.find((item) => item.toState === "halted").guards, [{ type: "String", inputName: "status", conditionType: "Equal", compareTo: "halted" }]);
+  assert.deepEqual(lottie.inputs.map(({ name, type }) => [name, type]), [["price", "Numeric"], ["status", "String"], ["marketState", "String"], ["pointerenter", "Event"], ["pointerleave", "Event"], ["pointerdown", "Event"], ["pointerup", "Event"]]);
+  const global = lottie.machines[0].states[0];
+  assert.equal(global.type, "GlobalState");
+  assert.deepEqual(global.transitions.find((item) => item.toState === "up").guards, [{ type: "String", inputName: "marketState", conditionType: "Equal", compareTo: "up" }]);
+  assert.ok(lottie.machines[0].states.slice(1).every((state) => state.type === "PlaybackState"));
+  assert.deepEqual(lottie.outputs.map((item) => item.name), ["selected"]);
+
   assert.deepEqual(mapContract(source, "wgpu", "QuoteCell").enums[0].variants, ["up", "down", "flat", "limit-up", "limit-down", "halted"]);
   assert.throws(() => mapContract(source, "flash"), /no mapping for runtime flash/);
+  const broken = structuredClone(source);
+  broken.outputs[0].emit = [];
+  assert.throws(() => mapContract(broken, "rive-runtime"), /fix the contract before mapping it: OUTPUT_NEVER_EMITTED/);
   const table = motionTable(source).trim().split("\n");
   assert.equal(table.length, source.transitions.length + 2);
   assert.match(table[2], /status = "trading" and delta\(price\) > 0 \| up \| retarget \(80 ms, dur-tick\)/);
+});
+
+test("review regressions: boundaries, strings, triggers, enums, truncation and schema", () => {
+  const single = (states, fields) => {
+    const matrix = base();
+    const c = contract(matrix);
+    if (fields) c.data = fields;
+    layer(matrix, "market").states = states;
+    layer(matrix, "market").initial = states[0].id;
+    c.transitions = c.transitions.filter((item) => item.from !== "*");
+    for (const from of states) for (const to of states) if (from.id !== to.id) c.transitions.push({ from: from.id, to: to.id, motion: { token: "dur-tick" }, interrupt: "retarget" });
+    c.invariants.geometry = [];
+    layer(matrix, "pointer").states.find((state) => state.id === "idle").covers = "disabled";
+    return codes(matrix);
+  };
+  const price = [{ name: "price", type: "number", min: 0, max: 100 }];
+  assert.ok(single([{ id: "a", when: { field: "price", op: "le", value: 10 } }, { id: "b", when: { field: "price", op: "ge", value: 10 } }], price).includes("GUARD_OVERLAP"));
+  assert.deepEqual(single([{ id: "a", when: { field: "price", op: "eq", value: 7 } }, { id: "b", when: { field: "price", op: "ne", value: 7 } }], price), []);
+  assert.ok(single([{ id: "up", when: { field: "price", conv: "delta", op: "gt", value: 5 } }, { id: "down", when: { field: "price", conv: "delta", op: "lt", value: -5 } }, { id: "flat", when: { all: [{ field: "price", conv: "delta", op: "ge", value: -5 }, { field: "price", conv: "delta", op: "le", value: 4 }] } }], price).includes("GUARD_GAP"), "a step between 4 and 5 is uncovered");
+  const text = [{ name: "code", type: "string", maxLength: 4 }];
+  assert.deepEqual(single([{ id: "a", when: { field: "code", op: "eq", value: "ab" } }, { id: "b", when: { field: "code", op: "ne", value: "ab" } }], text), []);
+  assert.ok(single([{ id: "a", when: { field: "fire", op: "eq", value: true } }, { id: "b", when: { field: "fire", op: "ne", value: true } }], [{ name: "fire", type: "trigger" }]).includes("GUARD_SHAPE"));
+  assert.ok(single([{ id: "a", when: { field: "mode", op: "eq", value: "z" } }, { id: "b", when: { field: "mode", op: "ne", value: "z" } }], [{ name: "mode", type: "enum", values: ["x", "y"] }]).includes("GUARD_SHAPE"));
+  assert.ok(single([{ id: "a", when: { field: "mode", op: "in", value: "x" } }, { id: "b", when: { field: "mode", op: "eq", value: "y" } }], [{ name: "mode", type: "enum", values: ["x", "y"] }]).includes("GUARD_SHAPE"));
+  const wide = Array.from({ length: 7 }, (_, index) => ({ name: `e${index}`, type: "enum", values: ["a", "b", "c", "d", "e"] }));
+  const cover = { id: "all", when: { all: wide.map((field) => ({ field: field.name, op: "ne", value: "zz" })) } };
+  assert.ok(single([cover, { id: "none", when: { field: "e0", op: "eq", value: "a" } }], wide).includes("GUARD_DOMAIN_TRUNCATED"));
+  const legacy = base();
+  legacy.schema = "design-pipeline.interaction-state-matrix.v1";
+  assert.throws(() => checkInteractionStateCoverage(legacy), /schema design-pipeline\.interaction-state-matrix\.v1 is not supported/);
 });
 
 test("check-component-states runs the gate, prints mappings and the motion table", () => {
