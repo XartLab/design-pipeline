@@ -219,121 +219,185 @@
       "name": "review-motion",
       "stage": "review",
       "summary": "Review the motion in a diff or page strictly: purpose, curve, duration, interruption, reduced motion.",
-      "output": "TBD",
+      "output": "A review table, hard first: each animation with its measured values (active time, fitted curve, properties, interruption, reduced motion) and a verdict of Introduced, Regression or Pre-existing; the judged findings listed apart; and what only a person on a device can accept.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<diff, page url or component>",
+      "steps": [
+        "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 3-review-and-evidence-before-completion` and `--section 8-what-each-review-item-is-read-by`; for ordinary state changes also `designer-pipeline skill --reference ui-transition-rules --section manual-review-matrix`. List every animation the diff or page holds (transition, animation, animate(), motion components) before judging any.",
+        "Screen each one for frequency, purpose and budget (section 1 of the same guide). This is judgment; label it so. Anything that should not move at all is the first finding.",
+        "With a page, measure instead of reading: `designer-pipeline verify interaction --page <page.html>` (`audit.motion-properties`, `audit.reduced-motion`; fonts from DESIGN.md or `--fonts`), `designer-pipeline verify interrupt --url <page>`, and per changed trigger `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` for active time, declared and fitted curve, then `perf` with the same flags for properties and frame pacing. With only a diff, read the code and mark every finding \"inferred from code\".",
+        "Report two lists apart. Measured: animation, value, limit, status (Introduced, Regression or Pre-existing), fix. Judged: feel, origin, ownership, cleanup, with the reason. End with the verdict by the approval rule in section 3 and the cases that need a real device. A passing check is not visual acceptance. Do not edit until the user picks rows."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "review-animations"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "find-motion",
       "stage": "review",
       "summary": "Read-only: where motion would explain a change, and where it should not be added.",
-      "output": "TBD",
+      "output": "A short list of motion candidates (place, what changes, the one purpose, the budget) and a separate list of candidates rejected with the reason (frequency, purpose, function or budget). Read-only: nothing is edited.",
       "kind": "judged",
-      "status": "planned",
+      "hint": "<page, screens or diff to read>",
+      "steps": [
+        "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 1-opportunity-screen-before-implementation` and `designer-pipeline skill --reference ui-transition-rules --section select-by-the-state-change`.",
+        "Walk the surfaces for state changes that are static today: show and hide, insert, remove, reorder, loading to loaded, an error appearing, a selection moving. Put each through the screen: frequency, one named purpose, function, budget. Keyboard-driven and high-frequency actions are rejected here, with the reason written down.",
+        "Keep only high-conviction candidates. For each, name the effect with a term from `designer-pipeline skill --reference motion-vocabulary` (or `designer-pipeline design-system search --kind doc --query \"<description>\"`) and give the budget from section 1 (press 100 to 160 ms, small popovers 125 to 200 ms, dropdowns 150 to 250 ms). Do not invent a count; if nothing survives, say so.",
+        "Label everything as judgment: nothing in this command is measured. Finish by offering `/design-pipeline:motion` for the candidates the user picks."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "find-animation-opportunities"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "improve-motion",
       "stage": "review",
       "summary": "Audit every animation on a page and write an ordered, measured plan to fix it.",
-      "output": "TBD",
+      "output": "An ordered plan: each animation with its measured duration, curve, properties, interruption and reduced-motion result, the fix with the token to use and the check that confirms it, broken first. Nothing is changed until the user picks items.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Find the animations without hand-writing a probe: `designer-pipeline verify interaction --page <page.html>` for `audit.motion-properties` and `audit.reduced-motion`, and `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json`, which lists every animated trigger and which ones snap, jump or ignore input.",
+        "For each trigger worth planning, read its numbers: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` (active time, declared and fitted curve, overshoot, stalls) and, for the ones that look heavy, `perf` with the same flags (property tier, lost frames under a 4x CPU throttle).",
+        "Compare each duration and curve with the project's motion tokens (`MOTION.md`, `designer-pipeline skill --reference motion-foundation`); a value that is on no token is a finding with the nearest token named.",
+        "Order the plan as `designer-pipeline skill --reference animation-opportunity-and-review --section 8-what-each-review-item-is-read-by` says: broken first, then measured violations, then budget and curve mismatches, then judged simplifications (run `/design-pipeline:quiet` for those). Each item carries target, measured value, token, allowed change and the check that confirms it. Measured and judged items stay in separate columns."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "improve-animations"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "quiet",
       "stage": "make",
       "summary": "Remove the motion a surface does not need, keeping the changes it must explain.",
-      "output": "TBD",
+      "output": "Per animation: kept (with its purpose), reduced (old value to new value) or deleted (with the code that waited for it), the cleanup done, and the page re-measured before and after.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<surface or page to calm down>",
+      "steps": [
+        "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 6-subtract-pass` and, for the visual side, `designer-pipeline skill --reference refine-intents --section quieter`. Name the visitor mode first; quieter means different things for Persuade and Operate.",
+        "Take the numbers before touching anything: `designer-pipeline verify interaction --page <page.html>` (`audit.motion-properties`, `audit.reduced-motion`) and per trigger `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` for active time and, with `--targets`, the start gaps of a group. Over 300 ms, a stagger step over 80 ms or a spread over 300 ms are the measured reduce candidates.",
+        "Walk the decision tree of the subtract pass for every animation: delete, reduce or keep. Reduce, do not redesign. Check the hazards before each deletion (hidden start states, `transitionend` waits, exits that delay unmount, focus moved after motion, tests that wait for classes).",
+        "Delete the orphans (`@keyframes`, utilities, presence wrappers, imports) and grep each removed name. Run the same measurements again and report before and after. List two to five animations kept with the purpose that kept them, the badly built ones for `/design-pipeline:review-motion`, and what needs a human on a device."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "remove-animations"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "choreograph",
       "stage": "make",
       "summary": "Make several elements move as one: order, stagger, shared curve, one owner.",
-      "output": "TBD",
+      "output": "A choreography table (member, start, delay, duration, curve, origin) taken from the project tokens, the implementation with one owner, and the slowed lapse report with the measured start gaps, end time and distinct curves.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<the elements that move together>",
+      "steps": [
+        "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 7-choreographing-several-elements` and `designer-pipeline skill --reference ui-transition-rules --section tr-04--entrance-and-exit-have-one-coordination-owner`. If whether the group should move at all is not settled, run `/design-pipeline:motion` first.",
+        "Write the table before code: order by what is read first, one curve token, durations from the duration scale (at most two distinct), one origin and direction. Compute the delays with `stagger(n, { kind: \"list\", stepMs: 30, cap: 8 })` from `skill/tools/rule-model/rule-model.cjs`; closing runs in reverse and shorter.",
+        "Implement it with one owner: a parent state or one timeline starts every member in the same turn, nothing starts itself on mount. Reversing retargets every member together; reduced motion drops stagger and travel for one opacity change.",
+        "Measure: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --targets <n> --output .design-pipeline/lapse-<name>`. Read `sequence` in lapse.json: the order, `stepsMs` against the 30 ms aim and the 80 ms limit, `endMs` against the budget, `distinctEasings` against one token. Then `designer-pipeline verify interrupt --url <page> --selector <trigger>`.",
+        "Report measured and judged apart. Watching `lapse.html` at 0.25x and then at speed, to decide whether the group reads as one gesture, is judgment and stays \"not verified\" until the user accepts it."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "choreograph"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "gestures",
       "stage": "make",
       "summary": "Drag, swipe and pull that follow the finger 1:1 and settle with momentum.",
-      "output": "TBD",
+      "output": "The gesture implemented 1:1 with pointer capture, axis lock, velocity projection, edge resistance and an interruptible settle; the arithmetic as tested pure functions; the probe and interrupt reports. Feel is left to a touch device.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<what is dragged, swiped or pulled>",
+      "steps": [
+        "Read `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull` and `designer-pipeline skill --reference mobile-web --section 4-tap-latency-and-touch-action`; for sortable lists also the `insertionIndex` and `neighbourShift` rows of `designer-pipeline skill --reference math-first-rules`.",
+        "Decide before coding: the axes (and so `touch-action`), the limits and snap points, what dismisses (distance or speed, about 0.1 px/ms as a starting value), the friction time constant and the settle spring, all in the project's tokens, and the button or key that does the same job.",
+        "Write the arithmetic as pure functions and test them with properties: edge resistance `D * over / (over + D)` has slope 1 at the limit and stays under `D`; the projected end is `position + velocity * tau`; the snap or dismissal choice reads the projected end, not the position; the settle starts from the release position and velocity, so the step at release is zero.",
+        "Implement on pointer events with `setPointerCapture`, `transition: none` while down, `pointercancel` and `lostpointercapture` treated as release, and a grab during the settle. Then measure: a motion probe in `interaction.json` (`input: pointer-sweep`, `expect.response: \"spring\"`; shape in `designer-pipeline skill --reference workflow-web`) run with `designer-pipeline verify interaction --probe interaction.json`, `designer-pipeline verify interrupt --url <page> --selector <trigger>` for the settle, and `designer-pipeline verify interaction --page <page.html>` for hit areas and reduced motion.",
+        "Report the property tests and measurements apart from the judged parts: how it feels under a finger and whether the edge resistance reads as natural, both on a real touch device."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "gestures"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "motion-perf",
       "stage": "stress",
       "summary": "Find dropped frames and animated layout or paint properties, and move them to compositor-only motion.",
-      "output": "TBD",
+      "output": "Per animation: each animated property with its render tier, frame pacing under a 4x CPU throttle (frames lost, worst gap, long-frame scripts) and the compositor-only replacement; re-run before and after.",
       "kind": "computed",
-      "status": "planned",
+      "hint": "<page url or html file, and the trigger if any>",
+      "steps": [
+        "Start light: `designer-pipeline verify interaction --page <page.html>` reads `audit.motion-properties` without running any motion (`transition: all`, layout-property transitions and keyframes, infinite blur, infinite loops off screen).",
+        "For each trigger run `node <skill-root>/scripts/capture-motion.cjs perf --url <page> --selector <trigger> --cpu 4 --runs 3` (no `--selector` reads the motion a page runs on load; `--action hover` for hover). It records each animated property and puts it in its tier (composite, paint, layout), then the arrival time of every frame; a frame is late at 1.5x the typical gap and a run fails past 10 percent of frames lost or any gap over 50 ms. Where the browser supports it, the long animation frames come with their script sources. Exit 2 when it fails; the verdict is the median run.",
+        "Fix by the swap table in `designer-pipeline skill --reference animation-opportunity-and-review --section 5-compositor-cost` (scale for width and height, translate for position, opacity for a display swap, a shadow layer for `box-shadow`), and the `will-change` rules there. Name the cause of every fix; \"feels smoother\" is not a cause.",
+        "Run the same commands again and report before and after: properties by tier, frames lost per run, worst gap. State the limit: a throttled headless run models a slow CPU, not a weak GPU or little memory, so confirm on a mid-range phone with the Performance panel; that confirmation is judgment."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "animation-performance"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "lapse",
       "stage": "review",
       "summary": "Play a motion slowed down and frame by frame, so its timing and curve can be judged.",
-      "output": "TBD",
+      "output": "A slow-motion viewer (lapse.html: play at 1x to 0.05x, step by frame, progress plot, contact sheet), the frames, and lapse.json with start, active time, times to 50, 90 and 99 percent, the fastest frame, overshoot, stalls, the declared and fitted curve; the judged questions listed apart.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page url or html file, and the trigger>",
+      "steps": [
+        "Run `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse` (the output directory must not exist; `--action hover` for hover, `--targets <n>` for a group, `--fps` to change the 60). It starts the change, pauses every animation it began and seeks them frame by frame, so every frame is exact. With no `--selector` it reads the motion the page holds on load.",
+        "Read lapse.json. Per element it gives the declared timing (duration, delay, easing, properties), the observed start and active time, the times to reach 50, 90 and 99 percent, the frame with the most travel and where it falls, overshoot, stalls and single-frame spikes, and the standard easing and length nearest the frames. Findings carry their numbers: `lapse.arrives-at-full-speed`, `lapse.stall`, `lapse.spike`, `lapse.overshoot`, `lapse.over-budget`, `lapse.long-tail`.",
+        "Open `.design-pipeline/lapse/lapse.html` and judge at 0.25x and 0.1x, then once at speed: does movement start on the first frame after the input, does the arrival feel abrupt, is any frame wrong (a flash, a clipped edge, a wrong origin), do the elements read as one gesture. These are judgment and are listed apart from the numbers; read `designer-pipeline skill --reference web-motion --section slowed-frame-by-frame-review` for the method.",
+        "A `NO_MOTION` stop means the motion is written by script every frame (requestAnimationFrame, canvas, a Rive or Lottie player), which cannot be seeked. Record it as video and read it with `designer-pipeline reference track-video`."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "ask-lapse"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "native-motion",
       "stage": "make",
       "summary": "Motion for native mobile apps (Rive or Lottie runtimes, platform springs) that matches the web version.",
-      "output": "TBD",
+      "output": "The motion translated from the web tokens (platform constants generated from one token file), the runtime choice with effect levels, the live reduced-motion branch, and a web and native parity table from lapse.json and track-video.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<the motion and the platform: iOS, Android, Flutter or React Native>",
+      "steps": [
+        "Read `designer-pipeline skill --reference native-motion`. The decision (purpose, budget, curve, duration, interruption) is the web one, from `designer-pipeline skill --reference animation-thinking`; if it is not made yet, run `/design-pipeline:motion` first.",
+        "Pick the runtime by the table in the guide: the platform's own animation for ordinary state changes, Rive for state-driven or data-bound pieces, Lottie or dotLottie for a linear designed timeline. For any effect beyond that, run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes rive-runtime` (or `lottie-thorvg`) and raise anything that resolves to bake in a live component before building.",
+        "Generate the platform constants from the project's motion tokens (cubic Beziers and springs per the translation table) instead of retyping them, and write a test that each constant equals its token. Implement the reduced-motion branch for the platform's flag, read live, with the end state for a Rive or Lottie player.",
+        "Measure parity: read the web motion with `node <skill-root>/scripts/capture-motion.cjs lapse`, record the same interaction on a device at 60 fps and follow the element with `designer-pipeline reference track-video --path <video> --output <new-dir> --frames <a-b> --track <name=x,y,w,h>`, then fill the guide's parity table (active time within a frame, same easing family, distance within 2 px).",
+        "Report the translation, parity and reduced-motion tests apart from the judged parts (how the spring feels, whether a Rive or Lottie asset matches the web art, whether the reduced version still explains the change)."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "animate-expo"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "toast",
       "stage": "make",
       "summary": "Toasts and transient notifications: placement, stacking, timing, pause on hover, swipe away, announced.",
-      "output": "TBD",
+      "output": "Toast behaviour decided and implemented: kind and dismiss time from the rule model, placement, stacking, pause-and-resume timer, swipe dismissal and the live region; measured checks listed apart from the hand tests (screen reader, touch).",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<what the toast says and when it appears>",
+      "steps": [
+        "Ask the rule model whether it is a toast: `node -e \"console.log(require('./skill/tools/rule-model/rule-model.cjs').chooseFeedback({ cause: 'own-now', need: 'none' }))\"` with the real cause and need. A kind other than a toast (inline, notification, confirm-before, badge), or null, is the answer; say so and stop.",
+        "Read `designer-pipeline skill --reference toast`. Fix the placement (one fixed place, inside the window less 16 px, above sticky bars and the safe-area inset; `placeOverlay` computes the rect), the stack cap, and the dismiss time from the kind (an action or error never times out; a timed toast lasts at least 5 s, UC-19).",
+        "Implement: an empty live region in the page at load with `role=\"status\"` (`alert` only for an error that must interrupt), no focus taken, a timer that pauses on hover, focus and a hidden document and resumes with the time left, swipe dismissal per `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull`, a named close button of at least 24 px, and enter and exit from the project tokens with an opacity-only reduced-motion form.",
+        "Measure with a probe: `audit.overlay-room` (`declare.overlays` with the trigger, the toast selector, `action: \"click\"`, the sticky bars), `audit.target-size`, `audit.reduced-motion`, `audit.motion-properties` through `designer-pipeline verify interaction --probe interaction.json`; then `designer-pipeline verify interrupt --url <page> --selector <trigger>` and `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-toast` for the enter and exit curve.",
+        "Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "ask-sonner"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "foundations",

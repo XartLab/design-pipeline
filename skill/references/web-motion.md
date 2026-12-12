@@ -127,6 +127,85 @@ stop the easing (jump straight to the scroll position): the reduced pass allows 
 Each finding operationalizes a rule above: `dead-interaction`/`no-settle` and the two scroll findings are "responses settle",
 `rest-drift` is the rest-value guarantee, and the rest map to the material and self-contained-page rules.
 
+## Gestures: drag, swipe and pull
+
+A gesture is direct manipulation: while a finger or pointer is down the element is where the pointer
+is, and when it lets go the element carries the pointer's speed on into a settle. Sources: MDN on
+Pointer Events, `setPointerCapture`, `pointercancel` and `touch-action`; Apple's Human Interface
+Guidelines on gestures and the WWDC 2018 talk Designing Fluid Interfaces. The formulas below are this
+repository's own.
+
+1. **Follow 1:1 while down.** Write the position straight to `style.transform` on a ref, with
+   `transition: none` for the duration of the drag. Any smoothing, delay or transition between the
+   pointer and the element reads as lag. Only a boundary changes the ratio (item 6).
+2. **Capture the pointer.** On `pointerdown` call `setPointerCapture(event.pointerId)` and listen for
+   `pointermove`, `pointerup`, `pointercancel` and `lostpointercapture` on the element. Treat
+   `pointercancel` and `lostpointercapture` as the end of the gesture: settle from where it is, never
+   leave the element parked mid-drag. Ignore any pointer that is not the first (`isPrimary`).
+3. **Hand the axes to the browser before the touch starts.** `touch-action` is read when the touch
+   begins and cannot change mid-gesture. A horizontal swipe sets `touch-action: pan-y` so vertical
+   scroll stays native; a free drag sets `none`; a drag handle on a sheet sets `pan-x`. Add
+   `user-select: none`; while dragging, text selection is off and the dragged element is `inert` (UC-34).
+4. **Lock the axis once.** After the pointer has moved a few pixels (8 to 10 is a starting value to
+   tune), compare `|dx|` and `|dy|`, lock to the larger and ignore the other axis until release.
+5. **Measure velocity over a window.** Keep the last 100 ms of `(event.timeStamp, position)` samples
+   and take the slope over them, in px/ms. The last two points alone are noise.
+6. **Resist at the edges, do not wall.** Past a limit the element moves less than the pointer. For a
+   distance `over` beyond the limit and a resistance scale `D` (often the element or container size)
+   use `resisted = D * over / (over + D)`: it starts with slope 1, so there is no kink at the limit,
+   and never passes `D`. Letting go past the limit settles back to it, with the release velocity as
+   the settle's starting velocity.
+7. **Land by projection, not by position.** On release compute where the motion would stop under
+   friction, `end = position + velocity * tau` (an exponential decay of speed with time constant
+   `tau`; choose `tau` per surface and keep it in tokens), then pick the snap point or the dismissal
+   from `end`. A short fast flick then counts as much as a long slow drag; interface-defaults.md puts
+   the dismiss speed near 0.1 px/ms as a starting value. Start the settle spring from the release
+   position and velocity (let the integrator above be seeded with both), so the step at release is zero.
+8. **Stay interruptible.** Touching the element during its settle grabs it: stop the settle, read the
+   current value, and continue 1:1 from there. A settle that restarts from the old position, or that
+   ignores the touch until it ends, is the failure `verify interrupt` reports.
+9. **Give every gesture another way.** A button or key does the same job (UC-08); under
+   `prefers-reduced-motion: reduce` the drag stays (it is the user's own movement) but the settle
+   loses its overshoot and its travel.
+
+Measure it with a motion probe: a `pointer-sweep` input with `expect.response: "spring"` reads
+`responds`, `settleWithinMs` and `returnsToRest` (see the checks below), and `verify interrupt` grabs
+the settle halfway. The pointer-to-element ratio during the drag, the projection and the edge
+resistance are arithmetic on your own handler: test them as pure functions with the numbers above.
+How the drag feels is judged on a real touch device.
+
+## Slowed, frame-by-frame review
+
+At speed the eye merges frames, and a slowed screen recording repeats and smears them. A page can
+instead be stopped and stepped exactly: the Web Animations API (`document.getAnimations()`, then
+`animation.pause()` and `animation.currentTime`) lets a script put every CSS transition, CSS animation
+and `element.animate()` at any moment of its timeline and read the page there (MDN `getAnimations`; W3C
+Web Animations).
+
+`node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output <new-dir>`
+starts the change, pauses what it began, seeks it frame by frame (60 fps by default, at most 240
+frames) and writes `frames/*.png` cropped around the moving elements, `lapse.json` and `lapse.html`.
+Open the viewer and play at 0.25x, 0.1x or 0.05x, step with the arrow keys, or scrub; it also shows
+the progress curve and a contact sheet. Without `--selector` it reads the animations the page already
+holds (motion on load). `--targets <n>` follows up to 12 elements, `--fps` changes the frame rate.
+
+Measured in the report, per element: the declared timing (duration, delay, easing string,
+properties), when it starts, how long it is active, when it reaches 50, 90 and 99 percent, the
+fastest frame and where it falls, overshoot, stalls, single-frame spikes, and the standard easing and
+length nearest to the frames. Findings carry their numbers: `lapse.arrives-at-full-speed`,
+`lapse.stall`, `lapse.spike`, `lapse.overshoot`, `lapse.over-budget`, `lapse.long-tail`. For several
+elements, `sequence` gives the order, the gaps between starts and the distinct curves and durations.
+
+Judged in the viewer, and never reported as passed: whether the start reads as a response to the
+input (movement should begin on the first frame after it), whether the arrival feels abrupt, whether
+any frame shows something wrong (a flash, a clipped edge, a wrong origin), and whether simultaneous
+elements read as one gesture. Then watch it at speed once, because slow is for finding faults and
+speed is for judging feel.
+
+It cannot seek motion that a script writes every frame (a `requestAnimationFrame` loop, a canvas, a
+Rive or Lottie player): it stops with `NO_MOTION`. For those, record the result as video and read it
+with `reference track-video`, which follows regions frame by frame and fits an easing.
+
 ## Provenance
 
 The idea that interactive responses should have mass, damping and overshoot — rather than

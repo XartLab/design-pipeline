@@ -227,4 +227,4 @@ function seriesSegments(values, { tolerance, minHold = 4 } = {}) {
   return segments;
 }
 
-module.exports = { accentColors, describeRule, exactColors, hex, inkRule, inkRuns, luma, measureRegion, parseRegion, seriesSegments, validateImage };
+module.exports = { accentColors, describeRule, exactColors, fitEase, hex, inkRule, inkRuns, luma, measureRegion, parseRegion, seriesSegments, validateImage };
