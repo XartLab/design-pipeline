@@ -15,7 +15,7 @@ Report measured checks and judgment separately; a passing check is not visual ac
 
 Steps:
 
-1. Read only `designer-pipeline skill --reference effect-catalog` and, for compositions, `--reference layer-scene-contract`.
+1. Read only `designer-pipeline skill --reference effect-catalog --list` and, for compositions, `--reference layer-scene-contract --list`.
 2. Choose effects by what they must say on screen, from `effect-catalog.json`; when a reference names a tool's effect ("AE Glow", "Resolve Halation"), find its catalog id in `translations`.
 3. Run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes <runtime or stack such as rive-runtime+wgpu>` and report the level of each effect.
 4. Record the effects with their parameters, the runtime and the levels in the change's motion.md. An effect that resolves to bake in a live, data-bound component goes to the user: drop it, change the stack, or accept the frozen version.

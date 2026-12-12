@@ -15,9 +15,9 @@ Judged job: say which findings are judgment; nothing here is measured.
 
 Steps:
 
-1. Read the matching section of `designer-pipeline skill --reference motion-vocabulary`.
+1. Run `designer-pipeline skill --reference motion-vocabulary --list` and read the matching `--section`; for a visual or layout word use the `words` command, for an engineering word `eng-words`.
 2. Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.
 
-Note: Motion terms only for now; visual and engineering vocabularies are planned.
+Note: Motion terms here; visual and layout terms are `words`, engineering terms `eng-words`.

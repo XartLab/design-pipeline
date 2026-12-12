@@ -1,0 +1,23 @@
+---
+description: "Page performance a user feels: LCP, INP, image sizes, fonts, script cost, with the cause of each."
+argument-hint: "<page url or html file>"
+---
+
+<!-- Generated from commands.json by scripts/build-commands.cjs. Edit the JSON, not this file. -->
+
+Page performance a user feels: LCP, INP, image sizes, fonts, script cost, with the cause of each.
+
+Request: $ARGUMENTS
+
+Deliver: What a user feels, per width: CLS with each shift, its cause and the fix; the measured loading findings; and a judged list (LCP, INP, image and script cost) marked not measured, each with the source rule that applies.
+
+Report measured checks and judgment separately; a passing check is not visual acceptance.
+
+Steps:
+
+1. Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It is the only measured Core Web Vital here: CLS at 390 and 1280 px on slow 4G, each shift with its cause (content inserted above, an image without reserved size, a font swap) and the frame pair.
+2. Run `designer-pipeline verify interaction --page <page.html>` and read three results: `audit.font-loading` (a font face that failed to load), the `external-request` finding (a script, style or font fetched from outside the project, which the page then waits for), and `audit.motion-properties` (animation of layout properties, `transition: all`, endless blur loops).
+3. LCP, INP, transferred bytes, image formats and long tasks are not measured by any pipeline tool: mark them not measured and do not estimate a number. Read the source against UC-31 (render cost, long tasks), UC-32 (media), UC-41 (lazy and priority hints, font preload and `font-display`), UC-42 and UC-43 (scroll-linked work and loops) in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`, and name behaviours with `designer-pipeline skill --reference engineering-vocabulary --section rendering-and-performance`. For field data, the product wires `web-vitals` as `designer-pipeline skill --reference feedback-loop --section passive-signals` describes.
+4. Fix the causes, run the same two commands again, and report CLS before and after at each width. Say plainly that LCP and INP stay unmeasured until a tool for them exists.
+
+The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

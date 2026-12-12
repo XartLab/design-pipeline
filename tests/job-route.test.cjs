@@ -18,7 +18,9 @@ const {
   ROUTE_SCHEMA,
   buildJobPlan,
   classifyDeliverableForm,
+  loadCommandCatalog,
   loadJobRegistry,
+  routeCommand,
   routeJob,
   validateJobPlan,
   validateJobRegistry,
@@ -637,4 +639,43 @@ test("route handoff keeps choices and request separate from any legal plan outpu
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("routes a sentence to one command of commands.json, planned ones included", () => {
+  const catalog = loadCommandCatalog();
+  assert.ok(catalog.commands.length >= 40);
+  for (const command of catalog.commands) {
+    const route = catalog.routes[command.name];
+    const result = routeCommand({ query: route.example, catalog });
+    assert.equal(result.status, "ready", `${command.name}: ${JSON.stringify(result.candidates)}`);
+    assert.equal(result.command, command.name, `${command.name} example routed to ${result.command}`);
+    assert.equal(result.invoke, `/design-pipeline:${command.name}`);
+    assert.equal(result.built, command.status !== "planned");
+  }
+  assert.deepEqual(Object.keys(catalog.routes).sort(), catalog.commands.map((command) => command.name).sort());
+});
+
+test("a command route asks when two commands tie or none matches, and a longer phrase beats a bare word", () => {
+  const catalog = {
+    commands: [{ name: "alpha", summary: "a", stage: "think", kind: "judged" }, { name: "beta", summary: "b", stage: "think", kind: "judged" }],
+    routes: { alpha: { keywords: ["tune", "tune the panel"] }, beta: { keywords: ["tune", "panel"] } },
+  };
+  assert.equal(routeCommand({ query: "tune it", catalog }).status, "needs-clarification");
+  assert.deepEqual(routeCommand({ query: "tune it", catalog }).candidates.map((c) => c.command), ["alpha", "beta"]);
+  assert.equal(routeCommand({ query: "tune the panel", catalog }).command, "alpha");
+  const none = routeCommand({ query: "xyz", catalog });
+  assert.equal(none.status, "needs-clarification");
+  assert.deepEqual(none.candidates, []);
+  assert.equal(routeCommand({ query: "retuned", catalog }).status, "needs-clarification");
+  assert.throws(() => routeCommand({ query: " ", catalog }));
+});
+
+test("route --commands names the command through the CLI without writing a plan", () => {
+  const result = run(["route", "--query", "my animation drops frames and is janky", "--commands"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.output.command, "motion-perf");
+  assert.equal(result.output.handoff, undefined);
+  const unclear = run(["route", "--query", "make this better", "--commands"]);
+  assert.equal(unclear.status, 2);
+  assert.equal(unclear.output.status, "needs-clarification");
 });

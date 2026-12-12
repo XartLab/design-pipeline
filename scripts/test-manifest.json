@@ -71,6 +71,7 @@
     "hallmark-distillation.test.cjs",
     "effect-catalog.test.cjs",
     "interaction-contract.test.cjs",
+    "runtime-capabilities.test.cjs",
     "visual-library.test.cjs",
     "interoperability.test.cjs",
     "mengto-skills.test.cjs",
@@ -220,6 +221,7 @@
     "commands.test.cjs",
     "interrupt.test.cjs",
     "shift.test.cjs",
+    "motion-capture.test.cjs",
     "interaction-page.test.cjs"
   ]
 }
