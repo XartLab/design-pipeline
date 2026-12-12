@@ -137,7 +137,15 @@
         "skill/references/effect-catalog.md",
         "skill/references/visual-library.md"
       ],
-      "committedAt": "2026-12-11T15:18:22+08:00"
+      "committedAt": "2026-12-11T15:18:22+08:00",
+      "importer": [
+        "scripts/import-blender2dkits.cjs",
+        "{source}"
+      ],
+      "outputs": [
+        "skill/references/effect-catalog.json",
+        "skill/references/editorial-motion.json"
+      ]
     },
     {
       "id": "cinetic",
