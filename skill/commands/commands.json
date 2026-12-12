@@ -403,85 +403,125 @@
       "name": "foundations",
       "stage": "think",
       "summary": "The design fundamentals a screen is judged by: hierarchy, alignment, rhythm, contrast, density.",
-      "output": "TBD",
+      "output": "A scorecard of five fundamentals (hierarchy, alignment, rhythm, contrast, density): per fundamental the measured findings with their values, then one judged line; it ends in one fix list, measured fixes first.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page or screen>",
+      "steps": [
+        "Run `designer-pipeline verify interaction --page <page.html>`. Contrast (`audit.text-contrast`, `audit.state-contrast`), heading order (`audit.heading-levels`) and the type floor need no declaration. Then add to the written `interaction.<page>.json`: `declare.alignGroups` (items that should share an edge), `declare.stacks` and `declare.scales` for `gap` and `padding` (the project's spacing tokens, or a `references/scales.json` preset the owner names) and `declare.primaryZones` (one main action per zone); run it again with `--probe interaction.<page>.json`.",
+        "Run `designer-pipeline composition capture --url <page> --output .design-pipeline/foundations`, then `designer-pipeline verify composition --image .design-pipeline/foundations/screenshot.png --elements .design-pipeline/foundations/elements.json --profile ui`. Its `flat-hierarchy`, `no-focal-point`, `off-balance`, `alignment-near-miss`, `clutter` and `type-scale-sprawl` warnings are measured prompts, not verdicts.",
+        "Judge what no check reads with `designer-pipeline skill --reference design-review-dimensions --section dimensions` (hierarchy, craft, function) and, for density, `--reference craft-density-and-review-loop --section 2-craft-density`. Label each such line judged.",
+        "Report the scorecard: per fundamental the measured values (ratios, px, counts) and the judged line, then the fix list. A passing check is not visual acceptance."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "design-foundations"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "type",
       "stage": "make",
       "summary": "Choose and set type: families, scale, measure, leading, numerals, CJK.",
-      "output": "TBD",
+      "output": "A type specimen page: each style at its size with leading, its ratio to the step below and its measure in characters, the families with measured glyph coverage of the real copy; then measured findings with fixes, and judged notes apart.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page, tokens or the copy to set>",
+      "steps": [
+        "Fonts first: `designer-pipeline fonts query --text-file <real copy> [--style <style>]` lists the families whose measured cmap covers every character, with the missing ones for near misses. For Chinese or Japanese also read `designer-pipeline skill --reference cjk-typography --section system-font-default-and-project-choice` and `--section size-line-height-and-measure`.",
+        "Scale by arithmetic: take the sizes from the tokens, DESIGN.md or `designer-pipeline reference extract --url <page> --output .design-pipeline/type`, compute each step's ratio to the one below and compare with the presets in `references/scales.json` (`major-third` 1.25, `perfect-fourth` 1.333). Report the ratios; name merged steps and mixed ratios. Choosing the ratio stays the owner's.",
+        "Measure on the page: `designer-pipeline verify interaction --page <page.html> --fonts <family,...>` checks the family (`audit.font-family`), its loading (`audit.font-loading`) and the size floor. In the written probe set `thresholds.fontSizes` to the scale and `maxLineCh` and `minLineHeight` to the project's measure and leading, declare `bodyText`, `numbers`, `wrapText` and `headings`, and run it with `--probe`: off-scale sizes, measure (`audit.line-length`), leading (`audit.line-height`), tabular figures, wrap and last lines become measured.",
+        "Render the specimen as one HTML page from the tokens with the product's own copy, run the same probe on it, and report: the specimen, the measured findings with values and fixes, then judged notes (pairing, voice, weight contrast)."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "typography"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "color",
       "stage": "make",
       "summary": "Build or fix a palette: roles, contrast, states, dark mode, data colours.",
-      "output": "TBD",
+      "output": "A palette table: every text and mark colour against each ground it sits on, its contrast ratio in each theme and pass or fail against 4.5:1 or 3:1; neutral chroma; then a fix list with before and after ratios, and judged notes on roles and mood apart.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<palette, tokens or page>",
+      "steps": [
+        "With a design-system package run `designer-pipeline design-system check --project-root .`: it measures every `contrast` pair of `tokens.json` in every theme, names `on-<fill>` and focus-ring colours no pair measures, and reports `out-of-gamut` oklch values. Without one, write the roles and pairs first as `designer-pipeline skill --reference design-system-package --section tokensjson` describes.",
+        "On a rendered page run `designer-pipeline verify interaction --page <page.html>` for text and hover/focus contrast (`audit.text-contrast`, `audit.state-contrast`); declare `neutralSurfaces` with the owner's `maxChroma` in the written probe and rerun with `--probe` to measure tinted greys (`audit.neutral-gray`). To start from a reference site, `designer-pipeline reference extract --url <url> --output .design-pipeline/palette` gives its measured roles.",
+        "Data and status colours are marks: add each as a contrast pair with `min: 3` against its ground. A state or series told apart by hue alone also gets a shape, icon or label (judged). Dark mode is its own theme, measured on its own, never an inversion.",
+        "For each failing pair compute the nearest passing colour by moving OKLCH lightness only (hue and chroma kept) and give its ratio. Report the palette table, then the fixes, then the judged notes."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "color"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "surfaces",
       "stage": "make",
       "summary": "Surfaces and depth: layers, borders, shadows, radii and how they nest.",
-      "output": "TBD",
+      "output": "A layer map (ground, panel, raised, well, overlay) with each surface's fill, edge, shadow and radius; measured nesting, radius, neutral and layer-contrast findings with fixes; judged elevation notes apart.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page or component>",
+      "steps": [
+        "Read `designer-pipeline skill --reference interface-defaults --section surfaces`; for a layered, quiet product UI also `--reference tactile-product-ui --section 3-surfaces-take-their-look-from-their-parent`.",
+        "Run `designer-pipeline verify interaction --page <page.html>`, then declare in the written probe: `radiusPairs` (each rounded surface inside a rounded one; inner must equal outer minus inset, `audit.nested-radius`), `scales` for `border-radius` with the radius tokens, `neutralSurfaces` with the owner's `maxChroma`, and `overlays` for menus and popovers (`audit.overlay-room`); run it again with `--probe`.",
+        "Elevation steps: `designer-pipeline composition capture --url <page> --output .design-pipeline/surfaces`, then `designer-pipeline reference measure-pixels --path .design-pipeline/surfaces/screenshot.png --region <x,y,w,h>` across each layer edge for the exact fills, and compute the contrast between adjacent layers. In a dark theme each step up must be lighter.",
+        "Report the layer map, the measured findings with fixes, then judged notes: shadow direction and softness, cards inside cards, borders doubled by shadows."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "surfaces"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "components",
       "stage": "make",
       "summary": "Design a component: anatomy, variants, states, sizes and its contract.",
-      "output": "TBD",
+      "output": "A component spec: anatomy, variants, sizes and every state in one matrix, each part bound to tokens, with a preview page of variant x state; then the measured state checks (contrast, focus, hit area, room, fit) with fixes, and judged notes apart.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<component>",
+      "steps": [
+        "Find before drawing: read `designer-pipeline skill --reference component-capabilities --section public-lifecycle` and the project's design-system package; reuse an existing component or a catalogued source before designing a new one.",
+        "Write the spec: parts (container, label, icon, indicator), variants, sizes, and the states it has (default, hover, focus-visible, pressed, selected, disabled, loading, error), each part bound to tokens. One `preview.html` shows every variant in every state, laid out as `designer-pipeline skill --reference design-system-package --section layout` describes.",
+        "Measure the preview: `designer-pipeline verify interaction --page <preview.html>` checks state contrast and focus rings (`audit.state-contrast`) and hit areas (`audit.target-size`, `audit.control-gap`). In the written probe declare `stateRooms` (the box must not change between states), `scales` for padding and radius, `radiusPairs`, and `metamorphic` (`density-ordered` across sizes, `text-fits` with long labels); run it again with `--probe`. With a package, also `designer-pipeline design-system check --project-root .`.",
+        "Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one)."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "component-design"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "words",
       "stage": "think",
       "summary": "The exact visual and layout term for what is described loosely.",
-      "output": "TBD",
+      "output": "The term, a one-line definition, where the pipeline checks it, and a sentence to paste into a prompt.",
       "kind": "judged",
-      "status": "planned",
+      "hint": "<describe the look or layout>",
+      "steps": [
+        "Find the matching line in `designer-pipeline skill --reference design-vocabulary --list`, then read that section; terms carry Chinese aliases. Motion effects go to `/design-pipeline:name-it`.",
+        "Answer with the term, its one-line definition, where it is checked (audit id, composition code, or judged) and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "design-vocabulary"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "apple",
       "stage": "think",
       "summary": "Apple's interface and fluid-motion principles, carried over to the web.",
-      "output": "TBD",
-      "kind": "judged",
-      "status": "planned",
+      "output": "The Apple principles that apply, each as a web rule with how it is measured or that it is judged; then the measured findings on the page with fixes, and the judged principles with what to change.",
+      "kind": "computed+judged",
+      "hint": "<page, component or interaction>",
+      "steps": [
+        "Read `designer-pipeline skill --reference apple-design --list`, then only the sections the request needs (`fluid-interaction`, `visual-foundations`, `motion-restraint`).",
+        "Measure what the guide maps to a check: `designer-pipeline verify interaction --page <page.html>`, then for a touch surface set the HIG numbers in the written probe's thresholds (`minTargetPx` 44, `minFontPx` 11), declare `radiusPairs` and `transitions` (with `reverse` for spatial consistency), and run it with `--probe`. Run `designer-pipeline verify interrupt --url <page>` for redirection and cancel.",
+        "Springs: give each motion token a damping ratio and compute its overshoot with `overshoot(zeta)` from `tools/room-model/room-model.cjs` (0.8 gives 1.5%); bounce only where a gesture carries momentum.",
+        "Report the measured findings with fixes first, then the judged principles (1:1 tracking, velocity hand-off, rubber banding, hierarchy) with the change each needs. Copy no Apple chrome unless the brief asks for an Apple-native look."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "apple-design"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "craft",
