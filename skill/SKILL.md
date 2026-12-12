@@ -32,7 +32,7 @@ reference read up front. Run `doctor` only when a command reports a missing tool
 | 3 Standard | One whole page, screen set, film or edit | `next --tier standard`: keeps every decision already made | the work is shared, multi-part or needs a spec |
 | 4 Full | Large shared work | `next --tier full`: adds the OpenSpec change | |
 
-A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over.
+A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over. A raise keeps every record but reopens the stages the new tier adds and all after them until they are recorded again; a ui or web project raised to full also needs an `openspec/changes/<id>/` directory.
 Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
 
 ## Route the task
