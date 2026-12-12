@@ -70,6 +70,7 @@
     "gemini-frontend-design.test.cjs",
     "hallmark-distillation.test.cjs",
     "effect-catalog.test.cjs",
+    "interaction-contract.test.cjs",
     "runtime-capabilities.test.cjs",
     "visual-library.test.cjs",
     "interoperability.test.cjs",
