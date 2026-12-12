@@ -1,0 +1,7998 @@
+{
+  "schema": "design-pipeline.effect-catalog.v1",
+  "source": {
+    "repo": "https://github.com/2233admin/blender-2d-kits-beta",
+    "revision": "7a8ed928941167715eb587adea4f5b1e9e55f668",
+    "files": [
+      "blender2dkits/docs/API.md",
+      "blender2dkits/docs/translate.md"
+    ],
+    "excluded": [
+      "adjustment_in",
+      "adjustment_mix"
+    ]
+  },
+  "effects": [
+    {
+      "id": "brightness",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS brightness(): c * amount, clamped."
+    },
+    {
+      "id": "contrast",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS contrast(): (c - 0.5) * amount + 0.5, clamped."
+    },
+    {
+      "id": "saturate",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS saturate(): the W3C saturate matrix (lum + s * (c - lum) with lum = .213 R + .715 G + .072 B), clamped."
+    },
+    {
+      "id": "hue_rotate",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "angle",
+          "default": "0"
+        }
+      ],
+      "summary": "CSS hue-rotate(): the W3C hue-rotate colour matrix (not an HSV hue shift), clamped."
+    },
+    {
+      "id": "grayscale",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS grayscale(): the W3C matrix (Rec.709 luma weights), amount clamped to 0..1."
+    },
+    {
+      "id": "sepia",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS sepia(): the W3C matrix interpolated with the identity, amount clamped to 0..1."
+    },
+    {
+      "id": "invert",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS invert(): c * (1 - amount) + (1 - c) * amount, amount clamped to 0..1."
+    },
+    {
+      "id": "opacity",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "amount",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "CSS opacity(): alpha * amount, amount clamped to 0..1 (colour unchanged)."
+    },
+    {
+      "id": "levels",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "in_black",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "in_white",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "gamma",
+          "default": "1",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "out_black",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "out_white",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "r",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "g",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "b",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "Levels (Photoshop / After Effects): x = clamp((c - in_black) / (in_white - in_black)), y = x ^ (1 / gamma), out = out_black + y * (out_white - out_black)."
+    },
+    {
+      "id": "gradient_map",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "stops",
+          "default": "[[0.0, [0.0, 0.0, 0.0, 1.0]], [1.0, [1.0, 1.0, 1.0, 1.0]]]"
+        }
+      ],
+      "summary": "Gradient map: luma t = .2126 R + .7152 G + .0722 B of the straight colour -> a colour ramp (stops as in core.gradient_layer, linear interpolation of sRGB code values, held beyond the first / last stop, equal positions = a hard step at t..."
+    },
+    {
+      "id": "duotone",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "dark",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "light",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        }
+      ],
+      "summary": "Duotone = gradient_map([(0, dark), (1, light)]): luma t = .2126 R + .7152 G + .0722 B, colour = dark + t * (light - dark)."
+    },
+    {
+      "id": "threshold",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "level",
+          "default": "0.5",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "Threshold: v = clamp((L - level) / softness + 0.5) with L = .2126 R + .7152 G + .0722 B of the straight colour; colour = (v, v, v), alpha unchanged."
+    },
+    {
+      "id": "posterize",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "levels",
+          "default": "4",
+          "range": [
+            2,
+            256
+          ]
+        }
+      ],
+      "summary": "Posterize (Photoshop / After Effects): c = floor(c * N) / (N - 1), clamped to 1, per colour channel, N evenly spaced levels."
+    },
+    {
+      "id": "color_matrix",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "m00",
+          "default": "1"
+        },
+        {
+          "name": "m01",
+          "default": "0"
+        },
+        {
+          "name": "m02",
+          "default": "0"
+        },
+        {
+          "name": "m03",
+          "default": "0"
+        },
+        {
+          "name": "m04",
+          "default": "0"
+        },
+        {
+          "name": "m10",
+          "default": "0"
+        },
+        {
+          "name": "m11",
+          "default": "1"
+        },
+        {
+          "name": "m12",
+          "default": "0"
+        },
+        {
+          "name": "m13",
+          "default": "0"
+        },
+        {
+          "name": "m14",
+          "default": "0"
+        },
+        {
+          "name": "m20",
+          "default": "0"
+        },
+        {
+          "name": "m21",
+          "default": "0"
+        },
+        {
+          "name": "m22",
+          "default": "1"
+        },
+        {
+          "name": "m23",
+          "default": "0"
+        },
+        {
+          "name": "m24",
+          "default": "0"
+        },
+        {
+          "name": "m30",
+          "default": "0"
+        },
+        {
+          "name": "m31",
+          "default": "0"
+        },
+        {
+          "name": "m32",
+          "default": "0"
+        },
+        {
+          "name": "m33",
+          "default": "1"
+        },
+        {
+          "name": "m34",
+          "default": "0"
+        }
+      ],
+      "summary": "SVG feColorMatrix type=\"matrix\" on the STRAIGHT sRGB code values: [R G B A]' = M [R G B A 1], M = 4 x 5 row-major (fx.color_matrix(matrix) takes 20 numbers or 4 x 5 rows), results clamped to 0..1."
+    },
+    {
+      "id": "component_transfer",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "r",
+          "default": "['identity']"
+        },
+        {
+          "name": "g",
+          "default": "['identity']"
+        },
+        {
+          "name": "b",
+          "default": "['identity']"
+        },
+        {
+          "name": "a",
+          "default": "['identity']"
+        }
+      ],
+      "summary": "SVG feComponentTransfer on the STRAIGHT sRGB code values, one function per channel (None = identity): ('linear', slope, intercept): slope * C + intercept; ('gamma', amplitude, exponent, offset): amplitude * C ^ exponent + offset; ('table..."
+    },
+    {
+      "id": "blur",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "sigma_x",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "sigma_y",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "Gaussian blur, sigma in output px (the calibrated `blender2dkits.blur`), on the premultiplied pass."
+    },
+    {
+      "id": "soft",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "sigma",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "A sharp/blurred mix (measured on a production shot): mix(source, gaussian(source, sigma), mix); step width sigma * sqrt(mix)."
+    },
+    {
+      "id": "pixelate",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "cx",
+          "default": "1",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "cy",
+          "default": "1",
+          "range": [
+            1,
+            null
+          ]
+        }
+      ],
+      "summary": "Mean of the premultiplied RGBA over cx x cy cells, grid anchored at the frame top-left (see docs/core.md)."
+    },
+    {
+      "id": "drop_shadow",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "dx",
+          "default": "0"
+        },
+        {
+          "name": "dy",
+          "default": "0"
+        },
+        {
+          "name": "blur",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "only",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "DEFAULT: a BLACK, offset (dx, dy) copy of the layer alpha, composited UNDER the layer (CSS filter: drop-shadow(dx dy blur color)): it darkens whatever lies below the layer and shows only where the layer is not opaque."
+    },
+    {
+      "id": "glow",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "blur",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "strength",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "threshold",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "knee",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "mode",
+          "default": "0",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "only",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "DEFAULT IS A BLACK GLOW UNDER THE LAYER: fx.glow(blur=12) draws a dark halo, not a light one."
+    },
+    {
+      "id": "chromatic_aberration",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "0"
+        },
+        {
+          "name": "angle",
+          "default": "0"
+        },
+        {
+          "name": "channels",
+          "default": "0",
+          "range": [
+            0,
+            5
+          ]
+        }
+      ],
+      "summary": "RGB split by per-channel translation of the premultiplied pass: by default red by -amount * (cos a, sin a), green fixed, blue by +amount * (cos a, sin a) (channels=\"rb\"; other pairs via channels=); alpha = max of the shifted alphas."
+    },
+    {
+      "id": "vignette",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "radius",
+          "default": "0.5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0.5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "center_x",
+          "default": "0.5"
+        },
+        {
+          "name": "center_y",
+          "default": "0.5"
+        }
+      ],
+      "summary": "Vignette on the layer, in frame coordinates: d = sqrt(((x - cx W) / (W / 2))^2 + ((y - cy H) / (H / 2))^2) at the pixel centre (an ellipse by the frame aspect, d = 1 at the frame edge midpoints, sqrt(2) in the corners), t = clamp((d - ra..."
+    },
+    {
+      "id": "displace",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "map",
+          "default": "map"
+        },
+        {
+          "name": "scale_x",
+          "default": "0"
+        },
+        {
+          "name": "scale_y",
+          "default": "0"
+        },
+        {
+          "name": "channel_x",
+          "default": "0",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "channel_y",
+          "default": "1",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "SVG feDisplacementMap on the premultiplied pass: P'(x, y) = P(x + scale_x (XC(x, y) - 0.5), y + scale_y (YC(x, y) - 0.5)), y down, XC / YC the chosen channels of the map (raw values, sRGB code values for a PNG = color-interpolation-filte..."
+    },
+    {
+      "id": "morphology",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "radius_x",
+          "default": "0"
+        },
+        {
+          "name": "radius_y",
+          "default": "0"
+        },
+        {
+          "name": "operator",
+          "default": "erode"
+        }
+      ],
+      "summary": "SVG feMorphology on the premultiplied RGBA pass: every channel (R, G, B, A separately) becomes the min (erode) or max (dilate) over the (2 rx + 1) x (2 ry + 1) px rectangle centred on the pixel, built on the compositor Dilate/Erode node..."
+    },
+    {
+      "id": "turbulent_displace",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "50",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "size",
+          "default": "100",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "offset_x",
+          "default": "0"
+        },
+        {
+          "name": "offset_y",
+          "default": "0"
+        },
+        {
+          "name": "complexity",
+          "default": "1",
+          "range": [
+            1,
+            16
+          ]
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "displacement",
+          "default": "0",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0"
+        },
+        {
+          "name": "roughness",
+          "default": "0.5",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "lacunarity",
+          "default": "2",
+          "range": [
+            0.5,
+            16
+          ]
+        }
+      ],
+      "summary": "AE Turbulent Displace: the layer is displaced by fBM noise (Noise Texture 4D, FBM, normalised) evaluated on q = (x - offset_x, y - offset_y) / size, W = evolution / 360, Detail = complexity - 1."
+    },
+    {
+      "id": "corner_pin",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "ul_x",
+          "default": "0"
+        },
+        {
+          "name": "ul_y",
+          "default": "0"
+        },
+        {
+          "name": "ur_x",
+          "default": "0"
+        },
+        {
+          "name": "ur_y",
+          "default": "0"
+        },
+        {
+          "name": "ll_x",
+          "default": "0"
+        },
+        {
+          "name": "ll_y",
+          "default": "0"
+        },
+        {
+          "name": "lr_x",
+          "default": "0"
+        },
+        {
+          "name": "lr_y",
+          "default": "0"
+        },
+        {
+          "name": "src_x",
+          "default": "0"
+        },
+        {
+          "name": "src_y",
+          "default": "0"
+        },
+        {
+          "name": "src_w",
+          "default": "1920"
+        },
+        {
+          "name": "src_h",
+          "default": "1080"
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "AE Corner Pin: projective warp that moves the four corners of the source rect (default the whole frame; pass the layer's rect to pin a smaller layer's corners like AE) to the four pins (frame px, y down)."
+    },
+    {
+      "id": "optics_compensation",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "fov",
+          "default": "0",
+          "range": [
+            0,
+            179
+          ]
+        },
+        {
+          "name": "reverse",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        },
+        {
+          "name": "orientation",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "chromatic",
+          "default": "0"
+        },
+        {
+          "name": "channels",
+          "default": "0",
+          "range": [
+            0,
+            5
+          ]
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "AE Optics Compensation as a Map UV warp about the View Center, circular, radius normalised by R0 (the FOV orientation): rho = |p - c| / R0, t = fov / 2."
+    },
+    {
+      "id": "lens_distortion",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "distortion",
+          "default": "0",
+          "range": [
+            -0.999,
+            1
+          ]
+        },
+        {
+          "name": "chromatic",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "fit",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "Resolve Lens Distortion / Fusion Lens Distort on the native Lens Distortion node (Radial), frame-centred."
+    },
+    {
+      "id": "wave_warp",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "wave_type",
+          "default": "0",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "height",
+          "default": "10"
+        },
+        {
+          "name": "width",
+          "default": "40",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "direction",
+          "default": "90"
+        },
+        {
+          "name": "speed",
+          "default": "1"
+        },
+        {
+          "name": "phase",
+          "default": "0"
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "AE Wave Warp: a transverse wave. Travel t = (sin a, -cos a), displacement n = (cos a, sin a) (screen, y down; a = direction)."
+    },
+    {
+      "id": "bulge",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        },
+        {
+          "name": "radius_x",
+          "default": "50",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "radius_y",
+          "default": "50",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "height",
+          "default": "1",
+          "range": [
+            -4,
+            4
+          ]
+        },
+        {
+          "name": "edge",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "AE Bulge as a Map UV warp: q^2 = ((x - cx) / rx)^2 + ((y - cy) / ry)^2, f = max(0, 1 - q^2)^2, a = clamp(height * BULGE_GAIN, -1.2, 0.95); the pixel at p shows the source at p - a f (p - c)."
+    },
+    {
+      "id": "scan_jitter",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "6",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "band_height",
+          "default": "4",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "density",
+          "default": "0.35",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "chromatic",
+          "default": "3"
+        },
+        {
+          "name": "seed",
+          "default": "1"
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "channels",
+          "default": "0",
+          "range": [
+            0,
+            5
+          ]
+        }
+      ],
+      "summary": "DEFAULT SPLITS RGB: chromatic=3 px shifts the red and blue channels on every active band (default channels=\"rb\"), a colour fringe on top of the band shift; chromatic=0 gives the pure shift."
+    },
+    {
+      "id": "band_tear",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "dx",
+          "default": "0"
+        },
+        {
+          "name": "y0",
+          "default": "0"
+        },
+        {
+          "name": "y1",
+          "default": "1"
+        },
+        {
+          "name": "frame_table",
+          "default": "[]"
+        },
+        {
+          "name": "amount",
+          "default": "1"
+        }
+      ],
+      "summary": "Displace horizontal bands or scheduled rectangles (dx, y0..y1 or a frame_table), wrapping at the frame edges."
+    },
+    {
+      "id": "pixel_sort",
+      "stage": "bake",
+      "params": [
+        {
+          "name": "low",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "high",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "descending",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "axis",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "WARNING: the defaults sort EVERY pixel (low 0, high 1) of EVERY row (axis horizontal): the whole layer is rearranged by luminance, the picture turns into horizontal streaks."
+    },
+    {
+      "id": "pixel_stretch",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "progress",
+          "default": "0.488",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "stretch",
+          "default": "0.626",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "jitter",
+          "default": "0.65",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "rows",
+          "default": "540",
+          "range": [
+            1,
+            8192
+          ]
+        },
+        {
+          "name": "groups",
+          "default": "60",
+          "range": [
+            1,
+            8192
+          ]
+        },
+        {
+          "name": "row_weight",
+          "default": "0.6",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "group_weight",
+          "default": "0.4",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "jitter_depth",
+          "default": "0.6",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "gain_jitter",
+          "default": "0.06",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0",
+          "range": [
+            -1000000,
+            1000000
+          ]
+        },
+        {
+          "name": "edge_width",
+          "default": "0.0001",
+          "range": [
+            0.000001,
+            0.5
+          ]
+        },
+        {
+          "name": "edge_margin",
+          "default": "0.002",
+          "range": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "name": "direction_x",
+          "default": "-1",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "direction_y",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        }
+      ],
+      "summary": "WARNING: the defaults are ONE production frame (progress 0.488, stretch 0.626): fx.pixel_stretch() with no arguments smears about 60 % of the layer into row-jittered trails (the trail length is a fraction of the layer, at mid sweep)."
+    },
+    {
+      "id": "linear_wipe",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "angle",
+          "default": "90"
+        },
+        {
+          "name": "feather",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Linear Wipe (Transition Completion, Wipe Angle, Feather)."
+    },
+    {
+      "id": "radial_wipe",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "start_angle",
+          "default": "0"
+        },
+        {
+          "name": "center_x",
+          "default": "0"
+        },
+        {
+          "name": "center_y",
+          "default": "0"
+        },
+        {
+          "name": "center_auto",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "wipe",
+          "default": "clockwise"
+        },
+        {
+          "name": "feather",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Radial Wipe / clock wipe (Transition Completion, Start Angle, Wipe Center, Wipe, Feather)."
+    },
+    {
+      "id": "venetian_blinds",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "direction",
+          "default": "0"
+        },
+        {
+          "name": "width",
+          "default": "10",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "feather",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Venetian Blinds (Transition Completion, Direction, Width, Feather)."
+    },
+    {
+      "id": "iris_wipe",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "center_x",
+          "default": "0"
+        },
+        {
+          "name": "center_y",
+          "default": "0"
+        },
+        {
+          "name": "center_auto",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "feather",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "points",
+          "default": "0",
+          "range": [
+            0,
+            64
+          ]
+        },
+        {
+          "name": "rotation",
+          "default": "0"
+        },
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Iris Wipe / CC Radial ScaleWipe driven by completion. rho = distance to the centre (circle) or the polygon gauge r cos(t) / cos(pi / N) (t = angle to the nearest edge normal); R = the largest rho of the four box corners, w = max(feath..."
+    },
+    {
+      "id": "block_dissolve",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "block_width",
+          "default": "10",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "block_height",
+          "default": "10",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "feather",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "soft_edges",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0"
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Block Dissolve (Transition Completion, Block Width / Height, Feather, Soft Edges)."
+    },
+    {
+      "id": "gradient_wipe",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "gradient",
+          "default": "linear"
+        },
+        {
+          "name": "angle",
+          "default": "90"
+        },
+        {
+          "name": "center_x",
+          "default": "0"
+        },
+        {
+          "name": "center_y",
+          "default": "0"
+        },
+        {
+          "name": "center_auto",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "AE Gradient Wipe (Transition Completion, Transition Softness, Gradient Layer, Invert Gradient)."
+    },
+    {
+      "id": "gradient_wipe_matte",
+      "stage": "pixel",
+      "params": [
+        {
+          "name": "completion",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "Turns a gradient layer into the luma matte of an AE Gradient Wipe: grey v = clamp((L - c (1 + s) + s) / s) with L = .2126 R + .7152 G + .0722 B of the straight colour (1 - L with invert); alpha unchanged."
+    },
+    {
+      "id": "directional_blur",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "length",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "direction",
+          "default": "0"
+        },
+        {
+          "name": "side",
+          "default": "both"
+        }
+      ],
+      "summary": "AE Directional Blur on the premultiplied pass: a box of total length `length` px along `direction` (AE convention: 0 = vertical, clockwise), centred."
+    },
+    {
+      "id": "radial_blur",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "center_x",
+          "default": "0.5"
+        },
+        {
+          "name": "center_y",
+          "default": "0.5"
+        },
+        {
+          "name": "type",
+          "default": "spin"
+        },
+        {
+          "name": "quality",
+          "default": "high"
+        },
+        {
+          "name": "side",
+          "default": "both"
+        }
+      ],
+      "summary": "AE Radial Blur on the premultiplied pass, built on the compositor Directional Blur node (Rotation / Scale about Center)."
+    },
+    {
+      "id": "motion_blur",
+      "stage": "composite",
+      "params": [],
+      "summary": "Layer motion blur switch (AE layer Motion Blur switch, CC Force Motion Blur, Resolve Motion Blur): Eevee motion blur on this layer's own view layer only (ViewLayer.use_motion_blur), with the scene shutter set by motionfx.motion_blur()."
+    },
+    {
+      "id": "ae_glow",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "threshold",
+          "default": "0.6",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "radius",
+          "default": "10",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "intensity",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0.05",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "composite",
+          "default": "behind"
+        },
+        {
+          "name": "operation",
+          "default": "add"
+        },
+        {
+          "name": "colors",
+          "default": "original"
+        },
+        {
+          "name": "color_a",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        },
+        {
+          "name": "color_b",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "dimensions",
+          "default": "both"
+        }
+      ],
+      "summary": "After Effects Glow (Color Channels), also Fusion Glow / Soft Glow and Resolve Glow."
+    },
+    {
+      "id": "hue_saturation",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "hue",
+          "default": "0"
+        },
+        {
+          "name": "saturation",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "lightness",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "colorize",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "colorize_hue",
+          "default": "0"
+        },
+        {
+          "name": "colorize_saturation",
+          "default": "25",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "colorize_lightness",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        }
+      ],
+      "summary": "After Effects / Photoshop Hue/Saturation (master channel). Straight colour -> Separate Color (HSL): H = fract(H + hue / 360), S = clamp(S * f), f = 1 + s for s = saturation / 100 <= 0, f = 1 / (1 - s) above 0; Combine Color (HSL); then l..."
+    },
+    {
+      "id": "curves",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "points",
+          "default": "[[[0.0, 0.0], [1.0, 1.0]], [[0.0, 0.0], [1.0, 1.0]], [[0.0, 0.0], [1.0, 1.0]], [[0.0, 0.0], [1.0, 1.0]]]"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "interpolation",
+          "default": "smooth"
+        }
+      ],
+      "summary": "After Effects Curves / Resolve Custom Curves / Fusion Color Curves: CompositorNodeCurveRGB on the straight colour, points 0..1 (x = input, y = output; 8-bit values / 255)."
+    },
+    {
+      "id": "film_grain",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "intensity",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "size",
+          "default": "1",
+          "range": [
+            0.05,
+            null
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "saturation",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadows",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "midtones",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "highlights",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0",
+          "range": [
+            0,
+            100000
+          ]
+        },
+        {
+          "name": "animated",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "blend",
+          "default": "add"
+        }
+      ],
+      "summary": "Resolve Film Grain / AE Add Grain / Fusion Film Grain. n = Noise Texture (4D, detail 0) at ((px + 0.5) / size), W = frame (CompositorNodeSceneTime) + 1000 seed; grain = (n - 0.5) / 0.1109 (unit stdev), then a Gaussian of sigma softness;..."
+    },
+    {
+      "id": "color_balance",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "shadow_red",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "shadow_green",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "shadow_blue",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "midtone_red",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "midtone_green",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "midtone_blue",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "highlight_red",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "highlight_green",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "highlight_blue",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "preserve_luminosity",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "After Effects Color Balance (the Photoshop tool). GIMP's published model of it, on the straight colour: L = HSL lightness (max + min) / 2; masks w_s = 0.7 (1 - u1), w_m = 0.7 u1 (1 - u2), w_h = 0.7 u2 with u1 = clamp((L - 0.333) / 0.25 +..."
+    },
+    {
+      "id": "unsharp_mask",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "50",
+          "range": [
+            0,
+            1000
+          ]
+        },
+        {
+          "name": "radius",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "threshold",
+          "default": "0",
+          "range": [
+            0,
+            255
+          ]
+        }
+      ],
+      "summary": "After Effects Unsharp Mask (also Resolve Sharpen, Fusion Sharpen used as an unsharp mask)."
+    },
+    {
+      "id": "lumetri",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "exposure",
+          "default": "0",
+          "range": [
+            -5,
+            5
+          ]
+        },
+        {
+          "name": "contrast",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "highlights",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "shadows",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "whites",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "blacks",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "temperature",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "tint",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "saturation",
+          "default": "100",
+          "range": [
+            0,
+            200
+          ]
+        },
+        {
+          "name": "vibrance",
+          "default": "0",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "faded_film",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "sharpen",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        }
+      ],
+      "summary": "After Effects Lumetri Color, Basic Correction + Creative (faded film, sharpen, vibrance, saturation)."
+    },
+    {
+      "id": "color_corrector",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "master_gain",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "master_lift",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "master_gamma",
+          "default": "1",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "master_contrast",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "master_saturation",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "master_brightness",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "shadows_gain",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "shadows_lift",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "shadows_gamma",
+          "default": "1",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "shadows_contrast",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "shadows_saturation",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "shadows_brightness",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "midtones_gain",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "midtones_lift",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "midtones_gamma",
+          "default": "1",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "midtones_contrast",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "midtones_saturation",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "midtones_brightness",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "highlights_gain",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "highlights_lift",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "highlights_gamma",
+          "default": "1",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "highlights_contrast",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "highlights_saturation",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "highlights_brightness",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "shadows_end",
+          "default": "0.2",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "highlights_start",
+          "default": "0.7",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "hue",
+          "default": "0"
+        },
+        {
+          "name": "blend",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "Fusion Color Corrector (Correction tab: Master / Shadows / Midtones / Highlights; Ranges; Blend) on ONE CompositorNodeColorCorrection node, straight colour."
+    },
+    {
+      "id": "hue_curves",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "points",
+          "default": "[[[0.0, 0.5], [1.0, 0.5]], [[0.0, 0.5], [1.0, 0.5]], [[0.0, 0.5], [1.0, 0.5]]]"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "interpolation",
+          "default": "smooth"
+        }
+      ],
+      "summary": "Fusion Hue Curves / Resolve Hue vs Hue, Hue vs Sat, Hue vs Lum on CompositorNodeHueCorrect (HSV, straight colour)."
+    },
+    {
+      "id": "halation",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "threshold",
+          "default": "0.7",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "spread",
+          "default": "20",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "strength",
+          "default": "0.6",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0.1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[1.0, 0.25, 0.06, 1.0]"
+        },
+        {
+          "name": "mode",
+          "default": "screen"
+        },
+        {
+          "name": "output",
+          "default": "composite"
+        }
+      ],
+      "summary": "Resolve Halation (film: light scattered back through the red layer glows red-orange around highlights, most visible on the dark side of an edge)."
+    },
+    {
+      "id": "noise",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "amount",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "color_noise",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "clip",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0",
+          "range": [
+            0,
+            100000
+          ]
+        },
+        {
+          "name": "animated",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "After Effects Noise. u = White Noise Texture (4D) at the integer pixel, W = frame (CompositorNodeSceneTime) + 1000 seed: uniform 0..1, independent per pixel and per frame."
+    },
+    {
+      "id": "light_rays",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        },
+        {
+          "name": "intensity",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "length",
+          "default": "0.4",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "threshold",
+          "default": "0.5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0.1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "warmth",
+          "default": "0",
+          "range": [
+            -1,
+            1
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        },
+        {
+          "name": "rays_only",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "quality",
+          "default": "high"
+        },
+        {
+          "name": "operation",
+          "default": "add"
+        }
+      ],
+      "summary": "AE CC Light Rays, Fusion Rays, Resolve Light Rays. CompositorNodeGlare Type \"Sun Beams\" on the premultiplied layer: Threshold = threshold, Smoothness = softness, Size = length, Sun Position = (center_x / W, 1 - center_y / H), Strength 1;..."
+    },
+    {
+      "id": "lens_flare",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        },
+        {
+          "name": "brightness",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "type",
+          "default": "zoom"
+        },
+        {
+          "name": "blend_with_original",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "halo",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "ring",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "ghosts",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "streaks",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "flare_only",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "tint",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        },
+        {
+          "name": "saturation",
+          "default": "1",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "operation",
+          "default": "add"
+        }
+      ],
+      "summary": "AE Lens Flare / Resolve Lens Flare, look-alike from native nodes."
+    },
+    {
+      "id": "find_edges",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "blend",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "kernel",
+          "default": "0",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "custom_colors",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "line_color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "paper_color",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        }
+      ],
+      "summary": "AE Find Edges: the native Filter node (Sobel by default) on the straight colour, per channel, e = raw kernel response; out = 1 - e (invert 0, AE default: dark coloured lines on white) or e (invert 1), clamped 0..1, then lerp(out, origina..."
+    },
+    {
+      "id": "roughen_edges",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "border",
+          "default": "8",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "sharpness",
+          "default": "1",
+          "range": [
+            0.01,
+            10
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "100",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "complexity",
+          "default": "2",
+          "range": [
+            1,
+            16
+          ]
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "influence",
+          "default": "1",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "offset_x",
+          "default": "0"
+        },
+        {
+          "name": "offset_y",
+          "default": "0"
+        }
+      ],
+      "summary": "AE Roughen Edges (Edge Type Cut): the alpha is eroded by border / 2 (Dilate/Erode Distance), displaced by two decorrelated fBM noises (Noise Texture 4D, as turbulent_displace, amplitude border / 2: Displace node), blurred (sigma = ROUGH_..."
+    },
+    {
+      "id": "simple_choker",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "choke",
+          "default": "0"
+        }
+      ],
+      "summary": "AE Simple Choker: grey-scale erode (choke > 0) / dilate (choke < 0) of the alpha over a disc (Dilate/Erode node, 'Distance', whole px); a fractional choke mixes the floor and floor + 1 results, so the soft edge moves smoothly and keeps i..."
+    },
+    {
+      "id": "bevel_alpha",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "thickness",
+          "default": "2",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "angle",
+          "default": "-60"
+        },
+        {
+          "name": "color",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        },
+        {
+          "name": "intensity",
+          "default": "0.4",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadow_color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        }
+      ],
+      "summary": "AE Bevel Alpha: b = Gaussian(alpha, sigma = thickness); l = (sin angle, -cos angle) points to the light (y down); s = (b(p - sigma l) - b(p + sigma l)) / 0.6827 (1 on a straight edge facing the light, -1 facing away)."
+    },
+    {
+      "id": "inner_shadow",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "distance",
+          "default": "5"
+        },
+        {
+          "name": "angle",
+          "default": "120"
+        },
+        {
+          "name": "size",
+          "default": "5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "choke",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "opacity",
+          "default": "75",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "blend_mode",
+          "default": "1",
+          "range": [
+            0,
+            2
+          ]
+        }
+      ],
+      "summary": "Layer Style Inner Shadow (AE / Photoshop): m = 1 - alpha, moved by distance away from the light (offset (-cos a, +sin a) * distance, screen y down), spread by round(choke / 100 * size) px (Dilate/Erode Distance), Gaussian-blurred, k = cl..."
+    },
+    {
+      "id": "twirl",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "angle",
+          "default": "50"
+        },
+        {
+          "name": "radius",
+          "default": "300",
+          "range": [
+            0.01,
+            null
+          ]
+        },
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        }
+      ],
+      "summary": "AE Twirl as a Map UV warp: r = |p - c|, f = max(0, 1 - r / radius)^2, phi = angle * f; the pixel at p shows the source at c + R(-phi)(p - c), so the content turns clockwise by phi (screen y down)."
+    },
+    {
+      "id": "offset",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "shift_x",
+          "default": "0"
+        },
+        {
+          "name": "shift_y",
+          "default": "0"
+        },
+        {
+          "name": "blend",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        }
+      ],
+      "summary": "AE Offset: the picture moves by (shift_x, shift_y) and wraps around the frame (Translate node, Extension Repeat, bilinear for fractions), then lerp(shifted, original, blend / 100)."
+    },
+    {
+      "id": "lens_blur",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "radius",
+          "default": "5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "blades",
+          "default": "6",
+          "range": [
+            3,
+            24
+          ]
+        },
+        {
+          "name": "rotation",
+          "default": "0"
+        },
+        {
+          "name": "roundness",
+          "default": "0",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "map",
+          "default": ""
+        },
+        {
+          "name": "map_invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "AE Camera Lens Blur / Resolve Lens Blur: native Bokeh Blur with a Bokeh Image iris (blades, rotation, roundness), Size = radius px (measured: kernel radius)."
+    },
+    {
+      "id": "tilt_shift",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "center_x",
+          "default": "960"
+        },
+        {
+          "name": "center_y",
+          "default": "540"
+        },
+        {
+          "name": "angle",
+          "default": "0"
+        },
+        {
+          "name": "size",
+          "default": "216",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "falloff",
+          "default": "270",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "max_blur",
+          "default": "12",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "blades",
+          "default": "8",
+          "range": [
+            3,
+            24
+          ]
+        },
+        {
+          "name": "roundness",
+          "default": "100",
+          "range": [
+            0,
+            100
+          ]
+        }
+      ],
+      "summary": "Resolve Tilt-Shift Blur: d = (p - c) . (-sin a, cos a) (signed distance to the focus line, screen y down), t = clamp((|d| - size / 2) / falloff), per-pixel blur radius = max_blur * t, fed as a linked Size to one Bokeh Blur node (true var..."
+    },
+    {
+      "id": "scanlines",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "period_px",
+          "default": "6",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "depth",
+          "default": "0.25",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "angle",
+          "default": "0"
+        },
+        {
+          "name": "phase",
+          "default": "0"
+        },
+        {
+          "name": "waveform",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "mode",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "color",
+          "default": "[0.0, 0.0, 0.0, 1.0]"
+        },
+        {
+          "name": "scale",
+          "default": "1",
+          "range": [
+            0.01,
+            100
+          ]
+        }
+      ],
+      "summary": "Periodic CRT scanline modulation (`sine`, `square`, `triangle`) via `blender2dkits.scanlines` group: c = c * (1 - k) + a * color * k with k = mix * depth * (1 - wave); `mode` / `color` choose dark or light lines."
+    },
+    {
+      "id": "edge_hollow",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "threshold",
+          "default": "0.18",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "stroke_width",
+          "default": "2",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "hollow",
+          "default": "0.85",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "outline_mix",
+          "default": "0.9",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "chroma_split",
+          "default": "0"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "hollow_color",
+          "default": "[0.95, 0.95, 0.95, 1.0]"
+        },
+        {
+          "name": "outline_color",
+          "default": "[0.015, 0.015, 0.015, 1.0]"
+        },
+        {
+          "name": "dark_level",
+          "default": "0.5",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "1",
+          "range": [
+            0.01,
+            100
+          ]
+        }
+      ],
+      "summary": "Sobel edge extraction that hollows dark interiors and preserves crisp outlines (`blender2dkits.edge_hollow` group)."
+    },
+    {
+      "id": "ionization",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "intensity",
+          "default": "1",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "chroma_shift",
+          "default": "7"
+        },
+        {
+          "name": "hollow",
+          "default": "0.92",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "relief",
+          "default": "1",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "wobble",
+          "default": "3.5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "scan_shear",
+          "default": "4",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "smear",
+          "default": "0.45",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "flash_invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0"
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "warm_color",
+          "default": "[1.0, 0.52, 0.1, 1.0]"
+        },
+        {
+          "name": "cool_color",
+          "default": "[0.15, 0.75, 1.0, 1.0]"
+        },
+        {
+          "name": "lift_level",
+          "default": "0.96",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadow_level",
+          "default": "0.03",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "ink_threshold",
+          "default": "0.45",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "1",
+          "range": [
+            0.01,
+            100
+          ]
+        }
+      ],
+      "summary": "Optical glass relief emboss, multi-scale thick-stroke hollowing, liquid wobble, horizontal scan shear and warm-orange/cold-cyan prism smear (`blender2dkits.ionization` group; a changed warm_color / cool_color / lift_level / shadow_level..."
+    },
+    {
+      "id": "photomosh",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "intensity",
+          "default": "1",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "chroma_shift",
+          "default": "13"
+        },
+        {
+          "name": "glass_translucent",
+          "default": "0.72",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "relief",
+          "default": "1.2",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "wobble",
+          "default": "4",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "scan_shear",
+          "default": "4.5",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "smear",
+          "default": "0.6",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "ghost_mix",
+          "default": "0.32",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "seed",
+          "default": "0"
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "mix",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "warm_color",
+          "default": "[1.0, 0.46, 0.06, 1.0]"
+        },
+        {
+          "name": "cool_color",
+          "default": "[0.12, 0.74, 1.0, 1.0]"
+        },
+        {
+          "name": "lift_level",
+          "default": "0.82",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadow_level",
+          "default": "0.04",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "ink_threshold",
+          "default": "0.32",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "1",
+          "range": [
+            0.01,
+            100
+          ]
+        }
+      ],
+      "summary": "Optical photomosh stack combining liquid/scan warp, translucent gradient-refracted glass relief, wide 3-layer warm/cool rainbow prism, horizontal color smear and diagonal ghost (`blender2dkits.photomosh` group; a changed warm_color / coo..."
+    },
+    {
+      "id": "dissolve",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "threshold",
+          "default": "0"
+        },
+        {
+          "name": "sharpness",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "rim_width",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "rim_intensity",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "rim_color",
+          "default": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "name": "rim_blend",
+          "default": "0",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "time_origin",
+          "default": "0"
+        },
+        {
+          "name": "dissolve_channel",
+          "default": "0",
+          "range": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "mask_mode",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "disturb_strength_u",
+          "default": "0"
+        },
+        {
+          "name": "disturb_strength_v",
+          "default": "0"
+        },
+        {
+          "name": "dissolve",
+          "default": "dissolve"
+        },
+        {
+          "name": "dissolve_wrap",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "dissolve_srgb",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "dissolve_scale_u",
+          "default": "1"
+        },
+        {
+          "name": "dissolve_scale_v",
+          "default": "1"
+        },
+        {
+          "name": "dissolve_offset_u",
+          "default": "0"
+        },
+        {
+          "name": "dissolve_offset_v",
+          "default": "0"
+        },
+        {
+          "name": "dissolve_speed_u",
+          "default": "0"
+        },
+        {
+          "name": "dissolve_speed_v",
+          "default": "0"
+        },
+        {
+          "name": "mask",
+          "default": ""
+        },
+        {
+          "name": "mask_wrap",
+          "default": "1",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "mask_srgb",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "mask_scale_u",
+          "default": "1"
+        },
+        {
+          "name": "mask_scale_v",
+          "default": "1"
+        },
+        {
+          "name": "mask_offset_u",
+          "default": "0"
+        },
+        {
+          "name": "mask_offset_v",
+          "default": "0"
+        },
+        {
+          "name": "mask_speed_u",
+          "default": "0"
+        },
+        {
+          "name": "mask_speed_v",
+          "default": "0"
+        },
+        {
+          "name": "disturb",
+          "default": ""
+        },
+        {
+          "name": "disturb_wrap",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "disturb_srgb",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "disturb_scale_u",
+          "default": "1"
+        },
+        {
+          "name": "disturb_scale_v",
+          "default": "1"
+        },
+        {
+          "name": "disturb_offset_u",
+          "default": "0"
+        },
+        {
+          "name": "disturb_offset_v",
+          "default": "0"
+        },
+        {
+          "name": "disturb_speed_u",
+          "default": "0"
+        },
+        {
+          "name": "disturb_speed_v",
+          "default": "0"
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "Texture threshold dissolve with mask, flow and coloured rim (rim_color is yours to pick from the palette; rim_blend replace / add / screen / multiply)."
+    },
+    {
+      "id": "trace_paper",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "diffusion",
+          "default": "8",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "paper_opacity",
+          "default": "0.55",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "paper_color",
+          "default": "[0.91, 0.918, 0.937, 1.0]"
+        },
+        {
+          "name": "absorption",
+          "default": "0.18",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "fiber_strength",
+          "default": "0.22",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "fiber_scale",
+          "default": "32",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "ripple_amount",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "ripple_scale",
+          "default": "85",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "use_box",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "1920",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "1080",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "corner_radius",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "angle",
+          "default": "0"
+        },
+        {
+          "name": "edge_roughness",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "edge_scale",
+          "default": "35",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "rim_width",
+          "default": "2",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "rim_strength",
+          "default": "0",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "shadow_opacity",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadow_blur",
+          "default": "8",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "shadow_dx",
+          "default": "4"
+        },
+        {
+          "name": "shadow_dy",
+          "default": "8"
+        },
+        {
+          "name": "shadow_color",
+          "default": "[0.04, 0.05, 0.08, 1.0]"
+        },
+        {
+          "name": "scale",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "fiber_tex",
+          "default": ""
+        },
+        {
+          "name": "mask_map",
+          "default": ""
+        },
+        {
+          "name": "paper_blend",
+          "default": "normal"
+        },
+        {
+          "name": "output",
+          "default": "composite"
+        }
+      ],
+      "summary": "Translucent optical tracing paper pass backed by node group blender2dkits.trace_paper."
+    },
+    {
+      "id": "ink_bleed",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "bleed_radius",
+          "default": "4",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "bleed_spread",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "bleed_opacity",
+          "default": "0.45",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "bleed_mode",
+          "default": "multiply"
+        },
+        {
+          "name": "ink_blur",
+          "default": "0.4",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "edge_pooling",
+          "default": "0.15",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "wicking",
+          "default": "1.2",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "fiber_scale",
+          "default": "24",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "fiber_breakup",
+          "default": "0.12",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "bleed_color",
+          "default": "[0.0, 0.0, 0.0, 0.0]"
+        },
+        {
+          "name": "seed",
+          "default": "0"
+        },
+        {
+          "name": "scale",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "fiber_tex",
+          "default": ""
+        },
+        {
+          "name": "core_darken",
+          "default": "0.22",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "pool_depth",
+          "default": "0.45",
+          "range": [
+            0,
+            1
+          ]
+        }
+      ],
+      "summary": "Physical paper ink bleed and fiber wicking backed by node group blender2dkits.ink_bleed."
+    },
+    {
+      "id": "ink_extract",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "mode",
+          "default": "soft_ink"
+        },
+        {
+          "name": "ink_color",
+          "default": "[0.094, 0.102, 0.122, 1.0]"
+        },
+        {
+          "name": "black_point",
+          "default": "0.15",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "white_point",
+          "default": "0.85",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "gamma",
+          "default": "1",
+          "range": [
+            0.1,
+            5
+          ]
+        },
+        {
+          "name": "level",
+          "default": "0.5",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "softness",
+          "default": "0.04",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "line_sigma",
+          "default": "8",
+          "range": [
+            0.5,
+            null
+          ]
+        },
+        {
+          "name": "line_low",
+          "default": "0.05",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "line_high",
+          "default": "0.18",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "invert",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "keep_color",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        }
+      ],
+      "summary": "Extract ink/linework from paper scans without background white halos (blender2dkits.ink_extract)."
+    },
+    {
+      "id": "paper_edge",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "roughness",
+          "default": "4",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "35",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "sharpness",
+          "default": "2",
+          "range": [
+            0.01,
+            10
+          ]
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "rim_width",
+          "default": "2",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "rim_strength",
+          "default": "0.35",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "rim_color",
+          "default": "[1.0, 1.0, 1.0, 1.0]"
+        },
+        {
+          "name": "shadow_dx",
+          "default": "4"
+        },
+        {
+          "name": "shadow_dy",
+          "default": "8"
+        },
+        {
+          "name": "shadow_blur",
+          "default": "8",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "shadow_opacity",
+          "default": "0.25",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "shadow_color",
+          "default": "[0.04, 0.05, 0.08, 1.0]"
+        }
+      ],
+      "summary": "Paper cutout edge generator: deckled alpha border, translucent cut-edge rim highlight, and soft drop shadow."
+    },
+    {
+      "id": "homogenize",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "variant",
+          "default": "high_contrast"
+        },
+        {
+          "name": "black_lift",
+          "default": "0.04",
+          "range": [
+            0,
+            0.3
+          ]
+        },
+        {
+          "name": "white_cap",
+          "default": "0.94",
+          "range": [
+            0.6,
+            1
+          ]
+        },
+        {
+          "name": "contrast",
+          "default": "32",
+          "range": [
+            -100,
+            100
+          ]
+        },
+        {
+          "name": "grain_intensity",
+          "default": "0.35",
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "grain_size",
+          "default": "1.2",
+          "range": [
+            0.05,
+            null
+          ]
+        },
+        {
+          "name": "grain_animated",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "soft_mix",
+          "default": "0.06",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "soft_sigma",
+          "default": "1.8",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "vignette",
+          "default": "0.16",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "sharpen",
+          "default": "18",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "vignette_radius",
+          "default": "0.55",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "vignette_softness",
+          "default": "0.55",
+          "range": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "vignette_color",
+          "default": "[0.02, 0.02, 0.03, 1.0]"
+        },
+        {
+          "name": "grain_seed",
+          "default": "0"
+        },
+        {
+          "name": "sharpen_radius",
+          "default": "1",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "sharpen_threshold",
+          "default": "2",
+          "range": [
+            0,
+            100
+          ]
+        }
+      ],
+      "summary": "Top-level print/scanner homogenize pass: lifted blacks, rolled-off whites, soft halo, static paper grain, vignette & sharpen."
+    },
+    {
+      "id": "sheet_clip",
+      "stage": "composite",
+      "params": [
+        {
+          "name": "use_box",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "box_x",
+          "default": "0"
+        },
+        {
+          "name": "box_y",
+          "default": "0"
+        },
+        {
+          "name": "box_w",
+          "default": "1920",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "box_h",
+          "default": "1080",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "corner_radius",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "angle",
+          "default": "0"
+        },
+        {
+          "name": "edge_roughness",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "edge_scale",
+          "default": "35",
+          "range": [
+            1,
+            null
+          ]
+        },
+        {
+          "name": "evolution",
+          "default": "0"
+        },
+        {
+          "name": "flip_x",
+          "default": "0",
+          "range": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "scale",
+          "default": "0",
+          "range": [
+            0,
+            null
+          ]
+        },
+        {
+          "name": "mask_map",
+          "default": ""
+        }
+      ],
+      "summary": "Clip content/backprint layers cleanly to the exact rotated/deckled SDF boundary of a trace_sheet."
+    }
+  ],
+  "translations": [
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Directional Blur",
+      "aliases": [
+        "定向模糊",
+        "Motion Blur (effect)",
+        "方向模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "directional_blur"
+      ],
+      "kit": "fx.directional_blur(length, direction=0, side=\"both\"); keyed: fx.of(L)[i].key(\"length\", v, f)",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Gaussian Blur",
+      "aliases": [
+        "高斯模糊",
+        "Gaussian Blur (Legacy)",
+        "Blur"
+      ],
+      "route": "kit",
+      "effects": [
+        "blur"
+      ],
+      "kit": "fx.blur(sigma) / fx.blur((sx, sy)); keyed: fx.of(L)[i].key(\"sigma_x\", v, f)",
+      "fidelity": "~97%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Radial Blur",
+      "aliases": [
+        "径向模糊",
+        "Spin Blur",
+        "Zoom Blur"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_blur"
+      ],
+      "kit": "fx.radial_blur(amount, center=(x / W, y / H), type=\"spin\" \\| \"zoom\", quality=\"high\" \\| \"low\")",
+      "fidelity": "~93%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Camera Lens Blur",
+      "aliases": [
+        "摄像机镜头模糊",
+        "Lens Blur"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_blur"
+      ],
+      "kit": "fx.lens_blur(radius=5, blades=6, rotation=0, roundness=0, map=None, map_invert=False)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "CC Radial Fast Blur",
+      "aliases": [
+        "CC 径向快速模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_blur"
+      ],
+      "kit": "fx.radial_blur(amount, center=, type=\"zoom\", side=\"one\")",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Fast Box Blur",
+      "aliases": [
+        "快速方框模糊",
+        "Fast Blur",
+        "快速模糊",
+        "Box Blur"
+      ],
+      "route": "kit",
+      "effects": [
+        "blur"
+      ],
+      "kit": "fx.blur(sigma)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Unsharp Mask",
+      "aliases": [
+        "钝化蒙版",
+        "USM"
+      ],
+      "route": "kit",
+      "effects": [
+        "unsharp_mask"
+      ],
+      "kit": "fx.unsharp_mask(amount=50, radius=1, threshold=0)  # gradefx",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Bilateral Blur",
+      "aliases": [
+        "双向模糊",
+        "Smart Blur",
+        "智能模糊"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Channel Blur",
+      "aliases": [
+        "通道模糊"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "blur.gaussian per channel",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Compound Blur",
+      "aliases": [
+        "复合模糊"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Blur & Sharpen",
+      "name": "Sharpen",
+      "aliases": [
+        "锐化"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Curves",
+      "aliases": [
+        "曲线"
+      ],
+      "route": "kit",
+      "effects": [
+        "curves"
+      ],
+      "kit": "fx.curves(rgb=[(x, y), ...], r=, g=, b=, mix=1, interpolation='smooth')  (points 0..1)",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Hue/Saturation",
+      "aliases": [
+        "色相/饱和度",
+        "Hue Saturation"
+      ],
+      "route": "kit",
+      "effects": [
+        "hue_saturation"
+      ],
+      "kit": "fx.hue_saturation(hue, saturation, lightness, colorize=0, colorize_hue=, colorize_saturation=25, colorize_lightness=)",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Levels",
+      "aliases": [
+        "色阶",
+        "Levels (Individual Controls)",
+        "色阶（单独控件）"
+      ],
+      "route": "kit",
+      "effects": [
+        "levels"
+      ],
+      "kit": "fx.levels(in_black, in_white, gamma, out_black, out_white, r=1, g=1, b=1)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Tint",
+      "aliases": [
+        "色调"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Brightness & Contrast",
+      "aliases": [
+        "亮度和对比度",
+        "Brightness and Contrast"
+      ],
+      "route": "kit",
+      "effects": [
+        "brightness",
+        "contrast"
+      ],
+      "kit": "fx.brightness(amount), fx.contrast(amount)",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Channel Mixer",
+      "aliases": [
+        "通道混合器"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Color Balance",
+      "aliases": [
+        "色彩平衡"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_balance"
+      ],
+      "kit": "fx.color_balance(shadow_red=0, shadow_green=0, shadow_blue=0, midtone_red=0, midtone_green=0, midtone_blue=0, highlight_red=0, highlight_green=0, highlight_blue=0, preserve_luminosity=0)  # gradefx",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Colorama",
+      "aliases": [
+        "彩色光",
+        "Gradient Map"
+      ],
+      "route": "kit",
+      "effects": [
+        "gradient_map"
+      ],
+      "kit": "fx.gradient_map(stops)",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Invert",
+      "aliases": [
+        "反转"
+      ],
+      "route": "kit",
+      "effects": [
+        "invert"
+      ],
+      "kit": "fx.invert(1)",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Lumetri Color",
+      "aliases": [
+        "Lumetri 颜色"
+      ],
+      "route": "kit",
+      "effects": [
+        "lumetri"
+      ],
+      "kit": "fx.lumetri(exposure=0, contrast=0, highlights=0, shadows=0, whites=0, blacks=0, temperature=0, tint=0, saturation=100, vibrance=0, faded_film=0, sharpen=0)  # gradefx; + fx.curves, fx.hue_curves, fx.vignette, fx.color_corrector for the other panels",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Photo Filter",
+      "aliases": [
+        "照片滤镜"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Auto Levels",
+      "aliases": [
+        "自动色阶",
+        "Auto Contrast",
+        "自动对比度",
+        "Auto Color",
+        "自动颜色"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.levels (keyed)",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Black & White",
+      "aliases": [
+        "黑色和白色"
+      ],
+      "route": "kit",
+      "effects": [
+        "grayscale"
+      ],
+      "kit": "fx.grayscale(1)",
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "CC Toner",
+      "aliases": [
+        "CC 调色",
+        "Tritone"
+      ],
+      "route": "kit",
+      "effects": [
+        "gradient_map"
+      ],
+      "kit": "fx.gradient_map(stops)",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Change to Color",
+      "aliases": [
+        "更改为颜色",
+        "Change Color",
+        "更改颜色"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Exposure",
+      "aliases": [
+        "曝光度"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Gamma/Pedestal/Gain",
+      "aliases": [
+        "灰度系数/基值/增益"
+      ],
+      "route": "kit",
+      "effects": [
+        "component_transfer"
+      ],
+      "kit": "fx.component_transfer(r=('gamma', gain, gamma, pedestal), ...)",
+      "fidelity": "~97%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Leave Color",
+      "aliases": [
+        "保留颜色"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "fx.grayscale for the grey copy",
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Selective Color",
+      "aliases": [
+        "可选颜色"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.register (shader)",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Shift Channels",
+      "aliases": [
+        "转换通道"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Color Correction",
+      "name": "Vibrance",
+      "aliases": [
+        "自然饱和度"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "fx.saturate (approx.)",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Corner Pin",
+      "aliases": [
+        "边角定位",
+        "CC Power Pin"
+      ],
+      "route": "kit",
+      "effects": [
+        "corner_pin"
+      ],
+      "kit": "fx.corner_pin(ul, ur, ll, lr, source=layer_rect)",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Optics Compensation",
+      "aliases": [
+        "光学补偿",
+        "Lens Distortion",
+        "镜头扭曲"
+      ],
+      "route": "kit",
+      "effects": [
+        "optics_compensation"
+      ],
+      "kit": "fx.optics_compensation(fov, reverse=False, center=None, orientation='horizontal', chromatic=0)",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Transform",
+      "aliases": [
+        "变换",
+        "Transform (effect)"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.key_position(L, x, y, f, anchor=), anim.key_scale, anim.key_rotation, core.key_opacity",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Turbulent Displace",
+      "aliases": [
+        "湍流置换"
+      ],
+      "route": "kit",
+      "effects": [
+        "turbulent_displace"
+      ],
+      "kit": "fx.turbulent_displace(amount, size, offset=(x, y), complexity, evolution, displacement='turbulent')",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Band Tear",
+      "aliases": [
+        "Glitch",
+        "Slice",
+        "切片错位"
+      ],
+      "route": "kit",
+      "effects": [
+        "band_tear"
+      ],
+      "kit": "fx.band_tear(frame_table=rows)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Bulge",
+      "aliases": [
+        "凸出",
+        "CC Lens"
+      ],
+      "route": "kit",
+      "effects": [
+        "bulge"
+      ],
+      "kit": "fx.bulge(center, radius=(rx, ry), height)",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Displacement Map",
+      "aliases": [
+        "置换图"
+      ],
+      "route": "kit",
+      "effects": [
+        "displace"
+      ],
+      "kit": "fx.displace(map, scale_x, scale_y, channel_x, channel_y)",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Offset",
+      "aliases": [
+        "偏移"
+      ],
+      "route": "kit",
+      "effects": [
+        "offset"
+      ],
+      "kit": "fx.offset(shift=(dx, dy), blend=0) or fx.offset(center_to=(x, y))",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Pixel Sort",
+      "aliases": [
+        "像素排序"
+      ],
+      "route": "kit",
+      "effects": [
+        "pixel_sort"
+      ],
+      "kit": "fx.pixel_sort(low=0, high=1)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Pixel Stretch",
+      "aliases": [
+        "Stretch",
+        "像素拉伸"
+      ],
+      "route": "kit",
+      "effects": [
+        "pixel_stretch"
+      ],
+      "kit": "fx.pixel_stretch(progress=0.5, stretch=0.6)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Twirl",
+      "aliases": [
+        "旋转扭曲"
+      ],
+      "route": "kit",
+      "effects": [
+        "twirl"
+      ],
+      "kit": "fx.twirl(angle=50, radius=px, center=(x, y))",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Wave Warp",
+      "aliases": [
+        "波形变形"
+      ],
+      "route": "kit",
+      "effects": [
+        "wave_warp"
+      ],
+      "kit": "fx.wave_warp(wave_type='sine', height=10, width=40, direction=90, speed=1, phase=0)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Magnify",
+      "aliases": [
+        "放大"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~92%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Mesh Warp",
+      "aliases": [
+        "网格变形",
+        "Bezier Warp",
+        "贝塞尔曲线变形",
+        "Liquify",
+        "液化"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.register (bake) or CompositorNodeMapUV",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Mirror",
+      "aliases": [
+        "镜像"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Polar Coordinates",
+      "aliases": [
+        "极坐标"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Puppet Tool",
+      "aliases": [
+        "操控点工具",
+        "Puppet Pin",
+        "操控点"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Ripple",
+      "aliases": [
+        "波纹"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Distort",
+      "name": "Spherize",
+      "aliases": [
+        "球面化"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Fill",
+      "aliases": [
+        "填充"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Gradient Ramp",
+      "aliases": [
+        "梯度渐变",
+        "Ramp",
+        "渐变"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.gradient_layer(name, rect, stops, endpoints=(x1, y1, x2, y2)); shape.radial_gradient_layer(name, rect, stops, shape=\"circle\", size=(r, r), center=(cx, cy))",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Stroke",
+      "aliases": [
+        "描边"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(name, d, stroke=color, stroke_width=size, linecap=\"round\", trim=(s, e)); shape.key_trim",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "4-Color Gradient",
+      "aliases": [
+        "四色渐变"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "genfx.four_color_gradient_layer(name, rect, points=[(x, y) x4], colors=[c x4], blend_amount=100); genfx.key_four_color_gradient(L, points=, colors=, blend_amount=, frame=)",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "CC Light Rays",
+      "aliases": [
+        "CC 光线"
+      ],
+      "route": "kit",
+      "effects": [
+        "light_rays"
+      ],
+      "kit": "fx.light_rays(center=(x, y), intensity=1, length=0.4, threshold=0.5, softness=0.1, warmth=0, color='white', rays_only=0, quality='high')",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "CC Light Sweep",
+      "aliases": [
+        "CC 扫光"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.gradient_layer + core.matte(sweep, layer) + core.key_position",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Cell Pattern",
+      "aliases": [
+        "单元格图案"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "genfx.cell_pattern_layer(name, rect, cell_type='bubbles', size=60, disperse=1, contrast=100, overflow='clip', invert=False, offset=None, evolution=0, seed=0, colors=None); genfx.key_cell_pattern(L, evolution=, frame=, curve='linear')",
+      "fidelity": "~80%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Grid",
+      "aliases": [
+        "网格"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.bars_layer(name, rects, color)",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Lens Flare",
+      "aliases": [
+        "镜头光晕",
+        "LensFlare",
+        "Optical Flare",
+        "Lens Flare (3D light)"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_flare"
+      ],
+      "kit": "fx.lens_flare(center=(x, y), brightness=1, type='zoom', blend_with_original=0, halo=1, ring=1, ghosts=1, streaks=1, flare_only=0)",
+      "fidelity": "~75%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Advanced Lightning",
+      "aliases": [
+        "高级闪电",
+        "Lightning"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "shape.path_layer + fx.glow",
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Audio Spectrum",
+      "aliases": [
+        "音频频谱",
+        "Audio Waveform",
+        "音频波形"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "mask.bars_layer + core.key_table",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Beam",
+      "aliases": [
+        "光束"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.line_layer + core.key_line; fx.glow",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Checkerboard",
+      "aliases": [
+        "棋盘"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "core.shader_layer",
+      "fidelity": "~98%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Circle",
+      "aliases": [
+        "圆形"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.ring_layer / mask.ellipse",
+      "fidelity": "~98%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Ellipse",
+      "aliases": [
+        "椭圆"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.add_mask(L, \"ellipse\", ...)",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Radio Waves",
+      "aliases": [
+        "无线电波"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.ring_layer + core.key_ring; anim.stagger",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Scribble",
+      "aliases": [
+        "涂写"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "shape.path_layer + shape.key_trim",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Generate",
+      "name": "Write-on",
+      "aliases": [
+        "书写",
+        "Vegas",
+        "勾画"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.key_trim",
+      "fidelity": "~92%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Advanced Spill Suppressor",
+      "aliases": [
+        "高级溢出抑制器",
+        "Spill Suppressor",
+        "溢出抑制"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Color Key",
+      "aliases": [
+        "颜色键"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Difference Matte",
+      "aliases": [
+        "差值遮罩"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Keylight",
+      "aliases": [
+        "Keylight (1.2)"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Linear Color Key",
+      "aliases": [
+        "线性颜色键"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Keying",
+      "name": "Luma Key",
+      "aliases": [
+        "亮度键",
+        "Extract",
+        "提取"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "core.matte(mode=\"luma\")",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Matte",
+      "name": "Simple Choker",
+      "aliases": [
+        "简单阻塞工具",
+        "Matte Choker",
+        "遮罩阻塞工具"
+      ],
+      "route": "kit",
+      "effects": [
+        "simple_choker"
+      ],
+      "kit": "fx.simple_choker(choke)",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Matte",
+      "name": "Refine Soft Matte",
+      "aliases": [
+        "调整柔和遮罩",
+        "Refine Hard Matte",
+        "调整实边遮罩"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Noise & Grain",
+      "name": "Add Grain",
+      "aliases": [
+        "添加颗粒",
+        "Grain"
+      ],
+      "route": "kit",
+      "effects": [
+        "film_grain"
+      ],
+      "kit": "fx.film_grain(intensity, size, softness, saturation, shadows=, midtones=, highlights=, seed=0, animated=1)",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Noise & Grain",
+      "name": "Fractal Noise",
+      "aliases": [
+        "分形杂色",
+        "Turbulent Noise",
+        "湍流杂色"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "lookfx.fractal_noise_layer(name, rect, fractal_type, contrast, brightness, scale, complexity, sub_influence, sub_scaling, evolution, offset, rotation, invert, seed, colors) + lookfx.key_fractal_noise(L, evolution=, frame=, curve='linear')",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Noise & Grain",
+      "name": "Noise",
+      "aliases": [
+        "杂色"
+      ],
+      "route": "kit",
+      "effects": [
+        "noise"
+      ],
+      "kit": "fx.noise(amount, color_noise=1, clip=1, seed=0, animated=1)",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Noise & Grain",
+      "name": "Median",
+      "aliases": [
+        "中间值",
+        "Dust & Scratches",
+        "蒙尘与划痕"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.register (bake)",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Noise & Grain",
+      "name": "Remove Grain",
+      "aliases": [
+        "移除颗粒",
+        "Reduce Noise"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Perspective",
+      "name": "Drop Shadow",
+      "aliases": [
+        "投影"
+      ],
+      "route": "kit",
+      "effects": [
+        "drop_shadow"
+      ],
+      "kit": "fx.drop_shadow(dx, dy, blur, color)",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Perspective",
+      "name": "Bevel Alpha",
+      "aliases": [
+        "斜面 Alpha",
+        "Bevel Edges",
+        "边缘斜面"
+      ],
+      "route": "kit",
+      "effects": [
+        "bevel_alpha"
+      ],
+      "kit": "fx.bevel_alpha(thickness=2, angle=-60, color='white', intensity=0.4)",
+      "fidelity": "~82%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Perspective",
+      "name": "CC Sphere",
+      "aliases": [
+        "CC 球体",
+        "CC Cylinder",
+        "CC 圆柱体"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "gltf.gltf_layer (a 3D scene as a layer)",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Perspective",
+      "name": "Radial Shadow",
+      "aliases": [
+        "径向阴影"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.drop_shadow + anim.key_scale on a copy",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Simulation",
+      "name": "CC Particle World",
+      "aliases": [
+        "CC 粒子仿真世界",
+        "CC Particle Systems II",
+        "CC 粒子系统 II",
+        "Particular"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "particles.emitter_layer(name, rect, frames, rate=, emitter=, speed=, direction=, spread=, gravity=, life=, size=, color=, shape=, mix=)",
+      "fidelity": "~85%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Simulation",
+      "name": "CC Rainfall",
+      "aliases": [
+        "CC 下雨",
+        "CC Snowfall",
+        "CC 下雪"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "particles.emitter_layer(shape=\"streak\", direction=90+wind, ...)",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Simulation",
+      "name": "Card Dance",
+      "aliases": [
+        "卡片动画",
+        "Caustics",
+        "焦散",
+        "Foam",
+        "泡沫",
+        "Wave World",
+        "波形环境"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~70%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Simulation",
+      "name": "Particle Playground",
+      "aliases": [
+        "粒子运动场"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "particles.emitter_layer",
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Simulation",
+      "name": "Shatter",
+      "aliases": [
+        "碎片",
+        "CC Pixel Polly",
+        "CC 像素多边形"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "core.poly_layer per shard + anim keys",
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Chromatic Aberration (RGB split)",
+      "aliases": [
+        "色差",
+        "RGB 分离",
+        "Channel Shift"
+      ],
+      "route": "kit",
+      "effects": [
+        "chromatic_aberration"
+      ],
+      "kit": "fx.chromatic_aberration(amount, angle)",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Glow",
+      "aliases": [
+        "发光",
+        "Deep Glow",
+        "Bloom"
+      ],
+      "route": "kit",
+      "effects": [
+        "ae_glow"
+      ],
+      "kit": "fx.ae_glow(threshold, radius, intensity, softness=0.05, composite='behind', operation='add', colors='original', color_a=, color_b=, dimensions='both')",
+      "fidelity": "~93%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Mosaic",
+      "aliases": [
+        "马赛克"
+      ],
+      "route": "kit",
+      "effects": [
+        "pixelate"
+      ],
+      "kit": "fx.pixelate((cx, cy))",
+      "fidelity": "~97%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Posterize",
+      "aliases": [
+        "色调分离"
+      ],
+      "route": "kit",
+      "effects": [
+        "posterize"
+      ],
+      "kit": "fx.posterize(levels)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Find Edges",
+      "aliases": [
+        "查找边缘"
+      ],
+      "route": "kit",
+      "effects": [
+        "find_edges"
+      ],
+      "kit": "fx.find_edges(invert=False, blend=0, kernel='sobel')",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Roughen Edges",
+      "aliases": [
+        "毛边"
+      ],
+      "route": "kit",
+      "effects": [
+        "roughen_edges"
+      ],
+      "kit": "fx.roughen_edges(border=8, sharpness=1, scale=100, complexity=2, evolution=0, influence=1, offset=(0, 0))",
+      "fidelity": "~80%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Threshold",
+      "aliases": [
+        "阈值"
+      ],
+      "route": "kit",
+      "effects": [
+        "threshold"
+      ],
+      "kit": "fx.threshold(level, softness=0)",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Cartoon",
+      "aliases": [
+        "卡通",
+        "Brush Strokes",
+        "画笔描边"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "fx.posterize",
+      "fidelity": "~75%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "CC Kaleida",
+      "aliases": [
+        "CC 万花筒",
+        "Kaleidoscope"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Emboss",
+      "aliases": [
+        "浮雕",
+        "Color Emboss",
+        "彩色浮雕"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Motion Tile",
+      "aliases": [
+        "动态拼贴"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Scatter",
+      "aliases": [
+        "散布"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Stylize",
+      "name": "Strobe Light",
+      "aliases": [
+        "闪光灯",
+        "Flicker"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.key_table(layer, \"opacity\", {frame: value}) / core.show",
+      "fidelity": "~97%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Time",
+      "name": "Echo",
+      "aliases": [
+        "残影",
+        "Trails"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "comp.precomp(name, build, rect, frames, offset=-k*dt) per echo; sequence.sequence_layer(offset=) for image sequences; video.video_layer(offset=)",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Time",
+      "name": "Posterize Time",
+      "aliases": [
+        "色调分离时间"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "motionfx.posterize_time(L, fps, offset=None); fps=None removes it",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Time",
+      "name": "Datamosh",
+      "aliases": [
+        "数据抹除"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Time",
+      "name": "Time Displacement",
+      "aliases": [
+        "时间置换"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "fx.register (bake) reading neighbour frames",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Time",
+      "name": "Timewarp",
+      "aliases": [
+        "时间扭曲",
+        "Pixel Motion Blur",
+        "像素运动模糊"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Dissolve (texture threshold)",
+      "aliases": [
+        "Dissolve",
+        "溶解",
+        "Turbulent Displace + Threshold",
+        "Textured Linear Wipe",
+        "CC Image Wipe with noise",
+        "dissolve shader",
+        "Unity dissolve shader",
+        "Unreal dissolve material",
+        "burn dissolve",
+        "烧纸",
+        "水墨溶解",
+        "能量消散"
+      ],
+      "route": "kit",
+      "effects": [
+        "dissolve"
+      ],
+      "kit": "fx.dissolve(...) / dissolvefx.dissolve_layer(...)",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Linear Wipe",
+      "aliases": [
+        "线性擦除"
+      ],
+      "route": "kit",
+      "effects": [
+        "linear_wipe"
+      ],
+      "kit": "fx.linear_wipe(completion, angle=90, feather=0, box=None)  (one plain layer: mask.add_mask(L, 'gradient') is cheaper)",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Radial Wipe",
+      "aliases": [
+        "径向擦除",
+        "Clock Wipe"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_wipe"
+      ],
+      "kit": "fx.radial_wipe(completion, start_angle=0, center=(x, y), wipe='clockwise', feather=0)",
+      "fidelity": "~97%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Venetian Blinds",
+      "aliases": [
+        "百叶窗"
+      ],
+      "route": "kit",
+      "effects": [
+        "venetian_blinds"
+      ],
+      "kit": "fx.venetian_blinds(completion, direction=0, width=10, feather=0)",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Block Dissolve",
+      "aliases": [
+        "块溶解"
+      ],
+      "route": "kit",
+      "effects": [
+        "block_dissolve"
+      ],
+      "kit": "fx.block_dissolve(completion, block_width, block_height, feather=0, soft_edges=False, seed=0)",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Gradient Wipe",
+      "aliases": [
+        "渐变擦除",
+        "CC Image Wipe",
+        "CC 图像擦除"
+      ],
+      "route": "kit",
+      "effects": [
+        "gradient_wipe"
+      ],
+      "kit": "fx.gradient_wipe(completion, softness, gradient=map \\| 'linear' \\| 'radial', invert=False); a layer as the gradient: wipes.gradient_wipe_layer(target, grad_layer, ...)",
+      "fidelity": "~97%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Iris Wipe",
+      "aliases": [
+        "光圈擦除"
+      ],
+      "route": "kit",
+      "effects": [
+        "iris_wipe"
+      ],
+      "kit": "fx.iris_wipe(completion, center=(x, y), feather=0, points=0, rotation=0, invert=False)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "Card Wipe",
+      "aliases": [
+        "卡片擦除"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "CC Grid Wipe",
+      "aliases": [
+        "CC 网格擦除"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.bars_layer; Mask.key_window",
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "CC Jaws",
+      "aliases": [
+        "CC 锯齿"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "core.poly_layer mattes + core.key_position",
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "CC Radial ScaleWipe",
+      "aliases": [
+        "CC 径向缩放擦除",
+        "CC Light Wipe",
+        "CC 光线擦除"
+      ],
+      "route": "kit",
+      "effects": [
+        "iris_wipe"
+      ],
+      "kit": "fx.iris_wipe(completion, center, feather)  (also on groups)",
+      "fidelity": "~88%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Transition",
+      "name": "CC Twister",
+      "aliases": [
+        "CC 扭曲"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~70%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "3D Camera parallax",
+      "aliases": [
+        "3D 摄像机",
+        "Camera",
+        "摄像机",
+        "Parallax",
+        "视差"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.parallax([(layer, factor), ...], camera_keys=[(frame, pan_x, pan_y, zoom, curve)])",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Add (Linear Dodge) blend",
+      "aliases": [
+        "相加",
+        "线性减淡",
+        "Linear Dodge",
+        "Plus Lighter"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "blend='add' on any layer or group (aliases 'linear-dodge', 'plus-lighter')",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Adjustment Layer",
+      "aliases": [
+        "调整图层"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "comp.adjustment_layer(name, z, effects=[...], blur=, opacity=)",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Blending Modes",
+      "aliases": [
+        "混合模式",
+        "Blend Mode",
+        "Transfer Mode"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "blend='multiply' \\| 'screen' \\| 'overlay' \\| 'darken' \\| 'lighten' \\| 'color-dodge' \\| 'color-burn' \\| 'hard-light' \\| 'soft-light' \\| 'difference' \\| 'exclusion' \\| 'hue' \\| 'saturation' \\| 'color' \\| 'luminosity' (core.norm_blend)",
+      "fidelity": "~98%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Easy Ease",
+      "aliases": [
+        "缓动",
+        "F9",
+        "Easy Ease In",
+        "Easy Ease Out"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.ease(target, prop, keys, curve='easy-ease')",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Masks",
+      "aliases": [
+        "蒙版",
+        "Mask"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.add_mask(L, kind=\"rect\" \\| \"ellipse\" \\| \"polygon\" \\| \"gradient\", mode=, feather=, invert=)",
+      "fidelity": "~97%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Motion Blur",
+      "aliases": [
+        "运动模糊",
+        "Motion Blur switch"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "motionfx.motion_blur(layer_or_None, shutter_angle=180, shutter_phase=None, samples=16, steps=1)",
+      "fidelity": "~92%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Precompose",
+      "aliases": [
+        "预合成",
+        "Precomp",
+        "Pre-compose"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.group(name, layers) (no own timeline); comp.precomp(name, build, rect, frames, offset=, speed=, loop=)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Track Matte",
+      "aliases": [
+        "轨道遮罩",
+        "Track Matte (Alpha / Luma)"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.matte(target, source, mode=\"alpha\" \\| \"alpha_inverted\" \\| \"luma\" \\| \"luma_inverted\")",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Inner Shadow (Layer Style)",
+      "aliases": [
+        "内阴影",
+        "Inner Glow",
+        "内发光"
+      ],
+      "route": "kit",
+      "effects": [
+        "inner_shadow"
+      ],
+      "kit": "fx.inner_shadow(distance=5, angle=120, size=5, choke=0, color='black', opacity=75, blend_mode='multiply')",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Outer Glow (Layer Style)",
+      "aliases": [
+        "外发光"
+      ],
+      "route": "kit",
+      "effects": [
+        "glow"
+      ],
+      "kit": "fx.glow(blur, color, strength)",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Parenting",
+      "aliases": [
+        "父级",
+        "Parent",
+        "Null Object",
+        "空对象"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.parent(child, parent_obj, frame=None, anchor=None); anim.parent_of(child); anim.parent(child, None) detaches",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Stroke (Layer Style)",
+      "aliases": [
+        "描边（图层样式）",
+        "Outline"
+      ],
+      "route": "kit",
+      "effects": [
+        "morphology"
+      ],
+      "kit": "fx.morphology(radius, \"dilate\") on a filled copy",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Time Remapping",
+      "aliases": [
+        "时间重映射",
+        "Time Remap",
+        "Time Stretch",
+        "时间伸缩",
+        "Time-Reverse Layer",
+        "时间反向图层"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "comp.precomp(..., speed=, offset=) for linear; per-frame table via comp.precomp(frames=) + sequence",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Auto-Orient",
+      "aliases": [
+        "自动定向",
+        "Orient Along Path"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "anim.follow_path(layer, d, frames, orient=True)",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Color Overlay (Layer Style)",
+      "aliases": [
+        "颜色叠加"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Layer",
+      "name": "Gradient Overlay (Layer Style)",
+      "aliases": [
+        "渐变叠加"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.gradient_layer + core.matte(grad, layer)",
+      "fidelity": "~97%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Repeater",
+      "aliases": [
+        "中继器"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "loop: shape.path_layer(...) + anim.key_position / key_scale / key_rotation per copy",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Trim Paths",
+      "aliases": [
+        "修剪路径",
+        "Trim Path"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(..., trim=(s, e)); shape.key_trim(layer, start, end, frame, curve=)",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Gradient Fill",
+      "aliases": [
+        "渐变填充",
+        "Gradient Stroke",
+        "渐变描边"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(fill=shape.linear(p1, p2, stops) \\| shape.radial(center, r, stops))",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Merge Paths",
+      "aliases": [
+        "合并路径"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(d=d1 + \" \" + d2, fill_rule=\"nonzero\" \\| \"evenodd\"); core.matte(a, b, \"alpha\" \\| \"alpha_inverted\")",
+      "fidelity": "~97%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Offset Paths",
+      "aliases": [
+        "位移路径",
+        "Offset Path"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(name, pathops.offset_path(d, amount, join='miter' \\| 'round' \\| 'bevel', miter_limit=4.0, fill_rule='nonzero'), ...)",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Round Corners",
+      "aliases": [
+        "圆角"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(name, pathops.round_corners(d, radius), ...)",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Stroke Dashes",
+      "aliases": [
+        "虚线",
+        "Dashes"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(..., dasharray=[dash, gap, ...], dashoffset=); shape.key_dash_offset",
+      "fidelity": "~97%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Wiggle Paths",
+      "aliases": [
+        "摆动路径",
+        "Wiggle Path"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "pathops.wiggle_path(d, size, detail, frame, fps=None, wiggles_per_second=2, seed=0, smooth=False, correlation=0.5, temporal_phase=0, spatial_phase=0); animated: pathops.wiggle_path_frames(name, d, (first, last), size, detail, wiggles_per_second=, seed=, ..., fill=, stroke=, z=)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Zig Zag",
+      "aliases": [
+        "锯齿",
+        "ZigZag"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(name, pathops.zig_zag(d, size, ridges, smooth=False), ...)",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Pucker & Bloat",
+      "aliases": [
+        "收缩和膨胀"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "core.register_layer",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Shape operators",
+      "name": "Twist",
+      "aliases": [
+        "扭转"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "core.register_layer",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Range Selector",
+      "aliases": [
+        "范围选择器",
+        "Range Selector (Characters)"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.key_glyphs(glyphs, fn, start, every, order); anim.stagger_frames(n, every, start, order, seed)",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Text Animator (per-character Position / Scale / Rotation / Opacity)",
+      "aliases": [
+        "文本动画制作工具",
+        "Animator",
+        "动画制作工具",
+        "Per-character animation",
+        "逐字动画"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.glyph_layers(name, text, ...) + text.key_glyphs(glyphs, fn, start, every, order) / anim.stagger",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Typewriter",
+      "aliases": [
+        "打字机",
+        "Type on",
+        "打字效果"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.type_on(layer, start, chars_per_frame); text.set_reveal(layer, {frame: n})",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Character Offset (decoder / scramble)",
+      "aliases": [
+        "字符位移",
+        "Decoder",
+        "解码效果"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.set_body(layer, {frame: scrambled})",
+      "fidelity": "~97%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Per-character Blur",
+      "aliases": [
+        "逐字模糊",
+        "Blur animator"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.glyph_layers + fx.blur per glyph + text.key_glyphs",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Source Text keyframes",
+      "aliases": [
+        "源文本"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.set_body(layer, {frame: \"text\"})",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Text on a Path",
+      "aliases": [
+        "路径文本",
+        "Path Options",
+        "路径选项"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.text_layer(..., curve=points); text.arc_curve",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Tracking animation",
+      "aliases": [
+        "字符间距动画",
+        "Tracking"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.glyph_layers + anim.key_position",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Text",
+      "name": "Wiggly Selector",
+      "aliases": [
+        "摆动选择器"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.wiggle(target, prop, amplitude, frequency, seed=i) per glyph",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "loopOut('cycle')",
+      "aliases": [
+        "循环",
+        "loopOut",
+        "loopOut('pingpong')",
+        "loopOut('offset')"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.loop(target, prop, mode='repeat' \\| 'pingpong' \\| 'offset')",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "wiggle(freq, amp)",
+      "aliases": [
+        "摆动",
+        "wiggle"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.wiggle(target, prop, amplitude, frequency, seed=, octaves=, amp_mult=)",
+      "fidelity": "~88%",
+      "priority": 1
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "Inertial bounce / overshoot",
+      "aliases": [
+        "弹性",
+        "bounce",
+        "overshoot",
+        "惯性回弹"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.ease(target, prop, keys, curve='elastic-out') for editable oscillation; easing.key(target, prop, frames, fn) for the exact expression",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "linear() / ease()",
+      "aliases": [
+        "linear",
+        "ease",
+        "easeIn",
+        "easeOut",
+        "插值表达式"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "easing.key_interpolate(target, prop, frame_range, input_range, output_range, easing=)",
+      "fidelity": "~97%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "loopIn('cycle')",
+      "aliases": [
+        "loopIn"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.loop(target, prop, mode=None, before='repeat' \\| 'offset' \\| 'pingpong', before_count=None)",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "posterizeTime(fps)",
+      "aliases": [
+        "posterizeTime"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "motionfx.posterize_time(L, fps, offset=None)",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "valueAtTime(time - delay)",
+      "aliases": [
+        "延时",
+        "delay",
+        "valueAtTime"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "easing.key(target, prop, frames, fn)",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "Math.sin oscillation",
+      "aliases": [
+        "正弦",
+        "sin"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "random() / seedRandom()",
+      "aliases": [
+        "random",
+        "seedRandom",
+        "随机"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.key_table",
+      "fidelity": "~97%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "smooth()",
+      "aliases": [
+        "smooth"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~92%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Expressions",
+      "name": "time * n",
+      "aliases": [
+        "time*",
+        "匀速旋转"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Animation",
+      "name": "Camera Shake",
+      "aliases": [
+        "摄像机抖动"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.shake(target, amplitude_px, rotation_deg=0, frequency=2, seed=0) / anim.wiggle",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Material",
+      "name": "Iridescent / Holographic",
+      "aliases": [
+        "Iridescent",
+        "Holographic",
+        "虹彩"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "ae",
+      "category": "Technique",
+      "name": "3D layer over 2D",
+      "aliases": [
+        "三维叠二维",
+        "Water",
+        "Water Surface",
+        "Glass",
+        "Refraction",
+        "Glass/Refraction",
+        "Volume",
+        "Fog",
+        "Cloud",
+        "Volume/Fog/Cloud",
+        "Depth of Field"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.image_layer + layer3d.scene_layer (or gltf.gltf_layer for an imported scene)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Technique",
+      "name": "Dolly zoom (vertigo)",
+      "aliases": [
+        "Dolly zoom",
+        "Vertigo",
+        "滑动变焦"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "layer3d.camera_dolly_zoom + layer3d.scene_layer",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Technique",
+      "name": "Glitch block deletion",
+      "aliases": [
+        "块状缺失"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.add_mask",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Technique",
+      "name": "Luma-mask reveal / ink reveal",
+      "aliases": [
+        "Luma-mask reveal",
+        "Ink reveal",
+        "墨迹显现"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.image_layer + wipes.gradient_wipe_layer",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "ae",
+      "category": "Technique",
+      "name": "Positive/negative flip",
+      "aliases": [
+        "Negative flash",
+        "正负片切换"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "fx.add + fx.invert",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Blur",
+      "aliases": [
+        "模糊",
+        "Blur (Fusion)"
+      ],
+      "route": "kit",
+      "effects": [
+        "blur"
+      ],
+      "kit": "fx.blur(sigma)",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Fast Noise",
+      "aliases": [
+        "快速噪波",
+        "FastNoise"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "lookfx.fractal_noise_layer(...)",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Glow",
+      "aliases": [
+        "辉光",
+        "发光"
+      ],
+      "route": "kit",
+      "effects": [
+        "ae_glow"
+      ],
+      "kit": "fx.ae_glow(threshold, radius, intensity)",
+      "fidelity": "~92%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Merge",
+      "aliases": [
+        "合并",
+        "Merge (Fusion)"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "z order; blend= (16 W3C modes); opacity=",
+      "fidelity": "~96%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Text+",
+      "aliases": [
+        "文本+",
+        "Text Plus",
+        "TextPlus",
+        "Follower",
+        "跟随器"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "text.text_layer(...); per character: text.glyph_layers + text.key_glyphs",
+      "fidelity": "~95%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Transform",
+      "aliases": [
+        "变换",
+        "Xf"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.key_position(L, x, y, f, anchor=), anim.key_scale, anim.key_rotation",
+      "fidelity": "~99%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Background",
+      "aliases": [
+        "背景"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.color_layer / core.gradient_layer / shape.radial_gradient_layer",
+      "fidelity": "~99%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Brightness Contrast",
+      "aliases": [
+        "亮度对比度",
+        "BrightnessContrast",
+        "BC"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "fx.levels / fx.component_transfer / fx.contrast / fx.saturate",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Channel Booleans",
+      "aliases": [
+        "通道布尔",
+        "ChannelBooleans"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_matrix"
+      ],
+      "kit": "fx.color_matrix(matrix)",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Color Corrector",
+      "aliases": [
+        "色彩校正器",
+        "ColorCorrector"
+      ],
+      "route": "kit",
+      "effects": [
+        "color_corrector"
+      ],
+      "kit": "fx.color_corrector(master_gain=1, master_lift=0, master_gamma=1, master_contrast=1, master_saturation=1, master_brightness=0, shadows_*, midtones_*, highlights_*, shadows_end=0.2, highlights_start=0.7, hue=0, blend=1)  # gradefx",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Color Curves",
+      "aliases": [
+        "颜色曲线",
+        "ColorCurves"
+      ],
+      "route": "kit",
+      "effects": [
+        "curves"
+      ],
+      "kit": "fx.curves(r=, g=, b=)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Corner Positioner",
+      "aliases": [
+        "边角定位器",
+        "CornerPositioner"
+      ],
+      "route": "kit",
+      "effects": [
+        "corner_pin"
+      ],
+      "kit": "fx.corner_pin(ul, ur, ll, lr, source=layer_rect)",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Directional Blur",
+      "aliases": [
+        "方向模糊",
+        "DirectionalBlur"
+      ],
+      "route": "kit",
+      "effects": [
+        "directional_blur",
+        "radial_blur"
+      ],
+      "kit": "fx.directional_blur(length, angle, side=\"one\" \\| \"both\"); Radial / Zoom: fx.radial_blur(..., type=)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Displace",
+      "aliases": [
+        "置换"
+      ],
+      "route": "kit",
+      "effects": [
+        "displace"
+      ],
+      "kit": "fx.displace(map, scale_x, scale_y, channel_x, channel_y)",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Duplicate",
+      "aliases": [
+        "复制"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "loop of layer calls + anim.key_position / anim.key_scale / anim.key_rotation per copy",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Film Grain",
+      "aliases": [
+        "胶片颗粒",
+        "FilmGrain"
+      ],
+      "route": "kit",
+      "effects": [
+        "film_grain"
+      ],
+      "kit": "fx.film_grain(...)",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Hue Curves",
+      "aliases": [
+        "色相曲线",
+        "HueCurves"
+      ],
+      "route": "kit",
+      "effects": [
+        "hue_curves"
+      ],
+      "kit": "fx.hue_curves(hue=[(h, y), ...], saturation=[...], luminance=[...], mix=1, interpolation='smooth')  # gradefx",
+      "fidelity": "~92%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Lens Distort",
+      "aliases": [
+        "镜头畸变",
+        "LensDistort"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_distortion"
+      ],
+      "kit": "fx.lens_distortion(distortion, chromatic=0, fit=False)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Rays",
+      "aliases": [
+        "光线"
+      ],
+      "route": "kit",
+      "effects": [
+        "light_rays"
+      ],
+      "kit": "fx.light_rays(center=(x, y), intensity=, length=, threshold=)",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Shadow",
+      "aliases": [
+        "阴影"
+      ],
+      "route": "kit",
+      "effects": [
+        "drop_shadow"
+      ],
+      "kit": "fx.drop_shadow(dx, dy, blur, color)",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Soft Glow",
+      "aliases": [
+        "柔光辉光",
+        "SoftGlow"
+      ],
+      "route": "kit",
+      "effects": [
+        "ae_glow"
+      ],
+      "kit": "fx.ae_glow(threshold, radius, intensity, operation='screen')",
+      "fidelity": "~90%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Color Gain",
+      "aliases": [
+        "色彩增益",
+        "ColorGain"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "fx.levels / fx.color_matrix",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Crop",
+      "aliases": [
+        "裁切"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "mask.add_mask(L, \"rect\")",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Defocus",
+      "aliases": [
+        "散焦"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Delta Keyer",
+      "aliases": [
+        "DeltaKeyer"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Dissolve",
+      "aliases": [
+        "溶解"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.key_opacity",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Highlight",
+      "aliases": [
+        "高光"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "fx.register (comp wrapper)",
+      "fidelity": "~82%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Letterbox",
+      "aliases": [
+        "遮幅"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "core.new_scene(..., letterbox=)",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Luma Keyer",
+      "aliases": [
+        "亮度键",
+        "LumaKeyer"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "core.matte(mode=\"luma\")",
+      "fidelity": "~90%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Nodes",
+      "name": "Vortex",
+      "aliases": [
+        "漩涡"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "fusion",
+      "category": "Masks",
+      "name": "Polygon",
+      "aliases": [
+        "多边形遮罩",
+        "Polygon Mask",
+        "PolygonMask"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.add_mask(L, \"polygon\", points=[...], feather=, mode=, invert=)",
+      "fidelity": "~97%",
+      "priority": 1
+    },
+    {
+      "source": "fusion",
+      "category": "Masks",
+      "name": "BSpline",
+      "aliases": [
+        "B样条遮罩",
+        "BSpline Mask"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "shape.path_layer(d) + core.matte",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Masks",
+      "name": "Ellipse / Rectangle mask",
+      "aliases": [
+        "椭圆遮罩",
+        "矩形遮罩",
+        "Ellipse Mask",
+        "Rectangle Mask"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "mask.add_mask(L, \"ellipse\" \\| \"rect\", rect=, feather=, radius=)",
+      "fidelity": "~98%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Particles",
+      "name": "pEmitter",
+      "aliases": [
+        "粒子发射器",
+        "pEmitter + pRender"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "particles.emitter_layer(...)",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Modifiers",
+      "name": "Shake",
+      "aliases": [
+        "抖动",
+        "Shake modifier"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.shake(target, amplitude_px, rotation_deg=0, frequency=2, seed=0, frames=None, octaves=1, amp_mult=0.5)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "fusion",
+      "category": "Modifiers",
+      "name": "XY Path",
+      "aliases": [
+        "路径",
+        "Path modifier"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": "anim.follow_path(layer, d, frames, orient=)",
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Film Grain",
+      "aliases": [
+        "胶片颗粒"
+      ],
+      "route": "kit",
+      "effects": [
+        "film_grain"
+      ],
+      "kit": "fx.film_grain(...)",
+      "fidelity": "~90%",
+      "priority": 1
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Glow",
+      "aliases": [
+        "发光",
+        "Glow (ResolveFX)"
+      ],
+      "route": "kit",
+      "effects": [
+        "ae_glow"
+      ],
+      "kit": "fx.ae_glow(threshold, radius, intensity, operation=)",
+      "fidelity": "~92%",
+      "priority": 1
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Vignette",
+      "aliases": [
+        "暗角"
+      ],
+      "route": "kit",
+      "effects": [
+        "vignette"
+      ],
+      "kit": "fx.vignette(amount, radius, softness, color, center=(cx, cy))",
+      "fidelity": "~93%",
+      "priority": 1
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Directional Blur",
+      "aliases": [
+        "方向模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "directional_blur"
+      ],
+      "kit": "fx.directional_blur(length, angle)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Gaussian Blur",
+      "aliases": [
+        "高斯模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "blur"
+      ],
+      "kit": "fx.blur(sigma)",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Halation",
+      "aliases": [
+        "光晕",
+        "光晕效果"
+      ],
+      "route": "kit",
+      "effects": [
+        "halation"
+      ],
+      "kit": "fx.halation(threshold=0.7, spread=20, strength=0.6, softness=0.1, color=(1, 0.25, 0.06), mode='screen')  # gradefx",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Lens Distortion",
+      "aliases": [
+        "镜头畸变",
+        "Lens Correction"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_distortion"
+      ],
+      "kit": "fx.lens_distortion(distortion, chromatic=0, fit=False)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Lens Flare",
+      "aliases": [
+        "镜头光斑"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_flare"
+      ],
+      "kit": "fx.lens_flare(center=(x, y), brightness=1, type='zoom', halo=, ring=, ghosts=, streaks=)",
+      "fidelity": "~70%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Light Rays",
+      "aliases": [
+        "光线"
+      ],
+      "route": "kit",
+      "effects": [
+        "light_rays"
+      ],
+      "kit": "fx.light_rays(center=(x, y), intensity=, length=, threshold=, softness=, warmth=, rays_only=)",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Mosaic",
+      "aliases": [
+        "马赛克"
+      ],
+      "route": "kit",
+      "effects": [
+        "pixelate"
+      ],
+      "kit": "fx.pixelate((cx, cy))",
+      "fidelity": "~96%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Prism Blur",
+      "aliases": [
+        "棱镜模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "chromatic_aberration"
+      ],
+      "kit": "fx.chromatic_aberration(amount, angle) + fx.blur",
+      "fidelity": "~85%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Radial Blur",
+      "aliases": [
+        "径向模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_blur"
+      ],
+      "kit": "fx.radial_blur(amount, center=, type=\"spin\")",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Tilt-Shift Blur",
+      "aliases": [
+        "移轴模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "tilt_shift"
+      ],
+      "kit": "fx.tilt_shift(center=(x, y), angle=0, size=px, falloff=px, max_blur=12, blades=8, roundness=100)",
+      "fidelity": "~88%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Zoom Blur",
+      "aliases": [
+        "缩放模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_blur"
+      ],
+      "kit": "fx.radial_blur(amount, center=, type=\"zoom\")",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Aperture Diffraction",
+      "aliases": [
+        "光圈衍射"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~70%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Box Blur",
+      "aliases": [
+        "方框模糊"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Edge Detect",
+      "aliases": [
+        "边缘检测"
+      ],
+      "route": "kit",
+      "effects": [
+        "find_edges"
+      ],
+      "kit": "fx.find_edges(invert=True, kernel='sobel' \\| 'prewitt' \\| 'kirsch')",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Film Damage",
+      "aliases": [
+        "胶片损坏",
+        "Analog Damage",
+        "模拟信号损坏"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": "grain.grain_layer + core.key_table opacity flicker",
+      "fidelity": "~80%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Lens Blur",
+      "aliases": [
+        "镜头模糊"
+      ],
+      "route": "kit",
+      "effects": [
+        "lens_blur"
+      ],
+      "kit": "fx.lens_blur(radius, blades=6, rotation=0, roundness=0)",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Mirrors",
+      "aliases": [
+        "镜像"
+      ],
+      "route": "native",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~95%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Sharpen",
+      "aliases": [
+        "锐化",
+        "Soften & Sharpen"
+      ],
+      "route": "kit",
+      "effects": [
+        "unsharp_mask"
+      ],
+      "kit": "fx.unsharp_mask(amount, radius, threshold)  # gradefx",
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Stop Motion",
+      "aliases": [
+        "定格动画"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "motionfx.posterize_time(L, fps)",
+      "fidelity": "~97%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Transform",
+      "aliases": [
+        "变换",
+        "Inspector Transform",
+        "检查器变换"
+      ],
+      "route": "kit",
+      "effects": [],
+      "kit": "anim.key_position / key_scale / key_rotation",
+      "fidelity": "~99%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "OpenFX",
+      "name": "Warper",
+      "aliases": [
+        "变形器"
+      ],
+      "route": "custom",
+      "effects": [],
+      "kit": null,
+      "fidelity": "~85%",
+      "priority": 3
+    },
+    {
+      "source": "resolve",
+      "category": "Video Transitions",
+      "name": "Center Wipe",
+      "aliases": [
+        "Barn Door Wipe",
+        "中心划像"
+      ],
+      "route": "kit",
+      "effects": [
+        "gradient_wipe"
+      ],
+      "kit": "fx.gradient_wipe(completion, softness, gradient=<numpy map>)",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "Video Transitions",
+      "name": "Clock Wipe",
+      "aliases": [
+        "时钟划像"
+      ],
+      "route": "kit",
+      "effects": [
+        "radial_wipe"
+      ],
+      "kit": "fx.radial_wipe(completion, start_angle, center, wipe='clockwise', feather)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "Video Transitions",
+      "name": "Edge Wipe",
+      "aliases": [
+        "边缘划像"
+      ],
+      "route": "kit",
+      "effects": [
+        "linear_wipe"
+      ],
+      "kit": "fx.linear_wipe(completion, angle, feather)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "Video Transitions",
+      "name": "Iris",
+      "aliases": [
+        "Oval Iris",
+        "Square Iris (points=4",
+        "rotation=45)",
+        "Diamond Iris (points=4)",
+        "Pentagon Iris",
+        "Hexagon Iris",
+        "Triangle Iris",
+        "光圈划像"
+      ],
+      "route": "kit",
+      "effects": [
+        "iris_wipe"
+      ],
+      "kit": "fx.iris_wipe(completion, center, feather, points=, rotation=)",
+      "fidelity": "~93%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "Video Transitions",
+      "name": "Venetian Blind Wipe",
+      "aliases": [
+        "百叶窗划像"
+      ],
+      "route": "kit",
+      "effects": [
+        "venetian_blinds"
+      ],
+      "kit": "fx.venetian_blinds(completion, direction, width, feather)",
+      "fidelity": "~95%",
+      "priority": 2
+    },
+    {
+      "source": "resolve",
+      "category": "Color page",
+      "name": "Custom Curves",
+      "aliases": [
+        "自定义曲线"
+      ],
+      "route": "kit",
+      "effects": [
+        "curves"
+      ],
+      "kit": "fx.curves(rgb=, r=, g=, b=)",
+      "fidelity": "~93%",
+      "priority": 2
+    }
+  ]
+}
