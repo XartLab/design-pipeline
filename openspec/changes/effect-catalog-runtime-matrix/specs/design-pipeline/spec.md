@@ -6,8 +6,8 @@ The pipeline SHALL hold an effect catalog generated from the locked blender2dkit
 
 #### Scenario: A stack reaches what one runtime cannot
 
-- **WHEN** chromatic aberration is resolved on `rive-runtime`
-- **THEN** the result SHALL be `bake`, and on `rive-runtime+wgpu` it SHALL be `shader`
+- **WHEN** chromatic aberration is resolved on `vello`
+- **THEN** the result SHALL be `bake`, and on `vello+wgpu` it SHALL be `shader`
 
 #### Scenario: A new effect upstream
 

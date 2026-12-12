@@ -1,6 +1,6 @@
 {
   "schema": "design-pipeline.motion-primitives.v1",
-  "updatedAt": "2026-07-20",
+  "updatedAt": "2026-12-12",
   "implementationPolicy": {
     "mode": "clean-room",
     "codeCopied": false,
@@ -16,10 +16,11 @@
       "parameters": ["center", "radiusX", "radiusY", "phase", "direction", "duration"],
       "drivers": ["time", "scroll", "state"],
       "runtimeCapabilities": {
-        "css": "supported",
-        "waapi": "supported",
+        "dom-css-waapi": "supported",
         "animejs": "supported",
-        "gsap": "supported"
+        "gsap": "supported",
+        "rive-runtime": "supported",
+        "lottie-thorvg": "supported"
       },
       "reducedMotion": "Freeze at the authored resting phase or replace with a discrete state change.",
       "provenance": {
@@ -40,10 +41,11 @@
       "parameters": ["from", "to", "direction", "duration", "hold"],
       "drivers": ["time", "scroll", "state"],
       "runtimeCapabilities": {
-        "css": "degraded",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
-        "gsap": "supported"
+        "gsap": "supported",
+        "rive-runtime": "supported",
+        "lottie-thorvg": "supported"
       },
       "reducedMotion": "Render the final path without progressive drawing.",
       "provenance": {
@@ -64,8 +66,7 @@
       "parameters": ["baseFrequency", "octaves", "seed", "scale", "duration"],
       "drivers": ["time", "state"],
       "runtimeCapabilities": {
-        "css": "unsupported",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
@@ -88,8 +89,7 @@
       "parameters": ["baseFrequency", "octaves", "seed", "scaleX", "scaleY", "duration"],
       "drivers": ["time", "state"],
       "runtimeCapabilities": {
-        "css": "unsupported",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
@@ -112,8 +112,7 @@
       "parameters": ["petals", "radius", "phase", "samples", "duration", "trailSpan"],
       "drivers": ["time", "progress"],
       "runtimeCapabilities": {
-        "css": "unsupported",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
@@ -137,8 +136,7 @@
       "parameters": ["frequencyX", "frequencyY", "phaseX", "phaseY", "amplitudeX", "amplitudeY", "samples", "duration"],
       "drivers": ["time", "progress"],
       "runtimeCapabilities": {
-        "css": "unsupported",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
@@ -162,8 +160,7 @@
       "parameters": ["outerRadius", "innerRadius", "offset", "phase", "samples", "duration"],
       "drivers": ["time", "progress"],
       "runtimeCapabilities": {
-        "css": "unsupported",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
@@ -187,8 +184,7 @@
       "parameters": ["stiffness", "dampingRatio", "mass", "restValue", "overshootLimit"],
       "drivers": ["pointer", "state", "scroll"],
       "runtimeCapabilities": {
-        "css": "degraded",
-        "waapi": "degraded",
+        "dom-css-waapi": "degraded",
         "animejs": "supported",
         "gsap": "supported"
       },
