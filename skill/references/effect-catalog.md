@@ -46,14 +46,28 @@ any part reaches, which is how a vector runtime is paired with a pass layer.
 
 ## What the matrix says today
 
-- Vector runtimes carry few effects natively: `rive-runtime` 3 (glow, drop and inner shadow through Vector
-  Feathering), Lottie on ThorVG 4 (blur, drop shadow, tint as duotone, tritone as a gradient map),
-  Vello 2 (blur, drop shadow), Velato none verified.
-- Programmable passes carry everything: WebGPU and wgpu reach all 77 as shaders, WebGL 2 all but the
-  whole-row sort. PixiJS adds five built-in filters on top.
+Verified 2026-12-12 against each runtime's own documentation; the sources are in `render-runtimes.json`.
+
+- Vector runtimes carry few effects natively. `rive-runtime` has 3 (glow, drop and inner shadow
+  through Vector Feathering) and, since GPU Canvas, a WGSL vertex and fragment stage: everything but
+  the whole-row sort runs as a shader on an offscreen render of the artboard. GPU Canvas is
+  experimental and only in `@rive-app/webgl2` 2.42.0+ and the native runtimes, so a component that
+  must also play in the Canvas2D packages treats those cells as bake. Lottie on ThorVG has 4 layer
+  effects (Gaussian blur, drop shadow, tint as duotone, tritone as a gradient map) and composes glow,
+  soft, vignette and four wipes from masks, mattes and blend modes; Lottie motion blur, displacement,
+  twirl and the other warps are not played. Vello has 2 (blur, drop shadow). Velato hands four layer
+  effects to its render sink, but the Vello sinks skip them, so `velato` bakes everything unless a
+  project-owned sink draws them (`velato+wgpu`).
+- 2D libraries: PixiJS 8 has five built-in filters; the community `pixi-filters` adds 22 built-in and 6
+  composed effects and is resolved as `pixijs-v8+pixi-filters`, never alone. Canvas 2D's `ctx.filter`
+  matches CSS filters and SVG filter references, but Safari 18 to 26 ship it disabled, so without it only
+  the drop shadow survives. CanvasKit (Skia) has blur, drop shadow, colour matrix, morphology and
+  displacement filters, composes the CSS colour functions, and runs SkSL shaders for the rest.
+- Programmable passes carry everything: WebGPU and wgpu reach all 77 as shaders; WebGL 2, CanvasKit and
+  Rive's GPU Canvas all but the whole-row sort.
 - So a component that needs rich effects pairs a vector runtime (shape, state, data binding) with a
-  pass layer (WebGPU in the browser, wgpu in Rust). `rive-runtime+wgpu` and `lottie-thorvg+webgpu-wgsl` leave
-  nothing to bake.
+  pass layer (WebGPU in the browser, wgpu in Rust). `rive-runtime+wgpu`, `lottie-thorvg+webgpu-wgsl` and
+  `velato+wgpu` leave nothing to bake.
 - Blender (blender2dkits) has every effect, measured, but only offline: it is the reference render
   and the asset factory, never the component runtime.
 
@@ -69,8 +83,8 @@ When a reference names a tool's effect ("AE Glow", "Resolve Halation"), look it 
 `effect-catalog.json` `translations` (names and Chinese aliases) to get the catalog id, then resolve.
 
 Runtimes are named by their `adapter-registry.json` id (`dom-css-waapi` covers CSS filters and SVG filter
-primitives; `webgl2-glsl`, `webgpu-wgsl`, `pixijs-v8`, `wgpu`, `vello`, `velato`, `lottie-thorvg`, `rive-runtime`,
-`blender2dkits`). Rive, Lottie and Velato form the `vector-animation` family in `graphics-runtime-catalog.json`.
+primitives; `canvas-2d`, `webgl2-glsl`, `webgpu-wgsl`, `pixijs-v8`, `pixi-filters`, `wgpu`, `vello`, `canvaskit`,
+`velato`, `lottie-thorvg`, `rive-runtime`, `blender2dkits`). Rive, Lottie and Velato form the `vector-animation` family in `graphics-runtime-catalog.json`.
 
 ## Keeping it current
 
