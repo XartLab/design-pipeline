@@ -508,121 +508,189 @@
       "name": "ask",
       "stage": "think",
       "summary": "Describe the situation in a sentence; get the one command to run next.",
-      "output": "TBD",
+      "output": "One command: its slash name, one line on why it fits and what it needs from the user; or one question that separates the top two when they tie.",
       "kind": "computed",
-      "status": "planned",
+      "hint": "<describe the situation in a sentence>",
+      "steps": [
+        "Run `designer-pipeline route --query \"<the user's own sentence>\" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` and the scored `candidates`; nothing is written.",
+        "On `status: ready`, answer with `invoke`, the `summary` and the matched keywords as the reason, plus what the command needs from the user (a page or url, a diff, a sentence). Do not run it. If `built` is false, say it is not built yet and name the closest built command from `candidates`.",
+        "On `needs-clarification`, ask one question that tells the top `candidates` apart, using their summaries, and route again on the answer. With no candidates, ask what the user wants to end up with (a look, a motion, a check, a fix).",
+        "A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query \"<brief>\"` without `--commands` and follow the job plan it returns."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "ask-emil"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "pick-library",
       "stage": "think",
       "summary": "Pick a component or motion library instead of hand-building, with licence and fit.",
-      "output": "TBD",
+      "output": "A short list (selected plus up to two alternatives) with licence, install route, dependencies and degradation for each, one recommendation, and the fallback; nothing is installed until the user approves.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<the component or motion you need, and the stack>",
+      "steps": [
+        "Name the need in one phrase and read the stack from the project (`package.json`, `components.json`): framework, UI base, styling. A need that spans several parts goes through `designer-pipeline design-system decompose --query \"<brief>\" --json` first.",
+        "Run `designer-pipeline design-system route --query \"<the need and stack>\" --platform web --json` (`--platform react-native` or `expo` for native). It searches `references/component-source-catalog.json` and returns the selected source and alternatives; exit 2 means blocked.",
+        "Per candidate report what the route returns, computed: name, mode (package, registry-copy, reference-adaptation), licence and its evidence state, `licenseNotice`, install command, dependencies, `degradation`, `evidenceStatus`. When the pick is Animate UI also read `designer-pipeline skill --reference animate-ui --section pick-the-path`.",
+        "Judge the fit separately and say it is judgment: does it match the stack, how heavy is the dependency, does its licence allow the use. Recommend one, name the route's `fallback` (build by hand only when every candidate fails the stack or the licence), and ask before installing."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "pick-ui-library"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "prototype",
       "stage": "make",
       "summary": "Several versions of one component or screen behind a switcher, to compare side by side.",
-      "output": "TBD",
-      "kind": "judged",
-      "status": "planned",
+      "output": "One HTML page holding three or four versions of the same component or screen behind a switcher: keys 1 to 4 and the arrow keys change the version, the address hash records it, and every version reads the same data.",
+      "kind": "computed+judged",
+      "hint": "<the component or screen, and what should differ between versions>",
+      "steps": [
+        "Read `designer-pipeline skill --reference direction-preview --section versions` and `--reference tweaks-variants --section principles`. Name what varies (layout, density, hierarchy, interaction model), at least two real axes apart, and what stays fixed.",
+        "Write one fixture of real content for the component, including a long, an empty and a missing case. Every version renders from that one object; no version has its own copy.",
+        "Build `prototype.html` as one page: each version is a function from the fixture to markup with styles scoped under `[data-version=\"a\"]`, so one cannot leak into another. The switcher is a visible row of buttons with labels, plus keys 1 to 4 and left/right arrows, and it writes the id to `location.hash` so a version can be linked. Version a is the one you would ship.",
+        "Run `designer-pipeline verify interaction --page prototype.html` and report the measured findings per version (reach by keyboard, focus, overflow at 1280 and 390, hit areas) as computed. Which version is better is judgment; the user picks, and only the pick is built for real.",
+        "Hand over the page and one line per version: what it bets on and what it gives up. Do not recommend by default; recommend only if asked."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "prototype"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "copy",
       "stage": "review",
       "summary": "Interface copy without slop: no invented proof, labels that say what happens, real data.",
-      "output": "TBD",
+      "output": "A fix list for the words on the surface: every proof element with its source or marked unsupported, every generic label with a replacement that says what happens, every placeholder; each item has the text, where it is, and the fix.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<page, component or copy text>",
+      "steps": [
+        "Capture the visible text: `designer-pipeline composition capture --composition <page> --output .design-pipeline/copy` writes `elements.json` with every visible string. For copy without a page, use the text as given.",
+        "Scan the strings, computed: list every number with a unit or sign (%, +, x, currency), every quotation or testimonial, rating, award, customer or case count, and every logo or person's name. Each needs a source in the owner's material or a cited link; with none it is unsupported, and the fix is to remove it (`anti-slop-rubric.json` rule `no-invented-proof`, hard; read `designer-pipeline skill --reference anti-slop-review --section evidence-file`).",
+        "Scan the same strings for placeholders and filler: lorem ipsum, `Acme`, `John Doe`, `Your Company`, `TODO`, repeated identical card text, and buttons or links labelled `Submit`, `Click here`, `OK` or `Learn more`. Report each with its location. A label the user can act on names the result (`Save changes`, `Send invoice`).",
+        "Judge the rest and mark it judgment: read `designer-pipeline skill --reference plain-language --section interface-copy` and put the consequence or action first, keep scope and limits, and check the copy fits the product (`content-specificity`). Names, prices and facts come from `brand-facts` or the owner, never from you.",
+        "Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "unslop-writing"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "ship-check",
       "stage": "stress",
       "summary": "Before production: the measured checks a surface must pass, as one list with what failed.",
-      "output": "TBD",
+      "output": "One table of the measured gates (gate, command, exit code, pass or fail, the worst finding and its fix) with the not-run gates listed apart; it says what passing does not cover.",
       "kind": "computed",
-      "status": "planned",
+      "hint": "<page url or html file>",
+      "steps": [
+        "Read `designer-pipeline skill --reference qa-checklist --section drive` once; use only the gates that fit the surface and say which you left out and why.",
+        "Run each gate on the page and keep its exit code (0 passed, 2 failed, 1 could not run): `verify interaction --page <page.html>` (both widths: contrast, hit areas, overflow, fonts, reduced motion, metadata); `verify shift --url <page> --output .design-pipeline/ship/shift.json`; `verify interrupt --url <page> --output .design-pipeline/ship/interrupt.json`; `composition capture --composition <page> --output .design-pipeline/ship/w1280 --width 1280 --height 800` then `verify composition --image <dir>/screenshot.png --elements <dir>/elements.json --profile ui`, and again at 390 by 844.",
+        "In a project with a `DESIGN.md`, also run `designer-pipeline foundation check`. A gate that exits 1, or whose browser is missing, is `not run`, never a pass.",
+        "Report one row per gate: pass or fail, and for a failure its worst finding with the measured value and its `fix`. Count passed, failed and not run separately. Fix, re-run the failed gates only, and report before and after.",
+        "End with what this does not cover: Visual Acceptance by the owner, copy and content (`/design-pipeline:copy`), the anti-slop review (`/design-pipeline:review`), real-device and screen-reader checks. A green table is not a decision to ship."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "prep-for-prod"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "package",
       "stage": "make",
       "summary": "Package finished work to show: a short video, before/after stills and a summary.",
-      "output": "TBD",
+      "output": "A folder with before and after stills at two widths, a short video when the work is worth one, and a one-paragraph summary whose every number comes from a check output.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<the work to show, and the before it is compared to>",
+      "steps": [
+        "Fix the subject and its before: a component, a page, a PR, a product. Get the before from a git ref or a saved capture (a scratch worktree of the ref; never overwrite the working tree).",
+        "Make the stills: `designer-pipeline composition capture --composition <page> --output .design-pipeline/package/before-1280 --width 1280 --height 800`, the same for after and at 390 by 844. Put each pair side by side in one `before-after.html` with the changes labelled; the images are the real captures, nothing redrawn.",
+        "Make the video only when motion or a flow is the point. A short video of a PR or change: use the `animatic` skill (repo 2233admin/animatic) if installed; if not, say so. A product promo or explainer: run `designer-pipeline route --query \"<product> launch video\" --write --output job-plan.json`, then `next --deliverable film --job-plan job-plan.json`, and follow `designer-pipeline skill --reference product-film-direction --section real-product-material-for-product-promos` (real captures, no invented screens).",
+        "Write the summary: what changed and why in plain words, then each measured result copied from a check output (CLS before and after from `verify shift`, interrupt failures from `verify interrupt`, audit counts from `verify interaction`). A claim with no measurement is left out or marked as the author's view.",
+        "Hand over the folder and name what was not checked. The owner judges how it looks; nothing here claims Visual Acceptance."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "package-my-work"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "product",
       "stage": "think",
       "summary": "Product thinking before design: who, the job, what success is, what not to build.",
-      "output": "TBD",
+      "output": "A one-page product brief: who it is for and under what pressure, the job in plain words, what success looks like (observable), what not to build, the riskiest assumption and the cheapest way to test it.",
       "kind": "judged",
-      "status": "planned",
+      "hint": "<the product idea or feature>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ux-research-methods --section select-by-question-not-by-fashion` and `designer-pipeline skill --reference stages --section stage-1-guided-design-intake` (the brief fields, reference rating and the form check).",
+        "Ask at most four questions in one numbered round, each with your recommendation so the owner can answer yes: who uses it and in what situation; the one job it must do; how we would know it worked; what it must not become. When the owner cannot name the target, offer two or three concrete reference products and take a 1 to 5 rating with a reason each, instead of asking for a description.",
+        "Write the brief with the Stage 1 fields: Goal, Audience, Visitor mode (`Persuade`, `Operate`, `Read` or `Experience`) with its success condition, Surface, Non-goals, real content ranges, and acceptance checks that someone could observe. Add the riskiest assumption and the cheapest check from `ux-research-methods` (an interview, a prototype, a measured trial).",
+        "Mark each line as given by the owner, taken from a reference, or your inference. Do not invent users, numbers or competitors; a missing fact stays a question.",
+        "Stop and let the owner correct it. Then point to the next command: `/design-pipeline:directions` for the look, or `/design-pipeline:build` for a component. Do not start a build."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "product-thinking"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "spark",
       "stage": "think",
       "summary": "Get unstuck creatively: borrow a far reference, invert a constraint, push one idea further.",
-      "output": "TBD",
+      "output": "Three sparks, each one sentence plus the smallest thing to try in ten minutes: a far reference, an inverted constraint and one idea pushed further. Nothing is built.",
       "kind": "judged",
-      "status": "planned",
+      "hint": "<what you are stuck on>",
+      "steps": [
+        "State the stuck point in one line and what has been tried. Read `designer-pipeline skill --reference creative-prompting --section 11-inject-external-variation` and `--section 12-ambition-statement-instead-of-style-adjectives`.",
+        "Spark 1, a far reference: run `designer-pipeline direction draw --root . --medium web` and take one of the drawn styles, or a different medium or era (a printed catalogue, an instrument panel, a street sign). Name what you take from it (a rule of space, a material, a rhythm), not its surface.",
+        "Spark 2, an inverted constraint: name one assumption the work currently obeys (a grid, a hero, a colour, a screen count) and design the version that breaks it, with the reason it might work.",
+        "Spark 3, push one idea further: take the strongest existing idea and exaggerate it until it is uncomfortable, then say which part to keep.",
+        "Run each spark through the mirror test from `designer-pipeline skill --reference direction-preview --section versions`: would a neighbouring brief get this exact thing? If so, change one decision. Present the three and stop; the user picks one, and `/design-pipeline:directions` or `/design-pipeline:prototype` takes it from there."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "get-creative"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "lever",
       "stage": "make",
       "summary": "Build a small tool (tuning panel, sliders) to find a value by feel instead of guessing.",
-      "output": "TBD",
+      "output": "A local tuning panel (one control per value, live preview) for the page, the check that every control changes something, and the values the owner saved, folded back into the project tokens.",
       "kind": "computed+judged",
-      "status": "planned",
+      "hint": "<the value or values to find by feel, and the page>",
+      "steps": [
+        "Name the values to tune (at most six, each decided by looking: a duration, a delay, an accent, a radius, a density). Read `designer-pipeline skill --reference tunables --section what-to-expose`; give each a range the design survives and a default equal to the current look.",
+        "Run `designer-pipeline tunables init --project-root <dir>`, add the printed `<script src=\"tunables.js\"></script>` as the first script of `<head>`, and declare the params in `tunables.json`. Read each value at the one place that builds the thing it changes (`--reference tunables --section read`); never copy the number elsewhere.",
+        "Run `designer-pipeline tunables check --project-root <dir>` (every param read, every `tunable()` id declared) and `tunables probe --project-root <dir>`. A `param-no-visible-effect` warning means the control does nothing: fix it before showing it. These are computed.",
+        "Run `designer-pipeline tunables panel --project-root <dir>` in the background and give the user its local URL; only Save writes the files. The owner finds the value by eye, which is judgment; the panel previews and does not render or accept.",
+        "After Save, run `tunables list`, report each chosen value against its default, and write the chosen values into the project's tokens (`DESIGN.md` or `MOTION.md`) so the number lives in one place. Keep `tunables.json` only if the owner wants the panel kept."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "build-a-tool"
-      ],
-      "ablation": "not yet"
+      ]
     },
     {
       "name": "borrow",
       "stage": "think",
       "summary": "Borrow how a named practitioner thinks about a problem, from their published work.",
-      "output": "TBD",
+      "output": "A table of three to seven principles in our words, each with its source link and what in the source supports it, mapped to a pipeline check or a named judgment; plus the source list and what was not found.",
       "kind": "judged",
-      "status": "planned",
+      "hint": "<a person or studio, and the problem to think through>",
+      "steps": [
+        "Take the name and the problem in one line each. If the name could mean several people, ask which. Use only the person's or studio's own published work: their site, essays, talks and interviews, open repositories and docs. Paid courses, leaked material and second-hand summaries are out; a summary may only point to a primary source.",
+        "Gather with web search, then open and read each source (do not work from snippets). Keep four to ten, with title, URL, date and the date you read it. If too little is public, say so and stop at what exists.",
+        "Distill three to seven principles in our own words. Each cites the source URL and the passage that supports it. A direct quote is a short phrase in quotation marks (at most about 15 words); everything else is paraphrase. A principle no source states is dropped, or marked `inferred` with the sources it was inferred from. Never write that the person said or believes something no source shows.",
+        "Map each principle to one thing in the pipeline: a measured check (name the command, such as `verify interaction`, `verify interrupt`, `verify shift`), a guide section (`designer-pipeline skill --reference <name> --section <heading>`), or a judgment to apply, labelled as judgment. A principle with no honest mapping is listed as unmapped.",
+        "Present the table and the source list and stop. Write a principle into the project's rules only when the user approves it (`/design-pipeline:learn`), citing its source; copy none of their text into the repository."
+      ],
+      "ablation": "not yet",
       "counterparts": [
         "borrow-a-brain"
-      ],
-      "ablation": "not yet"
+      ]
     }
   ],
   "parity": {

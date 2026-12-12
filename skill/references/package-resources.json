@@ -1571,6 +1571,7 @@
     "references/scales.json",
     "references/math-first-rules.md",
     "commands/commands.json",
+    "commands/command-routes.json",
     "scripts/interrupt-core.cjs",
     "scripts/capture-interrupt.cjs",
     "scripts/shift-core.cjs",

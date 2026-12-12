@@ -1,0 +1,605 @@
+{
+  "schema": "design-pipeline.command-routes.v1",
+  "routes": {
+    "directions": {
+      "keywords": [
+        "three directions",
+        "design direction",
+        "which direction",
+        "different directions",
+        "look and feel",
+        "style options",
+        "方向",
+        "风格方案"
+      ],
+      "example": "I need three directions for a new landing page"
+    },
+    "name-it": {
+      "keywords": [
+        "what is it called",
+        "what's it called",
+        "name for this effect",
+        "what do you call",
+        "term for this effect",
+        "叫什么",
+        "怎么称呼"
+      ],
+      "example": "what's it called when the text slides up and fades as you scroll"
+    },
+    "effects": {
+      "keywords": [
+        "visual effect",
+        "effect catalog",
+        "glow",
+        "halation",
+        "bloom",
+        "shader effect",
+        "grain effect",
+        "特效",
+        "辉光"
+      ],
+      "example": "which visual effect gives me glow and halation in a live component"
+    },
+    "build": {
+      "keywords": [
+        "build this",
+        "build a component",
+        "build the",
+        "build a",
+        "implement",
+        "make a component",
+        "add a section",
+        "做一个组件",
+        "实现"
+      ],
+      "example": "build a pricing table component"
+    },
+    "motion": {
+      "keywords": [
+        "should this animate",
+        "should it move",
+        "add an animation",
+        "add animation",
+        "animate this",
+        "easing",
+        "which curve",
+        "what duration",
+        "加动画",
+        "做个动效"
+      ],
+      "example": "should this panel animate when it opens, and which curve"
+    },
+    "template": {
+      "keywords": [
+        "cover image",
+        "banner",
+        "title card",
+        "key visual",
+        "poster",
+        "social card",
+        "封面",
+        "海报"
+      ],
+      "example": "make a key visual banner in the pack style"
+    },
+    "break": {
+      "keywords": [
+        "break it",
+        "break my",
+        "worst case",
+        "worst-case",
+        "stress test",
+        "long text",
+        "empty list",
+        "极端数据",
+        "撑爆"
+      ],
+      "example": "break my table with worst-case content"
+    },
+    "measure": {
+      "keywords": [
+        "measure the page",
+        "audit the page",
+        "keyboard navigation",
+        "focus ring",
+        "hit area",
+        "hit target",
+        "tab order",
+        "实测"
+      ],
+      "example": "audit the page for keyboard and hit area problems"
+    },
+    "review": {
+      "keywords": [
+        "review this design",
+        "design review",
+        "looks generic",
+        "looks like a template",
+        "ai slop",
+        "slop",
+        "template sameness",
+        "fake data",
+        "审查设计"
+      ],
+      "example": "this page looks generic and like an ai template, review it"
+    },
+    "repair": {
+      "keywords": [
+        "another model wrote",
+        "gpt wrote",
+        "fix the frontend",
+        "messy frontend",
+        "clean up the frontend",
+        "deslop",
+        "修前端",
+        "石山"
+      ],
+      "example": "gpt wrote this messy frontend, clean it up"
+    },
+    "learn": {
+      "keywords": [
+        "learn from this session",
+        "remember this correction",
+        "my corrections",
+        "same mistake",
+        "turn corrections",
+        "记住这个纠正",
+        "总结规则"
+      ],
+      "example": "learn from this session, you keep making the same mistake"
+    },
+    "interrupt": {
+      "keywords": [
+        "interrupt",
+        "interrupted",
+        "mid-animation",
+        "halfway",
+        "snaps to",
+        "reverse mid",
+        "打断"
+      ],
+      "example": "does the drawer break when i interrupt it halfway"
+    },
+    "shift": {
+      "keywords": [
+        "layout shift",
+        "cls",
+        "content jumps",
+        "jumps when loading",
+        "slow network",
+        "页面跳动",
+        "布局抖动"
+      ],
+      "example": "the page has layout shift on slow network"
+    },
+    "review-motion": {
+      "keywords": [
+        "review the animation",
+        "review the motion",
+        "review animation",
+        "motion review",
+        "animation diff",
+        "审查动效"
+      ],
+      "example": "review the motion in this diff"
+    },
+    "find-motion": {
+      "keywords": [
+        "where should i add animation",
+        "where would motion help",
+        "animation opportunities",
+        "opportunities for motion",
+        "where to animate",
+        "哪里该加动效"
+      ],
+      "example": "where should i add animation in this app, read only"
+    },
+    "improve-motion": {
+      "keywords": [
+        "improve the animations",
+        "improve animations",
+        "audit all animations",
+        "animation audit",
+        "fix all the animations",
+        "动效计划"
+      ],
+      "example": "audit all animations on this page and give me a plan"
+    },
+    "quiet": {
+      "keywords": [
+        "remove animations",
+        "remove animation",
+        "too much motion",
+        "too much animation",
+        "tone down",
+        "less motion",
+        "去掉动画",
+        "太多动效"
+      ],
+      "example": "there is too much animation, remove what we do not need"
+    },
+    "choreograph": {
+      "keywords": [
+        "choreograph",
+        "stagger",
+        "orchestrate",
+        "move together",
+        "several elements move",
+        "编排"
+      ],
+      "example": "choreograph the cards so they stagger in together"
+    },
+    "gestures": {
+      "keywords": [
+        "gesture",
+        "drag",
+        "swipe",
+        "pull to refresh",
+        "follow the finger",
+        "momentum",
+        "拖拽",
+        "滑动"
+      ],
+      "example": "swipe to dismiss that follows the finger with momentum"
+    },
+    "motion-perf": {
+      "keywords": [
+        "dropped frames",
+        "jank",
+        "janky",
+        "60fps",
+        "frame rate",
+        "animation performance",
+        "laggy animation",
+        "compositor",
+        "掉帧",
+        "卡顿"
+      ],
+      "example": "my animation drops frames and is janky"
+    },
+    "lapse": {
+      "keywords": [
+        "slow motion",
+        "slowed down",
+        "slow it down",
+        "frame by frame",
+        "scrub",
+        "slow-mo",
+        "慢放",
+        "逐帧"
+      ],
+      "example": "play the transition slowed down frame by frame"
+    },
+    "native-motion": {
+      "keywords": [
+        "react native",
+        "expo",
+        "native app animation",
+        "lottie",
+        "rive",
+        "ios animation",
+        "android animation",
+        "原生动画"
+      ],
+      "example": "the same motion in a react native expo app"
+    },
+    "toast": {
+      "keywords": [
+        "toast",
+        "snackbar",
+        "notification stack",
+        "sonner",
+        "transient notification",
+        "通知提示",
+        "toasts"
+      ],
+      "example": "design the toast stack, its timing and placement"
+    },
+    "foundations": {
+      "keywords": [
+        "visual hierarchy",
+        "hierarchy",
+        "alignment",
+        "rhythm",
+        "design fundamentals",
+        "density",
+        "层级",
+        "对齐"
+      ],
+      "example": "is the visual hierarchy and alignment of this screen right"
+    },
+    "type": {
+      "keywords": [
+        "typography",
+        "font pairing",
+        "type scale",
+        "typeface",
+        "line height",
+        "leading",
+        "which font",
+        "字体",
+        "排版"
+      ],
+      "example": "choose a typeface and type scale for this page"
+    },
+    "color": {
+      "keywords": [
+        "color palette",
+        "colour palette",
+        "palette",
+        "dark mode colors",
+        "contrast ratio",
+        "accent color",
+        "配色",
+        "颜色"
+      ],
+      "example": "fix my color palette for dark mode"
+    },
+    "surfaces": {
+      "keywords": [
+        "shadow",
+        "elevation",
+        "border radius",
+        "nested radius",
+        "depth",
+        "borders",
+        "阴影",
+        "圆角"
+      ],
+      "example": "the shadows and nested border radius look wrong"
+    },
+    "components": {
+      "keywords": [
+        "design a component",
+        "component anatomy",
+        "variants and states",
+        "component api",
+        "component contract",
+        "组件设计"
+      ],
+      "example": "design a component with its anatomy and states"
+    },
+    "words": {
+      "keywords": [
+        "name this layout",
+        "visual term",
+        "design term",
+        "layout term",
+        "layout called",
+        "视觉术语"
+      ],
+      "example": "what is this layout called, the visual term"
+    },
+    "apple": {
+      "keywords": [
+        "apple",
+        "human interface",
+        "hig",
+        "fluid interface",
+        "wwdc",
+        "ios feel",
+        "苹果"
+      ],
+      "example": "make it feel like apple, human interface principles"
+    },
+    "craft": {
+      "keywords": [
+        "polished",
+        "craft checklist",
+        "design engineering",
+        "feels off",
+        "make it feel better",
+        "精致"
+      ],
+      "example": "the interface feels off, run the craft checklist"
+    },
+    "polish": {
+      "keywords": [
+        "polish",
+        "last ten percent",
+        "finishing touches",
+        "small details",
+        "hover and press",
+        "loading and empty",
+        "细节"
+      ],
+      "example": "the finishing touches, last ten percent polish"
+    },
+    "forms": {
+      "keywords": [
+        "form",
+        "forms",
+        "validation",
+        "input field",
+        "autofill",
+        "error message",
+        "checkout form",
+        "表单"
+      ],
+      "example": "the checkout form validation and autofill"
+    },
+    "touch": {
+      "keywords": [
+        "touch target",
+        "accessibility",
+        "screen reader",
+        "aria",
+        "wcag",
+        "a11y",
+        "tap target",
+        "无障碍"
+      ],
+      "example": "check touch targets and accessibility"
+    },
+    "mobile": {
+      "keywords": [
+        "mobile web",
+        "100vh",
+        "safe area",
+        "notch",
+        "tap highlight",
+        "input zoom",
+        "overscroll",
+        "ios safari",
+        "手机网页"
+      ],
+      "example": "100vh and safe area problems on ios safari"
+    },
+    "perf": {
+      "keywords": [
+        "lcp",
+        "inp",
+        "page speed",
+        "performance",
+        "slow page",
+        "core web vitals",
+        "bundle size",
+        "page load",
+        "性能"
+      ],
+      "example": "the page is slow, check lcp and core web vitals"
+    },
+    "eng-words": {
+      "keywords": [
+        "engineering term",
+        "technical term",
+        "term for this behavior",
+        "term for this behaviour",
+        "debounce",
+        "技术术语"
+      ],
+      "example": "what's the engineering term for this behavior"
+    },
+    "ask": {
+      "keywords": [
+        "which command",
+        "what command",
+        "what should i run",
+        "where do i start",
+        "which skill",
+        "不知道用哪个",
+        "该用哪个"
+      ],
+      "example": "which command should i use, where do i start"
+    },
+    "pick-library": {
+      "keywords": [
+        "which library",
+        "pick a library",
+        "what library",
+        "library for",
+        "component library",
+        "headless",
+        "选库",
+        "用什么库"
+      ],
+      "example": "which library should i use for a combobox"
+    },
+    "prototype": {
+      "keywords": [
+        "prototype",
+        "several versions",
+        "compare versions",
+        "switcher",
+        "versions behind",
+        "side by side",
+        "原型",
+        "多个版本"
+      ],
+      "example": "prototype several versions behind a switcher"
+    },
+    "copy": {
+      "keywords": [
+        "copy",
+        "microcopy",
+        "button label",
+        "wording",
+        "invented proof",
+        "testimonial",
+        "fake metrics",
+        "lorem",
+        "文案"
+      ],
+      "example": "check the copy for invented proof and testimonials"
+    },
+    "ship-check": {
+      "keywords": [
+        "ship",
+        "before launch",
+        "before production",
+        "ready to ship",
+        "release checklist",
+        "pre-launch",
+        "go live",
+        "上线前"
+      ],
+      "example": "is this ready to ship, run the pre-launch checks"
+    },
+    "package": {
+      "keywords": [
+        "package my work",
+        "show my work",
+        "pr video",
+        "demo video",
+        "before and after",
+        "before/after",
+        "showcase",
+        "打包",
+        "演示视频"
+      ],
+      "example": "package my work as a pr video with before and after"
+    },
+    "product": {
+      "keywords": [
+        "product thinking",
+        "who is it for",
+        "target user",
+        "what should we build",
+        "success metric",
+        "non-goals",
+        "jobs to be done",
+        "产品思考"
+      ],
+      "example": "product thinking first: who is it for and what should we build"
+    },
+    "spark": {
+      "keywords": [
+        "stuck",
+        "get creative",
+        "brainstorm",
+        "fresh idea",
+        "out of ideas",
+        "inspiration",
+        "没灵感",
+        "创意"
+      ],
+      "example": "i am stuck, help me get creative"
+    },
+    "lever": {
+      "keywords": [
+        "tuning panel",
+        "sliders",
+        "tweak values",
+        "tune by feel",
+        "find the right value",
+        "control panel",
+        "调参",
+        "滑块"
+      ],
+      "example": "a tuning panel with sliders so i can find the right value by feel"
+    },
+    "borrow": {
+      "keywords": [
+        "think like",
+        "thinks about",
+        "borrow",
+        "practitioner",
+        "mindset",
+        "from the mind of",
+        "借鉴",
+        "思维方式"
+      ],
+      "example": "borrow how a practitioner thinks about this"
+    }
+  }
+}
