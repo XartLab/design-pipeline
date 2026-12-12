@@ -11,6 +11,7 @@ const DRAFT = path.join("renders", "edit.mp4");
 const ANALYZE = {
   id: "analyze",
   finished: (state, root) => exists(root, path.join("edit", "analysis.json")),
+  evidence: () => ({ files: [path.join("edit", "analysis.json")] }),
   action: (state, root) => (exists(root, "sources")
     ? { type: "run", command: `${cliCommand()} film-edit analyze --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --audio <music file>`, why: "Beat grid and footage shots first; record footage licenses in sources/licenses.json." }
     : { type: "run", instruction: "Put the footage in sources/ and the music in assets/, with sources/licenses.json", why: "An edit starts from real footage and music." }),
@@ -28,12 +29,15 @@ const STYLE = {
 const CUT = {
   id: "cut",
   finished: (state, root) => exists(root, "edit.json"),
-  action: (state, root) => ({ type: "run", command: `${cliCommand()} film-edit auto --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --style ${state.decisions?.concept || "mad"}`, why: "Rough assembly only. Use references/animation-thinking.md to judge the first phrase's action, motif and sound relationship, then reshape edit.json; the beat grid is not a creative rule." }),
+  evidence: () => ({ files: ["edit.json"] }),
+  // An edit.json cut under an earlier tier is regenerated for the decided style, or reshaped by hand and saved.
+  action: (state, root) => ({ type: "run", command: `${cliCommand()} film-edit auto --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --style ${state.decisions?.concept || "mad"}${exists(root, "edit.json") ? " --replace" : ""}`, ...(exists(root, "edit.json") ? { instruction: "edit.json was cut before this tier's decisions: copy it aside, then regenerate it for the decided style with the command, or reshape it by hand to that style and save it." } : {}), why: "Rough assembly only. Use references/animation-thinking.md to judge the first phrase's action, motif and sound relationship, then reshape edit.json; the beat grid is not a creative rule." }),
 };
 
 const RENDER = {
   id: "render",
   finished: (state, root) => exists(root, DRAFT),
+  evidence: () => ({ files: [DRAFT] }),
   action: (_state, root) => ({ type: "run", command: `${cliCommand()} film-edit render --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))}`, why: "Assemble the draft." }),
 };
 

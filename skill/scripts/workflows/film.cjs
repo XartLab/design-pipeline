@@ -76,8 +76,11 @@ const SOURCE_STEPS = "Source the real product: clone its repository and check ou
 const SOURCE = {
   id: "source",
   finished: (state, root) => sourceAdmission(root).status === "admitted",
+  evidence: () => ({ files: ["storyboard.json"], gates: ["storyboard"] }),
   action: (state, root) => {
     const admission = sourceAdmission(root);
+    // Admitted, so only a raise reopened it: verifying the storyboard again revalidates the source.
+    if (admission.status === "admitted") return { type: "run", command: `${cliCommand()} verify film-storyboard --root ${shellPath(path.resolve(root))} --storyboard storyboard.json`, why: "The tier was raised after the product source was admitted; verify the storyboard and its source again." };
     if (admission.status === "blocked") {
       const { kind, reason, needs } = storyboard(root).productSource.blocker;
       return { type: "blocked", blocker: { kind, reason, needs }, why: "The product could not be sourced, so this film is not planned, built or evaluated; invented screens or cards would misrepresent it.", instruction: "Resolve what the blocker needs with the user, replace storyboard.json.productSource with the admitted record, then run next again." };
@@ -109,6 +112,7 @@ const PLAN = {
 const BUILD = {
   id: "build",
   finished: (state, root) => Boolean(draftRender(root)),
+  evidence: (state, root) => ({ files: [draftRender(root)].filter(Boolean) }),
   action: (state, root) => {
     const rendering = renderingPlan(root);
     const material = rendering?.requirements.length
