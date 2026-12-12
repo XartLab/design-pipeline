@@ -1,0 +1,8 @@
+<!doctype html><html><head><style>
+body{margin:0;font:16px sans-serif}
+#p{position:absolute;top:80px;left:40px;width:200px;height:120px;background:#333;opacity:0;transform:translateY(40px);transition:transform 240ms cubic-bezier(.23,1,.32,1),opacity 240ms cubic-bezier(.23,1,.32,1)}
+#p.open{opacity:1;transform:none}
+</style></head><body>
+<button id="b">Toggle</button><div id="p"></div>
+<script>b.onclick=()=>p.classList.toggle('open')</script>
+</body></html>
