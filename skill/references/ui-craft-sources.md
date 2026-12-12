@@ -14,7 +14,7 @@ Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interac
 
 | Key | Vendored path |
 | --- | --- |
-| `EM` | `vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` |
+| `EM` | `vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` |
 | `MI/` | `vendor/make-interfaces-feel-better/upstream/skills/make-interfaces-feel-better/*.md` |
 | `FA` | `vendor/ibelick-skills/upstream/skills/fixing-accessibility/UPSTREAM-SKILL.md` |
 | `ID/` | `vendor/interface-discipline/upstream/skills/*/*.md` (domain skill, then file) |
@@ -253,7 +253,7 @@ the `ibelick-skills` bundle; each of the others has a vendor directory named aft
 ### emil-design-eng
 
 Emil Kowalski's design-engineering judgment on whether and how to animate, springs, press feedback,
-gestures and reduced motion: [`SKILL.md`](../vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md).
+gestures and reduced motion: [`SKILL.md`](../vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md).
 It is a different skill from the four Emil motion skills distilled in the motion gate.
 
 ### make-interfaces-feel-better

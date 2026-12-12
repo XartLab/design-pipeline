@@ -147,9 +147,9 @@ function verifySnapshot(name, root) {
   return manifest;
 }
 
-test("the four reviewed UI craft sources and the ibelick skill set are exactly the contracted bundles; React Doctor is not vendored", () => {
-  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "make-interfaces-feel-better", "shadcn", "playwright-cli"]);
-  assert.deepEqual(Object.keys(SKILL_SETS), ["ibelick-skills"]);
+test("the three reviewed UI craft sources and the emil and ibelick skill sets are exactly the contracted bundles; React Doctor is not vendored", () => {
+  assert.deepEqual(Object.keys(REVIEWED), ["make-interfaces-feel-better", "shadcn", "playwright-cli"]);
+  assert.deepEqual(Object.keys(SKILL_SETS), ["emil-skills", "ibelick-skills"]);
   assert.equal(fs.existsSync(path.join(vendorRoot, "react-doctor")), false);
   // fixing-accessibility is one folder of the ibelick-skills bundle, not a bundle of its own.
   assert.equal(fs.existsSync(path.join(vendorRoot, "fixing-accessibility")), false);
@@ -312,15 +312,15 @@ test("UI craft import rejects unknown, invalid, unreviewed, dirty and mismatched
 });
 
 test("UI craft import takes whatever revision the clean checkout is at and records it", t => {
-  const { source } = rejectionFixture(t, "emil-design-eng");
+  const { source } = rejectionFixture(t, "make-interfaces-feel-better");
   const root = path.dirname(source);
-  const result = run(process.execPath, [path.join(root, "scripts/import-ui-craft-sources.cjs"), "--name", "emil-design-eng", "--source", source, "--reviewed-at", "2026-11-04"], root);
+  const result = run(process.execPath, [path.join(root, "scripts/import-ui-craft-sources.cjs"), "--name", "make-interfaces-feel-better", "--source", source, "--reviewed-at", "2026-11-04"], root);
   assert.equal(result.status, 0, result.stderr);
   const head = run("git", ["rev-parse", "HEAD"], source).stdout.trim();
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "skill/vendor/emil-design-eng/manifest.json"), "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "skill/vendor/make-interfaces-feel-better/manifest.json"), "utf8"));
   assert.equal(manifest.source.revision, head);
   assert.equal(manifest.source.reviewedAt, "2026-11-04");
-  assert.equal(manifest.snapshot.treeSha256, lockedSource("emil-design-eng").treeSha256, "same bytes, same content hash at any revision");
+  assert.equal(manifest.snapshot.treeSha256, lockedSource("make-interfaces-feel-better").treeSha256, "same bytes, same content hash at any revision");
   assert.deepEqual(manifest.snapshot.objects.map(object => object.path).includes("apps/out-of-scope.txt"), false);
 });
 

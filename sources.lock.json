@@ -213,28 +213,28 @@
       "treeSha256": "dbddce90459c6bb62889cdf23f616e180ff479486ea19024e0f320e63f5a02d4"
     },
     {
-      "id": "emil-design-eng",
+      "id": "emil-skills",
       "kind": "vendored",
       "repo": "https://github.com/emilkowalski/skills",
-      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "reviewedAt": "2026-12-06",
-      "bundle": "emil-design-eng",
+      "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "reviewedAt": "2026-12-12",
+      "bundle": "emil-skills",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
         "--name",
-        "emil-design-eng",
+        "emil-skills",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-02T16:34:16+01:00",
-      "treeSha256": "995d1bcbd460b91fc56e9674e401dab0201384a294791d5d09c1006a99f48623"
+      "committedAt": "2026-12-10T18:31:56+01:00",
+      "treeSha256": "4ee634d731685961b0adc6e3f5510717e6e7de777d0fdfb785a16dcb37411b67"
     },
     {
       "id": "emilkowalski-animation-review",
       "kind": "adapted-reference",
       "repo": "https://github.com/emilkowalski/skills",
-      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-      "reviewedAt": "2026-12-06",
+      "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "reviewedAt": "2026-12-12",
       "documents": [
         "skill/references/animation-opportunity-and-review.md",
         "skill/references/motion-vocabulary.md"
@@ -243,7 +243,7 @@
         "emilkowalski-animation-review",
         "motion-review-skill-contracts"
       ],
-      "committedAt": "2026-12-02T16:34:16+01:00"
+      "committedAt": "2026-12-10T18:31:56+01:00"
     },
     {
       "id": "ff-tracking",
