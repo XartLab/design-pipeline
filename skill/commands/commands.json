@@ -14,7 +14,8 @@
         "Compare with the user's recent deliveries in the project; replace a direction that repeats one.",
         "Stop and let the user pick. Record the pick in DESIGN.md only after they choose."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": []
     },
     {
       "name": "name-it",
@@ -28,7 +29,10 @@
         "Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line."
       ],
       "notes": "Motion terms only for now; visual and engineering vocabularies are planned.",
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": [
+        "animation-vocabulary"
+      ]
     },
     {
       "name": "effects",
@@ -43,7 +47,8 @@
         "Run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes <runtime or stack such as rive-runtime+wgpu>` and report the level of each effect.",
         "Record the effects with their parameters, the runtime and the levels in the change's motion.md. An effect that resolves to bake in a live, data-bound component goes to the user: drop it, change the stack, or accept the frozen version."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": []
     },
     {
       "name": "build",
@@ -57,7 +62,8 @@
         "Follow each returned action. Use the project's existing tokens, components and helpers before writing new ones.",
         "Report the checks and ask the owner to accept the result; a passing check is not visual acceptance."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": []
     },
     {
       "name": "motion",
@@ -72,7 +78,10 @@
         "Take curves and durations from the project's motion tokens; never invent a cubic-bezier.",
         "Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": [
+        "animate"
+      ]
     },
     {
       "name": "template",
@@ -86,7 +95,8 @@
         "Run `designer-pipeline template render <id>`; for SVG or HTML also `template check --browser`.",
         "Show the result and the check; the owner judges how it looks."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": []
     },
     {
       "name": "break",
@@ -100,7 +110,10 @@
         "For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content`, render them as a fixture page and run the same command on it.",
         "Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": [
+        "break-ui"
+      ]
     },
     {
       "name": "measure",
@@ -114,7 +127,8 @@
         "Report each finding with its measured value and fix; re-run the same command after fixing.",
         "To check more (overlays, transitions, state rooms), add declarations to the written `interaction.<page>.json` as `references/ui-craft-sources.md` describes and run it with `--probe`."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": []
     },
     {
       "name": "review",
@@ -128,7 +142,11 @@
         "Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).",
         "Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": [
+        "ui-review",
+        "unslop-design"
+      ]
     },
     {
       "name": "repair",
@@ -140,7 +158,8 @@
       "steps": [
         "Use the `frontend-repair` skill from XartLab/Agentskills (scanner, seven-step hunt, sizing). If it is not installed, say so and point to it."
       ],
-      "ablation": "two rounds on KATANAview (see Agentskills frontend-repair/references/ablation.md)"
+      "ablation": "two rounds on KATANAview (see Agentskills frontend-repair/references/ablation.md)",
+      "counterparts": []
     },
     {
       "name": "learn",
@@ -155,7 +174,10 @@
         "For each, propose a check first (lint rule, token restriction, test); otherwise one sentence with its reason, written where the project keeps its rules.",
         "Propose, then stop. Write only what the user approves; mark a guessed reason as inferred and ask."
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "counterparts": [
+        "learn-taste"
+      ]
     },
     {
       "name": "interrupt",
@@ -170,7 +192,10 @@
         "Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
         "Fix the failing ones, then run the same command again; report the before and after counts."
       ],
-      "ablation": "KatanaUI overlays, Sonnet with vs without it: both fixed all 33 baseline failures; blind review preferred the arm without it (tighter diff, behaviour tests). Its value is acceptance: the same measurement across builds. docs/research/ablation-interrupt.md"
+      "ablation": "KatanaUI overlays, Sonnet with vs without it: both fixed all 33 baseline failures; blind review preferred the arm without it (tighter diff, behaviour tests). Its value is acceptance: the same measurement across builds. docs/research/ablation-interrupt.md",
+      "counterparts": [
+        "interrupt-ui"
+      ]
     },
     {
       "name": "shift",
@@ -185,7 +210,471 @@
         "Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
         "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width."
       ],
-      "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)"
+      "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)",
+      "counterparts": [
+        "fix-layout-shift"
+      ]
+    },
+    {
+      "name": "review-motion",
+      "stage": "review",
+      "summary": "Review the motion in a diff or page strictly: purpose, curve, duration, interruption, reduced motion.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "review-animations"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "find-motion",
+      "stage": "review",
+      "summary": "Read-only: where motion would explain a change, and where it should not be added.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "find-animation-opportunities"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "improve-motion",
+      "stage": "review",
+      "summary": "Audit every animation on a page and write an ordered, measured plan to fix it.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "improve-animations"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "quiet",
+      "stage": "make",
+      "summary": "Remove the motion a surface does not need, keeping the changes it must explain.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "remove-animations"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "choreograph",
+      "stage": "make",
+      "summary": "Make several elements move as one: order, stagger, shared curve, one owner.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "choreograph"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "gestures",
+      "stage": "make",
+      "summary": "Drag, swipe and pull that follow the finger 1:1 and settle with momentum.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "gestures"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "motion-perf",
+      "stage": "stress",
+      "summary": "Find dropped frames and animated layout or paint properties, and move them to compositor-only motion.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "animation-performance"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "lapse",
+      "stage": "review",
+      "summary": "Play a motion slowed down and frame by frame, so its timing and curve can be judged.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "ask-lapse"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "native-motion",
+      "stage": "make",
+      "summary": "Motion for native mobile apps (Rive or Lottie runtimes, platform springs) that matches the web version.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "animate-expo"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "toast",
+      "stage": "make",
+      "summary": "Toasts and transient notifications: placement, stacking, timing, pause on hover, swipe away, announced.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "ask-sonner"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "foundations",
+      "stage": "think",
+      "summary": "The design fundamentals a screen is judged by: hierarchy, alignment, rhythm, contrast, density.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "design-foundations"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "type",
+      "stage": "make",
+      "summary": "Choose and set type: families, scale, measure, leading, numerals, CJK.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "typography"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "color",
+      "stage": "make",
+      "summary": "Build or fix a palette: roles, contrast, states, dark mode, data colours.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "color"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "surfaces",
+      "stage": "make",
+      "summary": "Surfaces and depth: layers, borders, shadows, radii and how they nest.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "surfaces"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "components",
+      "stage": "make",
+      "summary": "Design a component: anatomy, variants, states, sizes and its contract.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "component-design"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "words",
+      "stage": "think",
+      "summary": "The exact visual and layout term for what is described loosely.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "design-vocabulary"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "apple",
+      "stage": "think",
+      "summary": "Apple's interface and fluid-motion principles, carried over to the web.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "apple-design"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "craft",
+      "stage": "review",
+      "summary": "The design-engineering checklist a polished interface passes, applied to one surface.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "emil-design-eng"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "polish",
+      "stage": "make",
+      "summary": "The last ten percent: hit areas, focus, hover, press, copy, empty and loading details.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "ui-polish",
+        "interaction-details"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "forms",
+      "stage": "make",
+      "summary": "Forms and inputs: labels, validation timing, errors in place, keyboard and autofill.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "forms-and-inputs"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "touch",
+      "stage": "stress",
+      "summary": "Touch targets, gestures and accessibility measured on the page: sizes, focus, names, contrast.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "touch-and-accessibility"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "mobile",
+      "stage": "stress",
+      "summary": "Mobile web traps: viewport height, safe areas, tap highlight, input zoom, overscroll.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "mobile-native"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "perf",
+      "stage": "stress",
+      "summary": "Page performance a user feels: LCP, INP, image sizes, fonts, script cost, with the cause of each.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "performance"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "eng-words",
+      "stage": "think",
+      "summary": "The exact engineering term for a front-end behaviour described loosely.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "engineering-vocabulary"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "ask",
+      "stage": "think",
+      "summary": "Describe the situation in a sentence; get the one command to run next.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "ask-emil"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "pick-library",
+      "stage": "think",
+      "summary": "Pick a component or motion library instead of hand-building, with licence and fit.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "pick-ui-library"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "prototype",
+      "stage": "make",
+      "summary": "Several versions of one component or screen behind a switcher, to compare side by side.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "prototype"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "copy",
+      "stage": "review",
+      "summary": "Interface copy without slop: no invented proof, labels that say what happens, real data.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "unslop-writing"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "ship-check",
+      "stage": "stress",
+      "summary": "Before production: the measured checks a surface must pass, as one list with what failed.",
+      "output": "TBD",
+      "kind": "computed",
+      "status": "planned",
+      "counterparts": [
+        "prep-for-prod"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "package",
+      "stage": "make",
+      "summary": "Package finished work to show: a short video, before/after stills and a summary.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "package-my-work"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "product",
+      "stage": "think",
+      "summary": "Product thinking before design: who, the job, what success is, what not to build.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "product-thinking"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "spark",
+      "stage": "think",
+      "summary": "Get unstuck creatively: borrow a far reference, invert a constraint, push one idea further.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "get-creative"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "lever",
+      "stage": "make",
+      "summary": "Build a small tool (tuning panel, sliders) to find a value by feel instead of guessing.",
+      "output": "TBD",
+      "kind": "computed+judged",
+      "status": "planned",
+      "counterparts": [
+        "build-a-tool"
+      ],
+      "ablation": "not yet"
+    },
+    {
+      "name": "borrow",
+      "stage": "think",
+      "summary": "Borrow how a named practitioner thinks about a problem, from their published work.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "borrow-a-brain"
+      ],
+      "ablation": "not yet"
     }
-  ]
+  ],
+  "parity": {
+    "source": "Emil Kowalski's skills: github.com/emilkowalski/skills (21, MIT) and the aiforui.dev course list (23 names, content not read), as of 2026-12-11",
+    "skills": [
+      "ask-emil",
+      "animation-vocabulary",
+      "emil-design-eng",
+      "animate",
+      "review-animations",
+      "find-animation-opportunities",
+      "pick-ui-library",
+      "prototype",
+      "break-ui",
+      "learn-taste",
+      "improve-animations",
+      "remove-animations",
+      "choreograph",
+      "gestures",
+      "animation-performance",
+      "mobile-native",
+      "interrupt-ui",
+      "fix-layout-shift",
+      "apple-design",
+      "animate-expo",
+      "ask-sonner",
+      "design-foundations",
+      "typography",
+      "color",
+      "surfaces",
+      "component-design",
+      "design-vocabulary",
+      "ui-polish",
+      "interaction-details",
+      "forms-and-inputs",
+      "touch-and-accessibility",
+      "ui-review",
+      "unslop-design",
+      "unslop-writing",
+      "performance",
+      "prep-for-prod",
+      "package-my-work",
+      "ask-lapse",
+      "product-thinking",
+      "get-creative",
+      "build-a-tool",
+      "borrow-a-brain",
+      "engineering-vocabulary",
+      "writing-skills"
+    ],
+    "elsewhere": {
+      "writing-skills": "XartLab/Agentskills: the skill-writing rules and skill-creator"
+    }
+  }
 }

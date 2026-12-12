@@ -6,7 +6,7 @@ const path = require("node:path");
 const { build } = require("../scripts/build-commands.cjs");
 
 const dir = path.join(__dirname, "..", "skill", "commands");
-const { commands } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
+const { commands, parity } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
 
 test("generated command files match commands.json", () => {
   assert.deepEqual(build(true), []);
@@ -27,4 +27,23 @@ test("every command has a unique kebab-case name, a summary, an output and a kin
 test("steps name only references that exist", () => {
   const refs = new Set(fs.readdirSync(path.join(__dirname, "..", "skill", "references")).map((f) => f.replace(/\.md$/, "")));
   for (const c of commands) for (const s of c.steps || []) for (const m of s.matchAll(/--reference ([\w-]+)/g)) assert.ok(refs.has(m[1]), `${c.name}: ${m[1]}`);
+});
+
+test("every skill of the parity source has exactly one counterpart here or a named home elsewhere", () => {
+  const owners = new Map();
+  for (const c of commands) for (const skill of c.counterparts || []) {
+    assert.ok(parity.skills.includes(skill), `${c.name}: ${skill} is not in parity.skills`);
+    assert.ok(!owners.has(skill), `${skill} is claimed by ${owners.get(skill)} and ${c.name}`);
+    owners.set(skill, c.name);
+  }
+  const missing = parity.skills.filter((skill) => !owners.has(skill) && !parity.elsewhere[skill]);
+  assert.deepEqual(missing, [], "skills without a counterpart");
+  assert.equal(new Set(parity.skills).size, parity.skills.length);
+});
+
+test("a built counterpart says what it delivers and how it was proven", () => {
+  for (const c of commands.filter((item) => item.status !== "planned")) {
+    assert.notEqual(c.output, "TBD", c.name);
+    assert.ok(typeof c.ablation === "string" && c.ablation.length > 0, `${c.name} records its ablation, "not yet" included`);
+  }
 });
