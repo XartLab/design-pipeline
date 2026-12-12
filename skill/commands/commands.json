@@ -26,7 +26,8 @@
       "hint": "<describe the effect>",
       "steps": [
         "Run `designer-pipeline skill --reference motion-vocabulary --list` and read the matching `--section`; for a visual or layout word use the `words` command, for an engineering word `eng-words`.",
-        "Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line."
+        "Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/animation-vocabulary/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "notes": "Motion terms here; visual and layout terms are `words`, engineering terms `eng-words`.",
       "ablation": "not yet",
@@ -76,7 +77,8 @@
         "Read `designer-pipeline skill --reference animation-thinking --list`, then only the sections for this decision; for ordinary state changes also `ui-transition-rules`.",
         "Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.",
         "Take curves and durations from the project's motion tokens; never invent a cubic-bezier.",
-        "Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted."
+        "Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/animate/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -108,7 +110,8 @@
       "steps": [
         "Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).",
         "For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.",
-        "Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered."
+        "Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -140,7 +143,8 @@
       "steps": [
         "Read `designer-pipeline skill --reference anti-slop-review --section boundary`; run the mechanical lint the review names when a page or URL is available.",
         "Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).",
-        "Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows."
+        "Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -172,7 +176,8 @@
         "Collect corrections from this session: explicit ones, the user's own edits to your code, repeated nudges, reverts.",
         "Keep only those a fresh agent would repeat elsewhere in this project.",
         "For each, propose a check first (lint rule, token restriction, test); otherwise one sentence with its reason, written where the project keeps its rules.",
-        "Propose, then stop. Write only what the user approves; mark a guessed reason as inferred and ask."
+        "Propose, then stop. Write only what the user approves; mark a guessed reason as inferred and ask.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -190,7 +195,8 @@
         "Run `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json` (add `--selector <css>` to limit it to some triggers). It finds buttons, toggles and hover transitions itself; no probe file.",
         "For each animated element it runs the change to the end and closed again, then again reversed halfway through its travel (Escape when a modal covers its trigger), and samples every frame. A jump is a frame-to-frame step over 3x the faster of the opening and closing speeds and over 4 px (or opacity over 0.15); reaching the end sooner than the uninterrupted run is a snap even under that limit.",
         "Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
-        "Fix the failing ones, then run the same command again; report the before and after counts."
+        "Fix the failing ones, then run the same command again; report the before and after counts.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/interrupt-ui/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "KatanaUI overlays, Sonnet with vs without it: both fixed all 33 baseline failures; blind review preferred the arm without it (tighter diff, behaviour tests). Its value is acceptance: the same measurement across builds. docs/research/ablation-interrupt.md",
       "counterparts": [
@@ -208,7 +214,8 @@
         "Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It loads the page on a slow 4G network at 390 and 1280 px (`--widths` to change) and records every layout shift until the page has been still for 2 s.",
         "Each shift comes with what moved and its cause, worked out from what changed just before it above the moved element: content inserted, an image or video that got its size on load, or a font that finished loading. `--frames` saves the screen just before and after each shift.",
         "Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
-        "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width."
+        "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/fix-layout-shift/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)",
       "counterparts": [
@@ -226,7 +233,8 @@
         "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 3-review-and-evidence-before-completion` and `--section 8-what-each-review-item-is-read-by`; for ordinary state changes also `designer-pipeline skill --reference ui-transition-rules --section manual-review-matrix`. List every animation the diff or page holds (transition, animation, animate(), motion components) before judging any.",
         "Screen each one for frequency, purpose and budget (section 1 of the same guide). This is judgment; label it so. Anything that should not move at all is the first finding.",
         "With a page, measure instead of reading: `designer-pipeline verify interaction --page <page.html>` (`audit.motion-properties`, `audit.reduced-motion`; fonts from DESIGN.md or `--fonts`), `designer-pipeline verify interrupt --url <page>`, and per changed trigger `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` for active time, declared and fitted curve, then `perf` with the same flags for properties and frame pacing. With only a diff, read the code and mark every finding \"inferred from code\".",
-        "Report two lists apart. Measured: animation, value, limit, status (Introduced, Regression or Pre-existing), fix. Judged: feel, origin, ownership, cleanup, with the reason. End with the verdict by the approval rule in section 3 and the cases that need a real device. A passing check is not visual acceptance. Do not edit until the user picks rows."
+        "Report two lists apart. Measured: animation, value, limit, status (Introduced, Regression or Pre-existing), fix. Judged: feel, origin, ownership, cleanup, with the reason. End with the verdict by the approval rule in section 3 and the cases that need a real device. A passing check is not visual acceptance. Do not edit until the user picks rows.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/review-animations/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -244,7 +252,8 @@
         "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 1-opportunity-screen-before-implementation` and `designer-pipeline skill --reference ui-transition-rules --section select-by-the-state-change`.",
         "Walk the surfaces for state changes that are static today: show and hide, insert, remove, reorder, loading to loaded, an error appearing, a selection moving. Put each through the screen: frequency, one named purpose, function, budget. Keyboard-driven and high-frequency actions are rejected here, with the reason written down.",
         "Keep only high-conviction candidates. For each, name the effect with a term from `designer-pipeline skill --reference motion-vocabulary --list` (or `designer-pipeline design-system search --kind doc --query \"<description>\"`) and give the budget from section 1 (press 100 to 160 ms, small popovers 125 to 200 ms, dropdowns 150 to 250 ms). Do not invent a count; if nothing survives, say so.",
-        "Label everything as judgment: nothing in this command is measured. Finish by offering `/design-pipeline:motion` for the candidates the user picks."
+        "Label everything as judgment: nothing in this command is measured. Finish by offering `/design-pipeline:motion` for the candidates the user picks.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/find-animation-opportunities/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -262,7 +271,8 @@
         "Find the animations without hand-writing a probe: `designer-pipeline verify interaction --page <page.html>` for `audit.motion-properties` and `audit.reduced-motion`, and `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json`, which lists every animated trigger and which ones snap, jump or ignore input.",
         "For each trigger worth planning, read its numbers: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` (active time, declared and fitted curve, overshoot, stalls) and, for the ones that look heavy, `perf` with the same flags (property tier, lost frames under a 4x CPU throttle).",
         "Compare each duration and curve with the project's motion tokens (`MOTION.md`, `designer-pipeline skill --reference motion-foundation --list`); a value that is on no token is a finding with the nearest token named.",
-        "Order the plan as `designer-pipeline skill --reference animation-opportunity-and-review --section 8-what-each-review-item-is-read-by` says: broken first, then measured violations, then budget and curve mismatches, then judged simplifications (run `/design-pipeline:quiet` for those). Each item carries target, measured value, token, allowed change and the check that confirms it. Measured and judged items stay in separate columns."
+        "Order the plan as `designer-pipeline skill --reference animation-opportunity-and-review --section 8-what-each-review-item-is-read-by` says: broken first, then measured violations, then budget and curve mismatches, then judged simplifications (run `/design-pipeline:quiet` for those). Each item carries target, measured value, token, allowed change and the check that confirms it. Measured and judged items stay in separate columns.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/improve-animations/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -280,7 +290,8 @@
         "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 6-subtract-pass` and, for the visual side, `designer-pipeline skill --reference refine-intents --section quieter`. Name the visitor mode first; quieter means different things for Persuade and Operate.",
         "Take the numbers before touching anything: `designer-pipeline verify interaction --page <page.html>` (`audit.motion-properties`, `audit.reduced-motion`) and per trigger `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` for active time and, with `--targets`, the start gaps of a group. Over 300 ms, a stagger step over 80 ms or a spread over 300 ms are the measured reduce candidates.",
         "Walk the decision tree of the subtract pass for every animation: delete, reduce or keep. Reduce, do not redesign. Check the hazards before each deletion (hidden start states, `transitionend` waits, exits that delay unmount, focus moved after motion, tests that wait for classes).",
-        "Delete the orphans (`@keyframes`, utilities, presence wrappers, imports) and grep each removed name. Run the same measurements again and report before and after. List two to five animations kept with the purpose that kept them, the badly built ones for `/design-pipeline:review-motion`, and what needs a human on a device."
+        "Delete the orphans (`@keyframes`, utilities, presence wrappers, imports) and grep each removed name. Run the same measurements again and report before and after. List two to five animations kept with the purpose that kept them, the badly built ones for `/design-pipeline:review-motion`, and what needs a human on a device.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/remove-animations/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -299,7 +310,8 @@
         "Write the table before code: order by what is read first, one curve token, durations from the duration scale (at most two distinct), one origin and direction. Compute the delays with `stagger(n, { kind: \"list\", stepMs: 30, cap: 8 })` from `skill/tools/rule-model/rule-model.cjs`; closing runs in reverse and shorter.",
         "Implement it with one owner: a parent state or one timeline starts every member in the same turn, nothing starts itself on mount. Reversing retargets every member together; reduced motion drops stagger and travel for one opacity change.",
         "Measure: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --targets <n> --output .design-pipeline/lapse-<name>`. Read `sequence` in lapse.json: the order, `stepsMs` against the 30 ms aim and the 80 ms limit, `endMs` against the budget, `distinctEasings` against one token. Then `designer-pipeline verify interrupt --url <page> --selector <trigger>`.",
-        "Report measured and judged apart. Watching `lapse.html` at 0.25x and then at speed, to decide whether the group reads as one gesture, is judgment and stays \"not verified\" until the user accepts it."
+        "Report measured and judged apart. Watching `lapse.html` at 0.25x and then at speed, to decide whether the group reads as one gesture, is judgment and stays \"not verified\" until the user accepts it.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -318,7 +330,8 @@
         "Decide before coding: the axes (and so `touch-action`), the limits and snap points, what dismisses (distance or speed, about 0.1 px/ms as a starting value), the friction time constant and the settle spring, all in the project's tokens, and the button or key that does the same job.",
         "Write the arithmetic as pure functions and test them with properties: edge resistance `D * over / (over + D)` has slope 1 at the limit and stays under `D`; the projected end is `position + velocity * tau`; the snap or dismissal choice reads the projected end, not the position; the settle starts from the release position and velocity, so the step at release is zero.",
         "Implement on pointer events with `setPointerCapture`, `transition: none` while down, `pointercancel` and `lostpointercapture` treated as release, and a grab during the settle. Then measure: a motion probe in `interaction.json` (`input: pointer-sweep`, `expect.response: \"spring\"`; shape in `designer-pipeline skill --reference workflow-web --list`) run with `designer-pipeline verify interaction --probe interaction.json`, `designer-pipeline verify interrupt --url <page> --selector <trigger>` for the settle, and `designer-pipeline verify interaction --page <page.html>` for hit areas and reduced motion.",
-        "Report the property tests and measurements apart from the judged parts: how it feels under a finger and whether the edge resistance reads as natural, both on a real touch device."
+        "Report the property tests and measurements apart from the judged parts: how it feels under a finger and whether the edge resistance reads as natural, both on a real touch device.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/gestures/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -336,7 +349,8 @@
         "Start light: `designer-pipeline verify interaction --page <page.html>` reads `audit.motion-properties` without running any motion (`transition: all`, layout-property transitions and keyframes, infinite blur, infinite loops off screen).",
         "For each trigger run `node <skill-root>/scripts/capture-motion.cjs perf --url <page> --selector <trigger> --cpu 4 --runs 3` (no `--selector` reads the motion a page runs on load; `--action hover` for hover). It records each animated property and puts it in its tier (composite, paint, layout), then the arrival time of every frame; a frame is late at 1.5x the typical gap and a run fails past 10 percent of frames lost or any gap over 50 ms. Where the browser supports it, the long animation frames come with their script sources. Exit 2 when it fails; the verdict is the median run.",
         "Fix by the swap table in `designer-pipeline skill --reference animation-opportunity-and-review --section 5-compositor-cost` (scale for width and height, translate for position, opacity for a display swap, a shadow layer for `box-shadow`), and the `will-change` rules there. Name the cause of every fix; \"feels smoother\" is not a cause.",
-        "Run the same commands again and report before and after: properties by tier, frames lost per run, worst gap. State the limit: a throttled headless run models a slow CPU, not a weak GPU or little memory, so confirm on a mid-range phone with the Performance panel; that confirmation is judgment."
+        "Run the same commands again and report before and after: properties by tier, frames lost per run, worst gap. State the limit: a throttled headless run models a slow CPU, not a weak GPU or little memory, so confirm on a mid-range phone with the Performance panel; that confirmation is judgment.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/animation-performance/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -373,7 +387,8 @@
         "Pick the runtime by the table in the guide: the platform's own animation for ordinary state changes, Rive for state-driven or data-bound pieces, Lottie or dotLottie for a linear designed timeline. For any effect beyond that, run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes rive-runtime` (or `lottie-thorvg`) and raise anything that resolves to bake in a live component before building.",
         "Generate the platform constants from the project's motion tokens (cubic Beziers and springs per the translation table) instead of retyping them, and write a test that each constant equals its token. Implement the reduced-motion branch for the platform's flag, read live, with the end state for a Rive or Lottie player.",
         "Measure parity: read the web motion with `node <skill-root>/scripts/capture-motion.cjs lapse`, record the same interaction on a device at 60 fps and follow the element with `designer-pipeline reference track-video --path <video> --output <new-dir> --frames <a-b> --track <name=x,y,w,h>`, then fill the guide's parity table (active time within a frame, same easing family, distance within 2 px).",
-        "Report the translation, parity and reduced-motion tests apart from the judged parts (how the spring feels, whether a Rive or Lottie asset matches the web art, whether the reduced version still explains the change)."
+        "Report the translation, parity and reduced-motion tests apart from the judged parts (how the spring feels, whether a Rive or Lottie asset matches the web art, whether the reduced version still explains the change).",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/animate-expo/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -392,7 +407,8 @@
         "Read `designer-pipeline skill --reference toast --list`. Fix the placement (one fixed place, inside the window less 16 px, above sticky bars and the safe-area inset; `placeOverlay` computes the rect), the stack cap, and the dismiss time from the kind (an action or error never times out; a timed toast lasts at least 5 s, UC-19).",
         "Implement: an empty live region in the page at load with `role=\"status\"` (`alert` only for an error that must interrupt), no focus taken, a timer that pauses on hover, focus and a hidden document and resumes with the time left, swipe dismissal per `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull`, a named close button of at least 24 px, and enter and exit from the project tokens with an opacity-only reduced-motion form.",
         "Measure with a probe: `audit.overlay-room` (`declare.overlays` with the trigger, the toast selector, `action: \"click\"`, the sticky bars), `audit.target-size`, `audit.reduced-motion`, `audit.motion-properties` through `designer-pipeline verify interaction --probe interaction.json`; then `designer-pipeline verify interrupt --url <page> --selector <trigger>` and `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-toast` for the enter and exit curve.",
-        "Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks."
+        "Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/ask-sonner/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -410,7 +426,8 @@
         "Run `designer-pipeline verify interaction --page <page.html>`. Contrast (`audit.text-contrast`, `audit.state-contrast`), heading order (`audit.heading-levels`) and the type floor need no declaration. Then add to the written `interaction.<page>.json`: `declare.alignGroups` (items that should share an edge), `declare.stacks` and `declare.scales` for `gap` and `padding` (the project's spacing tokens, or a `references/scales.json` preset the owner names) and `declare.primaryZones` (one main action per zone); run it again with `--probe interaction.<page>.json`.",
         "Run `designer-pipeline composition capture --url <page> --output .design-pipeline/foundations`, then `designer-pipeline verify composition --image .design-pipeline/foundations/screenshot.png --elements .design-pipeline/foundations/elements.json --profile ui`. Its `flat-hierarchy`, `no-focal-point`, `off-balance`, `alignment-near-miss`, `clutter` and `type-scale-sprawl` warnings are measured prompts, not verdicts.",
         "Judge what no check reads with `designer-pipeline skill --reference design-review-dimensions --section dimensions` (hierarchy, craft, function) and, for density, `--reference craft-density-and-review-loop --section 2-craft-density`. Label each such line judged.",
-        "Report the scorecard: per fundamental the measured values (ratios, px, counts) and the judged line, then the fix list. A passing check is not visual acceptance."
+        "Report the scorecard: per fundamental the measured values (ratios, px, counts) and the judged line, then the fix list. A passing check is not visual acceptance.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -428,7 +445,8 @@
         "Fonts first: `designer-pipeline fonts query --text-file <real copy> [--style <style>]` lists the families whose measured cmap covers every character, with the missing ones for near misses. For Chinese or Japanese also read `designer-pipeline skill --reference cjk-typography --section system-font-default-and-project-choice` and `--section size-line-height-and-measure`.",
         "Scale by arithmetic: take the sizes from the tokens, DESIGN.md or `designer-pipeline reference extract --url <page> --output .design-pipeline/type`, compute each step's ratio to the one below and compare with the presets in `references/scales.json` (`major-third` 1.25, `perfect-fourth` 1.333). Report the ratios; name merged steps and mixed ratios. Choosing the ratio stays the owner's.",
         "Measure on the page: `designer-pipeline verify interaction --page <page.html> --fonts <family,...>` checks the family (`audit.font-family`), its loading (`audit.font-loading`) and the size floor. In the written probe set `thresholds.fontSizes` to the scale and `maxLineCh` and `minLineHeight` to the project's measure and leading, declare `bodyText`, `numbers`, `wrapText` and `headings`, and run it with `--probe`: off-scale sizes, measure (`audit.line-length`), leading (`audit.line-height`), tabular figures, wrap and last lines become measured.",
-        "Render the specimen as one HTML page from the tokens with the product's own copy, run the same probe on it, and report: the specimen, the measured findings with values and fixes, then judged notes (pairing, voice, weight contrast)."
+        "Render the specimen as one HTML page from the tokens with the product's own copy, run the same probe on it, and report: the specimen, the measured findings with values and fixes, then judged notes (pairing, voice, weight contrast).",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -446,7 +464,8 @@
         "With a design-system package run `designer-pipeline design-system check --project-root .`: it measures every `contrast` pair of `tokens.json` in every theme, names `on-<fill>` and focus-ring colours no pair measures, and reports `out-of-gamut` oklch values. Without one, write the roles and pairs first as `designer-pipeline skill --reference design-system-package --section tokensjson` describes.",
         "On a rendered page run `designer-pipeline verify interaction --page <page.html>` for text and hover/focus contrast (`audit.text-contrast`, `audit.state-contrast`); declare `neutralSurfaces` with the owner's `maxChroma` in the written probe and rerun with `--probe` to measure tinted greys (`audit.neutral-gray`). To start from a reference site, `designer-pipeline reference extract --url <url> --output .design-pipeline/palette` gives its measured roles.",
         "Data and status colours are marks: add each as a contrast pair with `min: 3` against its ground. A state or series told apart by hue alone also gets a shape, icon or label (judged). Dark mode is its own theme, measured on its own, never an inversion.",
-        "For each failing pair compute the nearest passing colour by moving OKLCH lightness only (hue and chroma kept) and give its ratio. Report the palette table, then the fixes, then the judged notes."
+        "For each failing pair compute the nearest passing colour by moving OKLCH lightness only (hue and chroma kept) and give its ratio. Report the palette table, then the fixes, then the judged notes.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -464,7 +483,8 @@
         "Read `designer-pipeline skill --reference interface-defaults --section surfaces`; for a layered, quiet product UI also `--reference tactile-product-ui --section 3-surfaces-take-their-look-from-their-parent`.",
         "Run `designer-pipeline verify interaction --page <page.html>`, then declare in the written probe: `radiusPairs` (each rounded surface inside a rounded one; inner must equal outer minus inset, `audit.nested-radius`), `scales` for `border-radius` with the radius tokens, `neutralSurfaces` with the owner's `maxChroma`, and `overlays` for menus and popovers (`audit.overlay-room`); run it again with `--probe`.",
         "Elevation steps: `designer-pipeline composition capture --url <page> --output .design-pipeline/surfaces`, then `designer-pipeline reference measure-pixels --path .design-pipeline/surfaces/screenshot.png --region <x,y,w,h>` across each layer edge for the exact fills, and compute the contrast between adjacent layers. In a dark theme each step up must be lighter.",
-        "Report the layer map, the measured findings with fixes, then judged notes: shadow direction and softness, cards inside cards, borders doubled by shadows."
+        "Report the layer map, the measured findings with fixes, then judged notes: shadow direction and softness, cards inside cards, borders doubled by shadows.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -482,7 +502,8 @@
         "Find before drawing: read `designer-pipeline skill --reference component-capabilities --section public-lifecycle` and the project's design-system package; reuse an existing component or a catalogued source before designing a new one.",
         "Write the spec: parts (container, label, icon, indicator), variants, sizes, and the states it has (default, hover, focus-visible, pressed, selected, disabled, loading, error), each part bound to tokens. One `preview.html` shows every variant in every state, laid out as `designer-pipeline skill --reference design-system-package --section layout` describes.",
         "Measure the preview: `designer-pipeline verify interaction --page <preview.html>` checks state contrast and focus rings (`audit.state-contrast`) and hit areas (`audit.target-size`, `audit.control-gap`). In the written probe declare `stateRooms` (the box must not change between states), `scales` for padding and radius, `radiusPairs`, and `metamorphic` (`density-ordered` across sizes, `text-fits` with long labels); run it again with `--probe`. With a package, also `designer-pipeline design-system check --project-root .`.",
-        "Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one)."
+        "Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one).",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -516,7 +537,8 @@
         "Read `designer-pipeline skill --reference apple-design --list`, then only the sections the request needs (`fluid-interaction`, `visual-foundations`, `motion-restraint`).",
         "Measure what the guide maps to a check: `designer-pipeline verify interaction --page <page.html>`, then for a touch surface set the HIG numbers in the written probe's thresholds (`minTargetPx` 44, `minFontPx` 11), declare `radiusPairs` and `transitions` (with `reverse` for spatial consistency), and run it with `--probe`. Run `designer-pipeline verify interrupt --url <page>` for redirection and cancel.",
         "Springs: give each motion token a damping ratio and compute its overshoot with `overshoot(zeta)` from `tools/room-model/room-model.cjs` (0.8 gives 1.5%); bounce only where a gesture carries momentum.",
-        "Report the measured findings with fixes first, then the judged principles (1:1 tracking, velocity hand-off, rubber banding, hierarchy) with the change each needs. Copy no Apple chrome unless the brief asks for an Apple-native look."
+        "Report the measured findings with fixes first, then the judged principles (1:1 tracking, velocity hand-off, rubber banding, hierarchy) with the change each needs. Copy no Apple chrome unless the brief asks for an Apple-native look.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/apple-design/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -534,7 +556,8 @@
         "Fix the scope to one surface, then read the rules it will be held to: `designer-pipeline skill --reference ui-craft-sources --section measured-audit` (what the browser decides) and `designer-pipeline skill --reference ui-craft-sources --section review-checklist` (the UC rows nothing measures). For CSS items read `designer-pipeline skill --reference good-css --section interaction--8` and `--section scroll-and-viewport--6`; for the order of finishing work, `designer-pipeline skill --reference refine-intents --section Polish`.",
         "Measure first: copy the probe `designer-pipeline verify interaction --page <page.html>` writes next to the page to a new name and run that copy with `--probe` (a rerun of `--page` overwrites the written one), adding the declarations each `not-declared` coverage entry asks for that the surface needs (`declare.touch`, `declare.stateRooms`, `declare.controlContainers`, `declare.stacks`, `declare.wrapText`, `declare.scales`). Add `--stress` for the worst-case content pass. Every finding carries its audit code, viewport, measured value and fix.",
         "Walk the UC rows that apply and mark each one measured (name the audit code that covers it, for example UC-08 focus: `audit.state-contrast`; UC-04 interruption: `designer-pipeline verify interrupt --url <page>`; UC-06 reduced motion: `audit.reduced-motion`), judged (read from the render or source, say what was looked at), or not applicable (say why). A row with neither a measurement nor a stated judgment is not covered.",
-        "Deliver one fix list in two parts, kept apart: Measured (code, value, threshold, fix) and Judged (UC id, observation, fix, severity). End by saying which checks could not run. The result is Component Conformance evidence; it never claims Visual Acceptance, and a clean audit does not mean the surface is finished."
+        "Deliver one fix list in two parts, kept apart: Measured (code, value, threshold, fix) and Judged (UC id, observation, fix, severity). End by saying which checks could not run. The result is Component Conformance evidence; it never claims Visual Acceptance, and a clean audit does not mean the surface is finished.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -552,7 +575,8 @@
         "Check the starting conditions in `designer-pipeline skill --reference refine-intents --section Polish`: the path works end to end and the direction is right. If either fails, stop and say so; polish never changes the concept.",
         "Measure the small details with a copy of the probe `designer-pipeline verify interaction --page <page.html>` writes (run it with `--probe`): hit areas and spacing (`audit.target-size`, `audit.control-gap`, `audit.control-inset`), focus and hover contrast (`audit.state-contrast`), controls that resize between states (`audit.state-room`), hover gating and tap highlight (`audit.touch-hover`), balanced headings and orphans (`audit.text-wrap`, `audit.last-line`), spacing and radius on the project scale (`audit.scale-adherence`, `audit.nested-radius`), number alignment (`audit.tabular-numbers`). Keep the first run's report as the before.",
         "Walk the path with mouse, keyboard and touch for what no audit decides: press and busy feedback, empty, loading and error states, copy and terms. Take the rules from `designer-pipeline skill --reference interface-defaults --section forms-and-feedback`, the same guide's `--section waiting`, and the UC rows of `designer-pipeline skill --reference ui-craft-sources --section review-checklist`; note each as judged.",
-        "Fix across the whole path at one bar, touching only the target, then run the same probe again. Deliver a table: detail, before (measured value or judged observation), after, and the rows left open with the reason. Visual Acceptance stays with the owner."
+        "Fix across the whole path at one bar, touching only the target, then run the same probe again. Deliver a table: detail, before (measured value or judged observation), after, and the rows left open with the reason. Visual Acceptance stays with the owner.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -571,7 +595,8 @@
         "Read what forms are held to: `designer-pipeline skill --reference interface-defaults --section forms-and-feedback`, UC-12, UC-16, UC-33 and UC-40 in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`, and `designer-pipeline skill --reference mobile-web --section 3-input-zoom-and-the-16px-rule` for keyboard type and zoom.",
         "Measure with a copy of the probe `designer-pipeline verify interaction --page <page.html>` writes (run with `--probe`, add `--stress` for long values and long error text): field and button size and spacing (`audit.target-size`, `audit.control-gap`), field stack gaps (`declare.stacks` with `audit.layout-gap`), focus ring and error-text contrast (`audit.state-contrast`, `audit.text-contrast`), a submit button that keeps its width idle versus busy (`declare.stateRooms` with `audit.state-room`), and fields that stay at 16px or more (`declare.scales`: property `font-size`, selector `input, textarea, select`, whole-number steps from 16 to 79, tolerance 0.05).",
         "Judge what no audit decides, per field: a visible label tied to the control (wrapped or `for`), hint before the mistake, validation timing (after the first blur or on submit, not on every key), the error as text beside the field and linked to it, focus on the first error, correct `type`, `inputmode` and `autocomplete`, paste allowed, Enter submits, submit stays enabled until the request starts, updates announced in a polite status region.",
-        "Deliver the table with the two kinds of result in separate columns, then the fixes ordered by severity. Say which states were not rendered, so their rows read as not verified."
+        "Deliver the table with the two kinds of result in separate columns, then the fixes ordered by severity. Say which states were not rendered, so their rows read as not verified.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -589,7 +614,8 @@
         "Run `designer-pipeline verify interaction --page <page.html>` (both widths). To hold primary controls to 44 px instead of the 24 px floor, copy the written probe to a new name and set `thresholds.minTargetPx` to 44 (a token may raise the floor, never lower it); run the copy with `--probe`.",
         "In the copy, declare `declare.touch` for controls that restyle on hover (`expectTapHighlight`: `none` when the page removes the tap highlight) and `declare.controlContainers` for toolbars and input groups, then rerun.",
         "Report one row per item from the audit that measures it: hit area (`audit.target-size`), spacing between targets (`audit.control-gap`), inset from container edges (`audit.control-inset`), hover only for a mouse and tap highlight (`audit.touch-hover`), visible focus and state contrast (`audit.state-contrast`), text contrast (`audit.text-contrast`), reflow at 390 px (`audit.horizontal-overflow`, `audit.viewport-bounds`), text floor (`audit.font-size`), heading order (`audit.heading-levels`), reduced motion (`audit.reduced-motion`). Each row has the measured value, the threshold and the fix.",
-        "List what no audit measures and mark it not verified, never passed: accessible names, keyboard order and traps, gestures that need a pointer alternative, screen-reader flow (UC-08 to UC-11 and UC-19 in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`). Re-run after fixing and report the same rows."
+        "List what no audit measures and mark it not verified, never passed: accessible names, keyboard order and traps, gestures that need a pointer alternative, screen-reader flow (UC-08 to UC-11 and UC-19 in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`). Re-run after fixing and report the same rows.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -607,7 +633,8 @@
         "Run `designer-pipeline verify interaction --page <page.html>`; read the 390 px column: sideways overflow (`audit.horizontal-overflow`), boxes outside the viewport (`audit.viewport-bounds`), hit areas and spacing (`audit.target-size`, `audit.control-gap`), clipped text (`audit.content-clipping`), type floor (`audit.font-size`). Add `--stress` for long text and unbroken words.",
         "Copy the written probe to a new name, add the declarations below and run the copy with `--probe`. Input zoom: `declare.scales` with property `font-size`, selector `input, textarea, select`, whole-number values 16 to 79 and tolerance 0.05, so a field under 16px is off the scale and fails with its value. Tap highlight and sticky hover: `declare.touch` on `a, button, [role=button]` with `expectTapHighlight` `none`. Fixed bars and sheets: `declare.overlays` with the bars in `sticky`.",
         "Traps the audit does not measure are scanned from source, not measured: run `grep -nE \"100vh|user-scalable|maximum-scale|viewport-fit|safe-area-inset|overscroll-behavior|touch-action\" <html and css files>` and read each hit against `designer-pipeline skill --reference mobile-web --section 1-viewport-units` (also `--section 4-tap-latency-and-touch-action`, `5-overscroll-and-pull-to-refresh`, `6-safe-area-insets`). Report a hit as a finding only when the rule is broken (for example `100vh` on a shell, `env(safe-area-inset-*)` without `viewport-fit=cover`, `user-scalable=no`), with the line.",
-        "Deliver measured findings and scanned findings in separate lists. A headless desktop browser cannot reproduce browser-bar viewport changes, sticky hover timing, input zoom, overscroll, safe areas or the software keyboard; list which of these were checked from code only and need a real device (`designer-pipeline skill --reference mobile-web --section 10-status-bar-and-verification`)."
+        "Deliver measured findings and scanned findings in separate lists. A headless desktop browser cannot reproduce browser-bar viewport changes, sticky hover timing, input zoom, overscroll, safe areas or the software keyboard; list which of these were checked from code only and need a real device (`designer-pipeline skill --reference mobile-web --section 10-status-bar-and-verification`).",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/mobile-native/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -625,7 +652,8 @@
         "Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It is the only measured Core Web Vital here: CLS at 390 and 1280 px on slow 4G, each shift with its cause (content inserted above, an image without reserved size, a font swap) and the frame pair.",
         "Run `designer-pipeline verify interaction --page <page.html>` and read three results: `audit.font-loading` (a font face that failed to load), the `external-request` finding (a script, style or font fetched from outside the project, which the page then waits for), and `audit.motion-properties` (animation of layout properties, `transition: all`, endless blur loops).",
         "LCP, INP, transferred bytes, image formats and long tasks are not measured by any pipeline tool: mark them not measured and do not estimate a number. Read the source against UC-31 (render cost, long tasks), UC-32 (media), UC-41 (lazy and priority hints, font preload and `font-display`), UC-42 and UC-43 (scroll-linked work and loops) in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`, and name behaviours with `designer-pipeline skill --reference engineering-vocabulary --section rendering-and-performance`. For field data, the product wires `web-vitals` as `designer-pipeline skill --reference feedback-loop --section passive-signals` describes.",
-        "Fix the causes, run the same two commands again, and report CLS before and after at each width. Say plainly that LCP and INP stay unmeasured until a tool for them exists."
+        "Fix the causes, run the same two commands again, and report CLS before and after at each width. Say plainly that LCP and INP stay unmeasured until a tool for them exists.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/performance-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -660,7 +688,8 @@
         "Run `designer-pipeline route --query \"<the user's own sentence>\" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` and the scored `candidates`; nothing is written.",
         "On `status: ready`, answer with `invoke`, the `summary` and the matched keywords as the reason, plus what the command needs from the user (a page or url, a diff, a sentence). Do not run it. If `built` is false, say it is not built yet and name the closest built command from `candidates`.",
         "On `needs-clarification`, ask one question that tells the top `candidates` apart, using their summaries, and route again on the answer. With no candidates, ask what the user wants to end up with (a look, a motion, a check, a fix).",
-        "A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query \"<brief>\"` without `--commands` and follow the job plan it returns."
+        "A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query \"<brief>\"` without `--commands` and follow the job plan it returns.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -678,7 +707,8 @@
         "Name the need in one phrase and read the stack from the project (`package.json`, `components.json`): framework, UI base, styling. A need that spans several parts goes through `designer-pipeline design-system decompose --query \"<brief>\" --json` first.",
         "Run `designer-pipeline design-system route --query \"<the need and stack>\" --platform web --json` (`--platform react-native` or `expo` for native). It searches `references/component-source-catalog.json` and returns the selected source and alternatives; exit 2 means blocked.",
         "Per candidate report what the route returns, computed: name, mode (package, registry-copy, reference-adaptation), licence and its evidence state, `licenseNotice`, install command, dependencies, `degradation`, `evidenceStatus`. When the pick is Animate UI also read `designer-pipeline skill --reference animate-ui --section pick-the-path`.",
-        "Judge the fit separately and say it is judgment: does it match the stack, how heavy is the dependency, does its licence allow the use. Recommend one, name the route's `fallback` (build by hand only when every candidate fails the stack or the licence), and ask before installing."
+        "Judge the fit separately and say it is judgment: does it match the stack, how heavy is the dependency, does its licence allow the use. Recommend one, name the route's `fallback` (build by hand only when every candidate fails the stack or the licence), and ask before installing.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/pick-ui-library/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -697,7 +727,8 @@
         "Write one fixture of real content for the component, including a long, an empty and a missing case. Every version renders from that one object; no version has its own copy.",
         "Build `prototype.html` as one page: each version is a function from the fixture to markup with styles scoped under `[data-version=\"a\"]`, so one cannot leak into another. The switcher is a visible row of buttons with labels, plus keys 1 to 4 and left/right arrows, and it writes the id to `location.hash` so a version can be linked. Version a is the one you would ship.",
         "Run `designer-pipeline verify interaction --page prototype.html` and report the measured findings per version (reach by keyboard, focus, overflow at 1280 and 390, hit areas) as computed. Which version is better is judgment; the user picks, and only the pick is built for real.",
-        "Hand over the page and one line per version: what it bets on and what it gives up. Do not recommend by default; recommend only if asked."
+        "Hand over the page and one line per version: what it bets on and what it gives up. Do not recommend by default; recommend only if asked.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/prototype/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -716,7 +747,8 @@
         "Scan the strings, computed: list every number with a unit or sign (%, +, x, currency), every quotation or testimonial, rating, award, customer or case count, and every logo or person's name. Each needs a source in the owner's material or a cited link; with none it is unsupported, and the fix is to remove it (`anti-slop-rubric.json` rule `no-invented-proof`, hard; read `designer-pipeline skill --reference anti-slop-review --section evidence-file`).",
         "Scan the same strings for placeholders and filler: lorem ipsum, `Acme`, `John Doe`, `Your Company`, `TODO`, repeated identical card text, and buttons or links labelled `Submit`, `Click here`, `OK` or `Learn more`. Report each with its location. A label the user can act on names the result (`Save changes`, `Send invoice`).",
         "Judge the rest and mark it judgment: read `designer-pipeline skill --reference plain-language --section interface-copy` and put the consequence or action first, keep scope and limits, and check the copy fits the product (`content-specificity`). Names, prices and facts come from `brand-facts` or the owner, never from you.",
-        "Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after."
+        "Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -735,7 +767,8 @@
         "Run each gate on the page and keep its exit code (0 passed, 2 failed, 1 could not run): `verify interaction --page <page.html>` (both widths: contrast, hit areas, overflow, fonts, reduced motion, metadata); `verify shift --url <page> --output .design-pipeline/ship/shift.json`; `verify interrupt --url <page> --output .design-pipeline/ship/interrupt.json`; `composition capture --composition <page> --output .design-pipeline/ship/w1280 --width 1280 --height 800` then `verify composition --image <dir>/screenshot.png --elements <dir>/elements.json --profile ui`, and again at 390 by 844.",
         "In a project with a `DESIGN.md`, also run `designer-pipeline foundation check`. A gate that exits 1, or whose browser is missing, is `not run`, never a pass.",
         "Report one row per gate: pass or fail, and for a failure its worst finding with the measured value and its `fix`. Count passed, failed and not run separately. Fix, re-run the failed gates only, and report before and after.",
-        "End with what this does not cover: Visual Acceptance by the owner, copy and content (`/design-pipeline:copy`), the anti-slop review (`/design-pipeline:review`), real-device and screen-reader checks. A green table is not a decision to ship."
+        "End with what this does not cover: Visual Acceptance by the owner, copy and content (`/design-pipeline:copy`), the anti-slop review (`/design-pipeline:review`), real-device and screen-reader checks. A green table is not a decision to ship.",
+        "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/performance-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
@@ -836,10 +869,22 @@
       "counterparts": [
         "borrow-a-brain"
       ]
+    },
+    {
+      "name": "swift",
+      "stage": "make",
+      "summary": "Write Swift for a native app the way the rest of the pipeline writes code: value types, data-race safety, small views.",
+      "output": "TBD",
+      "kind": "judged",
+      "status": "planned",
+      "counterparts": [
+        "write-swift"
+      ],
+      "ablation": "not yet"
     }
   ],
   "parity": {
-    "source": "Emil Kowalski's skills: github.com/emilkowalski/skills (21, MIT) and the aiforui.dev course list (23 names, content not read), as of 2026-12-11",
+    "source": "Emil Kowalski's skills: github.com/emilkowalski/skills (22, MIT) and the aiforui.dev course list (23 names, content not read), as of 2026-12-11",
     "skills": [
       "ask-emil",
       "animation-vocabulary",
@@ -884,7 +929,8 @@
       "build-a-tool",
       "borrow-a-brain",
       "engineering-vocabulary",
-      "writing-skills"
+      "writing-skills",
+      "write-swift"
     ],
     "elsewhere": {
       "writing-skills": "XartLab/Agentskills: the skill-writing rules and skill-creator"

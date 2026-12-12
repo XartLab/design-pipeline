@@ -19,5 +19,6 @@ Steps:
 2. Each shift comes with what moved and its cause, worked out from what changed just before it above the moved element: content inserted, an image or video that got its size on load, or a font that finished loading. `--frames` saves the screen just before and after each shift.
 3. Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' "good". Report per width: CLS, and per shift its value, cause, fix and the frame pair.
 4. Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width.
+5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/fix-layout-shift/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.
