@@ -141,7 +141,7 @@ const { findManifest: findDirectionLibraryManifest, verifyDirectionLibrary } = r
 const { findManifest: findBrandDesignSystemsManifest, verifyBrandDesignSystems } = require("./brand-design-systems-core.cjs");
 const { searchShadcnioComponents, verifyShadcnioComponentSnapshot } = require("./shadcnio-react-components-core.cjs");
 const { routePrismRequest, searchPrismSkills, verifyPrismSnapshot } = require("./prism-system-core.cjs");
-const { buildJobPlan, routeJob } = require("./job-route-core.cjs");
+const { buildJobPlan, routeCommand, routeJob } = require("./job-route-core.cjs");
 const { inspectHolosticker, verifyHolostickerSnapshot } = require("./holosticker-core.cjs");
 const { inspectDesignMdSource, searchDesignMdSource, verifyDesignMdSource } = require("./design-md-source-core.cjs");
 const { routeIartRequest, searchIartSkills, verifyIartSnapshot } = require("./iart-motion-skills-core.cjs");
@@ -169,7 +169,7 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands"]);
 const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
@@ -459,7 +459,7 @@ function publicHelp() {
     "  resume --change-root <dir>",
     "  explain-block --change-root <dir>",
     "  package --change-root <dir> --output <file>",
-    "  route --query [--write --output]",
+    "  route --query [--write --output] | route --query --commands   (--commands: the one slash command that fits the sentence, from skill/commands; nothing is written)",
     "  fonts query --text <copy>|--text-file <file> [--style mincho|gothic|kai|fangsong|round|display|handwriting|mono] [--contrast high|low] [--weight 700] [--path <font file or dir>] [--catalog <file>] [--limit 20]   (fonts whose measured cmap covers every character; near misses list the missing ones)",
     "  fonts measure --path <font file or dir> [--text <copy>|--text-file <file>]   (cmap coverage per glyph set, weights, stroke contrast, style)",
     "  fonts refresh [--source <id> --revision <commit>|head] [--output <file>] [--discover]   (re-measure the pinned sources by HTTP range; default output is the user cache)",
@@ -2258,6 +2258,10 @@ function prismCommand(parsed, action) {
 const FILM_JOB_FORMS = new Set(["product-launch-video", "motion-graphics-video"]);
 
 function jobRouteCommand(parsed, root) {
+  if (option(parsed, "--commands") === true) {
+    const result = routeCommand({ query: requireOption(parsed, "--query") });
+    return { result, exitCode: result.status === "ready" ? 0 : 2 };
+  }
   const registryPath = option(parsed, "--registry");
   const result = routeJob({
     query: requireOption(parsed, "--query"),

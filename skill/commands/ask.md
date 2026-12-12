@@ -1,0 +1,23 @@
+---
+description: "Describe the situation in a sentence; get the one command to run next."
+argument-hint: "<describe the situation in a sentence>"
+---
+
+<!-- Generated from commands.json by scripts/build-commands.cjs. Edit the JSON, not this file. -->
+
+Describe the situation in a sentence; get the one command to run next.
+
+Request: $ARGUMENTS
+
+Deliver: One command: its slash name, one line on why it fits and what it needs from the user; or one question that separates the top two when they tie.
+
+Computed job: every result is measured; report the numbers.
+
+Steps:
+
+1. Run `designer-pipeline route --query "<the user's own sentence>" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` and the scored `candidates`; nothing is written.
+2. On `status: ready`, answer with `invoke`, the `summary` and the matched keywords as the reason, plus what the command needs from the user (a page or url, a diff, a sentence). Do not run it. If `built` is false, say it is not built yet and name the closest built command from `candidates`.
+3. On `needs-clarification`, ask one question that tells the top `candidates` apart, using their summaries, and route again on the answer. With no candidates, ask what the user wants to end up with (a look, a motion, a check, a fix).
+4. A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query "<brief>"` without `--commands` and follow the job plan it returns.
+
+The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.
