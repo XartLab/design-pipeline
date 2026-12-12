@@ -457,7 +457,7 @@ function update(options) {
         if (target) {
           const repoPins = pins.filter((pin) => pin.repo === group.key);
           const oldRevisions = [...new Set([current, ...repoPins.map((pin) => pin.revision)])];
-          const checkout = group.entries.some((entry) => BUNDLE_KINDS.has(entry.kind)) ? target : null;
+          const checkout = group.entries.some((entry) => BUNDLE_KINDS.has(entry.kind) || entry.importer) ? target : null;
           const fetched = fetchRepository(group.entries[0].repo, path.join(tempRoot, group.key.replace("/", "__")), [target, ...oldRevisions.filter((revision) => revision.length === 40)], checkout);
           // Newer Git prints a UTC commit time as ...Z; the lock keeps one spelling (+00:00) on every machine.
           const committedAt = safeGit(fetched.dir, ["show", "-s", "--format=%cI", target]).replace(/Z$/, "+00:00");
@@ -501,6 +501,33 @@ function update(options) {
       } catch (error) {
         for (const entry of group.entries) report.failed.push({ id: entry.id, reason: error.message });
         group.failed = true;
+      }
+    }
+
+    // Adapted references with generated data: the importer reads the checkout at the new revision and
+    // rewrites its outputs; a failure, or an output that still pins another revision of the same
+    // repository, restores them and keeps the source at its locked revision. They run before the
+    // bundles so that a bundle of the same repository that fails afterwards restores them too.
+    for (const group of groups.values()) {
+      if (group.failed || !group.updates || !group.fetched || !group.target) continue;
+      for (const entry of group.entries.filter((item) => item.kind === "adapted-reference" && item.importer)) {
+        const saved = new Map(entry.outputs.map((file) => [file, fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file)) : null]));
+        group.adaptedSaved = new Map([...(group.adaptedSaved || []), ...saved]);
+        try {
+          const [script, ...template] = entry.importer;
+          const args = template.map((part) => part.replaceAll("{source}", group.fetched.dir));
+          const child = spawnSync(process.execPath, [path.join(root, script), ...args, "--reviewed-at", today], { cwd: root, encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+          if (child.status !== 0) fail(`${script} failed: ${String(child.stderr || child.stdout).trim().split("\n").slice(-3).join(" ")}`);
+          const missing = entry.outputs.filter((file) => !fs.existsSync(path.join(root, file)));
+          const stale = collectPins(root, entry.outputs.filter((file) => !missing.includes(file))).filter((pin) => pin.repo === group.key && !group.target.startsWith(pin.revision));
+          if (missing.length || stale.length) fail(`${script} output disagrees with the lock: ${[...missing.map((file) => `${file} was not written`), ...stale.map((pin) => `${pin.file}: ${pin.via} pins ${pin.revision.slice(0, 12)}, not ${group.target.slice(0, 12)}`)].join("; ")}`);
+          report.bumped.push({ source: entry.id, importer: child.stdout.trim() });
+        } catch (error) {
+          restore(root, group.adaptedSaved);
+          group.failed = true;
+          for (const item of group.entries) report.failed.push({ id: item.id, reason: error.message });
+          break;
+        }
       }
     }
 
@@ -563,6 +590,10 @@ function update(options) {
         }
         for (const entry of members) {
           const group = groups.get(repoKey(entry.repo));
+          if (group?.adaptedSaved) {
+            restore(root, group.adaptedSaved);
+            report.bumped = report.bumped.filter((item) => !group.entries.some((member) => member.id === item.source));
+          }
           if (group) group.failed = true;
           report.failed.push({ id: entry.id, reason: error.message });
         }
