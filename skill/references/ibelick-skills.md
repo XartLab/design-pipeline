@@ -38,7 +38,10 @@ Each row has one of three dispositions:
 
 ## Execution boundary
 
-The pipeline runs none of these files. No command, gate, receipt or check depends on them.
+The pipeline runs none of these files, and no gate or receipt depends on them. One `next` step
+reads them: the replicate extract step names `measure.mjs` by its path, compares a taste canvas
+with the packaged `canvas/` files, and stops with a reinstall fix when a file it needs is missing
+([extract-taste output](#extract-taste-output)).
 
 An agent may run one file from the packaged copy:
 `vendor/ibelick-skills/upstream/skills/extract-taste/measure.mjs`. It uses Node built-ins only and
@@ -72,21 +75,36 @@ The canvas is direction input. It is not gate evidence, a receipt or Visual Acce
 not replace the replicate workflow: for `--mode replicate`, `next` still has you run
 `reference extract` and complete `palette-evidence.json` from it.
 
+Replicate uses the skill directly ([workflow-web.md](workflow-web.md#extract)). For a live page, its
+extract step has you run `measure.mjs site` after `reference extract`. For an image, it has you run
+`measure.mjs image`. For a video, it requires the [footage record](#extract-taste-from-a-video)
+before you measure. You write the draft `DESIGN.md` and `MOTION.md` from the measured values. A
+canvas is optional there. When one exists in `taste/<slug>/`, it must run on an unchanged copy of
+`canvas.js`, and its `index.html` must not be the unchanged example. The owner sees the canvas, and
+the extraction confirmation binds it. Editing, adding or removing a canvas asks the owner again.
+
 ## extract-taste from a video
 
 A canvas holds only what its footage shows. Choose the footage before you measure it.
 
 - **Measure the designed shots.** Use the stretch where design is on screen: interface screens,
   title cards, graphics and type. A trailer of character and scenery shots yields a few title
-  cards and little else. For a whole trailer or film, find a cut of its designed shots (20 seconds
-  is enough) or list their time ranges, and measure only those.
+  cards and little else. Measure a cut of the designed shots (20 seconds is enough) or their time
+  ranges, never the whole trailer.
+- **Replicate requires the choice in writing.** In `--mode replicate`, `next` keeps the extract
+  step open for a video reference until `reference-evidence.json` holds `footage`: `sourceFps`,
+  and `ranges` of `{startSec, endSec, reason}` with a one-line reason each. Ranges over the whole
+  video need `wholeSourceReason`. The owner sees the footage when they confirm the extraction
+  ([workflow-web.md](workflow-web.md#extract), [reference-spec.md](reference-spec.md#measured-footage)).
 - **One canvas per edition.** A series and its later films, or a game's trailer and its interface,
   are different looks. Give each its own canvas and name the edition in the title.
 - **Source piece.** Save a contact sheet of the chosen stretch at 2 fps as `source.png`. One
   frame does not show a video.
 - **Frame rate.** Extract at the source frame rate (`ffprobe` reports `r_frame_rate`), not the
-  `fps=10` of the skill's Video row. At 10 fps a one-frame flash in 24 fps footage is usually
-  missed, and every timing rounds to 100 ms. Before counting frames, look for repeated or blended
+  `fps=10` of the skill's Video row. In replicate, `footage.sourceFps` records it and
+  `reference check` refuses a rate ffprobe does not read. At 10 fps a one-frame flash in 24 fps
+  footage is usually missed, and every timing rounds to 100 ms. Before counting frames, look for
+  repeated or blended
   frames: 29.97, 48 and 60 fps uploads often carry 24 fps content. Give timings in source frames.
 - **Flashing.** Slow any loop that flashes more than three times a second in the source to below
   that, and put the source frame counts in its caption.
