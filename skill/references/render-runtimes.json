@@ -541,6 +541,39 @@
       ]
     },
     {
+      "adapter": "canvas-2d",
+      "program": [],
+      "native": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert",
+        "opacity",
+        "blur",
+        "drop_shadow",
+        "color_matrix",
+        "component_transfer",
+        "displace",
+        "morphology"
+      ],
+      "composed": [
+        "linear_wipe",
+        "radial_wipe",
+        "iris_wipe",
+        "venetian_blinds",
+        "vignette",
+        "scanlines"
+      ],
+      "notes": "ctx.filter takes the CSS filter functions and url() references to SVG filters (feColorMatrix, feComponentTransfer, feDisplacementMap, feMorphology). It is not Baseline: Safari 18 to 26 ship it disabled by default, and Safari keeps it at none on a canvas that is not in the document. Without it only shadowBlur (drop shadow) is native. Wipes compose from clip paths and compositing, vignettes and scanlines from gradient and pattern fills.",
+      "sources": [
+        "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/filter",
+        "https://caniuse.com/mdn-api_canvasrenderingcontext2d_filter"
+      ]
+    },
+    {
       "adapter": "webgl2-glsl",
       "program": [
         "pixel",
@@ -597,8 +630,49 @@
         "sepia",
         "invert"
       ],
-      "notes": "Built-in AlphaFilter, BlurFilter, ColorMatrixFilter, DisplacementFilter and NoiseFilter; ColorMatrixFilter has presets for the CSS colour functions. Anything else is Filter.from with a GLSL or WGSL fragment shader; the community pixi-filters package adds more ready filters.",
+      "notes": "Built-in AlphaFilter, BlurFilter, ColorMatrixFilter, DisplacementFilter and NoiseFilter; ColorMatrixFilter has presets for the CSS colour functions. Anything else is Filter.from with a GLSL or WGSL fragment shader. The community filters are the separate adapter pixi-filters: resolve on pixijs-v8+pixi-filters.",
       "sources": [
+        "https://pixijs.com/8.x/guides/components/filters.md"
+      ]
+    },
+    {
+      "adapter": "pixi-filters",
+      "program": [],
+      "native": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "hue_saturation",
+        "grayscale",
+        "blur",
+        "drop_shadow",
+        "glow",
+        "ae_glow",
+        "bevel_alpha",
+        "chromatic_aberration",
+        "bulge",
+        "twirl",
+        "pixelate",
+        "directional_blur",
+        "radial_blur",
+        "tilt_shift",
+        "light_rays",
+        "film_grain",
+        "scanlines",
+        "band_tear"
+      ],
+      "composed": [
+        "vignette",
+        "gradient_map",
+        "curves",
+        "find_edges",
+        "unsharp_mask",
+        "motion_blur"
+      ],
+      "notes": "pixi-filters 6.x for PixiJS 8: AdjustmentFilter (brightness, contrast, saturation), HslAdjustmentFilter, GrayscaleFilter, KawaseBlurFilter, DropShadowFilter, GlowFilter, AdvancedBloomFilter (threshold bloom, as After Effects Glow), BevelFilter, RGBSplitFilter, BulgePinchFilter, TwistFilter, PixelateFilter, MotionBlurFilter (a blur along a velocity), RadialBlurFilter and ZoomBlurFilter, TiltShiftFilter, GodrayFilter, OldFilmFilter (grain, scratches, vignetting), CRTFilter (scanlines, noise, vignetting) and GlitchFilter (offset slices). Composed: a vignette from CRT or OldFilm vignetting alone, gradient maps and curves as a ColorMapFilter lookup texture, edges and sharpening as ConvolutionFilter kernels, motion blur by feeding MotionBlurFilter the object's velocity. Also Ascii, CrossHatch, Dot, Emboss, Outline, Reflection, Shockwave and colour-replace filters with no catalog effect. Runs only on pixijs-v8; resolve on pixijs-v8+pixi-filters.",
+      "sources": [
+        "https://github.com/pixijs/filters",
         "https://pixijs.com/8.x/guides/components/filters.md"
       ]
     },
@@ -632,13 +706,49 @@
       ]
     },
     {
+      "adapter": "canvaskit",
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal"
+      ],
+      "native": [
+        "opacity",
+        "blur",
+        "drop_shadow",
+        "color_matrix",
+        "morphology",
+        "displace"
+      ],
+      "composed": [
+        "brightness",
+        "contrast",
+        "saturate",
+        "hue_rotate",
+        "grayscale",
+        "sepia",
+        "invert",
+        "simple_choker",
+        "glow",
+        "soft"
+      ],
+      "notes": "Skia in WebAssembly. ImageFilter has blur, drop shadow, colour filters (a 4x5 colour matrix), dilate and erode, displacement map (with a known-issues note in its changelog), offset, blend and shader filters; the CSS colour functions compose as colour matrices, glow and soft as a blurred copy blended back. RuntimeEffect compiles SkSL shaders, colour filters and blenders whose child shaders can be sampled at any coordinate, so pixel, neighbourhood, warp, generated and mask effects are a shader; there is no compute stage, so whole-row sorts bake.",
+      "sources": [
+        "https://skia.googlesource.com/skia.git/+/refs/heads/main/modules/canvaskit/CHANGELOG.md",
+        "https://skia.org/docs/user/sksl/"
+      ]
+    },
+    {
       "adapter": "velato",
       "program": [],
       "native": [],
       "composed": [],
-      "notes": "Parses and renders Lottie up to what Vello renders; position keyframe easing and time remapping are missing. No Lottie layer effect is verified here.",
+      "notes": "Parses Lottie for Vello or any RenderSink. Gaussian blur, drop shadow, fill and tint layer effects reach the sink, but the built-in Vello sinks skip them, so none is native here; a project-owned sink can draw them (pair with wgpu). Text, embedded images, stroke dash and zig-zag, split positions and rotations, and correct colour-stop handling are missing.",
       "sources": [
-        "https://docs.rs/crate/velato/0.11.0"
+        "https://github.com/linebender/velato"
       ]
     },
     {
@@ -650,27 +760,48 @@
         "duotone",
         "gradient_map"
       ],
-      "composed": [],
-      "notes": "ThorVG renders Gaussian and motion blur, drop shadow, tint, tritone, fill and colour replacement; Tint maps to duotone and Tritone to a gradient map of at most three stops. dotLottie adds themes and state machines. Most After Effects effects are dropped when exporting to Lottie, so check the export before relying on a row.",
+      "composed": [
+        "glow",
+        "soft",
+        "vignette",
+        "linear_wipe",
+        "radial_wipe",
+        "iris_wipe",
+        "venetian_blinds"
+      ],
+      "notes": "ThorVG's Lottie layer effects are Fill, Drop Shadow, Gaussian Blur, Stroke, Tint, Tritone and Expression Control: Tint maps to duotone and Tritone to a gradient map of at most three stops. Masks (add, subtract, intersect, difference, lighten, darken, expansion) and alpha or luma mattes, inverted or not, compose the wipes; a blurred copy on an additive blend gives glow and soft, a radial-gradient layer on multiply a vignette. Lottie motion blur (shutter angle and phase) is not supported, although the engine itself has a motion-blur scene effect. Displacement, twirl, spherize, wavy and mesh warp exist in the Lottie format but not in ThorVG, and most After Effects effects are dropped on export, so check the export before relying on a row. dotLottie adds themes and state machines.",
       "sources": [
-        "https://thorvg.org/about",
+        "https://github.com/thorvg/thorvg/wiki/Lottie-Support",
+        "https://www.thorvg.org/post/thorvg-v1-0-a-new-generation-released",
+        "https://lottiefiles.github.io/lottie-docs/effects/",
         "https://docs.lottiefiles.com/en/integrations/after-effects/09_lottie-compatibility",
         "https://github.com/LottieFiles/dotlottie-web"
       ]
     },
     {
       "adapter": "rive-runtime",
-      "program": [],
+      "program": [
+        "pixel",
+        "neighborhood",
+        "warp",
+        "generate",
+        "mask",
+        "temporal"
+      ],
       "native": [
         "drop_shadow",
         "glow",
         "inner_shadow"
       ],
       "composed": [],
-      "notes": "Vector Feathering softens a fill or stroke for glows, drop and inner shadows; it needs the Rive Renderer (the web Canvas2D packages drop it). Per-fill blend modes, trim and dash path effects, state machines and View Model data binding. No per-pixel filters.",
+      "notes": "Vector Feathering softens a fill or stroke for glows, drop and inner shadows; it needs the Rive Renderer (the web Canvas2D packages drop it). Every paint takes one of 17 blend modes; trim and dash path effects, scripted path effects (Luau) that rewrite geometry, state machines and View Model data binding. GPU Canvas runs WGSL vertex and fragment shaders that sample textures, so an artboard rendered to an offscreen GPU canvas can be filtered, warped or accumulated; there are no compute shaders, so whole-row sorts still bake. GPU Canvas is experimental and opt-in: @rive-app/webgl2 2.42.0+ (not the Canvas2D packages), @rive-app/react-webgl2 4.34.0+, and the native runtimes.",
       "sources": [
         "https://rive.app/docs/editor/fundamentals/vector-feathering",
-        "https://rive.app/docs/editor/data-binding/overview"
+        "https://rive.app/docs/editor/data-binding/overview",
+        "https://rive.app/docs/scripting/api-reference/paint/blend-mode",
+        "https://rive.app/docs/scripting/protocols/path-effect-scripts",
+        "https://rive.app/docs/scripting/wgsl-shaders",
+        "https://rive.app/docs/runtimes/web/gpu-canvas"
       ]
     },
     {
