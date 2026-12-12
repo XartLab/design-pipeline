@@ -1511,10 +1511,18 @@ async function readTransitions(t, probe, { throttle = 1 } = {}) {
   return { view, outcome, before, after };
 }
 
+// Where two documents first differ, with context: a full-document diff is cut off before it.
+function firstDifference(expected, actual) {
+  let index = 0;
+  while (index < expected.length && expected[index] === actual[index]) index += 1;
+  if (index === expected.length && index === actual.length) return "identical";
+  return `at ${index}: expected …${JSON.stringify(expected.slice(Math.max(0, index - 120), index + 120))}… actual …${JSON.stringify(actual.slice(Math.max(0, index - 120), index + 120))}…`;
+}
+
 test("transition continuity: the page is left as found after a passing, a failing, a never-animating, a scripted and an interrupted measurement", { skip: tools.skip }, async (t) => {
   const probe = transitionOne("restore", transitionFor("dd-ok", { reverse: "#t-dd-ok", retrace: 3 }), transitionFor("dd-jump"), transitionFor("dd-restart", { reverse: "#t-dd-restart" }), transitionFor("ac-step", { maxStepPx: 15 }), transitionFor("unclosed"), transitionFor("hover", { action: "hover" }), transitionFor("focus", { action: "focus" }), transitionFor("scripted"), transitionFor("nothing"), transitionFor("deferred"));
   const { view, outcome, before, after } = await readTransitions(t, probe);
-  assert.equal(after.html, before.html, "the attributes the page's handlers set are back and the document is the same");
+  assert.equal(after.html, before.html, `the attributes the page's handlers set are back and the document is the same: ${firstDifference(before.html, after.html)}`);
   assert.deepEqual(before.animations, [["spin", "running"]], "the page's own endless animation is the only one before");
   assert.deepEqual(after.animations, [["spin", "running"]], "it is running again, and every animation the audit started is gone");
   assert.equal(after.focus, "body", "focus is back where it was");

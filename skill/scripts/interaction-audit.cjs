@@ -2828,6 +2828,19 @@ async function auditPage(options, pass) {
         for (const [el, attributes] of saved) putBack(el, attributes);
         void document.body.offsetWidth;
         cancelStarted();
+        // A handler that applies its change on a later frame (a requestAnimationFrame toggle, a script that
+        // moves a box frame by frame) can land after the put-back, most often on a loaded machine: put back
+        // what moved until two frames pass with nothing moving, for at most SETTLE_MS.
+        const SETTLE_MS = 3000;
+        for (const until = performance.now() + SETTLE_MS; performance.now() < until;) {
+          await nextFrame();
+          await nextFrame();
+          const moved = [...saved].filter(([el, attributes]) => el.isConnected && (el.getAttributeNames().length !== attributes.size || [...attributes].some(([name, value]) => el.getAttribute(name) !== value)));
+          if (!moved.length) break;
+          for (const [el, attributes] of moved) putBack(el, attributes);
+          void document.body.offsetWidth;
+          cancelStarted();
+        }
         for (const animation of paused) try { animation.play(); } catch { /* an animation that finished meanwhile */ }
       }
       // Recorded after the page is back as found: selectorOf reads the id the action may have changed.
