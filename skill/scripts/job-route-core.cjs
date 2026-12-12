@@ -22,6 +22,8 @@ const KERNEL_STEPS = Object.freeze([
   { command: "toolchain", action: "resolve" },
 ]);
 const defaultRegistry = path.resolve(__dirname, "../references/job-registry.json");
+const COMMAND_ROUTE_SCHEMA = "design-pipeline.command-route.v1";
+const commandsDir = path.resolve(__dirname, "../commands");
 
 function invalid(message) {
   fail("job-route", message);
@@ -194,6 +196,83 @@ function routeJob(options = {}) {
   return readyResult(query, { job: defaultJob, score: 0, matchedKeywords: [], priority: defaultJob.priority }, registrySha, "low");
 }
 
+function loadCommandCatalog(dir = commandsDir) {
+  let commands;
+  let routes;
+  try {
+    commands = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8")).commands;
+    routes = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
+  } catch (error) {
+    invalid(`cannot read command catalog: ${error.message}`);
+  }
+  if (!Array.isArray(commands) || !isObject(routes) || routes.schema !== "design-pipeline.command-routes.v1" || !isObject(routes.routes)) {
+    invalid("unsupported command routes schema");
+  }
+  const missing = commands.filter((command) => !routes.routes[command.name]).map((command) => command.name);
+  if (missing.length) invalid(`commands without routing keywords: ${missing.join(", ")}`);
+  for (const [name, route] of Object.entries(routes.routes)) {
+    if (!Array.isArray(route.keywords) || !route.keywords.length || route.keywords.some((keyword) => typeof keyword !== "string" || !keyword.trim())) {
+      invalid(`command route ${name} keywords are invalid`);
+    }
+  }
+  return { commands, routes: routes.routes };
+}
+
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+function keywordWeight(keyword) {
+  return CJK.test(keyword) ? 2 : keyword.trim().split(/\s+/).length;
+}
+
+function keywordMatches(text, keyword) {
+  const folded = fold(keyword.trim());
+  if (CJK.test(folded)) return text.includes(folded);
+  const escaped = folded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(text);
+}
+
+// Routes a sentence to one command of skill/commands/commands.json, planned ones included. A phrase of
+// n words scores n, so a specific phrase beats a bare word; equal top scores ask instead of guessing.
+function routeCommand(options = {}) {
+  const query = options.query;
+  if (typeof query !== "string" || !query.trim()) invalid("query is required");
+  const { commands, routes } = options.catalog || loadCommandCatalog(options.dir);
+  const text = fold(query);
+  const hits = commands
+    .map((command) => {
+      const matchedKeywords = routes[command.name].keywords.filter((keyword) => keywordMatches(text, keyword));
+      return { command, matchedKeywords, score: matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0) };
+    })
+    .filter((hit) => hit.score > 0)
+    .sort((a, b) => b.score - a.score || a.command.name.localeCompare(b.command.name));
+  const candidates = hits.slice(0, 4).map((hit) => ({ command: hit.command.name, score: hit.score, matchedKeywords: hit.matchedKeywords, summary: hit.command.summary }));
+  const base = { schema: COMMAND_ROUTE_SCHEMA, query, candidates };
+  if (!hits.length || (hits[1] && hits[1].score === hits[0].score)) {
+    return sortValue({
+      ...base,
+      status: "needs-clarification",
+      command: null,
+      ambiguous: true,
+      instruction: hits.length
+        ? "Ask one question that tells the top candidates apart, using their summaries. Do not run any of them yet."
+        : "No command matches. Ask what the user wants to end up with (a look, a motion, a check, a fix); for a whole page, product or film run `route --query` without --commands.",
+    });
+  }
+  const top = hits[0].command;
+  return sortValue({
+    ...base,
+    status: "ready",
+    command: top.name,
+    stage: top.stage,
+    kind: top.kind,
+    summary: top.summary,
+    built: top.status !== "planned",
+    invoke: `/design-pipeline:${top.name}`,
+    ambiguous: false,
+    instruction: "Name this one command and why it fits; do not run it. If it is not built yet, say so and offer the closest built command.",
+  });
+}
+
 function planBody(route) {
   if (!isObject(route) || route.schema !== ROUTE_SCHEMA) invalid("unsupported job route schema");
   if (route.status !== "ready") invalid("only a ready route can be written as a job plan");
@@ -268,7 +347,10 @@ module.exports = {
   classifyDeliverableForm,
   bindJobPlan,
   buildJobPlan,
+  COMMAND_ROUTE_SCHEMA,
+  loadCommandCatalog,
   loadJobRegistry,
+  routeCommand,
   routeJob,
   validateJobPlan,
   validateJobRegistry,
