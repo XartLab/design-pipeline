@@ -1,0 +1,65 @@
+# Interaction State Contract
+
+A component that reacts to data or input is designed as data first: which fields it receives, which
+states those fields and inputs put it in, how it moves between them, and what it reports back. The
+model is Rive's data binding (data drives state, state drives the picture), written so that any
+runtime can read it. It lives in the change's `interaction-state-matrix` (schema
+`design-pipeline.interaction-state-matrix.v2`), one entry per component, beside the state coverage
+and evidence the matrix already holds. `motion.md`'s *State Machine And Interruption* table is
+generated from it, never written by hand.
+
+## Shape
+
+| Part | Holds | Rule |
+| --- | --- | --- |
+| `runtime` | The target adapter id from `adapter-registry.json` | Effects resolve on it |
+| `tokens` | Motion tokens in ms (`dur-tick`, `dur-hover`, `show-after`...) | Durations come from here; the project's tokens, not pipeline defaults |
+| `data[]` | `name`, `type` (`number`, `string`, `boolean`, `enum`, `color`, `trigger`, `list`), `min`/`max`, `maxLength`, `values`, `rateHz`, `nullable`, `worst` | Rive's View Model property types without asset references |
+| `layers[]` | `id`, `initial`, `states[]` | Parallel regions, as Rive's state-machine layers: `pointer` and `market` run at once |
+| `states[]` | `id`, optional `covers` (coverage states it stands for), and either `when` (a guard over data) or nothing (entered by input events) | A layer is all data-derived or all input-driven |
+| `transitions[]` | `from` (a state or `*`), `to`, `on` (input event, for input layers), `motion` (`{token}` or `{ms, reason}`), `interrupt` (`reverse`, `retarget`, `finish`, `restart`), `effects` (catalog ids) | Every move has a duration and a policy for being interrupted |
+| `outputs[]` | `name`, `type`, `emit: [{enter: state}]` | What the component reports: Rive target-to-source binding, dotLottie event, DOM event |
+| `invariants` | `geometry` (states that keep `width`, `height`, `left`, `top`), `antiFlicker` (`showAfter`, `minVisible` tokens), `reversible` (transitions that turn back mid-way), `press` (channels a press may move) | KatanaUI's four state samples are the reference: busy, inline error, one measured height, `k-press` |
+
+Guards are data, as equations are in `motion-foundation.md`: `{field, op, value}` with `op` one of
+`eq ne lt le gt ge in`, an optional converter `delta` (against the previous value), `sign`, `abs`,
+`length` or `decimals`, combined with `all`, `any` and `not`. No code.
+
+## What the gate computes
+
+`designer-pipeline verify --gate interaction-states --artifact <matrix>` (or
+`node <skill-root>/scripts/check-component-states.cjs --matrix <matrix>`) blocks on:
+
+- a data layer whose guards leave a gap or overlap anywhere in its domain. The domain is sampled at
+  each field's bounds, 0, a value with eight decimals, the empty and the longest string, every enum
+  value, null when nullable, the author's `worst` values, and every previous value for `delta`;
+- a state no value reaches (data layers) or no event path reaches from `initial` (input layers);
+- an ordered pair of data states with no transition, a transition without a duration, or 0 ms
+  without a reason;
+- a transition longer than its data's update period (`1000 / rateHz` ms) that does not `retarget`;
+- an output emitted nowhere, an invariant naming unknown states, a press that moves layout, a
+  reversible move whose transition finishes instead;
+- an unknown effect, or an effect that resolves to `bake` on a data-driven layer;
+- an applicable coverage state (other than overflow, long content, collapse and reduced motion,
+  which are conditions) that no contract state stands for, and a v2 entry without a contract.
+
+The result lists the states each layer reached and each effect's level. It never claims visual
+acceptance: capture every state, at the worst cases, and report that separately.
+
+## Runtime mappings
+
+`check-component-states.cjs --matrix <matrix> --map <adapter>` generates the binding from the
+contract:
+
+- `rive-runtime`: a View Model (data as source-to-target properties, outputs as target-to-source),
+  the converters the guards use, and one state-machine layer per contract layer with `Any State`
+  for `*`.
+- `dom-css-waapi`: one `data-<layer>` attribute per layer with its ARIA attribute where one exists
+  (busy, pressed, invalid, disabled, expanded, selected), transition durations as token variables,
+  and a DOM event per output; reduced motion keeps states and sets durations to 0.
+- `lottie-thorvg` (a table to implement): dotLottie inputs, PlaybackStates and guarded transitions;
+  a guard with a converter, `in`, `any` or `not` is derived by the app, which fires an event.
+- `wgpu`, `vello` (a table to implement): a Rust enum per layer and a transition table.
+
+`--motion-table` prints the *State Machine And Interruption* rows for `motion.md`. Effects on each
+transition resolve through `effect-runtime.cjs` (see `effect-catalog.md`).
