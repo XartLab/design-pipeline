@@ -1207,4 +1207,8 @@ Resolve translation table of blender2dkits as data: `skill/references/effect-cat
   `7a8ed928941167715eb587adea4f5b1e9e55f668`, published under GPL-3.0-or-later.
 - The repository owner (2233admin) agreed on 2026-12-11 that the imported rows and the adapted contract in
   `skill/references/layer-scene-contract.md` are used here under this repository's MIT licence.
+- Change `blender2dkits-editorial-kits` adds `skill/references/editorial-motion.json` (the editorial-motion pack's
+  method library, film study and schema, copied by the same importer with a scene-contract slot added per
+  primitive), `skill/references/visual-kits.json` and `skill/references/visual-library.md` (the five kits and the
+  recreation workflow restated), under the same MIT agreement.
 - No Python, node group or other code of the toolkit is bundled or run.

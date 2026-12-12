@@ -1,0 +1,305 @@
+{
+  "schema": "design-pipeline.visual-kits.v1",
+  "source": {
+    "repo": "https://github.com/2233admin/blender-2d-kits-beta",
+    "revision": "7a8ed928941167715eb587adea4f5b1e9e55f668",
+    "files": [
+      "blender2dkits/docs/kits_analytical_grid.md",
+      "blender2dkits/docs/kits_chromatic_studio.md",
+      "blender2dkits/docs/kits_industrial_slice.md",
+      "blender2dkits/docs/kits_inspection_boxes.md",
+      "blender2dkits/docs/kits_reion.md"
+    ]
+  },
+  "note": "Every kit's colours, copy and full-screen effects are its source's skin, not a rule; the laws and layer orders are what carries over.",
+  "kits": [
+    {
+      "id": "analytical_grid",
+      "title": "Analytical grid",
+      "inspiration": "Cartographic and data-analysis FUI grids",
+      "useWhen": [
+        "data-mapping openers",
+        "parameter-analysis interstitials",
+        "high-order black, white and grey FUI card entrances"
+      ],
+      "layerOrder": [
+        "background",
+        "orthogonal sub-grid (weakest)",
+        "main contours or 3D wireframe (middle)",
+        "bright core and square points with a soft halo (strongest)"
+      ],
+      "palette": {
+        "rule": "Keep the light-dark order of the layers, change the colours: light lines on dark grounds, dark lines and light discs on light grounds (sky, paper).",
+        "sourceDefaults": {
+          "ground": "#18191B",
+          "anchor": "#030304",
+          "lines": "cool grey to near white"
+        }
+      },
+      "laws": [
+        {
+          "id": "grid-is-a-choice",
+          "statement": "A local framed grid with breathing margin is the sample layout, not a limit; a full-screen grid is allowed."
+        },
+        {
+          "id": "anchor-coverage",
+          "statement": "An anchor disc either hides what is behind it (solid) or only pushes it back (lower alpha or a pale disc); scope lines are drawn after the disc so they cut across it."
+        },
+        {
+          "id": "glyph-set",
+          "statement": "The built-in 5x7 dot font covers space, digits, A-Z and . , : - _ + = * / # % @ \" ( ) < >; check the text before using it."
+        }
+      ],
+      "effects": [
+        "glow"
+      ],
+      "motionNote": "Run values through a named curve before passing them on (curve first, then animate)."
+    },
+    {
+      "id": "chromatic_studio",
+      "title": "Chromatic studio",
+      "inspiration": "Spot Studio x Felipe Pantone, Prisma Scissura / Art & Eyewear Collide",
+      "useWhen": [
+        "leaving the black-cyber default for clean, high-key gallery images",
+        "high-saturation single-axis optical impact",
+        "character-colour dispersion cut-ins"
+      ],
+      "layerOrder": [
+        "high-key light grey studio",
+        "black anchor cards",
+        "single-axis spectrum band",
+        "caustic floor light on bright floor pixels",
+        "1 px punctuation"
+      ],
+      "palette": {
+        "rule": "Caustic petals, white bars and near-black arrows are tuned for a light grey studio; re-colour them for skies or night scenes.",
+        "sourceDefaults": {
+          "studio": "high-key light grey",
+          "anchor": "near black, matte"
+        }
+      },
+      "laws": [
+        {
+          "id": "empty-space",
+          "statement": "Empty space takes at least 70 % of the frame; pull the camera back (about 45 mm).",
+          "metric": "empty_area_pct",
+          "min": 70,
+          "unit": "percent"
+        },
+        {
+          "id": "spectrum-axis",
+          "statement": "The horizontal spectrum axis takes about 20-24 % of the frame height, with room at both ends.",
+          "metric": "spectrum_height_pct",
+          "min": 20,
+          "max": 24,
+          "unit": "percent"
+        },
+        {
+          "id": "floor-light",
+          "statement": "Coloured floor light stays restrained: caustics only on bright floor pixels, peak share 10-14 %.",
+          "metric": "caustic_peak_pct",
+          "min": 10,
+          "max": 14,
+          "unit": "percent"
+        },
+        {
+          "id": "black-stays-black",
+          "statement": "Black anchors must not turn grey under soft light: near-zero specular and high roughness on the black material."
+        },
+        {
+          "id": "band-ends",
+          "statement": "End the spectrum band on true black or a real geometric end, never on a grey ramp that bright emission blows to white."
+        },
+        {
+          "id": "no-full-frame-normal",
+          "statement": "Never spread caustics or punctuation full frame at full opacity in normal blend; render a layer and add it at low opacity with screen or multiply."
+        }
+      ],
+      "effects": [
+        "chromatic_aberration",
+        "glow",
+        "film_grain"
+      ],
+      "motionNote": "The band drifts horizontally; 2D accents move and fade per frame."
+    },
+    {
+      "id": "industrial_slice",
+      "title": "Industrial slice",
+      "inspiration": "Ticcle, Into Clarity (graphic realism)",
+      "useWhen": [
+        "3D weapon or machine teardown showcases",
+        "cool monochrome PV interstitials",
+        "local data slices with code marquee bars over a subject, on dark or bright grounds"
+      ],
+      "layerOrder": [
+        "cool metal studio with separated strip reflections",
+        "subject (bevelled, 50-60 % of frame width)",
+        "electric data slice windows",
+        "code marquee bars"
+      ],
+      "palette": {
+        "rule": "Pass a deep colour with any non-blue accent, or the shadows go dirty; on bright or warm grounds use one light, half-transparent marquee bar and feathered slices in screen or multiply.",
+        "sourceDefaults": {
+          "accent": "cobalt blue",
+          "bars": "black"
+        }
+      },
+      "laws": [
+        {
+          "id": "subject-width",
+          "statement": "The torn-down subject takes 50-60 % of the frame width; leave cool grey room around it.",
+          "metric": "subject_width_pct",
+          "min": 50,
+          "max": 60,
+          "unit": "percent"
+        },
+        {
+          "id": "slice-area",
+          "statement": "Electric slice windows total 8-15 % of the frame, keeping 95 % plain cool against a 5 % accent.",
+          "metric": "slice_area_pct",
+          "min": 8,
+          "max": 15,
+          "unit": "percent"
+        },
+        {
+          "id": "metal-light",
+          "statement": "Never light metal with a single flat grey environment; use camera-ray metal lighting with separated strips."
+        },
+        {
+          "id": "bright-ground-bars",
+          "statement": "On bright grounds put the marquee on one side at 40-60 % opacity, not hard black double bars.",
+          "metric": "marquee_opacity",
+          "min": 0.4,
+          "max": 0.6,
+          "unit": "ratio"
+        },
+        {
+          "id": "no-full-frame-slice",
+          "statement": "A slice is a local accent; a full-frame opaque normal slice turns the whole image into a monochrome data picture."
+        }
+      ],
+      "effects": [
+        "glow",
+        "scanlines",
+        "threshold"
+      ],
+      "motionNote": "Slices and marquee bars animate per frame; the subject stays the calm 95 %."
+    },
+    {
+      "id": "inspection_boxes",
+      "title": "Inspection boxes",
+      "inspiration": "specimen.bizar.ro (Luis Bizarro, WebGPU/WGSL)",
+      "useWhen": [
+        "realistic or matte 3D subjects and high-contrast live footage seen through several floating windows at once: wireframe, X-ray, thermal, halftone, dot matrix, ASCII"
+      ],
+      "avoidWhen": [
+        "one filter over the whole screen",
+        "flashy neon HUDs"
+      ],
+      "layerOrder": [
+        "subject plate",
+        "boxes in strict z-order, each filled and immediately bordered",
+        "grain (frame or boxes)",
+        "white flash on hard cuts"
+      ],
+      "palette": {
+        "rule": "Pull 2-4 colours from the source image and pass them to every look; the teal X-ray, six-colour thermal, black-on-white lines and warm paper halftone are the specimen's defaults.",
+        "sourceDefaults": {
+          "halftone_paper": "#EFEDE6"
+        }
+      },
+      "laws": [
+        {
+          "id": "real-buffers",
+          "statement": "Use real coverage, depth, facing and wireframe buffers so internal edges stay sharp; missing buffers fall back to flat values and warn."
+        },
+        {
+          "id": "strict-z-order",
+          "statement": "Composite and border each box in z-order; bordering all boxes at the end lets lower frames show through upper ones."
+        },
+        {
+          "id": "flash-decay",
+          "statement": "On a hard cut the white flash decays linearly to zero within 0.09-0.11 s, never a slow fade.",
+          "metric": "flash_decay_s",
+          "min": 0.09,
+          "max": 0.11,
+          "unit": "second"
+        },
+        {
+          "id": "bright-dither",
+          "statement": "Bright soft subjects need lower dither or ASCII thresholds (about 0.05-0.58 instead of 0.26-0.84) or they block up black."
+        },
+        {
+          "id": "no-full-frame-normal",
+          "statement": "A full-screen box at full opacity in normal blend replaces the picture; use opacity with multiply or soft light, or render a layer first."
+        }
+      ],
+      "effects": [
+        "find_edges",
+        "posterize",
+        "threshold",
+        "gradient_map",
+        "pixelate",
+        "film_grain",
+        "invert"
+      ],
+      "motionNote": "Boxes move and swap looks on cuts with the short white flash."
+    },
+    {
+      "id": "reion",
+      "title": "Reion",
+      "inspiration": "International-style grid x acid editorial cosmology motion",
+      "useWhen": [
+        "chapter cards and editorial openers",
+        "paper grid layouts with procedural nebulae",
+        "staggered entrances with glass-dispersion impacts and dark CRT endings"
+      ],
+      "layerOrder": [
+        "paper ground",
+        "chapter card and grid modules",
+        "nebula and acid geometry",
+        "glass dispersion adjustment",
+        "flash and inversion adjustment",
+        "dark CRT adjustment"
+      ],
+      "palette": {
+        "rule": "derive_palette(paper, ink) derives grid, watermark, nebula tones, halo and difference-text colours from two colours, keeping the source's luminance spacing; on bright photographic grounds drop the paper and all three full-screen effects.",
+        "sourceDefaults": {
+          "paper": "#ECECE9",
+          "ink": "#1F242F",
+          "grid": "#AEAEAB"
+        }
+      },
+      "laws": [
+        {
+          "id": "timing-tokens",
+          "statement": "At 30 fps: 13-frame dissolves, 8-frame matrix steps, 45-frame holds.",
+          "metric": "dissolve_frames",
+          "min": 13,
+          "max": 13,
+          "unit": "frame"
+        },
+        {
+          "id": "sequence-shares",
+          "statement": "The default sequence spends 43.5 % building the paper card and modules, 2.4 % on the entry flash, 21.2 % on translucent glass, 14.1 % holding the wide prism, 2.4 % on the inverted cut and 16.5 % on the dark CRT with 6 px scanlines."
+        },
+        {
+          "id": "display-fonts",
+          "statement": "Display type uses OPlusSans3 or Noto Sans SC for Chinese; Song, Kai, FangSong, YaHei, SimHei, DengXian and the ST family are refused."
+        },
+        {
+          "id": "skin-is-default",
+          "statement": "Colours, paper, full-screen effects and copy are the source version's defaults, not usage; replace them through palette and the effect switches."
+        }
+      ],
+      "effects": [
+        "photomosh",
+        "ionization",
+        "scanlines",
+        "chromatic_aberration",
+        "film_grain"
+      ],
+      "motionNote": "Staggered module entrances, glass evolution, a two-frame flash, inversion cut, then the CRT dark state."
+    }
+  ]
+}
