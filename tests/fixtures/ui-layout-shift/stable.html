@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Layout shift fixture: stable</title>
+<style>
+@font-face { font-family: "Inter"; src: url("fonts/Inter-var.woff") format("woff"); font-weight: 100 900; font-display: block; }
+html { background: #fff; color: #18181b; font: 16px/1.5 Inter, sans-serif; }
+body { margin: 0; padding: 24px 16px; }
+main { max-width: 640px; margin: 0 auto; }
+h1 { margin: 0 0 16px; font-size: 32px; line-height: 1.25; }
+.hero { display: block; max-width: 100%; height: auto; margin: 0 0 24px; }
+.save { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Team</h1>
+  <!-- The size is declared, so the space is reserved before the file arrives. -->
+  <img class="hero" src="pic.svg" width="320" height="200" alt="Office">
+  <button class="save" type="button">Save</button>
+</main>
+</body>
+</html>

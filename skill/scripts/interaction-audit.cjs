@@ -59,6 +59,7 @@
 const { fileURLToPath } = require("node:url");
 const { fail, isObject, nonEmpty, resolveInside } = require("./contract-utils.cjs");
 const { summarizeStress, validateStress } = require("./interaction-stress.cjs");
+const { summarizeLayoutShift, validateLayoutShift } = require("./interaction-layout-shift.cjs");
 
 const SCOPE = "interaction probe";
 
@@ -146,7 +147,7 @@ const AUDIT_DEFAULTS = Object.freeze({
   tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 }),
 });
 
-const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"];
+const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress", "layoutShift"];
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
@@ -373,6 +374,8 @@ function validateAuditProbe(probe, context = {}) {
   }
   // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
   if (probe.stress !== undefined) validateStress(probe.stress, error);
+  // The cold-load layout-shift pass (interaction-layout-shift.cjs).
+  if (probe.layoutShift !== undefined) validateLayoutShift(probe.layoutShift, error);
   return errors;
 }
 
@@ -3105,7 +3108,14 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
       stress = summary.coverage;
       findings.push(...summary.findings);
     }
-    coverage.push({ viewport, elements: result.elements, checks, ...(stress ? { stress } : {}) });
+    // A probe that declares layoutShift carries one cold-load recording per viewport.
+    let layoutShift = null;
+    if (options.layoutShift) {
+      const summary = summarizeLayoutShift(probeId, where, entry.layoutShift);
+      layoutShift = summary.coverage;
+      findings.push(...summary.findings);
+    }
+    coverage.push({ viewport, elements: result.elements, checks, ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}) });
   }
   if (!Array.isArray(requests) || !requests.every((url) => typeof url === "string")) fail(SCOPE, `audit ${probeId} has no request log`);
   for (const url of requests) requested.add(url);
@@ -3117,7 +3127,7 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
   }
   // not-declared is reported, never passed and never failing; only an optional check can be it.
   const settled = (check) => PASSING.includes(check.status) || (check.status === "not-declared" && OPTIONAL_CODES.includes(check.code));
-  const status = !contractErrors.length && !unbound.length && coverage.length === viewportResults.length && coverage.every((entry) => entry.checks.every(settled) && (!entry.stress || PASSING.includes(entry.stress.status))) ? "passed" : "failed";
+  const status = !contractErrors.length && !unbound.length && coverage.length === viewportResults.length && coverage.every((entry) => entry.checks.every(settled) && (!entry.stress || PASSING.includes(entry.stress.status)) && (!entry.layoutShift || entry.layoutShift.status === "passed")) ? "passed" : "failed";
   return { status, coverage, findings, contractErrors };
 }
 
