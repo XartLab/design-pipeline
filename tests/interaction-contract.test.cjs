@@ -39,7 +39,7 @@ test("data guards partition each layer: a gap or an overlap names a sample", () 
   assert.ok(gap.blockers.some((item) => item.code === "GUARD_GAP" && /"status":"trading"/.test(item.message)), JSON.stringify(gap.blockers));
   const overlap = blocked((matrix) => { layer(matrix, "market").states.find((state) => state.id === "down").when.all[1].op = "le"; });
   assert.ok(overlap.blockers.some((item) => item.code === "GUARD_OVERLAP" && /down and flat|flat and down/.test(item.message)));
-  const never = blocked((matrix) => { layer(matrix, "market").states.find((state) => state.id === "halted").when.value = "suspended"; });
+  const never = blocked((matrix) => { layer(matrix, "market").states.find((state) => state.id === "halted").when = { all: [{ field: "status", op: "eq", value: "halted" }, { field: "status", op: "eq", value: "trading" }] }; });
   assert.ok(never.blockers.some((item) => item.code === "STATE_UNREACHABLE" && /halted/.test(item.message)));
   assert.ok(never.blockers.some((item) => item.code === "GUARD_GAP"), "the halted values now fall through");
 });
@@ -141,12 +141,12 @@ test("runtime mappings are generated from a contract the gate passes", () => {
   assert.match(dom.css[0], /^:root \{ --dur-tick: 80ms; /);
   assert.ok(dom.css.includes('[data-market="up"] { transition-duration: var(--dur-tick); }'));
   assert.ok(dom.css.includes('[data-pointer="hover"][data-pointer-from="pressed"] { transition-duration: var(--dur-hover); }'), "two ways into hover keep their own durations");
-  assert.match(dom.css.at(-1), /^@media \(prefers-reduced-motion: reduce\) \{ \[data-market\], \[data-pointer\] \{ transition-duration: 0ms; \} \}$/);
+  assert.match(dom.css.at(-1), /^@media \(prefers-reduced-motion: reduce\) \{ \[data-market\], \[data-pointer\] \{ transition-duration: 0ms !important; \} \}$/, "from-keyed rules are more specific, so reduced motion must still win");
   assert.deepEqual(dom.events, [{ name: "quotecell:selected", dispatchOnEnter: ["pressed"] }]);
 
   const lottie = mapContract(source, "lottie-thorvg");
   assert.ok(lottie.table);
-  assert.deepEqual(lottie.inputs.map(({ name, type }) => [name, type]), [["price", "Numeric"], ["status", "String"], ["marketState", "String"], ["pointerenter", "Event"], ["pointerleave", "Event"], ["pointerdown", "Event"], ["pointerup", "Event"]]);
+  assert.deepEqual(lottie.inputs.map(({ name, type }) => [name, type]), [["marketState", "String"], ["pointerenter", "Event"], ["pointerleave", "Event"], ["pointerdown", "Event"], ["pointerup", "Event"]]);
   const global = lottie.machines[0].states[0];
   assert.equal(global.type, "GlobalState");
   assert.deepEqual(global.transitions.find((item) => item.toState === "up").guards, [{ type: "String", inputName: "marketState", conditionType: "Equal", compareTo: "up" }]);
@@ -188,6 +188,15 @@ test("review regressions: boundaries, strings, triggers, enums, truncation and s
   const wide = Array.from({ length: 7 }, (_, index) => ({ name: `e${index}`, type: "enum", values: ["a", "b", "c", "d", "e"] }));
   const cover = { id: "all", when: { all: wide.map((field) => ({ field: field.name, op: "ne", value: "zz" })) } };
   assert.ok(single([cover, { id: "none", when: { field: "e0", op: "eq", value: "a" } }], wide).includes("GUARD_DOMAIN_TRUNCATED"));
+  const decimals = [{ name: "price", type: "number", min: 0, max: 100 }];
+  assert.deepEqual(single([{ id: "a", when: { field: "price", conv: "decimals", op: "eq", value: 2 } }, { id: "b", when: { field: "price", conv: "decimals", op: "ne", value: 2 } }], decimals), []);
+  const list = [{ name: "rows", type: "list", maxItems: 10 }];
+  assert.ok(single([{ id: "few", when: { field: "rows", conv: "length", op: "lt", value: 3 } }, { id: "many", when: { field: "rows", conv: "length", op: "gt", value: 3 } }], list).includes("GUARD_GAP"));
+  const truncatedCodes = single([cover, { id: "none", when: { field: "e0", op: "eq", value: "a" } }], wide);
+  assert.ok(!truncatedCodes.includes("STATE_UNREACHABLE") && !truncatedCodes.includes("GUARD_GAP"), "a partial domain reports only its cause");
+  assert.ok(!single([{ id: "a", when: { field: "fire", op: "eq", value: true } }, { id: "b", when: { field: "fire", op: "ne", value: true } }], [{ name: "fire", type: "trigger" }]).includes("STATE_UNREACHABLE"));
+  assert.ok(codes((() => { const m = base(); m.entries[0].contract = null; return m; })()).includes("CONTRACT_SHAPE"));
+  assert.ok(codes((() => { const m = base(); contract(m).data.push({ name: "marketState", type: "string", maxLength: 8 }); return m; })()).includes("DATA_FIELD"));
   const legacy = base();
   legacy.schema = "design-pipeline.interaction-state-matrix.v1";
   assert.throws(() => checkInteractionStateCoverage(legacy), /schema design-pipeline\.interaction-state-matrix\.v1 is not supported/);

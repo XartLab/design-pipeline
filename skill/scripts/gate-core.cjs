@@ -86,7 +86,7 @@ function checkInteractionStateCoverage(matrix, options = {}) {
     if (entry.contract !== undefined) {
       contractResult = checkContract(entry.contract, label, options);
       blockers.push(...contractResult.blockers);
-      const named = new Set((entry.contract.layers || []).flatMap((layer) => (layer.states || []).flatMap((state) => [state.id, ...(state.covers ? [].concat(state.covers) : [])])));
+      const named = new Set((entry.contract?.layers || []).flatMap((layer) => (layer.states || []).flatMap((state) => [state.id, ...(state.covers ? [].concat(state.covers) : [])])));
       // Overflow, long content, collapse and reduced motion are conditions the contract meets through
       // its worst cases and token substitutes, not states it enters.
       for (const state of applicableNonDefault.filter((item) => !CONDITION_STATES.includes(item))) if (!named.has(state)) blockers.push({ code: "CONTRACT_STATE_MISSING", entry: label, state, message: `${label}: coverage declares ${state}, but no contract state covers it` });

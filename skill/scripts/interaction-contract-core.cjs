@@ -106,7 +106,7 @@ function guardShape(guard, fields, where, problems) {
 function thresholds(guards) {
   const found = new Map();
   const of = (field) => {
-    if (!found.has(field)) found.set(field, { raw: [], delta: [], usesDelta: false });
+    if (!found.has(field)) found.set(field, { raw: [], delta: [], lengths: [], decimals: [], usesDelta: false });
     return found.get(field);
   };
   const visit = (guard) => {
@@ -122,7 +122,9 @@ function thresholds(guards) {
     } else if (guard.conv === "abs") {
       for (const value of numbers) cut.raw.push(value, -value);
     } else if (guard.conv === "length") {
-      for (const value of numbers.filter(Number.isInteger)) cut.raw.push(...[value - 1, value, value + 1].filter((n) => n >= 0).map((n) => "x".repeat(n)));
+      for (const value of numbers.filter(Number.isInteger)) cut.lengths.push(...[value - 1, value, value + 1].filter((n) => n >= 0));
+    } else if (guard.conv === "decimals") {
+      for (const value of numbers.filter(Number.isInteger)) cut.decimals.push(...[value - 1, value, value + 1].filter((n) => n >= 0));
     } else if (guard.conv === "delta") {
       cut.usesDelta = true;
       cut.delta.push(...numbers);
@@ -140,6 +142,17 @@ function fieldValues(field, cut) {
   for (const value of cut?.raw || []) {
     if (field.type === "number" && typeof value === "number") values.push(...[value - EPSILON, value, value + EPSILON].filter(inRange));
     else if (field.type === "string" && typeof value === "string" && (!Number.isInteger(field.maxLength) || value.length <= field.maxLength)) values.push(value);
+  }
+  for (const length of cut?.lengths || []) {
+    if (field.type === "string" && (!Number.isInteger(field.maxLength) || length <= field.maxLength)) values.push("x".repeat(length));
+    if (field.type === "list" && (!Number.isInteger(field.maxItems) || length <= field.maxItems)) values.push(length);
+  }
+  if (field.type === "number") {
+    const base = Number.isFinite(field.min) ? Math.ceil(field.min) : 0;
+    for (const places of cut?.decimals || []) {
+      const value = places === 0 ? base : Number((base + Number(`0.${"1".repeat(places)}`)).toFixed(places));
+      if (inRange(value)) values.push(value);
+    }
   }
   return [...new Map(values.map((value) => [JSON.stringify(value), value])).values()];
 }
@@ -188,7 +201,7 @@ function durationMs(motion, tokens) {
 function checkContract(contract, label, options = {}) {
   const blockers = [];
   const add = (code, message, extra = {}) => blockers.push({ code, entry: label, message: `${label}: ${message}`, ...extra });
-  if (!isObject(contract)) return [{ code: "CONTRACT_SHAPE", entry: label, message: `${label}: contract must be an object` }];
+  if (!isObject(contract)) return { blockers: [{ code: "CONTRACT_SHAPE", entry: label, message: `${label}: contract must be an object` }], reached: {}, effects: [], sampled: { truncated: false } };
   const effects = options.effects || loadEffects();
   const tokens = isObject(contract.tokens) ? contract.tokens : {};
   const data = Array.isArray(contract.data) ? contract.data : [];
@@ -210,7 +223,9 @@ function checkContract(contract, label, options = {}) {
   }
 
   const stateLayer = new Map();
+  const malformed = new Set();
   for (const layer of layers) {
+    if (fields.has(`${layer.id}State`)) add("DATA_FIELD", `field ${layer.id}State clashes with the input a derived layer ${layer.id} writes`);
     const ids = (layer.states || []).map((state) => state.id);
     if (!nonEmpty(layer.id) || !ids.length) { add("CONTRACT_SHAPE", `layer ${layer.id} needs an id and states`); continue; }
     if (!ids.includes(layer.initial)) add("INITIAL_STATE", `layer ${layer.id}: initial ${layer.initial} is not one of its states`);
@@ -220,6 +235,7 @@ function checkContract(contract, label, options = {}) {
       const problems = [];
       if (state.when !== undefined) guardShape(state.when, fields, `${layer.id}.${state.id}`, problems);
       problems.forEach((problem) => add("GUARD_SHAPE", problem));
+      if (problems.length) malformed.add(layer.id);
     }
   }
 
@@ -255,6 +271,8 @@ function checkContract(contract, label, options = {}) {
       const { rows, truncated: cut, size } = samples([...read].filter((name) => fields.has(name)), data, 20000, thresholds(dataStates.map((state) => state.when)));
       truncated ||= cut;
       if (cut) add("GUARD_DOMAIN_TRUNCATED", `layer ${layer.id}: its fields combine into ${size} samples, over 20000; split the layer or narrow the fields it reads`);
+      // A partial or malformed domain proves nothing about gaps or reachability: report the cause only.
+      const partition = !cut && !malformed.has(layer.id);
       const hits = new Map(dataStates.map((state) => [state.id, 0]));
       const gaps = [];
       const overlaps = [];
@@ -264,9 +282,11 @@ function checkContract(contract, label, options = {}) {
         if (matched.length === 0 && gaps.length < 3) gaps.push(sample.now);
         if (matched.length > 1 && overlaps.length < 3) overlaps.push({ sample: sample.now, states: matched });
       }
-      for (const sample of gaps) add("GUARD_GAP", `layer ${layer.id}: ${JSON.stringify(sample)} matches no state`);
-      for (const item of overlaps) add("GUARD_OVERLAP", `layer ${layer.id}: ${JSON.stringify(item.sample)} matches ${item.states.join(" and ")}`);
-      for (const [id, count] of hits) if (!count) add("STATE_UNREACHABLE", `layer ${layer.id}: no value of its fields reaches ${id}`);
+      if (partition) {
+        for (const sample of gaps) add("GUARD_GAP", `layer ${layer.id}: ${JSON.stringify(sample)} matches no state`);
+        for (const item of overlaps) add("GUARD_OVERLAP", `layer ${layer.id}: ${JSON.stringify(item.sample)} matches ${item.states.join(" and ")}`);
+        for (const [id, count] of hits) if (!count) add("STATE_UNREACHABLE", `layer ${layer.id}: no value of its fields reaches ${id}`);
+      }
       reached[layer.id] = [...hits].filter(([, count]) => count).map(([id]) => id);
       // Any data state may follow any other, so each ordered pair needs its motion.
       for (const from of dataStates) for (const to of dataStates) {
@@ -398,7 +418,8 @@ function mapContract(contract, runtime, component = "Component", options = {}) {
       const from = transition.from === "*" ? "" : `[data-${transition.layer}-from="${transition.from}"]`;
       css.push(`[data-${transition.layer}="${transition.to}"]${from} { transition-duration: ${value}; }`);
     }
-    css.push(`@media (prefers-reduced-motion: reduce) { ${layers.map(({ layer }) => `[data-${layer.id}]`).join(", ")} { transition-duration: 0ms; } }`);
+    // !important: the from-keyed rules are more specific than any selector this rule could use.
+    css.push(`@media (prefers-reduced-motion: reduce) { ${layers.map(({ layer }) => `[data-${layer.id}]`).join(", ")} { transition-duration: 0ms !important; } }`);
     return {
       runtime,
       attributes: layers.map(({ layer }) => ({ attribute: `data-${layer.id}`, previous: `data-${layer.id}-from`, values: layer.states.map((state) => state.id), initial: layer.initial, aria: layer.states.filter((state) => ARIA[state.id]).map((state) => ({ state: state.id, attribute: ARIA[state.id] })) })),
@@ -414,7 +435,7 @@ function mapContract(contract, runtime, component = "Component", options = {}) {
       runtime,
       table: true,
       inputs: [
-        ...data.filter((field) => layers.some(({ layer }) => layer.states.some((state) => guardFields(state.when).has(field.name)))).map((field) => ({ name: field.name, type: LOTTIE_TYPES[field.type] })),
+        ...data.filter((field) => layers.some(({ layer, derived }) => !derived && layer.states.some((state) => guardFields(state.when).has(field.name)))).map((field) => ({ name: field.name, type: LOTTIE_TYPES[field.type] })),
         ...layers.filter((item) => item.derived).map(({ layer }) => ({ name: `${layer.id}State`, type: "String", derivedByApp: true })),
         ...[...new Set(transitions.filter((item) => item.on).map((item) => item.on))].map((name) => ({ name, type: "Event" })),
       ],
