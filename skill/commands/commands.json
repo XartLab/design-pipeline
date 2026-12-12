@@ -25,10 +25,10 @@
       "kind": "judged",
       "hint": "<describe the effect>",
       "steps": [
-        "Read the matching section of `designer-pipeline skill --reference motion-vocabulary`.",
+        "Run `designer-pipeline skill --reference motion-vocabulary --list` and read the matching `--section`; for a visual or layout word use the `words` command, for an engineering word `eng-words`.",
         "Answer with the term, one line of definition and one sentence the user can paste into a prompt. If two terms fit, give both and the difference in one line."
       ],
-      "notes": "Motion terms only for now; visual and engineering vocabularies are planned.",
+      "notes": "Motion terms here; visual and layout terms are `words`, engineering terms `eng-words`.",
       "ablation": "not yet",
       "counterparts": [
         "animation-vocabulary"
@@ -42,7 +42,7 @@
       "kind": "computed+judged",
       "hint": "<what the effects must say, and the target runtime>",
       "steps": [
-        "Read only `designer-pipeline skill --reference effect-catalog` and, for compositions, `--reference layer-scene-contract`.",
+        "Read only `designer-pipeline skill --reference effect-catalog --list` and, for compositions, `--reference layer-scene-contract --list`.",
         "Choose effects by what they must say on screen, from `effect-catalog.json`; when a reference names a tool's effect (\"AE Glow\", \"Resolve Halation\"), find its catalog id in `translations`.",
         "Run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes <runtime or stack such as rive-runtime+wgpu>` and report the level of each effect.",
         "Record the effects with their parameters, the runtime and the levels in the change's motion.md. An effect that resolves to bake in a live, data-bound component goes to the user: drop it, change the stack, or accept the frozen version."
@@ -107,7 +107,7 @@
       "hint": "<component or page>",
       "steps": [
         "Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).",
-        "For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content`, render them as a fixture page and run the same command on it.",
+        "For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.",
         "Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered."
       ],
       "ablation": "not yet",
@@ -243,7 +243,7 @@
       "steps": [
         "Read `designer-pipeline skill --reference animation-opportunity-and-review --section 1-opportunity-screen-before-implementation` and `designer-pipeline skill --reference ui-transition-rules --section select-by-the-state-change`.",
         "Walk the surfaces for state changes that are static today: show and hide, insert, remove, reorder, loading to loaded, an error appearing, a selection moving. Put each through the screen: frequency, one named purpose, function, budget. Keyboard-driven and high-frequency actions are rejected here, with the reason written down.",
-        "Keep only high-conviction candidates. For each, name the effect with a term from `designer-pipeline skill --reference motion-vocabulary` (or `designer-pipeline design-system search --kind doc --query \"<description>\"`) and give the budget from section 1 (press 100 to 160 ms, small popovers 125 to 200 ms, dropdowns 150 to 250 ms). Do not invent a count; if nothing survives, say so.",
+        "Keep only high-conviction candidates. For each, name the effect with a term from `designer-pipeline skill --reference motion-vocabulary --list` (or `designer-pipeline design-system search --kind doc --query \"<description>\"`) and give the budget from section 1 (press 100 to 160 ms, small popovers 125 to 200 ms, dropdowns 150 to 250 ms). Do not invent a count; if nothing survives, say so.",
         "Label everything as judgment: nothing in this command is measured. Finish by offering `/design-pipeline:motion` for the candidates the user picks."
       ],
       "ablation": "not yet",
@@ -261,7 +261,7 @@
       "steps": [
         "Find the animations without hand-writing a probe: `designer-pipeline verify interaction --page <page.html>` for `audit.motion-properties` and `audit.reduced-motion`, and `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json`, which lists every animated trigger and which ones snap, jump or ignore input.",
         "For each trigger worth planning, read its numbers: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-<name>` (active time, declared and fitted curve, overshoot, stalls) and, for the ones that look heavy, `perf` with the same flags (property tier, lost frames under a 4x CPU throttle).",
-        "Compare each duration and curve with the project's motion tokens (`MOTION.md`, `designer-pipeline skill --reference motion-foundation`); a value that is on no token is a finding with the nearest token named.",
+        "Compare each duration and curve with the project's motion tokens (`MOTION.md`, `designer-pipeline skill --reference motion-foundation --list`); a value that is on no token is a finding with the nearest token named.",
         "Order the plan as `designer-pipeline skill --reference animation-opportunity-and-review --section 8-what-each-review-item-is-read-by` says: broken first, then measured violations, then budget and curve mismatches, then judged simplifications (run `/design-pipeline:quiet` for those). Each item carries target, measured value, token, allowed change and the check that confirms it. Measured and judged items stay in separate columns."
       ],
       "ablation": "not yet",
@@ -314,10 +314,10 @@
       "kind": "computed+judged",
       "hint": "<what is dragged, swiped or pulled>",
       "steps": [
-        "Read `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull` and `designer-pipeline skill --reference mobile-web --section 4-tap-latency-and-touch-action`; for sortable lists also the `insertionIndex` and `neighbourShift` rows of `designer-pipeline skill --reference math-first-rules`.",
+        "Read `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull` and `designer-pipeline skill --reference mobile-web --section 4-tap-latency-and-touch-action`; for sortable lists also the `insertionIndex` and `neighbourShift` rows of `designer-pipeline skill --reference math-first-rules --list`.",
         "Decide before coding: the axes (and so `touch-action`), the limits and snap points, what dismisses (distance or speed, about 0.1 px/ms as a starting value), the friction time constant and the settle spring, all in the project's tokens, and the button or key that does the same job.",
         "Write the arithmetic as pure functions and test them with properties: edge resistance `D * over / (over + D)` has slope 1 at the limit and stays under `D`; the projected end is `position + velocity * tau`; the snap or dismissal choice reads the projected end, not the position; the settle starts from the release position and velocity, so the step at release is zero.",
-        "Implement on pointer events with `setPointerCapture`, `transition: none` while down, `pointercancel` and `lostpointercapture` treated as release, and a grab during the settle. Then measure: a motion probe in `interaction.json` (`input: pointer-sweep`, `expect.response: \"spring\"`; shape in `designer-pipeline skill --reference workflow-web`) run with `designer-pipeline verify interaction --probe interaction.json`, `designer-pipeline verify interrupt --url <page> --selector <trigger>` for the settle, and `designer-pipeline verify interaction --page <page.html>` for hit areas and reduced motion.",
+        "Implement on pointer events with `setPointerCapture`, `transition: none` while down, `pointercancel` and `lostpointercapture` treated as release, and a grab during the settle. Then measure: a motion probe in `interaction.json` (`input: pointer-sweep`, `expect.response: \"spring\"`; shape in `designer-pipeline skill --reference workflow-web --list`) run with `designer-pipeline verify interaction --probe interaction.json`, `designer-pipeline verify interrupt --url <page> --selector <trigger>` for the settle, and `designer-pipeline verify interaction --page <page.html>` for hit areas and reduced motion.",
         "Report the property tests and measurements apart from the judged parts: how it feels under a finger and whether the edge resistance reads as natural, both on a real touch device."
       ],
       "ablation": "not yet",
@@ -369,7 +369,7 @@
       "kind": "computed+judged",
       "hint": "<the motion and the platform: iOS, Android, Flutter or React Native>",
       "steps": [
-        "Read `designer-pipeline skill --reference native-motion`. The decision (purpose, budget, curve, duration, interruption) is the web one, from `designer-pipeline skill --reference animation-thinking`; if it is not made yet, run `/design-pipeline:motion` first.",
+        "Read `designer-pipeline skill --reference native-motion --list`. The decision (purpose, budget, curve, duration, interruption) is the web one, from `designer-pipeline skill --reference animation-thinking --list`; if it is not made yet, run `/design-pipeline:motion` first.",
         "Pick the runtime by the table in the guide: the platform's own animation for ordinary state changes, Rive for state-driven or data-bound pieces, Lottie or dotLottie for a linear designed timeline. For any effect beyond that, run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes rive-runtime` (or `lottie-thorvg`) and raise anything that resolves to bake in a live component before building.",
         "Generate the platform constants from the project's motion tokens (cubic Beziers and springs per the translation table) instead of retyping them, and write a test that each constant equals its token. Implement the reduced-motion branch for the platform's flag, read live, with the end state for a Rive or Lottie player.",
         "Measure parity: read the web motion with `node <skill-root>/scripts/capture-motion.cjs lapse`, record the same interaction on a device at 60 fps and follow the element with `designer-pipeline reference track-video --path <video> --output <new-dir> --frames <a-b> --track <name=x,y,w,h>`, then fill the guide's parity table (active time within a frame, same easing family, distance within 2 px).",
@@ -389,7 +389,7 @@
       "hint": "<what the toast says and when it appears>",
       "steps": [
         "Ask the rule model whether it is a toast: `node -e \"console.log(require('./skill/tools/rule-model/rule-model.cjs').chooseFeedback({ cause: 'own-now', need: 'none' }))\"` with the real cause and need. A kind other than a toast (inline, notification, confirm-before, badge), or null, is the answer; say so and stop.",
-        "Read `designer-pipeline skill --reference toast`. Fix the placement (one fixed place, inside the window less 16 px, above sticky bars and the safe-area inset; `placeOverlay` computes the rect), the stack cap, and the dismiss time from the kind (an action or error never times out; a timed toast lasts at least 5 s, UC-19).",
+        "Read `designer-pipeline skill --reference toast --list`. Fix the placement (one fixed place, inside the window less 16 px, above sticky bars and the safe-area inset; `placeOverlay` computes the rect), the stack cap, and the dismiss time from the kind (an action or error never times out; a timed toast lasts at least 5 s, UC-19).",
         "Implement: an empty live region in the page at load with `role=\"status\"` (`alert` only for an error that must interrupt), no focus taken, a timer that pauses on hover, focus and a hidden document and resumes with the time left, swipe dismissal per `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull`, a named close button of at least 24 px, and enter and exit from the project tokens with an opacity-only reduced-motion form.",
         "Measure with a probe: `audit.overlay-room` (`declare.overlays` with the trigger, the toast selector, `action: \"click\"`, the sticky bars), `audit.target-size`, `audit.reduced-motion`, `audit.motion-properties` through `designer-pipeline verify interaction --probe interaction.json`; then `designer-pipeline verify interrupt --url <page> --selector <trigger>` and `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-toast` for the enter and exit curve.",
         "Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks."

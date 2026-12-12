@@ -47,3 +47,9 @@ test("a built counterpart says what it delivers and how it was proven", () => {
     assert.ok(typeof c.ablation === "string" && c.ablation.length > 0, `${c.name} records its ablation, "not yet" included`);
   }
 });
+
+test("a guide is read by its headings: every --reference in a step lists or reads a section", () => {
+  for (const c of commands) for (const step of c.steps || []) for (const span of step.match(/`[^`]*--reference [^`]*`/g) || []) {
+    assert.match(span, /--list|--section/, `${c.name}: ${span} needs --list or --section (the CLI rejects a bare --reference)`);
+  }
+});

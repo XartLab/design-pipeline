@@ -14,7 +14,7 @@ The owner wants an equivalent of every one of Emil Kowalski's skills, the 21 pub
 
 ## Reuse
 
-- The command layer (`add-command-layer`), its generator and test, the existing guides, `verify interaction`, `verify interrupt`, `verify shift`, the motion vocabulary, the component-source catalog and the effect catalog. No new gate, receipt schema or CLI command unless a module needs a measurement no tool makes; such a tool is proposed in its module's task first.
+- The command layer (`add-command-layer`), its generator and test, the existing guides, `verify interaction`, `verify interrupt`, `verify shift`, the motion vocabulary, the component-source catalog and the effect catalog. No new gate or receipt schema. Two additions where nothing existed: `route --query ... --commands` returns one command (keywords in `skill/commands/command-routes.json`, English and Chinese), and `skill/scripts/capture-motion.cjs` slows and steps Web Animations frame by frame (`lapse`) and counts dropped frames under CPU throttling (`perf`), because no tool could do either. Five new guides: `apple-design.md`, `design-vocabulary.md`, `engineering-vocabulary.md`, `toast.md`, `native-motion.md`.
 
 ## Impact
 

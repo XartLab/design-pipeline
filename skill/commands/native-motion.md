@@ -15,7 +15,7 @@ Report measured checks and judgment separately; a passing check is not visual ac
 
 Steps:
 
-1. Read `designer-pipeline skill --reference native-motion`. The decision (purpose, budget, curve, duration, interruption) is the web one, from `designer-pipeline skill --reference animation-thinking`; if it is not made yet, run `/design-pipeline:motion` first.
+1. Read `designer-pipeline skill --reference native-motion --list`. The decision (purpose, budget, curve, duration, interruption) is the web one, from `designer-pipeline skill --reference animation-thinking --list`; if it is not made yet, run `/design-pipeline:motion` first.
 2. Pick the runtime by the table in the guide: the platform's own animation for ordinary state changes, Rive for state-driven or data-bound pieces, Lottie or dotLottie for a linear designed timeline. For any effect beyond that, run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes rive-runtime` (or `lottie-thorvg`) and raise anything that resolves to bake in a live component before building.
 3. Generate the platform constants from the project's motion tokens (cubic Beziers and springs per the translation table) instead of retyping them, and write a test that each constant equals its token. Implement the reduced-motion branch for the platform's flag, read live, with the end state for a Rive or Lottie player.
 4. Measure parity: read the web motion with `node <skill-root>/scripts/capture-motion.cjs lapse`, record the same interaction on a device at 60 fps and follow the element with `designer-pipeline reference track-video --path <video> --output <new-dir> --frames <a-b> --track <name=x,y,w,h>`, then fill the guide's parity table (active time within a frame, same easing family, distance within 2 px).
