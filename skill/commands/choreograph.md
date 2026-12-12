@@ -20,5 +20,6 @@ Steps:
 3. Implement it with one owner: a parent state or one timeline starts every member in the same turn, nothing starts itself on mount. Reversing retargets every member together; reduced motion drops stagger and travel for one opacity change.
 4. Measure: `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --targets <n> --output .design-pipeline/lapse-<name>`. Read `sequence` in lapse.json: the order, `stepsMs` against the 30 ms aim and the 80 ms limit, `endMs` against the budget, `distinctEasings` against one token. Then `designer-pipeline verify interrupt --url <page> --selector <trigger>`.
 5. Report measured and judged apart. Watching `lapse.html` at 0.25x and then at speed, to decide whether the group reads as one gesture, is judgment and stays "not verified" until the user accepts it.
+6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

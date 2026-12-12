@@ -20,5 +20,6 @@ Steps:
 3. In a project with a `DESIGN.md`, also run `designer-pipeline foundation check`. A gate that exits 1, or whose browser is missing, is `not run`, never a pass.
 4. Report one row per gate: pass or fail, and for a failure its worst finding with the measured value and its `fix`. Count passed, failed and not run separately. Fix, re-run the failed gates only, and report before and after.
 5. End with what this does not cover: Visual Acceptance by the owner, copy and content (`/design-pipeline:copy`), the anti-slop review (`/design-pipeline:review`), real-device and screen-reader checks. A green table is not a decision to ship.
+6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/performance-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

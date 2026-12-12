@@ -53,3 +53,15 @@ test("a guide is read by its headings: every --reference in a step lists or read
     assert.match(span, /--list|--section/, `${c.name}: ${span} needs --list or --section (the CLI rejects a bare --reference)`);
   }
 });
+
+test("a command whose counterpart is one of Emil Kowalski's public skills names that skill as its taste reference", () => {
+  const bundled = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name));
+  for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {
+    assert.ok(c.steps.some((step) => step.includes(`vendor/emil-skills/upstream/skills/${skill}/UPSTREAM-SKILL.md`)), `${c.name} does not read ${skill}`);
+  }
+});
+
+test("every skill in the vendored emil-skills bundle is in the parity list", () => {
+  const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name);
+  assert.deepEqual(bundled.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart");
+});

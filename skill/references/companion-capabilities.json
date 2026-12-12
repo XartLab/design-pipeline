@@ -658,8 +658,8 @@
         "id": "motion-review-skill-contracts",
         "kind": "installed-skill",
         "url": "https://github.com/emilkowalski/skills",
-        "reviewedRevision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-        "reviewedContentHash": "515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888",
+        "reviewedRevision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+        "reviewedContentHash": "b9843184d37be4e6db28cf16170e62ceb8c9e06cbd5995f049a7230d7f16c552",
         "contentHashScope": "ordered UTF-8 sourceFiles with path-and-newline separators",
         "sourceFiles": [
           "skills/improve-animations/SKILL.md",
@@ -672,7 +672,7 @@
           "motion-review-standards",
           "motion-findings"
         ],
-        "reviewedAt": "2026-12-06T00:00:00.000Z",
+        "reviewedAt": "2026-12-12T00:00:00.000Z",
         "freshnessDays": 30,
         "license": "MIT",
         "useBoundary": "installed companion evidence only; no automatic upstream upgrade"
@@ -781,13 +781,13 @@
       "skill": "design-pipeline",
       "level": "enhancement",
       "sourceId": "emilkowalski/skills",
-      "source": "https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "source": "https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa",
       "sourceMeta": {
         "id": "emilkowalski-animation-review",
         "kind": "github",
-        "url": "https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-        "reviewedRevision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-        "reviewedContentHash": "515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888",
+        "url": "https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa",
+        "reviewedRevision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+        "reviewedContentHash": "b9843184d37be4e6db28cf16170e62ceb8c9e06cbd5995f049a7230d7f16c552",
         "contentHashScope": "ordered UTF-8 sourceFiles with path-and-newline separators",
         "sourceFiles": [
           "skills/improve-animations/SKILL.md",
@@ -795,7 +795,7 @@
           "skills/animation-vocabulary/SKILL.md",
           "skills/review-animations/SKILL.md"
         ],
-        "reviewedAt": "2026-12-06T00:00:00.000Z",
+        "reviewedAt": "2026-12-12T00:00:00.000Z",
         "freshnessDays": 365,
         "license": "MIT",
         "useBoundary": "reference-only; no upstream install, copy, or execution"

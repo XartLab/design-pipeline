@@ -8009,34 +8009,32 @@
       "id": "source/emilkowalski/skills",
       "sourceId": "emilkowalski/skills",
       "recordType": "source",
-      "name": "Animation opportunity and review reference",
-      "availability": "reference-link",
+      "name": "emil-skills",
+      "availability": "bundled-implementation",
       "aliases": [
-        "https://github.com/emilkowalski/skills",
-        "https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-        "https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf"
+        "https://github.com/emilkowalski/skills"
       ],
       "localPaths": {
-        "guide": "references/ui-craft-sources.md",
-        "manifest": "vendor/emil-design-eng/manifest.json"
+        "guide": "references/emil-skills.md",
+        "manifest": "vendor/emil-skills/manifest.json",
+        "implementation": "vendor/emil-skills/upstream"
       },
       "provenance": {
-        "source": "Animation opportunity and review reference",
+        "source": "emil-skills",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
-        "contentHash": "515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888",
-        "hashScope": "ordered UTF-8 sourceFiles with path-and-newline separators"
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+        "contentHash": "4ee634d731685961b0adc6e3f5510717e6e7de777d0fdfb785a16dcb37411b67",
+        "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE",
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant retrieved at requested revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings. The bundled emil-design-eng snapshot (LICENSE and skills/emil-design-eng/** at f2a50de0df80919bea4a498af1c7d2b38bce5ebf, vendor/emil-design-eng/manifest.json) carries the same pinned MIT grant; the rest of the repository stays reference-only."
+      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md, ui-cheatsheet.md, performance-cheatsheet.md and skills/** snapshot (every skill folder); the paid course is not part of the repository. The adapted animation-review and motion-vocabulary guides cite the same revision."
     },
     {
       "id": "source/facebook/astryx",
@@ -64254,17 +64252,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64327,17 +64325,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64399,7 +64397,7 @@
             "tx-random-tilt-scale-in"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0",
             "references/animate-ui.md#entrances-and-scroll-reveals"
           ]
         }
@@ -64408,17 +64406,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64481,7 +64479,7 @@
             "e-outback"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
           ]
         }
       },
@@ -64489,17 +64487,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64560,7 +64558,7 @@
             "width-reveal"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation"
           ]
         }
       },
@@ -64568,17 +64566,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64638,8 +64636,8 @@
           ],
           "guides": [
             "references/ui-transition-rules.md#tr-04--entrance-and-exit-have-one-coordination-owner",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#animate-enter-states-with-starting-style",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#asymmetric-enterexit-timing",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#animate-enter-states-with-starting-style",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#asymmetric-enterexit-timing",
             "references/animate-ui.md#drop-in-primitives"
           ]
         }
@@ -64648,17 +64646,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64707,7 +64705,7 @@
             "waypoint-hop"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-css-transitions-over-keyframes-for-interruptible-ui"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-css-transitions-over-keyframes-for-interruptible-ui"
           ]
         }
       },
@@ -64715,17 +64713,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64783,17 +64781,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64856,7 +64854,7 @@
             "catalog-ui-navigation-staggered-reveal"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations",
             "references/animate-ui.md#entrances-and-scroll-reveals"
           ]
         }
@@ -64865,17 +64863,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -64935,17 +64933,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65003,17 +65001,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65066,7 +65064,7 @@
           ],
           "guides": [
             "references/ui-transition-rules.md#tr-05--project-timing-and-easing-govern-the-whole-change",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#4-how-fast-should-it-be"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#4-how-fast-should-it-be"
           ]
         }
       },
@@ -65074,17 +65072,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65134,17 +65132,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65203,17 +65201,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65265,7 +65263,7 @@
             "smooth-arrival"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#translatey-with-percentages"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#translatey-with-percentages"
           ]
         }
       },
@@ -65273,17 +65271,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65340,7 +65338,7 @@
             "center-punch"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#scale-scales-children-too"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#scale-scales-children-too"
           ]
         }
       },
@@ -65348,17 +65346,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65417,17 +65415,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65485,17 +65483,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65552,7 +65550,7 @@
             "catalog-ui-navigation-card-flip"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth",
             "references/animate-ui.md#pointer-effects"
           ]
         }
@@ -65561,17 +65559,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65624,7 +65622,7 @@
             "tx-layered-depth"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth"
           ]
         }
       },
@@ -65632,17 +65630,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65688,7 +65686,7 @@
             "rotate-reveal"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#transform-origin",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#transform-origin",
             "references/ui-transition-rules.md#tr-03--geometry-is-coherent-at-the-handoff"
           ]
         }
@@ -65697,17 +65695,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65771,7 +65769,7 @@
             "catalog-ui-control-bubble-expand"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#make-popovers-origin-aware",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#make-popovers-origin-aware",
             "references/ui-transition-rules.md#tr-03--geometry-is-coherent-at-the-handoff",
             "references/animate-ui.md#drop-in-primitives"
           ]
@@ -65781,17 +65779,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65856,17 +65854,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -65931,17 +65929,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66014,17 +66012,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66099,17 +66097,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66183,17 +66181,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66247,7 +66245,7 @@
             "tx-expand-truncated"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-opacity--height-combination",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-opacity--height-combination",
             "references/animate-ui.md#drop-in-primitives"
           ]
         }
@@ -66256,17 +66254,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66327,17 +66325,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66388,7 +66386,7 @@
             "tx-view-timeline-words"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#image-reveals-on-scroll",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#image-reveals-on-scroll",
             "references/animate-ui.md#entrances-and-scroll-reveals"
           ]
         }
@@ -66397,17 +66395,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66469,17 +66467,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66538,17 +66536,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66616,17 +66614,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66693,17 +66691,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66758,7 +66756,7 @@
           ],
           "guides": [
             "references/mobile-web.md#8-hover-only-affordances",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states"
           ]
         }
       },
@@ -66766,17 +66764,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66837,7 +66835,7 @@
             "catalog-ui-button-push-3d"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#buttons-must-feel-responsive",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#buttons-must-feel-responsive",
             "references/mobile-web.md#4-tap-latency-and-touch-action",
             "references/animate-ui.md#press-and-button-feedback"
           ]
@@ -66847,17 +66845,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66903,7 +66901,7 @@
             "long-press-progress"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#hold-to-delete-pattern"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#hold-to-delete-pattern"
           ]
         }
       },
@@ -66911,17 +66909,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -66979,7 +66977,7 @@
             "bottom-sheet-drag"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#pointer-capture-for-drag"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#pointer-capture-for-drag"
           ]
         }
       },
@@ -66987,17 +66985,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67054,17 +67052,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67118,7 +67116,7 @@
             "ui-toast"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
           ]
         }
       },
@@ -67126,17 +67124,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67196,7 +67194,7 @@
             "catalog-ui-button-elastic-drag"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#damping-at-boundaries",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#damping-at-boundaries",
             "references/mobile-web.md#5-overscroll-and-pull-to-refresh"
           ]
         }
@@ -67205,17 +67203,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67277,17 +67275,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67348,17 +67346,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67416,7 +67414,7 @@
           ],
           "guides": [
             "references/ui-transition-rules.md#tr-05--project-timing-and-easing-govern-the-whole-change",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use",
             "references/motion-spec.md#easing-and-spatial-behavior"
           ]
         }
@@ -67425,17 +67423,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67489,7 +67487,7 @@
             "smooth-arrival"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
           ]
         }
       },
@@ -67497,17 +67495,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67558,7 +67556,7 @@
             "e-inback"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
           ]
         }
       },
@@ -67566,17 +67564,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67629,7 +67627,7 @@
             "slowinout"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
           ]
         }
       },
@@ -67637,17 +67635,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67705,17 +67703,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67776,17 +67774,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67844,17 +67842,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67911,8 +67909,8 @@
             "switch-state-spring"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-animations",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-animations",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -67920,17 +67918,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -67983,7 +67981,7 @@
             "s-molasses"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -67991,17 +67989,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68054,7 +68052,7 @@
             "s-wobbly"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -68062,17 +68060,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68126,7 +68124,7 @@
             "timing-weight"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -68134,17 +68132,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68209,7 +68207,7 @@
             "e-outback"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -68217,17 +68215,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68274,7 +68272,7 @@
             "s-budget"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
           ]
         }
       },
@@ -68282,17 +68280,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68353,7 +68351,7 @@
             "s-projectile"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
           ]
         }
       },
@@ -68361,17 +68359,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68423,7 +68421,7 @@
             "tx-scroll-velocity-marquee"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage"
           ]
         }
       },
@@ -68431,17 +68429,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68495,7 +68493,7 @@
           ],
           "guides": [
             "references/ui-transition-rules.md#tr-06--the-newest-accepted-state-wins",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage",
             "references/motion-spec.md#state-machine-and-interruption"
           ]
         }
@@ -68504,17 +68502,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68574,17 +68572,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68642,17 +68640,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68711,17 +68709,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68777,17 +68775,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68854,17 +68852,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68922,17 +68920,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -68998,17 +68996,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69061,7 +69059,7 @@
             "tx-rack-focus"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-blur-to-mask-imperfect-transitions"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-blur-to-mask-imperfect-transitions"
           ]
         }
       },
@@ -69069,17 +69067,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69139,8 +69137,8 @@
             "tx-scroll-clip-write"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-inset-shape"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-inset-shape"
           ]
         }
       },
@@ -69148,17 +69146,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69225,17 +69223,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69282,7 +69280,7 @@
           "primitives": [],
           "recipes": [],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#comparison-sliders"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#comparison-sliders"
           ]
         }
       },
@@ -69290,17 +69288,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69367,17 +69365,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69444,17 +69442,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69509,17 +69507,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69588,17 +69586,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69650,17 +69648,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69726,17 +69724,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69795,17 +69793,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69862,17 +69860,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69928,17 +69926,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -69993,7 +69991,7 @@
           "guides": [
             "references/animation-opportunity-and-review.md#5-compositor-cost",
             "references/animation-opportunity-and-review.md#property-tiers",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
           ]
         }
       },
@@ -70001,17 +69999,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70068,17 +70066,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70133,7 +70131,7 @@
           "guides": [
             "references/animation-opportunity-and-review.md#property-tiers",
             "references/animation-opportunity-and-review.md#rules",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
           ]
         }
       },
@@ -70141,17 +70139,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70203,7 +70201,7 @@
           ],
           "guides": [
             "references/ui-transition-rules.md#tr-01--motion-communicates-an-actual-change",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#2-what-is-the-purpose",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#2-what-is-the-purpose",
             "references/animation-opportunity-and-review.md#1-opportunity-screen-before-implementation"
           ]
         }
@@ -70212,17 +70210,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70281,17 +70279,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70351,17 +70349,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70424,17 +70422,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70485,7 +70483,7 @@
             "skeleton-resolve"
           ],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#perceived-performance"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#perceived-performance"
           ]
         }
       },
@@ -70493,17 +70491,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70551,7 +70549,7 @@
           "primitives": [],
           "recipes": [],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#1-should-this-animate-at-all",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#1-should-this-animate-at-all",
             "references/animation-opportunity-and-review.md#6-subtract-pass"
           ]
         }
@@ -70560,17 +70558,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70637,17 +70635,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70695,8 +70693,8 @@
           "primitives": [],
           "recipes": [],
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#motion-hardware-acceleration-caveat",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#motion-hardware-acceleration-caveat",
             "references/animation-opportunity-and-review.md#property-tiers"
           ]
         }
@@ -70705,17 +70703,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70760,7 +70758,7 @@
           "recipes": [],
           "guides": [
             "references/ui-transition-rules.md#tr-09--reduced-motion-preserves-the-result",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#prefers-reduced-motion",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#prefers-reduced-motion",
             "references/motion-spec.md#accessibility-and-reduced-motion",
             "references/animate-ui.md#reduced-motion"
           ]
@@ -70770,17 +70768,17 @@
         "source": "emilkowalski/skills animation-vocabulary glossary",
         "license": "MIT",
         "url": "https://github.com/emilkowalski/skills",
-        "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+        "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
         "attribution": "Term and definition quoted verbatim from skills/animation-vocabulary/SKILL.md; aliases, close-term notes and local links are this repository's."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE"
+          "https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant at revision f2a50de0df80919bea4a498af1c7d2b38bce5ebf; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
+      "licenseScope": "Explicit MIT grant at revision 8191efe18fc813cc77854c0b7dc10960d18130fa; covers the quoted term and definition. Aliases, close-term notes and local links are project-owned.",
       "webRanking": false
     },
     {
@@ -70831,7 +70829,7 @@
         ],
         "sources": {
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
           ],
           "upstream": [
             {
@@ -70895,7 +70893,7 @@
         ],
         "sources": {
           "guides": [
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states",
             "references/mobile-web.md#8-hover-only-affordances"
           ],
           "upstream": [
@@ -70969,7 +70967,7 @@
         "sources": {
           "guides": [
             "references/ui-transition-rules.md#tr-04--entrance-and-exit-have-one-coordination-owner",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations"
           ],
           "upstream": []
         }

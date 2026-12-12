@@ -19,5 +19,6 @@ Steps:
 2. Run `designer-pipeline composition capture --url <page> --output .design-pipeline/foundations`, then `designer-pipeline verify composition --image .design-pipeline/foundations/screenshot.png --elements .design-pipeline/foundations/elements.json --profile ui`. Its `flat-hierarchy`, `no-focal-point`, `off-balance`, `alignment-near-miss`, `clutter` and `type-scale-sprawl` warnings are measured prompts, not verdicts.
 3. Judge what no check reads with `designer-pipeline skill --reference design-review-dimensions --section dimensions` (hierarchy, craft, function) and, for density, `--reference craft-density-and-review-loop --section 2-craft-density`. Label each such line judged.
 4. Report the scorecard: per fundamental the measured values (ratios, px, counts) and the judged line, then the fix list. A passing check is not visual acceptance.
+5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

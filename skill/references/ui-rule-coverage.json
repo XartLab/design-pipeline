@@ -1666,7 +1666,7 @@
           "status": "local",
           "targets": [
             "references/animation-opportunity-and-review.md#rules",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-animations-beat-js-under-load"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-animations-beat-js-under-load"
           ]
         },
         {
@@ -1819,7 +1819,7 @@
           "status": "local",
           "targets": [
             "references/animation-opportunity-and-review.md#rules",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-variables-are-inheritable"
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-variables-are-inheritable"
           ]
         },
         {

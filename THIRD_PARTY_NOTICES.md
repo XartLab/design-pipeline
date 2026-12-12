@@ -771,16 +771,16 @@ credited upstream to Michael Nowak; none of his footage is included. fframes, Sk
 LLVM and the Rust and Python dependencies are not bundled or installed; the README demo video is
 a release asset and is not mirrored. The template's native Windows render and WSL are unverified.
 
-## emilkowalski/skills (emil-design-eng)
+## emilkowalski/skills (emil-skills)
 
-The byte-preserved scoped snapshot under `skill/vendor/emil-design-eng/upstream/` is from
+The byte-preserved snapshot under `skill/vendor/emil-skills/upstream/` is from
 https://github.com/emilkowalski/skills at reviewed commit
-`f2a50de0df80919bea4a498af1c7d2b38bce5ebf` (reviewed 2026-12-06).
-Only `skills/emil-design-eng/**` and the root `LICENSE` are retained (2 files); sibling skills,
-the repository README and other root files are excluded.
+`8191efe18fc813cc77854c0b7dc10960d18130fa` (reviewed 2026-12-12).
+Every `skills/<folder>/**` (22 skills), the root `LICENSE`, `README.md`, `ui-cheatsheet.md` and
+`performance-cheatsheet.md` are retained (36 files); other root files are excluded.
 
 MIT, Copyright (c) 2026 Emil Kowalski. The complete original license is
-`skill/vendor/emil-design-eng/upstream/LICENSE`. `skill/vendor/emil-design-eng/manifest.json`
+`skill/vendor/emil-skills/upstream/LICENSE`. `skill/vendor/emil-skills/manifest.json`
 records the scoped original Git blobs and hashes.
 
 The motion vocabulary (`skill/references/motion-vocabulary.json`, its generated

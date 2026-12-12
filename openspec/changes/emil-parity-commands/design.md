@@ -9,3 +9,4 @@
 6. **No parallel structures.** New guidance goes into an existing guide when one owns the topic; a new guide gets a `package-resources.json` line and a capability-routing row.
 7. **Light first.** A command's first step is the lightest that answers; heavier tools only when the light one cannot.
 8. **Ablation** stays `not yet` until task 6 measures it.
+9. **Taste from his own docs.** The 22 public skills and two cheatsheets ship in `skill/vendor/emil-skills/` (MIT, tracked upstream). A counterpart's judged items are judged against its own skill (or the UI or performance cheatsheet for course skills); a measured result still wins, and a disagreement is reported. Course skills with no public text and no cheatsheet are discussed with the owner rather than guessed.

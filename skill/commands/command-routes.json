@@ -600,6 +600,17 @@
         "思维方式"
       ],
       "example": "borrow how a practitioner thinks about this"
+    },
+    "swift": {
+      "keywords": [
+        "swift",
+        "swiftui",
+        "ios app code",
+        "native ios code",
+        "写 swift",
+        "苹果原生代码"
+      ],
+      "example": "Write this settings screen in SwiftUI"
     }
   }
 }
