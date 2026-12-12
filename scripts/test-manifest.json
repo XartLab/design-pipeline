@@ -1,6 +1,7 @@
 {
   "schema": "design-pipeline.test-manifest.v1",
   "tests": [
+    "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
     "font-catalog.test.cjs",

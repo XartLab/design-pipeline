@@ -342,7 +342,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 - [功能详解](docs/features.md)：每项能力的说明与命令。
 - [Agent 入口 `skill/SKILL.md`](skill/SKILL.md)：Agent 读到的路由表。
 - [模板库指南](skill/references/template-bank.md)：模板、风格包、`template check` 与 `template distill`。
-- [维护者指南](docs/maintainers.md)：OpenSpec、仓库布局、维护命令与发布标准；贡献流程见 [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md)。
+- [贡献流程](.github/CONTRIBUTING.md)：OpenSpec、维护命令与发布标准。
 - [文档索引](docs/README.md)、[术语表](docs/GLOSSARY.md)、[更新日志](CHANGELOG.md)。
 
 ## 同生态项目
