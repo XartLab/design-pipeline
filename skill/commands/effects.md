@@ -19,5 +19,6 @@ Steps:
 2. Choose effects by what they must say on screen, from `effect-catalog.json`; when a reference names a tool's effect ("AE Glow", "Resolve Halation"), find its catalog id in `translations`.
 3. Run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes <runtime or stack such as rive-runtime+wgpu>` and report the level of each effect.
 4. Record the effects with their parameters, the runtime and the levels in the change's motion.md. An effect that resolves to bake in a live, data-bound component goes to the user: drop it, change the stack, or accept the frozen version.
+5. For a component whose states follow data or input, write its interaction contract (`designer-pipeline skill --reference interaction-state-contract --list`) with each transition's effects, and run `node <skill-root>/scripts/check-component-states.cjs --matrix <matrix>`: it reports each transition's effect level and blocks an effect that bakes on a data-driven state.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

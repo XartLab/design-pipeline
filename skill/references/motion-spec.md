@@ -92,6 +92,10 @@ particle count, and mobile fallback.
 
 ## State Machine And Interruption
 
+For a component whose states follow data or input, this table is generated from its interaction
+contract (`references/interaction-state-contract.md`): `node <skill-root>/scripts/check-component-states.cjs
+--matrix <interaction-state-matrix> --motion-table`. Edit the contract, not the rows.
+
 | State | Event | Guard | Next state | Running tracks cancelled / preserved | Focus behavior |
 | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |
@@ -130,7 +134,7 @@ layout, blur, filters, masks, Canvas, or WebGL require an explicit performance r
 
 | Primitive / track | Adapter | Capability | Degradation | Cleanup owner |
 | --- | --- | --- | --- | --- |
-|  | CSS / WAAPI / Anime.js / GSAP / PixiJS / Phaser / Three.js / Babylon.js / PlayCanvas / custom | supported / degraded / unsupported |  |  |
+|  | `adapter-registry.json` id (`dom-css-waapi`, `pixijs-v8`, `rive-runtime`, `lottie-thorvg`, `threejs`...) | supported / degraded / unsupported |  |  |
 
 Do not add multiple animation runtimes without distinct, non-overlapping ownership. If an adapter is
 degraded, document which semantic property changes and why the result remains acceptable.

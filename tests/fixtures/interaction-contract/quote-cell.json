@@ -1,0 +1,74 @@
+{
+  "schema": "design-pipeline.interaction-state-matrix.v2",
+  "entries": [
+    {
+      "id": "quote-cell",
+      "component": "QuoteCell",
+      "inputs": ["pointer", "keyboard", "touch"],
+      "viewports": ["mobile", "desktop"],
+      "reducedMotion": "every transition runs at 0 ms; states and geometry are unchanged",
+      "states": {
+        "default": { "covered": true, "evidence": ["captures/quote-cell/flat.png"] },
+        "loading": { "applicable": false, "reason": "the cell renders only once a quote exists" },
+        "empty": { "applicable": false, "reason": "a quote cell is never empty" },
+        "partial": { "applicable": false, "reason": "price and status arrive together" },
+        "error": { "applicable": false, "reason": "feed errors are shown by the panel, not the cell" },
+        "offline": { "applicable": false, "reason": "the panel owns connectivity" },
+        "permission-denied": { "applicable": false, "reason": "quotes need no permission" },
+        "disabled": { "applicable": true, "covered": true, "evidence": ["captures/quote-cell/halted.png"] },
+        "overflow": { "applicable": false, "reason": "the price column is fixed-width with tabular numerals" },
+        "long-content": { "applicable": true, "covered": true, "evidence": ["captures/quote-cell/name-24.png"] },
+        "responsive-collapse": { "applicable": false, "reason": "one cell, no collapse" },
+        "focus": { "applicable": true, "covered": true, "evidence": ["captures/quote-cell/focus.png"] },
+        "pressed": { "applicable": true, "covered": true, "evidence": ["captures/quote-cell/pressed.png"] },
+        "reduced-motion": { "applicable": true, "covered": true, "evidence": ["captures/quote-cell/reduced.png"] }
+      },
+      "contract": {
+        "runtime": "dom-css-waapi",
+        "tokens": { "dur-tick": 80, "dur-hover": 120, "dur-snappy": 160, "show-after": 300, "min-visible": 500 },
+        "data": [
+          { "name": "price", "type": "number", "min": 0, "max": 1000000, "rateHz": 10, "worst": [0.00000001, 123.45678912] },
+          { "name": "status", "type": "enum", "values": ["trading", "limit-up", "limit-down", "halted"], "rateHz": 1 },
+          { "name": "name", "type": "string", "maxLength": 24 }
+        ],
+        "layers": [
+          {
+            "id": "market",
+            "initial": "flat",
+            "states": [
+              { "id": "up", "when": { "all": [{ "field": "status", "op": "eq", "value": "trading" }, { "field": "price", "conv": "delta", "op": "gt", "value": 0 }] } },
+              { "id": "down", "when": { "all": [{ "field": "status", "op": "eq", "value": "trading" }, { "field": "price", "conv": "delta", "op": "lt", "value": 0 }] } },
+              { "id": "flat", "when": { "all": [{ "field": "status", "op": "eq", "value": "trading" }, { "field": "price", "conv": "delta", "op": "eq", "value": 0 }] } },
+              { "id": "limit-up", "when": { "field": "status", "op": "eq", "value": "limit-up" } },
+              { "id": "limit-down", "when": { "field": "status", "op": "eq", "value": "limit-down" } },
+              { "id": "halted", "covers": "disabled", "when": { "field": "status", "op": "eq", "value": "halted" } }
+            ]
+          },
+          {
+            "id": "pointer",
+            "initial": "idle",
+            "states": [{ "id": "idle" }, { "id": "hover", "covers": "focus" }, { "id": "pressed" }]
+          }
+        ],
+        "transitions": [
+          { "from": "*", "to": "up", "motion": { "token": "dur-tick" }, "interrupt": "retarget", "effects": ["glow"] },
+          { "from": "*", "to": "down", "motion": { "token": "dur-tick" }, "interrupt": "retarget", "effects": ["glow"] },
+          { "from": "*", "to": "flat", "motion": { "token": "dur-tick" }, "interrupt": "retarget" },
+          { "from": "*", "to": "limit-up", "motion": { "token": "dur-snappy" }, "interrupt": "retarget" },
+          { "from": "*", "to": "limit-down", "motion": { "token": "dur-snappy" }, "interrupt": "retarget" },
+          { "from": "*", "to": "halted", "motion": { "token": "dur-snappy" }, "interrupt": "retarget" },
+          { "from": "idle", "to": "hover", "on": "pointerenter", "motion": { "token": "dur-hover" }, "interrupt": "reverse" },
+          { "from": "hover", "to": "idle", "on": "pointerleave", "motion": { "token": "dur-hover" }, "interrupt": "reverse" },
+          { "from": "hover", "to": "pressed", "on": "pointerdown", "motion": { "ms": 0, "reason": "the press is the first frame" }, "interrupt": "finish" },
+          { "from": "pressed", "to": "hover", "on": "pointerup", "motion": { "token": "dur-hover" }, "interrupt": "reverse" }
+        ],
+        "outputs": [{ "name": "selected", "type": "trigger", "emit": [{ "enter": "pressed" }] }],
+        "invariants": {
+          "geometry": [{ "states": ["up", "down", "flat", "limit-up", "limit-down", "halted"], "keep": ["width", "height"] }],
+          "reversible": [{ "from": "idle", "to": "hover" }],
+          "press": [{ "state": "pressed", "channels": ["translate", "box-shadow"] }]
+        }
+      }
+    }
+  ]
+}
