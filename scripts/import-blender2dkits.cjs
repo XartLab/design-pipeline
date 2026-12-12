@@ -7,6 +7,14 @@ const path = require("node:path");
 
 const repoRoot = path.resolve(__dirname, "..");
 const OUTPUT = path.join(repoRoot, "skill", "references", "effect-catalog.json");
+const EDITORIAL_OUTPUT = path.join(repoRoot, "skill", "references", "editorial-motion.json");
+const PACK = "packs/editorial-motion/editorial_motion";
+const SLOTS = {
+  onset: "drivers", beat_frame: "drivers", crop: "structure", contrast: "drivers", overlap: "structure", patch: "source",
+  stroke: "drivers", rule: "source", focus: "drivers", hold: "drivers", wipe: "structure", track: "drivers", oval: "source",
+  arc: "source", repeat: "structure", displace: "effects", cut: "drivers", sky: "source", bend: "drivers", project: "structure",
+  shadow: "source", settle: "drivers",
+};
 const INTERNAL = new Set(["adjustment_in", "adjustment_mix"]);
 const SOURCES = { "After Effects": "ae", Fusion: "fusion", "DaVinci Resolve OpenFX": "resolve" };
 const ROUTES = { "工具包": "kit", "原生": "native", "自写": "custom", kit: "kit", native: "native", custom: "custom" };
@@ -113,6 +121,26 @@ function parseTranslations(translateMd, effectIds) {
   return translations;
 }
 
+function buildEditorial(readJson, revision) {
+  const library = readJson(`${PACK}/techniques.json`);
+  const study = readJson(`${PACK}/all-these-nights.json`);
+  for (const [id, primitive] of Object.entries(library.primitives)) {
+    if (!SLOTS[id]) throw new Error(`editorial primitive ${id} has no scene-contract slot`);
+    primitive.slot = SLOTS[id];
+  }
+  return {
+    schema: "design-pipeline.editorial-motion.v1",
+    source: {
+      repo: "https://github.com/2233admin/blender-2d-kits-beta",
+      revision,
+      files: [`blender2dkits/${PACK}/techniques.json`, `blender2dkits/${PACK}/all-these-nights.json`, `blender2dkits/${PACK}/schema.json`],
+    },
+    library,
+    studies: [study],
+    upstreamSchema: readJson(`${PACK}/schema.json`),
+  };
+}
+
 function main() {
   const checkout = process.argv[2];
   if (!checkout) {
@@ -136,9 +164,11 @@ function main() {
     translations,
   };
   fs.writeFileSync(OUTPUT, `${JSON.stringify(catalog, null, 2)}\n`);
-  console.log(`effects ${effects.length}, translations ${translations.length}, revision ${revision.slice(0, 7)}`);
+  const editorial = buildEditorial((rel) => JSON.parse(read(rel)), revision);
+  fs.writeFileSync(EDITORIAL_OUTPUT, `${JSON.stringify(editorial, null, 2)}\n`);
+  console.log(`effects ${effects.length}, translations ${translations.length}, methods ${Object.keys(editorial.library.methods).length}, revision ${revision.slice(0, 7)}`);
 }
 
 if (require.main === module) main();
 
-module.exports = { parseEffects, parseParams, parseTranslations };
+module.exports = { SLOTS, buildEditorial, parseEffects, parseParams, parseTranslations };

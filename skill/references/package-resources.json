@@ -1581,6 +1581,9 @@
     "scripts/effect-runtime.cjs",
     "references/layer-scene-contract.md",
     "references/interaction-state-contract.md",
-    "scripts/interaction-contract-core.cjs"
+    "scripts/interaction-contract-core.cjs",
+    "references/visual-library.md",
+    "references/editorial-motion.json",
+    "references/visual-kits.json"
   ]
 }
