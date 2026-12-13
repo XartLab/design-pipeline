@@ -1462,7 +1462,8 @@ test("raising completed ui work to full asks for the OpenSpec change before it i
     decide(dir, { by: "owner", stage: "intake", verdict: "accept", answer: "Need: a settings page.\nAudience: admins.\nScene: desktop.\nTone: calm.\nUnstated: nothing risky.\nI'll make several real directions for you to see." });
     fs.writeFileSync(path.join(dir, "direction-preview.json"), JSON.stringify({ schema: "design-pipeline.direction-preview.v1", changeId: path.basename(dir), applicability: { status: "waived", reason: "established-surface" }, comparison: null, directions: [], decision: { status: "waived", selectedDirectionId: null, rationale: "The surface already has its direction." } }));
     decide(dir, { by: "owner", stage: "concept", choice: "waived", answer: "Keep the existing look" });
-    decide(dir, { by: "agent", stage: "deliver", answer: "settings page in index.html, checked" });
+    fs.writeFileSync(path.join(dir, "index.html"), "<main>Settings</main>");
+    decide(dir, { by: "agent", stage: "deliver", answer: "settings page in index.html, checked", files: ["index.html"] });
     decide(dir, { by: "owner", stage: "review", verdict: "accept" });
   };
   const standard = tmp();

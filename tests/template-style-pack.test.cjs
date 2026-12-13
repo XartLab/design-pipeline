@@ -465,7 +465,7 @@ test("each text run's own colour is measured, page errors and empty pages are fi
   fs.writeFileSync(path.join(root, "blank.html"), `<!doctype html><html data-no-text><body style="margin:0;width:400px;height:200px;background:#D10E1F"></body></html>`);
   assert.equal((await pageCheck.checkPage({ file: path.join(root, "blank.html"), ...opts })).status, "passed");
   // a page that navigates away is not measured: the kernel reports CHECK_FAILED (KERNEL_FAILED in the CLI)
-  fs.writeFileSync(path.join(root, "away.html"), `<!doctype html><html><body style="margin:0;width:400px;height:200px"><div data-chk="t" style="font:40px sans-serif">OK</div><script>setTimeout(() => { location.href = "about:blank"; }, 300)</script></body></html>`);
+  fs.writeFileSync(path.join(root, "away.html"), `<!doctype html><html><body style="margin:0;width:400px;height:200px"><div data-chk="t" style="font:40px sans-serif">OK</div><script>setTimeout(() => { location.href = "about:blank"; }, 50)</script></body></html>`);
   const away = cli(root, "template", "check", "away.html", "--chrome", BROWSER.chrome, "--puppeteer-module", BROWSER.puppeteerModule);
   assert.equal(away.status, 1, JSON.stringify(away.payload));
   assert.equal(away.payload.error.code, "KERNEL_FAILED");

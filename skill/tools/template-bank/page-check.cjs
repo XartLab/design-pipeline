@@ -631,6 +631,11 @@ async function checkPage({ file, chrome, puppeteerModule, browser: shared = null
       for (const unit of members) {
         const ink = diffMask(shots.get(unit)[0], shots.get(unit)[1], { ...unit.region, x: 0, y: 0 }, rules.inkThreshold);
         ink.region = unit.region;
+        // Keep the shape threshold for geometry. In the isolation pass Chromium can
+        // rasterize edges on a different background. Count a faint edge as present
+        // only when the same pixel still responds to the black/white paint swap.
+        unit.visibleInk = diffMask(shots.get(unit)[0], shots.get(unit)[1], { ...unit.region, x: 0, y: 0 }, Math.max(1, Math.floor(rules.inkThreshold / 2)));
+        unit.visibleInk.region = unit.region;
         unit.ink = ink.count ? ink : null;
         unit.inkBox = ink.count >= 4 ? maskBox(ink) : null;
       }
@@ -712,7 +717,7 @@ async function checkPage({ file, chrome, puppeteerModule, browser: shared = null
       const e = unit.expected;
       for (let y = 0; y < e.region.h; y += 1) for (let x = 0; x < e.region.w; x += 1) {
         if (!e.mask[y * e.region.w + x]) continue;
-        if (unit.ink && at(unit.ink, x + e.region.x, y + e.region.y)) kept += 1; else if (!probe) probe = [x + e.region.x, y + e.region.y];
+        if (unit.visibleInk && at(unit.visibleInk, x + e.region.x, y + e.region.y)) kept += 1; else if (!probe) probe = [x + e.region.x, y + e.region.y];
       }
       const lost = 1 - kept / e.count;
       if (lost > rules.occludedMaxShare && e.count - kept >= rules.occludedMinPx) {

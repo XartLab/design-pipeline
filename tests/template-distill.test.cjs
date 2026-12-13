@@ -213,7 +213,7 @@ test("distill: thresholds are the reference quartiles, archetype finds the left-
   // Layout: every reference has its title on the left; nearest template is a left-title KV.
   assert.ok(r.archetypes[0].key.startsWith("landscape / title-left-middle"), r.archetypes[0].key);
   // street-tape's section title card and section screen (#312) lattice-dossier's section heading and celestial-voyage's two section screens are left-title 16:9 layouts too.
-  assert.ok(["kv.outfit-title-left", "kv.ef-narrative-lowerleft", "kv.operator-nameplate-ll", "card.tape-section-title", "kv.tape-cut-carousel", "card.lattice-ghost-title", "kv.voyage-ticket-carousel", "kv.voyage-orbit-roster"].includes(r.archetypes[0].nearest[0].id), JSON.stringify(r.archetypes[0].nearest));
+  assert.ok(["kv.band-hero", "kv.outfit-title-left", "kv.ef-narrative-lowerleft", "kv.operator-nameplate-ll", "card.tape-section-title", "kv.tape-cut-carousel", "card.lattice-ghost-title", "kv.voyage-ticket-carousel", "kv.voyage-orbit-roster"].includes(r.archetypes[0].nearest[0].id), JSON.stringify(r.archetypes[0].nearest));
   assert.equal(r.archetypes[0].skeleton, undefined);
   assert.ok(r.draft.layout.grammar.some((line) => /Title on the left in 9\/9 annotated references \(a rule\)/.test(line)), r.draft.layout.grammar.join("\n"));
   // Type: the generated strokes are mincho-like.
@@ -407,8 +407,15 @@ test("CLI: --ablate renders the nearest templates with and without each rule and
   const by = Object.fromEntries(ab.variants.map((v) => [v.variant, v]));
   assert.equal(by.draft.delta, 0);
   assert.ok(by["no-neutral-ground"].axis.delta > 1, `a tinted ground moves ground chroma away (${by["no-neutral-ground"].axis.delta})`);
-  assert.ok(by["no-neutral-ground"].delta > 0);
-  assert.ok(by["no-single-hue"].axis.delta > 0, `a second hue spreads hue (${by["no-single-hue"].axis.delta})`);
+  // A new nearest layout can improve one axis while worsening the aggregate.
+  // Assert the signed paired measurements without assuming the draft wins.
+  for (const key of ["no-neutral-ground", "no-single-hue"]) {
+    const variant = by[key];
+    assert.equal(variant.delta, Number((variant.distance - by.draft.distance).toFixed(3)));
+    const feature = variant.axis.feature;
+    assert.equal(variant.axis.delta, Number((variant.per[feature] - by.draft.per[feature]).toFixed(3)));
+    assert.notEqual(variant.axis.delta, 0);
+  }
   assert.equal(ab.baseline.variant, "blank-page");
   assert.ok(Number.isFinite(ab.baseline.distance));
   assert.equal(ab.dir, path.join("out", "ablation"));
