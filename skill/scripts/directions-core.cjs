@@ -222,13 +222,13 @@ function directionFindings(root, receipt, options = {}) {
 function thumbsFindings(root, receipt, cards, add) {
   const thumbs = receipt.thumbs;
   if (!thumbs || typeof thumbs !== "object") {
-    add("thumbs-missing", "No thumbnail board is recorded.", "Write direction-previews/thumbs.html with six cells (one data-card-id per card, about 480x300 each), capture it with `composition capture`, and record thumbs {html, png} with their sha256.");
+    add("thumbs-missing", "No thumbnail board is recorded.", "Run `direction board --change-root <dir>`: it writes direction-previews/thumbs.html (one data-card-id cell per card, its `screen` page or its version scaled to 480 wide), captures it and records thumbs {html, png} with their sha256.");
     return;
   }
   const html = artifactProblem(root, thumbs.html, "thumbs.html", [".html"]);
   const png = artifactProblem(root, thumbs.png, "thumbs capture", [".png"]);
-  if (html) add("thumbs-file-missing", `${html}.`, "Write direction-previews/thumbs.html and record its sha256.");
-  if (png) add("thumbs-capture-missing", `${png}.`, "Capture thumbs.html with `composition capture --composition direction-previews/thumbs.html --output direction-previews/thumbs --width 1500 --height 700` and record direction-previews/thumbs/screenshot.png.");
+  if (html) add("thumbs-file-missing", `${html}.`, "Run `direction board --change-root <dir>`, which writes direction-previews/thumbs.html and records its sha256.");
+  if (png) add("thumbs-capture-missing", `${png}.`, "Run `direction board --change-root <dir>`, which captures thumbs.html to direction-previews/thumbs/screenshot.png and records it.");
   if (!html) {
     const markup = fs.readFileSync(resolveInside(root, thumbs.html.path, "thumbs.html", { scope: SCOPE }), "utf8");
     const missing = cards.map((card) => card?.id).filter((id) => text(id) && !new RegExp(`data-card-id\\s*=\\s*["']${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']`).test(markup));
