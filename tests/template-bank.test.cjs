@@ -41,7 +41,7 @@ const rules = (report) => report.findings.map((finding) => `${finding.rule}:${fi
 test("every layout template renders at each listed size with its default slots and passes check", () => {
   // Screen components (kind "component") draw no copy; tests/template-components.test.cjs covers them.
   const ids = bank.templateIds().filter((id) => !bank.isComponent(bank.loadManifest(id)));
-  assert.equal(ids.length, 78);
+  assert.equal(ids.length, 106);
   for (const id of ids) {
     const manifest = bank.loadManifest(id);
     assert.ok(manifest.sizes.includes(`${manifest.canvas.width}x${manifest.canvas.height}`), `${id} lists its canvas size`);
@@ -316,7 +316,7 @@ test("template list filters by family and image slots embed files", (t) => {
   const root = tempRoot(t);
   const listed = cli(root, "template", "list", "--family", "kv");
   assert.equal(listed.status, 0);
-  assert.deepEqual(listed.payload.templates.map((item) => item.family), Array(13).fill("kv"));
+  assert.deepEqual(listed.payload.templates.map((item) => item.family), Array(14).fill("kv"));
   assert.ok(listed.payload.templates.every((item) => item.slots.length && item.sizes.length));
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   fs.writeFileSync(path.join(root, "figure.png"), png);
