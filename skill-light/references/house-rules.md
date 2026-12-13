@@ -51,6 +51,12 @@ Upstream skills link to each other as `../<skill>/SKILL.md`. In this package eve
 - Upstream tracking and text-wrapping advice is written for Latin text; apply it to Latin strings only.
 - Test with real long, short and mixed Chinese/Latin strings (`break-ui` adds non-Latin cases).
 
+## Reproduce the reported failure
+
+- For an interrupted transition, use a safe local fixture or demo account. Reverse the action during travel, then repeat quickly. Check that input takes effect immediately, the next frame continues from the visible position and the final state matches the last intent. Test a one-way control with its actual return action. Report missing observations explicitly.
+- For layout shift, start with the affected surface and state. Compare a cold load and the reported interaction at narrow and wide sizes. Try a value crossing a digit boundary. Identify what changed above or beside the moving element and reserve the correct space. Check movement after input separately because CLS can exclude it.
+- Reproduce the same sequence after the fix. Keep broader audits and recordings proportional to the request. Use tools already available in the project.
+
 ## Check before done
 
 - Motion: play it. Capture frames or a recording at the real speed, then at reduced motion. A still

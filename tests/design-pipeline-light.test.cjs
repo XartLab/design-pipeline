@@ -64,14 +64,18 @@ test("every route row names exactly one vendored file that the light package shi
 
 test("every vendored web skill has a route, and the excluded skills are named in the house rules", () => {
   const routed = new Set(routeRows().map(row => row.match(/`vendor\/[^/]+\/upstream\/skills\/([^/]+)\//)?.[1]).filter(Boolean));
-  for (const skill of [...[
-  "animate", "animation-performance", "animation-vocabulary", "apple-design", "break-ui", "choreograph",
-  "find-animation-opportunities", "gestures", "improve-animations", "learn-taste", "mobile-native",
-  "pick-ui-library", "prototype", "remove-animations", "review-animations",
-], "emil-design-eng", "ui-perspective-shots"]) {
-    assert.ok(routed.has(skill), `no route for ${skill}`);
+  const excluded = new Set(["animate-expo", "ask-sonner", "write-swift", "ask-emil"]);
+  const upstream = resolvePackaged("vendor/emil-skills/upstream/skills");
+  const shipped = fs.readdirSync(upstream, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && fs.existsSync(path.join(upstream, entry.name, "UPSTREAM-SKILL.md")))
+    .map(entry => entry.name);
+  assert.ok(shipped.includes("interrupt-ui") && shipped.includes("fix-layout-shift"));
+  for (const skill of [...shipped, "ui-perspective-shots"]) {
+    if (excluded.has(skill)) {
+      assert.ok(houseRules.includes("`" + skill + "`"), skill);
+      assert.ok(!routed.has(skill), "excluded skill routed: " + skill);
+    } else assert.ok(routed.has(skill), "no route for " + skill);
   }
-  for (const excluded of ["animate-expo", "ask-sonner", "write-swift", "ask-emil"]) assert.ok(houseRules.includes(`\`${excluded}\``), excluded);
 });
 
 test("house rules set precedence, map upstream links and keep acceptance with the owner", () => {

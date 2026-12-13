@@ -10,7 +10,7 @@ const WINDOW_MS = 5000;
 const NEAR_MS = 150;
 const INSERT_MS = 500;
 
-// Any shift of 0.001 or more fails by default; pass maxCls 0.1 for Web Vitals' "good".
+// A session total of 0.001 or more fails by default; pass maxCls 0.1 for Web Vitals' "good".
 // Web Vitals CLS: the largest session window; a window ends after a 1 s gap or at 5 s long.
 function cls(shifts) {
   let best = 0, sum = 0, first = -Infinity, prev = -Infinity;
@@ -44,11 +44,13 @@ const FIX = {
 
 function analyzeWidth({ width, shifts, maxCls = MAX_CLS }) {
   const score = cls(shifts);
-  const list = shifts.filter((s) => !s.input && s.value >= 0.001).map((s) => {
+  // Apply the noise floor to the session. Preserve the small contributions when they add up.
+  const over = maxCls === 0 ? score >= 0.001 : score > maxCls;
+  const list = shifts.filter((s) => !s.input && s.value > 0 && (over || s.value >= 0.001)).map((s) => {
     const c = cause(s);
     return { t: Math.round(s.t), value: +s.value.toFixed(4), moved: (s.sources || []).map((x) => ({ element: x.sel, dy: Math.round(x.curr.y - x.prev.y), dx: Math.round(x.curr.x - x.prev.x) })), cause: c, fix: FIX[c.code] };
   });
-  return { width, cls: +score.toFixed(4), status: list.length && score > maxCls ? "failed" : "passed", shifts: list };
+  return { width, cls: +score.toFixed(4), status: over ? "failed" : "passed", shifts: list };
 }
 
 function report(widths, maxCls = MAX_CLS) {

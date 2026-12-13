@@ -98,7 +98,7 @@ function report(results) {
   const failed = results.filter((r) => r.status === "failed");
   return {
     schema: "design-pipeline.interrupt-report.v1",
-    status: failed.length ? "failed" : "passed",
+    status: failed.length ? "failed" : results.some(r => r.status === "passed") ? "passed" : "unmeasured",
     thresholds: { ratio: JUMP_RATIO, minPx: MIN_JUMP_PX, minOpacity: MIN_JUMP_OPACITY },
     counts: { targets: results.length, passed: results.filter((r) => r.status === "passed").length, failed: failed.length, static: results.filter((r) => r.status === "static").length, unmeasured: results.filter((r) => r.status === "unmeasured").length },
     results: results.map((r) => ({ ...r, findings: (r.findings || []).map((f) => ({ ...f, fix: FIX[f.code] })) })),
