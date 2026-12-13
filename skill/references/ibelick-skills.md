@@ -38,7 +38,10 @@ Each row has one of three dispositions:
 
 ## Execution boundary
 
-The pipeline runs none of these files. No command, gate, receipt or check depends on them.
+The pipeline runs none of these files, and no gate or receipt depends on them. One `next` step
+reads them: the replicate extract step names `measure.mjs` by its path, compares a taste canvas
+with the packaged `canvas/` files, and stops with a reinstall fix when a file it needs is missing
+([extract-taste output](#extract-taste-output)).
 
 An agent may run one file from the packaged copy:
 `vendor/ibelick-skills/upstream/skills/extract-taste/measure.mjs`. It uses Node built-ins only and
@@ -71,6 +74,13 @@ unless the user names another folder. An image reference is kept beside it as `s
 The canvas is direction input. It is not gate evidence, a receipt or Visual Acceptance. It does
 not replace the replicate workflow: for `--mode replicate`, `next` still has you run
 `reference extract` and complete `palette-evidence.json` from it.
+
+Replicate uses the skill directly ([workflow-web.md](workflow-web.md#extract)). For a live page, its
+extract step has you run `measure.mjs site` after `reference extract`. For an image, it has you run
+`measure.mjs image`. You write the draft `DESIGN.md` and `MOTION.md` from the measured values. A
+canvas is optional there. When one exists in `taste/<slug>/`, it must run on an unchanged copy of
+`canvas.js`, and its `index.html` must not be the unchanged example. The owner sees the canvas, and
+the extraction confirmation binds it. Editing, adding or removing a canvas asks the owner again.
 
 ## extract-taste from a video
 

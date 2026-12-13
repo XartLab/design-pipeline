@@ -1,12 +1,14 @@
 "use strict";
 
-// Replicate mode for ui and web (OpenSpec change replicate-extract-first): the reference is extracted
-// into a draft DESIGN.md and MOTION.md (and, at standard and full, the design-system package) before
-// anything is built, `next` runs the existing foundation and reference checks itself, and the owner
-// confirms what is borrowed. The confirmation stores the hashes of what it judged; the web description
-// approval, the web probe and delivery, and the ui delivery and review bind to them, so a later edit
-// reopens the confirmation instead of drifting past it. No new gate or receipt: this reuses
-// `foundation check`, `reference check`, the decision history and the evaluate-website-clone verdict.
+// Replicate mode for ui and web (OpenSpec change replicate-extract-first): the reference is measured and
+// extracted into a draft DESIGN.md and MOTION.md (and, at standard and full, the design-system package)
+// before anything is built, `next` runs the existing foundation and reference checks itself, and the
+// owner confirms what is borrowed. The confirmation stores the hashes of what it judged, an optional
+// taste canvas included (OpenSpec change replicate-taste-canvas); the web description approval, the
+// web probe and delivery, and the ui delivery and review bind to them, so a later edit reopens the
+// confirmation instead of drifting past it. No new gate or receipt: this reuses `foundation check`,
+// `reference check`, the decision history and the evaluate-website-clone verdict; the canvas rules
+// stay with the packaged extract-taste `measure.mjs check`, which the agent runs.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -19,23 +21,46 @@ const { cliCommand, shellPath, exists, reference, reason } = require("./shared.c
 const { addRule } = require("./rules.cjs");
 
 const EVIDENCE = "reference-evidence.json";
-// What a confirmation judges and what later stages bind to.
+// The fixed files a confirmation judges and later stages bind to; every taste canvas joins them.
 const BOUND = ["DESIGN.md", "MOTION.md", "reference.md", EVIDENCE];
 // A reference check that is only waiting for the graybox, the geometry or a pending source is
 // work-stage business; these block leaving the extract step.
 const EXTRACT_BLOCKERS = ["approval-pending", "approval-rejected", "video-analysis-incomplete"];
-const GUIDES = ["references/reference-spec.md", "references/design-synthesis.md", "references/design-system-package.md"];
+// The packaged extract-taste skill (OpenSpec change bundle-ibelick-skills), relative to the skill root.
+const TASTE_SKILL = "vendor/ibelick-skills/upstream/skills/extract-taste";
+const TASTE_GUIDE = `${TASTE_SKILL}/UPSTREAM-SKILL.md`;
+const GUIDES = ["references/reference-spec.md", "references/design-synthesis.md", "references/design-system-package.md", TASTE_GUIDE];
 const PREVIEWS = path.join(".design-pipeline", "design-system", "previews");
 const MANIFEST = "website-cloning.json";
 const CLONE_ROOTS = [["openspec", "changes"], [".openspec", "changes"], ["spec", "changes"], ["docs", "design"], ["design", "changes"]];
 
+const bytes = (root, rel) => {
+  try { return fs.readFileSync(path.join(root, rel)); } catch { return null; }
+};
 const fileHash = (root, rel) => {
-  try { return "sha256:" + sha256(fs.readFileSync(path.join(root, rel))); } catch { return null; }
+  const data = bytes(root, rel);
+  return data ? "sha256:" + sha256(data) : null;
 };
 const attempt = check => {
   try { return { result: check() }; } catch (error) { return { error: String(error?.message ?? error) }; }
 };
 const decideBase = root => `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage extract`;
+
+// A file of the packaged extract-taste skill. The extract step measures with it and the canvas checks
+// compare against it, so a missing one is a broken install, never a skipped check.
+function tasteFile(rel) {
+  const file = path.resolve(__dirname, "..", "..", TASTE_SKILL, rel);
+  if (!fs.existsSync(file)) fail("workflow", `the packaged extract-taste skill has no ${rel} (${file}). Fix: reinstall the design-pipeline skill so skill/${TASTE_SKILL}/ is complete; the replicate extract step measures the reference and checks taste canvases with it`);
+  return file;
+}
+const measureCommand = (verb, args) => `node ${shellPath(tasteFile("measure.mjs"))} ${verb} ${args}`;
+
+// Every taste canvas of the project: taste/<slug>/index.html, sorted by path.
+function canvases(root) {
+  let names;
+  try { names = fs.readdirSync(path.join(path.resolve(root), "taste")); } catch { return []; }
+  return names.map(name => `taste/${name}/index.html`).filter(rel => fs.statSync(path.join(root, rel), { throwIfNoEntry: false })?.isFile()).sort();
+}
 
 // --- the reference stage: web-appropriate, not the film one -----------------------------------------
 
@@ -122,14 +147,28 @@ function findings(state, root) {
     if (system.error) add("design-system-invalid", `The design-system package is invalid: ${system.error}`, "Repair the package (references/design-system-package.md), then run next again.");
     else if (system.result.status !== "ready") add(system.result.status === "synthesis-required" ? "design-system-missing" : "design-system-invalid", `The design-system package is ${system.result.status}: ${(system.result.findings || []).map(item => `${item.file}: ${item.message}`).join("; ")}`, `Write or repair the package from the reference (references/design-system-package.md), then run ${cliCommand()} design-system check --project-root ${shellPath(project)}.`);
   }
+  // A taste canvas is optional; one that exists is checked only by its bytes against the packaged
+  // files. Its rules belong to the packaged `measure.mjs check`, which the agent runs.
+  const pages = canvases(root);
+  if (pages.length) {
+    const script = fs.readFileSync(tasteFile("canvas/canvas.js"));
+    const template = fs.readFileSync(tasteFile("canvas/index.html"));
+    for (const page of pages) {
+      const folder = path.posix.dirname(page);
+      const copy = bytes(root, `${folder}/canvas.js`);
+      if (!copy?.equals(script)) add("taste-canvas-script-edited", copy ? `${folder}/canvas.js differs from the packaged extract-taste canvas.js, which a canvas copies and never edits.` : `${folder}/canvas.js is missing: a canvas runs on an unchanged copy of the packaged extract-taste canvas.js.`, `Copy ${shellPath(tasteFile("canvas/canvas.js"))} into ${folder}/ unchanged and keep the canvas's own work in ${page} (or delete ${folder}/ when no canvas is wanted), then run next again.`);
+      if (bytes(root, page)?.equals(template)) add("taste-canvas-template", `${page} is the packaged example canvas, unchanged: none of its values, rules or pieces come from the reference.`, `Replace the example values, header rules and templates with the reference's, as the packaged extract-taste skill says (${shellPath(tasteFile("UPSTREAM-SKILL.md"))}), then from the project root run ${measureCommand("check", `${page} <tmp>`)} until it exits 0; or delete ${folder}/ when no canvas is wanted.`);
+    }
+  }
   return out;
 }
 
 // --- the confirmation ------------------------------------------------------------------------------
 
 const extractions = state => (Array.isArray(state.decisions?.extractions) ? state.decisions.extractions : []);
-const currentInputs = root => Object.fromEntries(BOUND.map(rel => [rel, fileHash(root, rel)]));
-const changedFiles = (was, now) => BOUND.filter(rel => (was?.[rel] ?? null) !== (now[rel] ?? null));
+const currentInputs = root => Object.fromEntries([...BOUND, ...canvases(root)].map(rel => [rel, fileHash(root, rel)]));
+// A canvas added, edited or removed since counts as changed, as does one an older record never bound.
+const changedFiles = (was, now) => [...new Set([...Object.keys(now), ...Object.keys(was ?? {})])].filter(rel => (was?.[rel] ?? null) !== (now[rel] ?? null));
 
 const extractFinished = (state, root) => {
   const latest = extractions(state).at(-1);
@@ -156,20 +195,21 @@ const EXTRACT = {
       const clone = web ? ` If the reference is a live page, also initialize its website-clone change: node ${shellPath(path.resolve(__dirname, "..", "init-website-clone.cjs"))} --change-id <id> --url <page url> --project-root ${shellPath(project)} (it writes website-cloning.json with the protected invariants and allowed differences; next then consults the evaluator's verdict at probe and delivery; references/website-cloning.md).` : "";
       return {
         type: "run",
-        instruction: `Extract the reference into a draft design foundation before anything is built: DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`}. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md; then judge that draft against the reference and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
+        instruction: `Extract the reference before anything is built: measure it, then write the draft design foundation from the measured values. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md, and it stays the only source of palette-evidence.json. Then run ${measureCommand("site", "<page url> <tmp>")} (the packaged extract-taste measuring script, ${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): its digest and captures add what reference extract does not measure (letter spacing, radii, shadows, gradients, transitions and keyframes, the first screen's actions at rest and hovered, desktop and phone screenshots) and it writes no evidence file. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. For an image reference run ${measureCommand("image", "<file> <tmp>")} (the palette with its shares and the image under a labelled pixel grid to read sizes from) and ${measureCommand("pick", "<file> x,y")} for exact colours. Then write DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`} from those measurements: judge the measured draft against the reference, take each value from a measurement rather than by eye, and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. Optionally, when the task is to make something else in the reference's style rather than reproduce this page, or the owner wants to see the reference's elements rebuilt, build a taste canvas in taste/<slug>/ as that skill says and from the project root run ${measureCommand("check", "taste/<slug>/index.html <tmp>")} until it exits 0; the confirmation then binds it. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
         findings: missing,
         command: `${cliCommand()} foundation check --root ${shellPath(project)} --project-root ${shellPath(project)} --kind all`,
         measure,
         guides: GUIDES,
-        why: "The reference is extracted into DESIGN.md and MOTION.md first; the build follows them, not a template.",
+        why: "The reference is measured and extracted into DESIGN.md and MOTION.md first; the build follows them, not a template.",
       };
     }
     const latest = extractions(state).at(-1);
     const now = currentInputs(root);
+    const pages = canvases(root).map(rel => path.join(project, rel));
     if (latest?.verdict === "reject" && !changedFiles(latest.inputs, now).length) {
       return {
         type: "run",
-        instruction: `The owner rejected this extraction ("${latest.reason}"); it is now a rule. Revise DESIGN.md, MOTION.md and the design-system package for it, then run next again.`,
+        instruction: `The owner rejected this extraction ("${latest.reason}"); it is now a rule. Revise DESIGN.md, MOTION.md${pages.length ? ", the design-system package and the taste canvas" : " and the design-system package"} for it, then run next again.`,
         guides: GUIDES,
         why: "Nothing is built from an extraction the owner has not confirmed.",
       };
@@ -179,15 +219,15 @@ const EXTRACT = {
     return {
       type: "ask",
       ...(stale.length ? { first: `The owner confirmed an extraction at ${latest.at}, but ${stale.join(", ")} changed since; show them the current one and ask again:` } : latest?.verdict === "reject" ? { first: `The owner rejected the earlier extraction ("${latest.reason}"); it changed since. Show them the revision and ask again:` } : {}),
-      question: "Here is what I extracted from the reference: the design tokens, the motion language, and what is borrowed and what is not. Confirm it, or tell me what to change?",
-      show: [...["DESIGN.md", "MOTION.md", "reference.md"].map(rel => path.join(project, rel)), ...previews(root)],
+      question: `Here is what I extracted from the reference: ${pages.length ? "the taste canvas with its elements rebuilt in code, " : ""}the design tokens, the motion language, and what is borrowed and what is not. Confirm it, or tell me what to change?`,
+      show: [...["DESIGN.md", "MOTION.md", "reference.md"].map(rel => path.join(project, rel)), ...pages, ...previews(root)],
       tokens: tokenSummary(design),
       borrowed: sourceDecisions(design),
-      recommended: "Confirm only when the borrowed list is what you want carried over and the not-borrowed list keeps the reference's content and brand out; the tokens and previews are a draft to correct now, not later.",
-      instruction: "Show the design-system cover and previews when `show` lists them, summarise `tokens`, and read out `borrowed` (the Source Decisions section) as two lists: what is borrowed and what is not. Record only the owner's own words.",
+      recommended: `Confirm only when the borrowed list is what you want carried over and the not-borrowed list keeps the reference's content and brand out; the ${pages.length ? "canvas, " : ""}tokens and previews are a draft to correct now, not later.`,
+      instruction: `${pages.length ? "Open each taste canvas `show` lists (taste/<slug>/index.html) in a browser first. " : ""}Show the design-system cover and previews when \`show\` lists them, summarise \`tokens\`, and read out \`borrowed\` (the Source Decisions section) as two lists: what is borrowed and what is not. Record only the owner's own words.`,
       record: `${decideBase(root)} --verdict accept --answer "<the owner's words confirming the extraction>"`,
       correction: `${decideBase(root)} --verdict reject --answer "<what to change, in the owner's words>"`,
-      why: "The extraction fixes what the build reproduces; the confirmation binds DESIGN.md, MOTION.md, reference.md and the reference evidence, so a later edit asks again.",
+      why: `The extraction fixes what the build reproduces; the confirmation binds DESIGN.md, MOTION.md, reference.md${pages.length ? ", the reference evidence and each taste canvas" : " and the reference evidence"}, so a later edit asks again.`,
     };
   },
 };
@@ -203,9 +243,16 @@ function recordExtraction(state, root, options) {
   if (options.verdict === "reject") addRule(state, words, `extraction ${history.filter(item => item.verdict === "reject").length + 1}`, { stage: "extract" });
 }
 
-// The reference files a web probe pass also binds in replicate mode (DESIGN.md and MOTION.md are
-// already bound by the interaction lineage).
-const boundReferenceFiles = (state, root) => (state.mode === "replicate" ? ["reference.md", EVIDENCE].filter(rel => exists(root, rel)) : []);
+// The reference files and taste canvases a web probe pass also binds in replicate mode (DESIGN.md and
+// MOTION.md are already bound by the interaction lineage).
+const boundReferenceFiles = (state, root) => (state.mode === "replicate" ? ["reference.md", EVIDENCE, ...canvases(root)].filter(rel => exists(root, rel)) : []);
+
+// What a replicate build step adds: build with the taste canvases, as extract-taste says. Empty when the
+// project has none.
+function tasteBuild(root) {
+  const pages = canvases(root);
+  return pages.length ? `Build with the taste canvas (${pages.join(", ")}) as the "Building with a taste" section of the packaged extract-taste skill says (${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): read its :root values and the rules in its header first, reuse the pieces' CSS directly, hold every Rule and Avoid line, and bring in none of the reference's names, words or pictures.` : "";
+}
 
 // --- website-clone fidelity, consulted at probe and delivery ----------------------------------------
 
@@ -268,4 +315,4 @@ function cloneAction(state, root) {
   };
 }
 
-module.exports = { EXTRACT, REFERENCE, boundReferenceFiles, cloneAction, cloneComplete, recordExtraction, sourceDecisions, tokenSummary };
+module.exports = { EXTRACT, REFERENCE, boundReferenceFiles, cloneAction, cloneComplete, recordExtraction, sourceDecisions, tasteBuild, tokenSummary };
