@@ -5,8 +5,9 @@ description: Build, polish or review a single UI component, transition, gesture 
 
 # design-pipeline-light
 
-One job, one skill. Pick the row, open the file it names, apply
-[house rules](references/house-rules.md) on top, and do the job. There is no CLI, state file or
+For a local edit inspect the public API, one caller and the nearest test first. Use an existing prop, slot or event at the caller when it fits. Extend the same control for a missing state. Build a new component only when a distinct responsibility cannot be composed from existing parts.
+
+For a functional fix stay with the project code. For design or motion, pick one row and read only the relevant passage and applicable [house rules](references/house-rules.md). Test the changed state and its nearest regression risk. Expand only when evidence requires it. There is no CLI, state file or
 gate here. Paths are relative to this `SKILL.md`.
 
 ## Route the job
