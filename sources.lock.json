@@ -1222,6 +1222,23 @@
       "committedAt": "2026-12-03T15:32:41+07:00"
     },
     {
+      "id": "ui-perspective-shots",
+      "kind": "vendored",
+      "repo": "https://github.com/pritamux/ui-perspective-shots",
+      "revision": "907a4b54cdb197972c0149c8451cc16f246dba58",
+      "reviewedAt": "2026-12-06",
+      "bundle": "ui-perspective-shots",
+      "importer": [
+        "scripts/import-ui-craft-sources.cjs",
+        "--name",
+        "ui-perspective-shots",
+        "--source",
+        "{source}"
+      ],
+      "committedAt": "2026-11-27T12:07:03+05:30",
+      "treeSha256": "37e5ed94e772b9f0d0b296f49155a6455290d267a9774c6d89d4d3eb50952092"
+    },
+    {
       "id": "ui-ux-pro-max",
       "kind": "catalog-reference",
       "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",

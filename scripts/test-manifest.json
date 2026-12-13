@@ -4,6 +4,7 @@
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
+    "design-pipeline-light.test.cjs",
     "font-catalog.test.cjs",
     "gepa-runtime.test.cjs",
     "reference-analysis-entry.test.cjs",

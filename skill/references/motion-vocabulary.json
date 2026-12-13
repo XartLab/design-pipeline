@@ -1147,7 +1147,7 @@
         },
         {
           "id": "layout-thrashing",
-          "difference": "Layout thrashing is the cost when the effect is built by animating layout properties every frame."
+          "difference": "Layout thrashing is a script cost: writing styles and reading layout in turn forces synchronous layout each time."
         },
         {
           "id": "drag-to-reorder",
@@ -3263,7 +3263,7 @@
         },
         {
           "id": "layout-thrashing",
-          "difference": "Layout thrashing is the opposite path: layout recalculated every frame."
+          "difference": "Layout thrashing is the opposite path: layout forced synchronously, again and again."
         }
       ],
       "local": {
