@@ -1,0 +1,18 @@
+<!-- @dsCard group="Data" height=200 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Source line and event line</title>
+<style>
+  .bz-demo { padding: var(--space-6); border-bottom: 1px solid var(--rule); }
+  .bz-demo__label { margin: 0 0 var(--space-4); color: var(--ink-dim); }
+  .bz-demo__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+</style></head>
+<body class="bz-page">
+<section class="bz-demo"><p class="bz-demo__label code">the latest event on the left line; the source with a stale marker</p>
+<div style="width: 1100px; max-width: 100%"><div class="bz-statusbar"><p class="bz-event" role="status"><time class="code">14:26:58</time><span class="body">H-03 牵引电机温度 118 °C 越限，已自动降速至 40 %</span></p><p class="bz-source code"><span class="bz-source__stale"><span class="bz-lamp bz-lamp--caution" aria-hidden="true"></span><span>过期 · 14:26:40 · 遥测链路 B</span></span><span>来源 / 中继站遥测 · 每 5 分钟采样 · 演示数据</span></p></div></div>
+</section>
+<section class="bz-demo"><p class="bz-demo__label code">fresh source</p>
+<p class="bz-source code"><span>来源 / 中继站遥测 · 每 5 分钟采样 · 演示数据</span></p>
+</section>
+</body>
+</html>

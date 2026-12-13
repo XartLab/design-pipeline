@@ -1,0 +1,31 @@
+/* Page layouts only; component styles live in ../design-system/components/bundle.css. */
+
+/* Run center: market on the left, units from 0.545W to the 0.94W line, log and status bar under both. */
+.bz-page--console .bz-shell__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.bz-page--console .bz-panel--log, .bz-page--console .bz-statusbar { grid-column: 1 / -1; }
+.bz-page--console .bz-panel--market .bz-stats { margin-top: var(--space-6); }
+
+/* Task panel: scene on the left, the mission panel on the right; the category rail is the side nav. */
+.bz-page--tasks .bz-shell__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; }
+.bz-page--tasks .bz-intro { margin-top: var(--space-5); color: var(--ink-muted); max-width: 40em; }
+
+/* Dossier: identity over specs on the left, the figure on the right, the tabs under a rule at 0.71 of the block. */
+.bz-page--dossier .bz-dossier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--space-8) var(--space-12); }
+.bz-dossier__id { display: grid; gap: var(--space-2); align-content: start; }
+.bz-dossier__code { color: var(--ink); }
+.bz-dossier__en { color: var(--ink-dim); letter-spacing: 0.2em; }
+.bz-dossier__bar { display: flex; gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-2) var(--space-3); background: var(--ink); color: var(--ground); width: fit-content; }
+.bz-dossier__figure { grid-row: 1 / 3; grid-column: 2; }
+.bz-dossier__specs { grid-column: 1; }
+.bz-dossier__more { grid-column: 1 / -1; padding-top: var(--space-6); border-top: 1px solid var(--rule-strong); }
+
+/* Gallery */
+.bz-glist { display: grid; margin-top: var(--space-4); }
+.bz-glist--grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 var(--space-6); }
+.bz-glist__item { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.bz-glist__item:hover { background: var(--panel-raised); }
+
+@media (max-width: 760px) {
+  .bz-page--console .bz-shell__main, .bz-page--tasks .bz-shell__main, .bz-page--dossier .bz-dossier { grid-template-columns: minmax(0, 1fr); }
+  .bz-dossier__figure, .bz-dossier__specs { grid-row: auto; grid-column: 1; }
+}

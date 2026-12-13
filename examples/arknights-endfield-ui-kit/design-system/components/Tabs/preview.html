@@ -1,0 +1,15 @@
+<!-- @dsCard group="Controls" height=260 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tabs</title>
+<style>
+  .bz-demo { padding: var(--space-6); border-bottom: 1px solid var(--rule); }
+  .bz-demo__label { margin: 0 0 var(--space-4); color: var(--ink-dim); }
+  .bz-demo__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+</style></head>
+<body class="bz-page">
+<section class="bz-demo"><p class="bz-demo__label code">selected bar wipes in from the left; hover (forced) on 履历; a disabled tab</p>
+<div style="width: 640px; max-width: 100%"><div class="bz-tabs" data-tabs><div class="bz-tabs__list" role="tablist" aria-label="分页"><button class="bz-tab label" role="tab" type="button" id="tabs-demo-t0" aria-controls="tabs-demo-p0" aria-selected="true" tabindex="0">说明</button><button class="bz-tab label is-hover" role="tab" type="button" id="tabs-demo-t1" aria-controls="tabs-demo-p1" aria-selected="false" tabindex="-1">履历</button><button class="bz-tab label" role="tab" type="button" id="tabs-demo-t2" aria-controls="tabs-demo-p2" aria-selected="false" tabindex="-1" disabled>维护</button></div><div class="bz-tabs__panel" role="tabpanel" id="tabs-demo-p0" aria-labelledby="tabs-demo-t0" tabindex="0"><p class="body">第七中继站最深的一条运输线由它负责：从 −640 m 的深井装车站爬升到地面料仓，单程 42 分钟。机组由四台牵引电机驱动，坡道段需要全部出力。</p></div><div class="bz-tabs__panel" role="tabpanel" id="tabs-demo-p1" aria-labelledby="tabs-demo-t1" tabindex="0" hidden></div><div class="bz-tabs__panel" role="tabpanel" id="tabs-demo-p2" aria-labelledby="tabs-demo-t2" tabindex="0" hidden></div></div></div>
+</section>
+</body>
+</html>
