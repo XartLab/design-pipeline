@@ -199,7 +199,9 @@
     },
     {
       "id": "native/nsh-controls",
-      "alignment": { "framework": "nsh" },
+      "alignment": {
+        "framework": "nsh"
+      },
       "sourceId": "project-components",
       "recordType": "component",
       "availability": "project-owned",
