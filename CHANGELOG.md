@@ -67,6 +67,11 @@ All notable changes to Design Pipeline are documented here.
 
 - The browser half of `template check` is two to four times faster on tall pages (change `template-check-fast-shots`): screenshots stay inside the viewport (`captureBeyondViewport: false`), Chrome runs without the 60 Hz frame cap, the measurement states are taken as three passes over all units instead of three per unit, and units whose regions do not touch share states and screenshots. Rules, thresholds, finding codes and the report shape are unchanged; the five style-pack kit pages report the same findings and contrast values. The institute-essay pack test drops from 83 s to about 35 s on a 2-core machine.
 
+### Added
+
+- Mechanical anti-slop lint (change `anti-slop-mechanical-lint`, #212): `evaluate-anti-slop.cjs --lint <page-or-dir> [--url <url>]` runs the vendored Hallmark sloplint (MIT, revision `4f6a46c`, `skill/vendor/hallmark-sloplint/`) and maps every finding through `references/anti-slop-lint-map.json` to a rubric rule and class (hard, contextual, preference, excluded). A hard finding on a rule the evidence marks `pass` fails with `LINT_CONTRADICTS_PASS`; an unmapped gate fails with `LINT_GATE_UNMAPPED`. The evidence file gains an optional `lint` block (`tool`, `commit`, `target` digest, `findings`); a linted file that changes after the block was written is rejected as stale. The rubric gains the hard rule `no-fabricated-proof` (invented metrics, testimonials, logo walls, case-study counts). Guide: `references/anti-slop-review.md`.
+- Anti-slop gate map completed (#399): gates `38ii` and `38iii` are advisory preferences and base `49` is contextual, so motion-recipe specimens now produce evaluator reports instead of `LINT_GATE_UNMAPPED`; focused tests pin each map entry and retain the fail-closed regression.
+
 ## [0.15.0-beta.1] - 2026-11-14
 
 ### Added

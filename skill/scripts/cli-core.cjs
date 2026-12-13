@@ -193,6 +193,7 @@ const KNOWN_OPTIONS = new Set([
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
+  "--lint", "--lint-map",
 ]);
 function parseArgs(argv) {
   const positionals = [];
@@ -412,12 +413,12 @@ function inspectDoctor(skillRoot = path.resolve(__dirname, ".."), nodeVersion = 
     missing.length || !fs.existsSync(path.join(skillRoot, "references", "graphics-runtime-catalog.json"))
       ? null
       : validateRegistry(
-          readJson(path.join(skillRoot, "references", "adapter-registry.json"), "adapter registry"),
-          readJson(
-            path.join(skillRoot, "references", "graphics-runtime-catalog.json"),
-            "graphics catalog",
-          ),
-        );
+        readJson(path.join(skillRoot, "references", "adapter-registry.json"), "adapter registry"),
+        readJson(
+          path.join(skillRoot, "references", "graphics-runtime-catalog.json"),
+          "graphics catalog",
+        ),
+      );
   return {
     status: missing.length || !nodeSupported ? "blocked" : "ready",
     node: nodeVersion,
@@ -3318,9 +3319,11 @@ const COMMANDS = {
         required: ["--project-root", "--input"],
         run: ({ parsed, root }) => {
           try {
-            return { result: prepareFilmMethods(contained(root, option(parsed, "--project-root"), "--project-root"), readJson(contained(root, option(parsed, "--input"), "--input"), "film methods request"), {
-              root, write: option(parsed, "--write") === true, replace: option(parsed, "--replace") === true,
-            }), exitCode: 0 };
+            return {
+              result: prepareFilmMethods(contained(root, option(parsed, "--project-root"), "--project-root"), readJson(contained(root, option(parsed, "--input"), "--input"), "film methods request"), {
+                root, write: option(parsed, "--write") === true, replace: option(parsed, "--replace") === true,
+              }), exitCode: 0
+            };
           } catch (error) {
             if (error.code === "STORYBOARD_FAILED") return { result: error.details.result, exitCode: 2 };
             throw error;
