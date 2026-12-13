@@ -194,7 +194,9 @@ test("each variant differs from full only in its declared files and reported lin
       if (stubs.includes(file)) continue;
       const left = path.join(full.tree, file);
       const right = path.join(report.tree, file);
-      const same = fs.statSync(left).ino === fs.statSync(right).ino || fs.readFileSync(left).equals(fs.readFileSync(right));
+      const a = fs.statSync(left, { bigint: true });
+      const b = fs.statSync(right, { bigint: true });
+      const same = (a.ino !== 0n && a.dev === b.dev && a.ino === b.ino) || fs.readFileSync(left).equals(fs.readFileSync(right));
       if (file.endsWith(".md") && reportedMd.has(file)) {
         assert.ok(!same, `${layer.id}: ${file} is reported as changed`);
         const before = fs.readFileSync(left, "utf8").split("\n");
