@@ -1,6 +1,6 @@
 ---
 name: design-pipeline-light
-description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。For a whole page, site, film, edit or reference replica, use design-pipeline.
+description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for layout shifts, interrupted transitions, spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。For a whole page, site, film, edit or reference replica, use design-pipeline.
 ---
 
 # design-pipeline-light
@@ -15,6 +15,8 @@ gate here. Paths are relative to this `SKILL.md`.
 | --- | --- |
 | Animate one thing: enter, exit, hover, press, a transition between two states | `vendor/emil-skills/upstream/skills/animate/UPSTREAM-SKILL.md` |
 | Several elements move together: stagger, hero entrance, view swap, accordion or disclosure contents, a level change | `vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md`, then [continuity motion](references/continuity-motion.md) |
+| A second press, reversal or Escape jumps, stalls or gets ignored mid-transition (动画中断、连点卡住) | `vendor/emil-skills/upstream/skills/interrupt-ui/UPSTREAM-SKILL.md` |
+| Content jumps as data, images or fonts arrive, a counter changes width or a button moves under the pointer (布局偏移、数字抖动) | `vendor/emil-skills/upstream/skills/fix-layout-shift/UPSTREAM-SKILL.md` |
 | Review motion code in a diff, component or page | `vendor/emil-skills/upstream/skills/review-animations/UPSTREAM-SKILL.md` |
 | Audit every animation in a codebase and plan fixes | `vendor/emil-skills/upstream/skills/improve-animations/UPSTREAM-SKILL.md` |
 | "What could animate here?" | `vendor/emil-skills/upstream/skills/find-animation-opportunities/UPSTREAM-SKILL.md` |

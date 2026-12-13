@@ -232,7 +232,11 @@ async function measure(opts) {
     await browser.close();
   }
   const oneWay = results.filter((r) => r.status === "one-way");
-  return { url, ...report(results.filter((r) => r.status !== "static" && r.status !== "one-way")), oneWay };
+  const summary = report(results.filter((r) => r.status !== "static" && r.status !== "one-way"));
+  if (summary.status === "unmeasured") {
+    summary.reason = "No reversal was measured. Check the selector and viewport, then retry with a reversible control.";
+  }
+  return { url, ...summary, oneWay };
 }
 
 if (require.main === module) {

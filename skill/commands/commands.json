@@ -195,7 +195,7 @@
       "steps": [
         "Run `designer-pipeline verify interrupt --url <page> --output .design-pipeline/interrupt.json` (add `--selector <css>` to limit it to some triggers). It finds buttons, toggles and hover transitions itself; no probe file.",
         "For each animated element it runs the change to the end and closed again, then again reversed halfway through its travel (Escape when a modal covers its trigger), and samples every frame. A jump is a frame-to-frame step over 3x the faster of the opening and closing speeds and over 4 px (or opacity over 0.15); reaching the end sooner than the uninterrupted run is a snap even under that limit.",
-        "Report per animation: passed, or the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
+        "Use a local demo with safe controls. If no reversal was measured, report unmeasured and check the selector and viewport. List one-way controls separately. Report each measured animation as passed or give the finding (snapped-to-end, snapped-to-start, jump, ignored) with its measured values and fix. Keyframe animations usually snap; CSS transitions and retargeting springs do not.",
         "Fix the failing ones, then run the same command again; report the before and after counts.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/interrupt-ui/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
@@ -214,7 +214,7 @@
       "steps": [
         "Run `designer-pipeline verify shift --url <page> --frames .design-pipeline/shift --output .design-pipeline/shift.json`. It loads the page on a slow 4G network at 390 and 1280 px (`--widths` to change) and records every layout shift until the page has been still for 2 s.",
         "Each shift comes with what moved and its cause, worked out from what changed just before it above the moved element: content inserted, an image or video that got its size on load, or a font that finished loading. `--frames` saves the screen just before and after each shift.",
-        "Any shift of 0.001 or more fails by default; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
+        "A session CLS of 0.001 or more fails by default, including accumulated small shifts; pass `--max-cls 0.1` to accept Web Vitals' \"good\". Report per width: CLS, and per shift its value, cause, fix and the frame pair.",
         "Fix the causes (reserve the size, put late content below, match the fallback font), run the same command again and report CLS before and after at each width.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/fix-layout-shift/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],

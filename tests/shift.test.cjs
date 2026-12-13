@@ -84,3 +84,14 @@ test("in a browser: an unsized image and a late banner fail with their causes; r
     server.close();
   }
 });
+
+test("small layout shifts count when they accumulate in one CLS window", () => {
+  const shifts = [shift(10, 0.0006), shift(90, 0.0006), shift(100, 0.1, { input: true })];
+  const result = analyzeWidth({ width: 390, shifts });
+  assert.equal(result.status, "failed");
+  assert.equal(result.shifts.length, 2);
+  assert.equal(result.cls, 0.0012);
+  assert.equal(analyzeWidth({ width: 390, shifts: [shift(10, 0.0006)], maxCls: 0.0005 }).status, "failed");
+  assert.equal(analyzeWidth({ width: 390, shifts, maxCls: 0.002 }).status, "passed");
+  assert.equal(analyzeWidth({ width: 390, shifts: [shift(0, 0.0006), shift(1100, 0.0006)] }).status, "passed");
+});

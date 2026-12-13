@@ -93,8 +93,8 @@ const tools = (() => {
   }
 })();
 
-const run = (name) => {
-  const child = spawnSync(process.execPath, [path.join(repoRoot, "skill/scripts/designer-pipeline.cjs"), "verify", "interrupt", "--url", `tests/fixtures/interrupt/${name}.html`], { cwd: repoRoot, encoding: "utf8", timeout: 120000 });
+const run = (name, ...args) => {
+  const child = spawnSync(process.execPath, [path.join(repoRoot, "skill/scripts/designer-pipeline.cjs"), "verify", "interrupt", "--url", `tests/fixtures/interrupt/${name}.html`, ...args], { cwd: repoRoot, encoding: "utf8", timeout: 120000 });
   return { status: child.status, result: JSON.parse(child.stdout) };
 };
 
@@ -117,4 +117,18 @@ test("in a browser: a rotating chevron passes; a right-click menu is found and b
   assert.equal(menu.status, 2);
   assert.equal(menu.result.results[0].action, "contextmenu");
   assert.equal(menu.result.results[0].findings[0].code, "interrupt.snapped-to-end");
+});
+
+test("interruption needs at least one measurable reversal", () => {
+  assert.equal(report([]).status, "unmeasured");
+  assert.equal(report([{status:"static"}, {status:"unmeasured"}]).status, "unmeasured");
+  assert.equal(report([{status:"passed"}, {status:"static"}]).status, "passed");
+  assert.equal(report([{status:"failed"}, {status:"passed"}]).status, "failed");
+});
+
+test("a missing browser target cannot pass an interruption check", { skip: tools.skip }, () => {
+  const empty = run("good", "--selector", "#not-present");
+  assert.equal(empty.status, 2);
+  assert.equal(empty.result.status, "unmeasured");
+  assert.match(empty.result.reason, /selector/);
 });
