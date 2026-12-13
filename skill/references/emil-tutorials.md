@@ -2,6 +2,34 @@
 
 Start with the symptom. Apply one exercise to the current component. These are Design Pipeline exercises based on the public articles linked below. See the [official demonstrations](https://aiforui.dev/skills), [bundled README](../vendor/emil-skills/upstream/README.md) and [MIT license](../vendor/emil-skills/upstream/LICENSE). The local references work offline.
 
+## Design judgment
+
+Use this when choosing a direction or reviewing a detail. Apply it inside the current task. The user’s intent, accepted choices, accessibility needs and project conventions take priority.
+
+### Emil’s design philosophy
+
+The original [design engineering skill](../vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#core-philosophy) describes three ideas. Here is how to use them.
+
+- **Train observation.** Pick one detail in a reference and explain the effect it creates. Rebuild the relationship in the current project. A popover that seems attached to its trigger may owe that impression to the point it grows from. Copying its duration alone loses that relationship.
+- **Make small interactions agree.** Check press, release, reversal, focus return and the next action as one sequence. A menu can open beautifully and still feel broken if the second click does nothing.
+- **Treat beauty as a reason to choose a product.** Spend care on what people see before they customize anything and on the actions they repeat. A clear first chart and a quiet live update can earn more trust than a spectacular loading sequence.
+
+### Codex’s design judgment
+
+These are design preferences to test against the work. They are independent of Emil’s guidance and do not set acceptance criteria.
+
+- **Choose what deserves the first glance.** On a live price screen I want the current value and the nearest change to read together. If the brightest mark is a decorative title, move some contrast to the data. On a launch poster I would give the title that contrast and let the data recede.
+- **Give the work one recognizable detail.** In the EVA scope I would keep the phosphor trail because it shows time passing. I would keep the seven-segment numerals for the large fixed readout and use plain tabular digits for the ladder. Repeating the display face on every row slows comparison.
+- **Use space to show relationships.** Let aligned numbers and shared units hold a dense book together. Leave a stronger gap at the spread, where the meaning changes. Keep a divider when removing it makes a value look attached to the wrong label.
+- **Let the material have a consequence.** A glass effect can soften an old trace while leaving the live edge sharp. If it blurs the labels or makes two signals merge, confine it to the plot. A flat, precise plot is the better choice when exact comparison dominates.
+- **Respect a quiet result.** When an interaction already lands cleanly, preserve it. If the user asks for more intensity, increase one meaningful contrast first, such as the difference between live and historical data. Check the busiest state before adding another layer.
+
+### Review one decision
+
+Use the current render or code and identify the evidence available. Name the intended first read, the competing cue and the smallest change worth making. Consider what would be lost. When the choice is unclear, compare one variable with the same content internally. A sound result can stay unchanged. Do not require a second render, approval step or score for every job.
+
+For example, two labels clear the geometry check but the grid still draws the eye before the last trade. Keep the scale, lower the minor lines and retain stronger marks at the major intervals. If users need to interpolate exact values, test whether the lighter grid still supports that. Report the geometry result separately from this visual preference.
+
 ## Decide which motion earns its place
 
 [You Don’t Need Animations](https://emilkowal.ski/ui/you-dont-need-animations) · [Remove animations](../vendor/emil-skills/upstream/skills/remove-animations/UPSTREAM-SKILL.md)

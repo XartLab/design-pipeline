@@ -81,6 +81,8 @@ real work and a style roulette, and checks them against the user's recent delive
 ([design-direction-library.md](references/design-direction-library.md)). That look is not banned;
 it must be chosen, not defaulted to.
 
+When a direction or review needs a judgment call, use [Design judgment](references/emil-tutorials.md#design-judgment). Bring your own eye to the work. Separate the source principle, your preference and the owner’s decision.
+
 ## Follow `next` for a complete deliverable
 
 Start with `designer-pipeline next --project-root <project>`. It returns one action at a time: do

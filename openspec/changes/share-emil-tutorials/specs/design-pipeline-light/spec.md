@@ -7,6 +7,10 @@ Light SHALL make each bundled Emil skill directly reachable and share the tutori
 - **WHEN** a job concerns an existing Sonner toast, Expo animation or Swift component
 - **THEN** Light routes to the matching skill without selecting a new stack
 
+#### Scenario: A visual judgment
+- **WHEN** a review calls for design judgment
+- **THEN** the shared guidance distinguishes source principles, model preferences and owner decisions without adding a gate
+
 #### Scenario: An offline example
 - **WHEN** a user needs an example for a single interaction
 - **THEN** the installed guide provides a local exercise and links to packaged supporting files without loading all references

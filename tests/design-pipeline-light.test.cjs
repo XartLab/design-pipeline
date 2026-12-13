@@ -172,3 +172,14 @@ test("release uploads both packages from separate output roots", () => {
     assert.ok(workflow.includes(`            ${file}\n`), file);
   }
 });
+
+test("Light and craft use the same source and model judgment section", () => {
+  const guide = fs.readFileSync(resolvePackaged("references/emil-tutorials.md"), "utf8");
+  const commands = JSON.parse(fs.readFileSync(path.join(sharedRoot, "commands/commands.json"), "utf8")).commands;
+  const craft = commands.find(command => command.name === "craft");
+  assert.ok(craft.steps.some(step => step.includes("--reference emil-tutorials --section design-judgment")));
+  assert.ok(houseRules.includes("emil-tutorials.md#design-judgment"));
+  assert.match(guide, /^## Design judgment$/m);
+  assert.match(guide, /^### Emil’s design philosophy$/m);
+  assert.match(guide, /^### Codex’s design judgment$/m);
+});

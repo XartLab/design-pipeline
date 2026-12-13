@@ -26,6 +26,10 @@ Upstream skills link to each other as `../<skill>/SKILL.md`. In this package eve
 - Use `ask-emil` for a request to choose a skill. Keep the job within this package's scope and follow the handoff rule for complete deliverables.
 - Select `animate-expo`, `ask-sonner` or `write-swift` when the target stack matches. Preserve the app's toolkit. A general toast request does not authorize installing a new library.
 
+## Design judgment
+
+For a visual choice use [Design judgment](emil-tutorials.md#design-judgment). Separate the source principle, your own preference and the user’s decision. Preserve what already works. Give a concrete reason when a change matters.
+
 ## Motion
 
 - Honour `prefers-reduced-motion`: keep the state change, drop or shorten the movement (opacity or an
