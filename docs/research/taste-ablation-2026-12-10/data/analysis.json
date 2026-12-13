@@ -1,0 +1,188 @@
+{
+ "cells": {
+  "order-ticket": {
+   "taste": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "bare": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "mean_taste": 100.0,
+   "mean_bare": 100.0,
+   "diff": 0.0
+  },
+  "watchlist": {
+   "taste": [
+    87.5,
+    87.5,
+    100.0,
+    87.5
+   ],
+   "bare": [
+    87.5,
+    87.5,
+    87.5,
+    87.5
+   ],
+   "mean_taste": 90.6,
+   "mean_bare": 87.5,
+   "diff": 3.1
+  },
+  "param-explorer": {
+   "taste": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "bare": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ],
+   "mean_taste": 100.0,
+   "mean_bare": 100.0,
+   "diff": 0.0
+  }
+ },
+ "checks": {
+  "order-ticket": {
+   "C1_targets_ok": {
+    "bare": 4,
+    "taste": 4
+   },
+   "C2_no_errors": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O1_error_no_push": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O2_buy_still": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O3_says_something": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O4_pending_still": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O5_fast": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O6_failure_reason": {
+    "bare": 4,
+    "taste": 4
+   },
+   "O7_no_celebration": {
+    "bare": 4,
+    "taste": 4
+   }
+  },
+  "watchlist": {
+   "C1_targets_ok": {
+    "bare": 4,
+    "taste": 4
+   },
+   "C2_no_errors": {
+    "bare": 4,
+    "taste": 4
+   },
+   "W1_digits_still": {
+    "bare": 4,
+    "taste": 4
+   },
+   "W2_rows_still": {
+    "bare": 4,
+    "taste": 4
+   },
+   "W3_no_confirm": {
+    "bare": 4,
+    "taste": 4
+   },
+   "W4_undo": {
+    "bare": 0,
+    "taste": 1
+   },
+   "W5_sort_works": {
+    "bare": 4,
+    "taste": 4
+   },
+   "W6_no_decor": {
+    "bare": 4,
+    "taste": 4
+   }
+  },
+  "param-explorer": {
+   "C1_targets_ok": {
+    "bare": 4,
+    "taste": 4
+   },
+   "C2_no_errors": {
+    "bare": 4,
+    "taste": 4
+   },
+   "P1_live": {
+    "bare": 4,
+    "taste": 4
+   },
+   "P2_fast": {
+    "bare": 4,
+    "taste": 4
+   },
+   "P3_invalid_ok": {
+    "bare": 4,
+    "taste": 4
+   }
+  }
+ },
+ "quant": {
+  "D": 1.04,
+  "SE": 1.04,
+  "z": 1.0,
+  "p": 0.3173,
+  "pooled_sigma": 2.55,
+  "n_per_cell_for_5pt": 3
+ },
+ "judge": {
+  "taste_wins": 8,
+  "bare_wins": 4,
+  "ties": 0,
+  "p": 0.3877,
+  "dims": {
+   "predictable": {
+    "taste": 1,
+    "bare": 3,
+    "tie": 8
+   },
+   "attention": {
+    "taste": 6,
+    "bare": 6,
+    "tie": 0
+   },
+   "efficiency": {
+    "taste": 5,
+    "bare": 3,
+    "tie": 4
+   },
+   "explore": {
+    "taste": 7,
+    "bare": 2,
+    "tie": 3
+   }
+  }
+ },
+ "verdict": "待定"
+}

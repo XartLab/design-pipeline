@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自选列表</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --line: #222a36;
+    --text: #d6dbe3;
+    --muted: #7d8898;
+    --flat: #9aa4b2;
+    --up: #f0524f;     /* 涨：红（A 股惯例） */
+    --down: #2fb36b;   /* 跌：绿 */
+    --hover: #161c27;
+    --focus: #5b9cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+  .app {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px;
+  }
+
+  /* 顶栏 */
+  .bar {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    height: 36px;
+    flex: none;
+  }
+  .bar h1 { font-size: 18px; font-weight: 600; margin: 0; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .bar .spacer { flex: 1; }
+
+  /* 表格（用 grid 而不是 table，行才能做位移动画） */
+  .table { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 8px; }
+  .thead, .row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 150px 120px 170px 84px;
+    column-gap: 12px;
+    align-items: center;
+    padding: 0 12px;
+  }
+  .thead {
+    height: 32px;
+    flex: none;
+    color: var(--muted);
+    font-size: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tbody { flex: 1; min-height: 0; overflow: auto; }
+  .row {
+    height: 44px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:hover { background: var(--hover); }
+  .num { text-align: right; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--muted); font-size: 13px; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .price {
+    font-size: 16px;
+    padding: 0 6px;
+    border-radius: 3px;
+    justify-self: end;
+    width: 100%;
+  }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+  .chg.flat { color: var(--flat); }
+  .turn { color: var(--text); }
+
+  /* 可排序表头 */
+  .sortable { cursor: pointer; user-select: none; }
+  .sortable:hover { color: var(--text); }
+  .arrow { display: inline-block; width: 12px; font-size: 10px; text-align: center; }
+
+  /* 价格变动：短促的底色闪一下，宽度不变 */
+  .price.flash-up   { animation: flashUp 500ms ease-out; }
+  .price.flash-down { animation: flashDown 500ms ease-out; }
+  @keyframes flashUp   { from { background: rgba(240, 82, 79, .22); } to { background: transparent; } }
+  @keyframes flashDown { from { background: rgba(47, 179, 107, .22); } to { background: transparent; } }
+
+  /* 移除按钮：28px 高，满足 24px 最小目标 */
+  .act { display: flex; justify-content: flex-end; }
+  .rm {
+    min-width: 56px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .rm:hover { color: var(--text); border-color: #3a4658; }
+
+  button:focus-visible, .sortable:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* 空状态 */
+  .empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+  }
+  .empty strong { color: var(--text); font-size: 16px; font-weight: 600; }
+  .restore {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid #3a4658;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .restore:hover { border-color: var(--focus); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .price.flash-up, .price.flash-down { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <h1>自选</h1>
+    <span class="meta" id="count"></span>
+    <span class="spacer"></span>
+    <span class="meta">模拟行情 · 每 400ms 刷新</span>
+  </header>
+
+  <div class="table" role="table" aria-label="自选行情">
+    <div class="thead" id="head" role="row">
+      <div role="columnheader">代码</div>
+      <div role="columnheader">名称</div>
+      <div role="columnheader" class="num">最新价</div>
+      <div role="columnheader" class="num sortable" data-k="sort-change" tabindex="0" aria-sort="none"
+           title="点击切换：降序、升序、不排序">涨跌幅 <span class="arrow" aria-hidden="true"></span></div>
+      <div role="columnheader" class="num">成交额</div>
+      <div role="columnheader" class="num">操作</div>
+    </div>
+    <div class="tbody" id="body" role="rowgroup"></div>
+    <div class="empty" id="empty" hidden>
+      <strong>自选为空</strong>
+      <span>所有品种都已移出自选。</span>
+      <button type="button" class="restore" id="restore">恢复默认自选</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const symbols = [
+  { code: '600519', name: '贵州茅台', price: 1530.0, prevClose: 1521.3, turnover: 4.12e9, dp: 2 },
+  { code: '300750', name: '宁德时代', price: 254.88, prevClose: 259.1, turnover: 6.35e9, dp: 2 },
+  { code: '000001', name: '平安银行', price: 11.42, prevClose: 11.38, turnover: 1.08e9, dp: 2 },
+  { code: '600234', name: '*ST科新', price: 3.07, prevClose: 3.23, turnover: 2.1e7, dp: 2 },
+  { code: '688981', name: '中芯国际', price: 92.5, prevClose: 88.71, turnover: 8.9e9, dp: 2 },
+  { code: 'AAPL', name: '苹果', price: 238.47, prevClose: 236.0, turnover: 1.27e10, dp: 2 },
+  { code: 'NVDA', name: '英伟达', price: 141.9, prevClose: 145.62, turnover: 3.5e10, dp: 2 },
+  { code: 'BRK.A', name: '伯克希尔-哈撒韦A', price: 712450.0, prevClose: 709800.0, turnover: 2.3e8, dp: 0 },
+  { code: 'BTC-USDT', name: '比特币', price: 96420.5, prevClose: 95110.2, turnover: 2.8e10, dp: 1 },
+  { code: 'ETH-USDT', name: '以太坊', price: 3611.27, prevClose: 3702.9, turnover: 1.4e10, dp: 2 },
+  { code: 'PEPE-USDT', name: 'PEPE', price: 0.00001234, prevClose: 0.00001198, turnover: 6.6e8, dp: 8 },
+  { code: 'SOL-USDT', name: 'Solana', price: 212.4, prevClose: 212.4, turnover: 3.9e9, dp: 2 },
+];
+
+let __seed = 7;
+function rand() {
+  __seed = (__seed * 16807) % 2147483647;
+  return __seed / 2147483647;
+}
+function tick(rows) {
+  for (const r of rows) {
+    r.price = +(r.price * (1 + (rand() - 0.5) * 0.004)).toFixed(r.dp);
+    r.turnover += Math.round(rand() * 1e6);
+  }
+}
+
+/* ---------- 自选列表 ---------- */
+
+const body = document.getElementById('body');
+const head = document.getElementById('head');
+const emptyBox = document.getElementById('empty');
+const countEl = document.getElementById('count');
+const restoreBtn = document.getElementById('restore');
+const sortTh = document.querySelector('[data-k="sort-change"]');
+
+const removed = new Set();   // 已移出自选的代码
+const els = new Map();       // 代码 -> 行的 DOM 引用
+let sortDir = null;          // null | 'desc' | 'asc'
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function chgOf(r) {
+  return (r.price - r.prevClose) / r.prevClose * 100;
+}
+
+function fmtChg(c) {
+  const v = Number(c.toFixed(2));
+  const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+  return {
+    text: sign + Math.abs(v).toFixed(2) + '%',
+    cls: v > 0 ? 'up' : v < 0 ? 'down' : 'flat',
+  };
+}
+
+// 成交额的币种按代码推断：6 位数字为人民币，-USDT 为 USDT，其余按美元
+function currencyOf(code) {
+  if (/^\d{6}$/.test(code)) return '¥';
+  if (code.endsWith('-USDT')) return 'USDT ';
+  return '$';
+}
+
+function fmtTurnover(r) {
+  const v = r.turnover;
+  let s;
+  if (v >= 1e8) s = (v / 1e8).toFixed(2) + '亿';
+  else if (v >= 1e4) s = (v / 1e4).toFixed(0) + '万';
+  else s = v.toFixed(0);
+  return currencyOf(r.code) + s;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+
+function visibleRows() {
+  const list = symbols.filter(r => !removed.has(r.code));
+  if (sortDir) {
+    const sign = sortDir === 'desc' ? -1 : 1;
+    list.sort((a, b) => sign * (chgOf(a) - chgOf(b)));   // 稳定排序，并列时保持 symbols 原序
+  }
+  return list;
+}
+
+function buildRow(r) {
+  const el = document.createElement('div');
+  el.className = 'row';
+  el.setAttribute('role', 'row');
+  el.dataset.k = 'row';
+  el.dataset.code = r.code;
+  el.innerHTML = `
+    <div class="code" role="cell">${esc(r.code)}</div>
+    <div class="name" role="cell" title="${esc(r.name)}">${esc(r.name)}</div>
+    <div class="num price" role="cell" data-k="price"></div>
+    <div class="num chg" role="cell"></div>
+    <div class="num turn" role="cell"></div>
+    <div class="act" role="cell"><button type="button" class="rm" data-k="remove" aria-label="从自选移除 ${esc(r.name)}">移除</button></div>`;
+  return {
+    el,
+    price: el.querySelector('[data-k="price"]'),
+    chg: el.querySelector('.chg'),
+    turn: el.querySelector('.turn'),
+    last: undefined,
+  };
+}
+
+function updateRow(rec, r) {
+  rec.price.textContent = r.price.toFixed(r.dp);
+  const c = fmtChg(chgOf(r));
+  rec.chg.textContent = c.text;
+  rec.chg.className = 'num chg ' + c.cls;
+  rec.turn.textContent = fmtTurnover(r);
+
+  if (rec.last !== undefined && r.price !== rec.last && !reduceMotion()) {
+    const cls = r.price > rec.last ? 'flash-up' : 'flash-down';
+    rec.price.classList.remove('flash-up', 'flash-down');
+    void rec.price.offsetWidth;   // 重启动画
+    rec.price.classList.add(cls);
+  }
+  rec.last = r.price;
+}
+
+function render() {
+  const list = visibleRows();
+  const oldCodes = [...body.children].map(el => el.dataset.code).join();
+  const newCodes = list.map(r => r.code).join();
+  const moving = oldCodes !== newCodes && !reduceMotion();
+
+  // 记录旧位置，用于位移动画（物体恒存：行从哪来回哪去）
+  const firstTop = new Map();
+  if (moving) for (const el of body.children) firstTop.set(el.dataset.code, el.getBoundingClientRect().top);
+
+  const keep = new Set(list.map(r => r.code));
+  for (const [code, rec] of els) {
+    if (!keep.has(code)) { rec.el.remove(); els.delete(code); }
+  }
+
+  list.forEach((r, i) => {
+    let rec = els.get(r.code);
+    if (!rec) { rec = buildRow(r); els.set(r.code, rec); }
+    if (body.children[i] !== rec.el) body.insertBefore(rec.el, body.children[i] || null);
+    updateRow(rec, r);
+  });
+
+  if (moving) {
+    for (const el of body.children) {
+      const top0 = firstTop.get(el.dataset.code);
+      if (top0 === undefined) continue;
+      const dy = top0 - el.getBoundingClientRect().top;
+      if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+                         { duration: 200, easing: 'ease-out' });
+    }
+  }
+
+  const n = list.length;
+  emptyBox.hidden = n > 0;
+  head.hidden = n === 0;
+  body.hidden = n === 0;
+  countEl.textContent = `${n} 只`;
+}
+
+function syncHeader() {
+  sortTh.setAttribute('aria-sort', sortDir === 'desc' ? 'descending' : sortDir === 'asc' ? 'ascending' : 'none');
+  sortTh.querySelector('.arrow').textContent = sortDir === 'desc' ? '▼' : sortDir === 'asc' ? '▲' : '↕';
+}
+
+function cycleSort() {
+  sortDir = sortDir === null ? 'desc' : sortDir === 'desc' ? 'asc' : null;
+  syncHeader();
+  render();
+}
+
+sortTh.addEventListener('click', cycleSort);
+sortTh.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleSort(); }
+});
+
+body.addEventListener('click', e => {
+  const btn = e.target.closest('[data-k="remove"]');
+  if (!btn) return;
+  const code = btn.closest('[data-k="row"]').dataset.code;
+  const idx = visibleRows().findIndex(r => r.code === code);
+  removed.add(code);
+  render();
+  // 焦点不能丢到 body：移到同一位置的下一行，没有了就到恢复按钮
+  const next = visibleRows();
+  if (next.length) els.get(next[Math.min(idx, next.length - 1)].code).el.querySelector('.rm').focus();
+  else restoreBtn.focus();
+});
+
+restoreBtn.addEventListener('click', () => {
+  removed.clear();
+  render();
+  const first = body.querySelector('.rm');
+  if (first) first.focus();
+});
+
+syncHeader();
+render();
+setInterval(() => { tick(symbols); render(); }, 400);
+</script>
+</body>
+</html>

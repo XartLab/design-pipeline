@@ -1,0 +1,122 @@
+{
+ "w80": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 1
+ },
+ "w48": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 2
+ },
+ "w71": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 3
+ },
+ "w70": {
+  "scenario": "order-ticket",
+  "arm": "bare",
+  "run": 4
+ },
+ "w41": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 1
+ },
+ "w28": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 2
+ },
+ "w63": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 3
+ },
+ "w49": {
+  "scenario": "order-ticket",
+  "arm": "taste",
+  "run": 4
+ },
+ "w46": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 1
+ },
+ "w23": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 2
+ },
+ "w56": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 3
+ },
+ "w26": {
+  "scenario": "watchlist",
+  "arm": "bare",
+  "run": 4
+ },
+ "w31": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 1
+ },
+ "w67": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 2
+ },
+ "w17": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 3
+ },
+ "w74": {
+  "scenario": "watchlist",
+  "arm": "taste",
+  "run": 4
+ },
+ "w18": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 1
+ },
+ "w25": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 2
+ },
+ "w87": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 3
+ },
+ "w39": {
+  "scenario": "param-explorer",
+  "arm": "bare",
+  "run": 4
+ },
+ "w16": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 1
+ },
+ "w77": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 2
+ },
+ "w34": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 3
+ },
+ "w40": {
+  "scenario": "param-explorer",
+  "arm": "taste",
+  "run": 4
+ }
+}

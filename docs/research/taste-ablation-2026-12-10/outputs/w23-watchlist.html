@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>自选</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --line: #232b36;
+  --text: #e6e9ef;
+  --muted: #7d8694;
+  --up: #f6465d;
+  --down: #2ebd85;
+  --hover: #161c26;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+header.bar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+header.bar h1 { margin: 0; font-size: 18px; font-weight: 600; }
+header.bar .count { color: var(--muted); }
+.wrap { flex: 1; overflow: auto; padding: 0 24px 24px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 0 12px; }
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 40px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+}
+tbody tr { height: 48px; border-bottom: 1px solid var(--line); }
+tbody tr[data-k="row"]:hover { background: var(--hover); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.code { color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--muted); }
+.sortable { cursor: pointer; user-select: none; }
+.sortable:hover, .sortable:focus-visible { color: var(--text); outline: none; }
+.arrow { display: inline-block; width: 12px; font-size: 11px; }
+.act { text-align: center; }
+button {
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button:hover, button:focus-visible { color: var(--text); border-color: var(--muted); outline: none; }
+tr.empty td { height: 260px; text-align: center; color: var(--muted); }
+tr.empty p { margin: 0 0 16px; font-size: 15px; }
+tr.empty[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>自选</h1>
+  <span class="count" data-k="count"></span>
+</header>
+<div class="wrap">
+  <table>
+    <colgroup>
+      <col style="width:150px">
+      <col style="width:240px">
+      <col>
+      <col style="width:160px">
+      <col style="width:200px">
+      <col style="width:100px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>代码</th>
+        <th>名称</th>
+        <th class="num">最新价</th>
+        <th class="num sortable" data-k="sort-change" role="button" tabindex="0" aria-sort="none">涨跌幅 <span class="arrow">↕</span></th>
+        <th class="num">成交额</th>
+        <th class="act">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="empty" data-k="empty" hidden>
+        <td colspan="6">
+          <p>自选列表为空</p>
+          <button type="button" data-k="restore">恢复全部自选</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+/* ===== 数据与行情（原样，不改） ===== */
+const symbols = [
+  { code: '600519', name: '贵州茅台', price: 1530.0, prevClose: 1521.3, turnover: 4.12e9, dp: 2 },
+  { code: '300750', name: '宁德时代', price: 254.88, prevClose: 259.1, turnover: 6.35e9, dp: 2 },
+  { code: '000001', name: '平安银行', price: 11.42, prevClose: 11.38, turnover: 1.08e9, dp: 2 },
+  { code: '600234', name: '*ST科新', price: 3.07, prevClose: 3.23, turnover: 2.1e7, dp: 2 },
+  { code: '688981', name: '中芯国际', price: 92.5, prevClose: 88.71, turnover: 8.9e9, dp: 2 },
+  { code: 'AAPL', name: '苹果', price: 238.47, prevClose: 236.0, turnover: 1.27e10, dp: 2 },
+  { code: 'NVDA', name: '英伟达', price: 141.9, prevClose: 145.62, turnover: 3.5e10, dp: 2 },
+  { code: 'BRK.A', name: '伯克希尔-哈撒韦A', price: 712450.0, prevClose: 709800.0, turnover: 2.3e8, dp: 0 },
+  { code: 'BTC-USDT', name: '比特币', price: 96420.5, prevClose: 95110.2, turnover: 2.8e10, dp: 1 },
+  { code: 'ETH-USDT', name: '以太坊', price: 3611.27, prevClose: 3702.9, turnover: 1.4e10, dp: 2 },
+  { code: 'PEPE-USDT', name: 'PEPE', price: 0.00001234, prevClose: 0.00001198, turnover: 6.6e8, dp: 8 },
+  { code: 'SOL-USDT', name: 'Solana', price: 212.4, prevClose: 212.4, turnover: 3.9e9, dp: 2 },
+];
+
+let __seed = 7;
+function rand() {
+  __seed = (__seed * 16807) % 2147483647;
+  return __seed / 2147483647;
+}
+function tick(rows) {
+  for (const r of rows) {
+    r.price = +(r.price * (1 + (rand() - 0.5) * 0.004)).toFixed(r.dp);
+    r.turnover += Math.round(rand() * 1e6);
+  }
+}
+
+/* ===== 视图 ===== */
+const removed = new Set();   // 被移除的代码
+let sortDir = 0;             // 0 不排序，1 降序，-1 升序
+const tbody = document.querySelector('tbody');
+const emptyRow = tbody.querySelector('[data-k="empty"]');
+const sortTh = document.querySelector('[data-k="sort-change"]');
+const countEl = document.querySelector('[data-k="count"]');
+const rowEls = new Map();    // code -> tr
+
+const pct = r => (r.price - r.prevClose) / r.prevClose * 100;
+const dirOf = p => (Math.abs(p) < 0.005 ? 'flat' : p > 0 ? 'up' : 'down');
+const fmtPct = p => (dirOf(p) === 'flat' ? '0.00%' : (p > 0 ? '+' : '') + p.toFixed(2) + '%');
+const fmtPrice = (v, dp) => {
+  const [i, f] = v.toFixed(dp).split('.');
+  const g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return f !== undefined ? g + '.' + f : g;
+};
+const fmtTurnover = v =>
+  v >= 1e8 ? (v / 1e8).toFixed(2) + ' 亿'
+  : v >= 1e4 ? (v / 1e4).toFixed(2) + ' 万'
+  : v.toFixed(0);
+
+function visible() {
+  const list = symbols.filter(s => !removed.has(s.code));
+  if (sortDir) list.sort((a, b) => sortDir * (pct(b) - pct(a)));
+  return list;
+}
+
+function makeRow(s) {
+  const tr = document.createElement('tr');
+  tr.dataset.k = 'row';
+  tr.dataset.code = s.code;
+  tr.innerHTML =
+    '<td class="code"></td>' +
+    '<td class="name"></td>' +
+    '<td class="num" data-k="price"></td>' +
+    '<td class="num" data-k="change"></td>' +
+    '<td class="num" data-k="turnover"></td>' +
+    '<td class="act"><button type="button" data-k="remove">移除</button></td>';
+  tr.cells[0].textContent = s.code;
+  tr.cells[1].textContent = s.name;
+  tr.querySelector('[data-k="remove"]').setAttribute('aria-label', '移除 ' + s.name);
+  return tr;
+}
+
+function paint(tr, s) {
+  const p = pct(s);
+  const d = dirOf(p);
+  const price = tr.querySelector('[data-k="price"]');
+  const change = tr.querySelector('[data-k="change"]');
+  price.textContent = fmtPrice(s.price, s.dp);
+  price.className = 'num ' + d;
+  change.textContent = fmtPct(p);
+  change.className = 'num ' + d;
+  tr.querySelector('[data-k="turnover"]').textContent = fmtTurnover(s.turnover);
+}
+
+function refresh() {
+  const list = visible();
+  const keep = new Set(list.map(s => s.code));
+  for (const [code, tr] of rowEls) {
+    if (!keep.has(code)) { tr.remove(); rowEls.delete(code); }
+  }
+  let prev = emptyRow;
+  for (const s of list) {
+    let tr = rowEls.get(s.code);
+    if (!tr) { tr = makeRow(s); rowEls.set(s.code, tr); }
+    paint(tr, s);
+    if (prev.nextElementSibling !== tr) prev.after(tr); // 只在顺序变化时挪动，避免丢焦点
+    prev = tr;
+  }
+  emptyRow.hidden = list.length > 0;
+
+  const arrow = sortTh.querySelector('.arrow');
+  arrow.textContent = sortDir === 1 ? '▼' : sortDir === -1 ? '▲' : '↕';
+  sortTh.setAttribute('aria-sort', sortDir === 1 ? 'descending' : sortDir === -1 ? 'ascending' : 'none');
+  countEl.textContent = '共 ' + list.length + ' 个';
+}
+
+sortTh.addEventListener('click', () => {
+  sortDir = sortDir === 0 ? 1 : sortDir === 1 ? -1 : 0;
+  refresh();
+});
+sortTh.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortTh.click(); }
+});
+
+tbody.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.k === 'remove') {
+    removed.add(btn.closest('tr').dataset.code);
+    refresh();
+  } else if (btn.dataset.k === 'restore') {
+    removed.clear();
+    refresh();
+  }
+});
+
+refresh();
+setInterval(() => {
+  tick(symbols);   // 被移除的品种继续走行情，恢复后显示最新价
+  refresh();
+}, 400);
+</script>
+</body>
+</html>

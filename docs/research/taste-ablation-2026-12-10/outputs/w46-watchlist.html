@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>自选列表</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1218;
+    --panel: #161b24;
+    --line: #232a36;
+    --text: #e6e9ef;
+    --muted: #8a93a6;
+    --up: #f0524d;
+    --down: #2fbf71;
+    --flat: #8a93a6;
+    --accent: #4c8dff;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  }
+  .wrap {
+    height: 100vh;
+    min-width: 1280px;
+    padding: 24px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .panel {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  col.c-code { width: 14%; }
+  col.c-name { width: 22%; }
+  col.c-price { width: 16%; }
+  col.c-chg { width: 15%; }
+  col.c-turn { width: 19%; }
+  col.c-act { width: 14%; }
+  th, td {
+    padding: 0 20px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 44px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+  }
+  tbody td { height: 48px; }
+  .num { text-align: right; }
+  .act { text-align: center; }
+  .code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .name { font-weight: 500; }
+  .price { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .flat { color: var(--flat); }
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  th.sortable:hover,
+  th.sortable:focus-visible { color: var(--text); outline: none; }
+  th.sortable[aria-sort="ascending"],
+  th.sortable[aria-sort="descending"] { color: var(--accent); }
+  .arrow { display: inline-block; width: 1em; font-size: 11px; }
+  button.remove {
+    height: 28px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button.remove:hover { color: var(--up); border-color: var(--up); }
+  button.remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--muted);
+  }
+  .empty p { margin: 0; font-size: 15px; }
+  .empty button {
+    height: 34px;
+    padding: 0 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <h1>自选列表</h1>
+    <span class="meta"><span id="count">12</span> 个品种 · 点击表头「涨跌幅」排序 · 每 0.4 秒刷新</span>
+  </header>
+
+  <main class="panel">
+    <table id="table">
+      <colgroup>
+        <col class="c-code"><col class="c-name"><col class="c-price"><col class="c-chg"><col class="c-turn"><col class="c-act">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>代码</th>
+          <th>名称</th>
+          <th class="num">最新价</th>
+          <th class="num sortable" data-k="sort-change" tabindex="0" aria-sort="none">涨跌幅 <span class="arrow">⇅</span></th>
+          <th class="num">成交额</th>
+          <th class="act">操作</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div id="empty" class="empty" hidden>
+      <p>自选列表已清空</p>
+      <button type="button" id="restore">恢复默认自选</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const symbols = [
+  { code: '600519', name: '贵州茅台', price: 1530.0, prevClose: 1521.3, turnover: 4.12e9, dp: 2 },
+  { code: '300750', name: '宁德时代', price: 254.88, prevClose: 259.1, turnover: 6.35e9, dp: 2 },
+  { code: '000001', name: '平安银行', price: 11.42, prevClose: 11.38, turnover: 1.08e9, dp: 2 },
+  { code: '600234', name: '*ST科新', price: 3.07, prevClose: 3.23, turnover: 2.1e7, dp: 2 },
+  { code: '688981', name: '中芯国际', price: 92.5, prevClose: 88.71, turnover: 8.9e9, dp: 2 },
+  { code: 'AAPL', name: '苹果', price: 238.47, prevClose: 236.0, turnover: 1.27e10, dp: 2 },
+  { code: 'NVDA', name: '英伟达', price: 141.9, prevClose: 145.62, turnover: 3.5e10, dp: 2 },
+  { code: 'BRK.A', name: '伯克希尔-哈撒韦A', price: 712450.0, prevClose: 709800.0, turnover: 2.3e8, dp: 0 },
+  { code: 'BTC-USDT', name: '比特币', price: 96420.5, prevClose: 95110.2, turnover: 2.8e10, dp: 1 },
+  { code: 'ETH-USDT', name: '以太坊', price: 3611.27, prevClose: 3702.9, turnover: 1.4e10, dp: 2 },
+  { code: 'PEPE-USDT', name: 'PEPE', price: 0.00001234, prevClose: 0.00001198, turnover: 6.6e8, dp: 8 },
+  { code: 'SOL-USDT', name: 'Solana', price: 212.4, prevClose: 212.4, turnover: 3.9e9, dp: 2 },
+];
+
+let __seed = 7;
+function rand() {
+  __seed = (__seed * 16807) % 2147483647;
+  return __seed / 2147483647;
+}
+function tick(rows) {
+  for (const r of rows) {
+    r.price = +(r.price * (1 + (rand() - 0.5) * 0.004)).toFixed(r.dp);
+    r.turnover += Math.round(rand() * 1e6);
+  }
+}
+
+// ---- 页面逻辑 ----
+const tbody = document.getElementById('rows');
+const table = document.getElementById('table');
+const emptyBox = document.getElementById('empty');
+const countEl = document.getElementById('count');
+const sortTh = document.querySelector('[data-k="sort-change"]');
+const restoreBtn = document.getElementById('restore');
+
+let watchlist = symbols.slice();   // 当前自选（与 symbols 为同一批对象）
+const cells = new Map();           // 品种对象 -> { tr, priceTd, chgTd, turnTd }
+let sortDir = 0;                   // 0 不排序，1 降序，-1 升序
+let lastOrder = [];                // 上一次写入 DOM 的行顺序
+
+const pct = r => (r.price / r.prevClose - 1) * 100;
+
+function changeInfo(r) {
+  const v = Math.round(pct(r) * 100) / 100;
+  const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+  return {
+    text: sign + Math.abs(v).toFixed(2) + '%',
+    cls: v > 0 ? 'up' : v < 0 ? 'down' : 'flat',
+  };
+}
+
+function fmtTurnover(v) {
+  return v >= 1e8 ? (v / 1e8).toFixed(2) + '亿' : Math.round(v / 1e4) + '万';
+}
+
+function makeRow(r) {
+  const tr = document.createElement('tr');
+  tr.dataset.k = 'row';
+  tr.innerHTML =
+    '<td class="code"></td>' +
+    '<td class="name"></td>' +
+    '<td class="num price" data-k="price"></td>' +
+    '<td class="num"></td>' +
+    '<td class="num"></td>' +
+    '<td class="act"><button type="button" class="remove" data-k="remove"></button></td>';
+  const tds = tr.querySelectorAll('td');
+  tds[0].textContent = r.code;
+  tds[1].textContent = r.name;
+  const btn = tr.querySelector('[data-k="remove"]');
+  btn.textContent = '移除';
+  btn.setAttribute('aria-label', '移除 ' + r.name);
+  btn.addEventListener('click', () => removeRow(r));
+  cells.set(r, { tr, priceTd: tds[2], chgTd: tds[3], turnTd: tds[4] });
+}
+
+function paint() {
+  for (const r of watchlist) {
+    const c = cells.get(r);
+    const ch = changeInfo(r);
+    c.priceTd.textContent = r.price.toFixed(r.dp);
+    c.priceTd.className = 'num price ' + ch.cls;
+    c.chgTd.textContent = ch.text;
+    c.chgTd.className = 'num ' + ch.cls;
+    c.turnTd.textContent = fmtTurnover(r.turnover);
+  }
+}
+
+function reorder() {
+  const order = watchlist.slice();
+  if (sortDir) order.sort((a, b) => sortDir * (pct(b) - pct(a)));
+  if (order.length === lastOrder.length && order.every((r, i) => r === lastOrder[i])) return;
+  lastOrder = order;
+  for (const r of order) tbody.appendChild(cells.get(r).tr);
+}
+
+function refreshState() {
+  const empty = watchlist.length === 0;
+  table.hidden = empty;
+  emptyBox.hidden = !empty;
+  countEl.textContent = watchlist.length;
+}
+
+function updateHeader() {
+  const arrow = sortDir === 1 ? '▼' : sortDir === -1 ? '▲' : '⇅';
+  const aria = sortDir === 1 ? 'descending' : sortDir === -1 ? 'ascending' : 'none';
+  sortTh.querySelector('.arrow').textContent = arrow;
+  sortTh.setAttribute('aria-sort', aria);
+}
+
+function cycleSort() {
+  sortDir = sortDir === 0 ? 1 : sortDir === 1 ? -1 : 0;
+  updateHeader();
+  reorder();
+}
+
+function removeRow(r) {
+  cells.get(r).tr.remove();
+  cells.delete(r);
+  watchlist = watchlist.filter(x => x !== r);
+  lastOrder = lastOrder.filter(x => x !== r);
+  refreshState();
+}
+
+function build() {
+  tbody.innerHTML = '';
+  cells.clear();
+  lastOrder = [];
+  watchlist = symbols.slice();
+  watchlist.forEach(r => makeRow(r));
+  refreshState();
+  paint();
+  reorder();
+}
+
+sortTh.addEventListener('click', cycleSort);
+sortTh.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    cycleSort();
+  }
+});
+restoreBtn.addEventListener('click', build);
+
+build();
+updateHeader();
+setInterval(() => {
+  tick(symbols);
+  paint();
+  reorder();
+}, 400);
+</script>
+</body>
+</html>
