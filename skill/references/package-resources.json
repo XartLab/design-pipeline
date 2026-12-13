@@ -1755,6 +1755,7 @@
     "scripts/interaction-contract-core.cjs",
     "references/visual-library.md",
     "references/editorial-motion.json",
-    "references/visual-kits.json"
+    "references/visual-kits.json",
+    "references/userinterface-wiki-rules.md"
   ]
 }

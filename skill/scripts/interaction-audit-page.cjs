@@ -69,6 +69,7 @@ async function auditPage(options, pass) {
   const FONT_PROPERTIES = ["font-family", "font-size", "font-weight", "font-style", "font-stretch", "font-variant-numeric", "font-feature-settings", "font-variation-settings", "font-kerning", "font-optical-sizing", "font-synthesis", "text-rendering"];
   const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   const FIX = {
+    transitionNameDuplicate: "Give every visible element that takes part in a View Transition its own view-transition-name, or remove the name from the elements that do not need it.",
     family: "Set font-family to a family from thresholds.fonts (copied from DESIGN.md) and make sure its font files load.",
     fontLoading: "Fix the font file URL or format in @font-face, serve the file next to the page, or remove the unused face.",
     fontSize: "Use a size from the declared type scale that is at least the floor in thresholds.minFontPx.",
@@ -2831,6 +2832,34 @@ async function auditPage(options, pass) {
         }
       }
     }
+  }
+
+  // audit.view-transition-names: a View Transition matches elements by name, so two visible
+  // elements may not share one. `none` does not take part; `match-element` is per element by
+  // definition, so neither is a collision.
+  const transitionNames = new Map();
+  const collectTransitionName = (el) => {
+    const name = styleOf(el).viewTransitionName;
+    // Chromium exposes the root's built-in auto name as `root`; it is not an authored participant.
+    if (!name || name === "none" || name === "match-element" || (el === root && name === "root")) return;
+    const named = transitionNames.get(name) || [];
+    named.push(el);
+    transitionNames.set(name, named);
+  };
+  if (visible(root)) collectTransitionName(root);
+  for (const el of elements) collectTransitionName(el);
+  const transitionNameCheck = checks["audit.view-transition-names"];
+  for (const [name, named] of transitionNames) {
+    transitionNameCheck.checked += named.length;
+    if (named.length < 2) continue;
+    const selectors = named.map((el) => selectorOf(el));
+    failed("audit.view-transition-names", named[0], {
+      selector: selectors.join(", "),
+      expected: "a view-transition-name used by one visible element",
+      actual: `${named.length} visible elements use view-transition-name ${name}`,
+      message: `the view-transition-name ${name} is used by ${named.length} visible elements`,
+      fix: FIX.transitionNameDuplicate,
+    });
   }
 
   // audit.state-contrast is measured by the state passes after this one; the driver puts their sum

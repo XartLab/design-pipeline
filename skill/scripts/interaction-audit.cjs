@@ -62,6 +62,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.label-proximity",
   "audit.cursor",
   "audit.even-inset",
+  "audit.view-transition-names",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports

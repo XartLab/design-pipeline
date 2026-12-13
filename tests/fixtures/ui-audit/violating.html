@@ -109,6 +109,8 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 .pair { display: flex; flex-direction: column; gap: 20px; margin: 0 0 4px; }
 /* audit.even-inset (declared .chip): equal padding leaves more space above the capitals than beside them. */
 .chip { display: inline-block; padding: 8px; background: #f4f4f5; }
+/* audit.view-transition-names: two visible elements share one transition name. */
+.card { view-transition-name: card; }
 </style>
 </head>
 <body>
@@ -140,6 +142,8 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <p class="every">Transitions every property</p>
   <p class="grow">Transitions its height</p>
   <p class="glow">Blurs without end</p>
+  <div class="card">First named card</div>
+  <div class="card">Second named card</div>
   <p class="far"><span class="spin">Turning below the fold</span></p>
   <button type="button" class="fb" data-feedback-entry></button>
   <form data-feedback-panel hidden><input required aria-label="What happened"><input aria-required="true" aria-label="Where"></form>

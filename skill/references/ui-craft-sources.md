@@ -20,12 +20,14 @@ Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interac
 | `ID/` | `vendor/interface-discipline/upstream/skills/*/*.md` (domain skill, then file) |
 | `SC/` | `vendor/shadcn/upstream/skills/shadcn/rules/*.md` (only in a shadcn project) |
 
-Four more keys name pinned upstream rule lists; the section cited after the key is a heading in
+Five more keys name pinned upstream rule lists; the section cited after the key is a heading in
 that file. `WIG` is `command.md` of Vercel's Web Interface Guidelines (`README.md` where the row
 says so; [record](web-interface-guidelines.md)), which is not vendored. `BU` is
 `skills/baseline-ui/SKILL.md` of ibelick/skills, `FMP` is
 `skills/fixing-motion-performance/SKILL.md` and `FM` is `skills/fixing-metadata/SKILL.md` of the same repository ([record](ibelick-ui-skills.md));
 all three files ship in the `ibelick-skills` bundle for comparison.
+`UIW` is the pinned rule inventory of raphaelsalaja/userinterface-wiki, one file per rule
+([record](userinterface-wiki-rules.md)).
 [Rule coverage](#rule-coverage) maps every rule of those lists to a row here.
 
 ## Measured audit
@@ -79,15 +81,16 @@ A token may raise a floor, never lower it below the WCAG values (24px targets, 4
 | `audit.label-proximity` | In a declared form, each visible label is nearer its own control (gap between nearest edges) than any other control of the declaration; two pairs at least | strictly nearer | `declare.fieldGroups` | Haz (H-18); Gestalt proximity |
 | `audit.cursor` | The computed `cursor` of each declared element is the declared keyword | exact match | `declare.cursors` | Haz (H-36) |
 | `audit.even-inset` | The space beside a declared box's first text equals the space above its capitals (baseline from the character box and the font's ascent, cap height from the ink of "H"); with an icon first, the space before the icon equals the space above it; a transform, a vertical writing mode, no text or a character box that does not match the font is indeterminate | 1px | `declare.evenBoxes` | Haz (H-06, H-08); [math-first-rules.md](math-first-rules.md) (`boxInsets`) |
+| `audit.view-transition-names` | No two visible elements share one computed `view-transition-name`; the name is read from computed style, so a stylesheet rule counts. `none` and the root element's browser-assigned `root` name are not authored participants, and `match-element` is unique per element by definition, so none count as collisions. A page that names no element reports `not-applicable` | none | none | `UIW` Pseudo-elements, native styling, and View Transitions |
 
 `audit.font-family` and every check without a `declare` input (`audit.page-metadata` too) always run; `thresholds.fonts` is
 required. The optional selector checks are `audit.tabular-numbers` (declared numbers, plus inferred
 numeric cells), `audit.content-overflow`, `audit.control-inset`, `audit.layout-gap`,
 `audit.layout-alignment`, `audit.nested-radius`, `audit.state-room` (`declare.stateRooms`), `audit.feedback-entry` (`declare.feedbackEntry`), `audit.overlay-room` (`declare.overlays`), `audit.scale-adherence` (`declare.scales`), `audit.primary-count` (`declare.primaryZones`), `audit.neutral-gray` (`declare.neutralSurfaces`), `audit.text-wrap` (`declare.wrapText`), `audit.last-line` (`declare.headings`), `audit.touch-hover` (`declare.touch`), `audit.transition-continuity` (`declare.transitions`), `audit.metamorphic` (`declare.metamorphic`), `audit.share-card` (`declare.metadata`), `audit.dead-zone` (`declare.hoverLists`), `audit.boundary-contrast` (`declare.boundaries`), `audit.focus-obscured` (`declare.scrollers`), `audit.label-proximity` (`declare.fieldGroups`), `audit.cursor` (`declare.cursors`), `audit.even-inset` (`declare.evenBoxes`), and `audit.line-length` and `audit.line-height`
 (running text is a role only the author knows: labels, captions, table cells and hero lines are
-not). `audit.heading-levels`, `audit.reduced-motion`, `audit.state-contrast` and
-`audit.motion-properties` need no declaration and always run. A declared selector that matches nothing is a
-failed finding.
+not). `audit.heading-levels`, `audit.reduced-motion`, `audit.state-contrast`,
+`audit.motion-properties` and `audit.view-transition-names` need no declaration and always run. A
+declared selector that matches nothing is a failed finding.
 
 The audit also classifies every request the page made at any viewport. A CDN or dev-server URL, or
 a file outside the project, fails the verifier's existing `external-request` finding once per
@@ -182,6 +185,19 @@ finding status, removed signals) in [interface-discipline.md](interface-discipli
 | UC-43 | Source-level, loops: an effect runs once unless the loop itself carries meaning; a loop pauses when its element leaves the viewport (`audit.motion-properties` measures loops that are off screen when the page is read, not ones that scroll out later); a large image or a full-screen surface is not animated as a whole. | `BU` Animation; `FMP` Choose the mechanism, Scroll; [motion gate](animation-opportunity-and-review.md#6-subtract-pass) |
 | UC-44 | Source-level, mechanism: a View Transition is not used where the change must be interruptible or cancellable, and a size change inside one is budgeted as layout work; a layout-like effect measures once and plays as a transform (FLIP); one component uses one animation API, never a half-migrated mix. | `FMP` Measurement, View transitions, Tool boundaries; [runtime decision](capability-routing.md#runtime-animation-decision) |
 | UC-45 | Source-level, metadata: the page's metadata comes from one system and is the same on every load; dynamic strings are escaped; the title format is the same across the site and short; the description is a plain sentence; the canonical is the preferred URL and one per locale or page of a series; `noindex` only on private, duplicate or staging pages and robots matches that intent; `og:type` and `twitter:card` fit the page and the image has its stable size; the manifest is valid and linked; icon paths are stable; JSON-LD maps to real page content, never an invented rating, review, price or organisation, one block unless required; `og:locale` and `hreflang` only where those pages exist; the project's existing metadata pattern is followed | `FM` Correctness and duplication, Title and description, Canonical and indexing, Social cards, Icons and manifest, Structured data, Locale and alternates, Tool boundaries; [record](ibelick-ui-skills.md) |
+| UC-46 | View Transitions: the API is used for a navigation-level change the browser and the project's router support and that need not be interrupted or cancelled; each element that takes part carries its own name, the name is set and cleared at the transition boundary, `::view-transition-*` pseudo-elements carry any custom styling, and an interaction-heavy animation system is not replaced by it. `audit.view-transition-names` measures the duplicate-name defect on the rendered page. | `UIW` Pseudo-elements, native styling, and View Transitions; [UI transition rules](ui-transition-rules.md) |
+| UC-47 | Presence and exit: a conditional exiting child sits inside the presence boundary with a stable unique key; the entrance is a guide to the exit, but the exit is lighter and uses the project exit token rather than a literal reverse pose or ease-in; the presence hook is called in the child that consumes it; interactions are disabled while the child exits; `safeToRemove` runs only after asynchronous cleanup finishes; `mode="wait"` is budgeted per phase, `mode="sync"` is checked for layout conflicts, `popLayout` is used for reordered lists, and nested boundaries propagate with coordinated timing. | `UIW` Exit and presence behavior; [interface defaults](interface-defaults.md#motion-details-not-in-the-motion-rules) |
+| UC-48 | Container-size motion: a two-node structure observes the content and animates the outer container; `ResizeObserver` measures instead of repeated synchronous layout reads; a callback ref follows a changing node; the initial zero measurement falls back to an automatic or intrinsic size; `overflow: hidden` applies only during the transition; a follow-up delay is used only when it helps content catch up; size animation stays limited to controls and compact interactive panels. | `UIW` Container-size motion; [interface defaults](interface-defaults.md#motion-details-not-in-the-motion-rules) |
+| UC-49 | Laws of UX: reduce simultaneous choices and reveal advanced options progressively; group content into scannable chunks without prescribing a universal chunk size; show progress in multi-step flows, give slow work feedback, end with a clear success state and keep unfinished work visible when a person must return. | `UIW` Laws of UX in interface review; [interface defaults](interface-defaults.md#waiting) |
+| UC-50 | Oldstyle numerals blend figures into prose; use lining or tabular figures when data needs alignment. Select the feature only when the chosen font supports it. | `UIW` Typography and visual treatment; `ID/better-typography/variable-fonts-and-opentype.md` |
+| UC-51 | Keep contextual alternates (`calt`) enabled when the selected font supports them, so adjacent glyph pairs can use their contextual forms. | `UIW` Typography and visual treatment; `ID/better-typography/variable-fonts-and-opentype.md` |
+| UC-52 | Use diagonal fractions for actual fractional values when the selected font provides the feature; do not force a decorative fraction into copy that does not call for one. | `UIW` Typography and visual treatment; `ID/better-typography/variable-fonts-and-opentype.md` |
+| UC-53 | Use `::marker` when styling a list's bullet or number, and keep the result legible and consistent with the list's hierarchy. | `UIW` Pseudo-elements, native styling, and View Transitions |
+| UC-54 | Give pseudo-elements an explicit layer from the local z-index scale so decorative paint does not cover a control or its content. | `UIW` Pseudo-elements, native styling, and View Transitions |
+| UC-55 | Prefer a pseudo-element over an extra DOM node for decoration when it needs no independent semantics, focus, interaction or content. | `UIW` Pseudo-elements, native styling, and View Transitions |
+| UC-56 | Morphing icons: morphing is used only when the project draws linear icons and the two states read as the same object; every icon shares one viewBox and the same three-line structure, an unused line collapses to one constant, rotational variants reuse one group, stroke line caps are round, rotation uses the project spring primitive, reduced motion falls back to the end state, and the icon is `aria-hidden` while the control keeps its own name. | `UIW` Morphing icons; [interface defaults](interface-defaults.md#motion-details-not-in-the-motion-rules) |
+| UC-57 | Predictive prefetching: prefetching happens only where latency is noticeable and the framework supports it safely; intent is predicted from pointer trajectory or an approaching keyboard focus rather than from every visible link or hover; a hit-slop option widens the prediction area; touch devices use a bounded fallback; navigation still works when the speculative work is unavailable or cancelled. | `UIW` Predictive prefetching |
+| UC-58 | Visual depth: elevation and spacing tokens come first; shadows share one light direction, use layered low-opacity depth rather than a single dark smudge, and stay subordinate to readable contrast; a semi-transparent border adapts to both themes; a shadow is animated through a pseudo-element opacity layer; the six-layer button anatomy is used only as an optional authored style where the surface and contrast contract support it. | `UIW` Typography and visual treatment; [interface defaults](interface-defaults.md#surfaces) |
 
 ## Precedence
 
@@ -333,12 +349,19 @@ receipt field and not something a review records. The two record documents,
 files. Neither source is installed or fetched at run time. The three ibelick rule files ship in
 the `ibelick-skills` bundle for comparison; Vercel's file is not vendored.
 
+See [the additional userinterface-wiki rules](userinterface-wiki-rules.md).
+
 Not adopted, with the governing rule: Title Case for headings and buttons (sentence case is the
 default, `ID/better-writing/UPSTREAM-SKILL.md`); `<link rel="preconnect">` for asset hosts (an
-external request fails the audit, see [Measured audit](#measured-audit)); and `baseline-ui`'s stack
+external request fails the audit, see [Measured audit](#measured-audit)); `baseline-ui`'s stack
 prescriptions (Tailwind defaults, `motion/react`, `tw-animate-css`, `cn`, Base UI, the Tailwind
 shadow scale, `size-*`), because craft details are expressed in the project's existing styling
-system ([Stage integration](#stage-integration)).
+system ([Stage integration](#stage-integration)); and five userinterface-wiki values: exits use the
+project exit token and are softer than their entrances, never ease-in or a literal reverse; press
+feedback is 100-160ms, not 120-180ms; targets keep the measured 24px floor, not a 32px minimum; and
+the stagger token allows 30-80ms rather than imposing a 50ms cap ([Precedence](#precedence),
+[animation opportunity](animation-opportunity-and-review.md)). The userinterface-wiki audio
+feedback and sound synthesis rules stay `pending` on #360.
 
 ### Reading, motion and state sources
 
