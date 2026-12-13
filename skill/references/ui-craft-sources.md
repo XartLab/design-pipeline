@@ -9,7 +9,7 @@ context, and only the file that rule cites. Upstream personas, "Initial Response
 slash commands and output formats are not pipeline behavior. Every result goes into the existing
 review record in `qa.md` as Component Conformance evidence, never as Visual Acceptance.
 
-Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interaction-audit.cjs`
+Source keys used below. `LA` is a lintapple rule id, adapted in `scripts/interaction-audit-page.cjs`
 (see [lintapple](#lintapple)). The other keys are vendored paths under the packaged skill root:
 
 | Key | Vendored path |
@@ -315,7 +315,7 @@ to bundle it.
 The measured audit adapts the in-page visibility, geometry and page-design rule logic of
 [gholtzap/lintapple](https://github.com/gholtzap/lintapple) at revision
 `90ddc736af6f2712903d53dd9a463445e109f586` (MIT, `Copyright (c) 2026 Gavin Holtzapple`), rewritten
-as CommonJS in `scripts/interaction-audit.cjs` with its notice. It is adapted, not vendored: no
+as CommonJS in `scripts/interaction-audit-page.cjs` with its notice. It is adapted, not vendored: no
 lintapple file, policy file, CLI, Playwright helper or axe-core dependency ships. Changes: thresholds
 come from probe inputs, selectors replace `data-ui-*` markers, the target floor is 24px instead of
 15px, tabular digits are measured, and the `copy` rule and axe-backed rules are not ported.
@@ -343,7 +343,7 @@ system ([Stage integration](#stage-integration)).
 ### Reading, motion and state sources
 
 `audit.line-length`, `audit.line-height`, `audit.heading-levels`, `audit.reduced-motion` and
-`audit.state-contrast` are this project's own code in `scripts/interaction-audit.cjs`; no upstream
+`audit.state-contrast` are this project's own code in `scripts/interaction-audit-page.cjs`; no upstream
 file is vendored or copied. Their rules follow
 [Nutlope/hallmark](https://github.com/Nutlope/hallmark) `skills/hallmark/scripts/sloplint-render.mjs`
 (running-prose measure; MIT) and [pbakaus/impeccable](https://github.com/pbakaus/impeccable) rules

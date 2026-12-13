@@ -168,6 +168,7 @@
     "scripts/scaffold-notes.cjs",
     "scripts/interaction-core.cjs",
     "scripts/interaction-audit.cjs",
+    "scripts/interaction-audit-page.cjs",
     "scripts/interaction-stress.cjs",
     "scripts/interaction-layout-shift.cjs",
     "scripts/interaction-capture-core.cjs",

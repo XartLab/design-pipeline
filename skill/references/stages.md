@@ -628,6 +628,16 @@ is inspectable or navigable.
 
 Before building, declare the scales the work must stay on (`declare.scales`: type, spacing, radius, duration; presets in [scales.json](scales.json), models in `tools/scale-model`). Declare the probes the audit needs: stateful controls, long-text containers, overlays, transitions, theme and density pairs. A declaration the spec leaves out reads `not-declared` in the audit, not passed ([math-first-rules.md](math-first-rules.md)).
 
+Use the declared scales and [layout functions](math-first-rules.md) while writing the component.
+For example, a 12px card radius, 1px border and 4px padding give a 5px inset. Set the child
+radius to the result of `nestedRadius(12, 5, 6)` (7px) on the first render. Reserve the widest
+state before switching labels. Check inputs first; a neutral fallback cannot validate missing data.
+
+Use the existing browser pass for facts that depend on the loaded font, viewport or interaction.
+Reuse current evidence for an unchanged build. A passing measurement needs no screenshot-driven
+adjustment. Compare alternatives only for a specific unresolved visual choice. Keep required
+visual review and owner acceptance separate.
+
 ## Stage 4: Tasks
 
 Execute visual subtasks through the native `next --change-root <change> --plan <tasks-plan>` entry.

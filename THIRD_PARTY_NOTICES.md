@@ -846,7 +846,7 @@ files are redistributed unmodified; the package does not install or run playwrig
 
 ## gholtzap/lintapple (adapted)
 
-The measured page audit in `skill/scripts/interaction-audit.cjs` adapts lintapple's in-page
+The measured page audit in `skill/scripts/interaction-audit-page.cjs` adapts lintapple's in-page
 visibility, geometry and page-design rule logic (`src/visibility.js` and the page-design rules of
 `src/audit.js`), rewritten as CommonJS with project thresholds, selector declarations and a 24 px
 target floor:

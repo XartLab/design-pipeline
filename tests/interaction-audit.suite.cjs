@@ -152,6 +152,7 @@ test("the state passes sum into one audit.state-contrast check and a row without
 
 test("audit options are plain JSON with defaults applied, lists replaced and the file viewport as default", () => {
   const options = audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"], minTargetPx: 44, fontSizes: [14, 18] }, declare: { stacks: [".list"] } });
+  assert.deepEqual(JSON.parse(JSON.stringify(audit.auditPass("audit", { contract: {} }))).contract, { codes: audit.AUDIT_CODES, optional: audit.OPTIONAL_CODES, maxItems: 100 });
   assert.deepEqual(Object.keys(options), ["thresholds", "declare"], "nothing in the options can skip or waive a result");
   assert.equal(options.thresholds.minTargetPx, 44);
   assert.equal(options.thresholds.minFontPx, 12);
@@ -650,6 +651,7 @@ const findingsOf = (result, code) => result.findings.filter((finding) => finding
 const statusAt = (result, code, viewport = "1280x800") => statuses(result.probes[0], viewport)[code];
 
 test("nested radius: concentric up to half the outer radius, then the floor and the control's own radius; past half without own it is indeterminate", { skip: tools.skip }, async (t) => {
+  const { nestedRadius } = require("../skill/tools/room-model/room-model.cjs");
   // Every card has a 12px radius and a 1px border, so the inset is the border plus the padding.
   // Expected (room-model nestedRadius): #tight 12 - 5 = 7; #floor (inset 13, own 12) 6; #ramp (inset 19, own 12) 8.67;
   // #roomy (inset 25, own 6) 6; #flat is #tight at 2px, #off is #ramp at 6px, #unknown has no own radius.
@@ -657,7 +659,7 @@ test("nested radius: concentric up to half the outer radius, then the floor and 
 .card > div { background: #fff; height: 24px; }
 #tight, #flat { padding: 4px; } #tight > div { border-radius: 7px; } #flat > div { border-radius: 2px; }
 #floor { padding: 12px; } #floor > div { border-radius: 6px; }
-#ramp, #off, #unknown { padding: 18px; } #ramp > div { border-radius: 8.67px; } #off > div { border-radius: 6px; } #unknown > div { border-radius: 4px; }
+#ramp, #off, #unknown { padding: 18px; } #ramp > div { border-radius: ${nestedRadius(12, 19, 12)}px; } #off > div { border-radius: 6px; } #unknown > div { border-radius: 4px; }
 #roomy { padding: 24px; } #roomy > div { border-radius: 6px; }`;
   const ids = ["tight", "flat", "floor", "ramp", "off", "unknown", "roomy"];
   const body = ids.map((id) => `<div class="card" id="${id}"><div></div></div>`).join("");
