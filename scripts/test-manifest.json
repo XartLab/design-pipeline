@@ -224,6 +224,7 @@
     "interaction-audit-4.test.cjs",
     "interaction-audit-5.test.cjs",
     "interaction-audit-6.test.cjs",
+    "issue-190.test.cjs",
     "commands.test.cjs",
     "interrupt.test.cjs",
     "shift.test.cjs",

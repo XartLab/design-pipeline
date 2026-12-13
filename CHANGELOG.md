@@ -46,6 +46,14 @@ All notable changes to Design Pipeline are documented here.
 
 - **BREAKING** A ui delivery names the files under review with repeatable `--file <path>` and records each file's sha256, and the owner's final acceptance binds those hashes (change `ui-review-binds-delivered-files`, #182). Until now a ui acceptance bound only the sentence passed to `decide --stage deliver --answer`, so a page replaced after the owner accepted it still reported `done`. Now a reviewed file changed, replaced or deleted after the acceptance returns `next` to the final review with the changed paths named, and only the owner's new acceptance completes the workflow; unchanged files still end in `done`. `decide --stage deliver` for ui without `--file` is refused with `INPUT_MISSING`, and a ui state recorded before this change (a delivery with no file hashes) returns to its work stage to name its files. Film, edit and web acceptance bindings, and the replicate-mode extraction binding, are unchanged.
 
+### Fixed
+
+- `audit.target-size` no longer reports a prose link that is the only content of its paragraph as an undersized control (change `fix-issue-190-audit-and-cli-docs`, #190): the link sits in a paragraph line box, so it is exempt like a link inside a sentence. A link separated from surrounding text by a `<br>` or an in-flow block box, and a link that shares its paragraph with other content, are still measured.
+
+### Added
+
+- The maintained CLI reference gives every top-level `designer-pipeline` command one usage line (change `fix-issue-190-audit-and-cli-docs`, #190): `plan`, `resume`, `explain-block`, `package`, `patterns`, `ui-ir`, `design-code-map`, `art-motion`, `diligence` and `style-signals` now appear in `skill/references/pipeline-reference.md`.
+
 ## [0.15.0-beta.1] - 2026-11-14
 
 ### Added
