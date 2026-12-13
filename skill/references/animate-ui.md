@@ -127,7 +127,7 @@ npm install @animate-ui/react motion
 ```
 
 Use the project's package manager, read from its lockfile. At the reviewed revision
-`@animate-ui/react` needs React 19 and Motion 14; the base library the components already use
+`@animate-ui/react` needs React 19 and Motion 14 or 15; the base library the components already use
 (`radix-ui`, `@base-ui/react`, `react-aria-components`) is an optional peer and stays installed.
 Neither the CLI nor an import swap installs anything.
 

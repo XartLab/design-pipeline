@@ -4964,7 +4964,7 @@
           "motion"
         ],
         "fallback": "Keep the project's own primitives and motion runtime; write the named motion by hand through the motion gate (references/animation-opportunity-and-review.md) with a reduced-motion path.",
-        "degradation": "React ^19.0.0 and Motion ^14.0.0. Drop-in primitives need the base library the component already uses (radix-ui, @base-ui/react or react-aria-components); it stays installed. Registry items (backgrounds, styled buttons, page transitions, icons) are files added with the shadcn CLI and need components.json. Vue projects use @animate-ui/vue with motion-v and reka-ui at the same paths.",
+        "degradation": "React ^19.0.0 and Motion ^14.0.0 or ^15.0.0. Drop-in primitives need the base library the component already uses (radix-ui, @base-ui/react or react-aria-components); it stays installed. Registry items (backgrounds, styled buttons, page transitions, icons) are files added with the shadcn CLI and need components.json. Vue projects use @animate-ui/vue with motion-v and reka-ui at the same paths.",
         "componentCount": 99,
         "catalogReviewedAt": "2026-11-12",
         "recommendations": {
@@ -7370,7 +7370,7 @@
             "embla-carousel": "^8.6.0",
             "embla-carousel-react": "^8.6.0",
             "input-otp": "^1.5.0",
-            "motion": "^14.0.0",
+            "motion": "^14.0.0 || ^15.0.0",
             "radix-ui": "^1.6.0",
             "react": "^19.0.0",
             "react-aria-components": "^1.21.0",
