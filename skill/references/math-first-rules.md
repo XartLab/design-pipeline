@@ -17,6 +17,32 @@ input outside its domain and never throws.
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
 a passed Property or Measured result never fills it in.
 
+## Compare rendered choices
+
+When two valid treatments compete, start with the experience. Name what should catch the
+eye first, what should read as a group and what should feel distinctive about this particular
+product. Pick one relationship from the chosen reference and explain why it fits the task.
+
+1. Look at the actual render at thumbnail size for dominant masses, then at reading size
+   for type, spacing rhythm and optical alignment. Point to the region that supports or
+   contradicts the intent. Describe the likely reading order as a hypothesis.
+2. Test the uncertain choice with a small alternate crop. Hold content, viewport and state
+   fixed. Change one variable. For motion, replay the same action at normal speed before
+   inspecting frames. Keep both candidates within accessibility and interaction constraints.
+3. Cite the two captures in the existing review. Say which you prefer, what it costs and
+   what evidence would change your mind. Recheck the weaker state, such as long labels
+   or a narrow viewport. If the difference disappears, keep the simpler treatment.
+
+Example: a ticket screen needs the departure time to read first. Both variants use the same
+grid and pass contrast. In A a saturated fare badge dominates the thumbnail. In B only the
+badge fill changes to a quiet tint. If the time now leads and the fare remains readable,
+prefer B for boarding. For a fare comparison screen the same prominence could favor A.
+Check the longest fare label before committing.
+
+With one render, label the alternative as a proposed experiment. With none, request the
+specific missing view and defer judgment. Keep Visual Acceptance unverified until the owner
+accepts the render. Never convert a preference into a numeric beauty score.
+
 ## `reserve(sizes)`
 
 `max(sizes)`; `0` for an empty list or a list holding anything but non-negative finite numbers.

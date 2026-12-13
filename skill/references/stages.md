@@ -810,6 +810,7 @@ Changed inputs, probes, outputs or reports invalidate prior acceptance. Legacy c
 observed execution become stale. Tasks without review retain automatic technical advancement.
 Technical verification, Component Conformance and owner Visual Acceptance are separate results;
 local records assume a trusted installed harness and cannot authenticate same-permission tampering.
+When measurements leave a visual choice open, [compare rendered choices](math-first-rules.md#compare-rendered-choices) against the intended customer interaction.
 Layout and motion arithmetic reports its results by class, as a reading of that split: Property
 (`room-model`, `rule-model` and `scale-model` property tests) and Measured (`verify interaction` audit results, transition continuity and the metamorphic relations among them) are Component
 Conformance evidence; Visual is owner Visual Acceptance, and reads "not verified" until the owner
