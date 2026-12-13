@@ -1,1 +1,1 @@
-gepa @ git+https://github.com/gepa-ai/gepa.git@ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309
+gepa @ git+https://github.com/gepa-ai/gepa.git@a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47

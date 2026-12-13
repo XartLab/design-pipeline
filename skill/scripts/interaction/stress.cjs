@@ -16,7 +16,7 @@
  * details element) and fails otherwise. A page that reverts the rewrite fails the pass.
  *
  * Idea from feimacode/open-design-agent-kit packages/core/src/export/screenChecks.ts at
- * 927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73 (MIT, Copyright (c) 2026 Iven Xu): the 2.5x lengthening,
+ * 3fa5290ba34baef2f137657ddc37fa4a045c7de7 (MIT, Copyright (c) 2026 Iven Xu): the 2.5x lengthening,
  * the unbroken cell string, the huge number and truncation with no way back. The code is ours and
  * measures through this repository's audit instead of scrollWidth comparisons.
  *

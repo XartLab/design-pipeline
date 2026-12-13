@@ -471,10 +471,10 @@
           "https://api.github.com/repos/shadcn-ui/ui/git/blobs/fad4d887a681dd49233e5ed01ee2c7a1513089a0",
           "https://ui.shadcn.com/",
           "https://github.com/shadcn-ui/ui",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md"
+          "https://github.com/shadcn-ui/ui/blob/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/LICENSE.md"
         ]
       },
-      "licenseScope": "MIT license text verified at existing registry revision 28ec0d7ad085fac9a03605318684cc8faa29917b; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant.",
+      "licenseScope": "MIT license text verified at existing registry revision c666d3cf934de461faf5ebfb24717cf06ab3bbd5; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant.",
       "name": {
         "en": "shadcn/ui component primitives",
         "zh": "shadcn/ui 组件基元"
@@ -4642,13 +4642,13 @@
           "https://api.github.com/repos/DavidHDev/react-bits/license",
           "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md",
           "https://api.github.com/repos/DavidHDev/react-bits/git/blobs/4069ce9d0ef1a712c93d6ce48ade5d5667e0f5ee",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/LICENSE.md",
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/LICENSE.md",
           "https://reactbits.dev/r/DepthCarousel-TS-TW.json",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
           "2026-10-12 identity verified: live public JS-CSS and TS-TW registry JSON equal pinned public repository registry files; component content equals corresponding pinned source files."
         ]
       },
-      "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered. 2026-10-12 identity resolved from exact live public registry/pinned source equality: this is the public DepthCarousel-TS-TW component at revision 5427a690fb5f489113f83cbfbde0f29e7f345e0c, not React Bits Pro. Preserve copyright/license notices; no standalone/bundled/ported component redistribution. Its GSAP dependency is governed separately by the user-authorized GSAP Standard No Charge terms.",
+      "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered. 2026-10-12 identity resolved from exact live public registry/pinned source equality: this is the public DepthCarousel-TS-TW component at revision c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3, not React Bits Pro. Preserve copyright/license notices; no standalone/bundled/ported component redistribution. Its GSAP dependency is governed separately by the user-authorized GSAP Standard No Charge terms.",
       "name": {
         "en": "React Bits depth carousel",
         "zh": "React Bits 深度轮播"
@@ -4678,8 +4678,8 @@
         "source": "React Bits",
         "url": "https://reactbits.dev/components/depth-carousel",
         "repository": "https://github.com/DavidHDev/react-bits",
-        "revision": "5427a690fb5f489113f83cbfbde0f29e7f345e0c",
-        "sourceCode": "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
+        "revision": "c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3",
+        "sourceCode": "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-tailwind/Components/DepthCarousel/DepthCarousel.tsx",
         "license": "MIT + Commons Clause",
         "licenseNotice": "Retain copyright/license notices. Do not sell, sublicense or redistribute components themselves alone, bundled or ported. GSAP dependency follows Standard No Charge terms; competing no-code animation tools need written consent.",
         "attribution": "Public React Bits component identity verified against matching registry and pinned implementation; no upstream bytes copied into this index."
@@ -4696,7 +4696,7 @@
         "id": "MIT",
         "evidence": [
           "https://api.github.com/repos/motiondivision/motion/license",
-          "https://github.com/motiondivision/motion/blob/00dc9a024f3793fdd8f1d7b377cf61d0fd274db4/LICENSE.md",
+          "https://github.com/motiondivision/motion/blob/e8b778f696cc243e930c4030bce1367a9849ed44/LICENSE.md",
           "https://api.github.com/repos/motiondivision/motion/git/blobs/81110442c72270dd317667cc52181522647401f2",
           "2026-10-12 verified with gh api repos/motiondivision/motion/license; full MIT grant decoded and pinned license inspected; retain copyright and permission notices."
         ]
@@ -4740,7 +4740,7 @@
         "source": "Motion",
         "url": "https://github.com/motiondivision/motion",
         "repository": "https://github.com/motiondivision/motion",
-        "revision": "00dc9a024f3793fdd8f1d7b377cf61d0fd274db4",
+        "revision": "e8b778f696cc243e930c4030bce1367a9849ed44",
         "license": "MIT",
         "licenseNotice": "Retain Motion copyright and MIT permission notices for copied or substantially included library software.",
         "attribution": "Verified npm/ESM library metadata; no remote implementation is vendored."
@@ -4757,13 +4757,13 @@
         "id": "MIT",
         "evidence": [
           "https://animejs.com/documentation/",
-          "https://github.com/juliangarnier/anime/blob/7335a6585502055b8ee85272822d9dafac0f4310/LICENSE.md",
+          "https://github.com/juliangarnier/anime/blob/bfe397900d3a6309f39c82213e82b86d54a9b0bb/LICENSE.md",
           "https://api.github.com/repos/juliangarnier/anime/license",
           "https://api.github.com/repos/juliangarnier/anime/git/blobs/f999fa58ebdda6d8d0f3ae581ebdfe821f09603a",
           "2026-10-12 verified with gh api repos/juliangarnier/anime/license; full MIT grant decoded and pinned license inspected; retain copyright and permission notices."
         ]
       },
-      "licenseScope": "Official documentation HTML links juliangarnier/anime. The pinned LICENSE filename was unavailable; the official root listing identified LICENSE.md, whose full MIT grant was retrieved at requested revision 7335a6585502055b8ee85272822d9dafac0f4310. This verifies the library snapshot, not a blanket license to copy animejs.com site assets or its hosted documentation. 2026-10-12 gh api repos/juliangarnier/anime/license returned the complete MIT grant, blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a; bytes match the existing pinned license. npm animejs 4.5.0 ESM package was independently observed at revision 01b81be1df6843ccfe0a71c0699a746bf740dd77. Retain Copyright (c) 2025 Julian Garnier and permission notices when importing or copying.",
+      "licenseScope": "Official documentation HTML links juliangarnier/anime. The pinned LICENSE filename was unavailable; the official root listing identified LICENSE.md, whose full MIT grant was retrieved at requested revision bfe397900d3a6309f39c82213e82b86d54a9b0bb. This verifies the library snapshot, not a blanket license to copy animejs.com site assets or its hosted documentation. 2026-10-12 gh api repos/juliangarnier/anime/license returned the complete MIT grant, blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a; bytes match the existing pinned license. npm animejs 4.5.0 ESM package was independently observed at revision 01b81be1df6843ccfe0a71c0699a746bf740dd77. Retain Copyright (c) 2025 Julian Garnier and permission notices when importing or copying.",
       "name": "anime.js",
       "category": "animation-library",
       "status": "stable",
@@ -4801,7 +4801,7 @@
         "source": "anime.js",
         "url": "https://github.com/juliangarnier/anime",
         "repository": "https://github.com/juliangarnier/anime",
-        "revision": "7335a6585502055b8ee85272822d9dafac0f4310",
+        "revision": "bfe397900d3a6309f39c82213e82b86d54a9b0bb",
         "license": "MIT",
         "licenseNotice": "Retain Julian Garnier copyright and MIT permission notices for copied or substantially included library software.",
         "attribution": "Verified npm/ESM library metadata; no remote implementation is vendored."
@@ -4878,12 +4878,12 @@
         "state": "verified",
         "id": "LicenseRef-MIT-Commons-Clause",
         "evidence": [
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/LICENSE.md",
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/README.md",
+          "https://github.com/imskyleen/animate-ui/blob/6659948381592860f8ae780e4cc009b0df6424f2/LICENSE.md",
+          "https://github.com/imskyleen/animate-ui/blob/6659948381592860f8ae780e4cc009b0df6424f2/README.md",
           "2026-11-12 read at the locked revision: MIT text with a Commons Clause restriction; the published packages declare SEE LICENSE IN LICENSE.md."
         ]
       },
-      "licenseScope": "LICENSE.md at revision a8782891b34d92d9fdfbbecfb5f3ae735d84644b is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry.",
+      "licenseScope": "LICENSE.md at revision 6659948381592860f8ae780e4cc009b0df6424f2 is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry.",
       "name": {
         "en": "Animate UI animated primitives and registry components",
         "zh": "Animate UI 动效基元与组件"
@@ -7402,8 +7402,8 @@
         "source": "Animate UI",
         "url": "https://animate-ui.com/docs",
         "repository": "https://github.com/imskyleen/animate-ui",
-        "revision": "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
-        "sourceCode": "https://github.com/imskyleen/animate-ui/tree/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/packages/react/src/primitives",
+        "revision": "6659948381592860f8ae780e4cc009b0df6424f2",
+        "sourceCode": "https://github.com/imskyleen/animate-ui/tree/6659948381592860f8ae780e4cc009b0df6424f2/packages/react/src/primitives",
         "license": "MIT + Commons Clause",
         "licenseNotice": "Retain the copyright and license notice. Use in any application, website or product, commercial or not; do not sell or redistribute the components themselves in their original form, alone or in a bundle.",
         "attribution": "imskyleen/animate-ui; names, import paths and install commands read at the locked revision, descriptions written for this index; no upstream component source is bundled"
@@ -7879,7 +7879,7 @@
           "https://api.github.com/repos/DavidHDev/react-bits/license",
           "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md",
           "https://api.github.com/repos/DavidHDev/react-bits/git/blobs/4069ce9d0ef1a712c93d6ce48ade5d5667e0f5ee",
-          "https://github.com/DavidHDev/react-bits/blob/5427a690fb5f489113f83cbfbde0f29e7f345e0c/LICENSE.md"
+          "https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/LICENSE.md"
         ]
       },
       "licenseScope": "Repository is expressly declared by catalog/stack metadata. Decoded current LICENSE.md grants commercial application/website/product incorporation with retained notices, but prohibits selling, sublicensing or redistributing components alone, in bundles or ported versions. GitHub SPDX response is NOASSERTION; actual custom license text establishes the restricted grant, never plain MIT. Since November 2026 the same restriction also covers the React Bits tools, the sound library and their exports sold or redistributed on their own; component use is unchanged. DecryptedText and Dither share this evidence; paid React Bits Pro is not covered."
@@ -7933,8 +7933,8 @@
         "source": "brand-design-systems",
         "license": "Apache-2.0",
         "url": "https://github.com/nexu-io/open-design",
-        "revision": "5a0c47777975ddb91d09c1c16b423a3ef74bf572",
-        "gitTree": "0fc60c4ad669d1f14c4ea12ec59acf96bdbeecdf",
+        "revision": "5898d2fe6b4fe3696dac5b813a52a2ddeabbff45",
+        "gitTree": "becdc95948554bfc53c993987094c2ed242563dd",
         "contentHash": "d4dbe0cf105a8fc82e4b1c978c063db46bcaa4a2005413044c8735118912f682",
         "hashScope": "Manifest fetched scope of the brand-design-systems bundle (both sources); sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -7942,7 +7942,7 @@
         "state": "verified",
         "id": "Apache-2.0",
         "evidence": [
-          "https://github.com/nexu-io/open-design/blob/5a0c47777975ddb91d09c1c16b423a3ef74bf572/LICENSE"
+          "https://github.com/nexu-io/open-design/blob/5898d2fe6b4fe3696dac5b813a52a2ddeabbff45/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE is the Apache License 2.0. Scope: English design-system packages under design-systems/ (manifest, DESIGN.md, USAGE.md, tokens.css, components.html, token report), fetched on demand; brand-referencing systems are aesthetic studies, not official brand assets; per-system provenance in each manifest.json and design-systems/README.md."
@@ -7964,8 +7964,8 @@
         "source": "brand-design-systems",
         "license": "MIT",
         "url": "https://github.com/feimacode/open-design-agent-kit",
-        "revision": "927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73",
-        "gitTree": "1b7ae070ec44786afdb17e6c0898fe57fd2cbfa2",
+        "revision": "3fa5290ba34baef2f137657ddc37fa4a045c7de7",
+        "gitTree": "2e6c590ccbc17137fce666bc9b76f9203354a4ff",
         "contentHash": "d4dbe0cf105a8fc82e4b1c978c063db46bcaa4a2005413044c8735118912f682",
         "hashScope": "Manifest fetched scope of the brand-design-systems bundle (both sources); sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -7973,7 +7973,7 @@
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/feimacode/open-design-agent-kit/blob/927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73/LICENSE"
+          "https://github.com/feimacode/open-design-agent-kit/blob/3fa5290ba34baef2f137657ddc37fa4a045c7de7/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant, Copyright (c) 2026 Iven Xu. Scope: the kit's own design-system packages and its correction overlays for open-design systems, fetched on demand; systems adapted from Meliwat/awesome-ios-design-md keep that MIT notice (Copyright (c) 2026 Muhammed Eliwat)."
@@ -8054,13 +8054,13 @@
         "source": "Astryx",
         "license": "MIT",
         "url": "https://github.com/facebook/astryx",
-        "revision": "cb7f3988b6e1b49e2b9aa4baad81bf7626568099"
+        "revision": "3141e144832bf0e10a9ab9ffceb3b5e2dac395d1"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/facebook/astryx/blob/cb7f3988b6e1b49e2b9aa4baad81bf7626568099/LICENSE"
+          "https://github.com/facebook/astryx/blob/3141e144832bf0e10a9ab9ffceb3b5e2dac395d1/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Official Astryx source snapshot provenance; not a blanket grant for site assets or third-party integrations. Alias https://astryx.atmeta.com unifies repository identity only; it does not expand licensed scope. Snapshot provenance attribution mentions Meta Platforms, Inc. and affiliates; fetched LICENSE instead states Copyright (c) 2026 Meta Platforms, Inc."
@@ -8083,8 +8083,8 @@
         "source": "gepa",
         "license": "MIT",
         "url": "https://github.com/gepa-ai/gepa",
-        "revision": "ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309",
-        "gitTree": "a596ad918f0cfedc7f9b108269685f7039d4ed9a",
+        "revision": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+        "gitTree": "1f6a09956944a6a08a7d731702f8a9afe77a6889",
         "contentHash": "f73e24bca27d820714bbe34ed1f3942cdfd40ba1d4cb0fd8873bcf68e0d1702f",
         "hashScope": "selected official skill and root metadata: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot"
       },
@@ -8092,7 +8092,7 @@
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/gepa-ai/gepa/blob/ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309/LICENSE"
+          "https://github.com/gepa-ai/gepa/blob/a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8276,15 +8276,15 @@
         "source": "ibelick-skills",
         "license": "MIT",
         "url": "https://github.com/ibelick/skills",
-        "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-        "contentHash": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155",
+        "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
+        "contentHash": "8912aa6407942dbadca22bc6f4ec9ec1fa98bd67926af8949c18e1c5030f0e17",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/ibelick/skills/blob/aa3806d9817883d1c9d7a0a31d14d22d2da06571/LICENSE"
+          "https://github.com/ibelick/skills/blob/9cbc21ecaadc099e4ba6478b051b615cbe9d066a/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE and skills/** snapshot (every skill folder); the repository's root README, assets and plugin manifests are not bundled."
@@ -8306,14 +8306,14 @@
         "source": "iart ad-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/ad-video-skills",
-        "revision": "cc8071678f4225ee7bdccc4506f2468722bb3515",
-        "gitTree": "d3860d8f1eea5ab662ca0161214f8d1535c75a4c"
+        "revision": "b4375b43d573c0a93257bcfbcdd907ce7d83be1d",
+        "gitTree": "0109732666196667d7f498cb8aeaccda7d59d5b9"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/ad-video-skills/blob/cc8071678f4225ee7bdccc4506f2468722bb3515/LICENSE"
+          "https://github.com/iart-ai/ad-video-skills/blob/b4375b43d573c0a93257bcfbcdd907ce7d83be1d/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8336,14 +8336,14 @@
         "source": "iart data-animation-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/data-animation-skills",
-        "revision": "6570c0c4fbc9daa8d7ac1f1163a890352344206b",
-        "gitTree": "bf38d15cf0aa5ec5a4e37ad89348a0dfa9fff58b"
+        "revision": "49b0d47ab08621292daaf61ef4074f8532b5535f",
+        "gitTree": "8986118ae16ab1a07989e2d99f74f0b8bdc1e165"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/data-animation-skills/blob/6570c0c4fbc9daa8d7ac1f1163a890352344206b/LICENSE"
+          "https://github.com/iart-ai/data-animation-skills/blob/49b0d47ab08621292daaf61ef4074f8532b5535f/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included motion-graphics pack."
@@ -8365,14 +8365,14 @@
         "source": "iart ecommerce-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/ecommerce-video-skills",
-        "revision": "a430fbbb7660783c421ad0a145bcc1c98d6f0b7b",
-        "gitTree": "c598d22b8b9d8727d317ce8ae4f63168ebdc342e"
+        "revision": "18bdc66e5bceb440dfeb48a933de5bce1bb33312",
+        "gitTree": "10527f06e449ccc124cda42fa94222bb28fad0f0"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/ecommerce-video-skills/blob/a430fbbb7660783c421ad0a145bcc1c98d6f0b7b/LICENSE"
+          "https://github.com/iart-ai/ecommerce-video-skills/blob/18bdc66e5bceb440dfeb48a933de5bce1bb33312/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8395,14 +8395,14 @@
         "source": "iart explainer-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/explainer-video-skills",
-        "revision": "3c13a1bc360c08503f24f9c9a99fda6d3d35de56",
-        "gitTree": "06b49e435104d1bb905a22375d0cbfcaaccbed76"
+        "revision": "9daaea4699611882d85b250ac75a9ae28ffc399e",
+        "gitTree": "690a330c0e767fe68d287d2b142a8a6d09385206"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/explainer-video-skills/blob/3c13a1bc360c08503f24f9c9a99fda6d3d35de56/LICENSE"
+          "https://github.com/iart-ai/explainer-video-skills/blob/9daaea4699611882d85b250ac75a9ae28ffc399e/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8425,18 +8425,48 @@
         "source": "iart freelance-motion-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/freelance-motion-skills",
-        "revision": "9f294eb6df73cde7e2dea235f42275df11a16466",
-        "gitTree": "035c02080452d6c26ffe2c14684d7e77dc137d46"
+        "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+        "gitTree": "d090115673b1498b48190d0063b0a8de7a9809df"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/freelance-motion-skills/blob/9f294eb6df73cde7e2dea235f42275df11a16466/LICENSE"
+          "https://github.com/iart-ai/freelance-motion-skills/blob/fbee875e94fd2c8cbc499b7d259a1d228220516a/LICENSE"
         ]
       },
       "webRanking": false,
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included ops pack."
+    },
+    {
+      "id": "source/iart-ai/generative-illustration-skills",
+      "sourceId": "iart-ai/generative-illustration-skills",
+      "recordType": "source",
+      "name": "iart generative-illustration-skills",
+      "availability": "downloaded-implementation",
+      "aliases": [
+        "https://github.com/iart-ai/generative-illustration-skills"
+      ],
+      "localPaths": {
+        "guide": "references/iart-motion-skills.md",
+        "manifest": "vendor/iart-motion-skills/manifest.json"
+      },
+      "provenance": {
+        "source": "iart generative-illustration-skills",
+        "license": "MIT",
+        "url": "https://github.com/iart-ai/generative-illustration-skills",
+        "revision": "0663e9c405ebb3d9f06bdfbe212ab977a096ddd5",
+        "gitTree": "969b2574275c4f8ac657e10b4ad162e769b4f544"
+      },
+      "license": {
+        "state": "verified",
+        "id": "MIT",
+        "evidence": [
+          "https://github.com/iart-ai/generative-illustration-skills/blob/0663e9c405ebb3d9f06bdfbe212ab977a096ddd5/LICENSE"
+        ]
+      },
+      "webRanking": false,
+      "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included motion-graphics pack."
     },
     {
       "id": "source/iart-ai/kinetic-typography-skills",
@@ -8455,14 +8485,14 @@
         "source": "iart kinetic-typography-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/kinetic-typography-skills",
-        "revision": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
-        "gitTree": "fa8e141dc9cddb6e0555ef3614e23fbc0bff8b30"
+        "revision": "d87bc83a5f143e6277738d6745b238aae408751d",
+        "gitTree": "2f46242f4a9a526d36d87a930286f83515560459"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/kinetic-typography-skills/blob/2b79c81230c6647a344844f9ed53b6fa07f3f1f9/LICENSE"
+          "https://github.com/iart-ai/kinetic-typography-skills/blob/d87bc83a5f143e6277738d6745b238aae408751d/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included web-motion pack."
@@ -8484,14 +8514,14 @@
         "source": "iart manim-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/manim-skills",
-        "revision": "3e989cb044f6a6fed8c07b06dddade6e3463d7ac",
-        "gitTree": "446d550017153e93a876a0cb170d93284c23298f"
+        "revision": "94205f2533c999da05ea5061ca1eb14ad7e89179",
+        "gitTree": "e154575b9b5ac423cdaf446db975af5928192d9e"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/manim-skills/blob/3e989cb044f6a6fed8c07b06dddade6e3463d7ac/LICENSE"
+          "https://github.com/iart-ai/manim-skills/blob/94205f2533c999da05ea5061ca1eb14ad7e89179/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8514,14 +8544,14 @@
         "source": "iart map-animation-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/map-animation-skills",
-        "revision": "c8ef8463f5a4a8aa35ff0c6c17f42e52bbf588a5",
-        "gitTree": "a56326efa2f3f9cfe26777848f3ab72bb954d58e"
+        "revision": "b612231d0c3b084dca47cc244c6802728d68d4c1",
+        "gitTree": "dc6a1447fb57ec059c3b24af89fab83cb37c19bd"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/map-animation-skills/blob/c8ef8463f5a4a8aa35ff0c6c17f42e52bbf588a5/LICENSE"
+          "https://github.com/iart-ai/map-animation-skills/blob/b612231d0c3b084dca47cc244c6802728d68d4c1/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8544,14 +8574,14 @@
         "source": "iart motion-design-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/motion-design-skills",
-        "revision": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
-        "gitTree": "b44110ae320cb2cacdc2b874b2664677499041ae"
+        "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+        "gitTree": "a352c977f9efde4fb4e590894b44c483ad762620"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/motion-design-skills/blob/b85e50c4cef5ff17aa2187a10d49d2dae9226c74/LICENSE"
+          "https://github.com/iart-ai/motion-design-skills/blob/1af52293e16d104cf95e2f56f8b13b73a1e5d476/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included motion-design pack."
@@ -8573,14 +8603,14 @@
         "source": "iart motion-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/motion-skills",
-        "revision": "e8ba1f4eb2bcca3d1639d7545b9cd2bcfe4a3c6f",
-        "gitTree": "25734a32299e01287680170cfc06e7f90e1749df"
+        "revision": "eaa73411fc299ef205c89ada88f0d74f018378d1",
+        "gitTree": "eaa4cacc74d5bd20fc0c8100afed8bbbb66db44b"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/motion-skills/blob/e8ba1f4eb2bcca3d1639d7545b9cd2bcfe4a3c6f/LICENSE"
+          "https://github.com/iart-ai/motion-skills/blob/eaa73411fc299ef205c89ada88f0d74f018378d1/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Motion pack index only; linked packs assessed separately."
@@ -8602,14 +8632,14 @@
         "source": "iart text-message-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/text-message-video-skills",
-        "revision": "10ae6bb32e89519c904b8f7950479ff655f839aa",
-        "gitTree": "ef0fcdcc50dcb3a65ef78379edd63b8a77e79626"
+        "revision": "f19d6d8d0ed470e5e8a32764389f0784563fa319",
+        "gitTree": "b5b62be922275cc68bbe608ccc1f09a622461685"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/text-message-video-skills/blob/10ae6bb32e89519c904b8f7950479ff655f839aa/LICENSE"
+          "https://github.com/iart-ai/text-message-video-skills/blob/f19d6d8d0ed470e5e8a32764389f0784563fa319/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8632,14 +8662,14 @@
         "source": "iart tiktok-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/tiktok-video-skills",
-        "revision": "88e7152fc2710fa16852d013959cfd988a8adc8b",
-        "gitTree": "5595204a256cad2e887fd72c48c11e6d1d8cf672"
+        "revision": "51e1a78c4b9dd268fd2415e83a6db6d1892807e5",
+        "gitTree": "4d1cfdf07ea1cad5896724b87fac9323d2b8956b"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/tiktok-video-skills/blob/88e7152fc2710fa16852d013959cfd988a8adc8b/LICENSE"
+          "https://github.com/iart-ai/tiktok-video-skills/blob/51e1a78c4b9dd268fd2415e83a6db6d1892807e5/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8662,14 +8692,14 @@
         "source": "iart web-animation-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/web-animation-skills",
-        "revision": "ed3a045192679b24d32090ee7a983871311ababd",
-        "gitTree": "5d61b1cc29f167112bfee5e2300325858c2d475c"
+        "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+        "gitTree": "eea97c98d6dffcba1c78d871fbd645a2491980ad"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/web-animation-skills/blob/ed3a045192679b24d32090ee7a983871311ababd/LICENSE"
+          "https://github.com/iart-ai/web-animation-skills/blob/4aeef54b92e68befcc13c78474921daffb879e81/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included web-motion pack."
@@ -8691,14 +8721,14 @@
         "source": "iart webgl-animation-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/webgl-animation-skills",
-        "revision": "0041933813688c357804f7b13dcb85095c5a3210",
-        "gitTree": "d4665c7c8be3abc036f5db7e5f94cb8f34c91b20"
+        "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+        "gitTree": "99ec40db8c0ac5e90a77c82cdf048ff2f83c64de"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/webgl-animation-skills/blob/0041933813688c357804f7b13dcb85095c5a3210/LICENSE"
+          "https://github.com/iart-ai/webgl-animation-skills/blob/e4430a8537dbc7427941ba717a6af4b5e9ca8d32/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Included webgl pack."
@@ -8720,14 +8750,14 @@
         "source": "iart youtube-video-skills",
         "license": "MIT",
         "url": "https://github.com/iart-ai/youtube-video-skills",
-        "revision": "7838388571a3a6301bf5633e91941f9dfed0abfd",
-        "gitTree": "385c75534e19fbdc74cab36653871123fa021afe"
+        "revision": "56115b5b31972e8cd63d9682ec90d7e06d991b86",
+        "gitTree": "4a458df1196d6898dbd2bc49d86e0f11014e0de8"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/iart-ai/youtube-video-skills/blob/7838388571a3a6301bf5633e91941f9dfed0abfd/LICENSE"
+          "https://github.com/iart-ai/youtube-video-skills/blob/56115b5b31972e8cd63d9682ec90d7e06d991b86/LICENSE"
         ]
       },
       "webRanking": false,
@@ -8751,7 +8781,7 @@
         "source": "make-interfaces-feel-better",
         "license": "MIT",
         "url": "https://github.com/jakubkrehel/make-interfaces-feel-better",
-        "revision": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
+        "revision": "10f53d8368fdb7c28c3116ce33dc337d29a3e034",
         "contentHash": "bccf90988a86274788c3967f65dd310522322c761962d574dc76d46fb76108a6",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -8759,7 +8789,7 @@
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/jakubkrehel/make-interfaces-feel-better/blob/7e2fab591128e6d41fa03e04f4a4926136c0b3cf/LICENSE"
+          "https://github.com/jakubkrehel/make-interfaces-feel-better/blob/10f53d8368fdb7c28c3116ce33dc337d29a3e034/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/make-interfaces-feel-better/** snapshot."
@@ -8813,15 +8843,15 @@
         "source": "interface-discipline",
         "license": "MIT",
         "url": "https://github.com/jakubkrehel/skills",
-        "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
-        "contentHash": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96",
+        "revision": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+        "contentHash": "c39154989f539bbc64c5df172e6316f7f23c02cc32053d1a04ade00474f0f5fc",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/jakubkrehel/skills/blob/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578/LICENSE"
+          "https://github.com/jakubkrehel/skills/blob/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: LICENSE, README.md and skills/** snapshot."
@@ -8845,7 +8875,7 @@
         "source": "gemini-frontend-design",
         "license": "Apache-2.0",
         "url": "https://github.com/google-gemini/demolab",
-        "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
+        "revision": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
         "contentHash": "c7d0ed96a2af95a090f0f072e46639800212cab9b9758b798f08e0c6883fed6b",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
@@ -8853,7 +8883,7 @@
         "state": "verified",
         "id": "Apache-2.0",
         "evidence": [
-          "https://github.com/google-gemini/demolab/blob/6a5e364114af46a31afd64f833a41e3d83271da6/LICENSE"
+          "https://github.com/google-gemini/demolab/blob/482f4ef68d6faf4daca4443aca7a63d073f8f21d/LICENSE"
         ]
       },
       "adoptionBoundary": {
@@ -8912,20 +8942,20 @@
         "source": "Anime.js v4.5 orchestration",
         "license": "MIT",
         "url": "https://github.com/juliangarnier/anime",
-        "revision": "7335a6585502055b8ee85272822d9dafac0f4310"
+        "revision": "bfe397900d3a6309f39c82213e82b86d54a9b0bb"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
           "https://animejs.com/documentation/",
-          "https://github.com/juliangarnier/anime/blob/7335a6585502055b8ee85272822d9dafac0f4310/LICENSE.md",
+          "https://github.com/juliangarnier/anime/blob/bfe397900d3a6309f39c82213e82b86d54a9b0bb/LICENSE.md",
           "https://api.github.com/repos/juliangarnier/anime/license",
           "https://api.github.com/repos/juliangarnier/anime/git/blobs/f999fa58ebdda6d8d0f3ae581ebdfe821f09603a",
           "2026-10-12 verified with gh api repos/juliangarnier/anime/license; full MIT grant decoded and pinned license inspected; retain copyright and permission notices."
         ]
       },
-      "licenseScope": "Official documentation HTML links juliangarnier/anime. The pinned LICENSE filename was unavailable; the official root listing identified LICENSE.md, whose full MIT grant was retrieved at requested revision 7335a6585502055b8ee85272822d9dafac0f4310. This verifies the library snapshot, not a blanket license to copy animejs.com site assets or its hosted documentation. 2026-10-12 gh api repos/juliangarnier/anime/license returned the complete MIT grant, blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a; bytes match the existing pinned license. npm animejs 4.5.0 ESM package was independently observed at revision 01b81be1df6843ccfe0a71c0699a746bf740dd77. Retain Copyright (c) 2025 Julian Garnier and permission notices when importing or copying."
+      "licenseScope": "Official documentation HTML links juliangarnier/anime. The pinned LICENSE filename was unavailable; the official root listing identified LICENSE.md, whose full MIT grant was retrieved at requested revision bfe397900d3a6309f39c82213e82b86d54a9b0bb. This verifies the library snapshot, not a blanket license to copy animejs.com site assets or its hosted documentation. 2026-10-12 gh api repos/juliangarnier/anime/license returned the complete MIT grant, blob f999fa58ebdda6d8d0f3ae581ebdfe821f09603a; bytes match the existing pinned license. npm animejs 4.5.0 ESM package was independently observed at revision 01b81be1df6843ccfe0a71c0699a746bf740dd77. Retain Copyright (c) 2025 Julian Garnier and permission notices when importing or copying."
     },
     {
       "id": "source/koboyo-icons",
@@ -9163,17 +9193,17 @@
         "source": "mengto-skills",
         "license": "MIT",
         "url": "https://github.com/mengto/skills",
-        "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-        "gitTree": "4cb840cf948e4a82a0b67b43b3cb236dd644d440",
-        "contentHash": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+        "revision": "f83641b8d988b3fb63e20365fd3d47d9cb29dbb7",
+        "gitTree": "4b8472ceb20efe60e69dba9d1367be7b76da8bc7",
+        "contentHash": "e10e4bcf4a67d06744fd8223344baa276bc2fee0b47849067244ea5a861cfc0f",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/MengTo/Skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/LICENSE",
-          "https://github.com/MengTo/Skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/scroll-world-storytelling/demo/threejs/assets/THREE-LICENSE.txt"
+          "https://github.com/MengTo/Skills/blob/f83641b8d988b3fb63e20365fd3d47d9cb29dbb7/LICENSE",
+          "https://github.com/MengTo/Skills/blob/f83641b8d988b3fb63e20365fd3d47d9cb29dbb7/agent-skills/web-design/scroll-world-storytelling/demo/threejs/assets/THREE-LICENSE.txt"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains an explicit MIT grant and notice-retention condition. Scope: Complete tracked snapshot; nested third-party THREE-LICENSE.txt requires separate attribution. The pinned nested THREE-LICENSE.txt independently grants MIT for bundled three.js material, Copyright © 2010-2025 three.js authors; preserve that notice as well as the repository notice."
@@ -9196,15 +9226,15 @@
         "source": "playwright-cli",
         "license": "Apache-2.0",
         "url": "https://github.com/microsoft/playwright-cli",
-        "revision": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
-        "contentHash": "7ed9d5b47120913160cf821be171cd6ac6547b2dcd3b77ac8253672fc6a91c47",
+        "revision": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
+        "contentHash": "7dbdf271e34df50c10e62a497e41334cc2a492345f0e56d960dde9ee3d1c766d",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "Apache-2.0",
         "evidence": [
-          "https://github.com/microsoft/playwright-cli/blob/bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2/LICENSE"
+          "https://github.com/microsoft/playwright-cli/blob/9d4d8e9a9070b2cb3438e64477b2f2674f52bce0/LICENSE"
         ]
       },
       "licenseScope": "Exact pinned LICENSE contains the Apache License 2.0; no NOTICE file exists at the reviewed revision; retain the license and copyright notices. Scope: LICENSE, README.md and skills/playwright-cli/** snapshot of the skill text; the pipeline never installs the CLI."
@@ -9337,16 +9367,16 @@
         "source": "UI UX Pro Max companion baseline",
         "license": "MIT",
         "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-        "revision": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f"
+        "revision": "a1f412b4217817b7a6425351b3e8611aa1c4489e"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f/LICENSE"
+          "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/a1f412b4217817b7a6425351b3e8611aa1c4489e/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant retrieved at requested revision d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+      "licenseScope": "Explicit MIT grant retrieved at requested revision a1f412b4217817b7a6425351b3e8611aa1c4489e; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
       "id": "source/pbakaus/impeccable",
@@ -9362,16 +9392,16 @@
         "source": "Impeccable design contract and bounded polish",
         "license": "Apache-2.0",
         "url": "https://github.com/pbakaus/impeccable",
-        "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e"
+        "revision": "6a5c946804d4429fbc04662917b5f1d1cd276be9"
       },
       "license": {
         "state": "verified",
         "id": "Apache-2.0",
         "evidence": [
-          "https://github.com/pbakaus/impeccable/blob/fd00b34ef636a3b69b82e500b18370664dc9274e/LICENSE"
+          "https://github.com/pbakaus/impeccable/blob/6a5c946804d4429fbc04662917b5f1d1cd276be9/LICENSE"
         ]
       },
-      "licenseScope": "Explicit Apache-2.0 grant retrieved at requested revision fd00b34ef636a3b69b82e500b18370664dc9274e; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+      "licenseScope": "Explicit Apache-2.0 grant retrieved at requested revision 6a5c946804d4429fbc04662917b5f1d1cd276be9; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
       "id": "source/pixijs/pixijs-skills",
@@ -9387,16 +9417,16 @@
         "source": "PixiJS v8 production 2D rendering",
         "license": "MIT",
         "url": "https://github.com/pixijs/pixijs-skills",
-        "revision": "93784384269b1d8677fb2ae166c81d750cba4281"
+        "revision": "d87a2c50b5ab022e60365827854923bd9d1de48f"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/pixijs/pixijs-skills/blob/93784384269b1d8677fb2ae166c81d750cba4281/LICENSE"
+          "https://github.com/pixijs/pixijs-skills/blob/d87a2c50b5ab022e60365827854923bd9d1de48f/LICENSE"
         ]
       },
-      "licenseScope": "Explicit MIT grant retrieved at requested revision 93784384269b1d8677fb2ae166c81d750cba4281; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
+      "licenseScope": "Explicit MIT grant retrieved at requested revision d87a2c50b5ab022e60365827854923bd9d1de48f; applies to that repository snapshot, not later upstream revisions. Applies to repository software and its associated documentation under the explicit root license; retain required notices. Does not establish a blanket grant for hosted-site assets, separately licensed packages, linked implementations, trademarks, or paid/proprietary offerings."
     },
     {
       "id": "source/project-components",
@@ -9655,7 +9685,7 @@
         "source": "shadcn",
         "license": "MIT",
         "url": "https://github.com/shadcn-ui/ui",
-        "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b"
+        "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5"
       },
       "license": {
         "state": "verified",
@@ -9666,11 +9696,11 @@
           "https://api.github.com/repos/shadcn-ui/ui/git/blobs/fad4d887a681dd49233e5ed01ee2c7a1513089a0",
           "https://ui.shadcn.com/",
           "https://github.com/shadcn-ui/ui",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md",
-          "https://github.com/shadcn-ui/ui/blob/28ec0d7ad085fac9a03605318684cc8faa29917b/LICENSE.md"
+          "https://github.com/shadcn-ui/ui/blob/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/LICENSE.md",
+          "https://github.com/shadcn-ui/ui/blob/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/LICENSE.md"
         ]
       },
-      "licenseScope": "MIT license text verified at existing registry revision 28ec0d7ad085fac9a03605318684cc8faa29917b; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant. The bundled shadcn skill snapshot (LICENSE.md and skills/shadcn/** at 28ec0d7ad085fac9a03605318684cc8faa29917b, vendor/shadcn/manifest.json) is guidance text under the same MIT grant; no component source is bundled."
+      "licenseScope": "MIT license text verified at existing registry revision c666d3cf934de461faf5ebfb24717cf06ab3bbd5; retain copyright and license notices. Paid products, linked source and unrelated hosted-site assets are not licensed by this root grant. The bundled shadcn skill snapshot (LICENSE.md and skills/shadcn/** at c666d3cf934de461faf5ebfb24717cf06ab3bbd5, vendor/shadcn/manifest.json) is guidance text under the same MIT grant; no component source is bundled."
     },
     {
       "id": "source/shadcnblocks",
@@ -9963,7 +9993,7 @@
       "availability": "bundled-implementation",
       "aliases": [
         "https://github.com/vojtaholik/good-css",
-        "https://github.com/vojtaholik/good-css/tree/35e0e8c673854ca34d8e1879038e44834c855dfb"
+        "https://github.com/vojtaholik/good-css/tree/ed4362f1c371c7b45c10d1007f5dbd8610df5323"
       ],
       "localPaths": {
         "guide": "references/good-css.md",
@@ -9974,18 +10004,18 @@
         "source": "good-css",
         "license": "MIT AND OFL-1.1",
         "url": "https://github.com/vojtaholik/good-css",
-        "revision": "35e0e8c673854ca34d8e1879038e44834c855dfb",
-        "gitTree": "9815584badca18eb4854f194da7b67efd06130f6",
-        "contentHash": "c31628f811e7c8e1868c6c15078212857f6a33dc25a8614c6fdf0fabf62d1efd",
+        "revision": "ed4362f1c371c7b45c10d1007f5dbd8610df5323",
+        "gitTree": "9349d3febbe12e87dc7e154d111fb91546aa3c19",
+        "contentHash": "b061c45fbc93b4781f277128b99850f92774128df8f6eaba5425fbeeb94bc8cd",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT AND OFL-1.1",
         "evidence": [
-          "https://github.com/vojtaholik/good-css/blob/35e0e8c673854ca34d8e1879038e44834c855dfb/LICENSE",
-          "https://github.com/vojtaholik/good-css/blob/35e0e8c673854ca34d8e1879038e44834c855dfb/harness/public/fonts/Inter-OFL.txt",
-          "https://github.com/vojtaholik/good-css/blob/35e0e8c673854ca34d8e1879038e44834c855dfb/harness/public/fonts/GeistMono-OFL.txt"
+          "https://github.com/vojtaholik/good-css/blob/ed4362f1c371c7b45c10d1007f5dbd8610df5323/LICENSE",
+          "https://github.com/vojtaholik/good-css/blob/ed4362f1c371c7b45c10d1007f5dbd8610df5323/harness/public/fonts/Inter-OFL.txt",
+          "https://github.com/vojtaholik/good-css/blob/ed4362f1c371c7b45c10d1007f5dbd8610df5323/harness/public/fonts/GeistMono-OFL.txt"
         ]
       },
       "adoptionBoundary": {
@@ -10127,14 +10157,14 @@
         "source": "Motion",
         "license": "MIT",
         "url": "https://github.com/motiondivision/motion",
-        "revision": "00dc9a024f3793fdd8f1d7b377cf61d0fd274db4"
+        "revision": "e8b778f696cc243e930c4030bce1367a9849ed44"
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
           "https://api.github.com/repos/motiondivision/motion/license",
-          "https://github.com/motiondivision/motion/blob/00dc9a024f3793fdd8f1d7b377cf61d0fd274db4/LICENSE.md",
+          "https://github.com/motiondivision/motion/blob/e8b778f696cc243e930c4030bce1367a9849ed44/LICENSE.md",
           "https://api.github.com/repos/motiondivision/motion/git/blobs/81110442c72270dd317667cc52181522647401f2",
           "2026-10-12 verified with gh api repos/motiondivision/motion/license; full MIT grant decoded and pinned license inspected; retain copyright and permission notices."
         ]
@@ -10164,12 +10194,12 @@
         "state": "verified",
         "id": "LicenseRef-MIT-Commons-Clause",
         "evidence": [
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/LICENSE.md",
-          "https://github.com/imskyleen/animate-ui/blob/a8782891b34d92d9fdfbbecfb5f3ae735d84644b/README.md",
+          "https://github.com/imskyleen/animate-ui/blob/6659948381592860f8ae780e4cc009b0df6424f2/LICENSE.md",
+          "https://github.com/imskyleen/animate-ui/blob/6659948381592860f8ae780e4cc009b0df6424f2/README.md",
           "2026-11-12 read at the locked revision: MIT text with a Commons Clause restriction; the published packages declare SEE LICENSE IN LICENSE.md."
         ]
       },
-      "licenseScope": "LICENSE.md at revision a8782891b34d92d9fdfbbecfb5f3ae735d84644b is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry."
+      "licenseScope": "LICENSE.md at revision 6659948381592860f8ae780e4cc009b0df6424f2 is the MIT text limited to use \"as part of an application, website, or product\" plus a Commons Clause restriction: any commercial use is allowed, selling or redistributing the components themselves in their original form, alone or in a bundle, is not. Copyright (c) 2025 Elliot Sutton. It is never plain MIT. This package therefore ships names, import paths, install commands and its own descriptions only, and no upstream component source; a project installs the components itself from npm or the upstream registry."
     },
     {
       "id": "motion-reference/3d-coverflow",

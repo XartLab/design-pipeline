@@ -45,7 +45,7 @@ const schemaFile = path.join(
   repoRoot,
   "skill",
   "references",
-  "reference-evidence.schema.json",
+  "schemas", "reference-evidence.schema.json",
 );
 
 const CAPTURED_AT = "2026-02-11T09:00:00.000Z";

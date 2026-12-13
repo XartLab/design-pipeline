@@ -3,11 +3,11 @@
   "name": "shadcn",
   "source": {
     "repository": "https://github.com/shadcn-ui/ui",
-    "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
-    "gitTree": "8f7a4ddd50a504202d48442181e7e13fc20dedd1",
-    "committedAt": "2026-12-05T13:29:34+04:00",
+    "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+    "gitTree": "77232fae96b65836879fabefa174a3ef41e791c6",
+    "committedAt": "2026-12-08T01:07:39+04:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "skills/shadcn/**",
       "LICENSE.md"
@@ -24,8 +24,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 23,
-    "byteCount": 174285,
-    "treeSha256": "3bc45e6d3e7f3907c1d58e4609a62f2351518f5bafcb26eb863c868391fa17e0",
+    "byteCount": 174411,
+    "treeSha256": "766ff92244a4bd002d3b56dd171fd14eb1f7d6c951e2c5a7e5da19fd8f4753a3",
     "executableFiles": [],
     "objects": [
       {
@@ -101,9 +101,9 @@
       {
         "path": "skills/shadcn/design-system.md",
         "mode": "100644",
-        "oid": "93fb447efe70098acd9852a6e21b619ea09c0d1c",
+        "oid": "529d443b446fb0ae5377a52e760f17c806621c09",
         "size": 22820,
-        "sha256": "58c1f3f9e38b9e42e5a10e99902c807f49199e7593e555c81ae23979dc389b54"
+        "sha256": "24dad0d9818bea251d7e20e48ae537c2ee42847feccf3f08c025167acec3a619"
       },
       {
         "path": "skills/shadcn/evals/evals.json",
@@ -171,9 +171,9 @@
       {
         "path": "skills/shadcn/rules/ui-sdk.md",
         "mode": "100644",
-        "oid": "c2a10d7a4925bdce0848b36c3b8985cbf653082a",
-        "size": 9301,
-        "sha256": "e2e681ae690e7b69f98072cfeec92785c4b237ff94bfef7d636e94b0c7bcd32e"
+        "oid": "4781dc681620097f4a7946e1c9d7737114709937",
+        "size": 9427,
+        "sha256": "acc2bf0736365ae8fed880d1113efbd99ee40c0992124054405f3e29b17f51df"
       },
       {
         "path": "skills/shadcn/scripts/showcase-coverage.mjs",

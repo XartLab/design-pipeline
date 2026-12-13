@@ -98,6 +98,28 @@ function latestReleaseTag(repository, template) {
   return versions.sort((left, right) => { const a = key(left); const b = key(right); return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }).at(-1);
 }
 
+function publicationInfo(spec) {
+  const result = npm(["view", spec, "repository.url", "gitHead", "--json"]);
+  if (result.status !== 0) fail("npm view " + spec + ": " + String(result.stderr).trim());
+  const data = JSON.parse(result.stdout);
+  return Array.isArray(data) && data.length === 1 ? data[0] : data;
+}
+
+function releaseRevision(entry, version, head = lsRemote, publication = publicationInfo) {
+  const ref = "refs/tags/" + releaseTag(entry.tag, version);
+  try {
+    return head(entry.repo, ref);
+  } catch (error) {
+    // Some npm releases precede their tag. Require independent agreement from Git.
+    if (entry.kind !== "npm" || error.message !== entry.repo + " has no " + ref) throw error;
+    const data = publication(entry.package + "@" + version);
+    const repo = repoKey(String(data?.["repository.url"]).replace(/^git[+]/, ""));
+    if (!repo || repo !== repoKey(entry.repo) || !/^[a-f0-9]{40}$/.test(data.gitHead || "") ||
+        head(entry.repo, "HEAD") !== data.gitHead) throw error;
+    return data.gitHead;
+  }
+}
+
 function latestRelease(entry) {
   return entry.kind === "release" ? latestReleaseTag(entry.repo, entry.tag) : npmLatest(entry.package);
 }
@@ -439,7 +461,7 @@ function update(options) {
       try {
         if (npmEntry) {
           version = latestRelease(npmEntry);
-          if (npmEntry.repo) target = lsRemote(npmEntry.repo, `refs/tags/${releaseTag(npmEntry.tag, version)}`);
+          if (npmEntry.repo) target = releaseRevision(npmEntry, version);
         } else target = lsRemote(group.entries[0].repo, "HEAD");
       } catch (error) {
         for (const entry of group.entries) report.failed.push({ id: entry.id, reason: error.message });
@@ -545,7 +567,8 @@ function update(options) {
     for (const bundle of bundles) {
       const members = bundleEntries(lock, bundle);
       const memberGroups = members.map((entry) => groups.get(repoKey(entry.repo))).filter(Boolean);
-      if (memberGroups.some((group) => group.failed) || !memberGroups.some((group) => group.updates)) continue;
+      const changedMember = memberGroups.find((group) => group.updates);
+      if (!changedMember || memberGroups.some((group) => group.failed)) continue;
       const vendorDir = path.join(root, "skill", "vendor", bundle);
       const backup = path.join(tempRoot, `backup-${bundle}`);
       const beforeManifest = manifestFor(root, members[0]);
@@ -581,11 +604,11 @@ function update(options) {
         const before = manifestIdentities(beforeManifest);
         for (const [trail, value] of manifestIdentities(afterManifest)) {
           const old = before.get(trail);
-          if (old && old !== value) groups.get(repoKey(members[0].repo)).replacements.set(old, value);
+          if (old && old !== value) changedMember.replacements.set(old, value);
         }
         for (const entry of members) {
-          if (entry.excludedFromBundle) continue;
-          const hashes = { treeSha256: afterManifest.snapshot.treeSha256, ...(afterManifest.fetched ? { fetchedTreeSha256: afterManifest.fetched.treeSha256 } : {}) };
+          if (entry.excludedFromBundle && !afterManifest.packs?.some(pack => repoKey(pack.repository) === repoKey(entry.repo) && pack.revision === groups.get(repoKey(entry.repo))?.target)) continue;
+          const hashes = { ...(entry.excludedFromBundle ? { excludedFromBundle: undefined } : {}), treeSha256: afterManifest.snapshot.treeSha256, ...(afterManifest.fetched ? { fetchedTreeSha256: afterManifest.fetched.treeSha256 } : {}) };
           const group = groups.get(repoKey(entry.repo));
           if (group?.updates?.has(entry.id)) Object.assign(group.updates.get(entry.id), hashes);
           else lockUpdates.set(entry.id, { ...(lockUpdates.get(entry.id) || {}), ...hashes });
@@ -768,4 +791,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { adaptedHash, companionProblems, hexReplacer, latestRelease, lsRemote, manifestIdentities, update };
+module.exports = { adaptedHash, companionProblems, hexReplacer, latestRelease, lsRemote, releaseRevision, manifestIdentities, update };

@@ -101,7 +101,7 @@ For non-trivial motion, complete the opportunity screen and vocabulary/curve dec
 | Anime.js 4.5.0 | Modular timelines, layout transitions, text splitting, SVG, draggable interactions, scroll observers, WAAPI, seeded stagger, or non-DOM targets through its built-in Three.js adapter | The project already standardizes on GSAP and Anime.js adds no unique capability |
 | GSAP 3.15.1 | Existing GSAP project, deep timeline choreography, ScrollTrigger, mature plugin workflows, GSAP-specific framework integration, or reverse-direction easing with `easeReverse` | The task is a small isolated state transition that CSS or an existing runtime already handles |
 | PixiJS 8.22.0 | Interactive 2D scenes, sprite or particle fields, filters, custom shaders, Canvas/WebGL/WebGPU rendering, or object counts beyond a practical DOM surface; 8.22.0 includes renderer-resize/nested-filter and keyboard accessibility fixes | The surface is primarily semantic text, navigation, forms, ordinary components, a small transition, or true 3D |
-| Phaser 4.2.1 | A 2D game needs engine-owned scenes, loop, input, cameras, scaling, audio, physics, and deterministic game-state transitions | The task only needs a renderer, semantic application UI, a small effect, or true 3D |
+| Phaser 4.3.0 | A 2D game needs engine-owned scenes, loop, input, cameras, scaling, audio, physics, and deterministic game-state transitions | The task only needs a renderer, semantic application UI, a small effect, or true 3D |
 | React View Transitions | Route/navigation continuity in a compatible React/Next.js surface | It is being used as a general animation engine |
 | Existing project runtime | The repo already has an accepted animation library and it satisfies the motion spec | It cannot meet accessibility, performance, interruption, or fidelity requirements |
 
@@ -225,7 +225,7 @@ When the installed `animejs` companion skill lacks the current markers:
 ## PixiJS v8 Profile
 
 Verified against the official `pixijs/pixijs-skills` suite at commit
-`93784384269b1d8677fb2ae166c81d750cba4281` on 2026-12-06. The review covers the existing companion
+`d87a2c50b5ab022e60365827854923bd9d1de48f` on 2026-12-13. The review covers the existing companion
 markers and the selected scene/rendering methods in `pixijs-rendering.md`; it does not certify
 every upstream example.
 

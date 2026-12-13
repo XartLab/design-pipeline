@@ -3,7 +3,7 @@
 `design-pipeline` ships the reviewed MIT packs from
 [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) as pinned, inert package
 resources. The index repository and every pack that includes a LICENSE are bundled. The
-`generative-illustration-skills` pack is excluded until a LICENSE appears in a reviewed revision.
+`generative-illustration-skills` pack is MIT-licensed and available on explicit request.
 
 The package carries the manifest; `designer-pipeline sources fetch --bundle iart-motion-skills`
 downloads the packs (68 MB) once at their pinned revisions into the user cache

@@ -2,21 +2,24 @@
   "schema": "design-pipeline.mengto-skills-source.v1",
   "source": {
     "repository": "https://github.com/MengTo/skills",
-    "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-    "gitTree": "4cb840cf948e4a82a0b67b43b3cb236dd644d440",
-    "committedAt": "2026-12-05T16:41:14+08:00",
+    "revision": "f83641b8d988b3fb63e20365fd3d47d9cb29dbb7",
+    "gitTree": "4b8472ceb20efe60e69dba9d1367be7b76da8bc7",
+    "committedAt": "2026-12-13T15:44:01+08:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "**"
     ]
   },
   "snapshot": {
     "root": "upstream",
-    "fileCount": 2311,
-    "byteCount": 220426410,
-    "treeSha256": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+    "fileCount": 2453,
+    "byteCount": 228043904,
+    "treeSha256": "e10e4bcf4a67d06744fd8223344baa276bc2fee0b47849067244ea5a861cfc0f",
     "executableFiles": [
+      "agent-skills/3d/animate-ashwyrm-moves/scripts/check_moves.py",
+      "agent-skills/3d/build-ashwyrm-character/scripts/audit_parts.py",
+      "agent-skills/3d/simulate-character-cloth/scripts/check_wind.py",
       "agent-skills/codex/audit-reference-originality/scripts/build_evidence_inventory.py",
       "agent-skills/codex/browser-video-recording/scripts/render_browser_demo.py",
       "agent-skills/codex/build-daily-inspiration-sites/scripts/validate_capture.mjs",
@@ -98,6 +101,7 @@
       "agent-skills/video-editing/techniques-short/scripts/sheets.sh",
       "agent-skills/video-editing/techniques-short/scripts/take.sh",
       "agent-skills/web-design/add-shader-cursor-trail/scripts/verify-cursor-trail.mjs",
+      "agent-skills/web-design/ink-brush-heading/scripts/extract_ink_alpha.py",
       "agent-skills/workflow/workflow-progress-screenshots/scripts/capture.mjs",
       "agent-skills/workflow/workflow-progress-screenshots/scripts/compare.py",
       "agent-skills/workflow/workflow-ship-change/scripts/commit-size.sh",
@@ -242,6 +246,36 @@
         "mode": "100644",
         "oid": "2a85917dca1b531edb3daa270f9fa07febeb1e4d",
         "size": 2985
+      },
+      {
+        "path": "agent-skills/3d/3d-floorplan-intro/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "2f364742c520b1f599c15e6951b174b2d4f7205e",
+        "size": 375
+      },
+      {
+        "path": "agent-skills/3d/3d-floorplan-intro/references/blueprint-plan-canvas.md",
+        "mode": "100644",
+        "oid": "c754b73b72af70727484d3649c69b9525961ed57",
+        "size": 5669
+      },
+      {
+        "path": "agent-skills/3d/3d-floorplan-intro/references/origami-clay-fold.md",
+        "mode": "100644",
+        "oid": "5aa8d39a939788922936e7b4510253f45715fc04",
+        "size": 4927
+      },
+      {
+        "path": "agent-skills/3d/3d-floorplan-intro/references/relief-props-and-perf.md",
+        "mode": "100644",
+        "oid": "9c6cf132751cc3e0b053ff151e570ce3c1bae62e",
+        "size": 4142
+      },
+      {
+        "path": "agent-skills/3d/3d-floorplan-intro/SKILL.md",
+        "mode": "100644",
+        "oid": "480c890494ff35a9e07c792310f51a3e4f787fe3",
+        "size": 6850
       },
       {
         "path": "agent-skills/3d/3d-four-seasons/agents/openai.yaml",
@@ -946,6 +980,48 @@
         "size": 11039
       },
       {
+        "path": "agent-skills/3d/animate-a-station-sign/references/sign.jpg",
+        "mode": "100644",
+        "oid": "8880945d86437c172fbbb21613f80101f11f8a84",
+        "size": 118848
+      },
+      {
+        "path": "agent-skills/3d/animate-a-station-sign/scripts/sign.mjs",
+        "mode": "100644",
+        "oid": "df41dfe46e3f2ec8e424fdcce86e36acf859adcd",
+        "size": 1168
+      },
+      {
+        "path": "agent-skills/3d/animate-a-station-sign/SKILL.md",
+        "mode": "100644",
+        "oid": "9a60d22df9a8862a78ad158ce5c194c940683e01",
+        "size": 2378
+      },
+      {
+        "path": "agent-skills/3d/animate-ashwyrm-moves/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "ab11ef74231ac0ab7c6f9668b50b568c18a1e7c7",
+        "size": 254
+      },
+      {
+        "path": "agent-skills/3d/animate-ashwyrm-moves/MOVES.md",
+        "mode": "100644",
+        "oid": "813f7232baad8a65d6c6e5daac05ee4684b3749b",
+        "size": 6608
+      },
+      {
+        "path": "agent-skills/3d/animate-ashwyrm-moves/scripts/check_moves.py",
+        "mode": "100755",
+        "oid": "6246b60c284f677d1b345bf39b42149951c06477",
+        "size": 8084
+      },
+      {
+        "path": "agent-skills/3d/animate-ashwyrm-moves/SKILL.md",
+        "mode": "100644",
+        "oid": "432dbe9efe0eade7984192114d00a98fee448ad8",
+        "size": 4846
+      },
+      {
         "path": "agent-skills/3d/animate-procedural-birds/agents/openai.yaml",
         "mode": "100644",
         "oid": "84b73ffb89501ed2607f232548c97e6db3b0f084",
@@ -1004,6 +1080,66 @@
         "mode": "100644",
         "oid": "abb8e75759b53313717ae418b1210b1961cd1126",
         "size": 3036
+      },
+      {
+        "path": "agent-skills/3d/build-a-cyberpunk-room/references/room.jpg",
+        "mode": "100644",
+        "oid": "145dc3f521fb98a5a11ded44c4702d22618e4d75",
+        "size": 86319
+      },
+      {
+        "path": "agent-skills/3d/build-a-cyberpunk-room/scripts/pick.mjs",
+        "mode": "100644",
+        "oid": "4e77631ed9e7f6ea0379e8ccdb7d9af3956bbe47",
+        "size": 923
+      },
+      {
+        "path": "agent-skills/3d/build-a-cyberpunk-room/SKILL.md",
+        "mode": "100644",
+        "oid": "c14eebc05ea768d1a1c06396a5fd185a39cfadba",
+        "size": 3528
+      },
+      {
+        "path": "agent-skills/3d/build-ashwyrm-character/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "0fea21334a5852a522aa2b30d7b9b1b2969d2381",
+        "size": 291
+      },
+      {
+        "path": "agent-skills/3d/build-ashwyrm-character/FIT.md",
+        "mode": "100644",
+        "oid": "052903532f2af3ef743d3c7b8ca3b290960d0b19",
+        "size": 4863
+      },
+      {
+        "path": "agent-skills/3d/build-ashwyrm-character/scripts/audit_parts.py",
+        "mode": "100755",
+        "oid": "d5edb5bd7bd0a7e9f36d843d7684747ed0c40ecd",
+        "size": 6920
+      },
+      {
+        "path": "agent-skills/3d/build-ashwyrm-character/SKILL.md",
+        "mode": "100644",
+        "oid": "2f16cb197773c8af91d0ce8d8c573a39e970490a",
+        "size": 5602
+      },
+      {
+        "path": "agent-skills/3d/build-readable-3d-books/references/books.jpg",
+        "mode": "100644",
+        "oid": "ff0e7b3d58892e1d5618a4e524333bf23bbd1ea3",
+        "size": 71033
+      },
+      {
+        "path": "agent-skills/3d/build-readable-3d-books/scripts/turn-leaf.mjs",
+        "mode": "100644",
+        "oid": "69a0e13ac436d954bc449e85ca0c530c2148756b",
+        "size": 839
+      },
+      {
+        "path": "agent-skills/3d/build-readable-3d-books/SKILL.md",
+        "mode": "100644",
+        "oid": "4f5c311bd0f2b2edc5b2511ef40e0dd667fac0aa",
+        "size": 3456
       },
       {
         "path": "agent-skills/3d/control-camera-lenses/agents/openai.yaml",
@@ -1156,6 +1292,24 @@
         "size": 3123
       },
       {
+        "path": "agent-skills/3d/inspect-game-cartridges/references/cartridge.jpg",
+        "mode": "100644",
+        "oid": "a5522a9665cd8bf224c2c499a9f0f2af5519d936",
+        "size": 62623
+      },
+      {
+        "path": "agent-skills/3d/inspect-game-cartridges/scripts/inspect.mjs",
+        "mode": "100644",
+        "oid": "8c41ba32f4cadbcafe053ffe4d43946fb9fe951c",
+        "size": 1829
+      },
+      {
+        "path": "agent-skills/3d/inspect-game-cartridges/SKILL.md",
+        "mode": "100644",
+        "oid": "e40a9656c611687dc5cc08d6a1d8866a8c4af660",
+        "size": 2376
+      },
+      {
         "path": "agent-skills/3d/interactive-topography/demo/index.html",
         "mode": "100644",
         "oid": "58112d4477c66945571b84e3365df00f0e95ff9b",
@@ -1220,6 +1374,48 @@
         "mode": "100644",
         "oid": "3949bf9e1f377b2de7a0ce31c0068eb431460787",
         "size": 3266
+      },
+      {
+        "path": "agent-skills/3d/light-shallow-focus-groves/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "2db55bede0b4a375c76305a91b56978ed01da103",
+        "size": 275
+      },
+      {
+        "path": "agent-skills/3d/light-shallow-focus-groves/assets/grove.webp",
+        "mode": "100644",
+        "oid": "466bf0d3158db7e8f8a078b651c4ceb0faf6eb80",
+        "size": 88650
+      },
+      {
+        "path": "agent-skills/3d/light-shallow-focus-groves/assets/lens-radius.mjs",
+        "mode": "100644",
+        "oid": "ef31ad8ff4484e592889c43daae9f93664cd2dfb",
+        "size": 785
+      },
+      {
+        "path": "agent-skills/3d/light-shallow-focus-groves/SKILL.md",
+        "mode": "100644",
+        "oid": "d2e97635f23037bc6673c48d3f609684983627fc",
+        "size": 4157
+      },
+      {
+        "path": "agent-skills/3d/model-retro-consoles/references/hardware.jpg",
+        "mode": "100644",
+        "oid": "a16ae393269f340e3e95ae44dd02186a0c651e90",
+        "size": 117130
+      },
+      {
+        "path": "agent-skills/3d/model-retro-consoles/scripts/hardware.mjs",
+        "mode": "100644",
+        "oid": "6217e75bd7706f1bc09b5b39fca4f7ac5cb96426",
+        "size": 909
+      },
+      {
+        "path": "agent-skills/3d/model-retro-consoles/SKILL.md",
+        "mode": "100644",
+        "oid": "ef24ccda1d34e337a07d69bbea383cfd1d4a656e",
+        "size": 2620
       },
       {
         "path": "agent-skills/3d/model-threejs-control-icons/demo/assets/THREE-LICENSE.txt",
@@ -1300,10 +1496,52 @@
         "size": 1534
       },
       {
+        "path": "agent-skills/3d/project-depth-mapped-layers/references/distance.jpg",
+        "mode": "100644",
+        "oid": "a1abc8901282070601524ba887d47f9305550702",
+        "size": 99755
+      },
+      {
+        "path": "agent-skills/3d/project-depth-mapped-layers/references/nano-banana.md",
+        "mode": "100644",
+        "oid": "190cc23eac00b62272cacc8466b15ef87514a13d",
+        "size": 1972
+      },
+      {
+        "path": "agent-skills/3d/project-depth-mapped-layers/scripts/build_scene.py",
+        "mode": "100644",
+        "oid": "6e5f3084ca957092d1e5e74e9bbeddf915f0e491",
+        "size": 6467
+      },
+      {
+        "path": "agent-skills/3d/project-depth-mapped-layers/SKILL.md",
+        "mode": "100644",
+        "oid": "7fab78eccc65574bf5f097df711fb3cd3c3d68a2",
+        "size": 4760
+      },
+      {
         "path": "agent-skills/3d/README.md",
         "mode": "100644",
-        "oid": "3632616e391378277a02332b085a3b8647ebd6fb",
-        "size": 6887
+        "oid": "615b913bb31b951a5073c60a9b8d445444991c86",
+        "size": 9317
+      },
+      {
+        "path": "agent-skills/3d/relight-layers-in-blender/references/raking-light.jpg",
+        "mode": "100644",
+        "oid": "fd58b72878c55f9f9145e14d01638989aad124b8",
+        "size": 108427
+      },
+      {
+        "path": "agent-skills/3d/relight-layers-in-blender/scripts/lighting.py",
+        "mode": "100644",
+        "oid": "4d5a8c11a4fc6c6c9e6628d19e217a5e2a44df95",
+        "size": 8570
+      },
+      {
+        "path": "agent-skills/3d/relight-layers-in-blender/SKILL.md",
+        "mode": "100644",
+        "oid": "6608eb3e522cb875249fa2ce2a50dfdb56639d69",
+        "size": 3762
       },
       {
         "path": "agent-skills/3d/relight-painted-surfaces/agents/openai.yaml",
@@ -1438,6 +1676,36 @@
         "size": 10795
       },
       {
+        "path": "agent-skills/3d/scroll-3d-scene-tour/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "f5dd1e335a0c445d6c5e390644297ba23e8aeb46",
+        "size": 378
+      },
+      {
+        "path": "agent-skills/3d/scroll-3d-scene-tour/references/camera-choreography.md",
+        "mode": "100644",
+        "oid": "9c9951b1de8553bf2b0b3fe393cdf6f55f8e8e6c",
+        "size": 4871
+      },
+      {
+        "path": "agent-skills/3d/scroll-3d-scene-tour/references/chapters-and-ui.md",
+        "mode": "100644",
+        "oid": "9a9c70550d8e68fd2c3d54c47fc008f8dd480ed8",
+        "size": 3381
+      },
+      {
+        "path": "agent-skills/3d/scroll-3d-scene-tour/references/mood-and-dof-transitions.md",
+        "mode": "100644",
+        "oid": "0a6e462d695ab47aa20e75a6b43a39267ecaa53e",
+        "size": 4018
+      },
+      {
+        "path": "agent-skills/3d/scroll-3d-scene-tour/SKILL.md",
+        "mode": "100644",
+        "oid": "6be0f0d1ffd53b12e423b0f9be8e000b7d95cecc",
+        "size": 5310
+      },
+      {
         "path": "agent-skills/3d/scroll-fisheye-dolly-zoom/examples/check.mjs",
         "mode": "100644",
         "oid": "886eb983797218dc0ee865bd40de4aed80d0d7ab",
@@ -1448,6 +1716,78 @@
         "mode": "100644",
         "oid": "66f2a55873fb30e2cc0107296a7d6c69ae8a4e87",
         "size": 1872
+      },
+      {
+        "path": "agent-skills/3d/sculpt-wax-seals/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "b8a6980fa9d6b2a5a6b1629f29b1180292984cdd",
+        "size": 236
+      },
+      {
+        "path": "agent-skills/3d/sculpt-wax-seals/assets/wax-geometry.mjs",
+        "mode": "100644",
+        "oid": "ade65e4da5bc4c5487a40b08aafb93c2e4c0127e",
+        "size": 4323
+      },
+      {
+        "path": "agent-skills/3d/sculpt-wax-seals/assets/wax.webp",
+        "mode": "100644",
+        "oid": "f6461cd419d357557b7cc11e688ce59ca841fa76",
+        "size": 52086
+      },
+      {
+        "path": "agent-skills/3d/sculpt-wax-seals/SKILL.md",
+        "mode": "100644",
+        "oid": "2013ea2377c6c629707cd86ead5d064cae8c117f",
+        "size": 3343
+      },
+      {
+        "path": "agent-skills/3d/simulate-character-cloth/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "c459ae7eaa2aa36ac665226929945c20792289eb",
+        "size": 280
+      },
+      {
+        "path": "agent-skills/3d/simulate-character-cloth/scripts/check_wind.py",
+        "mode": "100755",
+        "oid": "91531367aed0214641123f6f9deab6105be9fd40",
+        "size": 7465
+      },
+      {
+        "path": "agent-skills/3d/simulate-character-cloth/SKILL.md",
+        "mode": "100644",
+        "oid": "75749bdb6f2cf746331211fb20d8dd2a4c164048",
+        "size": 4831
+      },
+      {
+        "path": "agent-skills/3d/simulate-character-cloth/SOLVER.md",
+        "mode": "100644",
+        "oid": "0c004f5a456ba2e500048612c01d11831392b1cc",
+        "size": 5816
+      },
+      {
+        "path": "agent-skills/3d/stage-3d-portraits/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "6fad6e2312e1849438a055605b8bf90806332d04",
+        "size": 260
+      },
+      {
+        "path": "agent-skills/3d/stage-3d-portraits/assets/portrait-focus.mjs",
+        "mode": "100644",
+        "oid": "c193f6c36360b28e8a35030eacdf683b7edf51cb",
+        "size": 556
+      },
+      {
+        "path": "agent-skills/3d/stage-3d-portraits/assets/portrait.webp",
+        "mode": "100644",
+        "oid": "49298f95f17dd300aacfd06a488d7a063f0de01d",
+        "size": 66066
+      },
+      {
+        "path": "agent-skills/3d/stage-3d-portraits/SKILL.md",
+        "mode": "100644",
+        "oid": "a259a1848f00cd8d9c3c1c08ec4e87c5bc5e0245",
+        "size": 4360
       },
       {
         "path": "agent-skills/3d/woodland-chapter-cameras/agents/openai.yaml",
@@ -2944,6 +3284,60 @@
         "size": 2187
       },
       {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "321f5aa50de7d8e07ee7ae3582308ecfd363259f",
+        "size": 280
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/assets/preview.webp",
+        "mode": "100644",
+        "oid": "995bd09de4a3358418a2cd46d58b7d652d62f563",
+        "size": 198178
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/assets/starter.html",
+        "mode": "100644",
+        "oid": "7fd09440ba9a4d89405b6015e5e23a00e7d9459b",
+        "size": 100292
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/references/particles-fog-foreground.md",
+        "mode": "100644",
+        "oid": "315f254fad75a7efe26e8f0ce16e1cdca261ba91",
+        "size": 12758
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/references/plates-masks-and-sway.md",
+        "mode": "100644",
+        "oid": "b7f03ab2ee6bd6c373e95e64a5f36abd16516512",
+        "size": 27499
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/references/post-and-verify.md",
+        "mode": "100644",
+        "oid": "65a4bbaeb9fe51b1cffce32b395d48f96b21bf18",
+        "size": 15769
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/references/water-light-lightning.md",
+        "mode": "100644",
+        "oid": "8c403e2edc4b251f978a78ec6c5102942e8c477f",
+        "size": 19263
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/references/weather.md",
+        "mode": "100644",
+        "oid": "f438cff8d313665a67cb9c121bdaebe379ec2eb5",
+        "size": 15070
+      },
+      {
+        "path": "agent-skills/game-development/animated-pixel-backgrounds/SKILL.md",
+        "mode": "100644",
+        "oid": "ca59446c8e8897c95e78e4fcf5ce47158c586af5",
+        "size": 30830
+      },
+      {
         "path": "agent-skills/game-development/author-game-foley/LICENSE",
         "mode": "100644",
         "oid": "b3a5f823a69b4b010f92930ac09e8a776daf65c6",
@@ -3002,6 +3396,30 @@
         "mode": "100644",
         "oid": "ad83b6095c46e001c1ab70fba392e920f5bece2d",
         "size": 5006
+      },
+      {
+        "path": "agent-skills/game-development/build-custom-car-garages/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "116f206ced51b7057c57205e8337a6da146164c0",
+        "size": 258
+      },
+      {
+        "path": "agent-skills/game-development/build-custom-car-garages/assets/tideworks.webp",
+        "mode": "100644",
+        "oid": "0b49cf1c9b13e8daa4000c51529cedda57673024",
+        "size": 51836
+      },
+      {
+        "path": "agent-skills/game-development/build-custom-car-garages/scripts/garage-loadout.mjs",
+        "mode": "100644",
+        "oid": "83eb3956b25f52b2d723abea3d999edb56955007",
+        "size": 1929
+      },
+      {
+        "path": "agent-skills/game-development/build-custom-car-garages/SKILL.md",
+        "mode": "100644",
+        "oid": "e013c4b9355a1e324bf611defb53171c40148337",
+        "size": 4434
       },
       {
         "path": "agent-skills/game-development/build-first-person-spellblade/assets/arm-reach.mjs",
@@ -3218,6 +3636,30 @@
         "mode": "100644",
         "oid": "413bd7a9152a713dd6c308594e3e4654f91be022",
         "size": 2348
+      },
+      {
+        "path": "agent-skills/game-development/build-japanese-driving-towns/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "f04704dc5337c11b008f7aa0f438be3187aaaf8d",
+        "size": 282
+      },
+      {
+        "path": "agent-skills/game-development/build-japanese-driving-towns/assets/tideworks.webp",
+        "mode": "100644",
+        "oid": "602567f45f4719604d8bf8700addb5b8d3bbfbce",
+        "size": 96066
+      },
+      {
+        "path": "agent-skills/game-development/build-japanese-driving-towns/scripts/street-frame.mjs",
+        "mode": "100644",
+        "oid": "7a7fae13efd172999c7ef5acf6b8d23b39b91aae",
+        "size": 1797
+      },
+      {
+        "path": "agent-skills/game-development/build-japanese-driving-towns/SKILL.md",
+        "mode": "100644",
+        "oid": "bcaa9afc168f44773911647a9c7d6863e39784e5",
+        "size": 4948
       },
       {
         "path": "agent-skills/game-development/build-lens-raindrops/agents/openai.yaml",
@@ -3532,6 +3974,12 @@
         "size": 1866
       },
       {
+        "path": "agent-skills/game-development/design-an-environmental-mystery/SKILL.md",
+        "mode": "100644",
+        "oid": "3ad9904666ac29e9a9d680d410d10ce5738420bd",
+        "size": 2508
+      },
+      {
         "path": "agent-skills/game-development/design-game-encounters/agents/openai.yaml",
         "mode": "100644",
         "oid": "c0f7552ac62c407f2b115bd21d03ebf8d59ff8fe",
@@ -3814,10 +4262,124 @@
         "size": 1682
       },
       {
+        "path": "agent-skills/game-development/pixel-game-shaders/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "bc665a2b1871ee1acdedbc970fa9ff7597a3a572",
+        "size": 273
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/assets/capture.mjs",
+        "mode": "100644",
+        "oid": "fb52febb990d4d10ff2b110c4e43c1bd69ce149b",
+        "size": 4791
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/assets/index.html",
+        "mode": "100644",
+        "oid": "f806a6937a712bef01fd974a9f0e2f4f05fbe779",
+        "size": 49115
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/assets/post.js",
+        "mode": "100644",
+        "oid": "8f8c00c538f3fa8bcf54d746368d672b78dce8fd",
+        "size": 17894
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/assets/preview.webp",
+        "mode": "100644",
+        "oid": "60414ba0383515f4a48399da6acea3a249540a91",
+        "size": 117660
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/references/driving-effects.md",
+        "mode": "100644",
+        "oid": "6278d778d81f7c036287b0f97c244ad780a7d727",
+        "size": 15412
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/references/pitfalls-and-verification.md",
+        "mode": "100644",
+        "oid": "e13447dd9753c7b2cb59b78c623897de0762e6a0",
+        "size": 14557
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/references/shader-source.md",
+        "mode": "100644",
+        "oid": "2eb9ed2b941d7805ca29eedbaedb7488fb10e8fc",
+        "size": 16868
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game-shaders/SKILL.md",
+        "mode": "100644",
+        "oid": "6c52a195a3a12c0ef6cc44f0b08def10871289e1",
+        "size": 19300
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "7674180799f3c7565be02f6e99ca38155f940a54",
+        "size": 241
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/assets/preview.webp",
+        "mode": "100644",
+        "oid": "1e2a338c7e58c3e17705ef2429157c14d8d28652",
+        "size": 80688
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/assets/starter.html",
+        "mode": "100644",
+        "oid": "34cc4b905c6781395b5929490e16647f8e44f21e",
+        "size": 129509
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/architecture.md",
+        "mode": "100644",
+        "oid": "0644397997f7629ab5d0627756c0991a6d1bfcf0",
+        "size": 13947
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/asset-pipeline.md",
+        "mode": "100644",
+        "oid": "240a605e834211fd043b0aefe2f7ebf72f52539f",
+        "size": 22376
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/combat.md",
+        "mode": "100644",
+        "oid": "eef8a83a05765158327686af8e44ba27015a7220",
+        "size": 28328
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/particles.md",
+        "mode": "100644",
+        "oid": "2881461b88676d21bfd6cc81434d61dfba3f7ec5",
+        "size": 14073
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/testing.md",
+        "mode": "100644",
+        "oid": "9c98cb34574a478169f349ff900fbbaa92c29d41",
+        "size": 13806
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/references/world-hud-audio-save.md",
+        "mode": "100644",
+        "oid": "39ff01b185c556d5baca41511d6c2d7f01fb048f",
+        "size": 11652
+      },
+      {
+        "path": "agent-skills/game-development/pixel-game/SKILL.md",
+        "mode": "100644",
+        "oid": "7041b7910def31abb31787df651e4e170e3784b5",
+        "size": 27230
+      },
+      {
         "path": "agent-skills/game-development/README.md",
         "mode": "100644",
-        "oid": "c2207d3508a2de72bcff7f17f54f845445046158",
-        "size": 9730
+        "oid": "c39ef8306188082f366ef927b9723ff0f63c4efb",
+        "size": 10614
       },
       {
         "path": "agent-skills/game-development/ship-web-games/agents/openai.yaml",
@@ -4516,6 +5078,30 @@
         "size": 2512
       },
       {
+        "path": "agent-skills/illustration/illustration-isometric-v2/examples/tuning-bench.html",
+        "mode": "100644",
+        "oid": "e0671d0ffd3660dcd8f1ac3067f50c6e2fa31bbe",
+        "size": 18846
+      },
+      {
+        "path": "agent-skills/illustration/illustration-isometric-v2/examples/tuning-bench.svg",
+        "mode": "100644",
+        "oid": "93e372feb12ae78e29f05f01334764e005bbfecc",
+        "size": 17765
+      },
+      {
+        "path": "agent-skills/illustration/illustration-isometric-v2/preview.webp",
+        "mode": "100644",
+        "oid": "4279fc163c47b8316efd8ba5391e92196ddafa6a",
+        "size": 36602
+      },
+      {
+        "path": "agent-skills/illustration/illustration-isometric-v2/SKILL.md",
+        "mode": "100644",
+        "oid": "10fe6ec21439b788b0b02b0c28a06ab673ddd5b8",
+        "size": 1820
+      },
+      {
         "path": "agent-skills/illustration/illustration-line-interior/agents/openai.yaml",
         "mode": "100644",
         "oid": "eccd7cbdd450025c9b871886f94843ee90f7e5f4",
@@ -4998,14 +5584,74 @@
       {
         "path": "agent-skills/illustration/README.md",
         "mode": "100644",
-        "oid": "bfcabf75a0902b5fe5de88d3c8cb161f81cc8812",
-        "size": 5239
+        "oid": "cda3f4939f4be42fb70744cbbb04dbab67a524d9",
+        "size": 5383
       },
       {
         "path": "agent-skills/illustration/styles.jpg",
         "mode": "100644",
         "oid": "11a685e2e6711464ad0845b2de8758c7c8e4256e",
         "size": 173931
+      },
+      {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "72c75c58df7efd6e7273c013a3986e008c26c4a3",
+        "size": 464
+      },
+      {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/REFERENCES.md",
+        "mode": "100644",
+        "oid": "977730b2e6704cc5bd98ca2e29522ab4266c6e0f",
+        "size": 822
+      },
+      {
+        "path": "agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md",
+        "mode": "100644",
+        "oid": "24fcd9d241dae8a0c543613af6e3108f2529fae7",
+        "size": 12787
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "a3e49ba452193357c67079b355aa8ddc5fffad2b",
+        "size": 427
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/REFERENCES.md",
+        "mode": "100644",
+        "oid": "5d6afd9cb34cb6d6596c6f501fa780f8f7b0fce1",
+        "size": 1015
+      },
+      {
+        "path": "agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md",
+        "mode": "100644",
+        "oid": "01e3e3aa3696dc67cbc359db66c3eff1ebc72f57",
+        "size": 12074
+      },
+      {
+        "path": "agent-skills/mac-development/README.md",
+        "mode": "100644",
+        "oid": "b338d1507c39870ed1c3860646863726214ec774",
+        "size": 2748
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "18ed5826f91f1c9d5f4b1abbe9c2818176286cce",
+        "size": 517
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/REFERENCES.md",
+        "mode": "100644",
+        "oid": "c9ecf09b35a9ddecf883e678ecb2f33845338842",
+        "size": 1169
+      },
+      {
+        "path": "agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md",
+        "mode": "100644",
+        "oid": "8e8ae4c08d2c3268ae6aa48c3d6d01313a25096d",
+        "size": 12063
       },
       {
         "path": "agent-skills/media/aura-asset-images/demo/assets/page-01-65695f80-23f9-46ee-8487-cbb6c93cc48b-3840w.webp",
@@ -6286,6 +6932,48 @@
         "size": 6887
       },
       {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "9891eef3546644840ed590e5d5628eba5c9f5c92",
+        "size": 252
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/assets/chrome.frag",
+        "mode": "100644",
+        "oid": "de18701b11b967d79f15cde2226531e35434ba58",
+        "size": 2346
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/assets/field.png",
+        "mode": "100644",
+        "oid": "f9ac1996a4eef7b46e4b0483272a9e0ad26ef82e",
+        "size": 79282
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/assets/preview.html",
+        "mode": "100644",
+        "oid": "d11e270cc0f80c5c81e475d268b98c25ad7a4dec",
+        "size": 3667
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/assets/tideworks.webp",
+        "mode": "100644",
+        "oid": "fa8b5e524afe1d4709491a5d2c8244198a5b1bce",
+        "size": 28412
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/scripts/bake_field.py",
+        "mode": "100644",
+        "oid": "a36279e1637bf97d847ea311e02234d3f790c64e",
+        "size": 2524
+      },
+      {
+        "path": "agent-skills/procedural-film/animate-chrome-wordmarks/SKILL.md",
+        "mode": "100644",
+        "oid": "5cf63547061c5147f495291f78e05219446c01d2",
+        "size": 4466
+      },
+      {
         "path": "agent-skills/procedural-film/animate-human-and-robot-hands/SKILL.md",
         "mode": "100644",
         "oid": "370da2391b84eb8bfbcdcc35ee60f326ccb96dbb",
@@ -6330,8 +7018,8 @@
       {
         "path": "agent-skills/procedural-film/README.md",
         "mode": "100644",
-        "oid": "9af1dd831d744b1525286f2509f291dc7c418a72",
-        "size": 1757
+        "oid": "a4fcd283ee19efa1efb808c87d45b39f5f0cfed2",
+        "size": 1991
       },
       {
         "path": "agent-skills/procedural-film/render-eyewear-and-lens-distortion/SKILL.md",
@@ -6356,6 +7044,36 @@
         "mode": "100644",
         "oid": "3870f37844456b5b091c6369d7ccebd253598879",
         "size": 6210
+      },
+      {
+        "path": "agent-skills/ui/black-liquid-glass/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "f26513ba8ddbf2723a7ea81cd806a04e819d0f99",
+        "size": 243
+      },
+      {
+        "path": "agent-skills/ui/black-liquid-glass/assets/control-lens.glsl",
+        "mode": "100644",
+        "oid": "7e7ab3263de27d5726a2fe9680ca2c7f42adf36c",
+        "size": 2134
+      },
+      {
+        "path": "agent-skills/ui/black-liquid-glass/assets/controls.webp",
+        "mode": "100644",
+        "oid": "9b19bd1fac2814e988bb11f5655bdb3763c4a4e3",
+        "size": 23992
+      },
+      {
+        "path": "agent-skills/ui/black-liquid-glass/assets/rim-physics.mjs",
+        "mode": "100644",
+        "oid": "dfce55a85c6b1fb677c7956e97bfc34631b763e4",
+        "size": 13136
+      },
+      {
+        "path": "agent-skills/ui/black-liquid-glass/SKILL.md",
+        "mode": "100644",
+        "oid": "5c88709255c16b92c8c7e9fb04d028a392c05655",
+        "size": 3775
       },
       {
         "path": "agent-skills/ui/design-first-ui-prompting/ARTICLE.md",
@@ -6542,6 +7260,60 @@
         "mode": "100644",
         "oid": "79c57eb3117569d199926e37f3f97bb5869dfe77",
         "size": 2509
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "949f80ebda6d73425fafb065f9d84ec42545ef9d",
+        "size": 217
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/assets/JetBrainsMono-Regular.ttf",
+        "mode": "100644",
+        "oid": "64d7bf78b561d3fb0da15d6f339dd9312f917a05",
+        "size": 60436
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/assets/OFL.txt",
+        "mode": "100644",
+        "oid": "675d198b74b6f10b5ca149e6a21cf06dcc46b676",
+        "size": 4398
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/assets/overlay/causeway.apng",
+        "mode": "100644",
+        "oid": "da5dfa28d6953986b3258a1c7ddaa46e6cbc5050",
+        "size": 141092
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/assets/overlay/causeway.png",
+        "mode": "100644",
+        "oid": "2eb3c0680f9c8ee5f537301c2a28bc34662503df",
+        "size": 51067
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/assets/overlay/index.html",
+        "mode": "100644",
+        "oid": "2b21c6740b6de44c380421c10d00c96d9aaa5790",
+        "size": 659
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/references/causeway.png",
+        "mode": "100644",
+        "oid": "d99fe87241d43e7acc5e883c4ebb998f44ced013",
+        "size": 82926
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/scripts/render_caption.py",
+        "mode": "100644",
+        "oid": "635b37bc7ceecc99074ed2a546b9e644cb8a58ff",
+        "size": 4918
+      },
+      {
+        "path": "agent-skills/ui/slipstream-captions/SKILL.md",
+        "mode": "100644",
+        "oid": "67cde5f4b746eda7ee2c03dcf8381b42d98af068",
+        "size": 3015
       },
       {
         "path": "agent-skills/video-editing/genjutsu-scene/references/comp-example.py",
@@ -8036,6 +8808,24 @@
         "mode": "100644",
         "oid": "e0df532088a9da573cadf6a42e09338b8c188561",
         "size": 5300
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/REFERENCES.md",
+        "mode": "100644",
+        "oid": "036057aa2fcce985013c587bc90e9549ac1c715f",
+        "size": 569
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/scripts/make_grid.py",
+        "mode": "100644",
+        "oid": "1018043ba34ebe324649278cb358dba15f27620f",
+        "size": 5492
+      },
+      {
+        "path": "agent-skills/video-editing/weekly-project-roundup/SKILL.md",
+        "mode": "100644",
+        "oid": "04ae53b507ac4b2f5f151fd3cb312771611dabbb",
+        "size": 6095
       },
       {
         "path": "agent-skills/web-design/add-mouse-driven-orbit/agents/openai.yaml",
@@ -10042,6 +10832,30 @@
         "size": 10790
       },
       {
+        "path": "agent-skills/web-design/fold-origami-lettering/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "270c46e370090c2da1e5556bbe4d40b786a7610c",
+        "size": 254
+      },
+      {
+        "path": "agent-skills/web-design/fold-origami-lettering/assets/crease-hinge.mjs",
+        "mode": "100644",
+        "oid": "b50854b2475eac6dd9e92f5f4647d1e346de4bef",
+        "size": 694
+      },
+      {
+        "path": "agent-skills/web-design/fold-origami-lettering/assets/wordmark.webp",
+        "mode": "100644",
+        "oid": "dea0d543fb3b44c467429914fe889ea991272e82",
+        "size": 21616
+      },
+      {
+        "path": "agent-skills/web-design/fold-origami-lettering/SKILL.md",
+        "mode": "100644",
+        "oid": "6dc942273c265aa19e578541011b2faa3c630c42",
+        "size": 3545
+      },
+      {
         "path": "agent-skills/web-design/framed-grid-layout/demo/assets/source-preview.jpg",
         "mode": "100644",
         "oid": "b1fbd79f1cbb72b4908bf956970bd18537ef80b7",
@@ -10862,6 +11676,36 @@
         "mode": "100644",
         "oid": "d19f8de112252ea88724c540647cad85b7653d46",
         "size": 36442
+      },
+      {
+        "path": "agent-skills/web-design/ink-brush-heading/agents/openai.yaml",
+        "mode": "100644",
+        "oid": "674508e73d83ae014f06e37df333f6c34ac72483",
+        "size": 331
+      },
+      {
+        "path": "agent-skills/web-design/ink-brush-heading/references/generation-and-alpha.md",
+        "mode": "100644",
+        "oid": "1499e806f478a2c0c4c1aded8abf759516ce2e58",
+        "size": 2664
+      },
+      {
+        "path": "agent-skills/web-design/ink-brush-heading/references/typography-pairing.md",
+        "mode": "100644",
+        "oid": "e0647b28f0bdf44ded56af3fa35512be8f68e2df",
+        "size": 2678
+      },
+      {
+        "path": "agent-skills/web-design/ink-brush-heading/scripts/extract_ink_alpha.py",
+        "mode": "100755",
+        "oid": "ceecea115437d563d094cc7cf1654892919f4d5b",
+        "size": 6200
+      },
+      {
+        "path": "agent-skills/web-design/ink-brush-heading/SKILL.md",
+        "mode": "100644",
+        "oid": "4a899263c6cc5299cef4430571b60c70558fe444",
+        "size": 3631
       },
       {
         "path": "agent-skills/web-design/landing-page/demo/index.html",
@@ -13548,8 +14392,8 @@
       {
         "path": "agent-skills/web-design/WEB-DESIGN-SKILLS.md",
         "mode": "100644",
-        "oid": "107dc621e0cec89e811a7407f75d3d460f8dc1d7",
-        "size": 2949
+        "oid": "23f517bcb8df642a929c7f79d81892682c5d3814",
+        "size": 3108
       },
       {
         "path": "agent-skills/web-design/webgl-3d-object/demo/assets/page-01-4734259a-bad7-422f-981e-ce01e79184f2-1600w.jpg",
@@ -13852,6 +14696,12 @@
         "size": 2632805
       },
       {
+        "path": "assets/landing-page-skills.gif",
+        "mode": "100644",
+        "oid": "e931cac19fec8e99cf58a5fa6d6db48090e9ccf8",
+        "size": 4699032
+      },
+      {
         "path": "assets/runtime/runtime-027051effa47-gsap-min.js",
         "mode": "100644",
         "oid": "0c38bc45cb6de67f5f28b43d5e415adb18f912f4",
@@ -13926,8 +14776,14 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "8f55a4a2740d82c0863f4f638553ebc22fa56147",
-        "size": 42962
+        "oid": "47d0699991e1de3c08a3d6712af53188b6a3e4a5",
+        "size": 56493
+      },
+      {
+        "path": "ROOM-07.md",
+        "mode": "100644",
+        "oid": "086bf99f644801b9f74c33b85c944b1fc6a53895",
+        "size": 2948
       },
       {
         "path": "SCREENSHOTS-preview.jpg",
@@ -13980,16 +14836,17 @@
     ]
   },
   "categories": {
-    "3d": 36,
+    "3d": 51,
     "codex": 20,
     "game-combat": 7,
-    "game-development": 40,
-    "illustration": 14,
+    "game-development": 46,
+    "illustration": 15,
+    "mac-development": 3,
     "media": 7,
-    "procedural-film": 8,
-    "ui": 7,
-    "video-editing": 11,
-    "web-design": 115,
+    "procedural-film": 9,
+    "ui": 9,
+    "video-editing": 12,
+    "web-design": 117,
     "workflow": 5
   },
   "skills": [
@@ -14032,6 +14889,17 @@
       "category": "3d",
       "description": "Build a responsive feature grid with individual lit 3D objects that turn on hover and ease back into their composed poses. Use for product instruments, tools, or other small interactive illustrations inside HTML cards.",
       "path": "upstream/agent-skills/3d/3d-feature-objects/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/3d-floorplan-intro",
+      "name": "3d-floorplan-intro",
+      "category": "3d",
+      "description": ">-",
+      "path": "upstream/agent-skills/3d/3d-floorplan-intro/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -14236,11 +15104,66 @@
       ]
     },
     {
+      "id": "3d/animate-a-station-sign",
+      "name": "animate-a-station-sign",
+      "category": "3d",
+      "description": "Build an illuminated station sign in a Three.js room with a Japanese title, sweeping text changes, cached weather and air quality. Use for the lightbox or room moniker above a door or bed.",
+      "path": "upstream/agent-skills/3d/animate-a-station-sign/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/animate-ashwyrm-moves",
+      "name": "animate-ashwyrm-moves",
+      "category": "3d",
+      "description": "Retarget, bake and audit the 25-action Ashwyrm or Ivory Knight motion library on another HumGen character in Blender. Use for reversed knees, sliding feet, stiff gait, drifting hand contacts, broken seated hips, sleep transitions, root motion, gesture timing and animation errors in a GLB or Three.js character switcher.",
+      "path": "upstream/agent-skills/3d/animate-ashwyrm-moves/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "3d/animate-procedural-birds",
       "name": "animate-procedural-birds",
       "category": "3d",
       "description": "Build and animate a small bird in Three.js with a recognizable species silhouette, folding wings, independent head and tail motion, grounded toes and a shadow that holds up in close shots. Use for perching, takeoff, flight and landing in wildlife scenes.",
       "path": "upstream/agent-skills/3d/animate-procedural-birds/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/build-a-cyberpunk-room",
+      "name": "build-a-cyberpunk-room",
+      "category": "3d",
+      "description": "Build a compact, explorable cyberpunk room in Three.js with practical lighting, a lived-in workbench, a moving exterior and walk-up interactions.",
+      "path": "upstream/agent-skills/3d/build-a-cyberpunk-room/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/build-ashwyrm-character",
+      "name": "build-ashwyrm-character",
+      "category": "3d",
+      "description": "Build or repair an Ashwyrm-style modular fantasy character from approved art, separate Tripo meshes and a HumGen or Rigify bind. Use for Ashwyrm, Ivory Knight II, a new cast member sharing the same skeleton and movement library, or a character with broken shoulders, proportions, attachment seams or missing original parts.",
+      "path": "upstream/agent-skills/3d/build-ashwyrm-character/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/build-readable-3d-books",
+      "name": "build-readable-3d-books",
+      "category": "3d",
+      "description": "Build an interactive bookshelf in a 3D scene. Use when a visitor should be able to lift a physical book, read illustrated spreads, turn leaves, switch volumes and return it to the shelf.",
+      "path": "upstream/agent-skills/3d/build-readable-3d-books/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -14291,6 +15214,17 @@
       ]
     },
     {
+      "id": "3d/inspect-game-cartridges",
+      "name": "inspect-game-cartridges",
+      "category": "3d",
+      "description": "Build a collectible game cartridge in Three.js that lifts from a shelf, turns through 360 degrees and returns to its slot. Use for molded cases, gold finishes, printed labels and drag inspection.",
+      "path": "upstream/agent-skills/3d/inspect-game-cartridges/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "3d/interactive-topography",
       "name": "interactive-topography",
       "category": "3d",
@@ -14313,6 +15247,28 @@
       ]
     },
     {
+      "id": "3d/light-shallow-focus-groves",
+      "name": "light-shallow-focus-groves",
+      "category": "3d",
+      "description": "Compose a three-dimensional woodland behind a portrait or product hero. Use for sunlit leaves, canopy-cut god rays in morning mist, layered parallax and shallow focus that follows the subject.",
+      "path": "upstream/agent-skills/3d/light-shallow-focus-groves/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/model-retro-consoles",
+      "name": "model-retro-consoles",
+      "category": "3d",
+      "description": "Model a display of vintage consoles, wired controllers and a beige CRT computer in Three.js. Use for close inspection of molded plastic, readable hardware labels and believable shelf contact.",
+      "path": "upstream/agent-skills/3d/model-retro-consoles/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "3d/model-threejs-control-icons",
       "name": "model-threejs-control-icons",
       "category": "3d",
@@ -14329,6 +15285,28 @@
       "category": "3d",
       "description": "Animate a small 3D butterfly that banks in flight, approaches an actual plant surface, settles with hinged wings and takes off when disturbed.",
       "path": "upstream/agent-skills/3d/perching-butterfly/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/project-depth-mapped-layers",
+      "name": "project-depth-mapped-layers",
+      "category": "3d",
+      "description": "Build a camera-projected 2.5D scene from a still and registered depth, normals, roughness and subject mattes. Use for image-to-Blender scenes with foreground subjects, occlusion, parallax and camera-matched material passes.",
+      "path": "upstream/agent-skills/3d/project-depth-mapped-layers/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/relight-layers-in-blender",
+      "name": "relight-layers-in-blender",
+      "category": "3d",
+      "description": "Light and animate camera-projected scene layers in Blender with a moving raking key, mouse-driven cast shadows, wet reflections and a matching clay or dotted-scan breakdown. Use after a scene has registered materials and depth geometry.",
+      "path": "upstream/agent-skills/3d/relight-layers-in-blender/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -14368,11 +15346,55 @@
       ]
     },
     {
+      "id": "3d/scroll-3d-scene-tour",
+      "name": "scroll-3d-scene-tour",
+      "category": "3d",
+      "description": ">-",
+      "path": "upstream/agent-skills/3d/scroll-3d-scene-tour/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "3d/scroll-fisheye-dolly-zoom",
       "name": "scroll-fisheye-dolly-zoom",
       "category": "3d",
       "description": "Use for a scroll or pinch camera that widens from a normal lens into a mild fisheye while the rider, vehicle or portrait stays framed.",
       "path": "upstream/agent-skills/3d/scroll-fisheye-dolly-zoom/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/sculpt-wax-seals",
+      "name": "sculpt-wax-seals",
+      "category": "3d",
+      "description": "Make a floating, hand-pressed wax logo in Three.js with an incised mark, rolled edges, subtle morphs and thickness-dependent sunlight. Use when a hero emblem needs to hold up under orbit and changing light.",
+      "path": "upstream/agent-skills/3d/sculpt-wax-seals/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/simulate-character-cloth",
+      "name": "simulate-character-cloth",
+      "category": "3d",
+      "description": "Make a character's sash, scarf, cape or layered clothing feel like fabric in Blender and in a GLB viewer. Use for Ashwyrm cloth, plastic folds, stiff collars, moving clips, grounded drapes, wind controls, animated shape keys, garment collision or a wind gust that works while playback is paused.",
+      "path": "upstream/agent-skills/3d/simulate-character-cloth/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "3d/stage-3d-portraits",
+      "name": "stage-3d-portraits",
+      "category": "3d",
+      "description": "Fit and light an interactive, shoulder-cropped 3D portrait in Blender and Three.js. Use when eyes, separate fingers and accessories must survive close inspection, natural blinking, limited orbit and pointer-driven lighting.",
+      "path": "upstream/agent-skills/3d/stage-3d-portraits/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -14706,6 +15728,19 @@
       ]
     },
     {
+      "id": "game-development/animated-pixel-backgrounds",
+      "name": "animated-pixel-backgrounds",
+      "category": "game-development",
+      "description": "Make a painted, pixel-art or procedural 2D background come alive: parallax depth with a slow camera drift, clouds moving behind architecture through a mask cut from the painting, ivy, chains and grass swaying from where they are fixed, rain in three depths with gusts, splashes, puddle rings, leaks and pour streams, wet floors and water with broken reflections and bars of light, breathing light shafts, lamps, candles, flickering windows, lightning that lights the scene, motes, fireflies, pollen, embers, fog sheets and a light post pass (bloom, aberration, grain). Use it whenever a title screen, menu backdrop, level background, parallax scene or pixel-art plate should feel alive, atmospheric or like a living painting, or someone asks for rain, storms, water reflections, wet streets, swaying foliage, god rays, fireflies, dust motes or fog in a 2D or pixel scene, even if they only say 'the background is too static' or 'add atmosphere'.",
+      "path": "upstream/agent-skills/game-development/animated-pixel-backgrounds/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
       "id": "game-development/author-game-foley",
       "name": "author-game-foley",
       "category": "game-development",
@@ -14737,6 +15772,19 @@
       "category": "game-development",
       "description": "Make an original 3D cast from identity and full-body references, prepare textured GLBs for the browser, and build a full-body character selection screen with rotation, material lighting and animated swaps. Use for character generation, a casting room, a wardrobe or a playable roster.",
       "path": "upstream/agent-skills/game-development/build-3d-character-selector/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
+      "id": "game-development/build-custom-car-garages",
+      "name": "build-custom-car-garages",
+      "category": "game-development",
+      "description": "Build an in-game garage with real-time car customization. Use for per-car paint finishes, interchangeable wheels and fitted accessories, a lit vehicle preview, and saving the same build for driving.",
+      "path": "upstream/agent-skills/game-development/build-custom-car-garages/SKILL.md",
       "activation": "automatic",
       "stages": [
         "design",
@@ -14901,6 +15949,19 @@
       ]
     },
     {
+      "id": "game-development/build-japanese-driving-towns",
+      "name": "build-japanese-driving-towns",
+      "category": "game-development",
+      "description": "Build a driveable Japanese town in a 3D game. Use when laying out port streets, a shopping district, tram frontage or a hillside temple, or when a detailed street looks empty or unreadable from the car.",
+      "path": "upstream/agent-skills/game-development/build-japanese-driving-towns/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
       "id": "game-development/build-lens-raindrops",
       "name": "build-lens-raindrops",
       "category": "game-development",
@@ -15057,6 +16118,19 @@
       ]
     },
     {
+      "id": "game-development/design-an-environmental-mystery",
+      "name": "design-an-environmental-mystery",
+      "category": "game-development",
+      "description": "Design and implement a fair exploration puzzle whose physical clues lead to a deduction, a final input and an optional Easter egg. Use for escape rooms, interactive portfolios and first-person adventure scenes.",
+      "path": "upstream/agent-skills/game-development/design-an-environmental-mystery/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
       "id": "game-development/design-game-encounters",
       "name": "design-game-encounters",
       "category": "game-development",
@@ -15140,6 +16214,32 @@
       "category": "game-development",
       "description": "Profile, diagnose, and improve Three.js or WebGL game performance without regressing gameplay. Use for frame-time drops, CPU/GPU pressure, draw calls, texture and geometry budgets, animation loops, adaptive quality, mobile performance, and browser performance verification.",
       "path": "upstream/agent-skills/game-development/optimize-threejs-games/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
+      "id": "game-development/pixel-game",
+      "name": "pixel-game",
+      "category": "game-development",
+      "description": "Build a 2D pixel-art action game in the browser that feels like a shipped indie: layered canvases on a snapped pixel grid, a fixed-step loop with hitstop, sprite strips cut from sheets, a souls-like player (run, jump, dodge roll, guard, parry, stamina, light and heavy chains), enemy state machines with readable telegraphs, hit feel (hitstop, shake, flash, damage and status text), particles, HUD, sound hooks, save, menus and hooks for headless tests. Use it whenever someone asks for a pixel art game, a 2D action platformer, a souls-like or soulslike, a metroidvania, side-scroller combat, a parry or dodge-roll system, hitstop or game feel, enemy telegraphs or attack patterns, sprite sheets or sprite slicing for a canvas game, or says a browser game should feel good to hit, even if they name only one of these pieces. Starts from a runnable single-file starter. The WebGL post chain is pixel-game-shaders; living backgrounds, rain and title screens are animated-pixel-backgrounds.",
+      "path": "upstream/agent-skills/game-development/pixel-game/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "design",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
+      "id": "game-development/pixel-game-shaders",
+      "name": "pixel-game-shaders",
+      "category": "game-development",
+      "description": "Build a WebGL2 post-processing chain for 2D canvas games and pixel-art UIs: shockwave ripples from a hit or a menu choice (with a ripple history so rings overlap), lens bends around spells, chromatic aberration (resting base plus event kicks), bloom from a bright pass and an emissive layer, a light map for pixel art, heat haze over fires, wet-floor shimmer, pixel-grid dithered fog, dithered effect alpha, grade, vignette, grain, flash and fade, driven by game events and decayed in a fixed-step loop. Ships a drop-in post.js, a character-select starter and a headless capture harness. Use when someone wants a canvas or pixel game to feel juicy, premium or alive: 'add post processing to my canvas game', 'ripple shader when I select a character', 'screen distortion on hit', 'chromatic aberration', 'bloom for pixel art', 'light map', 'heat haze', 'dithered fog', 'screen flash', 'lens distortion', even if they name only one effect.",
+      "path": "upstream/agent-skills/game-development/pixel-game-shaders/SKILL.md",
       "activation": "automatic",
       "stages": [
         "design",
@@ -15302,6 +16402,17 @@
       ]
     },
     {
+      "id": "illustration/illustration-isometric-v2",
+      "name": "illustration-isometric-v2",
+      "category": "illustration",
+      "description": "Draw original isometric technical cutaways of real mechanisms for articles, documentation and product explainers. Use precise fine lines, opaque shaded parts and a single working control tied to a physical quantity.",
+      "path": "upstream/agent-skills/illustration/illustration-isometric-v2/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
       "id": "illustration/illustration-line-interior",
       "name": "illustration-line-interior",
       "category": "illustration",
@@ -15362,6 +16473,39 @@
       "category": "illustration",
       "description": "Draws original hand-authored SVG badge illustrations in a vintage emblem style for design and coding subjects. Identifying traits: a seven-colour screen-print palette (green-black ink, cream, terracotta, sand, tan, pale, a touch of teal) with no gradients; one chunky hero object in thick 3.6 px ink outlines, shaded with woodcut gouges and lit with pale streaks; a terracotta sun disc behind it, cut free by a 7.5 px cream keyline; a hard horizontal edge slicing the scene into a dark splash band with cream droplets punched out; a heavy condensed wordmark over a letterspaced serif tagline. Covers lockups, hero objects, gulls, splash bands and lettering. Use when someone asks for a vintage emblem, retro badge, crest, logo-style, screen-print, poster, sticker, patch or merch-style illustration, or a badge card for a team, event, release, empty state, 404 page, blog header or marketing card.",
       "path": "upstream/agent-skills/illustration/illustration-vintage-emblem/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "mac-development/3d-realism-with-dream-loop",
+      "name": "3d-realism-with-dream-loop",
+      "category": "mac-development",
+      "description": "Raise a three.js scene toward a realism target with a scored loop, the way Andon's 3D home was pushed toward \"8 out of 10 in terms of quality and realism\". Covers a scorecard out of 10 per part, a target picture per part, rounds with before and after screenshots and a written verdict, one part changed per round, fresh blind judges and paired A/B judging, real assets where code-built ones stall (Blender-built GLBs, CC0 Poly Haven scans, skies and plants), idle progressive refinement so the still view is beautiful and motion stays cheap, a frame budget with 0 frames when idle, and an honest stop when the scores plateau. Built around Dream Loop by Anshu Chimala. Use when someone asks to make a three.js or WebGL scene more realistic, \"get everything to 8 out of 10\", \"improve every part until 8/10\", to score or judge 3D views, to run a dream loop on a scene, or to compare two builds of a model.",
+      "path": "upstream/agent-skills/mac-development/3d-realism-with-dream-loop/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "mac-development/build-mac-app-with-threejs",
+      "name": "build-mac-app-with-threejs",
+      "category": "mac-development",
+      "description": "Build a native SwiftUI Mac app that hosts a three.js scene in a WKWebView, the way Andon (a Mac smart-home app that shows the whole home as a live 3D model) was built with Claude Code. Covers the Swift package layout (core library, app target, probe tool, tests), bundling the web engine and serving it through a custom URL scheme, a JSON bridge in both directions with a written contract, a demo dataset so the engine runs with no app and no devices, state that flows one way, rendering nothing when idle, building the .app with a script, swift test plus a headless browser check, and reusing the same engine on a website. Use when someone wants a Mac app with a 3D view, three.js or WebGL inside SwiftUI, a WKWebView bridge, \"turn my web 3D scene into a Mac app\", or a native shell around a web engine.",
+      "path": "upstream/agent-skills/mac-development/build-mac-app-with-threejs/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "mac-development/reverse-engineer-devices-and-apps",
+      "name": "reverse-engineer-devices-and-apps",
+      "category": "mac-development",
+      "description": "Find out how a real device or app talks before writing an integration for it, the way Andon wired a HomePod mini over AirPlay (pyatv in a small helper process) and a Philips Hue bridge (mDNS discovery, link-button pairing, a pinned certificate checked against Philips' root certificates, which were found with REA). Covers observing first, preferring documented and open-source paths, a tiny probe before any app code, a helper-process boundary, simulated devices behind the same interface, recorded replies for tests, confirming every command, what to verify on real hardware, and the legal and ethical line. Use when someone wants to control a smart-home device, speaker, light or appliance from their own app, asks \"how does this device's app talk to it\", wants to reverse engineer a protocol or integrate a device with no public API, or wants to read how a desktop app talks to its hardware.",
+      "path": "upstream/agent-skills/mac-development/reverse-engineer-devices-and-apps/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -15448,6 +16592,17 @@
       "activation": "automatic",
       "stages": [
         "directions",
+        "implementation"
+      ]
+    },
+    {
+      "id": "procedural-film/animate-chrome-wordmarks",
+      "name": "animate-chrome-wordmarks",
+      "category": "procedural-film",
+      "description": "Animate a retro liquid-chrome logo or game trailer end card with shaders. Use when a supplied transparent wordmark should grow from beads of metal, resolve into its exact lettering and hold for a readable finish.",
+      "path": "upstream/agent-skills/procedural-film/animate-chrome-wordmarks/SKILL.md",
+      "activation": "automatic",
+      "stages": [
         "implementation"
       ]
     },
@@ -15553,6 +16708,19 @@
       ]
     },
     {
+      "id": "ui/black-liquid-glass",
+      "name": "black-liquid-glass",
+      "category": "ui",
+      "description": "Build near-black, scene-refracting buttons and popovers over a live WebGL hero. Use for white-label glass controls with locally lit borders and viscous ink that collects, merges and drips from their rims.",
+      "path": "upstream/agent-skills/ui/black-liquid-glass/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "brief",
+        "directions",
+        "qa"
+      ]
+    },
+    {
       "id": "ui/design-first-ui-prompting",
       "name": "design-first-ui-prompting",
       "category": "ui",
@@ -15623,6 +16791,19 @@
       "category": "ui",
       "description": "Add fingertip-local press deformation and a refractive release wave to a glass button. Use for taps, held presses, rim shimmer, and synchronized icon or text response.",
       "path": "upstream/agent-skills/ui/shade-glass-button-press/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "brief",
+        "directions",
+        "qa"
+      ]
+    },
+    {
+      "id": "ui/slipstream-captions",
+      "name": "slipstream-captions",
+      "category": "ui",
+      "description": "Recreate the Slipstream cyberpunk caption UI for video lower thirds, Blender breakdowns, or compact web annotations. Use for JetBrains Mono captions with an acid-yellow section label, clipped dark plate, subtle wear, and a short typewriter reveal.",
+      "path": "upstream/agent-skills/ui/slipstream-captions/SKILL.md",
       "activation": "automatic",
       "stages": [
         "brief",
@@ -15747,6 +16928,17 @@
       "category": "video-editing",
       "description": "Post or schedule a video on TikTok through TikTok Studio on the web, in the built-in browser pane, so it goes out public with its caption, the AI-generated label and the right settings. Use this for every TikTok post while TikTok has not approved Fil's app, because a TikTok post sent from Fil (or any unapproved API app) never appears on the account even though Fil says \"posted\". Use when someone says \"post it to TikTok\", \"upload the TikTok\", \"schedule the TikTok\", \"did it post to TikTok?\", \"why isn't it on TikTok\", or schedules a short, reel or Short for Instagram, YouTube Shorts and TikTok together, even if they only say \"post the short everywhere\".",
       "path": "upstream/agent-skills/video-editing/tiktok-post/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "implementation"
+      ]
+    },
+    {
+      "id": "video-editing/weekly-project-roundup",
+      "name": "weekly-project-roundup",
+      "category": "video-editing",
+      "description": "Turn four projects from the past week into a single social post and a 2×2 demo video. Use the original launch posts to write URL-first descriptions and assemble existing recordings into a 4K60 grid, or capture a missing demo.",
+      "path": "upstream/agent-skills/video-editing/weekly-project-roundup/SKILL.md",
       "activation": "automatic",
       "stages": [
         "implementation"
@@ -16325,6 +17517,19 @@
       ]
     },
     {
+      "id": "web-design/fold-origami-lettering",
+      "name": "fold-origami-lettering",
+      "category": "web-design",
+      "description": "Turn a supplied hero title into folded-paper lettering and animate selected facets around real creases. Use for a custom origami wordmark, a single accent fold, or a paper title that travels with a 3D emblem.",
+      "path": "upstream/agent-skills/web-design/fold-origami-lettering/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "directions",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
       "id": "web-design/framed-grid-layout",
       "name": "framed-grid-layout",
       "category": "web-design",
@@ -16538,6 +17743,19 @@
       "category": "web-design",
       "description": "Elite website image-to-code skill for Codex. For visually important web tasks, it must first generate the design image(s) itself, deeply analyze them, then implement the website to match them as closely as possible. In Codex, it must prefer large, readable, section-specific images instead of tiny compressed boards, generate fresh standalone images for sections or detail views instead of cropping old ones, avoid lazy under-generation, avoid cards-inside-cards-inside-cards UI, and keep the hero clean, spacious, readable, and visible on a small laptop.",
       "path": "upstream/agent-skills/web-design/image-to-code/SKILL.md",
+      "activation": "automatic",
+      "stages": [
+        "directions",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
+      "id": "web-design/ink-brush-heading",
+      "name": "ink-brush-heading",
+      "category": "web-design",
+      "description": ">-",
+      "path": "upstream/agent-skills/web-design/ink-brush-heading/SKILL.md",
       "activation": "automatic",
       "stages": [
         "directions",

@@ -1,6 +1,6 @@
 ---
 name: design-pipeline-light
-description: Light design skill for one UI or motion job, built on Emil Kowalski's design-engineering skills with this project's house rules. Use when building, polishing or reviewing one component, animation, transition, accordion, gesture, sheet or mobile detail; when motion feels stiff, janky or excessive; when a screen feels cramped, unfocused or muddy and needs the right words; to stress-test a component with worst-case data; to try several versions; to pick a UI library; or to make launch video and stills of a real UI. 中文触发：做个动效、加过渡、手风琴展开、这个组件不好看、太挤、没重点、动画卡顿、动效太多、这个效果叫什么、拖拽手势、移动端体验、极端数据压测、出几个版本、发布视频、透视图宣传图。For a whole page, site, film, edit or reference replica, hand off to design-pipeline.
+description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。For a whole page, site, film, edit or reference replica, use design-pipeline.
 ---
 
 # design-pipeline-light

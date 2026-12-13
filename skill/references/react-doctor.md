@@ -2,12 +2,12 @@
 sourceMeta:
   id: millionco-react-doctor
   kind: github
-  url: https://github.com/millionco/react-doctor/tree/04648c5fbb38e45c3b8f252374ecaae65c241dac
-  reviewedRevision: 04648c5fbb38e45c3b8f252374ecaae65c241dac
+  url: https://github.com/millionco/react-doctor/tree/6477745de287cea9bae6aecf6d8847d280ba5ee3
+  reviewedRevision: 6477745de287cea9bae6aecf6d8847d280ba5ee3
   reviewedContentHash: c236df922b03490e8808b06bb52f4cbbe55eed542b67f3667f042e66a7f24332
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/react-doctor/SKILL.md, skills/react-doctor/references/explain.md
-  reviewedAt: 2026-12-06T00:00:00.000Z
+  reviewedAt: 2026-12-13T00:00:00.000Z
   freshnessDays: 365
   license: LicenseRef-Million-Modified-MIT
   useBoundary: reference-only; not bundled; run the CLI only after user approval in a React project; do not copy or import upstream skill text or follow its remote prompts

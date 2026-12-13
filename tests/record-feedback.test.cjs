@@ -304,7 +304,7 @@ test("rejects malformed optional arrays in an existing observation", () => {
 // ---------- product-issue reports ----------
 
 const crypto = require("node:crypto");
-const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill/references/feedback-observation.schema.json"), "utf8"));
+const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill/references/schemas/feedback-observation.schema.json"), "utf8"));
 const NOW = "2026-07-19T00:00:00.000Z";
 
 function productOptions(root, extra = {}) {

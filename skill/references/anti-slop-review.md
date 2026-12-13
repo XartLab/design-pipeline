@@ -16,7 +16,7 @@ universal design law.
 
 ## Evidence file
 
-Create an evidence document matching `references/anti-slop-evidence.schema.json`.
+Create an evidence document matching `references/schemas/anti-slop-evidence.schema.json`.
 
 Each applicable rule receives one outcome:
 

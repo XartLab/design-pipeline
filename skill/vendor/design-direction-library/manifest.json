@@ -3,11 +3,11 @@
   "bundle": "design-direction-library",
   "source": {
     "repository": "https://github.com/alchaincyf/huashu-design",
-    "revision": "40db3790f842e0cba5898127e7f5b18c558b31aa",
-    "gitTree": "c741b435b6081ad23a5bcd0bb3dd55289470725c",
-    "committedAt": "2026-12-05T19:59:27+11:00",
+    "revision": "43dc901889c24750a5661fd8defdd98695c57155",
+    "gitTree": "300a270999ebaa17cad477bbe1043ad75c3f2a35",
+    "committedAt": "2026-12-11T08:48:36+11:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "**"
     ]
@@ -22,8 +22,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 233,
-    "byteCount": 1985098,
-    "treeSha256": "d206d7c07b765f801402011db02a76e47300c237317245163e3566da5dfbf95e",
+    "byteCount": 1985847,
+    "treeSha256": "b2803fa7020cb00d27a47eb32b69ac56534f6f1fcf3515c894ac2d90c814b1e5",
     "executableFiles": [
       "scripts/add-music.sh",
       "scripts/cloud/tts-doubao.mjs",
@@ -859,16 +859,16 @@
       {
         "path": "README.en.md",
         "mode": "100644",
-        "oid": "ed6a85a23ef3b3ca90592cb917375e91bda4abb2",
-        "size": 36594,
-        "sha256": "cca737bf72f78ff012899b7d55fa119b70b28b99b3b85809d238cce099fe04ae"
+        "oid": "05044cee4626ff7486bd668047b2aa061dfff673",
+        "size": 36426,
+        "sha256": "ae835dd59ecefb68bd92514a853d71cbe2790f212cd223e816176879c6d461d7"
       },
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "ab9aad673a135e99220492b5fc482a259d61a335",
-        "size": 35114,
-        "sha256": "2bb96f90318d50d41aa9e7697d3b96cfdbb02953f596566a1b29e6dc06dbb0a8"
+        "oid": "208c848ffd33b31720cf0320690d29c4124d7cf4",
+        "size": 36031,
+        "sha256": "e250b8f8f7df6c500482cacecf25f11ed356d60f680790a99939b3870e750068"
       },
       {
         "path": "references/about-author.md",
@@ -3442,18 +3442,18 @@
         "sha256": "2e368457a248cf4ac1c03bbfe7ccb088097222b7528fd526e892579b478c5354"
       },
       {
-        "path": "demos/voiceover-demo/script.md",
-        "mode": "100644",
-        "oid": "defb9d67074cb64059391b1ca537a4c1a2c7053a",
-        "size": 589,
-        "sha256": "99245dbda4b4d09716ae14aa6a8cea45865035d45b88d2c6519723f3f26cb7fa"
-      },
-      {
         "path": "demos/voiceover-demo/什么是token.html",
         "mode": "100644",
         "oid": "ae8785fadc6c15e0a069d54e7b8c0a4b3c31aaaa",
         "size": 11988,
         "sha256": "f7efee54f6f8230718e5c0fa362ce3e9f717ddce6c248ad6301d9242c1e8b522"
+      },
+      {
+        "path": "demos/voiceover-demo/script.md",
+        "mode": "100644",
+        "oid": "defb9d67074cb64059391b1ca537a4c1a2c7053a",
+        "size": 589,
+        "sha256": "99245dbda4b4d09716ae14aa6a8cea45865035d45b88d2c6519723f3f26cb7fa"
       },
       {
         "path": "demos/w1-brand-protocol-en.html",

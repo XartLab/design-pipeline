@@ -10,7 +10,7 @@
 
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { VERSIONED, checkAgreement, readLock, releaseTag, repoKey, repoRoot } = require("./sources-lock.cjs");
+const { VERSIONED, checkAgreement, readLock, repoKey, repoRoot } = require("./sources-lock.cjs");
 
 const SOURCE_TESTS = [
   "sources-lock.test.cjs",
@@ -45,7 +45,7 @@ function upstreamStatus(lock, resolve) {
     try {
       if (VERSIONED.has(entry.kind)) {
         const latest = resolve.version(entry);
-        const revision = entry.repo ? resolve.head(entry.repo, `refs/tags/${releaseTag(entry.tag, latest)}`) : null;
+        const revision = entry.repo ? require("./sources-update.cjs").releaseRevision(entry, latest, resolve.head) : null;
         rows.push({ ids, at: entry.version, latest, behind: latest !== entry.version || (revision !== null && revision !== entry.revision), held: entry.held || null });
       } else {
         const latest = resolve.head(entry.repo, "HEAD");

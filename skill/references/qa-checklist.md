@@ -116,9 +116,9 @@ For UI, interaction and film changes, continue the real journey or play the chan
 audio after technical checks; retain applicable owner review. A deterministic regression does
 not establish creative quality or replace playback and Visual Acceptance.
 
-Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/tdd/SKILL.md),
-[diagnosis](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/diagnosing-bugs/SKILL.md) and
-[module design](https://github.com/mattpocock/skills/blob/f72828b1963140a33111a18bb3c4c64ebac305bc/skills/engineering/codebase-design/SKILL.md).
+Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/tdd/SKILL.md),
+[diagnosis](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/diagnosing-bugs/SKILL.md) and
+[module design](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/codebase-design/SKILL.md).
 
 ## Self-Check
 
@@ -276,7 +276,7 @@ effects, and common layout families are not hard failures.
 
 - Project `MOTION.md` exists:
 - `check-motion-foundation.cjs` status:
-- Normalized foundation model matches `motion-foundation.schema.json`:
+- Normalized foundation model matches `references/schemas/motion-foundation.schema.json`:
 - Foundation schema:
 - Foundation SHA-256:
 - Foundation posture:

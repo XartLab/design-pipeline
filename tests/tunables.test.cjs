@@ -269,7 +269,7 @@ test("a no-op sync keeps the file times, so a render cannot look stale", () => {
 });
 
 test("the published schema names the params the code accepts", () => {
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/tunables.schema.json"), "utf8"));
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/schemas/tunables.schema.json"), "utf8"));
   assert.equal(schema.properties.schema.const, tunables.SCHEMA);
   assert.deepEqual(schema.required, ["schema", "params", "values"]);
   assert.deepEqual(Object.keys(schema.$defs.param.properties).sort(), ["default", "dynamic", "group", "id", "label", "max", "min", "options", "step", "type", "unit", "window"]);

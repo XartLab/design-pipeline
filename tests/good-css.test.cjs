@@ -166,7 +166,7 @@ test("good-css study builds every local specimen and preserves output on rejecti
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-good-css-study-"));
   try {
     const output = path.join(root, "study");
-    assert.equal(builder.buildStudy({ output }).specimens, 47);
+    assert.equal(builder.buildStudy({ output }).specimens, manifest.practices.length);
     assert.ok(fs.existsSync(path.join(output, "index.html")));
     assert.deepEqual(filesIn(path.join(output, "specimens")).filter((file) => file.endsWith(".html")), [...manifest.practices.map((practice) => `${practice.slug}.html`), "css-destination.html"].sort());
     for (const practice of manifest.practices) {

@@ -33,7 +33,7 @@ function evaluated(root, candidate, options = {}) {
 
 test("lifecycle exports and durable candidates accept exactly one bounded operation", (t) => {
   assert.equal(adaptation.STATE_SCHEMA, "design-pipeline.adaptation-state.v1");
-  const contract = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/adaptation-contract.schema.json"), "utf8"));
+  const contract = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/schemas/adaptation-contract.schema.json"), "utf8"));
   assert.equal(contract.$defs.experience.properties.schema.const, EXPERIENCE_SCHEMA);
   assert.equal(contract.$defs.evaluation.properties.schema.const, EVALUATION_SCHEMA);
   assert.equal(contract.$defs.resolverInput.properties.schema.const, POLICY_SCHEMA);

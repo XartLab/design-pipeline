@@ -45,10 +45,10 @@
       "title": "Contextual anti-slop rubric and review",
       "remove": [
         "references/anti-slop-rubric.json",
-        "references/anti-slop-rubric.schema.json",
+        "references/schemas/anti-slop-rubric.schema.json",
         "references/anti-slop-review.md",
-        "references/anti-slop-review.schema.json",
-        "references/anti-slop-evidence.schema.json",
+        "references/schemas/anti-slop-review.schema.json",
+        "references/schemas/anti-slop-evidence.schema.json",
         "scripts/evaluate-anti-slop.cjs"
       ],
       "keptCode": [],

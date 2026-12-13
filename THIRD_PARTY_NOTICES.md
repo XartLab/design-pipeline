@@ -4,7 +4,7 @@
 
 The complete official `gepa-optimize-anything` skill (seven files), repository README,
 pyproject metadata and original MIT license are bundled under `skill/vendor/gepa/upstream/`
-from reviewed revision `ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309` (reviewed 2026-12-06).
+from reviewed revision `a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47` (reviewed 2026-12-13).
 Copyright © 2025 Lakshya A Agrawal. `skill/vendor/gepa/manifest.json` records the scoped
 original Git blobs and hashes. The native Python runtime is an optional, separately prepared
 dependency pinned to that same revision. Upstream plugin/preflight metadata and alternative
@@ -23,7 +23,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
 - `MengTo/skills`, reviewed commit `3f4c22d10055d3fdddb17248d59d0c1b731cb8d3`, MIT,
   Copyright (c) 2026 Meng To. The bundled index contains names, categories, and reviewed routes,
   not upstream `SKILL.md` bodies.
-- `shadcn-ui/ui`, reviewed commit `28ec0d7ad085fac9a03605318684cc8faa29917b`, MIT,
+- `shadcn-ui/ui`, reviewed commit `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, MIT,
   Copyright (c) 2023 shadcn. Preset option values and defaults are declarative compatibility data.
 - `Koboyo Icons`, reviewed 2026-08-13 from https://koboyo.com/icons and
   https://koboyo.com/icons/license. The registry stores discovery, license, and access-boundary
@@ -37,7 +37,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   MIT + Commons Clause. The pipeline stores the DecryptedText behavioral and accessibility
   contract only; it does not redistribute the component library itself.
 - `imskyleen/animate-ui`, reviewed 2026-11-12 at commit
-  `a8782891b34d92d9fdfbbecfb5f3ae735d84644b` from https://github.com/imskyleen/animate-ui and
+  `6659948381592860f8ae780e4cc009b0df6424f2` from https://github.com/imskyleen/animate-ui and
   https://animate-ui.com/docs, MIT + Commons Clause, Copyright (c) 2025 Elliot Sutton. The pipeline
   stores component names, import paths, install commands and its own descriptions
   (`skill/references/component-source-catalog.json`, record `animate-ui/components`), a pinned
@@ -63,7 +63,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   and compatibility metadata only; no upstream source code, runtime, or dependency is bundled.
   Licenses and usage terms remain unverified and the respective upstream sites are authoritative.
 - `reflex-dev/xy`, reviewed release `v0.0.6` at commit
-  `877dd79b0b5dfb24534b25d742c44e2eeb1988fc`, Apache-2.0. The pipeline bundles only routing and
+  `505bdc576240b4964d6d76e87ed89943dfa2416d`, Apache-2.0. The pipeline bundles only routing and
   integration guidance; no XY Python, Rust, WebGL, or Reflex runtime code is redistributed.
 - `anthropics/claude-plugins-official`, `plugins/playground/skills/playground`, reviewed
   2026-08-14 from the main branch, Apache-2.0. Design Pipeline adapts the high-level interactive
@@ -91,8 +91,8 @@ remain the authority for full license text and runtime installation instructions
 The bundled Astryx provider profile and attributed design-system snapshot were derived from:
 
 - Source: https://github.com/facebook/astryx
-- Reviewed commit: `cb7f3988b6e1b49e2b9aa4baad81bf7626568099`
-- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.19 npm tarballs, read statically by
+- Reviewed commit: `3141e144832bf0e10a9ab9ffceb3b5e2dac395d1`
+- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.23 npm tarballs, read statically by
   `scripts/generate-astryx-snapshot.cjs`
 - Original copyright: Copyright (c) 2026 Meta Platforms, Inc.
 - License: MIT
@@ -128,7 +128,7 @@ SOFTWARE.
 The bundled interface-discipline snapshot was derived from:
 
 - Source: https://github.com/jakubkrehel/skills
-- Reviewed commit: `672ae44ace6aaed65b86cbb1e2fd6fbea0e79578`
+- Reviewed commit: `f8457b0f6c786ae1342d20ecd85ef8e332d652a2`
 - Original copyright: Copyright (c) 2026 Jakub Krehel
 - License: MIT
 
@@ -269,7 +269,7 @@ SOFTWARE.
 The bundled design-playbook library is a byte-preserved snapshot of:
 
 - Source: https://github.com/MengTo/skills
-- Reviewed commit: `2f8cb46167bec49ee3c4a6ca37972fc065b6b47e`
+- Reviewed commit: `f83641b8d988b3fb63e20365fd3d47d9cb29dbb7`
 - Original copyright: Copyright (c) 2026 Meng To
 - License: MIT
 
@@ -529,8 +529,8 @@ brand-design-systems` downloads the 1,144 system files (9,263,650 bytes) from th
 checks each by size, Git blob id and the SHA-256 recorded in the manifest.
 
 - https://github.com/nexu-io/open-design, reviewed commit
-  `5a0c47777975ddb91d09c1c16b423a3ef74bf572` (reviewed 2026-11-04), Git tree
-  `0fc60c4ad669d1f14c4ea12ec59acf96bdbeecdf`, Apache License 2.0
+  `5898d2fe6b4fe3696dac5b813a52a2ddeabbff45` (reviewed 2026-12-13), Git tree
+  `becdc95948554bfc53c993987094c2ed242563dd`, Apache License 2.0
   (`upstream/open-design/LICENSE`). 152 English design-system packages from `design-systems/<id>/`:
   `manifest.json`, `DESIGN.md`, `USAGE.md`, `tokens.css`, `components.html` and
   `source/token-contract.report.json` where present; translations, previews and generated token
@@ -539,8 +539,8 @@ checks each by size, Git blob id and the SHA-256 recorded in the manifest.
   (MIT), bergside/awesome-design-skills, tw93/kami (MIT) and Tom-Opencart/tom-modern-html-style-rule
   (MIT) for upstream-derived systems.
 - https://github.com/feimacode/open-design-agent-kit, reviewed commit
-  `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73` (reviewed 2026-11-04), Git tree
-  `1b7ae070ec44786afdb17e6c0898fe57fd2cbfa2`, MIT, Copyright (c) 2026 Iven Xu
+  `3fa5290ba34baef2f137657ddc37fa4a045c7de7` (reviewed 2026-12-13), Git tree
+  `2e6c590ccbc17137fce666bc9b76f9203354a4ff`, MIT, Copyright (c) 2026 Iven Xu
   (`upstream/open-design-agent-kit/LICENSE`). Its 46 own packages
   (`packages/content/local/design-systems/<id>/`) and its correction overlays
   (`tokens.override.css`, `DESIGN.sections.md`) for 57 open-design systems. The 30 systems adapted
@@ -561,12 +561,12 @@ The bundled motion-skill library is a byte-preserved snapshot of the MIT-license
 [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) index and the licensed packs
 listed in `skill/vendor/iart-motion-skills/manifest.json`.
 
-- Index commit: `e8ba1f4eb2bcca3d1639d7545b9cd2bcfe4a3c6f`
-- Reviewed: 2026-08-26
+- Index commit: `eaa73411fc299ef205c89ada88f0d74f018378d1`
+- Reviewed: 2026-12-13
 - Original copyright: Copyright (c) 2026 iart.ai
 - License: MIT
 
-`generative-illustration-skills` is excluded because the reviewed revision has no LICENSE file.
+`generative-illustration-skills` pack is MIT-licensed and available on explicit request.
 Catalog search does not execute upstream scripts, install Remotion, Manim, After Effects, or
 ffmpeg, or authorize paid or credentialed generation. Each bundled pack retains its upstream
 LICENSE.
@@ -666,8 +666,8 @@ not claim blanket clearance for upstream assets or include that font in generate
 
 The complete byte-preserved source snapshot under `skill/vendor/good-css/upstream/` is from
 https://github.com/vojtaholik/good-css at reviewed commit
-`35e0e8c673854ca34d8e1879038e44834c855dfb` (reviewed 2026-12-06).
-All 133 tracked files are retained, including the 47 practices/specimens, eight generated reference
+`ed4362f1c371c7b45c10d1007f5dbd8610df5323` (reviewed 2026-12-13).
+All 140 tracked files are retained, including the 48 practices/specimens, eight generated reference
 files, harness assets, source generator/checker and inert plugin/deployment metadata.
 
 - Repository code/text/assets: MIT, Copyright (c) 2026 Vojta Holik. Full original license:
@@ -724,7 +724,7 @@ Leonxlnx/taste-skill-classics and Leonxlnx/imagegen-skills are not bundled.
 
 The byte-preserved snapshot under `skill/vendor/gemini-frontend-design/upstream/` is from
 https://github.com/google-gemini/demolab at reviewed commit
-`6a5e364114af46a31afd64f833a41e3d83271da6` (skill version 1.0.0, reviewed 2026-12-05).
+`482f4ef68d6faf4daca4443aca7a63d073f8f21d` (skill version 1.0.0, reviewed 2026-12-13).
 It keeps two files: the repository `LICENSE` and `skills/gemini-frontend-design/SKILL.md`, stored as
 `UPSTREAM-SKILL.md` so hosts do not load it as a second skill. The other demolab skills, the README,
 contributing guide and `plugin.json` are not bundled.
@@ -832,7 +832,7 @@ records are project-owned.
 
 The byte-preserved scoped snapshot under `skill/vendor/make-interfaces-feel-better/upstream/` is
 from https://github.com/jakubkrehel/make-interfaces-feel-better at reviewed commit
-`7e2fab591128e6d41fa03e04f4a4926136c0b3cf` (reviewed 2026-12-06).
+`10f53d8368fdb7c28c3116ce33dc337d29a3e034` (reviewed 2026-12-13).
 Only `skills/make-interfaces-feel-better/**` (the skill, its five topic guides and agent metadata),
 the root `README.md` and the root `LICENSE` are retained (9 files); repository-root `AGENTS.md`
 and `CLAUDE.md` are excluded.
@@ -844,7 +844,7 @@ MIT, Copyright (c) 2026 Jakub Krehel. The complete original license is
 
 The byte-preserved scoped snapshot under `skill/vendor/ibelick-skills/upstream/` is from
 https://github.com/ibelick/skills at reviewed commit
-`aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-07).
+`9cbc21ecaadc099e4ba6478b051b615cbe9d066a` (reviewed 2026-12-13).
 Every file under `skills/` (each skill folder with its scripts, canvas files and agent metadata)
 and the root `LICENSE` are retained; `skill/vendor/ibelick-skills/manifest.json` lists them. The
 root README, cover image, plugin manifests and `opencode.json` are excluded. The pipeline runs
@@ -856,7 +856,7 @@ MIT, Copyright (c) 2026 Julien Thibeaut. The complete original license is
 ## shadcn-ui/ui (shadcn skill)
 
 The byte-preserved scoped snapshot under `skill/vendor/shadcn/upstream/` is from
-https://github.com/shadcn-ui/ui at reviewed commit `28ec0d7ad085fac9a03605318684cc8faa29917b`
+https://github.com/shadcn-ui/ui at reviewed commit `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`
 (reviewed 2026-10-13). Only `skills/shadcn/**` (the skill, its guides, rules, showcase assets,
 evals, coverage script and agent metadata) and the root `LICENSE.md` are retained (22 files); the
 application, registry and package sources of the monorepo are excluded.
@@ -869,7 +869,7 @@ or the bundled coverage script, and does not install shadcn/ui into a project.
 
 The byte-preserved scoped snapshot under `skill/vendor/playwright-cli/upstream/` is from
 https://github.com/microsoft/playwright-cli at reviewed commit
-`bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2` (reviewed 2026-12-06).
+`9d4d8e9a9070b2cb3438e64477b2f2674f52bce0` (reviewed 2026-12-13).
 Only `skills/playwright-cli/**` (the skill and its ten reference guides), the root `README.md` and
 the root `LICENSE` are retained (13 files); the CLI source, tests, CI and repository-root agent
 files are excluded.
@@ -945,7 +945,7 @@ words.
   `README.md`. MIT, Copyright (c) 2025 Vercel Labs. Record:
   `skill/references/web-interface-guidelines.md`.
 - https://github.com/ibelick/skills at reviewed commit
-  `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (reviewed 2026-12-06): `skills/baseline-ui/SKILL.md`,
+  `9cbc21ecaadc099e4ba6478b051b615cbe9d066a` (reviewed 2026-12-13): `skills/baseline-ui/SKILL.md`,
   `skills/fixing-metadata/SKILL.md` and `skills/fixing-motion-performance/SKILL.md`. MIT,
   Copyright (c) 2026 Julien Thibeaut. Record: `skill/references/ibelick-ui-skills.md`.
 
@@ -977,8 +977,8 @@ SOFTWARE.
 
 The byte-preserved text and HTML under `skill/vendor/huashu-design/upstream/` are from
 https://github.com/alchaincyf/huashu-design at reviewed commit
-`40db3790f842e0cba5898127e7f5b18c558b31aa` (reviewed 2026-12-06), Git tree
-`c741b435b6081ad23a5bcd0bb3dd55289470725c`. 181 of the 389 tracked files ship in the package:
+`43dc901889c24750a5661fd8defdd98695c57155` (reviewed 2026-12-13), Git tree
+`300a270999ebaa17cad477bbe1043ad75c3f2a35`. 181 of the 389 tracked files ship in the package:
 the license, READMEs, the project `SKILL.md` (stored as `UPSTREAM-SKILL.md`), `references/`, the
 84 HTML style specimens, small text assets and `scripts/` as inert reference material. The other
 208 files (specimen images, music and sound effects, showcase and demo pages and images, package
@@ -1074,7 +1074,7 @@ is copied or distributed (`codeCopied: false`); the gap analysis and what landed
   presentation). `skills/motion-director` is Copyright (c) 2026 Jim Liu 宝玉, MIT (film frame
   review).
 - Source: https://github.com/nexu-io/open-design, reviewed commit
-  `5a0c47777975ddb91d09c1c16b423a3ef74bf572`, Apache License 2.0
+  `5898d2fe6b4fe3696dac5b813a52a2ddeabbff45`, Apache License 2.0
   (full text at apache.org). Mechanisms from `skills/pptx-html-fidelity-audit`
   (footer rail) and `skills/data-report` (explicit chart container height). Its `craft/` files adapt
   MIT `referodesign/refero_skill`; none of their text is used here.
@@ -1102,7 +1102,7 @@ media is copied or shipped.
 - `skill/scripts/interaction/stress.cjs` (the audit probe's long-content stress pass): the 2.5x text
   lengthening, the unbroken table-cell string, the huge number and truncation with no way back, from
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at
-  `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73`, MIT, Copyright (c) 2026 Iven Xu.
+  `3fa5290ba34baef2f137657ddc37fa4a045c7de7`, MIT, Copyright (c) 2026 Iven Xu.
 - `skill/scripts/interaction/layout-shift.cjs` (the audit probe's cold-load layout-shift pass): the
   cold load with content arriving late, one `layout-shift` observer, the largest session window as the
   score and a cause per shift, from https://github.com/emilkowalski/skills (`skills/fix-layout-shift`)

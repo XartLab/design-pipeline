@@ -154,8 +154,8 @@ function verifyIartSnapshot(manifestFile = defaultManifest) {
   for (const skill of loaded.manifest.skills) {
     if (!fs.existsSync(skillFile(sourceRoot, loaded.manifest, skill.path))) issues.push(`missing skill: ${skill.id}`);
   }
-  if (normalizedFiles.some((relative) => relative.startsWith("generative-illustration-skills/"))) {
-    issues.push("excluded generative-illustration-skills was copied");
+  for (const { id } of loaded.manifest.excluded) {
+    if (normalizedFiles.some(relative => relative.startsWith(id + "/"))) issues.push("excluded " + id + " was copied");
   }
   return {
     schema: "design-pipeline.iart-motion-skills-verification.v1",

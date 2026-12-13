@@ -13,7 +13,7 @@ const {
   validateSurfaceProfile,
 } = require("../skill/scripts/surface-profile-core.cjs");
 test("surface design contract schema is valid JSON", () => {
-  assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../skill/references/surface-design-contract.schema.json"), "utf8")));
+  assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../skill/references/schemas/surface-design-contract.schema.json"), "utf8")));
 });
 
 test("resolves a deterministic Web profile and creates a canonical Surface", () => {

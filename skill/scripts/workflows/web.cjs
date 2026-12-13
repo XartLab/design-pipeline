@@ -898,13 +898,13 @@ const BUILD = {
 
 const nonEmpty = value => typeof value === "string" && Boolean(value.trim());
 // Runtime-review Feedback the owner recorded for a section (runtime-review record output), checked
-// against the Record definition of references/runtime-review.schema.json with runtime-review's own
+// against the Record definition of references/schemas/runtime-review.schema.json with runtime-review's own
 // validator; `runtime-review check` remains the authority on its bundle lineage.
 function reviewFeedback(root, paths) {
   const cited = [].concat(paths ?? []);
   if (!cited.length) return [];
   const { validateShape } = require("../runtime-review-core.cjs");
-  const { $defs } = require("../../references/runtime-review.schema.json");
+  const { $defs } = require("../../references/schemas/runtime-review.schema.json");
   return cited.map(rel => {
     const bytes = projectFile(root, rel);
     let record;

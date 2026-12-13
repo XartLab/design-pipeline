@@ -19,7 +19,7 @@ Change `motion.md` must not redefine the project language. It selects and specia
 
 ## Required Foundation Shape
 
-`motion-foundation.schema.json` describes the normalized foundation model. The authored source
+`references/schemas/motion-foundation.schema.json` describes the normalized foundation model. The authored source
 remains Markdown with YAML frontmatter plus required sections; the checker normalizes and validates
 that source without executing it.
 

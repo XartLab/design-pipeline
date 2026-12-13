@@ -41,7 +41,7 @@ const sourceRefs = {
   },
   "skill/references/react-doctor.md": {
     sourceId: "millionco-react-doctor",
-    revision: "04648c5fbb38e45c3b8f252374ecaae65c241dac",
+    revision: "6477745de287cea9bae6aecf6d8847d280ba5ee3",
     contentHash: "c236df922b03490e8808b06bb52f4cbbe55eed542b67f3667f042e66a7f24332",
     license: "LicenseRef-Million-Modified-MIT",
     reviewedAt: "2026-10-13T00:00:00.000Z",
@@ -57,7 +57,7 @@ const sourceRefs = {
   },
   "skill/references/ibelick-ui-skills.md": {
     sourceId: "ibelick-ui-skills-rules",
-    revision: "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+    revision: "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
     contentHash: "d74377eed8c3234594d7236d216aeba4f7bb01dcbdd22139f2b69d094b5578bb",
     license: "MIT",
     reviewedAt: "2026-11-11T00:00:00.000Z",
@@ -65,7 +65,7 @@ const sourceRefs = {
   },
   "skill/references/animate-ui.md": {
     sourceId: "animate-ui",
-    revision: "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
+    revision: "6659948381592860f8ae780e4cc009b0df6424f2",
     contentHash: "2e08566e6e50483f5a59ecdf9885679cbad922c3c686ce3fe079aca0d77d9df4",
     license: "LicenseRef-MIT-Commons-Clause",
     reviewedAt: "2026-11-12T00:00:00.000Z",

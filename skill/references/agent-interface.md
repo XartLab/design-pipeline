@@ -9,7 +9,7 @@ agent inspect, resume, verify, or archive a run without the conversation transcr
 - `events.jsonl` is append-only history; each line uses `design-pipeline.event.v2`.
 - `handoff.md` is a readable projection and never overrides state/events.
 - `references/pipeline-phases.json` is the versioned phase and transition registry.
-- `references/pipeline-state.schema.json` and `pipeline-event.schema.json` are the public shapes.
+- `references/schemas/pipeline-state.schema.json` and `references/schemas/pipeline-event.schema.json` are the public shapes.
 
 The current writable registry is `design-pipeline.phases.v2`:
 

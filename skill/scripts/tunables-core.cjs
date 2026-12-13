@@ -40,7 +40,7 @@ function command(root, action, extra = "") {
 function finding(root, code, message, extra = {}) {
   const id = extra.id;
   const fixes = {
-    "tunables-invalid": `Fix the param in ${FILE} (references/tunables.schema.json describes it), then run \`${command(root, "sync")}\`.`,
+    "tunables-invalid": `Fix the param in ${FILE} (references/schemas/tunables.schema.json describes it), then run \`${command(root, "sync")}\`.`,
     "value-invalid": `Set a valid value with \`${command(root, "set", ` --param ${id || "<id>"}=<value>`)}\` or drop it with \`${command(root, "reset", ` --param ${id || "<id>"}`)}\`.`,
     "value-unknown": `Remove "${id}" from values in ${FILE}, or declare it in params.`,
     "script-stale": `Run \`${command(root, "sync")}\`; never edit ${SCRIPT} by hand.`,
@@ -272,7 +272,7 @@ function initTunables(root, options = {}) {
     wrote: written.wrote,
     include: INCLUDE_TAG,
     indexHtml: fs.existsSync(page) ? "index.html is unchanged; add the include line before your own scripts" : "no index.html here yet; add the include line to the page you build",
-    next: `Declare params in ${FILE} (references/tunables.schema.json), read them in the page, then run \`${command(root, "check")}\`.`,
+    next: `Declare params in ${FILE} (references/schemas/tunables.schema.json), read them in the page, then run \`${command(root, "check")}\`.`,
   };
 }
 

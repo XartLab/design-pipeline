@@ -2,11 +2,11 @@
   "schema": "design-pipeline.good-css-source.v1",
   "source": {
     "repository": "https://github.com/vojtaholik/good-css",
-    "revision": "35e0e8c673854ca34d8e1879038e44834c855dfb",
-    "gitTree": "9815584badca18eb4854f194da7b67efd06130f6",
-    "committedAt": "2026-11-05T10:11:04+01:00",
+    "revision": "ed4362f1c371c7b45c10d1007f5dbd8610df5323",
+    "gitTree": "9349d3febbe12e87dc7e154d111fb91546aa3c19",
+    "committedAt": "2026-12-12T16:21:31+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "**"
     ]
@@ -30,9 +30,9 @@
   ],
   "snapshot": {
     "root": "upstream",
-    "fileCount": 139,
-    "byteCount": 908657,
-    "treeSha256": "c31628f811e7c8e1868c6c15078212857f6a33dc25a8614c6fdf0fabf62d1efd",
+    "fileCount": 140,
+    "byteCount": 912956,
+    "treeSha256": "b061c45fbc93b4781f277128b99850f92774128df8f6eaba5425fbeeb94bc8cd",
     "executableFiles": [],
     "objects": [
       {
@@ -468,6 +468,12 @@
         "size": 1305
       },
       {
+        "path": "harness/demos/vertical-centering-with-align-content.html",
+        "mode": "100644",
+        "oid": "390b2c8c5cfed7f6d7b72b3f2ae035047ebbbae4",
+        "size": 860
+      },
+      {
         "path": "harness/demos/whole-card-clickable-from-one-link.html",
         "mode": "100644",
         "oid": "57fceac2ac66a9c4d37f5588c4b50a38e5dd8543",
@@ -782,8 +788,8 @@
       {
         "path": "PRACTICES.md",
         "mode": "100644",
-        "oid": "b8a6cb6e6a30331d852e151504d2c7b5567dfc20",
-        "size": 94303
+        "oid": "4465815c8c72bf2f355f79a0ee2eb5fe9b2dae48",
+        "size": 96577
       },
       {
         "path": "README.md",
@@ -818,8 +824,8 @@
       {
         "path": "skills/good-css/references/layout.md",
         "mode": "100644",
-        "oid": "7b996cedadfed9875c7460d6702a9baf75d671f2",
-        "size": 7115
+        "oid": "d5e948f205423758ba7d7818cae8224eafde0157",
+        "size": 8137
       },
       {
         "path": "skills/good-css/references/motion.md",
@@ -842,8 +848,8 @@
       {
         "path": "skills/good-css/references/spacing-and-shape.md",
         "mode": "100644",
-        "oid": "3b01f254b070932c7614f147f9f2b33f8792ec01",
-        "size": 4724
+        "oid": "7ddecedc8e0bc56064dd007b5cbd81a37e870c20",
+        "size": 4814
       },
       {
         "path": "skills/good-css/references/text-and-media.md",
@@ -854,8 +860,8 @@
       {
         "path": "skills/good-css/SKILL.md",
         "mode": "100644",
-        "oid": "a88866522ace9c66213dc696d5b244a0eb61b58c",
-        "size": 4867
+        "oid": "56b58320982ca0a21254b16580b074d9a52acead",
+        "size": 4920
       },
       {
         "path": "vercel.json",
@@ -967,6 +973,14 @@
       "source": "upstream/PRACTICES.md#stack-layers-with-grid",
       "reference": "upstream/skills/good-css/references/layout.md",
       "specimen": "upstream/harness/demos/stack-layers-with-grid.html"
+    },
+    {
+      "slug": "vertical-centering-with-align-content",
+      "title": "Vertical centering with `align-content`",
+      "category": "layout",
+      "source": "upstream/PRACTICES.md#vertical-centering-with-align-content",
+      "reference": "upstream/skills/good-css/references/layout.md",
+      "specimen": "upstream/harness/demos/vertical-centering-with-align-content.html"
     },
     {
       "slug": "safe-alignment",

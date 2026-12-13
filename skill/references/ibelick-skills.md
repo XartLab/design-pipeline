@@ -4,7 +4,7 @@ Every skill of Julien Thibeaut's ibelick/skills ships byte-preserved in the `ibe
 bundle. Pick the row below that matches the task and open its entry file. Open nothing else from
 the bundle until that skill asks for it.
 
-- Source: [ibelick/skills](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571), MIT, `Copyright (c) 2026 Julien Thibeaut`.
+- Source: [ibelick/skills](https://github.com/ibelick/skills/tree/9cbc21ecaadc099e4ba6478b051b615cbe9d066a), MIT, `Copyright (c) 2026 Julien Thibeaut`.
 - Integrity: `vendor/ibelick-skills/manifest.json` lists every file with its size, Git blob id and
   SHA-256, and `sources.lock.json` pins the revision.
 
@@ -33,6 +33,7 @@ Each row has one of three dispositions:
 | `baseline-ui` | Check a held rule against its original text. | `vendor/ibelick-skills/upstream/skills/baseline-ui/UPSTREAM-SKILL.md` | Nothing. | `rules held` |
 | `fixing-metadata` | Check a held rule against its original text. | `vendor/ibelick-skills/upstream/skills/fixing-metadata/UPSTREAM-SKILL.md` | Nothing. | `rules held` |
 | `fixing-motion-performance` | Check a held rule against its original text. | `vendor/ibelick-skills/upstream/skills/fixing-motion-performance/UPSTREAM-SKILL.md` | Nothing. | `rules held` |
+| `refine-taste` | Compare a saved taste canvas with its source and save requested refinements as a new version. | `vendor/ibelick-skills/upstream/skills/refine-taste/UPSTREAM-SKILL.md` | An existing canvas and its source reference. | `guided` |
 | `session-reels` | Turn past coding-agent sessions into a local web feed of short reels, one per session, with MP4 export. | `vendor/ibelick-skills/upstream/skills/session-reels/UPSTREAM-SKILL.md` | Node 22.18+ (or 23.6+) on macOS or Linux. Export also needs Chrome and ffmpeg. | `not routed` |
 | `ui-skills-root` | Pick UI skills through the `ui-skills` CLI. | `vendor/ibelick-skills/upstream/skills/ui-skills-root/UPSTREAM-SKILL.md` | `npx ui-skills`, which fetches the CLI package over the network. | `not routed` |
 

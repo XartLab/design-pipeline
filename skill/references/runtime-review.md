@@ -2,7 +2,7 @@
 
 `runtime-review` 把已选择 Playground、声明设计输入、外部源码集合和外部 captured observation 组合成离线对象页。它不是 live 客户端、采集器、producer 认证器或新的验收 gate。**Component Conformance 与 Visual Acceptance 分开；源码、hash 或新 Bundle 不代表当前实现已验收。**
 
-本文供页面使用者和开发消费者查阅。字段真相见 [runtime-review.schema.json](./runtime-review.schema.json) 与 [runtime-review-feedback.schema.json](./runtime-review-feedback.schema.json)；实现入口是 `scripts/runtime-review-core.cjs` 的三个同步函数。行为决策与权限边界见仓库 OpenSpec change `add-runtime-review-handoff/design.md`。
+本文供页面使用者和开发消费者查阅。字段真相见 [runtime-review.schema.json](./schemas/runtime-review.schema.json) 与 [runtime-review-feedback.schema.json](./schemas/runtime-review-feedback.schema.json)；实现入口是 `scripts/runtime-review-core.cjs` 的三个同步函数。行为决策与权限边界见仓库 OpenSpec change `add-runtime-review-handoff/design.md`。
 
 ## 公共命令与写入范围
 

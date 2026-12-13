@@ -85,7 +85,7 @@ test("the package archive root is a valid Claude Code plugin root", () => {
 test("SKILL.md declares compatibility within the Agent Skills limit", () => {
   const text = fs.readFileSync(path.join(repoRoot, "skill/SKILL.md"), "utf8");
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1];
-  const compatibility = frontmatter.match(/^compatibility:[ \t]*(\S.*)$/m)?.[1];
+  const compatibility = frontmatter.match(/^  compatibility:[ \t]*"([^"\r\n]+)"$/m)?.[1];
   assert.ok(compatibility && compatibility.length <= 500);
   assert.match(compatibility, /Node\.js 22\.12\+/);
   for (const tool of ["browser", "ffmpeg", "Blender", "network"]) assert.match(compatibility, new RegExp(tool));
@@ -251,4 +251,24 @@ test("a required failure with no single command prints an instruction, never a r
   const text = renderDoctor(doctor, environment);
   assert.match(text, /do: {2}Install Node\.js 22\.12/);
   assert.doesNotMatch(text, /run: install Node/);
+});
+
+test("installed skills include host metadata and all schema IDs resolve uniquely", () => {
+  for (const root of ["skill", "skill-light"]) {
+    const dir = path.join(repoRoot, root);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "references/package-resources.json"), "utf8"));
+    assert.ok(manifest.required.includes("agents/openai.yaml"));
+    assert.match(fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8"), /^  short_description: ".+"$/m);
+    if (root === "skill-light") continue;
+    const ids = new Set();
+    const schemas = fs.readdirSync(path.join(dir, "references/schemas")).filter(file => file.endsWith(".schema.json"));
+    assert.ok(schemas.length);
+    for (const file of schemas) {
+      const relative = "references/schemas/" + file;
+      assert.ok(manifest.required.includes(relative), relative);
+      const { $id } = JSON.parse(fs.readFileSync(path.join(dir, relative), "utf8"));
+      assert.ok($id && !ids.has($id), relative);
+      ids.add($id);
+    }
+  }
 });

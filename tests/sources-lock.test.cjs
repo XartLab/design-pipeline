@@ -517,3 +517,19 @@ test("an adapted-reference importer reads {source} and names its outputs", () =>
   assert.ok(issues({ importer: ["scripts/import-docs.cjs", "{source}"] }).some((issue) => /lists the files it writes as outputs/.test(issue)));
   assert.deepEqual(issues({ importer: ["scripts/import-docs.cjs", "{source}"], outputs: ["a.json"] }).filter((issue) => /importer|outputs/.test(issue)), []);
 });
+
+test("untagged npm publications require matching repository and remote HEAD", () => {
+  const { releaseRevision } = require("../scripts/sources-update.cjs");
+  const entry = { kind: "npm", repo: "https://github.com/example/lib", package: "lib", tag: "v{version}" };
+  const sha = "a".repeat(40);
+  const head = (repo, ref) => {
+    if (ref === "HEAD") return sha;
+    throw new Error(repo + " has no " + ref);
+  };
+  const info = { "repository.url": "git+" + entry.repo + ".git", gitHead: sha };
+  const resolve = (data) => releaseRevision(entry, "1.0.0", head, () => data);
+  assert.equal(resolve(info), sha);
+  assert.throws(() => resolve({ ...info, gitHead: "b".repeat(40) }), /has no/);
+  assert.throws(() => resolve({ ...info, "repository.url": entry.repo + "-fork" }), /has no/);
+  assert.throws(() => releaseRevision(entry, "1.0.0", () => { throw new Error("offline"); }, () => info), /offline/);
+});

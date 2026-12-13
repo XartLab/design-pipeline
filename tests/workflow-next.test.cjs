@@ -2612,7 +2612,7 @@ test("a section rejection can cite recorded runtime-review Feedback through the 
   // tests/fixtures/runtime-review-record.json is real `runtime-review build` + `runtime-review record` CLI output on the tests/runtime-review.test.cjs fixture.
   const bytes = fs.readFileSync(path.join(__dirname, "fixtures/runtime-review-record.json"));
   const record = JSON.parse(bytes.toString("utf8"));
-  const { $defs } = require("../skill/references/runtime-review.schema.json");
+  const { $defs } = require("../skill/references/schemas/runtime-review.schema.json");
   validateShape(record, $defs.Record, "Record", $defs);
   const root = approved(t, ["first-screen"], { keep: ["section"] });
   buildPage(root, ["first-screen"]);

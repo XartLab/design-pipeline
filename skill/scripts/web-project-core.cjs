@@ -14,21 +14,21 @@ const { cliCommand, shellPath } = require("./workflows/shared.cjs");
 
 // 固定版本，与 film scaffold 固定 gsap/hyperframes 同理：同一份脚手架今天与明天装出同一棵树。
 const VERSIONS = {
-  "vite": "8.4.1",
+  "vite": "8.4.2",
   "react": "19.3.1",
   "react-dom": "19.3.1",
   "@vitejs/plugin-react": "6.3.1",
   "vue": "3.5.47",
   "@vitejs/plugin-vue": "6.1.1",
-  "svelte": "5.60.2",
+  "svelte": "5.61.0",
   "@sveltejs/vite-plugin-svelte": "7.3.3",
-  "solid-js": "2.0.4",
+  "solid-js": "2.0.5",
   "vite-plugin-solid": "2.11.17",
   "tailwindcss": "4.3.5",
   "@tailwindcss/vite": "4.3.5",
-  "sass": "1.108.2",
+  "sass": "1.109.0",
   "less": "4.9.1",
-  "postcss": "8.5.34",
+  "postcss": "8.5.35",
 };
 
 const FRAMEWORKS = {

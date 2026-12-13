@@ -3,11 +3,11 @@
   "name": "ibelick-skills",
   "source": {
     "repository": "https://github.com/ibelick/skills",
-    "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-    "gitTree": "34766c056fd94961c6a212855609533e74e70b8a",
-    "committedAt": "2026-12-04T09:41:04+01:00",
+    "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
+    "gitTree": "1af01294808bfcc052ba06fe4013353693da5c37",
+    "committedAt": "2026-12-11T09:53:32+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-07",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "skills/**",
       "LICENSE"
@@ -23,9 +23,9 @@
   ],
   "snapshot": {
     "root": "upstream",
-    "fileCount": 34,
-    "byteCount": 382803,
-    "treeSha256": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155",
+    "fileCount": 39,
+    "byteCount": 443139,
+    "treeSha256": "8912aa6407942dbadca22bc6f4ec9ec1fa98bd67926af8949c18e1c5030f0e17",
     "executableFiles": [],
     "objects": [
       {
@@ -71,11 +71,18 @@
         "sha256": "fb743a64a514880d28a2c36433e14bab5564d92cd658b9e949c52ea32b8edb3d"
       },
       {
+        "path": "skills/extract-taste/canvas/annotate.js",
+        "mode": "100644",
+        "oid": "ddc30bbcc0c24fc03bc22c04f1442112f69fd344",
+        "size": 30728,
+        "sha256": "bdc6c6eee7a020c390738dd186e13680208904d33b3cc4c994c0af99afb1d62a"
+      },
+      {
         "path": "skills/extract-taste/canvas/canvas.js",
         "mode": "100644",
-        "oid": "2a61567be3e259a62a7cd3dc02233a5d3d264c6b",
-        "size": 26220,
-        "sha256": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278"
+        "oid": "eed0e650047784ca5deb3282391ce90ea8bbf4d5",
+        "size": 32403,
+        "sha256": "4a0af5a1eb2d34d6c76730dfc38065d520d39ae4800ca206e9b313cdf2d96868"
       },
       {
         "path": "skills/extract-taste/canvas/index.html",
@@ -87,16 +94,16 @@
       {
         "path": "skills/extract-taste/measure.mjs",
         "mode": "100644",
-        "oid": "45145f1160aabef7b94b95b149c772e3e1355fc3",
-        "size": 44091,
-        "sha256": "0d617d2fae0cc6b90240570309a71ad29d388aa1d21daee62b52bb908b3c8ed5"
+        "oid": "83b61cba41f6d0fb8db67be81a229dabdab2e306",
+        "size": 44140,
+        "sha256": "14d2f04e4f7094986583c2cd5eefce4ad400a181f95f35077fee4abc017eb150"
       },
       {
         "path": "skills/extract-taste/SKILL.md",
         "mode": "100644",
-        "oid": "68766e0f155e6fbf4ce614e2c92c125696911afe",
-        "size": 13839,
-        "sha256": "dc71887f3c984484c58afb837cb88342955edf34ba50f198cb2c2a31b347c138"
+        "oid": "e156a199015cef75fcfe7fd0a842dfecd4e02ae6",
+        "size": 14175,
+        "sha256": "ececde6ca106351c7c5953f316c4a1db88675825907fca8fa9e6a0200004d552"
       },
       {
         "path": "skills/filming-software/SKILL.md",
@@ -153,6 +160,34 @@
         "oid": "04666294dec6f7c0c8fff1fd1793cfcf39a5696e",
         "size": 17701,
         "sha256": "999bc9130229c4af59c787a5b475f4fbb7f93656e4f9707d772d78d5a41aba1a"
+      },
+      {
+        "path": "skills/refine-taste/session.js",
+        "mode": "100644",
+        "oid": "ddbf4da920034509a2d83979818ce5d3c3e06b67",
+        "size": 5999,
+        "sha256": "2797d20e8ee07aaac9ad0b4888fbf937c40355b4fb994d323d82a997b69c5157"
+      },
+      {
+        "path": "skills/refine-taste/session.mjs",
+        "mode": "100644",
+        "oid": "0f0a996cefb01529d16b76277c333e016b604516",
+        "size": 8433,
+        "sha256": "143e430f0fcbb9b8775230aca3f1f98ab8da2d488c1a2882eb60f6529c2f47f4"
+      },
+      {
+        "path": "skills/refine-taste/SKILL.md",
+        "mode": "100644",
+        "oid": "296e99cf52e8dedceb1945bf269ff7c4c1540a0a",
+        "size": 5705,
+        "sha256": "de87769b5feaebc5ff84523c4fa55a6a16869fe96e5538b84eec2e311904308a"
+      },
+      {
+        "path": "skills/refine-taste/versions.html",
+        "mode": "100644",
+        "oid": "97a707ef5cc7b5909963cc785dc29b56dd9b5f11",
+        "size": 2903,
+        "sha256": "2243395603864ca844ae41ba390626e342c565341dd5a87abc93aa7cafae30b3"
       },
       {
         "path": "skills/session-reels/export.ts",
@@ -328,6 +363,11 @@
       "name": "photographing-software",
       "path": "upstream/skills/photographing-software/SKILL.md",
       "description": "Create photographic images of software — a website or app shown on a real-looking laptop, display, tablet or phone, shot through a camera with depth of field, room light and film finish. Use for product photos, launch visuals, hero images and social posts that should look photographed rather than mocked up, including close-ups of UI text, three-quarter desk shots and full-device shots."
+    },
+    {
+      "name": "refine-taste",
+      "path": "upstream/skills/refine-taste/SKILL.md",
+      "description": "Bring a taste canvas closer to its source, one version at a time: each run compares every piece with the original, fixes what differs most, and saves it as v2, v3 … Comments on the canvas steer the next version. Use when asked to refine, improve, iterate on or remix a taste canvas in taste/."
     },
     {
       "name": "session-reels",

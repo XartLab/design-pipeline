@@ -64,9 +64,9 @@ test("packages the job registry, schemas, and dispatcher core", () => {
   for (const resource of [
     "scripts/job-route-core.cjs",
     "references/job-registry.json",
-    "references/job-registry.schema.json",
-    "references/job-route.schema.json",
-    "references/job-plan.schema.json",
+    "references/schemas/job-registry.schema.json",
+    "references/schemas/job-route.schema.json",
+    "references/schemas/job-plan.schema.json",
   ]) assert.ok(packageResources.required.includes(resource), resource);
 });
 

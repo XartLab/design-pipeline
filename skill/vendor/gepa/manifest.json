@@ -2,11 +2,11 @@
   "schema": "design-pipeline.gepa-source.v1",
   "source": {
     "repository": "https://github.com/gepa-ai/gepa",
-    "revision": "ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309",
-    "gitTree": "a596ad918f0cfedc7f9b108269685f7039d4ed9a",
-    "committedAt": "2026-11-09T01:07:36-08:00",
+    "revision": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+    "gitTree": "1f6a09956944a6a08a7d731702f8a9afe77a6889",
+    "committedAt": "2026-12-09T12:28:11-08:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       ".claude/skills/gepa-optimize-anything/**",
       "LICENSE",

@@ -380,7 +380,7 @@ test("a reference-evidence document with no composition block still validates", 
   const ready = checkReferenceEvidence(root);
   assert.equal(ready.status, "ready", ready.blockers.join("\n"));
 
-  const schema = readJson(path.join("skill", "references", "reference-evidence.schema.json"));
+  const schema = readJson(path.join("skill", "references", "schemas", "reference-evidence.schema.json"));
   assert.ok(Object.hasOwn(schema.properties, "composition"));
   assert.equal(schema.required.includes("composition"), false);
 

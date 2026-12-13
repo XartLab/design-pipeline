@@ -518,7 +518,7 @@ When the project already carries runtime-review inputs ([runtime-review.md](runt
 Feedback the owner leaves on its runtime-review page can be recorded with `runtime-review record`
 and cited on the rejection with `--evidence runtime-review/feedback/<hash>.json` (repeatable, with
 or without `--answer`). Each cited file must be contained in the project and valid against the
-`Record` definition of `references/runtime-review.schema.json`, checked with runtime-review's own
+`Record` definition of `references/schemas/runtime-review.schema.json`, checked with runtime-review's own
 validator; otherwise the record is refused (`CONTRACT_INVALID`) with that validator's message.
 Each Feedback becomes a rule `<objectId>: <actual> Expected: <expected>`. The workflow
 checks only the record's shape; `runtime-review check` stays the authority on its bundle lineage.

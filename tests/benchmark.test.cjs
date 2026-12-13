@@ -3,8 +3,8 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { CHANNELS, DIMENSIONS, FAIRNESS_CHECKS, createDeveloperBrief, evaluateBenchmark, validateManifest } = require("../skill/scripts/benchmark-core.cjs");
-const manifestSchema = require("../skill/references/benchmark-manifest.schema.json");
-const resultSchema = require("../skill/references/benchmark-result.schema.json");
+const manifestSchema = require("../skill/references/schemas/benchmark-manifest.schema.json");
+const resultSchema = require("../skill/references/schemas/benchmark-result.schema.json");
 
 function manifest() {
   return {

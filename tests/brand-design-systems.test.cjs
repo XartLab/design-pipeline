@@ -417,7 +417,7 @@ test("the command-line importer needs both reviewed checkouts, clean, and a vali
     assert.match(result.stderr, pattern);
     assert.equal(fs.readFileSync(manifestFile, "utf8"), before);
   };
-  rejects(/open-design: source revision must be the reviewed 5a0c4777/, ["--open-design", od.root, "--agent-kit", kit.root, "--reviewed-at", "2026-11-04"]);
+  rejects(new RegExp('open-design: source revision must be the reviewed ' + reviewed['open-design'].revision), ["--open-design", od.root, "--agent-kit", kit.root, "--reviewed-at", "2026-11-04"]);
   rejects(/valid YYYY-MM-DD/, ["--open-design", od.root, "--agent-kit", kit.root, "--reviewed-at", "2026-02-30"]);
   rejects(/--open-design and --agent-kit are required/, ["--open-design", od.root, "--reviewed-at", "2026-11-04"]);
   fs.appendFileSync(path.join(od.root, "design-systems/README.md"), "dirty\n");

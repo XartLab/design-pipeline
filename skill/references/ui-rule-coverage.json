@@ -17,7 +17,7 @@
     {
       "id": "ibelick-ui-skills-rules",
       "repo": "https://github.com/ibelick/skills",
-      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
       "license": "MIT",
       "record": "references/ibelick-ui-skills.md",
       "files": [

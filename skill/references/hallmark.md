@@ -40,7 +40,7 @@ rubric's preference rule keeps named styles advisory.
 
 | # | Hallmark floor | Held here |
 | --- | --- | --- |
-| 1 | Colours and fonts only through tokens past `:root` | `design-tokens.schema.json`, project `DESIGN.md`; `interface-defaults.md` (project tokens always win) |
+| 1 | Colours and fonts only through tokens past `:root` | `references/schemas/design-tokens.schema.json`, project `DESIGN.md`; `interface-defaults.md` (project tokens always win) |
 | 2 | No `transition: all`; never animate width, height, top, left | `interface-defaults.md` (name animated properties); `animation-opportunity-and-review.md` |
 | 3 | No one italic word inside a roman heading | `fashion-tell-advisory` (added) |
 | 4 | `overflow-x: clip` on html and body, never `hidden` or `100vw` | `good-css.md` `overflow-clip-over-hidden`: clip at the owning element; blanket root and body clipping is declined because it hides real overflow bugs and breaks sticky descendants |

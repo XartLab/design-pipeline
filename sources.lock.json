@@ -7,21 +7,21 @@
       "id": "animate-ui",
       "kind": "adapted-reference",
       "repo": "https://github.com/imskyleen/animate-ui",
-      "revision": "a8782891b34d92d9fdfbbecfb5f3ae735d84644b",
-      "reviewedAt": "2026-12-06",
+      "revision": "6659948381592860f8ae780e4cc009b0df6424f2",
+      "reviewedAt": "2026-12-13",
       "documents": [
         "skill/references/animate-ui.md"
       ],
-      "committedAt": "2026-11-30T18:21:44+01:00"
+      "committedAt": "2026-12-11T14:14:54+01:00"
     },
     {
       "id": "animejs",
       "kind": "npm",
       "package": "animejs",
-      "version": "5.0.0",
-      "reviewedAt": "2026-12-06",
+      "version": "5.0.1",
+      "reviewedAt": "2026-12-13",
       "repo": "https://github.com/juliangarnier/anime",
-      "revision": "7335a6585502055b8ee85272822d9dafac0f4310",
+      "revision": "bfe397900d3a6309f39c82213e82b86d54a9b0bb",
       "tag": "v{version}",
       "sites": [
         {
@@ -29,7 +29,7 @@
           "json": "profiles[id=animejs-v4-5].sourceMeta.reviewedVersion"
         }
       ],
-      "committedAt": "2026-12-01T17:16:59+01:00"
+      "committedAt": "2026-12-08T17:31:54+01:00"
     },
     {
       "id": "answer-me-with-html",
@@ -73,10 +73,10 @@
       "id": "astryx",
       "kind": "npm",
       "package": "@astryxdesign/core",
-      "version": "0.7.19",
-      "reviewedAt": "2026-12-06",
+      "version": "0.7.23",
+      "reviewedAt": "2026-12-13",
       "repo": "https://github.com/facebook/astryx",
-      "revision": "cb7f3988b6e1b49e2b9aa4baad81bf7626568099",
+      "revision": "3141e144832bf0e10a9ab9ffceb3b5e2dac395d1",
       "tag": "v{version}",
       "sites": [
         {
@@ -88,7 +88,7 @@
           "pattern": "`@astryxdesign/core` and `@astryxdesign/cli` {version}"
         }
       ],
-      "committedAt": "2026-12-04T11:48:06-08:00",
+      "committedAt": "2026-12-10T10:28:28-08:00",
       "importer": [
         "scripts/generate-astryx-snapshot.cjs",
         "--core",
@@ -185,16 +185,16 @@
       "id": "design-direction-library",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/alchaincyf/huashu-design",
-      "revision": "40db3790f842e0cba5898127e7f5b18c558b31aa",
-      "reviewedAt": "2026-12-06",
+      "revision": "43dc901889c24750a5661fd8defdd98695c57155",
+      "reviewedAt": "2026-12-13",
       "bundle": "design-direction-library",
       "importer": [
         "scripts/import-design-direction-library.cjs",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-05T19:59:27+11:00",
-      "treeSha256": "d206d7c07b765f801402011db02a76e47300c237317245163e3566da5dfbf95e",
+      "committedAt": "2026-12-11T08:48:36+11:00",
+      "treeSha256": "b2803fa7020cb00d27a47eb32b69ac56534f6f1fcf3515c894ac2d90c814b1e5",
       "fetchedTreeSha256": "647d02fe65161774a74150f5ce47bb166e3caa74a5391aa8b433593e80034159"
     },
     {
@@ -286,8 +286,8 @@
       "id": "gemini-frontend-design",
       "kind": "vendored",
       "repo": "https://github.com/google-gemini/demolab",
-      "revision": "6a5e364114af46a31afd64f833a41e3d83271da6",
-      "reviewedAt": "2026-12-05",
+      "revision": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
+      "reviewedAt": "2026-12-13",
       "bundle": "gemini-frontend-design",
       "importer": [
         "scripts/import-scoped-snapshot.cjs",
@@ -296,38 +296,38 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-27T14:47:30+01:00",
+      "committedAt": "2026-12-08T16:46:51+00:00",
       "treeSha256": "c7d0ed96a2af95a090f0f072e46639800212cab9b9758b798f08e0c6883fed6b"
     },
     {
       "id": "gepa",
       "kind": "vendored",
       "repo": "https://github.com/gepa-ai/gepa",
-      "revision": "ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309",
-      "reviewedAt": "2026-12-06",
+      "revision": "a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47",
+      "reviewedAt": "2026-12-13",
       "bundle": "gepa",
       "importer": [
         "scripts/import-gepa.cjs",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-09T01:07:36-08:00",
+      "committedAt": "2026-12-09T12:28:11-08:00",
       "treeSha256": "f73e24bca27d820714bbe34ed1f3942cdfd40ba1d4cb0fd8873bcf68e0d1702f"
     },
     {
       "id": "good-css",
       "kind": "vendored",
       "repo": "https://github.com/vojtaholik/good-css",
-      "revision": "35e0e8c673854ca34d8e1879038e44834c855dfb",
-      "reviewedAt": "2026-12-06",
+      "revision": "ed4362f1c371c7b45c10d1007f5dbd8610df5323",
+      "reviewedAt": "2026-12-13",
       "bundle": "good-css",
       "importer": [
         "scripts/import-good-css.cjs",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-05T10:11:04+01:00",
-      "treeSha256": "c31628f811e7c8e1868c6c15078212857f6a33dc25a8614c6fdf0fabf62d1efd",
+      "committedAt": "2026-12-12T16:21:31+01:00",
+      "treeSha256": "b061c45fbc93b4781f277128b99850f92774128df8f6eaba5425fbeeb94bc8cd",
       "profiles": [
         "good-css"
       ]
@@ -336,8 +336,8 @@
       "id": "google-fonts",
       "kind": "catalog-reference",
       "repo": "https://github.com/google/fonts",
-      "revision": "bbda7253fc363238b05d97515ca71f8ae49c4fa9",
-      "reviewedAt": "2026-11-05",
+      "revision": "97b86ff6f36da243cc5de16185f9e82eebec2970",
+      "reviewedAt": "2026-12-13",
       "committedAt": "2026-11-04T18:40:09+00:00",
       "held": {
         "reason": "skill/references/fonts/catalog.json is measured at this revision; sources:update cannot move the pin until it re-measures the catalog.",
@@ -519,9 +519,9 @@
       "id": "iart-ad-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/ad-video-skills",
-      "revision": "cc8071678f4225ee7bdccc4506f2468722bb3515",
-      "committedAt": "2026-11-11T12:13:51-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "b4375b43d573c0a93257bcfbcdd907ce7d83be1d",
+      "committedAt": "2026-12-08T12:10:04-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -529,15 +529,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-data-animation-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/data-animation-skills",
-      "revision": "6570c0c4fbc9daa8d7ac1f1163a890352344206b",
-      "committedAt": "2026-11-11T12:14:03-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "49b0d47ab08621292daaf61ef4074f8532b5535f",
+      "committedAt": "2026-12-08T12:10:57-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -545,15 +545,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-ecommerce-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/ecommerce-video-skills",
-      "revision": "a430fbbb7660783c421ad0a145bcc1c98d6f0b7b",
-      "committedAt": "2026-11-11T12:13:42-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "18bdc66e5bceb440dfeb48a933de5bce1bb33312",
+      "committedAt": "2026-12-08T12:09:55-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -561,15 +561,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-explainer-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/explainer-video-skills",
-      "revision": "3c13a1bc360c08503f24f9c9a99fda6d3d35de56",
-      "committedAt": "2026-11-11T12:14:11-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "9daaea4699611882d85b250ac75a9ae28ffc399e",
+      "committedAt": "2026-12-08T12:11:18-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -577,15 +577,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-freelance-motion-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/freelance-motion-skills",
-      "revision": "9f294eb6df73cde7e2dea235f42275df11a16466",
-      "committedAt": "2026-11-11T12:15:31-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+      "committedAt": "2026-12-08T12:09:46-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -593,31 +593,31 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-generative-illustration-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/generative-illustration-skills",
-      "revision": "e7d62437c875fc8ad5eff6e90fe0e25b30e43933",
-      "committedAt": "2026-06-30T22:47:25+08:00",
-      "reviewedAt": "2026-11-04",
+      "revision": "0663e9c405ebb3d9f06bdfbe212ab977a096ddd5",
+      "committedAt": "2026-12-08T12:10:22-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
         "--source-root",
         "{sourceRoot}"
       ],
-      "excludedFromBundle": "The repository has no LICENSE file; the importer fails once one appears so the pack can be reviewed.",
-      "notice": "manifest"
+      "notice": "manifest",
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-kinetic-typography-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/kinetic-typography-skills",
-      "revision": "2b79c81230c6647a344844f9ed53b6fa07f3f1f9",
-      "committedAt": "2026-11-11T12:15:17-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "d87bc83a5f143e6277738d6745b238aae408751d",
+      "committedAt": "2026-12-08T12:09:36-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -625,15 +625,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-manim-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/manim-skills",
-      "revision": "3e989cb044f6a6fed8c07b06dddade6e3463d7ac",
-      "committedAt": "2026-11-11T12:16:02-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "94205f2533c999da05ea5061ca1eb14ad7e89179",
+      "committedAt": "2026-12-08T12:09:25-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -641,15 +641,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-map-animation-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/map-animation-skills",
-      "revision": "c8ef8463f5a4a8aa35ff0c6c17f42e52bbf588a5",
-      "committedAt": "2026-11-11T12:14:37-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "b612231d0c3b084dca47cc244c6802728d68d4c1",
+      "committedAt": "2026-12-08T12:09:15-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -657,15 +657,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-motion-design-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/motion-design-skills",
-      "revision": "b85e50c4cef5ff17aa2187a10d49d2dae9226c74",
-      "committedAt": "2026-11-11T12:15:07-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+      "committedAt": "2026-12-08T12:11:09-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -673,30 +673,30 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-motion-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/motion-skills",
-      "revision": "e8ba1f4eb2bcca3d1639d7545b9cd2bcfe4a3c6f",
-      "committedAt": "2026-11-17T22:14:32-08:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "eaa73411fc299ef205c89ada88f0d74f018378d1",
+      "committedAt": "2026-12-08T20:18:38-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
         "--source-root",
         "{sourceRoot}"
       ],
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-text-message-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/text-message-video-skills",
-      "revision": "10ae6bb32e89519c904b8f7950479ff655f839aa",
-      "committedAt": "2026-11-11T12:13:11-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "f19d6d8d0ed470e5e8a32764389f0784563fa319",
+      "committedAt": "2026-12-08T12:09:06-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -704,15 +704,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-tiktok-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/tiktok-video-skills",
-      "revision": "88e7152fc2710fa16852d013959cfd988a8adc8b",
-      "committedAt": "2026-11-11T12:12:54-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "51e1a78c4b9dd268fd2415e83a6db6d1892807e5",
+      "committedAt": "2026-12-08T12:10:30-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -720,15 +720,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-web-animation-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/web-animation-skills",
-      "revision": "ed3a045192679b24d32090ee7a983871311ababd",
-      "committedAt": "2026-11-11T12:14:56-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+      "committedAt": "2026-12-08T12:08:48-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -736,15 +736,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-webgl-animation-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/webgl-animation-skills",
-      "revision": "0041933813688c357804f7b13dcb85095c5a3210",
-      "committedAt": "2026-11-11T12:15:52-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+      "committedAt": "2026-12-08T12:08:39-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -752,15 +752,15 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "iart-youtube-video-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/iart-ai/youtube-video-skills",
-      "revision": "7838388571a3a6301bf5633e91941f9dfed0abfd",
-      "committedAt": "2026-11-11T12:13:29-04:00",
-      "reviewedAt": "2026-12-06",
+      "revision": "56115b5b31972e8cd63d9682ec90d7e06d991b86",
+      "committedAt": "2026-12-08T12:08:31-04:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "iart-motion-skills",
       "importer": [
         "scripts/import-iart-motion-skills.cjs",
@@ -768,14 +768,14 @@
         "{sourceRoot}"
       ],
       "notice": "manifest",
-      "treeSha256": "9ffd61fd3f9254e7baaf32014cebec48005b55d42e93dffdb5f2c8a7d9d339dd"
+      "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7"
     },
     {
       "id": "ibelick-skills",
       "kind": "vendored",
       "repo": "https://github.com/ibelick/skills",
-      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-      "reviewedAt": "2026-12-07",
+      "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
+      "reviewedAt": "2026-12-13",
       "bundle": "ibelick-skills",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -784,27 +784,27 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-04T09:41:04+01:00",
-      "treeSha256": "358aa752136da7ff8a60097925c01baeebdb1560ea5ac67562e9df65b1758155"
+      "committedAt": "2026-12-11T09:53:32+01:00",
+      "treeSha256": "8912aa6407942dbadca22bc6f4ec9ec1fa98bd67926af8949c18e1c5030f0e17"
     },
     {
       "id": "ibelick-ui-skills-rules",
       "kind": "adapted-reference",
       "repo": "https://github.com/ibelick/skills",
-      "revision": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
-      "reviewedAt": "2026-12-06",
+      "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
+      "reviewedAt": "2026-12-13",
       "documents": [
         "skill/references/ibelick-ui-skills.md"
       ],
-      "committedAt": "2026-12-04T09:41:04+01:00"
+      "committedAt": "2026-12-11T09:53:32+01:00"
     },
     {
       "id": "impeccable",
       "kind": "catalog-reference",
       "repo": "https://github.com/pbakaus/impeccable",
-      "revision": "fd00b34ef636a3b69b82e500b18370664dc9274e",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-04T18:15:03-08:00",
+      "revision": "6a5c946804d4429fbc04662917b5f1d1cd276be9",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-12T19:51:46-08:00",
       "profiles": [
         "impeccable-skill-v4"
       ]
@@ -813,8 +813,8 @@
       "id": "interface-discipline",
       "kind": "vendored",
       "repo": "https://github.com/jakubkrehel/skills",
-      "revision": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
-      "reviewedAt": "2026-12-06",
+      "revision": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "reviewedAt": "2026-12-13",
       "bundle": "interface-discipline",
       "importer": [
         "scripts/import-scoped-snapshot.cjs",
@@ -823,15 +823,15 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-18T23:11:30-05:00",
-      "treeSha256": "2137b499bc3b23f967084fee6e68258d7f40b28c190230818b4a09bdf0307c96"
+      "committedAt": "2026-12-12T17:30:22+01:00",
+      "treeSha256": "c39154989f539bbc64c5df172e6316f7f23c02cc32053d1a04ade00474f0f5fc"
     },
     {
       "id": "lxgw-wenkai",
       "kind": "catalog-reference",
       "repo": "https://github.com/lxgw/LxgwWenKai",
-      "revision": "da0fdf92a0adc5d83c82ecde06d6665c97a2a45e",
-      "reviewedAt": "2026-11-05",
+      "revision": "f4cc16fa07f7d115135d203065e711d43c3076d3",
+      "reviewedAt": "2026-12-13",
       "committedAt": "2026-11-03T16:32:17+08:00",
       "held": {
         "reason": "skill/references/fonts/catalog.json is measured at this revision; sources:update cannot move the pin until it re-measures the catalog.",
@@ -842,8 +842,8 @@
       "id": "make-interfaces-feel-better",
       "kind": "vendored",
       "repo": "https://github.com/jakubkrehel/make-interfaces-feel-better",
-      "revision": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
-      "reviewedAt": "2026-12-06",
+      "revision": "10f53d8368fdb7c28c3116ce33dc337d29a3e034",
+      "reviewedAt": "2026-12-13",
       "bundle": "make-interfaces-feel-better",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -852,31 +852,31 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-01T19:35:13-05:00",
+      "committedAt": "2026-12-10T01:44:03+01:00",
       "treeSha256": "bccf90988a86274788c3967f65dd310522322c761962d574dc76d46fb76108a6"
     },
     {
       "id": "mattpocock-skills",
       "kind": "catalog-reference",
       "repo": "https://github.com/mattpocock/skills",
-      "revision": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-05T12:04:54+00:00"
+      "revision": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-12T09:20:57+00:00"
     },
     {
       "id": "mengto-skills",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/MengTo/skills",
-      "revision": "2f8cb46167bec49ee3c4a6ca37972fc065b6b47e",
-      "reviewedAt": "2026-12-06",
+      "revision": "f83641b8d988b3fb63e20365fd3d47d9cb29dbb7",
+      "reviewedAt": "2026-12-13",
       "bundle": "mengto-skills",
       "importer": [
         "scripts/import-mengto-skills.cjs",
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-05T16:41:14+08:00",
-      "treeSha256": "1d876450f6b5f7c4ba4a2fbfe98d300ced4af2019dac6211e41d09331d99babc",
+      "committedAt": "2026-12-13T15:44:01+08:00",
+      "treeSha256": "e10e4bcf4a67d06744fd8223344baa276bc2fee0b47849067244ea5a861cfc0f",
       "derive": [
         "scripts/project-mengto-catalog.cjs"
       ]
@@ -885,20 +885,20 @@
       "id": "millionco-react-doctor",
       "kind": "adapted-reference",
       "repo": "https://github.com/millionco/react-doctor",
-      "revision": "04648c5fbb38e45c3b8f252374ecaae65c241dac",
-      "reviewedAt": "2026-12-06",
+      "revision": "6477745de287cea9bae6aecf6d8847d280ba5ee3",
+      "reviewedAt": "2026-12-13",
       "documents": [
         "skill/references/react-doctor.md"
       ],
-      "committedAt": "2026-12-02T16:33:47-08:00"
+      "committedAt": "2026-12-11T13:36:43-08:00"
     },
     {
       "id": "motion",
       "kind": "catalog-reference",
       "repo": "https://github.com/motiondivision/motion",
-      "revision": "00dc9a024f3793fdd8f1d7b377cf61d0fd274db4",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-04T19:10:35+01:00"
+      "revision": "e8b778f696cc243e930c4030bce1367a9849ed44",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-11T14:47:48+01:00"
     },
     {
       "id": "motion-web-reference-skill",
@@ -926,9 +926,9 @@
       "id": "open-design",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/nexu-io/open-design",
-      "revision": "5a0c47777975ddb91d09c1c16b423a3ef74bf572",
-      "committedAt": "2026-11-02T03:25:06+00:00",
-      "reviewedAt": "2026-11-04",
+      "revision": "5898d2fe6b4fe3696dac5b813a52a2ddeabbff45",
+      "committedAt": "2026-12-10T05:32:17Z",
+      "reviewedAt": "2026-12-13",
       "bundle": "brand-design-systems",
       "importer": [
         "scripts/import-brand-design-systems.cjs",
@@ -946,9 +946,9 @@
       "id": "open-design-agent-kit",
       "kind": "fetched-on-demand",
       "repo": "https://github.com/feimacode/open-design-agent-kit",
-      "revision": "927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73",
-      "committedAt": "2026-11-03T15:02:21+11:00",
-      "reviewedAt": "2026-11-04",
+      "revision": "3fa5290ba34baef2f137657ddc37fa4a045c7de7",
+      "committedAt": "2026-12-12T08:48:32+11:00",
+      "reviewedAt": "2026-12-13",
       "bundle": "brand-design-systems",
       "importer": [
         "scripts/import-brand-design-systems.cjs",
@@ -979,10 +979,10 @@
       "id": "phaser",
       "kind": "npm",
       "package": "phaser",
-      "version": "4.2.1",
-      "reviewedAt": "2026-11-04",
+      "version": "4.3.0",
+      "reviewedAt": "2026-12-13",
       "repo": "https://github.com/phaserjs/phaser",
-      "revision": "41be1e462bc600064e498cba370bfa8c5c055a22",
+      "revision": "8ae5a21b1791f766c4778fe3b664603a4658a566",
       "tag": "v{version}",
       "sites": [
         {
@@ -998,7 +998,7 @@
           "pattern": "\"https://github.com/phaserjs/phaser\",\"reviewedVersion\":\"{version}\""
         }
       ],
-      "committedAt": "2026-07-09T15:28:26+01:00"
+      "committedAt": "2026-12-10T15:45:03+00:00"
     },
     {
       "id": "pixelmatch",
@@ -1017,9 +1017,9 @@
       "id": "pixijs-skills",
       "kind": "catalog-reference",
       "repo": "https://github.com/pixijs/pixijs-skills",
-      "revision": "93784384269b1d8677fb2ae166c81d750cba4281",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-11-12T19:06:30+00:00",
+      "revision": "d87a2c50b5ab022e60365827854923bd9d1de48f",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-11T01:22:34+00:00",
       "profiles": [
         "pixijs-skills-v8"
       ]
@@ -1041,8 +1041,8 @@
       "id": "playwright-cli",
       "kind": "vendored",
       "repo": "https://github.com/microsoft/playwright-cli",
-      "revision": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2",
-      "reviewedAt": "2026-12-06",
+      "revision": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0",
+      "reviewedAt": "2026-12-13",
       "bundle": "playwright-cli",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -1051,8 +1051,8 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-11-30T15:36:14-07:00",
-      "treeSha256": "7ed9d5b47120913160cf821be171cd6ac6547b2dcd3b77ac8253672fc6a91c47"
+      "committedAt": "2026-12-10T14:24:02-08:00",
+      "treeSha256": "7dbdf271e34df50c10e62a497e41334cc2a492345f0e56d960dde9ee3d1c766d"
     },
     {
       "id": "pngjs",
@@ -1105,17 +1105,17 @@
       "id": "react-bits",
       "kind": "catalog-reference",
       "repo": "https://github.com/DavidHDev/react-bits",
-      "revision": "5427a690fb5f489113f83cbfbde0f29e7f345e0c",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-03T11:37:29+02:00"
+      "revision": "c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-06T23:38:40+02:00"
     },
     {
       "id": "reflex-xy",
       "kind": "release",
-      "version": "0.0.9",
-      "reviewedAt": "2026-12-06",
+      "version": "0.0.11",
+      "reviewedAt": "2026-12-13",
       "repo": "https://github.com/reflex-dev/xy",
-      "revision": "877dd79b0b5dfb24534b25d742c44e2eeb1988fc",
+      "revision": "505bdc576240b4964d6d76e87ed89943dfa2416d",
       "tag": "v{version}",
       "sites": [
         {
@@ -1127,14 +1127,14 @@
           "pattern": "\"https://github.com/reflex-dev/xy\",\"revision\":\"{revision}\",\"reviewedVersion\":\"{version}\""
         }
       ],
-      "committedAt": "2026-11-06T00:07:35+05:00"
+      "committedAt": "2026-12-09T18:58:37-08:00"
     },
     {
       "id": "shadcn",
       "kind": "vendored",
       "repo": "https://github.com/shadcn-ui/ui",
-      "revision": "28ec0d7ad085fac9a03605318684cc8faa29917b",
-      "reviewedAt": "2026-12-06",
+      "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "reviewedAt": "2026-12-13",
       "bundle": "shadcn",
       "importer": [
         "scripts/import-ui-craft-sources.cjs",
@@ -1143,8 +1143,8 @@
         "--source",
         "{source}"
       ],
-      "committedAt": "2026-12-05T13:29:34+04:00",
-      "treeSha256": "3bc45e6d3e7f3907c1d58e4609a62f2351518f5bafcb26eb863c868391fa17e0"
+      "committedAt": "2026-12-08T01:07:39+04:00",
+      "treeSha256": "766ff92244a4bd002d3b56dd171fd14eb1f7d6c951e2c5a7e5da19fd8f4753a3"
     },
     {
       "id": "shadcnio-react-components",
@@ -1217,9 +1217,9 @@
       "id": "transitions-dev",
       "kind": "catalog-reference",
       "repo": "https://github.com/Jakubantalik/transitions.dev",
-      "revision": "0216a76779c8832d94ccc70de281a8314280a74a",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-03T15:32:41+07:00"
+      "revision": "f76168ee34e4a12b9d88a099c22bfe15aec5c18c",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-09T13:43:08+01:00"
     },
     {
       "id": "ui-perspective-shots",
@@ -1242,9 +1242,9 @@
       "id": "ui-ux-pro-max",
       "kind": "catalog-reference",
       "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-      "revision": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
-      "reviewedAt": "2026-12-06",
-      "committedAt": "2026-12-05T20:06:20+07:00",
+      "revision": "a1f412b4217817b7a6425351b3e8611aa1c4489e",
+      "reviewedAt": "2026-12-13",
+      "committedAt": "2026-12-13T05:07:03+07:00",
       "profiles": [
         "ui-ux-pro-max"
       ]
@@ -1289,8 +1289,8 @@
       "id": "web-scaffold-postcss",
       "kind": "npm",
       "package": "postcss",
-      "version": "8.5.34",
-      "reviewedAt": "2026-12-06",
+      "version": "8.5.35",
+      "reviewedAt": "2026-12-13",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {
@@ -1331,8 +1331,8 @@
       "id": "web-scaffold-sass",
       "kind": "npm",
       "package": "sass",
-      "version": "1.108.2",
-      "reviewedAt": "2026-12-06",
+      "version": "1.109.0",
+      "reviewedAt": "2026-12-13",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {
@@ -1345,8 +1345,8 @@
       "id": "web-scaffold-solid-js",
       "kind": "npm",
       "package": "solid-js",
-      "version": "2.0.4",
-      "reviewedAt": "2026-12-06",
+      "version": "2.0.5",
+      "reviewedAt": "2026-12-13",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {
@@ -1359,8 +1359,8 @@
       "id": "web-scaffold-svelte",
       "kind": "npm",
       "package": "svelte",
-      "version": "5.60.2",
-      "reviewedAt": "2026-12-06",
+      "version": "5.61.0",
+      "reviewedAt": "2026-12-13",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {
@@ -1415,8 +1415,8 @@
       "id": "web-scaffold-vite",
       "kind": "npm",
       "package": "vite",
-      "version": "8.4.1",
-      "reviewedAt": "2026-12-06",
+      "version": "8.4.2",
+      "reviewedAt": "2026-12-13",
       "note": "web scaffold writes this version into the package.json of scaffolded web projects.",
       "sites": [
         {

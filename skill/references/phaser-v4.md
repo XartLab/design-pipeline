@@ -4,8 +4,8 @@ Use Phaser when a web product needs an integrated 2D game framework: scenes, cam
 audio, physics, asset loading, game objects, time, scale, and game-state lifecycle. Use PixiJS when
 the need is primarily rendering and the project should own the surrounding systems itself.
 
-Reviewed baseline: Phaser 4.2.1 on 2026-10-07, npm source commit
-`41be1e462bc600064e498cba370bfa8c5c055a22`. This remains the current stable npm release. Phaser is
+Reviewed baseline: Phaser 4.3.0 on 2026-10-07, npm source commit
+`8ae5a21b1791f766c4778fe3b664603a4658a566`. This remains the current stable npm release. Phaser is
 MIT licensed; keep the exact version selected by the target project.
 
 ## Selection Boundary

@@ -35,12 +35,12 @@
       "title": { "stack": ["Inter", "Geist", "Noto Sans SC"], "generic": "sans-serif", "weight": 500, "use": "article and featured titles, the rail title" }
     },
     "faces": [
-      { "family": "JetBrains Mono", "weight": 400, "file": "JetBrainsMono[wght].ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/jetbrainsmono", "licence": "SIL OFL 1.1", "author": "The JetBrains Mono Project Authors" },
-      { "family": "IBM Plex Mono", "weight": 400, "file": "IBMPlexMono-Regular.ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexmono", "licence": "SIL OFL 1.1", "author": "Bold Monday" },
-      { "family": "Geist Mono", "weight": 400, "file": "GeistMono[wght].ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/geistmono", "licence": "SIL OFL 1.1", "author": "The Geist Project Authors" },
-      { "family": "Inter", "weight": 400, "file": "Inter[opsz,wght].ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/inter", "licence": "SIL OFL 1.1", "author": "The Inter Project Authors" },
-      { "family": "Geist", "weight": 400, "file": "Geist[wght].ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/geist", "licence": "SIL OFL 1.1", "author": "The Geist Project Authors" },
-      { "family": "Noto Sans SC", "weight": 400, "file": "NotoSansSC[wght].ttf", "source": "https://github.com/google/fonts/tree/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanssc", "licence": "SIL OFL 1.1", "author": "Google" }
+      { "family": "JetBrains Mono", "weight": 400, "file": "JetBrainsMono[wght].ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/jetbrainsmono", "licence": "SIL OFL 1.1", "author": "The JetBrains Mono Project Authors" },
+      { "family": "IBM Plex Mono", "weight": 400, "file": "IBMPlexMono-Regular.ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexmono", "licence": "SIL OFL 1.1", "author": "Bold Monday" },
+      { "family": "Geist Mono", "weight": 400, "file": "GeistMono[wght].ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/geistmono", "licence": "SIL OFL 1.1", "author": "The Geist Project Authors" },
+      { "family": "Inter", "weight": 400, "file": "Inter[opsz,wght].ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/inter", "licence": "SIL OFL 1.1", "author": "The Inter Project Authors" },
+      { "family": "Geist", "weight": 400, "file": "Geist[wght].ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/geist", "licence": "SIL OFL 1.1", "author": "The Geist Project Authors" },
+      { "family": "Noto Sans SC", "weight": 400, "file": "NotoSansSC[wght].ttf", "source": "https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc", "licence": "SIL OFL 1.1", "author": "Google" }
     ],
     "resolve": "fonts query --text-file <all copy> --style gothic resolves Noto Sans SC for CJK (the only catalog family of the stacks); the mono and grotesque faces are open substitutes for the blog's proprietary ones and are named, not bundled. A mono slot given CJK copy is set whole in the sans role of the same weight, never glyph by glyph.",
     "licence": "All roles use SIL OFL 1.1 fonts.",

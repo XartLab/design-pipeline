@@ -3,11 +3,11 @@
   "name": "make-interfaces-feel-better",
   "source": {
     "repository": "https://github.com/jakubkrehel/make-interfaces-feel-better",
-    "revision": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
-    "gitTree": "9d4966f818370b9680cb5889334d4a8d16023ae5",
-    "committedAt": "2026-12-01T19:35:13-05:00",
+    "revision": "10f53d8368fdb7c28c3116ce33dc337d29a3e034",
+    "gitTree": "4ec0db65f01555ffce8417bd7e2f808e0ada9488",
+    "committedAt": "2026-12-10T01:44:03+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-06",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "skills/make-interfaces-feel-better/**",
       "LICENSE",

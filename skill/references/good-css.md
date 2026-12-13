@@ -7,10 +7,10 @@ ambient `good-css` installation is needed. Apply the relevant techniques automat
 reading their complete original entries; a whole page normally touches most categories.
 
 The built-in source is the complete reviewed
-[`vojtaholik/good-css`](https://github.com/vojtaholik/good-css/tree/35e0e8c673854ca34d8e1879038e44834c855dfb)
-Git tree at `35e0e8c673854ca34d8e1879038e44834c855dfb`, reviewed on 2026-12-06. It contains
-133 tracked files, 47 practices in eight categories, eight generated agent references and 47
-live specimen fixtures. The commit is dated 2026-10-07. Read the pinned provenance and file
+[`vojtaholik/good-css`](https://github.com/vojtaholik/good-css/tree/ed4362f1c371c7b45c10d1007f5dbd8610df5323)
+Git tree at `ed4362f1c371c7b45c10d1007f5dbd8610df5323`, reviewed on 2026-12-13. It contains
+140 tracked files, 48 practices in eight categories, eight generated agent references and 48
+live specimen fixtures. The commit is dated 2026-12-12. Read the pinned provenance and file
 integrity evidence in [`manifest.json`](../vendor/good-css/manifest.json).
 
 Original bytes live in [`vendor/good-css/upstream/`](../vendor/good-css/upstream/README.md).
@@ -58,7 +58,7 @@ browsers, accessibility requirements and existing v1 contracts remain authoritat
 | Source category | Practices | Read before implementing |
 | --- | --- | --- |
 | [Foundations](../vendor/good-css/upstream/skills/good-css/references/foundations.md) | 6 | Reset, base styles, color scheme, type and spacing tokens. |
-| [Layout](../vendor/good-css/upstream/skills/good-css/references/layout.md) | 8 | Containers, card grids, sidebars, slots, layers and alignment. |
+| [Layout](../vendor/good-css/upstream/skills/good-css/references/layout.md) | 9 | Containers, card grids, sidebars, slots, layers and alignment. |
 | [Spacing and shape](../vendor/good-css/upstream/skills/good-css/references/spacing-and-shape.md) | 4 | Reorderable sections, sibling rhythm, separated actions and nested corners. |
 | [Text and media](../vendor/good-css/upstream/skills/good-css/references/text-and-media.md) | 5 | User/CMS content, uploads, numbers, labels and adjacent icons. |
 | [Interaction](../vendor/good-css/upstream/skills/good-css/references/interaction.md) | 8 | Focus, hover, press, targets, clickable cards, forms and modal scroll lock. |
@@ -133,6 +133,7 @@ source category conditions as well.
 | `content-grid-with-breakouts` — Content grid with breakouts | [Source](../vendor/good-css/upstream/PRACTICES.md#content-grid-with-breakouts) · [Specimen](../vendor/good-css/upstream/harness/demos/content-grid-with-breakouts.html) | Upstream makes this the container of every page, breakouts or not: replace each centered `max-width` wrapper (`.container`, `.wrapper`, `mx-auto max-w-*`) with the grid and keep the wrapper's width as `--content` on its section, where named tracks meet the layout contract. Place every direct child, wrap inline runs, retain nested full-width alignment and change width through tokens. Test narrow gutters, breakouts, CMS children and RTL; utility/StyleX consumers must emit each required child placement. |
 | `intrinsic-grid` — Intrinsic grid | [Source](../vendor/good-css/upstream/PRACTICES.md#intrinsic-grid) · [Specimen](../vendor/good-css/upstream/harness/demos/intrinsic-grid.html) | Let equal cards reflow to their available width. Preserve `min(100%, …)` and choose `auto-fit` versus `auto-fill` for short or filtered rows. Test zero/one/many items, long content and slots narrower than the desired card minimum. |
 | `subgrid-rows-shared-across-cards` — Subgrid rows shared across cards | [Source](../vendor/good-css/upstream/PRACTICES.md#subgrid-rows-shared-across-cards) · [Specimen](../vendor/good-css/upstream/harness/demos/subgrid-rows-shared-across-cards.html) | Align corresponding card parts across a row. Keep span equal to the actual part count and deliberate row gaps. Verify missing/long parts and reflow; use separate elements for subgrid and size containment, and keep readable cards where subgrid is unavailable. |
+| `vertical-centering-with-align-content` — Center a group in a block | [Source](../vendor/good-css/upstream/PRACTICES.md#vertical-centering-with-align-content) · [Specimen](../vendor/good-css/upstream/harness/demos/vertical-centering-with-align-content.html) | Use `align-content: center` when a block has extra vertical space. Check long text and zoom to keep overflowing content reachable. |
 | `sidebar-that-wraps-on-its-own` — Sidebar that wraps on its own | [Source](../vendor/good-css/upstream/PRACTICES.md#sidebar-that-wraps-on-its-own) · [Specimen](../vendor/good-css/upstream/harness/demos/sidebar-that-wraps-on-its-own.html) | Adapt sidebar/content or media/action pairs without a viewport breakpoint ladder. Verify the container-share wrap threshold, long content, sticky sidebar room and unstretched media. Preserve accepted ideal width and reading order in RTL and narrow layouts. |
 | `container-queries-with-container-units` — Container queries with container units | [Source](../vendor/good-css/upstream/PRACTICES.md#container-queries-with-container-units) · [Specimen](../vendor/good-css/upstream/harness/demos/container-queries-with-container-units.html) | Respond to a component's actual slot. Use an ancestor with independent width, avoid shrink-to-fit collapse and same-element subgrid conflicts. Check missing-container behavior, narrow/wide slots and nested containers; never register a fluid `cqi` length token with `@property`. |
 | `stack-layers-with-grid` — Stack layers with grid | [Source](../vendor/good-css/upstream/PRACTICES.md#stack-layers-with-grid) · [Specimen](../vendor/good-css/upstream/harness/demos/stack-layers-with-grid.html) | Overlap in-flow image, copy, badge or state-icon layers. Test the largest-layer sizing, DOM paint order and reading/focus order. Keep absolute positioning for layers that must not size their parent; specify z-index only when the authored paint order requires it. |

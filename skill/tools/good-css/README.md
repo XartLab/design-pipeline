@@ -21,7 +21,7 @@ output is written, and a temporary sibling directory is published only after all
 Build outside the preserved vendor source; choose a fresh output after an upstream update.
 No package install, upstream script execution, network request or deployment is involved.
 
-Open `good-css-study/index.html` directly in a browser. It links all **47** standalone pages
+Open `good-css-study/index.html` directly in a browser. It links all standalone pages
 under `specimens/<practice-slug>.html`, including both panel tones, the fixture's original
 observable check and its starting frame height, and the complete original practice text.
 Resize the browser window to inspect responsive cases. `assets/` contains the byte-preserved

@@ -24,7 +24,7 @@ const { EXACT_3D_ARTIFACTS, writeReference } = fixtures;
 const cli = path.resolve(__dirname, "../skill/scripts/designer-pipeline.cjs");
 const schemaFile = path.resolve(
   __dirname,
-  "../skill/references/reference-evidence.schema.json",
+  "../skill/references/schemas/reference-evidence.schema.json",
 );
 
 const RESOLVED_SOURCE = fixtures.resolvedSource({ sha256: "a".repeat(64) });

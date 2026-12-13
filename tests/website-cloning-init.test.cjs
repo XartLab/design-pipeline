@@ -89,7 +89,7 @@ test("initializes a resumable website-cloning change from one URL", () => {
   const manifest = readJson(path.join(changeRoot, "website-cloning.json"));
   const state = readJson(path.join(changeRoot, "state.json"));
   const schema = readJson(
-    path.join(repoRoot, "skill", "references", "website-cloning-manifest.schema.json"),
+    path.join(repoRoot, "skill", "references", "schemas", "website-cloning-manifest.schema.json"),
   );
 
   assert.equal(manifest.schema, "design-pipeline.website-cloning.v1");

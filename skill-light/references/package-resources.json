@@ -23,6 +23,7 @@
     ".claude-plugin/plugin.json"
   ],
   "required": [
+    "agents/openai.yaml",
     "references/house-rules.md",
     "references/continuity-motion.md",
     "references/ui-vocabulary.md",

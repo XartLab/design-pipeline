@@ -297,7 +297,7 @@ test("footage belongs to a video source with its analysis; image and page refere
   const { videoAnalysis: _report, ...unanalysed } = video({ sourceFps: 24, ranges: [SHOT] });
   assert.throws(() => validateReferenceEvidence(unanalysed), /footage requires videoAnalysis[\s\S]*Fix: run reference analyze-video/);
   assert.throws(() => validateReferenceEvidence(fixtures.planarReference({ footage: { sourceFps: 24, ranges: [SHOT] } })), /footage requires a video source/);
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "references", "reference-evidence.schema.json"), "utf8"));
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "references", "schemas", "reference-evidence.schema.json"), "utf8"));
   assert.deepEqual(schema.properties.footage.required, ["sourceFps", "ranges"]);
   assert.ok(schema.allOf.some(rule => rule.if?.required?.includes("footage") && rule.then.required.includes("videoAnalysis")));
   // An image reference: no footage finding, no footage wording, nothing extra in the ask.

@@ -101,7 +101,7 @@ Pass:
 MUST:
 
 - Project root `MOTION.md` is a documented invariant, including `posture: static`.
-- `references/motion-foundation.md`, `motion-foundation.schema.json`, and
+- `references/motion-foundation.md`, `references/schemas/motion-foundation.schema.json`, and
   `motion-primitives.json` exist.
 - `scripts/check-motion-foundation.cjs` distinguishes missing, invalid, and ready foundations.
 - The primitive registry records clean-room provenance, reduced-motion substitutions, and runtime
@@ -188,7 +188,7 @@ Pass:
 
 - `node --test tests/website-cloning-init.test.cjs` passes.
 - `node --test tests/anti-slop-review.test.cjs` passes.
-- `website-cloning-manifest.schema.json` parses.
+- `references/schemas/website-cloning-manifest.schema.json` parses.
 - Repository QA resolves all module references.
 
 ## 11. Release Verdict

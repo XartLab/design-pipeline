@@ -124,7 +124,7 @@ test("the light package holds one SKILL.md, its references and the shared bundle
   assert.ok(files.every(entry => entry.startsWith("design-pipeline-light/")));
   const inside = files.map(entry => entry.slice("design-pipeline-light/".length));
   assert.deepEqual(inside.filter(file => path.posix.basename(file) === "SKILL.md"), ["SKILL.md"]);
-  const expected = ["SKILL.md", "PACKAGE.json", ".claude-plugin/plugin.json",
+  const expected = ["SKILL.md", "agents/openai.yaml", "PACKAGE.json", ".claude-plugin/plugin.json",
     ...fs.readdirSync(path.join(lightRoot, "references")).map(name => `references/${name}`)];
   for (const bundle of manifest.shared.paths) {
     const vendorManifest = JSON.parse(fs.readFileSync(path.join(sharedRoot, bundle, "manifest.json"), "utf8"));

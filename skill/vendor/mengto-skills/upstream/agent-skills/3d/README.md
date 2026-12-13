@@ -4,7 +4,22 @@ Reusable skills for atmospheric 3D scenes, real-time architecture, survey scans,
 
 | Skill | Use it for |
 | --- | --- |
+| [Inspect game cartridges](inspect-game-cartridges/SKILL.md) | Turn a plated case in a fixed reflection field and return it to its shelf. |
+| [Model retro consoles](model-retro-consoles/SKILL.md) | Build a worn hardware cabinet with wired controllers and a CRT. |
+| [Animate a station sign](animate-a-station-sign/SKILL.md) | Sweep between a Japanese title, temperature and AQI on a glowing panel. |
+| [Project depth-mapped layers](project-depth-mapped-layers/SKILL.md) | Construct a camera-matched scene from a plate, mattes, depth and surface maps. |
+| [Relight layers in Blender](relight-layers-in-blender/SKILL.md) | Sweep a physical light across mapped layers and inspect cast shadows under the cursor. |
+| [Build Readable 3D Books](build-readable-3d-books/SKILL.md) | Pick up bound volumes, turn printed leaves and return them to the shelf. |
+| [Build a Cyberpunk Room](build-a-cyberpunk-room/SKILL.md) | Stage a playable night interior with a working desk, practical lights and a moving exterior. |
+| [Sculpt Wax Seals](sculpt-wax-seals/SKILL.md) | Press a mark into wax with a rolled rim that moves and catches backlight. |
+| [Stage 3D Portraits](stage-3d-portraits/SKILL.md) | Fit the hand, fan and eyelids for a shoulder-cropped character with limited orbit. |
+| [Light Shallow-Focus Groves](light-shallow-focus-groves/SKILL.md) | Frame the subject with real trees, canopy shadows and depth-aware lens blur. |
+| [3D Floorplan Intro](3d-floorplan-intro/SKILL.md) | Start a Three.js architectural scene as a 1:1 archival floorplan with animated ink/watercolor reveal, 3D relief props, origami clay-and-ink folding, materialization wavefront, and detail growth. |
+| [Scroll 3D Scene Tour](scroll-3d-scene-tour/SKILL.md) | Scroll smoothly through distinct parts of a 3D scene with authored camera chapters, shallow-focus lenses, continuous time-of-day mood transitions, glass cards, and Free Orbit handoff. |
 | [Rig Modular Characters](rig-modular-characters/SKILL.md) | Build a rigged character from individual views, fit armor and moving hair, check both knees and deliver a Three.js demo and 4K film. |
+| [Build the Ashwyrm Character](build-ashwyrm-character/SKILL.md) | Fit 17 separate Tripo masters to one HumGen rig in Blender and audit the exported parts and 4K maps. |
+| [Animate Ashwyrm](animate-ashwyrm-moves/SKILL.md) | Retarget 25 movements, correct hand and foot contacts, and verify seated and sleeping transitions after export. |
+| [Simulate Character Cloth](simulate-character-cloth/SKILL.md) | Bake the sash and scarf in Blender, then test the folds, pins and wind controls in the exported character. |
 | [Hover Particle Dissolve](hover-particle-dissolve/SKILL.md) | Brush grains off an actual model surface and let them settle back into its silhouette. [Open demo](hover-particle-dissolve/demo/index.html). |
 | [3D Feature Objects](3d-feature-objects/SKILL.md) | Model and light a shelf of instruments that turn independently on hover. [Open demo](3d-feature-objects/demo/index.html). |
 | [Interactive Topography](interactive-topography/SKILL.md) | Draw fine contours for a timeline atlas and a raised relief with a press-triggered seismic wave. [Open demo](interactive-topography/demo/index.html). |

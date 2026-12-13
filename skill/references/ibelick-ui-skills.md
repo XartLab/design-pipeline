@@ -2,12 +2,12 @@
 sourceMeta:
   id: ibelick-ui-skills-rules
   kind: github
-  url: https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571
-  reviewedRevision: aa3806d9817883d1c9d7a0a31d14d22d2da06571
+  url: https://github.com/ibelick/skills/tree/9cbc21ecaadc099e4ba6478b051b615cbe9d066a
+  reviewedRevision: 9cbc21ecaadc099e4ba6478b051b615cbe9d066a
   reviewedContentHash: d74377eed8c3234594d7236d216aeba4f7bb01dcbdd22139f2b69d094b5578bb
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/baseline-ui/SKILL.md, skills/fixing-metadata/SKILL.md, skills/fixing-motion-performance/SKILL.md
-  reviewedAt: 2026-12-06T00:00:00.000Z
+  reviewedAt: 2026-12-13T00:00:00.000Z
   freshnessDays: 365
   license: MIT
   useBoundary: reference-only; rules are held as this project's own audit codes, review rows and guides; do not install or execute the upstream skills
@@ -21,7 +21,7 @@ URLs, social cards, icons, structured data) and `fixing-motion-performance` (ani
 skill of that repository ships in the `ibelick-skills` bundle; `fixing-accessibility` is described
 in [ui-craft-sources.md](ui-craft-sources.md#fixing-accessibility).
 
-- Source: [ibelick/skills](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571), MIT, `Copyright (c) 2026 Julien Thibeaut`. The skills moved from `ibelick/ui-skills` to this repository on 2026-11-30 (same paths, same MIT license and author).
+- Source: [ibelick/skills](https://github.com/ibelick/skills/tree/9cbc21ecaadc099e4ba6478b051b615cbe9d066a), MIT, `Copyright (c) 2026 Julien Thibeaut`. The skills moved from `ibelick/ui-skills` to this repository on 2026-11-30 (same paths, same MIT license and author).
 - Bundled for comparison only: the three skill files ship in the `ibelick-skills` bundle, and their rules are held as this project's own audit codes and review rows. Do not install or execute them for this pipeline.
 
 ## Where the rules are
