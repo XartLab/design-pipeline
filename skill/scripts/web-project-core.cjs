@@ -74,6 +74,7 @@ function validateDecision(decision) {
   if (typeof decision.framework !== "string" || typeof styling !== "string" || typeof ui !== "string") fail("web scaffold", "the decision lacks framework, selected.styling or selected.uiLibrary", { code: "CONTRACT_INVALID" });
   if (decision.status === "blocked") fail("web scaffold", `the frontend stack decision is blocked: ${(decision.blockers || []).join("; ") || "no reason recorded"}. Fix: resolve the blockers and re-run frontend-stack resolve-stack`, { code: "BLOCKED" });
   if (decision.status !== "ready") fail("web scaffold", `unexpected decision status ${String(decision.status)}`, { code: "CONTRACT_INVALID" });
+  if (decision.framework === "nsh") fail("web scaffold", "Use the existing Native Shell app or nsh init with the project template. Vite cannot scaffold NSH.", { code: "UNSUPPORTED_FRAMEWORK" });
   if (decision.framework === "reflex") fail("web scaffold", "reflex is a Python framework; web scaffold writes Vite projects only. Fix: choose react, svelte, vue, solid or agnostic, or scaffold the Reflex app yourself", { code: "UNSUPPORTED_FRAMEWORK" });
   if (!FRAMEWORKS[decision.framework]) fail("web scaffold", `unsupported framework ${decision.framework}; allowed: ${Object.keys(FRAMEWORKS).join(", ")}`, { code: "UNSUPPORTED_FRAMEWORK" });
   if (!STYLES[styling]) fail("web scaffold", `unsupported styling ${styling}; allowed: ${Object.keys(STYLES).join(", ")}`, { code: "CONTRACT_INVALID" });

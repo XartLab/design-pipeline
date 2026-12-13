@@ -38,6 +38,8 @@ Not sure which route fits: `designer-pipeline route --query "<the ask>"` names o
 
 ## Route the task
 
+For Native Shell (NSH) apps, including projects with `nsh.json`, NSH imports or Rust NSH crates, read [Native Shell](references/native-shell.md) before selecting a frontend stack. Keep the existing app target.
+
 Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |

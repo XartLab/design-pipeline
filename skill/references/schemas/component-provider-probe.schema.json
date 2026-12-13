@@ -8,7 +8,7 @@
   "properties": {
     "schema": { "const": "design-pipeline.component-provider-probe.v1" },
     "status": { "const": "ready" },
-    "framework": { "enum": ["agnostic", "react", "vue", "nuxt", "svelte", "solid"] },
+    "framework": { "enum": ["agnostic", "react", "vue", "nuxt", "svelte", "solid", "nsh"] },
     "packageFile": { "type": ["string", "null"] },
     "providers": { "type": "array", "items": { "type": "object" } }
   }

@@ -8,7 +8,7 @@
   "anyOf": [{ "required": ["brief"] }, { "required": ["capabilities"] }],
   "properties": {
     "schema": { "const": "design-pipeline.component-resolution-request.v1" },
-    "framework": { "enum": ["agnostic", "react", "vue", "nuxt", "svelte", "solid"] },
+    "framework": { "enum": ["agnostic", "react", "vue", "nuxt", "svelte", "solid", "nsh"] },
     "brief": { "type": "string", "minLength": 1 },
     "capabilities": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
     "preferredProviders": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }

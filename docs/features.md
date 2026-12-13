@@ -135,6 +135,19 @@ node skill/scripts/check-design-foundation.cjs --project-root . --json
 node skill/scripts/check-motion-foundation.cjs --project-root . --json
 ```
 
+### Native Shell（NSH）
+
+在带有 `nsh.json` 的项目目录里，可以直接说“用项目现有的按钮和开关做一个通知设置页”。组件搜索和路由会选择 [Native Shell](https://github.com/2233admin/nsh)，同时保留应用自己的主题和组件。使用 TSX 或 Rust 时都可以先扫描项目已有实现。
+
+```sh
+designer-pipeline design-system route --query "按钮、开关、输入框和弹窗" --json
+designer-pipeline component inventory --json
+```
+
+从其他目录调用时，用 `--root` 指向应用目录。前端技术栈请求使用 `framework: "nsh"`。混合项目需要独立网页组件时，可以在搜索或路由时显式传入 `--platform web`。
+
+这部分负责选型和组件匹配。构建与运行使用项目的 NSH 工具链。浏览器预览只能验证 HTML 目标，原生交互还需要在目标端验证。详见[接入指南](../skill/references/native-shell.md)。
+
 ### 组件能力路由
 
 组件库不直接变成项目依赖。流水线先把需求拆成稳定的行为能力，再按项目框架、已有依赖、

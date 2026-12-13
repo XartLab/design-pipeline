@@ -11,7 +11,7 @@ const DECISIONS = new Set(["reuse", "adopt", "substitute", "custom", "blocked"])
 const ROLES = new Set(["foundation", "provider", "reference-only", "platform-fallback", "project-owned"]);
 const PROVIDER_SCHEMA = "design-pipeline.component-provider-registry.v1";
 const PROVIDER_STATUSES = new Set(["ready", "review", "experimental"]);
-const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid"]);
+const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid", "nsh"]);
 const HASH = /^[a-f0-9]{64}$/;
 const PROVIDER_REGISTRY_KEYS = new Set(["schema", "version", "reviewedAt", "providers"]);
 const PROVIDER_KEYS = new Set(["id", "label", "frameworks", "interfaces", "capabilities", "packages", "mode", "status", "source", "sourceId"]);
@@ -354,7 +354,11 @@ function providerLicense(provider, catalog) {
 }
 
 function providerCandidates(providers, licenses, capability, request, directionLock) {
-  return providers.filter((provider) => provider.capabilities?.includes(capability)).map((provider) => {
+  return providers.filter((provider) => {
+    if (request.framework === "nsh" && !provider.frameworks?.includes("nsh")) return false;
+    if (request.framework !== "nsh" && provider.id === "project-nsh") return false;
+    return provider.capabilities?.includes(capability);
+  }).map((provider) => {
     const resolved = licenses.get(provider.id);
     const entry = {
       id: `provider:${provider.id}`,
@@ -531,7 +535,9 @@ function buildComponentFitMatrix(input) {
   if (!capabilities.length) fail("component-fit", "capabilities must not be empty");
   assertString(input.framework, "component fit framework");
   if (input.platform !== undefined) assertString(input.platform, "component fit platform");
-  const request = { framework: input.framework, platform: input.platform || "web", project: input.project || {} };
+  const framework = input.framework;
+  if (input.platform && (framework === "nsh") !== (input.platform === "nsh")) fail("component-fit", "NSH requires matching framework and platform");
+  const request = { framework, platform: input.platform || (framework === "nsh" ? "nsh" : "web"), project: input.project || {} };
   const normalizedProject = normalizeProjectInventory(input.project, request.framework);
   const project = projectComponents(normalizedProject);
   const projectInventory = projectInventoryDocument(normalizedProject);

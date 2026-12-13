@@ -14,7 +14,7 @@ const VERIFICATION_SCHEMA = "design-pipeline.component-verification.v1";
 const INVENTORY_SCHEMA = "design-pipeline.component-inventory.v1";
 const BINDING_PLAN_SCHEMA = "design-pipeline.component-binding-plan.v1";
 const BINDING_DECISION_SCHEMA = "design-pipeline.component-binding-decision.v1";
-const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid"]);
+const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid", "nsh"]);
 
 function invalid(message) { fail("component capability", message); }
 function strings(value, label, options = {}) {
@@ -121,7 +121,10 @@ function probeComponentProviders(projectRoot, providerRegistry, capabilityRegist
   validateProviderRegistry(providerRegistry, capabilityRegistry);
   if (!FRAMEWORKS.has(framework)) invalid(`unsupported framework ${framework}`);
   const project = projectPackages(projectRoot);
-  const providers = providerRegistry.providers.filter((provider) => provider.frameworks.includes("agnostic") || framework === "agnostic" || provider.frameworks.includes(framework)).map((provider) => {
+  const providers = providerRegistry.providers.filter((provider) => {
+    if (framework === "nsh" || provider.frameworks.includes("nsh")) return provider.frameworks.includes(framework);
+    return provider.frameworks.includes("agnostic") || framework === "agnostic" || provider.frameworks.includes(framework);
+  }).map((provider) => {
     const packages = providerPackages(provider, framework);
     const installedPackages = packages.filter((name) => project.names.has(name));
     const projectOwned = provider.mode === "project-owned";
@@ -224,14 +227,20 @@ function verifyComponentReceipt(resolution, receipt) {
 function inventoryProjectComponents(projectRoot, framework) {
   if (!FRAMEWORKS.has(framework)) invalid(`unsupported framework ${framework}`);
   const root = path.resolve(projectRoot);
-  const extensionMap = { vue: [".vue"], nuxt: [".vue"], react: [".jsx", ".tsx"], svelte: [".svelte"], solid: [".jsx", ".tsx"], agnostic: [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"] };
+  const extensionMap = { nsh: [".tsx", ".rs"], vue: [".vue"], nuxt: [".vue"], react: [".jsx", ".tsx"], svelte: [".svelte"], solid: [".jsx", ".tsx"], agnostic: [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"] };
   const roots = [path.join(root, "src", "components"), path.join(root, "components")].filter((entry) => fs.existsSync(entry));
+  if (framework === "nsh") {
+    for (const dir of ["ui", "src/ui"]) {
+      const candidate = path.join(root, dir);
+      if (fs.lstatSync(candidate, { throwIfNoEntry: false })?.isDirectory()) roots.push(candidate);
+    }
+  }
   const files = [];
   function walk(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const target = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(target);
-      else if (extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
+      else if ((framework !== "nsh" || entry.isFile()) && extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
     }
   }
   for (const directory of roots) walk(directory);
@@ -275,7 +284,7 @@ function decideComponentBindings(plan, inventory) {
   const decisions = plan.bindings.map((binding) => {
     const reusable = inventory.components.find((component) => component.capabilities.includes(binding.capability));
     if (reusable) return { capability: binding.capability, action: "reuse", component: reusable.id, provider: "project" };
-    if (binding.provider === "project-dom") return { capability: binding.capability, action: "custom", component: null, provider: binding.provider };
+    if (binding.provider === "project-dom" || binding.provider === "project-nsh") return { capability: binding.capability, action: "custom", component: null, provider: binding.provider };
     return { capability: binding.capability, action: binding.adoptionRequired ? "adopt" : "substitute", component: null, provider: binding.provider };
   });
   return sortValue({ schema: BINDING_DECISION_SCHEMA, status: "ready", bindingPlanHash: plan.bindingPlanHash, decisions, constraints: ["reuse requires explicit project capability declarations", "adopt never installs a package"] });

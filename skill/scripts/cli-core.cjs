@@ -550,6 +550,7 @@ function publicHelp() {
     "  tunables panel --project-root <dir> [--port <n>] [--idle-minutes 30]   (local editor on 127.0.0.1 with one control per param and a draft preview; only Save writes tunables.json and tunables.js; a preview, not a render; stops after the idle time)",
     "  film-eval measure --manifest <benchmark.json> --runs <runs-dir> [--output <measurements.json>]",
     "  patterns search|audit | tokens check | ui-ir check | design-code-map check",
+    "  design-system route|search --platform nsh --query <brief> (auto-detected at an nsh.json project root)",
     "  component lock|fit|validate-fit|decompose|providers|resolve|inventory|bind|decide|verify",
     "  design-system options|resolve-stack|profiles|normalize|acquire|search|decompose|route|project-tokens|decide",
     "  mengto search|verify",
@@ -1637,6 +1638,17 @@ function designMdCatalog(parsed, root) {
   return readPersistedCatalog(artifact(parsed, root, "--catalog"));
 }
 
+function componentPlatform(parsed, root) {
+  const explicit = option(parsed, "--platform");
+  if (explicit) return explicit;
+  if (fs.statSync(path.join(root, "nsh.json"), { throwIfNoEntry: false })?.isFile()) return "nsh";
+  return undefined;
+}
+
+function componentFramework(parsed, root) {
+  return option(parsed, "--framework") || (componentPlatform(parsed, root) === "nsh" ? "nsh" : "agnostic");
+}
+
 function componentSourceCatalog(parsed, root) {
   if (option(parsed, "--catalog")) {
     const catalog = readJson(artifact(parsed, root, "--catalog"), "component source catalog");
@@ -2059,9 +2071,10 @@ function designSystemCommand(parsed, root, action) {
     return { result: { status: "valid", catalog, ...(output ? { output } : {}) }, exitCode: 0 };
   }
   if (action === "search") {
-    const catalog = option(parsed, "--platform") ? componentSourceCatalog(parsed, root) : designSystemCatalog(parsed, root);
+    const platform = option(parsed, "--kind") && option(parsed, "--kind") !== "component" ? option(parsed, "--platform") : componentPlatform(parsed, root);
+    const catalog = platform ? componentSourceCatalog(parsed, root) : designSystemCatalog(parsed, root);
     const results = searchDesignSystemCatalog(catalog, {
-      ...(option(parsed, "--platform") ? { platform: option(parsed, "--platform") } : {}),
+      ...(platform ? { platform } : {}),
       ...(option(parsed, "--query") ? { query: option(parsed, "--query") } : {}),
       ...(option(parsed, "--kind") ? { kind: option(parsed, "--kind") } : {}),
       ...(option(parsed, "--category") ? { category: option(parsed, "--category") } : {}),
@@ -2093,7 +2106,7 @@ function designSystemCommand(parsed, root, action) {
     return { result: { status: "valid", inventory, totalUniqueEntries: uniqueEntryCount, ...(output ? { output } : {}) }, exitCode: 0 };
   }
   if (action === "route") {
-    const result = routeComponents({ catalog: componentSourceCatalog(parsed, root), brief: requireOption(parsed, "--query"), platform: option(parsed, "--platform", "web") });
+    const result = routeComponents({ catalog: componentSourceCatalog(parsed, root), brief: requireOption(parsed, "--query"), platform: componentPlatform(parsed, root) });
     const output = writeResult(parsed, root, result);
     return { result: { ...result, ...(output ? { output } : {}) }, exitCode: result.status === "blocked" ? 2 : 0 };
   }
@@ -2144,12 +2157,12 @@ function componentCommand(parsed, root, action) {
     return { result: { status: inventory.status, inventory, ...(output ? { output } : {}) }, exitCode: inventory.status === "blocked" ? 2 : 0 };
   }
   if (action === "providers") {
-    const probe = probeComponentProviders(root, providers, capabilities, option(parsed, "--framework", "agnostic"));
+    const probe = probeComponentProviders(root, providers, capabilities, componentFramework(parsed, root));
     const output = writeResult(parsed, root, probe);
     return { result: { status: probe.status, probe, ...(output ? { output } : {}) }, exitCode: 0 };
   }
   if (action === "inventory") {
-    const inventory = inventoryProjectComponents(root, option(parsed, "--framework", "agnostic"));
+    const inventory = inventoryProjectComponents(root, componentFramework(parsed, root));
     const output = writeResult(parsed, root, inventory);
     return { result: { status: inventory.status, inventory, ...(output ? { output } : {}) }, exitCode: 0 };
   }

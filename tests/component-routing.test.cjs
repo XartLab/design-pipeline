@@ -198,3 +198,36 @@ for (const collection of ["components", "docs"]) {
     );
   });
 }
+
+test("NSH project discovery and component inventory stay isolated from web targets", (t) => {
+  const { spawnSync } = require("node:child_process");
+  const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "nsh-frontend-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const run = (...args) => {
+    const child = spawnSync(process.execPath, [path.resolve(__dirname, "../skill/scripts/designer-pipeline.cjs"), ...args, "--root", root, "--json"], { encoding: "utf8" });
+    assert.equal(child.status, 0, child.stdout + child.stderr);
+    return JSON.parse(child.stdout);
+  };
+  fs.mkdirSync(path.join(root, "ui"));
+  for (const name of ["Confirm.tsx", "panel.rs", "web.jsx"]) fs.writeFileSync(path.join(root, "ui", name), "");
+  assert.equal(run("design-system", "route", "--query", "animated stat").platform, "web");
+  fs.writeFileSync(path.join(root, "nsh.json"), JSON.stringify({ name: "Settings", id: "com.example.settings" }));
+  const route = run("design-system", "route", "--query", "按钮、开关、输入框、对话框");
+  assert.equal(route.platform, "nsh");
+  const selected = route.routes.map(row => row.selected).filter(Boolean);
+  assert.deepEqual(selected.flatMap(choice => choice.recommendedComponents).sort(), ["Button", "Checkbox", "Dialog", "Input", "Switch"]);
+  assert.ok(selected.every(choice => choice.mode === "project-owned" && !choice.install));
+  assert.equal(run("design-system", "route", "--platform", "web", "--query", "animated stat").platform, "web");
+  assert.equal(run("design-system", "search", "--query", "Button").results.length, 1);
+  const request = { schema: "design-pipeline.component-resolution-request.v1", framework: "nsh", capabilities: ["overlay.dialog"] };
+  fs.writeFileSync(path.join(root, "request.json"), JSON.stringify(request));
+  const result = run("component", "resolve", "--artifact", "request.json");
+  assert.ok(result.resolution.routes.length > 0);
+  assert.ok(result.resolution.routes.every(row => row.provider === "project-nsh"));
+  const inventory = run("component", "inventory").inventory;
+  assert.equal(inventory.framework, "nsh");
+  assert.deepEqual(inventory.components.map(item => item.file).sort(), ["ui/Confirm.tsx", "ui/panel.rs"]);
+  assert.ok(inventory.components.every(item => item.provenance === "unverified"));
+  assert.deepEqual(run("component", "providers").probe.providers.map(p => p.id), ["project-nsh"]);
+  assert.ok(!run("component", "providers", "--framework", "react").probe.providers.some(p => p.id === "project-nsh"));
+});
