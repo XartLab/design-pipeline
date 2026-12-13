@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a change to a design workflow, tool or integration.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe a concrete task and where the current workflow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What outcome would help?
+      description: An example of the expected result is enough. Remove private material before posting.

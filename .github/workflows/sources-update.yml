@@ -2,13 +2,12 @@ name: Track latest upstream
 
 # Weekly (and on demand): move every upstream in sources.lock.json to its latest revision or
 # release, move npm dev dependencies to latest, run the full QA and open or refresh one pull request
-# on chore/track-latest-upstream (a dated branch when someone else committed there). The owner
+# on chore/track-latest-upstream. The owner
 # reviews and merges it; nothing here merges.
 #
 # Two jobs: `update` fetches upstream data and runs QA with a read-only token (QA exercises vendored
 # files); `propose` holds the write token and only applies the resulting patch and opens the PR.
-# A pull request opened with GITHUB_TOKEN does not start other workflows, so `update` runs the same
-# checks as ci.yml and the PR body carries their result.
+# The maintainer can approve CI for a bot-created PR after reviewing its patch.
 
 on:
   schedule:
@@ -134,6 +133,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Download the patch and reports
         uses: actions/download-artifact@v8
@@ -147,18 +148,22 @@ jobs:
           out="$RUNNER_TEMP/out"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Only replace the standing branch when every commit on it came from this bot; otherwise the
-          # update goes to a dated branch and PR, and the old PR is told.
+          # A single bot branch. Stop on human commits or concurrent updates.
           bot="41898282+github-actions[bot]@users.noreply.github.com"
           target="$BRANCH"
-          if git fetch --quiet origin "$BRANCH" 2>/dev/null; then
-            others=$(git log --format='%ae%n%ce' "origin/main..FETCH_HEAD" | grep -vxF "$bot" || true)
-            if [ -n "$others" ]; then target="$BRANCH-$(date -u +%Y-%m-%d)"; fi
+          expected=$(git ls-remote --heads origin "refs/heads/$target" | cut -f1)
+          if [ -n "$expected" ]; then
+            git fetch --quiet origin "refs/heads/$target"
+            test "$(git rev-parse FETCH_HEAD)" = "$expected"
+            authors=$(git log --format="%ae%n%ce" "origin/main..$expected")
+            if grep -vxFq "$bot" <<< "$authors"; then
+              echo "::error::$target contains work from another contributor. Preserve it before resuming updates."
+              exit 1
+            fi
           fi
           git checkout -B "$target"
           git apply --index --binary "$out/track-latest.patch"
           git commit --quiet -m "chore: track latest upstream ($(date -u +%Y-%m-%d))"
-          if [ "$target" = "$BRANCH" ]; then git push --force origin "$target"; else git push origin "$target"; fi
           node - "$out" > "$out/body.md" <<'EOF'
           const fs = require("node:fs");
           const out = process.argv[2];
@@ -178,7 +183,8 @@ jobs:
           EOF
           green=no
           if [ "$(cat "$out/sources-status")" = "0" ] && [ "$(cat "$out/scope-status")" = "0" ] && [ "$(cat "$out/specs-status")" = "0" ] && [ "$(cat "$out/qa-status")" = "0" ]; then green=yes; fi
-          existing=$(gh pr list --head "$target" --state open --json number --jq '.[0].number')
+          existing=$(gh pr list --base main --head "$target" --state open --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number')
+          git push --force-with-lease="refs/heads/$target:$expected" origin "HEAD:refs/heads/$target"
           if [ -n "$existing" ]; then
             gh pr edit "$existing" --body-file "$out/body.md"
             draft=$(gh pr view "$existing" --json isDraft --jq .isDraft)
@@ -188,13 +194,18 @@ jobs:
             elif [ "$green" = "yes" ] && [ "$draft" = "true" ]; then
               gh pr ready "$existing"
             fi
-          elif [ "$green" = "yes" ]; then
-            gh pr create --head "$target" --base main --title "chore: track latest upstream" --body-file "$out/body.md"
           else
-            gh pr create --draft --head "$target" --base main --title "chore: track latest upstream (not green)" --body-file "$out/body.md"
-          fi
-          if [ "$target" != "$BRANCH" ]; then
-            old=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
-            new=$(gh pr list --head "$target" --state open --json url --jq '.[0].url')
-            if [ -n "$old" ]; then gh pr comment "$old" --body "$BRANCH has commits from someone other than the update bot, so this week's update was not force-pushed here. It is in $new."; fi
+            options=()
+            if [ "$green" != "yes" ]; then options+=(--draft); fi
+            if ! gh pr create "${options[@]}" --head "$target" --base main --title "chore: track latest upstream" --body-file "$out/body.md"; then
+              echo "PR creation failed. Download the track-latest-upstream artifact for the patch and QA reports." >> "$GITHUB_STEP_SUMMARY"
+              # Never leave a new orphan after a rejected PR or delete a concurrent push.
+              if [ -z "$expected" ]; then
+                count=$(gh pr list --head "$target" --state open --json number --jq length)
+                if [ "$count" = 0 ]; then
+                  git push --force-with-lease="refs/heads/$target:$(git rev-parse HEAD)" origin ":refs/heads/$target"
+                fi
+              fi
+              exit 1
+            fi
           fi
