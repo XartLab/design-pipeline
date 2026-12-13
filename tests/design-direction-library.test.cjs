@@ -1,7 +1,5 @@
 "use strict";
 
-// GNU tar reads a drive letter as a remote host; --force-local keeps Windows paths local.
-const tarLocal = process.platform === "win32" ? ["--force-local"] : [];
 
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
@@ -310,9 +308,9 @@ test("the package carries the shipped text and none of the fetched binaries", (t
   const output = temporary(t);
   const built = spawnSync(process.execPath, [path.join(repoRoot, "scripts/package.cjs"), "--output-root", output], { cwd: repoRoot, encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
   assert.equal(built.status, 0, built.stderr || built.stdout);
-  const listing = spawnSync("tar", [...tarLocal, "-tzf", path.join(output, "design-pipeline-skill.tgz")], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const listing = spawnSync("tar", ["-tzf", "design-pipeline-skill.tgz"], { cwd: output, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   assert.equal(listing.status, 0, listing.stderr);
-  const entries = listing.stdout.split("\n").filter(Boolean);
+  const entries = listing.stdout.split(/\r?\n/).filter(Boolean);
   const prefix = `design-pipeline/vendor/${library.directory}/`;
   const packaged = entries.filter((entry) => entry.startsWith(prefix) && !entry.endsWith("/")).map((entry) => entry.slice(prefix.length)).sort();
   assert.deepEqual(packaged, ["manifest.json", ...manifest.snapshot.objects.map((object) => `upstream/${storedPath(object.path)}`)].sort());
