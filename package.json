@@ -12,6 +12,7 @@
     "test": "node scripts/qa.cjs && npm run test:browser",
     "test:browser": "npm test --workspace tools/browser-automation",
     "deps:check": "npm outdated --workspaces --include-workspace-root",
+    "change-record:check": "node scripts/check-change-record.cjs --base origin/main",
     "specs:check": "openspec validate --all --strict",
     "capabilities:check": "node skill/scripts/audit-capabilities.cjs --json",
     "sources:check": "node scripts/sources-check.cjs",

@@ -12,4 +12,4 @@ Missing optional domain documents do not block work; do not scaffold them in adv
 
 The former `docs/glossary.md` was renamed in the Matt v1.3 compatibility review; this repository never had a root `CONTEXT.md`. Skills that use the upstream `GLOSSARY.md` convention must follow this configured path. Historical change records may retain the old name. A local fork mentioning `CONTEXT.md` does not authorize creating another glossary.
 
-The root agent entry is `AGENTS.md`, under the canonical host policy. Re-running setup updates its existing `Agent skills` block and these consumer files in place. It must preserve the chosen tracker, triage roles and glossary location. See [Matt skills compatibility](matt-skills.md) for the reviewed sources and composition guidance.
+The root agent entry is `AGENTS.md`, under the canonical host policy. Re-running setup updates its existing `Agent skills` block and these consumer files in place. It must preserve the chosen tracker, triage roles and glossary location.

@@ -3,14 +3,13 @@
 - [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
 - [对照 Emil 的 21 个技能](research/emil-skills-parity.md)：哪些有、哪些藏着、哪些缺，以及技能操作体验的问题。
 - [技能说明页](skills/index.html)：每条路线什么时候用、拿到什么、怎么开口。
-- [安装与第一次运行](install.md)、[功能详解](features.md)、[维护者指南](maintainers.md)：从 README 移来的详细说明。
+- [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
 - [项目动效规范](../MOTION.md)：本仓库的静态呈现，以及目标项目的动效边界。
 - [安装与升级](../skill/references/installation.md)、[工具索引](../skill/tools/README.md)：安装 skill 后按需阅读。
 - [Prompt Motion 模板库维护](prompt-motion-template-maintenance.md)：案例索引、配方整理、候选更新和重复/下架处理。
 - [术语表](GLOSSARY.md)：项目术语及其含义。
 - `cases/`：项目 README 案例用的图片（JPG 不超过 350 KB，GIF 不超过 4 MB）。
-- [Matt 技能适配](agents/matt-skills.md)：上游版本、项目配置与工程方法的组合方式。
 - [OpenSpec 配置](../openspec/config.yaml)、[贡献流程](../.github/CONTRIBUTING.md)：项目上下文、行为规范和变更验收。
 - [历史文档](archive/README.md)：保留旧稿，仅供追溯。
 
