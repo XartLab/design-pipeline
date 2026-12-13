@@ -7,9 +7,9 @@
 
 const { assertEnum, assertKeys, assertObject, assertString, fail, isObject } = require("./contract-utils.cjs");
 const { AUDIT_CODES, EXTERNAL_FIX, OPTIONAL_CODES, auditViewports, bindable, summarizeAudit, validateAuditProbe } = require("./interaction-audit.cjs");
-const { stressCoverageFailure } = require("./interaction-stress.cjs");
-const { layoutShiftCoverageFailure } = require("./interaction-layout-shift.cjs");
-const { HINTS: SCROLL_HINTS, evaluateScroll, scrollResultFailure, validateScrollProbe } = require("./interaction-scroll.cjs");
+const { stressCoverageFailure } = require("./interaction/stress.cjs");
+const { layoutShiftCoverageFailure } = require("./interaction/layout-shift.cjs");
+const { HINTS: SCROLL_HINTS, evaluateScroll, scrollResultFailure, validateScrollProbe } = require("./interaction/scroll.cjs");
 
 const SCHEMA = "design-pipeline.interaction-probe.v1";
 const RESULT_SCHEMA = "design-pipeline.interaction-result.v1";

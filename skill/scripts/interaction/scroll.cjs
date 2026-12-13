@@ -22,7 +22,7 @@
  * the probe contract, the point plan, pixel comparison and the pure evaluator.
  */
 
-const { assertKeys, assertString, fail, isObject } = require("./contract-utils.cjs");
+const { assertKeys, assertString, fail, isObject } = require("../contract-utils.cjs");
 
 const SCOPE = "interaction probe";
 const SCROLL_KEYS = ["id", "kind", "target", "points", "settleMs", "reducedSettleMs", "restWindowMs", "viewports", "ignore"];

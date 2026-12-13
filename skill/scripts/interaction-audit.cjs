@@ -11,11 +11,11 @@
  * that turns per-viewport measurements into statuses, coverage and findings.
  */
 
-const { auditPage } = require("./interaction-audit-page.cjs");
+const { auditPage } = require("./interaction/audit-page.cjs");
 const { fileURLToPath } = require("node:url");
 const { fail, isObject, nonEmpty, resolveInside } = require("./contract-utils.cjs");
-const { summarizeStress, validateStress } = require("./interaction-stress.cjs");
-const { summarizeLayoutShift, validateLayoutShift } = require("./interaction-layout-shift.cjs");
+const { summarizeStress, validateStress } = require("./interaction/stress.cjs");
+const { summarizeLayoutShift, validateLayoutShift } = require("./interaction/layout-shift.cjs");
 
 const SCOPE = "interaction probe";
 
@@ -356,9 +356,9 @@ function validateAuditProbe(probe, context = {}) {
       validateStyleChecks(declare, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
-  // The long-content stress pass (interaction-stress.cjs): evidence for long-content and overflow.
+  // The long-content stress pass (interaction/stress.cjs): evidence for long-content and overflow.
   if (probe.stress !== undefined) validateStress(probe.stress, error);
-  // The cold-load layout-shift pass (interaction-layout-shift.cjs).
+  // The cold-load layout-shift pass (interaction/layout-shift.cjs).
   if (probe.layoutShift !== undefined) validateLayoutShift(probe.layoutShift, error);
   return errors;
 }
@@ -680,7 +680,7 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
       };
     });
     // A probe that declares stress carries one stressed re-measurement per viewport; only what it
-    // newly breaks in the overflow checks is reported (interaction-stress.cjs).
+    // newly breaks in the overflow checks is reported (interaction/stress.cjs).
     let stress = null;
     if (options.stress) {
       const summary = summarizeStress(probeId, where, result.checks, entry.stress, readCheck);

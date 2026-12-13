@@ -23,7 +23,7 @@
  * rest is plain Node.
  */
 
-const { fail, isObject } = require("./contract-utils.cjs");
+const { fail, isObject } = require("../contract-utils.cjs");
 
 const SCOPE = "interaction probe";
 const LAYOUT_SHIFT_KEYS = ["settleMs", "holdMs"];

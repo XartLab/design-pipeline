@@ -24,7 +24,7 @@
  * self-contained; the rest is plain Node.
  */
 
-const { fail, isObject, nonEmpty } = require("./contract-utils.cjs");
+const { fail, isObject, nonEmpty } = require("../contract-utils.cjs");
 
 const SCOPE = "interaction probe";
 const STRESS_CODES = Object.freeze(["audit.horizontal-overflow", "audit.viewport-bounds", "audit.content-clipping", "audit.content-overflow"]);
