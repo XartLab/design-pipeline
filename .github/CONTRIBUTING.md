@@ -4,6 +4,14 @@
 
 It is not a general-purpose agent skill marketplace.
 
+## Branches
+
+Start feature and fix branches from `main`. GitHub automatically removes the source branch after a pull request merges. Use a fresh branch for the next change.
+
+The `beta` branch holds preview work. GitHub Pages serves the project guide and the interactive badge from `gh-pages`. Keep the guide source in [docs/skills/index.html](../docs/skills/index.html).
+
+The [December 2026 archive](https://github.com/XartLab/design-pipeline/tree/archive/2026-12) lists the original branch names, commit IDs and recovery commands. Restore the specific commit you need. Do not merge the archive branch into `main`.
+
 ## Before Opening A PR
 
 1. Read `openspec/config.yaml`; OpenSpec injects its context and artifact-specific rules when generating instructions.

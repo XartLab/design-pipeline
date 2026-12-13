@@ -4,27 +4,31 @@
 
 # design-pipeline
 
-> 在 Agent 里说一句要做什么，拿回一份有设计依据、经过实际检查、由你最后点头的作品。
+**在 Claude Code 或 Codex 里设计界面、网站、动效和产品短片。**
 
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Stars](https://img.shields.io/github/stars/XartLab/design-pipeline)
-![Last Commit](https://img.shields.io/github/last-commit/XartLab/design-pipeline)
-![Node](https://img.shields.io/badge/Node-22+-339933)
+[![CI](https://github.com/XartLab/design-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/XartLab/design-pipeline/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/XartLab/design-pipeline)](https://github.com/XartLab/design-pipeline/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933)
+
+[在线案例与提示词](https://xartlab.github.io/design-pipeline/) · [快速开始](#快速开始) · [功能文档](docs/features.md) · [参与贡献](.github/CONTRIBUTING.md)
 
 </div>
 
-页面、界面、设计系统、动效网站、产品片和 PV 剪辑都走同一条线：先定方向，再写依据，做完在浏览器里量，最后由你看真东西验收。
+说出你要做什么，Agent 会先和你确定设计方向，再动手做。代码检查文字溢出、间距、对齐和交互状态。你可以直接看成品，判断风格、节奏和细节是否合适。
 
-0.13.0 是风格包这一代的第一个正式版：**14 个风格包、68 个模板**（这一版新增其中 12 个：下面六个游戏案例各收成一个包，另有六套游戏官网与世界观语法）、**三套组件库示例**（游戏资料站 wiki、巨构墨线、危机指挥终端）、**把生成角色合进模板的合成流程**，以及**从参考图蒸馏风格包草稿**、**按实际字形覆盖选开源字体**、**从公有领域馆藏取图、切图并自己生成纸纹和网点**，每一件素材都记出处。展示版一律不放角色，角色由生图模型出、在合成阶段放进来。
+## 快速开始
 
-Claude Code：
+选一种方式安装即可。运行环境需要 Node.js 22.12 或更高版本。
+
+**Claude Code**
 
 ```text
 /plugin marketplace add XartLab/design-pipeline
 /plugin install design-pipeline@design-pipeline
 ```
 
-Codex 和其他 agent：
+**Codex** · macOS / Linux / WSL
 
 ```bash
 SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EXTRACT_MAX_FILES=5000 \
@@ -32,9 +36,20 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
   --skill design-pipeline -a codex -g
 ```
 
-装好以后直接说需求，例如“用 design-pipeline 给这个卡牌游戏做一套卡面模板”。缺浏览器、ffmpeg 这类工具时命令会报出来，那时再让 agent 运行 `designer-pipeline doctor`，它列出缺什么并给出可复制的命令，不会替你安装。每条路线什么时候用、拿到什么、怎么开口，见 [技能说明页](docs/skills/index.html)。Windows、离线 Release 包和升级方式见 [安装与第一次运行](docs/install.md)。需要 Node.js 22.12 或更新版本。
+[Windows 安装、其他 Agent 和升级说明](docs/install.md)
+
+安装后可以直接这样说。
+
+> 用 design-pipeline 做一套博物馆主题的集换卡。保留版画的细线，用同一套网格排九张卡，检查长标题会不会挤掉编号。
+
+[查看九张卡的成品](docs/cases/card-game/card-game-set.jpg) · [试用交互徽章](https://xartlab.github.io/design-pipeline/enamel-badge/) · [查看检查通过后仍需改设计的案例](#为什么检查零问题不等于好)
+
+<details>
+<summary>浏览全部案例和工作流程</summary>
 
 [矢量屏](#80-年代矢量屏) · [工业档案页](#工业档案页) · [风格包](#游戏官网与世界观风格包) · [合成](#合成生成角色进模板) · [案例](#案例) · [检查零问题不等于好](#为什么检查零问题不等于好) · [能做什么](#能做什么) · [怎么工作](#怎么工作) · [原则](#几条原则) · [局限](#局限) · [文档](#继续阅读)
+
+</details>
 
 ---
 
@@ -240,7 +255,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 
 ![珐琅徽章的 WebGL 实时渲染预览](examples/enamel-badge/preview.png)
 
-[在线体验](https://2233admin.github.io/design-pipeline/enamel-badge/) · [源码与运行说明](examples/enamel-badge/)
+[在线体验](https://xartlab.github.io/design-pipeline/enamel-badge/) · [源码与运行说明](examples/enamel-badge/)
 
 蓝釉、银色掐丝、虹彩箔片与凸透镜的交互材质研究，由 Agent 与用户多轮校对完成，不是一次自动复刻的结果；玻璃效果与参考仍有误差。[制作边界与依赖来源](examples/enamel-badge/README.md)见案例说明。更多案例在 [`examples/`](examples/)。
 
@@ -269,7 +284,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 | --- | --- | --- |
 | 一个页面或一套界面 | 可运行的页面，加上项目的 `DESIGN.md` 与 `MOTION.md` | 浏览器里实测字号、对比度、溢出、交互；再给你看真实页面 |
 | 游戏界面与宣发图 | 卡牌、HUD、活动与抽卡界面、直播包装、商店素材，带状态和动效 | `template check --browser` 逐张查重叠、出画、压字、对比度、遮挡、缺字 |
-| 按模板出图 | 从 14 个风格包、68 个模板按 id 渲染 KV、封面、卡片、横幅、UI 面板、官网栏位和字幕卡快切 | 渲染时就检查：文字是否放得下、字数与行数预算、最小字号、对比度、主体区与裁切区 |
+| 按模板出图 | 按模板 ID 渲染 KV、封面、卡片、横幅、UI 面板、官网栏位和字幕卡快切 | 渲染时就检查：文字是否放得下、字数与行数预算、最小字号、对比度、主体区与裁切区 |
 | 游戏官网与世界观视觉 | 风格包加原创示例：官网多屏、390 宽手机页、游戏内界面、占位模式和每个美术位的出图任务单 | 每屏 `template check --browser`，第一轮和最终问题数分开记 |
 | 组件库与资料站 | design-system 包（token、组件指南、实时预览）和静态页面模板，例如游戏 wiki 的首页、条目、列表、搜索 | `design-system check`、`foundation check`、浏览器检查和键盘操作测试 |
 | 生成角色合成 | 按模板图层契约合成的每个尺寸成品、出图任务单和 `composite.json` 收据 | 放大倍数、黑场差、色差、光晕、脸手安全区；输入一变成品标为过期 |
@@ -305,7 +320,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 
 ### 做平面和游戏美术时用到的五样
 
-- **模板库与风格包**：`template list` / `render` / `check`。模板是带参数的 SVG 版式，每个槽位有字数和行数预算；风格包把字体角色、版式语法、素材、动效节奏和检查规则放在一起。现在有 14 个风格包、68 个模板：六个来自上面的游戏案例（卡牌、电竞、Steam、抽卡、HUD、像素，案例做的时候版式还是手写的，之后才收进模板库），`shinbo` 来自《夜想回廊》，另外六个是[游戏官网与世界观风格包](#游戏官网与世界观风格包)，还有一个早期从官方宣传图版式研究量出来的参考包。`template list --style <id>` 列出一个包的字体角色、语法、素材、动效和检查。
+- **模板库与风格包**：`template list` / `render` / `check`。模板是带参数的 SVG 版式，每个槽位有字数和行数预算；风格包把字体角色、版式语法、素材、动效节奏和检查规则放在一起。[v0.13.0](https://github.com/XartLab/design-pipeline/releases/tag/v0.13.0) 收录了 14 个风格包、68 个模板：六个来自上面的游戏案例（卡牌、电竞、Steam、抽卡、HUD、像素，案例做的时候版式还是手写的，之后才收进模板库），`shinbo` 来自《夜想回廊》，另外六个是[游戏官网与世界观风格包](#游戏官网与世界观风格包)，还有一个早期从官方宣传图版式研究量出来的参考包。`template list --style <id>` 列出一个包的字体角色、语法、素材、动效和检查。
 - **参考蒸馏**：`template distill` 读一组参考图（只读本地文件，不复制），量出配色、留白、重心、对称、纹理等特征（给了标注时还量标题位置、边距和字号比），用参考的分布定阈值，写出风格包草稿和一页报告，证据不够的规则标为缺口。
 - **字体目录**：`fonts query --text-file <文案>` 只返回字形表覆盖全部文案的字体，差几个字的列出缺哪几个。目录收了 98 个中日文开源字体家族，每个都带许可、字重和笔画对比；`fonts measure --path` 量你自己的字体文件。
 - **生成角色合成**：`materials request` / `add --kind generated` / `cut --mode grabcut` / `composite` 按模板的图层契约把生图模型出的角色合进每个尺寸，量放大倍数、色差、光晕和脸手安全区，写收据记血缘。见[合成](#合成生成角色进模板)。
@@ -324,7 +339,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 - **自己不生成插画和角色。** 展示版一律不放角色，案例里的图来自公有领域馆藏或代码绘制；角色要用外部生图模型按任务单出，或由你提供，再走合成阶段放进模板。合成能量色差和遮挡，画得好不好仍要你看。
 - **代码画的字量不到。** 模板字、切角数字这类 SVG 路径，浏览器检查读不到它们的对比度和重叠，只能按色值另算，加上人眼看。
 - **示意画面不是真游戏画面。** HUD、比分条和 Steam 截图都压在代码画的示意场景上，放进真实画面前要重新验证。
-- **模板库还不大。** 14 个风格包、68 个模板，偏游戏和宣发；组件库示例是静态 HTML，不带框架封装和后端。
+- **模板库还不大。** 现有模板偏游戏和宣发；组件库示例是静态 HTML，不带框架封装和后端。
 - **检查过了也可能平庸。** 见[上一节](#为什么检查零问题不等于好)，方向好不好要你来判断。
 
 ## 适合谁
