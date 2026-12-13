@@ -2,12 +2,12 @@
 sourceMeta:
   id: emilkowalski-animation-review
   kind: github
-  url: https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf
-  reviewedRevision: f2a50de0df80919bea4a498af1c7d2b38bce5ebf
-  reviewedContentHash: 515a9b768394c7152291063ebb81621d8a34ff7af073dab33b63f98cc9a28888
+  url: https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa
+  reviewedRevision: 8191efe18fc813cc77854c0b7dc10960d18130fa
+  reviewedContentHash: b9843184d37be4e6db28cf16170e62ceb8c9e06cbd5995f049a7230d7f16c552
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/improve-animations/SKILL.md, skills/find-animation-opportunities/SKILL.md, skills/animation-vocabulary/SKILL.md, skills/review-animations/SKILL.md
-  reviewedAt: 2026-12-06T00:00:00.000Z
+  reviewedAt: 2026-12-12T00:00:00.000Z
   freshnessDays: 365
   license: MIT
   useBoundary: reference-only; distilled guidance; do not install or execute upstream content
@@ -22,7 +22,7 @@ upstream skill files. Use it with `references/motion-foundation.md` and
 primitives and detailed fields.
 
 Source concepts: `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, and
-`review-animations` from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf). This reference
+`review-animations` from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa). This reference
 is an internal operating contract, not a replacement skill package. Do not install, import or
 execute upstream content from these four skills. One part is quoted rather than distilled: the
 `animation-vocabulary` glossary, whose terms and definitions are reproduced verbatim with attribution
@@ -68,8 +68,8 @@ This adds an output shape to broad audits; it does not require a new plan direct
 implementation of an audit finding without authorization.
 
 This broad-audit supplement was reviewed against the current
-[opportunity scan](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/find-animation-opportunities/SKILL.md)
-and [audit/handoff method](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/improve-animations/SKILL.md)
+[opportunity scan](https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/find-animation-opportunities/SKILL.md)
+and [audit/handoff method](https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/improve-animations/SKILL.md)
 on 2026-10-07. The four-file baseline recorded above is retained; this scoped review does not
 declare every upstream skill or installed companion current.
 
@@ -214,6 +214,22 @@ Do not judge by feel on a fast machine.
 5. Record the trace or note in the review evidence. Mark each finding as verified from a recording or
    inferred from code.
 
+#### Measured: property tier and frame pacing
+
+`node <skill-root>/scripts/capture-motion.cjs perf --url <page> --selector <trigger> [--action click|hover] [--cpu 4] [--runs 3]`
+starts the change in real time with the CPU throttled (Chrome DevTools Protocol, default 4x), then
+reads three things. First, each animated property from the animation's own keyframes, put in the tier
+table above (`perf.layout-property`, `perf.paint-property`; `filter`, `clip-path`, `backdrop-filter`
+and `background-color` read as engine dependent). Second, the arrival time of every frame from
+`requestAnimationFrame`: a frame is late when the gap before it is 1.5 times the typical gap or more,
+the frames lost in a gap are its length over the typical gap less one, and the run fails
+(`perf.dropped-frames`) when more than a tenth of the frames are lost or any gap passes 50 ms (the
+long-animation-frame threshold, see the Chrome and MDN pages on the Long Animation Frames API). Third,
+where the browser supports it, the long animation frames and long tasks with their script sources, so
+the late frame has a name. The verdict comes from the median of `--runs`, because a single run on a
+shared machine is noisy; the per-run lost shares are printed beside it. Exit 2 when it fails. Throttling
+models a slow CPU, not a weak GPU or little memory, so a pass here is not a pass on a mid-range phone.
+
 ## 6. Subtract pass
 
 Source: Distilled from emilkowalski/skills remove-animations at a81dbca (MIT); wording and selection are this repository's.
@@ -278,3 +294,65 @@ If the reduced version no longer carries its purpose, delete it.
 - List animations that stay but are badly built (curve, origin, interruptibility) for the review in
   section 3. Do not fix them in this pass.
 - Say what needs a human on a real device, such as hover feel and perceived speed.
+
+## 7. Choreographing several elements
+
+Run this when one change moves more than one element: a list entering, a panel and its content, a
+toolbar swapping its children. Read it with TR-04 (one coordination owner) and TR-05 (the project
+timing governs the whole change) in [UI transition rules](ui-transition-rules.md).
+
+1. **One owner.** One parent state or one timeline decides when each member starts. A child that
+   starts itself on mount, while its parent animates, gives two clocks and a start that depends on
+   render order. In CSS a parent class changes and each child takes `transition-delay` from a
+   per-child custom property; in the Web Animations API one function calls `animate()` for every child
+   in the same turn with the delays it computed. A library timeline is the same idea.
+2. **Order by what is read first.** Container or ground, then the primary content, then secondary,
+   then decoration. A member that is not needed to read the result does not delay it. Leaving runs
+   shorter than entering and in reverse order.
+3. **Stagger is a small number.** Use `stagger(n, { kind: "list", stepMs: 30, cap: 8 })` from
+   `tools/rule-model/rule-model.cjs` ([math-first-rules.md](math-first-rules.md)): 30 ms apart, the
+   items past the eighth share the last delay. A step over 80 ms, or a spread over 300 ms, reads as a
+   sequence of separate events instead of one movement (section 6 reduces it). Delay is separate from
+   stagger in the motion spec: write both.
+4. **One curve, few durations.** Every member takes the project's easing token. Durations come from
+   the duration scale and differ only when travel differs by a lot; more than two distinct durations in
+   one change is a finding.
+5. **One origin and direction.** Members that travel come from the same side or the same anchor.
+   Different directions read as unrelated events.
+6. **Readable early.** Each member is focusable and readable from the moment it starts, not after the
+   whole sequence ends. Nothing pops into place at the end (the layout settles before the first
+   member starts, or each member's box is reserved).
+7. **Retarget together.** Reversing mid-way makes every member retarget from where it is; delays are
+   not restarted from zero, and the closing order is the reverse of the opening order.
+8. **Reduced motion** drops the stagger and the travel and keeps one opacity change for the group, so
+   the order of arrival is still readable from the layout.
+
+Measure it with `capture-motion.cjs lapse --selector <trigger> --targets <n>`: the report's `sequence`
+gives the start order, the gap between consecutive starts, the end of the last member and the
+distinct curves and durations. Check the gaps against item 3, the last end against the budget in
+section 1, and `distinctEasings` against one token. Whether the group reads as one gesture is judged
+by watching the slowed viewer and then at speed.
+
+## 8. What each review item is read by
+
+`review-motion` and `improve-motion` report the measured and the judged apart. A passing measurement
+is Component Conformance; feel is Visual Acceptance and stays "not verified" until the owner accepts it.
+
+| Review item | Read by | Class |
+| --- | --- | --- |
+| Frequency and purpose (section 1) | The opportunity screen, written down | Judged |
+| Duration and budget | `capture-motion.cjs lapse`: declared duration and observed active time; `audit.scale-adherence` on `transition-duration` when the project declares its duration scale | Measured |
+| Curve | `lapse`: declared easing string and the nearest standard curve fitted to the frames; compare with the project token | Measured |
+| Properties | `audit.motion-properties` (`verify interaction --page`) for the page; `capture-motion.cjs perf` for the property list of one change | Measured |
+| Dropped frames | `capture-motion.cjs perf` | Measured |
+| Interruption | `verify interrupt` | Measured |
+| Reduced motion | `audit.reduced-motion` for hidden content and non-opacity motion; TR-09 by hand for the rest | Measured and judged |
+| Origin and continuity | `audit.transition-continuity` when the change is declared | Measured |
+| Cleanup, ownership, hidden start states, semantics, focus | Reading the diff and the TR matrix | Judged |
+| Feel | The slowed viewer, then intended speed | Judged |
+
+For an audit that ends in a plan, order the findings: first what is broken (an animation that fails
+interruption, content hidden by a start state, content hidden under reduced motion), then measured
+violations (layout or paint properties, `transition: all`, dropped frames), then budget and curve
+mismatches with the token to use, then the judged simplifications from section 6. Each item carries
+the target and its measured value, the token to use, the allowed change and the check that confirms it.

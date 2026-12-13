@@ -771,16 +771,16 @@ credited upstream to Michael Nowak; none of his footage is included. fframes, Sk
 LLVM and the Rust and Python dependencies are not bundled or installed; the README demo video is
 a release asset and is not mirrored. The template's native Windows render and WSL are unverified.
 
-## emilkowalski/skills (emil-design-eng)
+## emilkowalski/skills (emil-skills)
 
-The byte-preserved scoped snapshot under `skill/vendor/emil-design-eng/upstream/` is from
+The byte-preserved snapshot under `skill/vendor/emil-skills/upstream/` is from
 https://github.com/emilkowalski/skills at reviewed commit
-`f2a50de0df80919bea4a498af1c7d2b38bce5ebf` (reviewed 2026-12-06).
-Only `skills/emil-design-eng/**` and the root `LICENSE` are retained (2 files); sibling skills,
-the repository README and other root files are excluded.
+`8191efe18fc813cc77854c0b7dc10960d18130fa` (reviewed 2026-12-12).
+Every `skills/<folder>/**` (22 skills), the root `LICENSE`, `README.md`, `ui-cheatsheet.md` and
+`performance-cheatsheet.md` are retained (36 files); other root files are excluded.
 
 MIT, Copyright (c) 2026 Emil Kowalski. The complete original license is
-`skill/vendor/emil-design-eng/upstream/LICENSE`. `skill/vendor/emil-design-eng/manifest.json`
+`skill/vendor/emil-skills/upstream/LICENSE`. `skill/vendor/emil-skills/manifest.json`
 records the scoped original Git blobs and hashes.
 
 The motion vocabulary (`skill/references/motion-vocabulary.json`, its generated
@@ -1067,6 +1067,10 @@ media is copied or shipped.
   lengthening, the unbroken table-cell string, the huge number and truncation with no way back, from
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at
   `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73`, MIT, Copyright (c) 2026 Iven Xu.
+- `skill/scripts/interaction-layout-shift.cjs` (the audit probe's cold-load layout-shift pass): the
+  cold load with content arriving late, one `layout-shift` observer, the largest session window as the
+  score and a cause per shift, from https://github.com/emilkowalski/skills (`skills/fix-layout-shift`)
+  at `5feb474`, MIT, Copyright (c) 2026 Emil Kowalski. Read only; the code is this repository's.
 
 ## Template bank: measured references and named fonts (2026-11-04)
 
@@ -1164,6 +1168,7 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   (Halcyon Orbital Lines, the Orbitville Gazette, Meridian 88) were written for this pack. The grammar was
   measured privately on an owner-supplied mood board of mid-century Space-Age print (reference only, not
   redistributed; no picture, mark, logo or font from it is used).
+- Lettering faces (`skill/tools/template-bank/fonts/inter/inter-latin-800-normal.woff`, sha256 a2fdc5be8acd75fe8f3fd9de8179828d04fd884c155cd6b63fec23b33651ec88, and `fonts/oswald/oswald-latin-400-normal.woff`, sha256 5f3966ed3a8e59e0db0e44b18b1b143df55d6fabc9497764e1b5a8612a6a196d, shipped with the skill, each with its OFL.txt): Inter ExtraBold 800 (The Inter Project Authors, https://github.com/rsms/inter) and Oswald Regular 400 (The Oswald Project Authors, https://github.com/googlefonts/OswaldFont), SIL OFL 1.1, the Latin-subset static WOFF files of the Fontsource packages `@fontsource/inter` and `@fontsource/oswald` (files/inter-latin-800-normal.woff, files/oswald-latin-400-normal.woff, fetched from cdn.jsdelivr.net on 2026-12-08), set as outline paths by `faces.cjs`.
 - Kit fonts (`examples/atomic-age-kit/fonts/`, shipped with the example, not with the skill) and test fixtures
   (`tests/fixtures/atomic-age/fonts/`, not packaged): byte-identical WOFF subsets of League Gothic (The League
   Gothic Project Authors), Jost 500 and 700 (The Jost Project Authors), Courier Prime 400 and 700 (The Courier
@@ -1178,3 +1183,37 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   Government works, public domain; reproduced as halftones, duotones or a photocopy through `materials
   process`. Credited "Imagery: NASA. Not endorsed by NASA."; NASA insignia, logotype and seal are not used.
 
+## nutlope/hallmark and blender2dkits OneShot cut-in methods (distilled, not distributed)
+
+Change `distill-hallmark-and-cutin-methods` restates design mechanisms from two public repositories in
+this repository's own words and structure. No prompt text, code, theme, photo list or other asset is
+copied or distributed (`codeCopied: false`); what landed where is in
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`.
+
+- Source: https://github.com/nutlope/hallmark, reviewed commit
+  `04977e15f3dfd6ee4b74c887dac3eb52665d6c92`, MIT, Copyright (c) 2026 Hallmark contributors. Record:
+  `skill/references/hallmark.md` (every Floor item mapped; invented proof and redesign wiring became
+  rubric rules; hero first, material inventory, job placement and mirror test joined existing guides).
+- Source: https://github.com/2233admin/blender-2d-kits-beta (`blender2dkits/workflows/oneshot_cutin`
+  and `oneshot-studio/skills/oneshot-cutin/references`), reviewed commit
+  `6faf9e93afd9b361fb96353de7bb897e2844d718`, GPL-3.0-or-later. Only ideas are used (the
+  covered-relationship test, preview-to-build comparison, the 320 px read, layered-motion failure
+  shapes); none of its text or code is in this repository.
+
+Neither upstream sponsors or has reviewed this project.
+
+## blender-2d-kits-beta effect catalog (imported data)
+
+Change `effect-catalog-runtime-matrix` imports the effect list and the After Effects / Fusion / DaVinci
+Resolve translation table of blender2dkits as data: `skill/references/effect-catalog.json`, generated by
+`scripts/import-blender2dkits.cjs` from `blender2dkits/docs/API.md` and `blender2dkits/docs/translate.md`.
+
+- Source: https://github.com/2233admin/blender-2d-kits-beta, commit
+  `7a8ed928941167715eb587adea4f5b1e9e55f668`, published under GPL-3.0-or-later.
+- The repository owner (2233admin) agreed on 2026-12-11 that the imported rows and the adapted contract in
+  `skill/references/layer-scene-contract.md` are used here under this repository's MIT licence.
+- Change `blender2dkits-editorial-kits` adds `skill/references/editorial-motion.json` (the editorial-motion pack's
+  method library, film study and schema, copied by the same importer with a scene-contract slot added per
+  primitive), `skill/references/visual-kits.json` and `skill/references/visual-library.md` (the five kits and the
+  recreation workflow restated), under the same MIT agreement.
+- No Python, node group or other code of the toolkit is bundled or run.

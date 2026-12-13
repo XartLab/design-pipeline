@@ -503,6 +503,10 @@ function samplePoints([x, y, w, h]) {
 
 // Geometry the measurement does not model. Any of it makes the check fail rather than pass blind.
 const TRANSFORMS = new Set(["matrix", "translate", "scale", "rotate"]);
+// A render is one still: what moves is a parameter (progress, phase, seed), never time in the file.
+const MOTION_ELEMENTS = new Set(["animate", "animateTransform", "animateMotion", "animateColor", "set", "script"]);
+const MOTION_CSS = /@keyframes|\banimation(-[a-z]+)?\s*:|\btransition(-[a-z]+)?\s*:/i;
+const MOTION_FIX = "Remove it: a render is one still frame, so animation, transitions and scripts are not measured. Expose what moves as a parameter instead (progress 0..1, phase, seed) and render one file per frame.";
 function unsupportedGeometry(tree) {
   const found = [];
   const where = (node) => {
@@ -516,10 +520,14 @@ function unsupportedGeometry(tree) {
       if (error) found.push({ element: where(node), what: `path data that cannot be read in full (${error}), so the element is unmeasured`, fix: "Rewrite the d attribute as valid SVG path data (a command letter, then every value it needs; arc flags are single 0 or 1), or draw the shape as a rect, polygon or circle." });
     }
     if (["use", "foreignObject", "textPath", "switch", "symbol"].includes(node.name)) found.push({ element: where(node), what: `<${node.name}>` });
+    if (MOTION_ELEMENTS.has(node.name)) found.push({ element: where(node), what: `<${node.name}>`, fix: MOTION_FIX });
+    const css = node.name === "style" ? String(node.text || "") : "";
+    if (MOTION_CSS.test(css)) found.push({ element: "<style>", what: "CSS animation or transition", fix: MOTION_FIX });
     // @font-face rules only load faces (template render --font-dir embeds them); they move nothing.
-    if (node.name === "style" && /transform|translate|rotate|scale|matrix|writing-mode|letter-spacing|font/i.test(String(node.text || "").replace(/@font-face\s*\{[^}]*\}/gi, ""))) found.push({ element: "<style>", what: "CSS rules that move or restyle elements" });
+    else if (node.name === "style" && /transform|translate|rotate|scale|matrix|writing-mode|letter-spacing|font/i.test(css.replace(/@font-face\s*\{[^}]*\}/gi, ""))) found.push({ element: "<style>", what: "CSS rules that move or restyle elements" });
     const style = node.attrs.style;
-    if (style && /transform|translate|rotate|scale|font-size|letter-spacing|writing-mode/i.test(style)) found.push({ element: where(node), what: `a style attribute (${style.slice(0, 40)})` });
+    if (style && MOTION_CSS.test(style)) found.push({ element: where(node), what: `a style attribute that animates (${style.slice(0, 40)})`, fix: MOTION_FIX });
+    else if (style && /transform|translate|rotate|scale|font-size|letter-spacing|writing-mode/i.test(style)) found.push({ element: where(node), what: `a style attribute (${style.slice(0, 40)})` });
     if (node.attrs.transform) {
       const unknown = [...String(node.attrs.transform).matchAll(/([a-zA-Z]+)\s*\(/g)].map((m) => m[1]).filter((fn) => !TRANSFORMS.has(fn));
       if (unknown.length) found.push({ element: where(node), what: `transform ${unknown.join(", ")}()` });

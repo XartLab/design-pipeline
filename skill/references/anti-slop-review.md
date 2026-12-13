@@ -35,6 +35,21 @@ ideograph, kana or hangul syllable counting as 2 (about 12 Chinese characters). 
 same rationale, ignoring case, spacing and punctuation, on two or more of these waivers; `pass` notes
 may repeat. These checks prompt an explanation; they cannot prove one.
 
+The same contextual rule accepted on three consecutive changes of one project is a house style, not
+an exception: record it in the project `DESIGN.md` and cite that section in later rationales.
+
+`redesign-keeps-wiring` applies to any change that rebuilds, restyles or polishes an existing page. Before
+editing, record every link, form, field, handler, route, id, test hook, script and heading the page has
+(a DOM capture or a code inventory); after, compare against the record. Its evidence is that comparison,
+with each missing item restored or listed as a drop the owner approved. A new surface marks it
+`not-applicable` with the reason. Pick one depth and keep to it: *polish* fixes only named findings,
+*restyle* keeps the layout and changes the system, *full* changes system and composition; terms,
+disclaimers and consent text are never reworded at any depth.
+
+`no-invented-proof` covers every metric, quote, testimonial, logo, award, customer or case count and
+rating on the surface: each traces to the owner's material or a cited source. A missing proof is left
+out, not filled; a stand-in picture is marked as one in the delivery note.
+
 `content-available-without-motion` is measured on web pages: the audit probe of `verify interaction`
 loads the page with `prefers-reduced-motion: reduce` and reports `audit.reduced-motion` for content
 that is visible without the preference but hidden under it (opacity 0, `visibility`, a transform

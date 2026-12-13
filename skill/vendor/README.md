@@ -21,7 +21,7 @@ links: an upstream link to `SKILL.md` means the `UPSTREAM-SKILL.md` in the same 
 | `deepclonewebsite/` | [Website analysis methods](../references/deepclonewebsite.md) | `manifest.json` |
 | `design-md/` | [Design-system examples](../references/design-md.md) | `manifest.json` |
 | `shadcnio-react-components/` | [Component reference catalog](../references/shadcnio-react-components.md) | `manifest.json` |
-| `emil-design-eng/` | [Interaction polish](../references/ui-craft-sources.md#emil-design-eng) | `manifest.json`, scoped snapshot hash |
+| `emil-skills/` | [Taste references for the counterpart commands: all of Emil Kowalski's public skills and cheatsheets](../references/emil-skills.md) | `manifest.json`, scoped snapshot hash |
 | `make-interfaces-feel-better/` | [Interface details](../references/ui-craft-sources.md#make-interfaces-feel-better) | `manifest.json`, scoped snapshot hash |
 | `ibelick-skills/` | [Taste capture, canvases, device frames, product photos and films, UI plans, accessibility](../references/ibelick-skills.md) | `manifest.json`, scoped snapshot hash |
 | `shadcn/` | [shadcn/ui component workflow](../references/ui-craft-sources.md#shadcn) | `manifest.json`, scoped snapshot hash |

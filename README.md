@@ -32,7 +32,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
   --skill design-pipeline -a codex -g
 ```
 
-然后让你的 agent 运行 `designer-pipeline doctor`：它列出缺什么、每项给一条可复制的命令，不会替你安装任何东西。装好以后直接说需求，例如“用 design-pipeline 给这个卡牌游戏做一套卡面模板”。Windows、离线 Release 包和升级方式见 [安装与第一次运行](docs/install.md)。需要 Node.js 22.12 或更新版本。
+装好以后直接说需求，例如“用 design-pipeline 给这个卡牌游戏做一套卡面模板”。缺浏览器、ffmpeg 这类工具时命令会报出来，那时再让 agent 运行 `designer-pipeline doctor`，它列出缺什么并给出可复制的命令，不会替你安装。每条路线什么时候用、拿到什么、怎么开口，见 [技能说明页](docs/skills/index.html)。Windows、离线 Release 包和升级方式见 [安装与第一次运行](docs/install.md)。需要 Node.js 22.12 或更新版本。
 
 [矢量屏](#80-年代矢量屏) · [工业档案页](#工业档案页) · [风格包](#游戏官网与世界观风格包) · [合成](#合成生成角色进模板) · [案例](#案例) · [检查零问题不等于好](#为什么检查零问题不等于好) · [能做什么](#能做什么) · [怎么工作](#怎么工作) · [原则](#几条原则) · [局限](#局限) · [文档](#继续阅读)
 
@@ -342,7 +342,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 - [功能详解](docs/features.md)：每项能力的说明与命令。
 - [Agent 入口 `skill/SKILL.md`](skill/SKILL.md)：Agent 读到的路由表。
 - [模板库指南](skill/references/template-bank.md)：模板、风格包、`template check` 与 `template distill`。
-- [维护者指南](docs/maintainers.md)：OpenSpec、仓库布局、维护命令与发布标准；贡献流程见 [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md)。
+- [贡献流程](.github/CONTRIBUTING.md)：OpenSpec、维护命令与发布标准。
 - [文档索引](docs/README.md)、[术语表](docs/GLOSSARY.md)、[更新日志](CHANGELOG.md)。
 
 ## 同生态项目

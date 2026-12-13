@@ -30,7 +30,7 @@ npm run specs:check
 
 7. If later integration or implementation changes the tested tree, record fresh verification separately. Earlier full-QA results cover only their recorded revision; focused checks of the integrated tree do not become a full-QA pass.
 
-The private root npm workspace requires Node.js 22.12+ and locks the maintenance dependencies for
+The private root npm workspace (Node version: `engines` in `package.json`) locks the maintenance dependencies for
 `evals/cases` and `tools/browser-automation`; it is not part of the packaged skill or downstream
 project dependencies. `npm test` runs `scripts/qa.cjs` and the browser-tool self-tests. Do not use
 bare `node --test`, which discovers nested upstream fixtures. Use `npm run browser:install` to

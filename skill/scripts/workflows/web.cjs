@@ -868,6 +868,7 @@ function sectionReview(root, { approval, accepted, current, latest, tier }) {
 const BUILD = {
   id: "build",
   finished: buildFinished,
+  evidence: () => ({ files: ["index.html", "component-manifest.json"] }),
   action: (state, root) => {
     const { finished, findings } = buildStatus(state, root);
     const progress = sectioned(state) ? sectionProgress(state, root) : null;

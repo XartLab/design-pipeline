@@ -249,7 +249,7 @@ test("the three anti-patterns have a name, a replacement term and a packaged rul
   const vocabulary = readJson(VOCABULARY);
   assert.deepEqual(vocabulary.antiPatterns.map((item) => [item.id, item.replacement]), [["scale-from-zero", "scale-in"], ["hover-flicker", "hover-effect"], ["layered-entry", "orchestration"]]);
   const zero = vocabulary.antiPatterns[0];
-  assert.ok(zero.sources.guides.includes("vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"));
+  assert.ok(zero.sources.guides.includes("vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"));
   assert.deepEqual(zero.sources.upstream, [{ path: "skills/review-animations/STANDARDS.md", heading: "Physicality" }]);
   for (const item of vocabulary.antiPatterns) {
     const record = catalog.entries.find((entry) => entry.localId === `${RECORD_PREFIX}${item.id}`);

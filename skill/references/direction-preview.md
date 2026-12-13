@@ -11,6 +11,9 @@ artifact lifecycle: a user may select a direction when present, while an unatten
 one only after recording the same preview evidence and an explicit rationale. The presentation
 rules (no rigged vote, stable names, decision fidelity) distil Claude Design's canvas craft as
 published in `JimLiu/baoyu-design`; see `openspec/changes/distill-claude-design-methods/design.md`.
+The material inventory, job placement and mirror test distil Hallmark ([hallmark.md](hallmark.md));
+the covered-relationship test distils the OneShot cut-in composition sheet of `blender2dkits`; see
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`.
 
 ## Applicability
 
@@ -36,6 +39,19 @@ different systems, not recolors:
 - record luminance, type-family, color, layout, density, era, and material axes;
 - every pair differs on at least four axes, including luminance or era;
 - each version names its visual thesis and one product-specific signature;
+- before shaping, write the material inventory in one line each: *real* (names, claims, numbers,
+  places, dates and images the brief or project supplies), *pictures* (what the surface can show and
+  where each comes from) and *absent* (proof nobody gave, which stays absent); a surface with
+  pictures leads with them, a surface of words carries type and facts;
+- on a page a visitor acts on, name the visitor's job (book, buy, subscribe, sign up, attend, visit)
+  and place the action where real sites in that category put it, ending on it (an app screen opens
+  straight into its work); a default run of figures, steps and an email band
+  is a template, not a page;
+- each version names the one relationship that holds it together and what covering it breaks (cover
+  the diagonal block and the small figure scatters); if covering it changes nothing, it is not the
+  relationship, and a layer whose removal loses nothing is cut;
+- mirror test: would a neighbouring brief in the same category get this exact version? If so,
+  change one decision and say which;
 - use the same real content fixture, state coverage, and viewport for every version;
 - use scoped styles so one version cannot leak into another.
 

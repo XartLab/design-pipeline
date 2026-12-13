@@ -8,6 +8,17 @@
     "study": "docs/research/arknights-endfield-template-study.md",
     "provenanceList": "docs/research/arknights-endfield-provenance.csv"
   },
+  "palette": {
+    "chart": { "value": "#1C1B18", "use": "dark chart ground of the screen components (frame median #1A1A1A-#1D1C19)" },
+    "line": { "value": "#6B6B66", "use": "contour lines on the chart (2 px at 1080; peak luma 61-67 over 25 as filmed)" },
+    "grid": { "value": "#7A7A76", "use": "grid lines and hairlines on the chart" },
+    "mark": { "value": "#C4C4BE", "use": "chart markers (#B4B4B1 filled, #C9CABE outline as filmed)" },
+    "arc": { "value": "#E2E2DE", "use": "bright arcs, spokes and ticks" },
+    "white": { "value": "#FAFAF5", "use": "inner locator ring" },
+    "signal": { "value": "#EFF53A", "use": "fluorescent yellow of the locator and accent marks (#EFF63C, #F0F543 as filmed)" },
+    "relief": { "value": "#C8C8C6", "use": "light relief ground (median of the white terrain)" },
+    "ink": { "value": "#161518", "use": "halftone dots and dark marks on light grounds" }
+  },
   "fonts": {
     "roles": {
       "sans": { "stack": ["Source Han Sans SC", "Noto Sans CJK SC", "Noto Sans SC"], "generic": "sans-serif", "weight": 700, "use": "labels, values, body" },

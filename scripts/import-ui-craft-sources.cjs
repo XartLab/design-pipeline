@@ -12,11 +12,6 @@ const MIT_GRANT = "Permission is hereby granted, free of charge";
 
 // One record per bundle; the revision comes from the checkout and sources.lock.json records it. Scope is `skills/<skill>/**` plus the listed root files.
 const REVIEWED = {
-  "emil-design-eng": {
-    repository: "https://github.com/emilkowalski/skills",
-    skill: "emil-design-eng", rootFiles: ["LICENSE"],
-    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Emil Kowalski" },
-  },
   "make-interfaces-feel-better": {
     repository: "https://github.com/jakubkrehel/make-interfaces-feel-better",
     skill: "make-interfaces-feel-better", rootFiles: ["LICENSE", "README.md"],
@@ -43,6 +38,12 @@ const REVIEWED = {
 // without a scope change. `agentMayRun` lists the upstream files an agent may run from the packaged
 // copy; the pipeline itself runs none of them.
 const SKILL_SETS = {
+  "emil-skills": {
+    repository: "https://github.com/emilkowalski/skills",
+    rootFiles: ["LICENSE", "README.md", "ui-cheatsheet.md", "performance-cheatsheet.md"],
+    license: { kind: "mit-file", spdx: "MIT", file: "LICENSE", copyright: "Copyright (c) 2026 Emil Kowalski" },
+    agentMayRun: [],
+  },
   "ibelick-skills": {
     repository: "https://github.com/ibelick/skills",
     rootFiles: ["LICENSE"],

@@ -69,7 +69,9 @@ test("crisis-command names its case and lineage without the work, borrows gramma
   assert.ok(style.fonts.roles.grot.stack.slice(1).some((family) => families.has(family)), "a catalog family sits behind Archivo");
   assert.match(style.fonts.substitution, /proprietary heavy Mincho/);
   assert.equal(style.fonts.bundled, false);
-  assert.deepEqual(bank.templateIds().filter((id) => bank.loadManifest(id).style === "crisis-command"), IDS);
+  const ofStyle = (kindIsComponent) => bank.templateIds().filter((id) => { const m = bank.loadManifest(id); return m.style === "crisis-command" && bank.isComponent(m) === kindIsComponent; });
+  assert.deepEqual(ofStyle(false), IDS);
+  assert.deepEqual(ofStyle(true), ["type.eva-condensed-caps", "type.eva-segment-readout"], "the style's screen components");
   const listed = cli(fs.mkdtempSync(path.join(os.tmpdir(), "crisis-")), "template", "list", "--style", "crisis-command");
   assert.equal(listed.status, 0, JSON.stringify(listed.payload));
   assert.deepEqual(listed.payload.styles[0].templates, IDS);

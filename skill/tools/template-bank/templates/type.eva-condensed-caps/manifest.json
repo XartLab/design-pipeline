@@ -1,0 +1,167 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "type",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sizes": [
+    "1920x1080",
+    "1080x1920",
+    "800x800",
+    "3840x2160"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.25,
+    4
+  ],
+  "minSize": "320x320",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "type.eva-condensed-caps",
+  "style": "crisis-command",
+  "palette": {
+    "black": {
+      "value": "#000000",
+      "use": "full-black ground of the cards and the emissive readouts"
+    },
+    "white": {
+      "value": "#FDFDFD",
+      "use": "card lettering on black (#FDFDFD as filmed)"
+    },
+    "lcd": {
+      "value": "#CCCCC9",
+      "use": "pale grey ground of the positive LCD readout"
+    },
+    "lcd_ink": {
+      "value": "#0B0B0B",
+      "use": "segments of the positive LCD readout"
+    },
+    "green": {
+      "value": "#54F870",
+      "use": "emissive readout segments (#54F870 as filmed, no glow measured)"
+    }
+  },
+  "title": "Condensed caps card: one line of heavy condensed capitals, white on black, set from an open font as outlines",
+  "use": "Full-bleed unit or title card between shots, or a heading line; the copy is the line slot.",
+  "slots": {
+    "line": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "UNIT-02",
+      "maxChars": 12,
+      "title": true,
+      "sizeParam": "cap",
+      "note": "the line; capitals, digits and - read best"
+    }
+  },
+  "params": {
+    "cap": {
+      "type": "number",
+      "default": 0.63,
+      "min": 0.1,
+      "max": 0.63,
+      "class": "proportion",
+      "note": "cap height / min(height, 9/16 width); measured 0.63-0.64 on the full-bleed card"
+    },
+    "y": {
+      "type": "number",
+      "default": 0,
+      "min": -0.15,
+      "max": 0.15,
+      "class": "proportion",
+      "note": "vertical shift of the line, share of the height; 0 = centred"
+    },
+    "track": {
+      "type": "number",
+      "default": -0.067,
+      "min": -0.12,
+      "max": -0.02,
+      "class": "proportion",
+      "note": "extra advance after every glyph, in cap heights; set so the ink gap is the measured 0.015"
+    },
+    "scalex": {
+      "type": "number",
+      "default": 0.785,
+      "min": 0.6,
+      "max": 0.85,
+      "class": "proportion",
+      "note": "horizontal stretch of the glyphs; ignored while fit is above 0"
+    },
+    "fit": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 0.95,
+      "class": "proportion",
+      "note": "0 = off; else the share of the width the line's ink fills (the stretch follows)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "black",
+        "none"
+      ],
+      "default": "black",
+      "class": "decoration",
+      "note": "palette role of the ground; none leaves it transparent"
+    },
+    "fill_role": {
+      "type": "enum",
+      "values": [
+        "white",
+        "black"
+      ],
+      "default": "white",
+      "class": "decoration",
+      "note": "palette role of the letters"
+    }
+  },
+  "relations": [
+    "The line is centred on the canvas, shifted only by y; a change of cap grows it both ways.",
+    "With fit above 0 the stretch is solved from the tracking and the text; the cap height stays as set."
+  ],
+  "decoration": "Nothing but the letters: no plate, no glow; the card is white on black.",
+  "parts": {
+    "letters": "line",
+    "size": "cap",
+    "baseline": "y",
+    "spacing": "track",
+    "width": "scalex",
+    "fill to width": "fit",
+    "ground": "ground",
+    "ink": "fill_role"
+  },
+  "states": {
+    "card": {
+      "cap": 0.63,
+      "scalex": 0.785,
+      "track": -0.067,
+      "fit": 0
+    },
+    "header": {
+      "cap": 0.14,
+      "scalex": 0.785,
+      "track": -0.067,
+      "fit": 0.5
+    }
+  },
+  "provenance": {
+    "corpus": "Owner-picked reference films, read locally and never redistributed",
+    "experiment": "type pilots: lettering styles measured on full-resolution frames, then fitted to an open font or built as code-drawn glyphs",
+    "accessed": "2026-12-08",
+    "confidence": "measured",
+    "sampleIds": [
+      "condensed-heavy-caps-card"
+    ],
+    "measured": [
+      "card: white #FDFDFD on black; cap height 0.63-0.64 of the frame height; vertical stem 0.105 and bar 0.09 of the height; ink gap between glyphs 0.015 of the height (some pairs touch); advance 0.37 of the height; slant -0.5 degree (left lean of half a degree, left as 0); hyphen at middle height",
+      "font fit: Oswald Regular 400 (SIL OFL 1.1) set at stretch 0.785 with tracking -0.067 cap gives glyph width 0.386 of the height (measured 0.386), ink gap 0.015 and stem 0.108 (measured 0.105)"
+    ],
+    "summary": "Heavy condensed capitals on black, fitted from the measured card with Oswald; see spec.md"
+  }
+}

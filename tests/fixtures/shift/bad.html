@@ -1,0 +1,5 @@
+<!doctype html><html><head><style>body{margin:0;font:16px/1.5 sans-serif}main{padding:16px}</style></head><body>
+<div id="slot"></div>
+<main><img src="/hero.svg" alt=""><h1 id="title">Title</h1><p id="body">Body text below the hero.</p></main>
+<script>setTimeout(()=>{const b=document.createElement('div');b.id='banner';b.style.height='80px';b.textContent='Late banner';slot.append(b)},900)</script>
+</body></html>

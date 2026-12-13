@@ -141,7 +141,7 @@ const { findManifest: findDirectionLibraryManifest, verifyDirectionLibrary } = r
 const { findManifest: findBrandDesignSystemsManifest, verifyBrandDesignSystems } = require("./brand-design-systems-core.cjs");
 const { searchShadcnioComponents, verifyShadcnioComponentSnapshot } = require("./shadcnio-react-components-core.cjs");
 const { routePrismRequest, searchPrismSkills, verifyPrismSnapshot } = require("./prism-system-core.cjs");
-const { buildJobPlan, routeJob } = require("./job-route-core.cjs");
+const { buildJobPlan, routeCommand, routeJob } = require("./job-route-core.cjs");
 const { inspectHolosticker, verifyHolostickerSnapshot } = require("./holosticker-core.cjs");
 const { inspectDesignMdSource, searchDesignMdSource, verifyDesignMdSource } = require("./design-md-source-core.cjs");
 const { routeIartRequest, searchIartSkills, verifyIartSnapshot } = require("./iart-motion-skills-core.cjs");
@@ -169,12 +169,12 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands"]);
 const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -183,7 +183,7 @@ const KNOWN_OPTIONS = new Set([
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
   "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--tradeoff", "--revision", "--affects",
   "--spec", "--stills", "--ffmpeg", "--ffprobe", "--medium", "--second", "--pool", "--east-pool",
-  "--family", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
+  "--family", "--selector", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
@@ -449,8 +449,8 @@ function publicHelp() {
     "  template adapt --receipt <file> --context <file> --json",
     "  template review --plan <file> --review <file> --json",
     "  template approve --plan <file> --approval <file> --json",
-    "  template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc] [--style <id>]   (template bank: parameterised SVG layouts with slots, knobs and provenance; --style shows a style pack: font roles, layout grammar, materials, motion grammar, checks)",
-    "  template render <id> [--set slot=value ...] [--param name=value ...] [--seed <n>] [--size WxH] [--tone <image-slot>=#RRGGBB ...] -o <out.svg> [--png <out.png>] [--font-dir <dir>] [--browser] [--chrome <exe>] [--puppeteer-module <path>]   (renders and audits the output; image slots take a file path; --seed varies the rhythm knobs; --font-dir reads the style's fonts for whole-string glyph coverage; --browser, or a style that asks for it, adds the browser check; exit 2 when a check fails)",
+    "  template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc|texture] [--style <id>] [--kind layout|component]   (template bank: parameterised SVG layouts and screen components with slots, knobs and provenance; components also list their measured parts and named states; --style shows a style pack: font roles, layout grammar, materials, motion grammar, checks)",
+    "  template render <id> [--state <name>] [--set slot=value ...] [--param name=value ...] [--seed <n>] [--size WxH] [--tone <image-slot>=#RRGGBB ...] -o <out.svg> [--png <out.png>] [--font-dir <dir>] [--browser] [--chrome <exe>] [--puppeteer-module <path>]   (renders and audits the output; --state applies a named parameter preset and --param wins over it; image slots take a file path; --seed varies the rhythm knobs and seeds a component's generators; --font-dir reads the style's fonts for whole-string glyph coverage; --browser, or a style that asks for it, adds the browser check; exit 2 when a check fails)",
     "  template distill <provenance.csv> --images <dir> -o <out-dir> [--annotations <annotations.csv|labels.jsonl>] [--category A,B] [--id <style-id>] [--compare <style-id>] [--ablate] [--ffmpeg <exe>] [--chrome <exe>] [--puppeteer-module <path>]   (reference board -> style pack draft: thresholds from the reference distribution, layout archetypes with the nearest template or a skeleton, font roles from stroke contrast, report of supported rules and gaps; --compare diffs a hand-made pack; --ablate renders with and without each rule; images are never copied)",
     "  template check <file.svg|file.html> [--tone <image-slot>=#RRGGBB ...] [--browser] [--size WxH] [--chrome <exe>] [--puppeteer-module <path>]   (measured: text fit, minimum size, contrast, figure and crop zones, accent budget, alignment, rhythm; in the browser also ink overlap, off-canvas, collage over text, contrast with the text hidden and glyph coverage, for injected layers and hand-written SVG or HTML too; images in [data-layer=ground] or listed as ground in a materials composite receipt are text ground, not collage; receipt-linked composites add their checks and the character's face and hands against the text ink (safe-area-type); every finding has a fix; 0 pass, 2 fail)",
     "  doctor [--json]   (readable install and tool report; --json for machine output) | status --change-root <dir>",
@@ -459,7 +459,7 @@ function publicHelp() {
     "  resume --change-root <dir>",
     "  explain-block --change-root <dir>",
     "  package --change-root <dir> --output <file>",
-    "  route --query [--write --output]",
+    "  route --query [--write --output] | route --query --commands   (--commands: the one slash command that fits the sentence, from skill/commands; nothing is written)",
     "  fonts query --text <copy>|--text-file <file> [--style mincho|gothic|kai|fangsong|round|display|handwriting|mono] [--contrast high|low] [--weight 700] [--path <font file or dir>] [--catalog <file>] [--limit 20]   (fonts whose measured cmap covers every character; near misses list the missing ones)",
     "  fonts measure --path <font file or dir> [--text <copy>|--text-file <file>]   (cmap coverage per glyph set, weights, stroke contrast, style)",
     "  fonts refresh [--source <id> --revision <commit>|head] [--output <file>] [--discover]   (re-measure the pinned sources by HTTP range; default output is the user cache)",
@@ -483,7 +483,7 @@ function publicHelp() {
     "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>]] [--chrome <exe>]",
     "  evidence refs --project-root <dir> [--chrome <exe>] [--puppeteer-module <path>]   (numbers the built index.html's visible elements at 1440x900 and as an emulated 390x844 phone: writes evidence/refs.json and a badged evidence/refs.png, and evidence/refs-mobile.json and refs-mobile.png with m: references; each current capture is kept, never rewritten; index.html is not changed)",
     "  evidence review-page --project-root <dir>   (writes evidence/review.html: index.html with <base href=\"../\"> and a comment overlay for the owner's current section or final review; needs a current evidence/refs.json; index.html is not changed)",
-    "  verify motion|components|audio|composition|interaction|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
+    "  verify motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
     "    verify components --matrix <file> [--evidence-root <dir>] [--require-files]",
     "    verify motion --receipt <file> [--require-lifecycle]",
     "    verify audio --audio <wav|mp3|mp4> [--storyboard <storyboard.json>] [--target web|podcast|broadcast]",
@@ -491,6 +491,9 @@ function publicHelp() {
     "    verify film-storyboard --storyboard <storyboard.json>",
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
+    "    verify interrupt --url <page.html|http url> [--selector <css>] [--size 1280x800] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (each animated trigger run to the end, then reversed halfway; reports jumps (over 3x the frame speed and 4 px), snaps to the end or start, and ignored reversals, each with a fix; exit 2 when one fails)",
+    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; exit 2 when CLS is over the limit at any width)",
+    "    verify interaction --page <file.html> [--fonts <family,...>] [--stress]   (no probe file: audits the page at 1280 and 390 wide, with the worst-case content pass under --stress; fonts from --fonts or DESIGN.md)",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
     "  composition capture --composition <html> | --url <url> --output <dir> [--width 1920 --height 1080] [--seek <sec>]",
@@ -503,7 +506,7 @@ function publicHelp() {
     "  film methods --project-root <dir> --input <plan.json> [--write] [--replace]",
     "  film templates [--query <terms> | --template <id>] [--all]",
     "  film capture-timeline --composition <index.html> | --url <preview url> [--composition-id main] [--output timeline.json] [--chrome <exe>] [--puppeteer-module <path>]",
-    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--job-plan <job-plan.json>]   (one next step; film binds the Stage 0 plan, product-launch-video films need an admitted product source; exit 2 when blocked)",
+    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--tier standard|full (raise an existing project)] [--job-plan <job-plan.json>]   (one next step; --tier defaults to quick; film binds the Stage 0 plan, product-launch-video films need an admitted product source; exit 2 when blocked)",
     "  decide --root <absolute-project-root> --project-root <absolute-project-root> --stage intake|reference|extract|concept|components|description|section|sample|review|deliver --by owner|agent [--delegate <checkpoint> ...] [--keep <checkpoint> ...] [--choice n|A|B|C|mad|pv|skip|<ids>] [--verdict accept|reject] [--answer <text>] [--evidence <file>] [--anti-goal <text>] [--tradeoff <text>] [--scope object|project] [--promote <from> ...] [--revision bytes|commitment] [--affects <ids>|all|none] [--ref <reference> ...] [--mix <part>=<id> ...] [--taste <the owner's taste statement> ...]",
     "    components requires --choice <project|github|index|discover|scratch, comma-separated> and --answer <text>; scratch cannot be combined; github requires a https://github.com/<owner>/<repo> URL in --answer; discover lets the agent find open-source GitHub repositories and record each with a pinned revision and license evidence; on web, --verdict reject --answer records a decision-round correction as a rule bound to the result under review",
     "    --later [--until <ISO time with offset, e.g. 2026-10-16T09:00:00+08:00>] records that the owner will answer the current owner ask later (no other decide flag beside it): until then next returns blocked (kind owner, exit 2) with the deferred ask; it asks again after the time, when what is asked or the page it is about changes, when another ask is current, or once the owner's answer is recorded",
@@ -1463,13 +1466,48 @@ function verifyCommand(parsed, root, action) {
     const result = checkComponentMatrix(readJson(file, "component states"), { evidenceRoot, requireFiles: option(parsed, "--require-files") === true });
     return { result, exitCode: result.status === "passed" ? 0 : 2 };
   }
+  if (action === "interrupt") {
+    const url = requireOption(parsed, "--url");
+    const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
+    const args = ["--url", target];
+    for (const flag of ["--selector", "--size", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    const kernel = runKernel("capture-interrupt.cjs", args, root, { timeout: 180000 });
+    if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.results)) fail("interrupt capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
+    const { ok: _ok, ...rest } = kernel.value;
+    const result = { ...rest, schema: "design-pipeline.interrupt-report.v1" };
+    if (option(parsed, "--output")) {
+      const out = contained(root, option(parsed, "--output"), "--output", false);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    return { result, exitCode: result.status === "passed" ? 0 : 2 };
+  }
+  if (action === "shift") {
+    const url = requireOption(parsed, "--url");
+    const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
+    const args = ["--url", target];
+    for (const flag of ["--widths", "--network", "--max-cls", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    if (option(parsed, "--frames")) args.push("--frames", contained(root, option(parsed, "--frames"), "--frames", false));
+    const kernel = runKernel("capture-shift.cjs", args, root, { timeout: 300000 });
+    if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.widths)) fail("shift capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
+    const { ok: _ok, ...rest } = kernel.value;
+    const result = { ...rest, schema: "design-pipeline.shift-report.v1" };
+    if (option(parsed, "--output")) {
+      const out = contained(root, option(parsed, "--output"), "--output", false);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    }
+    return { result, exitCode: result.status === "passed" ? 0 : 2 };
+  }
   if (action === "interaction") {
     // The probe file and the destination are resolved before the kernel spawns anything: a malformed
     // probe or an --output outside --root is a contract error the caller can fix without Chrome ever
     // being involved.
-    const probeFile = artifact(parsed, root, "--probe");
-    // The workflow project whose gate this records: --project-root, else the probe file's directory.
-    const project = option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : path.dirname(probeFile);
+    const auto = option(parsed, "--page") && !option(parsed, "--probe") ? autoAuditProbe(parsed, root) : null;
+    const probeFile = auto ? auto.probe : artifact(parsed, root, "--probe");
+    // The workflow project whose gate this records: --project-root, else the page's directory for
+    // --page, else the probe file's directory.
+    const project = option(parsed, "--project-root") ? contained(root, option(parsed, "--project-root"), "--project-root") : auto ? auto.project : path.dirname(probeFile);
     if (!pathInside(project, probeFile)) fail("cli", "--probe must be inside --project-root. Fix: keep interaction.json in the project it verifies, or pass that project as --project-root", { code: "PATH_ESCAPE" });
     const outDir = contained(root, option(parsed, "--output", path.join(path.dirname(probeFile), "evidence")), "--output", false);
     const { result, resultFile, localPage, kernel } = observeInteraction(root, {
@@ -1486,6 +1524,33 @@ function verifyCommand(parsed, root, action) {
     return { result, exitCode: result.status === "passed" ? 0 : 2 };
   }
   fail("cli", `unknown verify action ${String(action)}`, { code: "UNKNOWN_COMMAND" });
+}
+
+// `verify interaction --page <file.html>` needs no hand-written probe: it writes an audit probe
+// at both default widths (plus the stress pass with --stress) next to the page, where it can be
+// rerun or extended with declarations; a hand-written probe of the same name is never overwritten.
+// The audit's font check needs the intended families: --fonts, else DESIGN.md's fontFamily tokens.
+function autoAuditProbe(parsed, root) {
+  const page = contained(root, option(parsed, "--page"), "--page");
+  if (!/\.html?$/i.test(page)) fail("cli", "--page must be a local .html file", { code: "OPTION_VALUE_INVALID" });
+  const project = path.dirname(page);
+  let fonts = option(parsed, "--fonts") ? option(parsed, "--fonts").split(",").map((f) => f.trim()).filter(Boolean) : [];
+  for (let dir = project; !fonts.length && pathInside(root, dir); dir = path.dirname(dir)) {
+    const design = path.join(dir, "DESIGN.md");
+    if (fs.existsSync(design)) fonts = [...new Set([...fs.readFileSync(design, "utf8").matchAll(/fontFamily:\s*["']?([^"',\n]+)/g)].map((m) => m[1].trim()))];
+    if (dir === root || dir === path.dirname(dir)) break;
+  }
+  if (!fonts.length) fail("cli", "the audit checks fonts against the intended families. Fix: pass --fonts <family,...>, or give DESIGN.md typography fontFamily tokens", { code: "OPTION_REQUIRED" });
+  const probe = path.join(project, `interaction.${path.basename(page).replace(/\.html?$/i, "")}.json`);
+  if (fs.existsSync(probe) && !String(readJson(probe, "interaction probe").id || "").startsWith("auto-")) fail("cli", `${path.basename(probe)} already exists and was written by hand. Fix: run it with --probe ${path.basename(probe)}`, { code: "OUTPUT_COLLISION" });
+  const doc = {
+    schema: "design-pipeline.interaction-probe.v1",
+    id: `auto-${path.basename(page)}`,
+    url: path.relative(path.dirname(probe), page).split(path.sep).join("/"),
+    probes: [{ id: "page", kind: "audit", viewports: [{ width: 1280, height: 800 }, { width: 390, height: 844 }], thresholds: { fonts }, ...(option(parsed, "--stress") ? { stress: {} } : {}) }],
+  };
+  fs.writeFileSync(probe, `${JSON.stringify(doc, null, 2)}\n`);
+  return { probe, project };
 }
 
 function patternCommand(parsed, root, action) {
@@ -2193,6 +2258,10 @@ function prismCommand(parsed, action) {
 const FILM_JOB_FORMS = new Set(["product-launch-video", "motion-graphics-video"]);
 
 function jobRouteCommand(parsed, root) {
+  if (option(parsed, "--commands") === true) {
+    const result = routeCommand({ query: requireOption(parsed, "--query") });
+    return { result, exitCode: result.status === "ready" ? 0 : 2 };
+  }
   const registryPath = option(parsed, "--registry");
   const result = routeJob({
     query: requireOption(parsed, "--query"),
@@ -2213,7 +2282,7 @@ function jobRouteCommand(parsed, root) {
         command: "next",
         action: "bind-film",
         argv: [process.execPath, cli, "next", "--root", root, "--project-root", root, "--deliverable", "film", "--job-plan", planRel],
-        note: `Add --tier quick|standard|full to choose the size (omitted, --tier defaults to standard). An existing film project rebinds with \`${cliCommand()} next --root ${shellPath(root)} --project-root ${shellPath(root)} --job-plan ${shellPath(planRel)}\`. Follow the action next returns; binding the plan grants no visual acceptance.`,
+        note: `Add --tier quick|standard|full to choose the size (omitted, a film with a bound plan is standard and anything else starts quick; raise it later with next --tier standard|full, decisions kept). An existing film project rebinds with \`${cliCommand()} next --root ${shellPath(root)} --project-root ${shellPath(root)} --job-plan ${shellPath(planRel)}\`. Follow the action next returns; binding the plan grants no visual acceptance.`,
       };
     } else {
       const [choicesPath, requestPath] = ["stack-input.json", "toolchain-request.json"].map((name) => {
@@ -2701,7 +2770,7 @@ function templateStyleWantsBrowser(svgText) {
 function templateBankCommand(parsed, root, action, operand) {
   if (action === "list") {
     if (operand) fail("cli", "template list takes no positional argument", { code: "UNKNOWN_ARGUMENT" });
-    return { result: templateBankCall(() => templateBank.listTemplates({ family: option(parsed, "--family"), style: option(parsed, "--style") })), exitCode: 0 };
+    return { result: templateBankCall(() => templateBank.listTemplates({ family: option(parsed, "--family"), style: option(parsed, "--style"), kind: option(parsed, "--kind") })), exitCode: 0 };
   }
   const browserFlag = option(parsed, "--browser") === true;
   if (action === "check") {
@@ -2754,7 +2823,7 @@ function templateBankCommand(parsed, root, action, operand) {
     }
   }
   const fontDir = option(parsed, "--font-dir") === null ? null : contained(root, option(parsed, "--font-dir"), "--font-dir");
-  const rendered = templateBankCall(() => templateBank.render(operand, { set, params: keyValues(parsed, "--param"), size: option(parsed, "--size"), seed: seedRaw === null ? null : Number(seedRaw), fontDir, layerSources }));
+  const rendered = templateBankCall(() => templateBank.render(operand, { set, params: keyValues(parsed, "--param"), state: option(parsed, "--state"), size: option(parsed, "--size"), seed: seedRaw === null ? null : Number(seedRaw), fontDir, layerSources }));
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, rendered.svg);
   const wantBrowser = browserFlag || templateBank.loadStyle(rendered.style).checks.browserOnRender === true;
@@ -2769,7 +2838,7 @@ function templateBankCommand(parsed, root, action, operand) {
   return {
     result: {
       status: report.status === "passed" ? "rendered" : "rendered-with-findings",
-      template: rendered.template, style: rendered.style, size: rendered.size, output, ...(png ? { png } : {}),
+      template: rendered.template, style: rendered.style, size: rendered.size, ...(rendered.state ? { state: rendered.state } : {}), output, ...(png ? { png } : {}),
       ...(seedRaw === null ? {} : { seed: Number(seedRaw), varied: Object.fromEntries(rendered.varied.map((name) => [name, rendered.params[name]])) }),
       ...(rendered.fontSwitches.length ? { fontSwitches: rendered.fontSwitches } : {}),
       ...(rendered.edl ? { edl: rendered.edl } : {}),
@@ -3412,6 +3481,7 @@ const COMMANDS = {
       const project = contained(root, option(parsed, "--project-root", "."), "--project-root");
       if (option(parsed, "--deliverable")) workflow.initState(project, { deliverable: option(parsed, "--deliverable"), tier: option(parsed, "--tier"), mode: option(parsed, "--mode"), director: option(parsed, "--director"), assistedBy: option(parsed, "--assisted-by"), replace: option(parsed, "--replace") === true, jobPlan: option(parsed, "--job-plan") || undefined });
       else if (option(parsed, "--job-plan")) workflow.bindStateJobPlan(project, option(parsed, "--job-plan"));
+      if (!option(parsed, "--deliverable") && option(parsed, "--tier")) workflow.raiseTier(project, option(parsed, "--tier"));
       const result = workflow.nextAction(project);
       return { result, exitCode: result.type === "blocked" ? 2 : 0 };
     },

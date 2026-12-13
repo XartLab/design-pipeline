@@ -11,16 +11,40 @@ The CLI is `node "<skill-root>/scripts/designer-pipeline.cjs"` (below: `designer
 it from the user's project, or pass `--root <project>` for project files. Skill scripts and
 resources stay relative to `<skill-root>` regardless of the working directory.
 
+## When invoked with no request
+
+If the skill is loaded with nothing to do yet, reply in the user's language with one line on what it
+makes and three example asks (one answer, one supporting tool, one deliverable), then wait. Run no
+command.
+
+## Start light, move up on need
+
+Take the lowest rung that delivers what was asked. Climb only when the work shows the need, and say
+in one line why. On first use in a project (no `.design-pipeline/state.json`) run nothing heavier
+than the rung needs: no `doctor`, browser install, bundle download, OpenSpec change or full
+reference read up front. Run `doctor` only when a command reports a missing tool.
+
+| Rung | The ask | What runs | Move up when |
+| --- | --- | --- | --- |
+| 0 Answer | A question or a critique of a snippet ("which curve for this dropdown?") | one guide section: `designer-pipeline skill --reference <name> --section <heading>` | the user wants it built |
+| 1 One tool | One supporting job: a drawing, fitted text, a template render, a comparison | the matching `tools/README.md` row or `template render` | it becomes a deliverable to review |
+| 2 Quick | One component, motion, shot or fix to deliver | `next --deliverable <kind>` (tier omitted = `quick`) | the owner wants directions, a design system or a review round |
+| 3 Standard | One whole page, screen set, film or edit | `next --tier standard`: keeps every decision already made | the work is shared, multi-part or needs a spec |
+| 4 Full | Large shared work | `next --tier full`: adds the OpenSpec change | |
+
+A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over. A raise keeps every record but reopens the stages the new tier adds and all after them until they are recorded again; a ui or web project raised to full also needs an `openspec/changes/<id>/` directory.
+Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
+
 ## Route the task
 
 Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |
 | --- | --- | --- |
-| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
+| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` (starts at rung 2, quick) | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | The user gave a reference page or screenshot to follow | `designer-pipeline next --project-root <project> --deliverable web\|ui --mode replicate` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | One supporting job: drawing, image placement, text fitting, comparison, motion maps | `tools/README.md` | one selected guide → its implementation/example |
-| Cover, key visual, title card, banner, UI panel or title-card cut from a style pack template | `references/template-bank.md` | `template list [--style]` → `template render <id>` (checked on render; `template check --browser` for any SVG or HTML) |
+| Cover, key visual, title card, banner, UI panel or title-card cut from a style pack template; a screen component (texture, HUD ring) to layer into one | `references/template-bank.md` | `template list [--style] [--kind component]` → `template render <id> [--state <name>]` (checked on render; `template check --browser` for any SVG or HTML) |
 | Product UI (dashboard, settings, form, table, modal) where the brief names tactile-design or asks for a tactile, layered, quiet look | `references/tactile-product-ui.md` | opt-in direction: project `DESIGN.md` governs → decision order → parent-borrowed surfaces → remap tokens → `verify interaction` |
 | Poster, information sheet or archive card about a real subject in an industrial document style ("a poster about the Tay Bridge collapse", 圭表测影信息图, Arknights / Endfield, 舟工业, 工业 VI) | `references/industrial-document-sheets.md` | at most four questions → document test → dialect → density → sheet kit spec, hand-built sheet or an `arknights-endfield` template → `template check --browser` |
 | A new house style from a set of reference images (style pack draft) | `references/template-bank.md` | `template distill <provenance.csv> --images <dir> -o <dir>` (measured thresholds, archetypes, font roles, gaps; `--compare`, `--ablate`) |
@@ -32,6 +56,7 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 | CSS authoring or review in any stack | `references/good-css.md` | its matched source entries |
 | An existing surface to critique, polish, distill (too much on it) or make quieter (too loud) | `references/refine-intents.md` | the one section `route` names → the existing review record in `qa.md` |
 | UI polish, accessibility, motion principles, shadcn/ui, browser driving | `references/ui-craft-sources.md` | a source only when a rule needs it |
+| Judge a command's result against Emil Kowalski's own skill or cheatsheets (the taste reference of its counterpart) | `references/emil-skills.md` | the row the command names → its `UPSTREAM-SKILL.md` |
 | Capture a reference's taste as a canvas, a component or idea canvas, device frames, a product photo or film of software, a UI improvement plan, `DESIGN.md` from a repository or URL | `references/ibelick-skills.md` | the one matching row → its `UPSTREAM-SKILL.md` |
 | Web treatment, section briefs, review rules W1-W7 | `references/web-direction.md` | `references/workflow-web.md` |
 | Animation decisions | `references/animation-thinking.md` | see [Animation](#animation) |
@@ -67,6 +92,8 @@ showing a draft. A returned `blocked` action (exit 2) names what is missing in `
 `instruction`; ask the user for it and never work around it.
 
 For a new complete deliverable, choose its kind and tier from the request; let the user override.
+Omitted, the tier is `quick` (a film with a bound Stage 0 plan is `standard`); raise it with
+`next --tier standard|full` when the work needs more.
 Use `--mode replicate` when reproducing a supplied reference: for ui and web, `next` first has you
 extract the reference into DESIGN.md and MOTION.md (and the design-system package), checks them
 itself, and asks the owner to confirm what is borrowed before anything is built. `quick` covers one

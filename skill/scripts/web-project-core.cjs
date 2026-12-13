@@ -63,6 +63,8 @@ const UI_SETUP = {
   "base-ui": () => "npm install @base-ui-components/react",
   "ark-ui": (framework) => `npm install @ark-ui/${framework}`,
   "react-aria": () => "npm install react-aria-components",
+  primereact: () => "npm install primereact",
+  flowbite: () => "npm install flowbite",
 };
 
 function validateDecision(decision) {
@@ -109,6 +111,7 @@ function indexHtml(entry, title) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <!-- data-section 标记留在静态外壳里，框架渲染不会吞掉它；每个 section 一个元素。 -->

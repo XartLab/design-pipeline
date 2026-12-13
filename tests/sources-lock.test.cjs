@@ -433,3 +433,75 @@ test("--only selects an npm source that has no repository or bundle", (t) => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).devDependencies["@acme/tool"], "1.2.0");
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "sources.lock.json"), "utf8")).sources[0].version, "1.2.0");
 });
+
+// An adapted reference of the widgets repository whose JSON is generated from upstream files.
+const NOTES_IMPORTER = `"use strict";
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const checkout = process.argv[2];
+if (fs.existsSync(path.join(checkout, "BREAK"))) { process.stderr.write("upstream notes are malformed\\n"); process.exit(1); }
+const revision = execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const pinned = fs.existsSync(path.join(checkout, "STALE")) ? fs.readFileSync(path.join(checkout, "STALE"), "utf8").trim() : revision;
+const notes = { source: { repo: "https://github.com/acme/widgets", revision: pinned }, a: fs.readFileSync(path.join(checkout, "docs/a.md"), "utf8") };
+fs.writeFileSync(path.join(__dirname, "../skill/references/notes.json"), JSON.stringify(notes, null, 2) + "\\n");
+process.stdout.write("notes " + revision.slice(0, 7) + "\\n");
+`;
+
+function adaptedFixture(t) {
+  const site = fixture(t);
+  const crypto = require("node:crypto");
+  const hash = crypto.createHash("sha256").update("first\n", "utf8").digest("hex");
+  fs.writeFileSync(path.join(site.root, "scripts/import-notes.cjs"), NOTES_IMPORTER);
+  fs.writeFileSync(path.join(site.root, "skill/references/notes.md"), `---\nurl: https://github.com/acme/widgets/blob/${site.first}/docs/a.md\nreviewedRevision: ${site.first}\nreviewedContentHash: ${hash}\ncontentHashScope: single-source UTF-8 bytes at reviewedRevision\nreviewedAt: 2026-10-02\n---\n`);
+  const imported = run(process.execPath, [path.join(site.root, "scripts/import-notes.cjs"), site.upstream], site.root);
+  assert.equal(imported.status, 0, imported.stderr);
+  const lock = JSON.parse(site.read("sources.lock.json"));
+  lock.sources.push({ id: "widgets-notes", kind: "adapted-reference", repo: "https://github.com/acme/widgets", revision: site.first, committedAt: "2026-10-01T00:00:00Z", reviewedAt: "2026-10-02", documents: ["skill/references/notes.md"], importer: ["scripts/import-notes.cjs", "{source}"], outputs: ["skill/references/notes.json"] });
+  fs.writeFileSync(path.join(site.root, "sources.lock.json"), `${JSON.stringify(lock, null, 2)}\n`);
+  git(site.root, ["add", "--all"]);
+  git(site.root, ["commit", "--quiet", "-m", "notes"]);
+  assert.deepEqual(checkAgreement(site.root), []);
+  return site;
+}
+
+test("sources:update regenerates an adapted reference's data at the new revision instead of relabelling it", (t) => {
+  const site = adaptedFixture(t);
+  site.write("docs/a.md", "second\n");
+  const second = site.commit("second", "2026-11-01T00:00:00Z");
+  const result = site.update();
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(JSON.parse(result.stdout).bumped.some((item) => item.source === "widgets-notes" && item.importer === `notes ${second.slice(0, 7)}`));
+  const notes = JSON.parse(site.read("skill/references/notes.json"));
+  assert.deepEqual([notes.source.revision, notes.a], [second, "second\n"]);
+  assert.equal(JSON.parse(site.read("sources.lock.json")).sources.find((entry) => entry.id === "widgets-notes").revision, second);
+  assert.deepEqual(checkAgreement(site.root), []);
+});
+
+test("an adapted-reference importer that fails or pins another revision leaves its data, the bundle and the lock as they were", (t) => {
+  const site = adaptedFixture(t);
+  const snapshot = () => ({ lock: site.read("sources.lock.json"), notes: site.read("skill/references/notes.json"), manifest: site.read("skill/vendor/widgets/manifest.json") });
+  const before = snapshot();
+  site.write("docs/a.md", "second\n");
+  site.write("BREAK", "\n");
+  site.commit("broken notes", "2026-11-01T00:00:00Z");
+  const broken = site.update();
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /scripts\/import-notes\.cjs failed: upstream notes are malformed/);
+  assert.deepEqual(snapshot(), before);
+  fs.rmSync(path.join(site.upstream, "BREAK"));
+  site.write("STALE", `${site.first}\n`);
+  site.commit("stale notes", "2026-11-02T00:00:00Z");
+  const stale = site.update();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /import-notes\.cjs output disagrees with the lock: skill\/references\/notes\.json: json \S+ pins [0-9a-f]{12}, not [0-9a-f]{12}/);
+  assert.deepEqual(snapshot(), before);
+});
+
+test("an adapted-reference importer reads {source} and names its outputs", () => {
+  const base = { id: "docs", kind: "adapted-reference", repo: "https://github.com/acme/docs", revision: "a".repeat(40), committedAt: "2026-10-01T00:00:00Z", documents: ["x.md"] };
+  const issues = (extra) => validateLock({ schema: "design-pipeline.sources-lock.v1", policy: "track-upstream-head", sources: [{ ...base, ...extra }] });
+  assert.ok(issues({ importer: ["scripts/import-docs.cjs"], outputs: ["a.json"] }).some((issue) => /importer is scripts\/import-\*\.cjs reading \{source\}/.test(issue)));
+  assert.ok(issues({ importer: ["scripts/import-docs.cjs", "{source}"] }).some((issue) => /lists the files it writes as outputs/.test(issue)));
+  assert.deepEqual(issues({ importer: ["scripts/import-docs.cjs", "{source}"], outputs: ["a.json"] }).filter((issue) => /importer|outputs/.test(issue)), []);
+});

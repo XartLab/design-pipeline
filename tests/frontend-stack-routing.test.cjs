@@ -14,7 +14,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(references, "../vendor/men
 test("registry internalizes every requested styling, UI, preset, and skill source", () => {
   validateRegistry(registry);
   assert.equal(registry.styling.length, 5);
-  assert.equal(registry.uiLibraries.length, 15);
+  assert.equal(registry.uiLibraries.length, 17);
   assert.deepEqual(Object.keys(registry.shadcn.defaults), registry.shadcn.styles);
   assert.equal(skills.count, manifest.skills.length);
   assert.equal(Object.values(skills.categories).flat().length, manifest.skills.length);
@@ -142,4 +142,20 @@ test("Reflex is governed and incompatible React UI libraries still block", () =>
   }, registry, skills);
   assert.equal(blocked.status, "blocked");
   assert.ok(blocked.blockers.some((item) => item.includes("does not support reflex")));
+});
+
+test("PrimeReact is a React-only library with no required styling, Flowbite is framework-neutral and needs Tailwind CSS", () => {
+  const request = (framework, styling, uiLibrary) => resolveFrontendStack({
+    schema: "design-pipeline.frontend-stack-request.v1", framework, brief: "Dashboard", requested: { styling, uiLibrary },
+  }, registry, skills);
+  assert.equal(request("react", "scss", "primereact").status, "ready");
+  assert.equal(request("react", "scss", "prime-react").selected.uiLibrary.id, "primereact", "an alias resolves to its id");
+  assert.ok(request("vue", "scss", "primereact").blockers.some((item) => item.includes("primereact does not support vue")));
+  for (const framework of ["react", "vue", "svelte"]) assert.equal(request(framework, "tailwindcss", "flowbite").status, "ready", framework);
+  assert.ok(request("react", "scss", "flowbite").blockers.some((item) => item.includes("flowbite requires tailwindcss")));
+  for (const id of ["primereact", "flowbite"]) {
+    const entry = registry.uiLibraries.find((library) => library.id === id);
+    assert.equal(entry.license, "MIT", id);
+    assert.match(entry.source, /^https:\/\/github\.com\//, id);
+  }
 });

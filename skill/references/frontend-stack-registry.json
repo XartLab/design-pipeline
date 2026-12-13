@@ -23,6 +23,8 @@
     { "id": "ant-design", "aliases": ["antd"], "label": "Ant Design", "frameworks": ["react"], "externalStyleEngine": "css-in-js", "license": "MIT", "sourceId": "ant-design/ant-design", "source": "https://github.com/ant-design/ant-design" },
     { "id": "base-ui", "aliases": ["baseui"], "label": "Base UI", "frameworks": ["react"], "license": "MIT", "sourceId": "mui/base-ui", "source": "https://github.com/mui/base-ui" },
     { "id": "ark-ui", "aliases": ["arkui"], "label": "Ark UI", "frameworks": ["react", "solid", "vue", "svelte"], "license": "MIT", "sourceId": "chakra-ui/ark", "source": "https://github.com/chakra-ui/ark" },
+    { "id": "primereact", "aliases": ["prime-react", "primefaces"], "label": "PrimeReact", "frameworks": ["react"], "license": "MIT", "sourceId": "primefaces/primereact", "source": "https://github.com/primefaces/primereact" },
+    { "id": "flowbite", "aliases": [], "label": "Flowbite", "frameworks": ["agnostic"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "themesberg/flowbite", "source": "https://github.com/themesberg/flowbite" },
     { "id": "react-aria", "aliases": ["reactaria"], "label": "React Aria", "frameworks": ["react"], "license": "Apache-2.0", "sourceId": "adobe/react-spectrum", "source": "https://github.com/adobe/react-spectrum" },
     { "id": "none", "aliases": [], "label": "None", "frameworks": ["agnostic"], "license": "project", "sourceId": "project-components", "source": "project-owned" }
   ],

@@ -36,8 +36,9 @@ rule with its local target.
   works in the project's existing styling system and adds a design dependency only when the user
   asks or the repository already uses it. "Never modify letter-spacing" is not adopted either:
   tracking follows size in the bundled `better-typography` text and stays at `0` for CJK body text.
-- `fixing-metadata`: the project has no metadata rules yet beyond `lang` and `theme-color`. The
-  remaining rows are `pending` until the metadata check is added.
+- `fixing-metadata`: `audit.page-metadata` (title, duplicate tags, plain-text description, JSON-LD
+  syntax, icon link) runs on every page and `audit.share-card` (`declare.metadata.shareable`) measures
+  the social card; the rules a rendered head cannot show are review row `UC-45`.
 - `fixing-motion-performance`: the property tiers, `will-change`, inherited custom properties and
   blur limits are in [animation-opportunity-and-review.md](animation-opportunity-and-review.md#5-compositor-cost)
   and [ui-transition-rules.md](ui-transition-rules.md). `audit.motion-properties` measures

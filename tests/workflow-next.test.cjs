@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { decide, decideVisualTask: actualDecideVisualTask, diligence, initState, nextAction, nextVisualTask, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
+const { decide, decideVisualTask: actualDecideVisualTask, diligence, initState, nextAction, nextVisualTask, raiseTier, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
 const { advanceChange, createInitialState, inspectConsistency, writeNewChange } = require("../skill/scripts/pipeline-state-core.cjs");
 const { createArtifactMetadata } = require("../skill/scripts/artifact-core.cjs");
 const { canonicalJson, sha256 } = require("../skill/scripts/contract-utils.cjs");
@@ -1381,10 +1381,121 @@ test("art director mode routes the concept and review asks to the director", () 
 test("state is validated and not silently replaced", () => {
   const dir = tmp();
   initState(dir, { deliverable: "film" });
-  assert.equal(readState(dir).tier, "standard");
+  assert.equal(readState(dir).tier, "quick", "an omitted tier starts light");
   assert.throws(() => initState(dir, { deliverable: "film" }), /--replace/);
   assert.throws(() => initState(dir, { deliverable: "podcast", replace: true }), /allowed: film, edit, web, ui/);
   assert.throws(() => decide(tmp(), { stage: "intake", answer: "x" }), /no project state/);
+});
+
+test("a quick project moves up a tier, keeps its decisions and never moves down", () => {
+  const dir = tmp();
+  initState(dir, { deliverable: "web" });
+  assert.equal(readState(dir).tier, "quick");
+  const quickStage = nextAction(dir).stage;
+  raiseTier(dir, "standard");
+  const raised = readState(dir);
+  assert.equal(raised.tier, "standard");
+  assert.deepEqual(raised.raised.map(row => [row.from, row.to]), [["quick", "standard"]]);
+  assert.equal(nextAction(dir).tier, "standard");
+  assert.notEqual(nextAction(dir).stage, undefined, `stage after raise (was ${quickStage})`);
+  assert.equal(raiseTier(dir, "standard").tier, "standard", "same tier is a no-op");
+  assert.throws(() => raiseTier(dir, "quick"), /never moves down/);
+  assert.throws(() => raiseTier(tmp(), "full"), /no project state/);
+});
+
+const settle = () => { const end = Date.now() + 30; while (Date.now() < end); }; // Records and the raise are ordered by the clock.
+
+test("a raise reopens the added stages and everything after them; their old evidence is kept, not trusted", () => {
+  const dir = tmp();
+  initState(dir, { deliverable: "edit", tier: "quick" });
+  touch(dir, "sources/clip.mp4");
+  touch(dir, "edit/analysis.json", "{}");
+  touch(dir, "edit.json", '{"style":"mad"}');
+  touch(dir, "renders/edit.mp4");
+  recordGate(dir, "edit", "passed");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  assert.equal(nextAction(dir).type, "done");
+  settle();
+  raiseTier(dir, "standard");
+  settle();
+  const row = readState(dir).raised.at(-1);
+  assert.deepEqual(row.added, ["intake", "style", "deliver"]);
+  assert.deepEqual(row.reopened, ["intake", "analyze", "style", "cut", "render", "check", "review", "deliver"]);
+  assert.equal(readState(dir).decisions.drafts.length, 1, "the earlier records stay");
+  assert.equal(nextAction(dir).stage, "intake");
+  assert.deepEqual(nextAction(dir).reopened.to, "standard");
+  decide(dir, { by: "owner", stage: "intake", answer: "default" });
+  assert.equal(nextAction(dir).stage, "analyze", "the analysis predates the raise");
+  touch(dir, "edit/analysis.json", "{}");
+  assert.equal(nextAction(dir).stage, "style");
+  decide(dir, { by: "owner", stage: "concept", choice: "pv" });
+  const cut = nextAction(dir);
+  assert.equal(cut.stage, "cut", "a different preset reopens the cut, not delivery");
+  assert.match(cut.command, /film-edit auto .*--style pv .*--replace/);
+  assert.equal(fs.readFileSync(path.join(dir, "edit.json"), "utf8"), '{"style":"mad"}', "the earlier cut is kept until it is redone");
+  touch(dir, "edit.json", '{"style":"pv"}');
+  assert.equal(nextAction(dir).stage, "render");
+  touch(dir, "renders/edit.mp4", "pv render");
+  assert.equal(nextAction(dir).stage, "check");
+  recordGate(dir, "edit", "passed");
+  assert.equal(nextAction(dir).stage, "review", "the accepted review predates the raise");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  assert.equal(nextAction(dir).stage, "deliver");
+  decide(dir, { by: "agent", stage: "deliver", answer: "renders/edit.mp4" });
+  assert.equal(nextAction(dir).type, "done");
+});
+
+test("a raise that adds no stage reopens none; a project never raised is unchanged", () => {
+  const dir = checkedWorkflowFixture("film", "standard");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "agent", stage: "deliver", answer: "out.mp4" });
+  assert.equal(nextAction(dir).type, "done");
+  settle();
+  raiseTier(dir, "full");
+  assert.deepEqual(readState(dir).raised.at(-1).reopened, []);
+  assert.equal(nextAction(dir).type, "done", "film has no OpenSpec step to surface");
+});
+
+test("raising completed ui work to full asks for the OpenSpec change before it is done", () => {
+  const deliver = (dir) => {
+    decide(dir, { by: "owner", stage: "intake", answer: "default" });
+    decide(dir, { by: "owner", stage: "intake", verdict: "accept", answer: "Need: a settings page.\nAudience: admins.\nScene: desktop.\nTone: calm.\nUnstated: nothing risky.\nI'll make several real directions for you to see." });
+    fs.writeFileSync(path.join(dir, "direction-preview.json"), JSON.stringify({ schema: "design-pipeline.direction-preview.v1", changeId: path.basename(dir), applicability: { status: "waived", reason: "established-surface" }, comparison: null, directions: [], decision: { status: "waived", selectedDirectionId: null, rationale: "The surface already has its direction." } }));
+    decide(dir, { by: "owner", stage: "concept", choice: "waived", answer: "Keep the existing look" });
+    decide(dir, { by: "agent", stage: "deliver", answer: "settings page in index.html, checked" });
+    decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  };
+  const standard = tmp();
+  initState(standard, { deliverable: "ui", tier: "standard" });
+  deliver(standard);
+  assert.equal(nextAction(standard).type, "done");
+  settle();
+  raiseTier(standard, "full");
+  const open = nextAction(standard);
+  assert.equal(open.type, "run");
+  assert.equal(open.stage, "work", "the delivery does not finish the full tier's work");
+  assert.match(open.instruction, /OpenSpec change under openspec\/changes\/<id>\//);
+  assert.equal(readState(standard).decisions.delivered, "settings page in index.html, checked", "the delivery record stays");
+  fs.mkdirSync(path.join(standard, "openspec", "changes", "archive"), { recursive: true });
+  assert.equal(nextAction(standard).stage, "work", "the archive folder is not a change");
+  fs.mkdirSync(path.join(standard, "openspec", "changes", "settings-page"), { recursive: true });
+  assert.equal(nextAction(standard).type, "done");
+  const never = tmp();
+  initState(never, { deliverable: "ui", tier: "full" });
+  deliver(never);
+  assert.equal(nextAction(never).type, "done", "a project never raised keeps its behaviour");
+});
+
+test("every stage of every deliverable can be recorded again after a raise", () => {
+  const roles = require("../skill/scripts/workflows/roles.cjs");
+  const { stages: filmStages } = require("../skill/scripts/workflows/film.cjs");
+  const { stages: editStages } = require("../skill/scripts/workflows/edit.cjs");
+  const forms = [[{}, "film"], [{ jobPlan: { deliverableForm: require("../skill/scripts/film-core.cjs").PRODUCT_PROMO_FORM } }, "film"], [{}, "edit"], [{}, "web"]];
+  for (const [extra, deliverable] of forms) for (const tier of ["quick", "standard", "full"]) for (const mode of ["brief", "replicate"]) {
+    const state = { deliverable, tier, mode, decisions: {}, gates: {}, ...extra };
+    const stages = { film: filmStages, edit: editStages, web: webStages }[deliverable](state);
+    for (const stage of stages) assert.ok(stage.gate || stage.evidence || roles.checkpointOf(state, stage.id), `${deliverable}/${tier}/${mode} ${stage.id} has no record that can follow a raise`);
+  }
 });
 
 test("CLI next and decide drive the workflow and gates report back", () => {
@@ -1588,7 +1699,7 @@ test("real browser verification binds the page it opened rather than another wor
     initState(dir, { deliverable: "web", tier: "quick" });
     toComponents(dir);
     prepareWebComponents(dir);
-    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
+    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><head><title>Page binding</title><link rel="icon" href="data:,"></head><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
     touch(dir, "index.html", html);
     touch(dir, "other.html", html);
     // A real static click records the visited surface; this does not claim a motion response. The

@@ -1,0 +1,67 @@
+"use strict";
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+const { build } = require("../scripts/build-commands.cjs");
+
+const dir = path.join(__dirname, "..", "skill", "commands");
+const { commands, parity } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
+
+test("generated command files match commands.json", () => {
+  assert.deepEqual(build(true), []);
+});
+
+test("every command has a unique kebab-case name, a summary, an output and a kind; built ones have steps", () => {
+  const names = new Set();
+  for (const c of commands) {
+    assert.match(c.name, /^[a-z]+(-[a-z]+)*$/);
+    assert.ok(!names.has(c.name), `duplicate ${c.name}`);
+    names.add(c.name);
+    assert.ok(c.summary && c.output, c.name);
+    assert.ok(["computed", "judged", "computed+judged"].includes(c.kind), c.name);
+    if (c.status !== "planned") assert.ok(Array.isArray(c.steps) && c.steps.length > 0, c.name);
+  }
+});
+
+test("steps name only references that exist", () => {
+  const refs = new Set(fs.readdirSync(path.join(__dirname, "..", "skill", "references")).map((f) => f.replace(/\.md$/, "")));
+  for (const c of commands) for (const s of c.steps || []) for (const m of s.matchAll(/--reference ([\w-]+)/g)) assert.ok(refs.has(m[1]), `${c.name}: ${m[1]}`);
+});
+
+test("every skill of the parity source has exactly one counterpart here or a named home elsewhere", () => {
+  const owners = new Map();
+  for (const c of commands) for (const skill of c.counterparts || []) {
+    assert.ok(parity.skills.includes(skill), `${c.name}: ${skill} is not in parity.skills`);
+    assert.ok(!owners.has(skill), `${skill} is claimed by ${owners.get(skill)} and ${c.name}`);
+    owners.set(skill, c.name);
+  }
+  const missing = parity.skills.filter((skill) => !owners.has(skill) && !parity.elsewhere[skill]);
+  assert.deepEqual(missing, [], "skills without a counterpart");
+  assert.equal(new Set(parity.skills).size, parity.skills.length);
+});
+
+test("a built counterpart says what it delivers and how it was proven", () => {
+  for (const c of commands.filter((item) => item.status !== "planned")) {
+    assert.notEqual(c.output, "TBD", c.name);
+    assert.ok(typeof c.ablation === "string" && c.ablation.length > 0, `${c.name} records its ablation, "not yet" included`);
+  }
+});
+
+test("a guide is read by its headings: every --reference in a step lists or reads a section", () => {
+  for (const c of commands) for (const step of c.steps || []) for (const span of step.match(/`[^`]*--reference [^`]*`/g) || []) {
+    assert.match(span, /--list|--section/, `${c.name}: ${span} needs --list or --section (the CLI rejects a bare --reference)`);
+  }
+});
+
+test("a command whose counterpart is one of Emil Kowalski's public skills names that skill as its taste reference", () => {
+  const bundled = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name));
+  for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {
+    assert.ok(c.steps.some((step) => step.includes(`vendor/emil-skills/upstream/skills/${skill}/UPSTREAM-SKILL.md`)), `${c.name} does not read ${skill}`);
+  }
+});
+
+test("every skill in the vendored emil-skills bundle is in the parity list", () => {
+  const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name);
+  assert.deepEqual(bundled.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart");
+});

@@ -4,7 +4,7 @@
   "source": {
     "id": "emilkowalski-animation-review",
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+    "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
     "path": "skills/animation-vocabulary/SKILL.md",
     "license": "MIT"
   },
@@ -189,7 +189,7 @@
           "tx-random-tilt-scale-in"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0",
           "references/animate-ui.md#entrances-and-scroll-reveals"
         ]
       }
@@ -234,7 +234,7 @@
           "e-outback"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
         ]
       }
     },
@@ -280,7 +280,7 @@
           "width-reveal"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation"
         ]
       }
     },
@@ -321,8 +321,8 @@
         ],
         "guides": [
           "references/ui-transition-rules.md#tr-04--entrance-and-exit-have-one-coordination-owner",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#animate-enter-states-with-starting-style",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#asymmetric-enterexit-timing",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#animate-enter-states-with-starting-style",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#asymmetric-enterexit-timing",
           "references/animate-ui.md#drop-in-primitives"
         ]
       }
@@ -358,7 +358,7 @@
           "waypoint-hop"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-css-transitions-over-keyframes-for-interruptible-ui"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-css-transitions-over-keyframes-for-interruptible-ui"
         ]
       }
     },
@@ -438,7 +438,7 @@
           "catalog-ui-navigation-staggered-reveal"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations",
           "references/animate-ui.md#entrances-and-scroll-reveals"
         ]
       }
@@ -548,7 +548,7 @@
         ],
         "guides": [
           "references/ui-transition-rules.md#tr-05--project-timing-and-easing-govern-the-whole-change",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#4-how-fast-should-it-be"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#4-how-fast-should-it-be"
         ]
       }
     },
@@ -652,7 +652,7 @@
           "smooth-arrival"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#translatey-with-percentages"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#translatey-with-percentages"
         ]
       }
     },
@@ -694,7 +694,7 @@
           "center-punch"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#scale-scales-children-too"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#scale-scales-children-too"
         ]
       }
     },
@@ -810,7 +810,7 @@
           "catalog-ui-navigation-card-flip"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth",
           "references/animate-ui.md#pointer-effects"
         ]
       }
@@ -850,7 +850,7 @@
           "tx-layered-depth"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3d-transforms-for-depth"
         ]
       }
     },
@@ -883,7 +883,7 @@
           "rotate-reveal"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#transform-origin",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#transform-origin",
           "references/ui-transition-rules.md#tr-03--geometry-is-coherent-at-the-handoff"
         ]
       }
@@ -928,7 +928,7 @@
           "catalog-ui-control-bubble-expand"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#make-popovers-origin-aware",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#make-popovers-origin-aware",
           "references/ui-transition-rules.md#tr-03--geometry-is-coherent-at-the-handoff",
           "references/animate-ui.md#drop-in-primitives"
         ]
@@ -1205,7 +1205,7 @@
           "tx-expand-truncated"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-opacity--height-combination",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-opacity--height-combination",
           "references/animate-ui.md#drop-in-primitives"
         ]
       }
@@ -1282,7 +1282,7 @@
           "tx-view-timeline-words"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#image-reveals-on-scroll",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#image-reveals-on-scroll",
           "references/animate-ui.md#entrances-and-scroll-reveals"
         ]
       }
@@ -1486,7 +1486,7 @@
         ],
         "guides": [
           "references/mobile-web.md#8-hover-only-affordances",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states"
         ]
       }
     },
@@ -1532,7 +1532,7 @@
           "catalog-ui-button-push-3d"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#buttons-must-feel-responsive",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#buttons-must-feel-responsive",
           "references/mobile-web.md#4-tap-latency-and-touch-action",
           "references/animate-ui.md#press-and-button-feedback"
         ]
@@ -1567,7 +1567,7 @@
           "long-press-progress"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#hold-to-delete-pattern"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#hold-to-delete-pattern"
         ]
       }
     },
@@ -1610,7 +1610,7 @@
           "bottom-sheet-drag"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#pointer-capture-for-drag"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#pointer-capture-for-drag"
         ]
       }
     },
@@ -1685,7 +1685,7 @@
           "ui-toast"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
         ]
       }
     },
@@ -1730,7 +1730,7 @@
           "catalog-ui-button-elastic-drag"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#damping-at-boundaries",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#damping-at-boundaries",
           "references/mobile-web.md#5-overscroll-and-pull-to-refresh"
         ]
       }
@@ -1853,7 +1853,7 @@
         ],
         "guides": [
           "references/ui-transition-rules.md#tr-05--project-timing-and-easing-govern-the-whole-change",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use",
           "references/motion-spec.md#easing-and-spatial-behavior"
         ]
       }
@@ -1894,7 +1894,7 @@
           "smooth-arrival"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
         ]
       }
     },
@@ -1931,7 +1931,7 @@
           "e-inback"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
         ]
       }
     },
@@ -1970,7 +1970,7 @@
           "slowinout"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#3-what-easing-should-it-use"
         ]
       }
     },
@@ -2124,8 +2124,8 @@
           "switch-state-spring"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-animations",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-animations",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2164,7 +2164,7 @@
           "s-molasses"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2203,7 +2203,7 @@
           "s-wobbly"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2243,7 +2243,7 @@
           "timing-weight"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2293,7 +2293,7 @@
           "e-outback"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2327,7 +2327,7 @@
           "s-budget"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#spring-configuration"
         ]
       }
     },
@@ -2373,7 +2373,7 @@
           "s-projectile"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#momentum-based-dismissal"
         ]
       }
     },
@@ -2411,7 +2411,7 @@
           "tx-scroll-velocity-marquee"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage"
         ]
       }
     },
@@ -2451,7 +2451,7 @@
         ],
         "guides": [
           "references/ui-transition-rules.md#tr-06--the-newest-accepted-state-wins",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#interruptibility-advantage",
           "references/motion-spec.md#state-machine-and-interruption"
         ]
       }
@@ -2760,7 +2760,7 @@
           "tx-rack-focus"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-blur-to-mask-imperfect-transitions"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#use-blur-to-mask-imperfect-transitions"
         ]
       }
     },
@@ -2805,8 +2805,8 @@
           "tx-scroll-clip-write"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-inset-shape"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#clip-path-for-animation",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#the-inset-shape"
         ]
       }
     },
@@ -2883,7 +2883,7 @@
         "primitives": [],
         "recipes": [],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#comparison-sliders"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#comparison-sliders"
         ]
       }
     },
@@ -3272,7 +3272,7 @@
         "guides": [
           "references/animation-opportunity-and-review.md#5-compositor-cost",
           "references/animation-opportunity-and-review.md#property-tiers",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
         ]
       }
     },
@@ -3347,7 +3347,7 @@
         "guides": [
           "references/animation-opportunity-and-review.md#property-tiers",
           "references/animation-opportunity-and-review.md#rules",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity"
         ]
       }
     },
@@ -3385,7 +3385,7 @@
         ],
         "guides": [
           "references/ui-transition-rules.md#tr-01--motion-communicates-an-actual-change",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#2-what-is-the-purpose",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#2-what-is-the-purpose",
           "references/animation-opportunity-and-review.md#1-opportunity-screen-before-implementation"
         ]
       }
@@ -3539,7 +3539,7 @@
           "skeleton-resolve"
         ],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#perceived-performance"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#perceived-performance"
         ]
       }
     },
@@ -3573,7 +3573,7 @@
         "primitives": [],
         "recipes": [],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#1-should-this-animate-at-all",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#1-should-this-animate-at-all",
           "references/animation-opportunity-and-review.md#6-subtract-pass"
         ]
       }
@@ -3652,8 +3652,8 @@
         "primitives": [],
         "recipes": [],
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#motion-hardware-acceleration-caveat",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#only-animate-transform-and-opacity",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#motion-hardware-acceleration-caveat",
           "references/animation-opportunity-and-review.md#property-tiers"
         ]
       }
@@ -3686,7 +3686,7 @@
         "recipes": [],
         "guides": [
           "references/ui-transition-rules.md#tr-09--reduced-motion-preserves-the-result",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#prefers-reduced-motion",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#prefers-reduced-motion",
           "references/motion-spec.md#accessibility-and-reduced-motion",
           "references/animate-ui.md#reduced-motion"
         ]
@@ -3720,7 +3720,7 @@
       "origin": "Name listed on aiforui.dev/skills/animation-vocabulary (2026-09-15); not in the public glossary at the locked revision. Description, fix and links are this repository's.",
       "sources": {
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"
         ],
         "upstream": [
           {
@@ -3754,7 +3754,7 @@
       "origin": "Name listed on aiforui.dev/skills/animation-vocabulary (2026-09-15); not in the public glossary at the locked revision. Description, fix and links are this repository's.",
       "sources": {
         "guides": [
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states",
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#touch-device-hover-states",
           "references/mobile-web.md#8-hover-only-affordances"
         ],
         "upstream": [
@@ -3792,7 +3792,7 @@
       "sources": {
         "guides": [
           "references/ui-transition-rules.md#tr-04--entrance-and-exit-have-one-coordination-owner",
-          "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations"
+          "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#stagger-animations"
         ],
         "upstream": []
       }

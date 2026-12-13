@@ -1,0 +1,15 @@
+<!doctype html><html><head><style>
+#area{margin:40px;width:300px;height:120px;border:1px dashed #999}
+#menu{position:fixed;left:60px;top:60px;width:160px;height:120px;background:#eee;display:none}
+#menu[data-state=open]{display:block;animation:in 400ms ease both}
+#menu[data-state=closing]{display:block;animation:out 400ms ease both}
+@keyframes in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:scale(.9)}}
+</style></head><body>
+<span id="area" data-state="closed" style="display:block">right-click here</span>
+<div id="menu" data-state="closed"></div>
+<script>
+const menu=document.getElementById('menu'),area=document.getElementById('area');
+area.addEventListener('contextmenu',e=>{e.preventDefault();menu.dataset.state='open';area.dataset.state='open'});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.dataset.state==='open'){menu.dataset.state='closing';area.dataset.state='closed';setTimeout(()=>{if(menu.dataset.state==='closing')menu.dataset.state='closed'},400)}});
+</script></body></html>

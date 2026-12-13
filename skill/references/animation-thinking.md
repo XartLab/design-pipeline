@@ -71,6 +71,24 @@ settle that obscures the result. Change the smallest relevant interval and watch
   emphasis across the passage. Repetition can be a deliberate pulse or motif; alter it only when it
   flattens the intended development.
 
+Layered shots (a cut-in, a title card, a key visual taken apart into layers) have their own failure
+shapes, and each one can be measured on the timeline before anyone watches it:
+
+- **Every layer on one beat:** independent layers (plate, graphic blocks, subject, titles, light)
+  enter and leave on the same frames. Order their starts and ends by visual priority.
+- **Linked parts drift apart:** parts that hold or touch each other (a figure, the weapon it grips, the
+  hand in front) move about different pivots. Group them and key the group about one pivot.
+- **The hold goes dead or slides mechanically:** during a held read every layer stops, or all of them
+  slide at one constant speed. Keep a small one-way drift with speeds ordered by depth (far slowest).
+- **Text leaves the frame while it should be read:** a title slides in from far off-canvas and is
+  clipped during its readable window. Reveal it with a wipe or a short move that stays in frame.
+- **Joins kink:** where one easing segment hands over to the next, sample velocity and acceleration
+  frame by frame; a jump in either reads as a hitch. Use curves that meet with matching velocity and
+  acceleration at the join.
+
+These come from the OneShot cut-in workflow of `blender2dkits` (concepts only; see
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`).
+
 Anticipation, accents, arcs, overlap, and follow-through are diagnostic choices, not mandatory
 ingredients. A hold is an authored pose with a reason: let an expression, claim, image, or consequence
 register; create contrast; or make the following action stronger. A long hold or limited animation

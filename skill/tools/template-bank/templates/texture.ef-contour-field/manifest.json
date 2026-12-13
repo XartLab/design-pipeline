@@ -1,0 +1,80 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "id": "texture.ef-contour-field",
+  "kind": "component",
+  "family": "texture",
+  "title": "Contour field: closed wobbly contour lines over a ground, optional thin square grid, under a filmed-screen finish",
+  "use": "Ground or overlay texture for a chart, a title card, a card back or a film plate; place copy and marks over it.",
+  "canvas": { "width": 1920, "height": 1080 },
+  "sizes": ["1920x1080", "1080x1920", "800x800", "3840x2160"],
+  "aspect": "free",
+  "aspectRange": [0.25, 4],
+  "minSize": "320x320",
+  "style": "arknights-endfield",
+  "accent": { "roles": [], "maxShare": 0 },
+  "params": {
+    "ground": { "type": "enum", "values": ["chart", "relief", "none"], "default": "chart", "class": "decoration", "note": "palette role of the ground; none leaves it transparent for an overlay" },
+    "line_role": { "type": "enum", "values": ["line", "grid", "mark", "ink"], "default": "line", "class": "decoration", "note": "palette role of the contour lines" },
+    "levels": { "type": "integer", "default": 13, "min": 4, "max": 60, "class": "proportion", "note": "density: contour levels across the field's range" },
+    "scale": { "default": 0.4, "min": 0.1, "max": 2, "class": "proportion", "note": "feature size, share of the short side" },
+    "wobble": { "default": 0.35, "min": 0, "max": 1.5, "class": "proportion", "note": "domain warp: how far lines wander, in feature sizes" },
+    "roughness": { "default": 0.5, "min": 0.3, "max": 0.75, "class": "proportion", "note": "small-scale detail kept per noise octave" },
+    "stretch": { "default": 1, "min": 1, "max": 5, "class": "proportion", "note": "features longer along angle than across it; above 1 the lines run near-parallel" },
+    "angle": { "default": 0, "min": -90, "max": 90, "class": "proportion", "note": "direction of the stretch, degrees" },
+    "weight": { "default": 2, "min": 0.5, "max": 6, "class": "proportion", "note": "line width, px at a 1080 short side" },
+    "index_every": { "type": "integer", "default": 0, "min": 0, "max": 10, "class": "decoration", "note": "every n-th line drawn heavier; 0 = none" },
+    "index_weight": { "default": 2, "min": 1, "max": 3, "class": "decoration", "note": "index line width over weight" },
+    "grid": { "type": "boolean", "default": true, "class": "decoration", "note": "thin square grid above the lines" },
+    "grid_pitch": { "default": 0.29, "min": 0.08, "max": 1, "class": "proportion", "note": "grid pitch, share of the short side" },
+    "grid_weight": { "default": 2.5, "min": 0.5, "max": 6, "class": "proportion", "note": "grid line width, px at a 1080 short side" },
+    "grid_role": { "type": "enum", "values": ["grid", "line", "mark"], "default": "grid", "class": "decoration", "note": "palette role of the grid" },
+    "progress": { "default": 1, "min": 0, "max": 1, "class": "decoration", "note": "share of every line drawn (the draw-on in motion)" },
+    "pan_x": { "default": 0, "min": -1, "max": 1, "class": "decoration", "note": "field and grid offset, share of the short side" },
+    "pan_y": { "default": 0, "min": -1, "max": 1, "class": "decoration", "note": "field and grid offset, share of the short side" },
+    "finish": { "default": 1, "min": 0, "max": 1, "class": "decoration", "note": "filmed-screen finish over the field and the grid: soft light around every line, soft edges, colour fringe, a contrast curve, scan lines, dust and vignette; 0 = the clean vector drawing, which is what an overlay on another ground wants" }
+  },
+  "slots": {},
+  "relations": [
+    "Grid lines pass through the canvas centre and keep one square pitch on both axes.",
+    "Contours sit under the grid; the grid reads as the measuring layer.",
+    "Every length scales with the short side, so a crop of the field keeps its density."
+  ],
+  "decoration": "Contour lines and the grid are the whole component; it carries no accent.",
+  "parts": {
+    "density": "levels",
+    "feature size": "scale",
+    "wander": "wobble",
+    "detail": "roughness",
+    "run direction": "stretch",
+    "run angle": "angle",
+    "line weight": "weight",
+    "line colour": "line_role",
+    "index lines": "index_every",
+    "index line weight": "index_weight",
+    "ground tone": "ground",
+    "grid": "grid",
+    "grid pitch": "grid_pitch",
+    "grid weight": "grid_weight",
+    "grid colour": "grid_role",
+    "draw-on": "progress",
+    "drift": "pan_x",
+    "drift vertical": "pan_y",
+    "relief shading under the lines": "art-slot",
+    "soft lines, colour fringe, scan lines, dust and vignette": "finish"
+  },
+  "states": {
+    "dark": { "ground": "chart", "line_role": "line", "levels": 13, "scale": 0.4, "roughness": 0.5, "wobble": 0.35, "stretch": 1, "grid": true, "grid_pitch": 0.29 },
+    "overlay": { "ground": "none", "grid": false, "finish": 0 }
+  },
+  "provenance": {
+    "corpus": "Owner-picked reference films of the pack's game, read locally and never redistributed",
+    "experiment": "screen-component pilots: frames extracted at full resolution and measured",
+    "accessed": "2026-12-07",
+    "confidence": "measured",
+    "sampleIds": ["contour-dark"],
+    "measured": [
+      "dark: ground #1A1A1A-#1D1C19, lines about 2 px at 1080 (softened to 4-6 px by the film), 17-23 line crossings per 1000 px across the whole frame including the grid, grid pitch 0.29-0.37 of the short side"
+    ],
+    "summary": "Contour field measured on the owner-picked dark chart shot; see spec.md"
+  }
+}

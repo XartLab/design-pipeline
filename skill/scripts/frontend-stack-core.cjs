@@ -9,7 +9,7 @@ const REQUEST_SCHEMA = "design-pipeline.frontend-stack-request.v1";
 const DECISION_SCHEMA = "design-pipeline.frontend-stack-decision.v1";
 const FRAMEWORKS = new Set(["react", "svelte", "vue", "solid", "reflex", "agnostic"]);
 const REQUIRED_STYLING = ["less", "none", "postcss-only", "scss", "tailwindcss"];
-const REQUIRED_UI = ["ant-design", "ark-ui", "base-ui", "chakra-ui", "daisyui", "headless-ui", "heroui", "mantine", "mui", "none", "park-ui", "radix-ui", "react-aria", "shadcn-svelte", "shadcn-ui"];
+const REQUIRED_UI = ["ant-design", "ark-ui", "base-ui", "chakra-ui", "daisyui", "flowbite", "headless-ui", "heroui", "mantine", "mui", "none", "park-ui", "primereact", "radix-ui", "react-aria", "shadcn-svelte", "shadcn-ui"];
 const REQUIRED_TOOLS = ["MengTo/skills", "hi5jeff/deepclonewebsite", "koboyo/icons", "wevm/frog"];
 const HAND_DRAWN_ICON_TERMS = ["koboyo", "hand-drawn icon", "hand drawn icon", "sketch icon", "sketched icon", "手绘图标", "手绘 icon", "涂鸦图标"];
 

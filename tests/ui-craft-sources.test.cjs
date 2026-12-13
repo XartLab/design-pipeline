@@ -1,7 +1,5 @@
 "use strict";
 
-// GNU tar reads a drive letter as a remote host; --force-local keeps Windows paths local.
-const tarLocal = process.platform === "win32" ? ["--force-local"] : [];
 
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
@@ -147,9 +145,9 @@ function verifySnapshot(name, root) {
   return manifest;
 }
 
-test("the four reviewed UI craft sources and the ibelick skill set are exactly the contracted bundles; React Doctor is not vendored", () => {
-  assert.deepEqual(Object.keys(REVIEWED), ["emil-design-eng", "make-interfaces-feel-better", "shadcn", "playwright-cli"]);
-  assert.deepEqual(Object.keys(SKILL_SETS), ["ibelick-skills"]);
+test("the three reviewed UI craft sources and the emil and ibelick skill sets are exactly the contracted bundles; React Doctor is not vendored", () => {
+  assert.deepEqual(Object.keys(REVIEWED), ["make-interfaces-feel-better", "shadcn", "playwright-cli"]);
+  assert.deepEqual(Object.keys(SKILL_SETS), ["emil-skills", "ibelick-skills"]);
   assert.equal(fs.existsSync(path.join(vendorRoot, "react-doctor")), false);
   // fixing-accessibility is one folder of the ibelick-skills bundle, not a bundle of its own.
   assert.equal(fs.existsSync(path.join(vendorRoot, "fixing-accessibility")), false);
@@ -233,7 +231,7 @@ test("review checklist ids run UC-01 upward without a gap, and every row states 
   assert.ok(start > 0 && end > start, "the guide has a review checklist before Precedence");
   const isRow = line => /^\| UC-/.test(line);
   const rows = lines.slice(start, end).filter(isRow).map(line => line.replace(/^\| /, "").replace(/ \|$/, "").split(" | "));
-  assert.ok(rows.length >= 44, "UC-01 to UC-44");
+  assert.ok(rows.length >= 45, "UC-01 to UC-45");
   assert.deepEqual(rows.map(row => row[0]), rows.map((row, index) => `UC-${String(index + 1).padStart(2, "0")}`));
   // The checklist is the one place a UC id is defined.
   assert.equal(lines.filter(isRow).length, rows.length);
@@ -244,9 +242,9 @@ test("review checklist ids run UC-01 upward without a gap, and every row states 
     assert.match(sources, /`[^`]+`|\]\([^)]+\)|^from the former /, `${id} names its source`);
   }
   // The rows added from the pinned rule lists cite them by key, and the guide explains the keys.
-  for (const [id, , sources] of rows.slice(29)) assert.match(sources, /`(WIG|BU|FMP)`/, `${id} cites the upstream rule list`);
+  for (const [id, , sources] of rows.slice(29)) assert.match(sources, /`(WIG|BU|FMP|FM)`/, `${id} cites the upstream rule list`);
   const guide = lines.join("\n");
-  for (const key of ["WIG", "BU", "FMP"]) assert.match(guide, new RegExp(`\`${key}\` is\\s`), `source key ${key} is explained`);
+  for (const key of ["WIG", "BU", "FMP", "FM"]) assert.match(guide, new RegExp(`\`${key}\` is\\s`), `source key ${key} is explained`);
 });
 
 function rejectionFixture(t, name) {
@@ -312,15 +310,15 @@ test("UI craft import rejects unknown, invalid, unreviewed, dirty and mismatched
 });
 
 test("UI craft import takes whatever revision the clean checkout is at and records it", t => {
-  const { source } = rejectionFixture(t, "emil-design-eng");
+  const { source } = rejectionFixture(t, "make-interfaces-feel-better");
   const root = path.dirname(source);
-  const result = run(process.execPath, [path.join(root, "scripts/import-ui-craft-sources.cjs"), "--name", "emil-design-eng", "--source", source, "--reviewed-at", "2026-11-04"], root);
+  const result = run(process.execPath, [path.join(root, "scripts/import-ui-craft-sources.cjs"), "--name", "make-interfaces-feel-better", "--source", source, "--reviewed-at", "2026-11-04"], root);
   assert.equal(result.status, 0, result.stderr);
   const head = run("git", ["rev-parse", "HEAD"], source).stdout.trim();
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, "skill/vendor/emil-design-eng/manifest.json"), "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "skill/vendor/make-interfaces-feel-better/manifest.json"), "utf8"));
   assert.equal(manifest.source.revision, head);
   assert.equal(manifest.source.reviewedAt, "2026-11-04");
-  assert.equal(manifest.snapshot.treeSha256, lockedSource("emil-design-eng").treeSha256, "same bytes, same content hash at any revision");
+  assert.equal(manifest.snapshot.treeSha256, lockedSource("make-interfaces-feel-better").treeSha256, "same bytes, same content hash at any revision");
   assert.deepEqual(manifest.snapshot.objects.map(object => object.path).includes("apps/out-of-scope.txt"), false);
 });
 
@@ -398,11 +396,11 @@ function packageArchive() {
   });
   assert.equal(built.status, 0, built.stderr || built.stdout);
   const archive = path.join(root, "design-pipeline-skill.tgz");
-  const listed = run("tar", [...tarLocal, "-tzf", "design-pipeline-skill.tgz"], root);
+  const listed = run("tar", ["-tzf", "design-pipeline-skill.tgz"], root);
   assert.equal(listed.status, 0, listed.stderr);
   packaged.entries = new Set(listed.stdout.split(/\r?\n/).filter(Boolean));
   const members = [...BUNDLES.map(({ name }) => `design-pipeline/vendor/${name}/`), ...GUIDES.map(guide => `design-pipeline/${guide}`)];
-  const extracted = run("tar", [...tarLocal, "-xzf", "design-pipeline-skill.tgz", ...members], root);
+  const extracted = run("tar", ["-xzf", "design-pipeline-skill.tgz", ...members], root);
   assert.equal(extracted.status, 0, extracted.stderr);
   return packaged;
 }
