@@ -501,8 +501,8 @@
       "id": "hyperframes-maintenance",
       "kind": "npm",
       "package": "hyperframes",
-      "version": "0.10.15",
-      "reviewedAt": "2026-12-06",
+      "version": "0.10.40",
+      "reviewedAt": "2026-12-13",
       "note": "The golden-case workspace and browser:install use this copy; the version scaffolded into target projects is the hyperframes entry.",
       "sites": [
         {
@@ -966,8 +966,8 @@
       "id": "openspec",
       "kind": "npm",
       "package": "@fission-ai/openspec",
-      "version": "2.3.0",
-      "reviewedAt": "2026-12-06",
+      "version": "2.4.1",
+      "reviewedAt": "2026-12-13",
       "sites": [
         {
           "file": "package.json",
@@ -1028,8 +1028,8 @@
       "id": "playwright",
       "kind": "npm",
       "package": "playwright",
-      "version": "1.65.2",
-      "reviewedAt": "2026-12-06",
+      "version": "1.66.0",
+      "reviewedAt": "2026-12-13",
       "sites": [
         {
           "file": "tools/browser-automation/package.json",
