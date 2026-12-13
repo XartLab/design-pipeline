@@ -8,7 +8,7 @@ It is not a general-purpose agent skill marketplace.
 
 1. Read `openspec/config.yaml`; OpenSpec injects its context and artifact-specific rules when generating instructions.
 2. Read `skill/references/curation-policy.md`.
-3. For repository behavior changes, create an OpenSpec change under `openspec/changes/<change-id>/`.
+3. For repository behavior changes, create an OpenSpec change under `openspec/changes/<change-id>/`. Internal module moves with only matching import, reference and package path updates pass automatically. Keep the public CLI entry fixed. Run the affected tests and packaging checks.
 4. If the change came from a downstream observation, link its `dpf-*` id and remove private evidence before publication.
 5. Before selecting the publication worktree base or freezing full QA, fetch the intended PR target and review both branch histories and the three-dot PR diff. Replace `<target-branch>` with the actual target, such as `main`:
 

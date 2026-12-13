@@ -4,7 +4,7 @@ Design and film workflow (UI, motion web, product films, PV/MAD edits) shipped a
 
 ## Policy
 
-- Change behavior only through an OpenSpec change under `openspec/changes/<change-id>/` (`npm run change-record:check` verifies it); read `openspec/config.yaml` first.
+- Change behavior only through an OpenSpec change under `openspec/changes/<change-id>/` (`npm run change-record:check` verifies it); read `openspec/config.yaml` first. Internal module moves with only matching import, reference and package path updates pass automatically. Keep the public CLI entry fixed. Run the affected tests and packaging checks.
 - Extend existing gates, contracts and receipt schemas; never add a parallel gate, receipt schema, target resolver or policy digest. Delete superseded paths instead of keeping compatibility aliases or migrations.
 - Keep target, snapshot, policy digest and receipt lineage intact; when an upstream receipt changes, recompute or invalidate downstream evidence.
 - Upstream sources track latest: `sources.lock.json` records every upstream, `npm run sources:update` moves them to upstream HEAD (npm runtimes to the latest release) and regenerates manifests, hashes and derived pins; the bump PR with green tests is the review. Never hand-edit vendored bytes or hashes. A source that needs a redesign is `held` in the lock with its follow-up issue, never left silently old.
