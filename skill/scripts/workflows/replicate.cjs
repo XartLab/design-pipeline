@@ -6,7 +6,8 @@
 // owner confirms what is borrowed. The confirmation stores the hashes of what it judged, an optional
 // taste canvas included (OpenSpec change replicate-taste-canvas); the web description approval, the
 // web probe and delivery, and the ui delivery and review bind to them, so a later edit reopens the
-// confirmation instead of drifting past it. No new gate or receipt: this reuses `foundation check`,
+// confirmation instead of drifting past it. A video reference also records which footage is measured
+// (OpenSpec change replicate-video-footage). No new gate or receipt: this reuses `foundation check`,
 // `reference check`, the decision history and the evaluate-website-clone verdict; the canvas rules
 // stay with the packaged extract-taste `measure.mjs check`, which the agent runs.
 
@@ -24,8 +25,14 @@ const EVIDENCE = "reference-evidence.json";
 // The fixed files a confirmation judges and later stages bind to; every taste canvas joins them.
 const BOUND = ["DESIGN.md", "MOTION.md", "reference.md", EVIDENCE];
 // A reference check that is only waiting for the graybox, the geometry or a pending source is
-// work-stage business; these block leaving the extract step.
-const EXTRACT_BLOCKERS = ["approval-pending", "approval-rejected", "video-analysis-incomplete"];
+// work-stage business; these block leaving the extract step, each with its fix.
+const APPROVAL_FIX = "Record the reference approval (approval.status approved, with the evidence of what the owner said) in the reference evidence, then run next again.";
+const EXTRACT_BLOCKERS = {
+  "approval-pending": APPROVAL_FIX,
+  "approval-rejected": APPROVAL_FIX,
+  "video-analysis-incomplete": "Finish the video observations (the reference step lists the missing window), then run next again.",
+  "footage-invalid": `Correct footage in ${EVIDENCE} as the message says, then run next again.`,
+};
 // The packaged extract-taste skill (OpenSpec change bundle-ibelick-skills), relative to the skill root.
 const TASTE_SKILL = "vendor/ibelick-skills/upstream/skills/extract-taste";
 const TASTE_GUIDE = `${TASTE_SKILL}/UPSTREAM-SKILL.md`;
@@ -128,7 +135,10 @@ function findings(state, root) {
   } else {
     const check = attempt(() => checkReferenceEvidence(project));
     if (check.error) add("reference-evidence-invalid", `${EVIDENCE} is invalid: ${check.error}`, `Repair ${EVIDENCE} to the v2 shape in references/reference-spec.md, then run next again.`);
-    else if (EXTRACT_BLOCKERS.includes(check.result.reason)) add(`reference-${check.result.reason}`, `reference check is blocked (${check.result.reason}): ${check.result.blockers.join("; ")}`, check.result.reason === "video-analysis-incomplete" ? "Finish the video observations (the reference step lists the missing window), then run next again." : "Record the reference approval (approval.status approved, with the evidence of what the owner said) in the reference evidence, then run next again.");
+    else if (Object.hasOwn(EXTRACT_BLOCKERS, check.result.reason)) add(`reference-${check.result.reason}`, `reference check is blocked (${check.result.reason}): ${check.result.blockers.join("; ")}`, EXTRACT_BLOCKERS[check.result.reason]);
+    // A video is measured only where its design is on screen, so the choice is recorded before anything is measured.
+    const ref = check.result?.reference;
+    if (ref?.source.kind === "video" && !ref.footage) add("reference-footage-missing", `${EVIDENCE} has a video source and no footage: the designed shots to measure and the source frame rate are not recorded.`, `Add footage to ${EVIDENCE} before measuring: sourceFps (${ref.videoAnalysis ? `nominalFps in ${ref.videoAnalysis.path}` : "nominalFps in the reference analyze-video report"}, the r_frame_rate ffprobe read) and ranges, the designed shots you will measure (interface screens, title cards, graphics, type) as {startSec, endSec, reason} with a one-line reason each; a trailer's character and scenery shots are not designed footage. If the whole video is designed footage, give one range over it and say why in wholeSourceReason. Then run next again.`);
   }
   const design = attempt(() => checkDesignFoundation({ projectRoot: project }));
   if (design.error) add("design-invalid", `DESIGN.md is invalid: ${design.error}`, "Repair DESIGN.md to the Google DESIGN.md format (references/design-synthesis.md), then run next again.");
@@ -182,6 +192,12 @@ function previews(root) {
   return names.map(name => path.join(dir, name));
 }
 
+// The reference evidence when its source is a video, else null. Unreadable evidence is the findings' business.
+function videoReference(root) {
+  const evidence = attempt(() => readJson(path.join(path.resolve(root), EVIDENCE), "reference evidence")).result;
+  return evidence?.source?.kind === "video" ? evidence : null;
+}
+
 const EXTRACT = {
   id: "extract",
   finished: extractFinished,
@@ -189,13 +205,14 @@ const EXTRACT = {
     const project = path.resolve(root);
     const missing = findings(state, root);
     const web = state.deliverable === "web";
+    const video = videoReference(root);
     if (missing.length) {
       // A live page is measured before it is judged (OpenSpec change reference-palette-extract).
       const measure = `${cliCommand()} reference extract --root ${shellPath(project)} --url <page url> --output reference/extract`;
       const clone = web ? ` If the reference is a live page, also initialize its website-clone change: node ${shellPath(path.resolve(__dirname, "..", "init-website-clone.cjs"))} --change-id <id> --url <page url> --project-root ${shellPath(project)} (it writes website-cloning.json with the protected invariants and allowed differences; next then consults the evaluator's verdict at probe and delivery; references/website-cloning.md).` : "";
       return {
         type: "run",
-        instruction: `Extract the reference before anything is built: measure it, then write the draft design foundation from the measured values. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md, and it stays the only source of palette-evidence.json. Then run ${measureCommand("site", "<page url> <tmp>")} (the packaged extract-taste measuring script, ${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): its digest and captures add what reference extract does not measure (letter spacing, radii, shadows, gradients, transitions and keyframes, the first screen's actions at rest and hovered, desktop and phone screenshots) and it writes no evidence file. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. For an image reference run ${measureCommand("image", "<file> <tmp>")} (the palette with its shares and the image under a labelled pixel grid to read sizes from) and ${measureCommand("pick", "<file> x,y")} for exact colours. Then write DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`} from those measurements: judge the measured draft against the reference, take each value from a measurement rather than by eye, and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. Optionally, when the task is to make something else in the reference's style rather than reproduce this page, or the owner wants to see the reference's elements rebuilt, build a taste canvas in taste/<slug>/ as that skill says and from the project root run ${measureCommand("check", "taste/<slug>/index.html <tmp>")} until it exits 0; the confirmation then binds it. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
+        instruction: `Extract the reference before anything is built: measure it, then write the draft design foundation from the measured values. If the reference is a live page, run ${measure} first: it measures the palette (tiers by share), type scale and spacing from computed styles, with no model, into extraction.json, palette-evidence.json and design-md-draft.md, and it stays the only source of palette-evidence.json. Then run ${measureCommand("site", "<page url> <tmp>")} (the packaged extract-taste measuring script, ${shellPath(tasteFile("UPSTREAM-SKILL.md"))}): its digest and captures add what reference extract does not measure (letter spacing, radii, shadows, gradients, transitions and keyframes, the first screen's actions at rest and hovered, desktop and phone screenshots) and it writes no evidence file. A challenge or block page (REFERENCE_BLOCKED), an HTTP error (REFERENCE_HTTP_STATUS) or a page that renders nothing (REFERENCE_EMPTY) is refused; use a screenshot as an image reference then. For an image reference run ${measureCommand("image", "<file> <tmp>")} (the palette with its shares and the image under a labelled pixel grid to read sizes from) and ${measureCommand("pick", "<file> x,y")} for exact colours.${video ? ` This reference is a video (${video.source.path}): before measuring, record footage in ${EVIDENCE}, with sourceFps (the frame rate ffprobe reads from the source, nominalFps in the analyze-video report) and ranges (the designed shots you will measure: interface screens, title cards, graphics, type), each {startSec, endSec, reason} with a one-line reason, or one range over the whole video with wholeSourceReason when all of it is designed footage. Then extract only those ranges at that rate (ffmpeg -ss <startSec> -to <endSec> -i ${video.source.path} -vf fps=<sourceFps> <tmp>/f-%04d.png) and measure the stills with the image and pick commands; next refuses a video reference without footage, a frame rate ffprobe does not read, and whole-video ranges without a reason.` : ""} Then write DESIGN.md (the Google format; Source Decisions lists what you borrow as adopted, such as structure, layout rhythm, type scale, colour and motion parameters, and what you do not as rejected: the reference's content, copy, brand marks and logos)${state.tier === "quick" ? " and MOTION.md" : `, MOTION.md and the design-system package (${DESIGN_SYSTEM_DIR}/, then ${cliCommand()} design-system compile --project-root ${shellPath(project)} so the owner can see its previews)`} from those measurements: judge the measured draft against the reference, take each value from a measurement rather than by eye, and copy into DESIGN.md only what you adopt, never a "(low confidence)" value. Optionally, when the task is to make something else in the reference's style rather than reproduce this page, or the owner wants to see the reference's elements rebuilt, build a taste canvas in taste/<slug>/ as that skill says and from the project root run ${measureCommand("check", "taste/<slug>/index.html <tmp>")} until it exits 0; the confirmation then binds it. Still missing: ${missing.map((item, index) => `(${index + 1}) ${item.message} Fix: ${item.fix}`).join(" ")}${clone} next re-runs these checks itself; the owner confirms the extraction once they pass.`,
         findings: missing,
         command: `${cliCommand()} foundation check --root ${shellPath(project)} --project-root ${shellPath(project)} --kind all`,
         measure,
@@ -223,8 +240,9 @@ const EXTRACT = {
       show: [...["DESIGN.md", "MOTION.md", "reference.md"].map(rel => path.join(project, rel)), ...pages, ...previews(root)],
       tokens: tokenSummary(design),
       borrowed: sourceDecisions(design),
+      ...(video ? { footage: video.footage } : {}),
       recommended: `Confirm only when the borrowed list is what you want carried over and the not-borrowed list keeps the reference's content and brand out; the ${pages.length ? "canvas, " : ""}tokens and previews are a draft to correct now, not later.`,
-      instruction: `${pages.length ? "Open each taste canvas `show` lists (taste/<slug>/index.html) in a browser first. " : ""}Show the design-system cover and previews when \`show\` lists them, summarise \`tokens\`, and read out \`borrowed\` (the Source Decisions section) as two lists: what is borrowed and what is not. Record only the owner's own words.`,
+      instruction: `${pages.length ? "Open each taste canvas `show` lists (taste/<slug>/index.html) in a browser first. " : ""}Show the design-system cover and previews when \`show\` lists them, summarise \`tokens\`, and read out \`borrowed\` (the Source Decisions section) as two lists: what is borrowed and what is not.${video ? " Read out `footage` too: which stretches of the video were measured and the reason for each, so the owner can say when the wrong footage was chosen." : ""} Record only the owner's own words.`,
       record: `${decideBase(root)} --verdict accept --answer "<the owner's words confirming the extraction>"`,
       correction: `${decideBase(root)} --verdict reject --answer "<what to change, in the owner's words>"`,
       why: `The extraction fixes what the build reproduces; the confirmation binds DESIGN.md, MOTION.md, reference.md${pages.length ? ", the reference evidence and each taste canvas" : " and the reference evidence"}, so a later edit asks again.`,

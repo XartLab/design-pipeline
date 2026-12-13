@@ -80,6 +80,7 @@ const BLOCKED_REASONS = {
   APPROVAL_REJECTED: "approval-rejected",
   SOURCE_PENDING: "source-pending",
   RECONSTRUCTION_EVIDENCE_MISSING: "reconstruction-evidence-missing",
+  FOOTAGE_INVALID: "footage-invalid",
 };
 
 // Every message this module raises is scoped to the carrier, never to the caller.
@@ -235,6 +236,83 @@ function validateSource(source) {
   }
   validateSourceProvenance(source, availability, scope);
   return availability;
+}
+
+// --- footage ----------------------------------------------------------------
+// Whatever is measured from a video (a palette, a type scale, a taste canvas) holds only what the
+// measured frames show. `footage` records which stretches of a video source are measured, why each
+// is designed footage, and the frame rate they are extracted at, so the choice is written down and
+// checked instead of made silently. Ranges are seconds from the first frame, in time order.
+const FOOTAGE_KEYS = ["sourceFps", "ranges", "wholeSourceReason"];
+const FOOTAGE_RANGE_KEYS = ["startSec", "endSec", "reason"];
+// Ranges that together take in this share of the source are the whole video.
+const FOOTAGE_WHOLE_SHARE = 0.9;
+// 23.976 against 24 differs by 0.024; a rate copied to two decimals differs by less than this.
+const FOOTAGE_FPS_TOLERANCE = 0.01;
+const FOOTAGE_FIX = "Fix: in footage.ranges list only the designed shots you will measure (interface "
+  + "screens, title cards, graphics, type) as {startSec, endSec, reason}, each with a one-line reason; "
+  + "or, when the whole video is designed footage, give one range over it and say why in "
+  + "footage.wholeSourceReason";
+
+function assertOneLineReason(value, label) {
+  assertString(value, label, SCOPE);
+  if (/[\r\n]/.test(value.trim())) fail(SCOPE, `${label} must be one line`);
+  if (/<[^<>]*>/.test(value)) fail(SCOPE, `${label} still holds a placeholder; write the reason itself`);
+}
+
+function validateFootage(reference) {
+  const { footage } = reference;
+  if (reference.source.kind !== "video") fail(SCOPE, "footage requires a video source");
+  if (!reference.videoAnalysis) {
+    fail(
+      SCOPE,
+      "footage requires videoAnalysis: its report holds the duration and the frame rate ffprobe read, "
+      + "which the footage is checked against. Fix: run reference analyze-video on the source and bind "
+      + "videoAnalysis first",
+    );
+  }
+  assertKeys(footage, ["sourceFps", "ranges"], FOOTAGE_KEYS, "footage", SCOPE);
+  if (!Number.isFinite(footage.sourceFps) || footage.sourceFps <= 0) {
+    fail(SCOPE, "footage.sourceFps must be a positive number: the source frame rate ffprobe reports as r_frame_rate");
+  }
+  if (!Array.isArray(footage.ranges) || !footage.ranges.length) {
+    fail(SCOPE, `footage.ranges must list at least one time range. ${FOOTAGE_FIX}`);
+  }
+  footage.ranges.forEach((range, index) => {
+    const label = `footage.ranges[${index}]`;
+    assertKeys(range, FOOTAGE_RANGE_KEYS, FOOTAGE_RANGE_KEYS, label, SCOPE);
+    if (!Number.isFinite(range.startSec) || range.startSec < 0) fail(SCOPE, `${label}.startSec must be a number of seconds >= 0`);
+    if (!Number.isFinite(range.endSec) || range.endSec <= range.startSec) fail(SCOPE, `${label}.endSec must be a number of seconds after startSec`);
+    if (index && range.startSec < footage.ranges[index - 1].endSec) {
+      fail(SCOPE, `${label} starts before the range before it ends; list the ranges in time order without overlap`);
+    }
+    assertOneLineReason(range.reason, `${label}.reason`);
+  });
+  if (Object.hasOwn(footage, "wholeSourceReason")) assertOneLineReason(footage.wholeSourceReason, "footage.wholeSourceReason");
+}
+
+// What is wrong with a recorded footage block against the source's measurements, or null. The
+// measurements are the adopted analyze-video report's, which `checkVideoAnalysis` has just compared
+// with ffprobe's reading of the source bytes.
+function footageBlocker(root, reference) {
+  const { footage, videoAnalysis, source } = reference;
+  const report = readJson(resolveInside(root, videoAnalysis.path, "videoAnalysis.path", { scope: SCOPE, mustExist: true }), SCOPE);
+  const { durationSec, nominalFps } = report;
+  const seconds = (value) => Number(value.toFixed(3));
+  if (Math.abs(footage.sourceFps - nominalFps) > FOOTAGE_FPS_TOLERANCE) {
+    return `footage.sourceFps is ${footage.sourceFps}, but ffprobe reads ${seconds(nominalFps)} fps (r_frame_rate) from ${source.path}. `
+      + `Fix: record ${seconds(nominalFps)} (nominalFps in ${videoAnalysis.path}) and extract the frames you measure at that rate, not at a fixed 10 fps`;
+  }
+  const past = footage.ranges.findIndex((range) => range.endSec > durationSec + 1 / nominalFps);
+  if (past >= 0) {
+    return `footage.ranges[${past}] ends at ${footage.ranges[past].endSec}s, but ${source.path} is ${seconds(durationSec)}s long. `
+      + "Fix: give each range in seconds from the first frame, inside the source";
+  }
+  const covered = footage.ranges.reduce((sum, range) => sum + range.endSec - range.startSec, 0);
+  if (covered >= FOOTAGE_WHOLE_SHARE * durationSec && !Object.hasOwn(footage, "wholeSourceReason")) {
+    return `footage.ranges cover the whole video (${seconds(covered)}s of ${seconds(durationSec)}s) and footage.wholeSourceReason is not stated. ${FOOTAGE_FIX}`;
+  }
+  return null;
 }
 
 // --- composition ------------------------------------------------------------
@@ -546,7 +624,7 @@ function validateReferenceEvidence(reference) {
   assertKeys(
     reference,
     rootKeys,
-    [...rootKeys, ...V2_ONLY_ROOT_KEYS, "graybox", "videoAnalysis"],
+    [...rootKeys, ...V2_ONLY_ROOT_KEYS, "graybox", "videoAnalysis", "footage"],
     "reference",
     SCOPE,
   );
@@ -560,6 +638,7 @@ function validateReferenceEvidence(reference) {
     assertString(reference.videoAnalysis.path, "videoAnalysis.path", SCOPE);
     if (!SHA256_PATTERN.test(reference.videoAnalysis.sha256)) fail(SCOPE, "videoAnalysis.sha256 must be SHA-256");
   }
+  if (reference.footage !== undefined) validateFootage(reference);
   validateClassification(reference.classification);
   validateSpatialCues(reference.spatialCues);
 
@@ -751,6 +830,10 @@ function checkReferenceEvidence(changeRoot, options = {}) {
     if (video.status === "ready" && !video.coverage.fullSource) video = { ...video, status: "pending", reasons: [...video.reasons, "video-source-partially-analyzed"] };
     stage.summary.video = video;
     if (video.status !== "ready") return blockedResult({ reason: "video-analysis-incomplete", blocker: JSON.stringify(video) }, stage, artifact, reference);
+  }
+  if (reference.footage) {
+    const blocker = footageBlocker(root, reference);
+    if (blocker) return blockedResult({ reason: BLOCKED_REASONS.FOOTAGE_INVALID, blocker }, stage, artifact, reference);
   }
 
   for (const gate of [approvalGate(reference), sourceGate(reference)]) {

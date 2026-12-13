@@ -395,7 +395,9 @@ The full extraction targets are in `references/pipeline-method.md`, `references/
 Replicate mode (`next --mode replicate` for ui and web) replaces the intake-to-direction path with
 an extract step: the reference is registered as `reference-evidence.json` and `reference.md`,
 measured with `reference extract` and the packaged extract-taste `measure.mjs`, then extracted into
-a draft `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system package. An optional
+a draft `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system package. A video
+reference first records `footage` in `reference-evidence.json` (the designed shots to measure, a
+reason each, the source frame rate); `next` refuses one without it. An optional
 taste canvas in `taste/<slug>/` rebuilds the reference's elements in code. `next` runs
 `reference check` and `foundation check` itself, the owner confirms what is borrowed and what is not
 (`decide --stage extract`), and the confirmation binds the hashes of those files and each canvas;

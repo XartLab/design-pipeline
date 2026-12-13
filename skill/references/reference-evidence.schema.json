@@ -24,6 +24,27 @@
         "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
       }
     },
+    "footage": {
+      "$comment": "Which stretches of a video source are measured and the frame rate they are extracted at. reference check also compares sourceFps and the ranges with the adopted analyze-video report, and requires wholeSourceReason when the ranges take in at least 90% of the source.",
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceFps", "ranges"],
+      "properties": {
+        "sourceFps": { "type": "number", "exclusiveMinimum": 0 },
+        "ranges": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["startSec", "endSec", "reason"],
+            "properties": {
+              "startSec": { "type": "number", "minimum": 0 },
+              "endSec": { "type": "number", "exclusiveMinimum": 0 },
+              "reason": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]+$" }
+            }
+          }
+        },
+        "wholeSourceReason": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]+$" }
+      }
+    },
     "schema": {
       "enum": [
         "design-pipeline.reference-evidence.v1",
@@ -318,6 +339,10 @@
     }
   },
   "allOf": [
+    {
+      "if": { "required": ["footage"] },
+      "then": { "required": ["videoAnalysis"], "properties": { "source": { "properties": { "kind": { "const": "video" } } } } }
+    },
     {
       "if": { "required": ["videoAnalysis"] },
       "then": { "properties": { "source": { "properties": { "kind": { "enum": ["video", "image"] } } } } }
