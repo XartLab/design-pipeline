@@ -3,6 +3,7 @@
   "version": "1",
   "reviewedAt": "2026-08-14",
   "styling": [
+    { "id": "nsh-theme", "aliases": [], "label": "NSH Theme Tokens" },
     { "id": "tailwindcss", "aliases": ["tailwind"], "label": "Tailwind CSS" },
     { "id": "scss", "aliases": ["sass"], "label": "SCSS" },
     { "id": "less", "aliases": [], "label": "Less" },
@@ -10,6 +11,7 @@
     { "id": "none", "aliases": [], "label": "None" }
   ],
   "uiLibraries": [
+    { "id": "nsh-base", "aliases": ["nsh/base"], "label": "Native Shell app UI over nsh/base", "frameworks": ["nsh"], "license": "project", "sourceId": "project-components", "source": "project-owned" },
     { "id": "shadcn-ui", "aliases": ["shadcn", "shadcn/ui"], "label": "shadcn/ui", "frameworks": ["react"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "shadcn-ui/ui", "source": "https://github.com/shadcn-ui/ui" },
     { "id": "shadcn-svelte", "aliases": ["shadcn/svelte"], "label": "shadcn-svelte", "frameworks": ["svelte"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "huntabyte/shadcn-svelte", "source": "https://github.com/huntabyte/shadcn-svelte" },
     { "id": "daisyui", "aliases": ["daisyUI"], "label": "daisyUI", "frameworks": ["agnostic"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "saadeghi/daisyui", "source": "https://github.com/saadeghi/daisyui" },

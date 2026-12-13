@@ -198,6 +198,83 @@
       }
     },
     {
+      "id": "native/nsh-controls",
+      "alignment": { "framework": "nsh" },
+      "sourceId": "project-components",
+      "recordType": "component",
+      "availability": "project-owned",
+      "webRanking": false,
+      "localPaths": {
+        "guide": "references/native-shell.md"
+      },
+      "license": {
+        "state": "project-owned",
+        "evidence": [
+          "App-owned styling and controls, no framework source bundled."
+        ]
+      },
+      "licenseScope": "Project component implementation only. The app supplies its own Native Shell runtime.",
+      "name": {
+        "en": "Native Shell (NSH) controls",
+        "zh": "原生界面、按钮、输入框、弹窗、选项卡、开关、复选框、下拉框和卡片"
+      },
+      "category": "controls",
+      "status": "stable",
+      "routing": {
+        "capabilities": [
+          "button",
+          "text-input",
+          "dialog",
+          "tabs",
+          "toggle",
+          "select",
+          "card",
+          "app-ui"
+        ],
+        "platforms": [
+          "nsh"
+        ],
+        "mode": "project-owned",
+        "evidenceStatus": "verified",
+        "recommendations": {
+          "button": [
+            "Button"
+          ],
+          "text-input": [
+            "Input"
+          ],
+          "dialog": [
+            "Dialog"
+          ],
+          "tabs": [
+            "Tabs",
+            "Tab"
+          ],
+          "toggle": [
+            "Switch",
+            "Checkbox"
+          ],
+          "select": [
+            "Select"
+          ],
+          "card": [
+            "View",
+            "Text"
+          ],
+          "app-ui": [
+            "View",
+            "Text"
+          ]
+        },
+        "fallback": "Reuse the app UI layer. Compose nsh/base behavior with NSH Theme Tokens and primitives. See references/native-shell.md."
+      },
+      "provenance": {
+        "source": "Native Shell app UI",
+        "license": "project-owned",
+        "attribution": "App-owned UI over the existing NSH runtime."
+      }
+    },
+    {
       "id": "native/dom-numeric-transition",
       "sourceId": "native-dom",
       "recordType": "component",

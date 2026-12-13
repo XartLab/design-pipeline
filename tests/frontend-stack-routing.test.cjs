@@ -13,8 +13,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(references, "../vendor/men
 
 test("registry internalizes every requested styling, UI, preset, and skill source", () => {
   validateRegistry(registry);
-  assert.equal(registry.styling.length, 5);
-  assert.equal(registry.uiLibraries.length, 17);
+  assert.equal(registry.styling.length, 6);
+  assert.equal(registry.uiLibraries.length, 18);
   assert.deepEqual(Object.keys(registry.shadcn.defaults), registry.shadcn.styles);
   assert.equal(skills.count, manifest.skills.length);
   assert.equal(Object.values(skills.categories).flat().length, manifest.skills.length);
@@ -158,4 +158,20 @@ test("PrimeReact is a React-only library with no required styling, Flowbite is f
     assert.equal(entry.license, "MIT", id);
     assert.match(entry.source, /^https:\/\/github\.com\//, id);
   }
+});
+
+test("Native Shell uses app tokens and controls and rejects browser-only implementations", () => {
+  const request = { schema: "design-pipeline.frontend-stack-request.v1", framework: "nsh", brief: "Native Shell dashboard with animated icons" };
+  const resolve = (overrides) => resolveFrontendStack({ ...request, ...overrides }, registry, skills);
+  const native = resolve({});
+  assert.equal(native.status, "ready");
+  assert.equal(native.selected.uiLibrary.id, "nsh-base");
+  assert.equal(native.selected.styling.id, "nsh-theme");
+  assert.equal(native.primaryRoute.id, "design-pipeline/core");
+  assert.ok(native.toolRoutes.every(tool => ["design-pipeline/core", "design-pipeline/feedback-loop"].includes(tool.id)));
+  assert.equal(resolve({ requested: { uiLibrary: "shadcn-ui", styling: "tailwindcss" } }).status, "blocked");
+  assert.equal(resolve({ existing: { styling: "scss" } }).status, "blocked");
+  assert.equal(resolve({ framework: "react", requested: { uiLibrary: "nsh/base" } }).status, "blocked");
+  const { scaffoldWeb } = require("../skill/scripts/web-project-core.cjs");
+  assert.throws(() => scaffoldWeb(path.join(__dirname, "unused-nsh-target"), native), /Native Shell/);
 });

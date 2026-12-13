@@ -16,6 +16,18 @@
       "source": "project-owned"
     },
     {
+      "id": "project-nsh",
+      "label": "Native Shell app components",
+      "frameworks": ["nsh"],
+      "interfaces": ["project-component"],
+      "capabilities": ["aria.control-semantics", "focus.management", "keyboard.navigation", "state.loading", "state.empty", "state.error", "state.disabled", "selection.single", "selection.multiple", "data.filtering", "data.sorting", "data.pagination", "data.grid", "disclosure.toggle", "overlay.dialog", "form.validation", "form.submission"],
+      "packages": {},
+      "mode": "project-owned",
+      "status": "ready",
+      "sourceId": "project-components",
+      "source": "project-owned"
+    },
+    {
       "id": "vuetify0",
       "label": "Vuetify0",
       "frameworks": ["vue", "nuxt"],

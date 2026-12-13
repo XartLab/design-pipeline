@@ -680,6 +680,7 @@
     "references/schemas/component-binding-decision.schema.json",
     "references/astryx-design-system-snapshot.json",
     "references/component-source-catalog.json",
+    "references/native-shell.md",
     "references/schemas/design-system-catalog.schema.json",
     "references/schemas/design-system-decision.schema.json",
     "references/schemas/frontend-stack-decision.schema.json",
