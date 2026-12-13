@@ -37,14 +37,20 @@ The repository SHALL record every upstream source in `sources.lock.json` with it
 - **WHEN** an upstream HEAD differs from its lock entry
 - **THEN** the check SHALL print it with the command that moves it and still exit by the offline result.
 
-### Requirement: A weekly pull request carries the bump
+### Requirement: A weekly report carries the update
 
-A scheduled and manually startable workflow SHALL run the update, move npm dev dependencies to latest, run specification validation and the full QA, and open or refresh one pull request from `chore/track-latest-upstream` that states what moved, what failed and what is held. It SHALL NOT merge.
+The scheduled and manually triggered workflow SHALL use read-only repository access to refresh sources and npm dependencies, check scope, validate specifications and run QA. It SHALL NOT push branches, open PRs, approve changes or merge.
 
-#### Scenario: The checks fail
+#### Scenario: A maintainer reviews a weekly patch
 
-- **WHEN** QA fails after the bump
-- **THEN** the pull request SHALL still be opened, as a draft, with the failing result in its body.
+- **WHEN** the refresh produces changes
+- **THEN** the workflow SHALL upload the base commit, patch and available source, scope, specification and QA results for a maintainer to review before opening a PR manually.
+
+#### Scenario: A check fails
+
+- **WHEN** a required check fails or has no result
+- **THEN** the workflow SHALL attempt to upload available reports and mark the run failed.
+
 
 ## MODIFIED Requirements
 

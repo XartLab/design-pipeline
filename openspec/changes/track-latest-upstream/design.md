@@ -1,7 +1,7 @@
 ## Context
 
 Owner decision (#259): every upstream follows its latest state; green tests on the bump PR are the
-review. This change replaces the reviewed-revision policy with a lock, an updater and a weekly PR.
+review. This change replaces the reviewed-revision policy with a lock, an updater and a weekly report.
 
 ## Decisions
 
@@ -42,13 +42,11 @@ review. This change replaces the reviewed-revision policy with a lock, an update
    blobs through `git cat-file`; symlinks and unusual modes are refused by the existing copy helper.
    No upstream script, package manager hook or build runs (`npm install --package-lock-only
    --ignore-scripts` for lockfile updates). The weekly workflow records the patch before the browser
-   install and QA, and refuses a patch that touches `.github/`, `scripts/` or any `package.json`
-   field other than dependency versions. QA, which reads vendored files, runs with a read-only token;
-   a second job with write access only applies the patch and opens the pull request. Green means
-   every source moved, the scope held and specs and QA passed; an open PR that stops being green is
-   converted to draft (GraphQL `convertPullRequestToDraft`). The standing branch is force-pushed only
-   when every commit on it is the bot's; otherwise the update goes to a dated branch and PR and the
-   old PR gets a comment. Upstream names in the PR body are code spans.
+   install and QA. Its scope check flags edits to `.github/`, `scripts/` and non-dependency fields
+   in package manifests. A single read-only job uploads the base commit, binary patch and available
+   results even on failure. Missing results or failed checks fail the run after artifact upload.
+   Maintainers inspect the report and create a PR manually. The workflow never changes remote
+   branches, PRs or reviews. This keeps organization restrictions intact and prevents orphan branches.
 6. **Restructure fails loudly, per source.** Before import: every path a pin cites must exist at the
    new revision, every cited license file must have the same blob, the root `LICENSE*`, `LICENCE*`,
    `COPYING*` and `NOTICE*` files must be unchanged whether cited or not, and every companion capability
