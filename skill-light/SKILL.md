@@ -1,6 +1,6 @@
 ---
 name: design-pipeline-light
-description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for layout shifts, interrupted transitions, spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。For a whole page, site, film, edit or reference replica, use design-pipeline.
+description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for layout shifts, interrupted transitions, spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。Includes Expo motion, Swift component fixes, existing Sonner toasts and guidance on choosing an Emil skill. For a whole page, site, film, edit or reference replica, use design-pipeline.
 ---
 
 # design-pipeline-light
@@ -13,6 +13,10 @@ gate here. Paths are relative to this `SKILL.md`.
 
 | The job | Open |
 | --- | --- |
+| Choose an Emil skill for an unclear component task (只推荐一个起点) | `vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` |
+| A transition or gesture in an existing Expo or React Native app | `vendor/emil-skills/upstream/skills/animate-expo/UPSTREAM-SKILL.md` |
+| A toast in a project already using Sonner, including loading, styling and dismissal | `vendor/emil-skills/upstream/skills/ask-sonner/UPSTREAM-SKILL.md` |
+| A Swift component implementation, concurrency issue or review | `vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md` |
 | Animate one thing: enter, exit, hover, press, a transition between two states | `vendor/emil-skills/upstream/skills/animate/UPSTREAM-SKILL.md` |
 | Several elements move together: stagger, hero entrance, view swap, accordion or disclosure contents, a level change | `vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md`, then [continuity motion](references/continuity-motion.md) |
 | A second press, reversal or Escape jumps, stalls or gets ignored mid-transition (动画中断、连点卡住) | `vendor/emil-skills/upstream/skills/interrupt-ui/UPSTREAM-SKILL.md` |
@@ -36,6 +40,10 @@ gate here. Paths are relative to this `SKILL.md`.
 
 Two rows can apply (build, then review): do them in that order. Open nothing else until the job
 needs it.
+
+## Learn from a worked example
+
+For a specific example or an explanation, use the matching section of `references/emil-tutorials.md` in the installed skill. The linked recipes, catalogs, API and cheatsheets are bundled. Open a public article only when the task needs more detail.
 
 ## Hand off to design-pipeline
 

@@ -23,9 +23,8 @@ Upstream skills link to each other as `../<skill>/SKILL.md`. In this package eve
 - `../emil-design-eng/SKILL.md` → `vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md`.
 - Other files next to a skill (`RECIPES.md`, `STANDARDS.md`, `CATALOG.md`, `AUDIT.md`) keep their names
   in the same folder.
-- `animate-expo`, `ask-sonner`, `write-swift` and `ask-emil` are outside the light routing table. For React
-  Native motion say so and continue with general principles; this file's route table replaces
-  `ask-emil`.
+- Use `ask-emil` for a request to choose a skill. Keep the job within this package's scope and follow the handoff rule for complete deliverables.
+- Select `animate-expo`, `ask-sonner` or `write-swift` when the target stack matches. Preserve the app's toolkit. A general toast request does not authorize installing a new library.
 
 ## Motion
 

@@ -14,6 +14,7 @@
   "shared": {
     "root": "skill",
     "paths": [
+      "references/emil-tutorials.md",
       "vendor/emil-skills",
       "vendor/ui-perspective-shots"
     ]
@@ -25,6 +26,7 @@
   "required": [
     "agents/openai.yaml",
     "references/house-rules.md",
+    "references/emil-tutorials.md",
     "references/continuity-motion.md",
     "references/ui-vocabulary.md",
     "vendor/emil-skills/manifest.json",

@@ -13,6 +13,10 @@ against. Open only the row the command names.
 - His paid course is not here: for its skills only the names are known, and the counterparts judge
   by the cheatsheets and the pipeline's own guides.
 
+## Tutorials
+
+Use [Emil tutorials and local references](emil-tutorials.md) for the matching worked exercise and original reading. Keep the existing command as the entry point.
+
 ## Skills
 
 Dispositions:

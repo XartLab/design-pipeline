@@ -301,6 +301,8 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 
 ## 怎么工作
 
+单个组件或动效可以直接用 Light。例如，抽屉快速反向拖动时出现跳帧，它会按问题选用对应的技能。查看 [Emil 的技能与本地教程](skill/references/emil-tutorials.md)，可以从案例直接打开配套代码、检查清单和速查表。已有项目沿用自己的组件库。
+
 完整交付从 `designer-pipeline next` 开始。它每次只给 Agent 一个动作：去做、问你一个问题，或报告完成证据。按任务大小分三档：
 
 - **quick**：一个动效、一个镜头、一个组件或一处修复。

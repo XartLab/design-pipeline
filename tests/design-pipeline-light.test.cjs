@@ -62,19 +62,27 @@ test("every route row names exactly one vendored file that the light package shi
   }
 });
 
-test("every vendored web skill has a route, and the excluded skills are named in the house rules", () => {
-  const routed = new Set(routeRows().map(row => row.match(/`vendor\/[^/]+\/upstream\/skills\/([^/]+)\//)?.[1]).filter(Boolean));
-  const excluded = new Set(["animate-expo", "ask-sonner", "write-swift", "ask-emil"]);
-  const upstream = resolvePackaged("vendor/emil-skills/upstream/skills");
-  const shipped = fs.readdirSync(upstream, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && fs.existsSync(path.join(upstream, entry.name, "UPSTREAM-SKILL.md")))
-    .map(entry => entry.name);
-  assert.ok(shipped.includes("interrupt-ui") && shipped.includes("fix-layout-shift"));
-  for (const skill of [...shipped, "ui-perspective-shots"]) {
-    if (excluded.has(skill)) {
-      assert.ok(houseRules.includes("`" + skill + "`"), skill);
-      assert.ok(!routed.has(skill), "excluded skill routed: " + skill);
-    } else assert.ok(routed.has(skill), "no route for " + skill);
+test("every bundled Emil skill has a direct Light route", () => {
+  const routes = routeRows().join("\n");
+  const upstream = resolvePackaged("vendor/emil-skills/upstream");
+  const skills = fs.readdirSync(path.join(upstream, "skills"), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && fs.existsSync(path.join(upstream, "skills", entry.name, "UPSTREAM-SKILL.md")));
+  assert.ok(skills.length >= 22);
+  for (const skill of skills) {
+    const file = "vendor/emil-skills/upstream/skills/" + skill.name + "/UPSTREAM-SKILL.md";
+    assert.ok(routes.includes(file), "no route for " + skill.name);
+  }
+  assert.ok(routes.includes("vendor/ui-perspective-shots/upstream/skills/ui-perspective-shots/UPSTREAM-SKILL.md"));
+});
+
+test("the shared tutorial guide links all bundled companion documents", () => {
+  const file = "references/emil-tutorials.md";
+  const guide = fs.readFileSync(resolvePackaged(file), "utf8");
+  assert.ok(skillText.includes(file));
+  const vendor = JSON.parse(fs.readFileSync(resolvePackaged("vendor/emil-skills/manifest.json"), "utf8"));
+  for (const { path: name } of vendor.snapshot.objects) {
+    if (!name.endsWith(".md") || name.endsWith("/SKILL.md")) continue;
+    assert.ok(guide.includes("](../vendor/emil-skills/upstream/" + name + ")"), name);
   }
 });
 
@@ -89,8 +97,8 @@ test("house rules set precedence, map upstream links and keep acceptance with th
 });
 
 test("local links in the light skill resolve inside the light package", () => {
-  for (const file of ["SKILL.md", ...fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md")).map(name => `references/${name}`)]) {
-    const text = fs.readFileSync(path.join(lightRoot, file), "utf8");
+  for (const file of ["SKILL.md", "references/emil-tutorials.md", ...fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md")).map(name => `references/${name}`)]) {
+    const text = fs.readFileSync(resolvePackaged(file), "utf8");
     for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^https?:/.test(target)) continue;
       const relative = path.posix.normalize(path.posix.join(path.posix.dirname(file), target.split("#")[0]));
@@ -102,7 +110,7 @@ test("local links in the light skill resolve inside the light package", () => {
 test("the light manifest lists its references and only the bundles it routes to", () => {
   assert.equal(manifest.packageRoot, "skill-light");
   assert.equal(manifest.package.name, "design-pipeline-light");
-  assert.deepEqual(manifest.shared, { root: "skill", paths: ["vendor/emil-skills", "vendor/ui-perspective-shots"] });
+  assert.deepEqual(manifest.shared, { root: "skill", paths: ["references/emil-tutorials.md", "vendor/emil-skills", "vendor/ui-perspective-shots"] });
   for (const file of manifest.required) assert.ok(fs.existsSync(resolvePackaged(file)), file);
   for (const reference of fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md"))) {
     assert.ok(manifest.required.includes(`references/${reference}`), reference);
@@ -131,6 +139,7 @@ test("the light package holds one SKILL.md, its references and the shared bundle
   const expected = ["SKILL.md", "agents/openai.yaml", "PACKAGE.json", ".claude-plugin/plugin.json",
     ...fs.readdirSync(path.join(lightRoot, "references")).map(name => `references/${name}`)];
   for (const bundle of manifest.shared.paths) {
+    if (bundle === "references/emil-tutorials.md") { expected.push(bundle); continue; }
     const vendorManifest = JSON.parse(fs.readFileSync(path.join(sharedRoot, bundle, "manifest.json"), "utf8"));
     expected.push(`${bundle}/manifest.json`, ...vendorManifest.snapshot.objects.map(object => `${bundle}/upstream/${storedPath(object.path)}`));
   }
