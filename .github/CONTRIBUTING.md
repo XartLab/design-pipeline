@@ -26,7 +26,25 @@ It is not a general-purpose agent skill marketplace.
 
 `main` is the integration branch. `beta` holds preview work. GitHub Pages publishes the [guide](../docs/skills/index.html) and badge from `gh-pages`. Recover individual historical tips from the [branch archive](https://github.com/XartLab/design-pipeline/tree/archive/2026-12). Never merge that branch into main.
 
-Dependabot groups compatible npm and GitHub Actions updates. Renovate is disabled to avoid duplicate PRs. The weekly source refresh uses a single `chore/track-latest-upstream` branch. It stops on contributor commits. If organization policy blocks PR creation, the workflow retains the patch and reports in the `track-latest-upstream` artifact and removes only its own newly created branch if unchanged.
+Dependabot groups compatible npm and GitHub Actions updates. Renovate is disabled to avoid duplicate PRs.
+
+## Weekly updates
+
+[Track latest upstream](https://github.com/XartLab/design-pipeline/actions/workflows/sources-update.yml) runs with read-only access. It uploads the patch, base commit, source report and check results as `track-latest-upstream`. It never pushes a branch or opens a PR.
+
+For a change worth submitting, download the artifact from a trusted run on main. Review its scope, license changes and any failed checks. In a clean clone, point `report` at the extracted directory.
+
+```bash
+report=/path/to/track-latest-upstream
+git fetch origin main
+git switch -c chore/refresh-sources origin/main
+git apply --stat "$report/track-latest.patch"
+git apply --check "$report/track-latest.patch"
+git apply --index "$report/track-latest.patch"
+git diff --cached --stat
+```
+
+If main has advanced since `base-commit`, verify the updated tree before publishing. Resolve any failed checks and open a normal PR. An empty patch needs no branch.
 
 ## Local verification for maintainers
 
@@ -71,8 +89,7 @@ The root `package.json` is the source of truth for maintenance commands:
 
 Upstream sources track latest. `sources.lock.json` is the single record of each upstream's
 revision (or npm release), commit time and review date; `npm run sources:update` moves them and the
-weekly `Track latest upstream` workflow opens one pull request on `chore/track-latest-upstream` with
-the result of the full QA. Green checks are the review and the owner merges. A source whose upstream
+weekly `Track latest upstream` workflow uploads a patch and reports for [maintainer review](#weekly-updates). A source whose upstream
 moved or removed a cited file, or changed a cited license text, fails loudly and stays put until a
 guide, route or importer is fixed. A changed license is read by a person, then moved with
 `npm run sources:update -- --only <id> --license-reviewed <id>`, which waives only the license
