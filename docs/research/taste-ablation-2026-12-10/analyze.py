@@ -1,13 +1,22 @@
 """按 plan.md 的判定规则出结果。用法：python3 -I analyze.py"""
-import json, math, os
+import json, math, sys
+from pathlib import Path
 from statistics import mean, pvariance, variance
 
-m = json.load(open('map.json'))
+data = Path(__file__).resolve().parent / 'data'
+def load(name):
+    return json.loads((data / name).read_text(encoding='utf-8'))
+
+m = load('map.json')
+measures = load('measure.json')
+if len(m) != 24 or measures.keys() != m.keys():
+    raise ValueError('Expected the same 24 case IDs in map.json and measure.json')
 rows = []
 for wid, v in m.items():
-    p = f'out/{wid}/measure.json'
-    r = json.load(open(p)) if os.path.exists(p) else {'score': 0, 'checks': {}}
-    rows.append({**v, 'wid': wid, 'score': r.get('score', 0), 'checks': r.get('checks', {}), 'contract': r.get('contract', False)})
+    r = measures[wid]
+    if r['scenario'] != v['scenario']:
+        raise ValueError(f'Scenario mismatch for {wid}')
+    rows.append({**v, 'wid': wid, 'score': r['score'], 'checks': r['checks'], 'contract': r['contract']})
 
 scen = ['order-ticket', 'watchlist', 'param-explorer']
 out = {'cells': {}, 'checks': {}}
@@ -34,23 +43,23 @@ n_needed = math.ceil(2 * sigma ** 2 * (1.959964 + 0.841621) ** 2 / (len(scen) * 
 out['quant'] = {'D': round(D, 2), 'SE': round(SE, 2), 'z': round(z, 2) if math.isfinite(z) else z, 'p': round(p, 4), 'pooled_sigma': round(sigma, 2), 'n_per_cell_for_5pt': max(3, n_needed) if n_needed else None}
 
 # 盲评
-jp = 'judge_results.json'
-if os.path.exists(jp):
-    j = json.load(open(jp))
-    wins = sum(1 for x in j if x['overall_arm'] == 'taste')
-    losses = sum(1 for x in j if x['overall_arm'] == 'bare')
-    ties = sum(1 for x in j if x['overall_arm'] == 'tie')
-    n = wins + losses
-    def binom_two_sided(k, n):
-        if n == 0:
-            return 1.0
-        pk = [math.comb(n, i) / 2 ** n for i in range(n + 1)]
-        return min(1.0, sum(x for x in pk if x <= pk[k] + 1e-12))
-    dims = {}
-    for x in j:
-        for dim, arm in x['dims_arm'].items():
-            dims.setdefault(dim, {'taste': 0, 'bare': 0, 'tie': 0})[arm] += 1
-    out['judge'] = {'taste_wins': wins, 'bare_wins': losses, 'ties': ties, 'p': round(binom_two_sided(wins, n), 4), 'dims': dims}
+j = load('judge_results.json')
+if len(j) != 12:
+    raise ValueError('Expected 12 blind comparisons')
+wins = sum(1 for x in j if x['overall_arm'] == 'taste')
+losses = sum(1 for x in j if x['overall_arm'] == 'bare')
+ties = sum(1 for x in j if x['overall_arm'] == 'tie')
+n = wins + losses
+def binom_two_sided(k, n):
+    if n == 0:
+        return 1.0
+    pk = [math.comb(n, i) / 2 ** n for i in range(n + 1)]
+    return min(1.0, sum(x for x in pk if x <= pk[k] + 1e-12))
+dims = {}
+for x in j:
+    for dim, arm in x['dims_arm'].items():
+        dims.setdefault(dim, {'taste': 0, 'bare': 0, 'tie': 0})[arm] += 1
+out['judge'] = {'taste_wins': wins, 'bare_wins': losses, 'ties': ties, 'p': round(binom_two_sided(wins, n), 4), 'dims': dims}
 
 q, jd = out['quant'], out.get('judge')
 if jd and q['p'] < 0.05 and q['D'] > 0 and jd['taste_wins'] + jd['bare_wins'] >= 12 and jd['taste_wins'] > jd['bare_wins']:
@@ -60,5 +69,4 @@ elif jd and q['p'] < 0.05 and q['D'] < 0 and jd['taste_wins'] + jd['bare_wins'] 
 else:
     verdict = '待定'
 out['verdict'] = verdict
-json.dump(out, open('analysis.json', 'w'), ensure_ascii=False, indent=1)
-print(json.dumps(out, ensure_ascii=False, indent=1))
+sys.stdout.buffer.write((json.dumps(out, ensure_ascii=False, indent=1) + '\n').encode('utf-8'))

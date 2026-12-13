@@ -17,7 +17,7 @@
 - **两组**：`bare` 只给需求；`taste` 多给一份 `PRINCIPLES.md`（[原文](briefs/principles-as-given.md)，去掉了会透露在测什么的段落）。提示词只差一句「先读它」。
 - **场景**：[下单面板](briefs/order-ticket.md)、[自选列表](briefs/watchlist.md)、[参数探索](briefs/param-explorer.md)，都是交互界面，都要求自包含的单个 HTML。
 - **隔离**：工作目录是随机编号，路径里没有组名。盲评的左右随机，图和提示里都没有组名，对照表在 [data/judge_key.json](data/judge_key.json)。
-- **脚本**：量指标用 [measure.py](measure.py)（Playwright，1280×800），判定用 [analyze.py](analyze.py)，探索性记录用 [explore.py](explore.py)。脚本里的路径是会话里的目录，重跑时要改。24 份交付物原样放在 [outputs/](outputs/)，可以重新量。
+- **脚本**：量指标用 [measure.py](measure.py)（Playwright，1280×800），判定用 [analyze.py](analyze.py)，探索性记录用 [explore.py](explore.py)。在本目录运行 `python -I analyze.py` 即可从 `data/` 复算，结果输出到标准输出。重新采集和探索用的脚本仍需调整会话路径。24 份交付物原样放在 [outputs/](outputs/)，可以重新量。
 
 和 `evals/ablation/README.md` 的不同：这个容器里的 `claude` 命令行没有登录，没法用 Node runner。被试改用 Claude 应用的子代理，量法和判定照 README 的规矩重写成小脚本。
 
