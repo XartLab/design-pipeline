@@ -1,7 +1,5 @@
 "use strict";
 
-// GNU tar reads a drive letter as a remote host; --force-local keeps Windows paths local.
-const tarLocal = process.platform === "win32" ? ["--force-local"] : [];
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -120,7 +118,7 @@ test("the light package holds one SKILL.md, its references and the shared bundle
   assert.equal(second.status, 0, second.stderr || second.stdout);
   assert.equal(fs.readFileSync(path.join(root, "a/checksums-light.txt"), "utf8"), fs.readFileSync(path.join(root, "b/checksums-light.txt"), "utf8"), "reproducible");
 
-  const listed = run("tar", [...tarLocal, "-tzf", "design-pipeline-light-skill.tgz"], path.join(root, "a"));
+  const listed = run("tar", ["-tzf", "design-pipeline-light-skill.tgz"], path.join(root, "a"));
   assert.equal(listed.status, 0, listed.stderr);
   const files = listed.stdout.split(/\r?\n/).filter(entry => entry && !entry.endsWith("/"));
   assert.ok(files.every(entry => entry.startsWith("design-pipeline-light/")));
@@ -134,7 +132,7 @@ test("the light package holds one SKILL.md, its references and the shared bundle
   }
   assert.deepEqual([...inside].sort(), expected.sort());
 
-  const extracted = run("tar", [...tarLocal, "-xzf", "design-pipeline-light-skill.tgz", "design-pipeline-light/PACKAGE.json", "design-pipeline-light/.claude-plugin/plugin.json"], path.join(root, "a"));
+  const extracted = run("tar", ["-xzf", "design-pipeline-light-skill.tgz", "design-pipeline-light/PACKAGE.json", "design-pipeline-light/.claude-plugin/plugin.json"], path.join(root, "a"));
   assert.equal(extracted.status, 0, extracted.stderr);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "a/design-pipeline-light/PACKAGE.json"), "utf8")).name, "design-pipeline-light");
   const plugin = JSON.parse(fs.readFileSync(path.join(root, "a/design-pipeline-light/.claude-plugin/plugin.json"), "utf8"));

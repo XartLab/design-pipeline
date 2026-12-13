@@ -226,9 +226,9 @@ test("known decisions stay recorded: not adopted with a reason, missing rules pe
     assert.ok(row(id).targets.includes("audit.motion-properties"), id);
   }
   for (const id of ["baseline-ui/animation/07", "fixing-motion-performance/scroll/04"]) assert.match(row(id).note, /scrolls out of view later is reviewed under UC-43/, id);
-  assert.equal(coverage.sources[1].rules.filter((entry) => entry.id.startsWith("fixing-motion-performance/") && entry.status === "pending").length, 0);
+  assert.equal(coverage.sources.find(source => source.id === "ibelick-ui-skills-rules").rules.filter((entry) => entry.id.startsWith("fixing-motion-performance/") && entry.status === "pending").length, 0);
   // #353 landed as audit.page-metadata and audit.share-card: its measurable rules are audit rows, the rest review rows (UC-45).
-  const metadata = coverage.sources[1].rules.filter((entry) => entry.id.startsWith("fixing-metadata/"));
+  const metadata = coverage.sources.find(source => source.id === "ibelick-ui-skills-rules").rules.filter((entry) => entry.id.startsWith("fixing-metadata/"));
   assert.equal(metadata.filter((entry) => entry.status === "pending").length, 0);
   for (const [id, code] of [["title-and-description/01", "audit.page-metadata"], ["social-cards/02", "audit.share-card"], ["social-cards/04", "audit.share-card"]]) assert.ok(metadata.find((entry) => entry.id === `fixing-metadata/${id}`).targets.includes(code), id);
   assert.ok(metadata.some((entry) => entry.targets?.includes("UC-45")), "the rules a rendered head cannot show are review rows");

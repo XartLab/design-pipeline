@@ -15,6 +15,7 @@
 .bz-dossier__code { color: var(--ink); }
 .bz-dossier__en { color: var(--ink-dim); letter-spacing: 0.2em; }
 .bz-dossier__bar { display: flex; gap: var(--space-4); margin-top: var(--space-4); padding: var(--space-2) var(--space-3); background: var(--ink); color: var(--ground); width: fit-content; }
+.bz-dossier__bar > span:nth-child(2) { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0; }
 .bz-dossier__figure { grid-row: 1 / 3; grid-column: 2; }
 .bz-dossier__specs { grid-column: 1; }
 .bz-dossier__more { grid-column: 1 / -1; padding-top: var(--space-6); border-top: 1px solid var(--rule-strong); }

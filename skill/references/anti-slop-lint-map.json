@@ -2,7 +2,7 @@
   "schema": "design-pipeline.anti-slop-lint-map.v1",
   "upstream": {
     "repository": "https://github.com/Nutlope/hallmark",
-    "commit": "4f6a46c6dc325d40ab268c93e25c7b96676ebccd",
+    "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
     "file": "skills/hallmark/scripts/sloplint.mjs"
   },
   "principle": "hard only for broken behaviour, missing access or dishonest content; taste defaults are at most contextual; Hallmark's own tier does not decide the class",

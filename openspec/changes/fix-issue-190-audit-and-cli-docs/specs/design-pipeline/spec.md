@@ -7,7 +7,10 @@ typography, contrast, overflow, clipping, target size, control spacing, alignmen
 at declared viewports. Thresholds and selectors SHALL be probe inputs with documented defaults. Each
 check SHALL report passed, failed, not-declared, not-applicable or indeterminate with a checked count.
 
-An inline text link SHALL be exempt from target size when it shares its line run with painted,
+#### Scenario: Target size for inline links
+
+- **WHEN** the verifier checks inline links
+- **THEN** an inline text link SHALL be exempt from target size when it shares its line run with painted,
 visible text, or when it is the only content of its paragraph. A link separated from surrounding text
 by a `<br>` or an in-flow block box SHALL NOT be exempt, and a link that shares its paragraph with
 other content SHALL still be measured unless the line-run rule exempts it. The exemption applies to

@@ -41,7 +41,7 @@ const EXCEPTION_POLICIES = {
 };
 
 const LINT_TOOL = "sloplint";
-const LINT_COMMIT = "4f6a46c6dc325d40ab268c93e25c7b96676ebccd";
+const LINT_COMMIT = "04977e15f3dfd6ee4b74c887dac3eb52665d6c92";
 const LINT_GRADES = new Set(["FAIL", "REFLEX", "WARN"]);
 const LINT_PSEUDO_GATES = new Set(["render", "kept", "waive"]);
 const LINT_EXTENSIONS = new Set([".css", ".html", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);

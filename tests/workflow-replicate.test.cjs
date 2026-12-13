@@ -39,7 +39,7 @@ const mediaTools = ["ffmpeg", "ffprobe"].every(bin => spawnSync(bin, ["-version"
 // A quick ui replicate project whose reference is a 1 s, 10 fps video, with everything else the extract step checks.
 function withVideo(footage) {
   const dir = project({ deliverable: "ui", tier: "quick" });
-  writeReference(dir);
+  writeReference(dir, { table: true });
   writeVideoEvidence(dir, footage);
   writeFoundations(dir);
   return dir;
@@ -440,7 +440,8 @@ test("editing, adding or removing a taste canvas after the confirmation reopens 
   assert.equal(work.stage, "work");
   assert.match(work.instruction, /Building with a taste/);
   assert.ok(work.instruction.includes("taste/ledger/index.html"));
-  decide(dir, { by: "owner", stage: "deliver", answer: "index.html at 390px and 1280px, checked" });
+  fs.writeFileSync(path.join(dir, "index.html"), "<main>Ledger</main>");
+  decide(dir, { by: "owner", stage: "deliver", answer: "index.html at 390px and 1280px, checked", files: ["index.html"] });
   assert.equal(nextAction(dir).stage, "review");
   append(dir, CANVAS, "<!-- a later piece -->\n");
   const edited = nextAction(dir);

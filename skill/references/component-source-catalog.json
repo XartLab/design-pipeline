@@ -10004,7 +10004,7 @@
       "availability": "bundled-implementation",
       "aliases": [
         "https://github.com/Nutlope/hallmark",
-        "https://github.com/Nutlope/hallmark/tree/4f6a46c6dc325d40ab268c93e25c7b96676ebccd"
+        "https://github.com/Nutlope/hallmark/tree/04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
       ],
       "localPaths": {
         "manifest": "vendor/hallmark-sloplint/manifest.json",
@@ -10014,16 +10014,16 @@
         "source": "hallmark-sloplint",
         "license": "MIT",
         "url": "https://github.com/Nutlope/hallmark",
-        "revision": "4f6a46c6dc325d40ab268c93e25c7b96676ebccd",
-        "gitTree": "9e8903ca226995b7deee8ccb8df6a00cc9581083",
-        "contentHash": "d31c6921368d9134c8e6a4374da5d2341ef86176d3923a19b07fec400f35a26c",
+        "revision": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+        "gitTree": "301c0e0383196bc3cd65dd36ca42af5c04c062c8",
+        "contentHash": "5088fe34b586e96f9168d2ed972b15b4df6228d096c6cae864c81d5dddc30702",
         "hashScope": "Manifest snapshot scope; sorted POSIX path, NUL, SHA-256 blob hash, newline; not a Git tree hash."
       },
       "license": {
         "state": "verified",
         "id": "MIT",
         "evidence": [
-          "https://github.com/Nutlope/hallmark/blob/4f6a46c6dc325d40ab268c93e25c7b96676ebccd/skills/hallmark/LICENSE"
+          "https://github.com/Nutlope/hallmark/blob/04977e15f3dfd6ee4b74c887dac3eb52665d6c92/skills/hallmark/LICENSE"
         ]
       },
       "adoptionBoundary": {
