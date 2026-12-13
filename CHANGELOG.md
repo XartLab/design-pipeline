@@ -4,6 +4,10 @@ All notable changes to Design Pipeline are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Web intake looks before it asks (change `intake-look-before-ask`, part of #66): the opening of a standard or full web intake carries a read-only `first` step (read the conversation, given links and files, README, pages and `DESIGN.md`; change nothing; tell the owner what was seen; ask only the remaining gap), and its first question is now the page's purpose instead of the site the owner liked. Replicate mode keeps its question and gains the same look.
+
 ### Fixed
 
 - `audit.transition-continuity` left the page changed when a handler applied its change on a later frame (#490). Under CPU load the fixture's `deferred` dropdown (a `requestAnimationFrame` class toggle) and `scripted` one (an inline transform written frame by frame) landed after the put-back, so the `page is left as found` test failed in CI on `main` f107f44 and twice on #489. The put-back now repeats until two frames pass with no attribute moving, for at most 3 s. Under four busy CPU loops the test failed 7 of 8 runs before and passes 20 of 20 after. The assertion now prints where the two documents first differ instead of a cut-off diff.

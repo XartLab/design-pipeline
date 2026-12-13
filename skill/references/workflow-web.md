@@ -104,10 +104,15 @@ project's files (README, existing pages, `DESIGN.md`, brand assets; in an existi
 `project inspect`), and never ask the owner for something you can look up.
 
 At `standard` and `full`, `next` returns an ask with no question list, options or recommended
-answer. Its `question` is the opening: the skip line ("If you'd rather skip these questions, say
-so: I'll tell you what I assumed, then show you options.") followed by one open question ("What site have you seen recently that felt the
-way this page should, and what about it?"; in replicate mode, "What must stay exactly as it is in
-the page you want reproduced?"). Send it as its own message, as it is. Then:
+answer. Its `first` is the look: read the conversation, any link or file the owner gave and the
+project's README, pages and `DESIGN.md` (read-only; change no file, approve no design), tell the
+owner in one or two lines what you saw, and when that already answers the question ask the one
+remaining gap instead. Its `question` is the opening: the skip line ("If you'd rather skip these
+questions, say so: I'll tell you what I assumed, then show you options.") followed by one open
+question ("What is this page for, and what should a visitor do when they arrive?"; in replicate
+mode, "What must stay exactly as it is in the page you want reproduced?"). Send it as its own
+message, as it is, after the look. A site the owner saw and liked is a later follow-up, once the
+page is described. Then:
 
 - Ask one open question per message, with no list of example answers unless the owner is stuck.
 - Anchor on real specifics (a site they saw, the moment a visitor arrives). Ask what would make
