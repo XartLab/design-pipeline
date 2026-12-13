@@ -2466,7 +2466,7 @@
           "status": "uc",
           "targets": [
             "UC-08",
-            "vendor/interface-discipline/upstream/skills/better-accessibility/focus-and-keyboard.md#focus-not-obscured"
+            "vendor/interface-discipline/upstream/skills/better-layout/spacing-and-adaptivity.md#content-bleeds-controls-float"
           ]
         },
         {

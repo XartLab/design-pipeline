@@ -30,7 +30,7 @@ test("PixiJS and Phaser routes resolve to authoritative support and provenance f
   assert.equal(pixi.support, "companion");
   assert.equal(pixi.license.state, "verified");
   assert.equal(phaser.support, "native");
-  assert.equal(phaser.provenance.reviewedVersion, "4.2.1");
+  assert.equal(phaser.provenance.reviewedVersion, lockedSource("phaser").version);
 });
 
 test("XY is a pinned native vector-data route with packaged alpha boundaries", () => {
