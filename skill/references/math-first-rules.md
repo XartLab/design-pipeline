@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity` and `audit.metamorphic` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor` and `audit.even-inset` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -80,8 +80,8 @@ Point `{ x, y }` in `polygon` (`[{ x, y }, ...]`, at least three vertices) by ra
 Protects: a pointer moving toward a submenu does not switch the parent item. Floating UI's
 `safePolygon` and Radix's grace area are polygons with the same 0.5 px buffer; keep their behaviour
 where the project already uses them, and use this function to state the polygon in a test.
-Class: Property (the geometry); the hover behaviour itself is Visual until a pointer-path test
-exists.
+Class: Property (the geometry). The hover behaviour is `hoverIntent`'s safe zone, below, whose tests
+run the source's three pointer paths; how it feels in the product stays Visual.
 
 ## `overshoot(zeta)`
 
@@ -94,14 +94,36 @@ interrupted mid-flight, which carries velocity in.
 Protects: a motion token states its overshoot as a number a test can read.
 Class: Property (checked against a simulated spring). Whether the motion feels right is Visual.
 
-## `innerRadius(outer, gap, min = 0)`
+## `nestedRadius(outer, inset, own, min = 0)`
 
-`max(outer - gap, min)`.
+The corner of a surface nested `inset` px inside a corner of radius `outer`, where `inset` is the
+outer surface's border plus its padding and `own` is the nested control's own radius:
 
-Protects: the inner corner of a nested surface is concentric with the outer one; same definition as
-SwiftUI's `concentric(minimum:)`. It assumes an equal inset on all sides; with unequal insets compute
-each corner on its own, as `audit.nested-radius` reports them indeterminate.
-Class: Property (the function); Measured (`audit.nested-radius` on the rendering).
+`max(outer - inset, min(outer / 2, own), own * ramp, min)`, with
+`ramp = clamp((inset - outer / 2) / (1.5 * outer), 0, 1)` (1 when `outer` is 0).
+
+| Inset | Radius | Why |
+| --- | --- | --- |
+| up to `outer / 2` | `outer - inset` | the two corners share a center ("Share the center"); the border counts ("Count the border") |
+| past `outer / 2` | at least `outer / 2` | "half the card's radius": a concentric corner that tight would look sharp |
+| rising to `2 * outer` | up to `own` | "as the edges move apart", the control reads as itself and keeps "the button's own radius" "at twice the card's radius" |
+
+Source: Haz (@diegohaz), 2026-11-30, a narrated video in three steps (H-03 in
+`docs/research/problem-matrix.md`). Its chart is drawn with the control's own radius equal to the
+card's: the floor holds to 1.25 times the outer radius and the radius rises in a straight line to
+twice the outer radius, which is the ramp above. Ours, not the source's: with an own radius below
+half the outer radius the floor is the own radius (so the curve is continuous); with a square outer
+corner the control keeps its own radius. `min` is the 4px floor of vibedesign V-04c, a caller's
+guard. `0` for a negative or non-finite input. This replaces `innerRadius`, which stopped at
+`max(outer - gap, min)` and so gave a roomy dialog's button a sharp corner.
+
+Protects: the inner corner of a nested surface is concentric while the surfaces are tight and keeps
+a readable radius when they are not; for the concentric part the same definition as SwiftUI's
+`concentric(minimum:)`. It assumes an equal inset on all sides; with unequal insets compute each
+corner on its own, as `audit.nested-radius` reports them indeterminate.
+Class: Property (`tests/room-model.test.cjs`, with a chart property and mutants that drop the floor,
+move the ramp or jump at twice the radius); Measured (`audit.nested-radius` on the rendering, with
+`own` declared in `declare.radiusPairs` once the inset is past half the outer radius).
 
 ## `audit.state-room`
 
@@ -120,6 +142,118 @@ Fix: reserve the largest state's size (render the heaviest state hidden in the s
 minimum size from `reserve`); do not clip the content.
 Class: Measured.
 
+## `cornerLoss(radius, halfHeight)`
+
+`r^2 * (1 - pi / 4) / halfHeight` with `r = min(radius, halfHeight)`: the mean width the two corners
+of one end take from what sits beside them, over the height `2 * halfHeight`. Each corner cuts
+`r^2 (1 - pi/4)` from its r-by-r square; a radius above the half height is read as the half height,
+which is what CSS leaves of `999px` on a box wider than tall. A full round end takes
+`halfHeight * (1 - pi / 4)`, about 0.215 of the half height. `0` for a negative or non-finite radius
+or a half height that is not above 0.
+
+Protects: a label beside a rounded end looks as far from the edge as it does on a square button.
+Source: Haz (@diegohaz), 2026-11-28 (H-01). Class: Property (the function against a sampled mean of
+the arc, `tests/room-model.test.cjs`).
+
+## `pillInsets({ py, px, lineHeight, capHeight, radius })`
+
+The insets of a one-line button with block padding `py` and inline padding `px` (px), from the same
+source's CSS. `radius` defaults to the round end. Returns `{ halfHeight, radius, labelEdge, iconEdge,
+gap }`:
+
+| Value | Formula | Use |
+| --- | --- | --- |
+| `halfHeight` | `py + lineHeight / 2` | half the button's height; the round end's radius |
+| `radius` | `min(radius, halfHeight)` | the corner the button really draws |
+| `labelEdge` | `cornerLoss(radius, halfHeight)` | extra `margin-inline` on the outer side of a label that is first or last |
+| `iconEdge` | `py - px` | `margin-inline` on the outer side of a 1lh icon that is first or last (negative when px > py) |
+| `gap` | `max(py, px - (lineHeight - capHeight) / 2)` | gap between icon and label |
+
+With `labelEdge` the mean space beside the label is `px`; with `iconEdge` the icon sits `py` from the
+top, the bottom and the end, and on a round end its centre is the arc's centre. In CSS: `--pill:
+calc(var(--py) + 0.5lh)`, `border-radius: var(--pill)` (not `999px`, which no calc can read), and
+`calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill))` for the label's edge. Zeros for input
+outside the domain (a negative padding, a line height not above 0, a cap height above the line).
+
+Undecided in the source, so not computed: a label of more than one line, an icon whose drawing does
+not fill its 1lh box, corners of unequal radius.
+Class: Property (`tests/room-model.test.cjs`); Visual for whether the button looks balanced.
+
+## `boxInsets({ py, lineHeight, capHeight, iconSize })`
+
+The insets of a box whose space looks the same on every side: a button, a badge, a menu item, a
+callout. Set only `py`; `iconSize` defaults to `lineHeight` (a 1lh icon). Returns
+`{ px, gap, iconMarginBlock, iconMarginInline }`:
+
+| Value | Formula | Why |
+| --- | --- | --- |
+| `px` | `py + (lineHeight - capHeight) / 2` | the caps sit in the middle of the line box, so the text shows more space above it than its padding; the sides get the same |
+| `gap` | `px` | between the icon's slot and the text |
+| `iconMarginBlock` | `(lineHeight - iconSize) / 2` | the icon is centred on the first line, with `align-items: start` |
+| `iconMarginInline` | `(capHeight - iconSize) / 2` | the icon takes a slot as wide as the caps, so icons of any size share one centre |
+
+In CSS: `--px: calc(var(--py) + (1lh - 1cap) / 2); padding: var(--py) var(--px); gap: var(--px);
+align-items: start;` and on the icon `margin-block: calc((1lh - var(--size)) / 2); margin-inline:
+calc((1cap - var(--size)) / 2)`. The results: one line of text has the same visible space on all
+four sides (16px text at line height 1.5 with `padding: 8px 16px` shows 14 above and 16 beside it);
+an icon has the same space above it, before it and before the text; a 1lh icon sits `py` from all
+three, which is `pillInsets`' `iconEdge` and `gap` for the same `px`; a box with only an icon is a
+square. `align-items: center` is wrong for a box whose text may wrap: the icon leaves the first line.
+Zeros for input outside the domain (a negative `py`, a line height not above 0, a cap height above
+the line, an icon of no size).
+
+Source: Haz (@diegohaz), 2026-01-17, 2026-11-23 and 2026-11-25, with the CodePen "CSS 🤝🏽 Math"
+(H-06 and H-08). Undecided in the source, so not computed: an icon drawing that does not fill its
+box, a font whose caps are not centred in the line box. Pair it with `pillInsets` for a rounded end
+and `nestedRadius` for the corner.
+Class: Property (`tests/room-model.test.cjs`, against the box laid out by hand); Measured on the
+rendered box by `audit.even-inset` (see Haz's measured rules); Visual for whether the box looks balanced.
+
+## `checkNotch({ check, gap })`
+
+A check in a notched corner (a checkbox card): the card's corner is cut around the check, `gap` from
+it. Returns `{ radius, offset }`: `radius = check / 2 + gap`, `offset = radius · √2`. In CSS:
+`border-shape: polygon(round var(--r), 0 var(--c), var(--c) calc(2 * var(--c)), calc(2 * var(--c))
+var(--c), var(--c) 0, 100% 0, 100% 100%, 0 100%)` with `--r` the radius and `--c` the offset; the
+check's centre sits `offset` from both edges of the corner. With that offset the two inner vertices
+are rounded with the full radius (CSS Shapes cuts a vertex's radius so no tangent point passes the
+middle of an edge, and here the tangent points land exactly on the middles), both arcs are centred on
+the check, and the cut runs from edge to edge as one smooth curve. Lengths in `em` keep the cut in
+proportion at every text size. The scoop form of the same source (`corner-shape: scoop`, for a check
+centred on the corner point) takes the same radius. Zeros for a check of no size or a negative gap.
+
+Source: Haz (@diegohaz), 2026-12-10 and 2026-02-06 (H-12). Class: Property (`tests/room-model.test.cjs`,
+against polygon rounding computed as CSS Shapes clamps it); Visual for the card.
+
+## `pressScale({ width, height, inset = 1 })`
+
+A pressed control comes in by `inset` px on each axis, whatever its size: `scaleX = (width − inset) /
+width`, `scaleY = (height − inset) / height`, half the inset on each side about the centre. A fixed
+`scale(0.97)` moves a 300px button 9px and a 24px one under 1px; this moves both 1px. Between 20 and
+50px the 1px inset is the familiar 0.95–0.98. No scaling (`1`, `1`) when the inset is not smaller
+than the control or the input is outside the domain.
+
+Source: Haz, 2025-09-08 (H-37), who asks for `scale: calc(100% - 1px)`, which CSS cannot write; the
+scale is set from the measured size. Class: Property; Visual for the press.
+
+## `keycap({ face: { l, c, h }, fontSize })`
+
+A keyboard key from one OKLCH colour (`l` from 0 to 1). Returns `{ light, lip, dish, text,
+fallbackText, edge, radius }`: `light = clamp(0, (l − 0.65) · 100, 1)`; the lip (bottom border)
+`l − 0.08 − 0.09 · light` and the dish (the gradient's end) `l + 0.08 − 0.03 · light`, both keeping
+`c` and `h` and clamped to 0..1; `text` is `"white"` or `"black"`, whichever has the higher WCAG 2
+contrast against the face (what `contrast-color()` picks, so always at least √21 ≈ 4.58:1);
+`fallbackText` is the source's fallback for browsers without `contrast-color()`, a grey of lightness
+`1 − light`; `edge = max(1, 0.2 · fontSize)`; `radius` is `0.27em 0.27em 0.4em 0.4em`.
+
+The source's fallback turns black at 0.65–0.66 while WCAG turns at about 0.57 for a grey, so with the
+fallback a face between those lightnesses gets white text under 4.5:1 (a grey of 0.6 gets 3.95:1).
+Where `contrast-color()` is missing, use `text` from this function instead of the fallback.
+
+Source: Haz, CodePen "A keyboard key in pure CSS" (codepen.io/diegohaz/pen/EamrLez), 2026-12-04
+(H-24). Class: Property (`tests/room-model.test.cjs`; text checked against WCAG computed straight from
+sRGB, including the pen's six faces); Visual for the key.
+
 ## Selection and intent rules (`tools/rule-model/rule-model.cjs`)
 
 Seven more pure functions, from the vibedesign notes 002, 006, 009, 016, 017, 020, 025, 026 and 027.
@@ -137,7 +271,7 @@ right is Visual.
 | `chooseFeedback(input)` | `{ cause, need, irreversible, running, fieldError, lookOnly, matters }` | toast-status, toast-action, toast-progress, notification, inline, confirm-before, badge; `dismiss` `{ minMs, maxMs }` for a toast | 016 |
 | `chooseWait(input)` | `{ shape, durationMs, layoutKnown, hasData, iconMeansAction, highSuccess, easyToReverse, highCost, countable }` | none, spinner, skeleton, progress, optimistic, ai-answer, background, keep-previous; `timing` `{ showAfterMs: 300, minShownMs: 500 }` for a spinner or skeleton | 017 |
 | `chooseChoice(input)` | `{ question: "toggle" \| "value" \| "action" \| "one-of" \| "many-of", ... }` | switch, checkbox, select (with `search`), dropdown-menu, split-button, segmented, radio | 020 |
-| `hoverIntent(input)` | `{ type: "delay", size, warm }` or `{ type: "safe-zone", previous, pointer, parent, submenu, side, hoveredMs }` | `{ openMs, closeMs, rule }`, or `{ safe, switchNow, rule }` | 025, 002 |
+| `hoverIntent(input)` | `{ type: "delay", size, warm }` or `{ type: "safe-zone", previous, pointer, popover, restMs }` | `{ openMs, closeMs, rule }`, or `{ safe, switchNow, rule }` | 025, 002, H-02 |
 | `stagger(n, params)` | `{ kind: "book", intensity, pages, closing }` or `{ kind: "list", stepMs, cap }` | `{ delayMs, angleDeg, rule }` | 006, 027 |
 | `placeOverlay(anchor, overlay, viewport, options)` | rects in px; `options`: `stickyTop`, `stickyBottom`, `gap` (8), `edge` (16), `side`, `align` | `{ rect, side, steps: { flipped, shifted, limited }, hidden, rule }` | 026 |
 
@@ -148,9 +282,16 @@ Reading rules:
   needs a decision (question 1 says toast, question 2 says notification); a content wait whose layout
   is not known; three options that are neither short nor in need of a line.
 - `hoverIntent` delays are the notes' defaults (label 500, card 700/300, preview 900/400, cascade
-  220/360 with a 1200 ms dwell cap). The safe zone is the triangle from the pointer's previous
-  position to the submenu's near edge, within the last `min(90, max(56, 43% of the parent width))`
-  of the parent, with `insidePolygon`'s 0.5 px buffer; a pointer inside the submenu ends it.
+  220/360). The safe zone is the convex hull of the pointer's previous position and the popover's
+  four corners, redrawn on every move, with `insidePolygon`'s 0.5 px buffer: every straight path to
+  the popover stays inside wherever it opens, and a pointer that turns away is out at once. A pointer
+  that rests inside for 50 ms (`restMs`, time since the last move) lets the item under it respond;
+  50 ms is under the 55 ms (drag) and 96 ms (tap) that Deber et al. (CHI 2015) found noticeable on
+  indirect touch input. A pointer inside the popover ends it. The tests run the source's three
+  paths (diagonal across the next item, a stop on it, a wide link's end to its hover card) against
+  its four ways: no fix fails the diagonal and the hover card, a 500 ms close delay fails the stop,
+  a triangle to the two nearest corners fails the stop and the hover card. This replaces note 002's
+  triangle to the near edge, its 56-90 px reach and its 1200 ms dwell cap.
 - `stagger` opening delays do not decrease with the layer; closing runs in reverse and does not
   increase. `placeOverlay` flips, then shifts, then limits the height, inside the viewport less
   16 px and less the sticky bars; when neither side holds the overlay it keeps the preferred side
@@ -235,7 +376,7 @@ function each names, and no function and no audit applies one unless it is named
 
 Class: Property (fast-check properties, plus mutants a property must reject, including a snap that
 rounds up on ties; `tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
-A scale for a radius is stepped from its outer corner with `innerRadius` of `room-model`; the scale
+A scale for a radius is stepped from its outer corner with `nestedRadius` of `room-model`; the scale
 functions do not know about nesting.
 
 ## `audit.scale-adherence`
@@ -309,6 +450,27 @@ Class: Measured. Whether the page looks balanced, calm or well weighted stays Vi
 Not decided, so not implemented: a brand hue the neutrals must avoid (V-01d); whether
 `(any-hover: hover)` guards a rule; how many characters a "single orphan" means beyond the
 probe's number; and the rest of the matrix's touch and page rules (V-23a, V-23d, V-23e).
+
+## Haz's measured rules
+
+Six checks of `verify interaction` measure what Haz (@diegohaz) argues (#469). Each is optional,
+declared in the audit probe, and compares with a number from the rule or the probe, never a guess.
+
+| Check | Declaration | Fails when |
+| --- | --- | --- |
+| `audit.dead-zone` | `declare.hoverLists`: `[{ "list": "nav", "items": "a" }]` | a point between the first and the last item of a line of items, 1px apart through the middle of their shared band, hits no item (`elementFromPoint`). The fix is a `::before` on every item after the first, as wide as the gap, toward the previous item; `audit.control-gap` then keeps the items' visible boxes apart, not their hit areas |
+| `audit.boundary-contrast` | `declare.boundaries`: `[{ "selector": "input" }, { "selector": ".nav .bar", "within": ".sidebar" }]` | the drawn border (else the fill) is under `thresholds.contrastBoundary` (3:1) against the surface; with `within`, the part is closer than 1px to that container's start or end edge |
+| `audit.focus-obscured` | `declare.scrollers`: `[{ "container": ".tabs", "items": "a", "covers": [".tabs-arrow"], "fadePx": 24 }]` | a focused item overlaps a visible cover by more than 0.5px, sits inside the fade at an edge the row can still scroll towards, or ends outside the row's visible area. `scroll-padding` alone is not enough in Chrome: its focus scroll leaves an item that is already in view where it is, under the arrow; a `focusin` handler calling `scrollIntoView({ block: "nearest", inline: "nearest" })` honours the padding |
+| `audit.label-proximity` | `declare.fieldGroups`: `[{ "selector": ".field", "label": "label", "control": "input, select, textarea" }]` | a label is as near another control as its own (gap between nearest edges) |
+| `audit.cursor` | `declare.cursors`: `[{ "selector": "a[href], button[type=submit]", "expect": "pointer" }, { "selector": "[aria-haspopup=menu]", "expect": "default" }]` | the computed cursor is not the declared keyword |
+| `audit.even-inset` | `declare.evenBoxes`: `[{ "selector": ".badge, .button" }]` | the space beside the first text and the space above its capitals differ by more than 1px; with an icon first, the space before the icon and the space above it. The cap height is the ink of "H" read at 1000px; the baseline is the character box's top plus the font's ascent. A centred label in a box wider than its content fails: the rule is for boxes that hug their content |
+
+Two existing checks gained an input: `thresholds.contrastMax` caps text contrast in
+`audit.text-contrast` (H-21; no default), and `"measure": "text"` on a `declare.alignGroups` entry
+aligns the items' rendered text instead of their boxes (H-22: a breadcrumb's hover box pulled out
+with a negative margin keeps its text on the heading's edge).
+
+Class: Measured (Component Conformance). Whether the result looks right is Visual.
 
 ## Path continuity (`stepContinuity`, `endShift`, `retraces`, `easesOut`)
 

@@ -1,8 +1,8 @@
 # 问题矩阵：vibedesign 与 ianneo 拆解的逐原子归类（修订版）
 
-日期：2026-12-07。状态：草稿归类（Haiku 起草，Claude 复核了拆分粒度，未逐行复核；覆盖列只按名字 grep，未跑测试）。
+日期：2026-12-07。状态：草稿归类（Haiku 起草，Claude 复核了拆分粒度，未逐行复核；覆盖列只按名字 grep，未跑测试）。2026-12-10 加入第五节 Haz 38 条（Claude 按 2026 年全部 324 条帖子、长文与 CodePen 整理，全量清单见 `haz-inventory.md`；H-01、H-02 已有函数与测试）。
 
-输入：`vibedesign-decomposition.md`（28 行，按 `原子拆分` 列的 `；`、`、` 与类型标签拆成 93 个原子）、X 节 18 行、缺口 12 条、`ianneo-decomposition.md` 24 条原子。
+输入：`vibedesign-decomposition.md`（28 行，按 `原子拆分` 列的 `；`、`、` 与类型标签拆成 93 个原子）、X 节 18 行、缺口 12 条、`ianneo-decomposition.md` 24 条原子、Haz（@diegohaz）2026 年设计帖归并为 38 条（`haz-inventory.md`）。
 对照：`skill/references/math-first-rules.md`、`skill/scripts/interaction-audit.cjs` 的 `AUDIT_CODES`（26 条）、`skill/tools/room-model/room-model.cjs`（5 个函数）、`skill/tools/rule-model/rule-model.cjs`（7 个函数）、`skill/scripts/evaluate-anti-slop.cjs` 与 `skill/references/anti-slop-rubric.json`。
 
 ## 类别定义
@@ -13,7 +13,7 @@
 
 规则：原文里带数字、计数、几何关系或阈值的，归算或量；只有材质、品味、节奏归人判。
 
-## 计数（147 行）
+## 计数（185 行）
 
 | 来源 | 算 | 量 | 人判 | 合计 |
 |---|---|---|---|---|
@@ -21,7 +21,8 @@
 | X 节 18 行 | 0 | 1 | 17 | 18 |
 | 缺口 12 条 | 2 | 6 | 4 | 12 |
 | ianneo 24 条 | 4 | 9 | 11 | 24 |
-| **合计** | **33** | **52** | **62** | **147** |
+| Haz 38 条 | 9 | 17 | 12 | 38 |
+| **合计** | **42** | **69** | **74** | **185** |
 
 ## 最大缺口（类别为算或量，且现有覆盖为无）
 
@@ -30,9 +31,10 @@
 - vibedesign 31 条：001b 同区一个 Primary；001d 中性灰色相；005b 插入线位置；005c 两侧波纹避让；007a text-wrap；007d 标点挤压；008b 长目录滚动；008c 移动端章节栏；010a 六个复合层；012d 删除补位终态；013a 六个叠加层；013b 通道分离；014b 相邻补位终态；015b 原路收回；018a 光点倾斜函数；018d 翻面终态；019b 滚动不劫持；021a 反转曲率；021b 色散；022b 三档尺寸；022c 空状态按钮权重；023a PWA；023b 点击高亮；023c 悬停仅鼠标；023d 底部 Tab；023e theme-color；026b 弹窗头尾常驻；026c Tooltip 八向；027c 先快后慢；028e CLS；028f layout shift 区域。
 - X 节 0 条（X-05 为部分覆盖）。
 - 缺口 1 条：G-02 连接与新鲜度。
+- Haz 0 条：#469 里能算、能量的都已落地。
 - ianneo 11 条：I-02 末行孤字；I-03 图标质心；I-04 卡片嵌套深度；I-05 视口内主按钮数；I-06 渐变与装饰；I-07 阴影取值；I-10 删除退场；I-11 字数超出数；I-12 复制原地反馈；I-13 长按时长；I-15 框外像素差。
 
-部分覆盖（算或量，覆盖列有相邻检查但缺口仍在，共 42 条）：V-01e、V-02a、V-02b、V-04a、V-04b、V-04c、V-06b、V-06c、V-07b、V-07c、V-07e、V-08a、V-09、V-10b、V-11、V-16a、V-16b、V-16c、V-17a、V-17b、V-20a、V-25a、V-25b、V-25c、V-25d、V-26a、V-26d、V-27a、V-27b、V-27e、V-28c、V-28d；X-05；G-01、G-03、G-04、G-06、G-08、G-10、G-12；I-01、I-09。
+部分覆盖（算或量，覆盖列有相邻检查但缺口仍在，共 58 条）：V-01e、V-02a、V-02b、V-04a、V-04b、V-04c、V-06b、V-06c、V-07b、V-07c、V-07e、V-08a、V-09、V-10b、V-11、V-16a、V-16b、V-16c、V-17a、V-17b、V-20a、V-25a、V-25b、V-25c、V-25d、V-26a、V-26d、V-27a、V-27b、V-27e、V-28c、V-28d；X-05；G-01、G-03、G-04、G-06、G-08、G-10、G-12；I-01、I-09；H-01、H-02、H-03、H-05、H-07、H-09、H-11、H-12、H-13、H-16、H-19、H-20、H-23、H-24、H-25、H-37。
 
 ---
 
@@ -45,14 +47,14 @@
 | V-01c | 五层材质 | 人判 | 无 | 无 | 无 | 并排看五层材质样片与当前按钮，每层能否在当前按钮中找到 |
 | V-01d | 中性灰不借品牌色 | 量 | 无 | 色相与色度未检 | culori | 中性按钮背景的 OKLCH 色度不超过声明阈值，且色相不属于品牌色相 |
 | V-01e | 悬停与按下的位移 | 量 | audit.motion-properties（只管动画属性类别） | 位移像素未测（光影部分人判，见不确定项） | 无 | 悬停与按下后 computed transform 的位移在声明容差内 |
-| V-02a | 安全三角区 | 算 | hoverIntent（safe-zone）、insidePolygon | 指针路径实测未做 | fast-check | 随机指针路径下，三角内点返回 safe，缓冲外点不返回 safe |
+| V-02a | 安全三角区 | 算 | hoverIntent（safe-zone，2026-12-10 起为 H-02 的安全多边形）、insidePolygon | 真实页面上的指针路径测量未做（函数层已跑三条路径） | fast-check | 随机指针路径下，多边形内点返回 safe，缓冲外点不返回 safe |
 | V-02b | 三个延时 | 算 | hoverIntent（delay） | 无 | fast-check | label、card、preview 的 openMs 与 closeMs 等于笔记给出的数值 |
 | V-03a | 两种算法原理 | 人判 | 无 | 无 | 无 | 对照两种算法样片，读者能否说出两者纹理的差异 |
 | V-03b | 滑块与参数对照 | 人判 | 无 | 无 | 无 | 拖动滑块时，画面变化方向是否与参数表一致 |
 | V-03c | 推荐起步参数 | 人判 | 无 | 无 | 无 | 推荐参数渲染与其他参数并排，推荐值是否是可读的起点 |
-| V-04a | 内圆角等于外减间距 | 算 | innerRadius、audit.nested-radius | 无 | fast-check | innerRadius(o, g) 恒等于 o 减 g |
+| V-04a | 内圆角等于外减间距 | 算 | nestedRadius（间距不超过外圆角一半时）、audit.nested-radius | 无 | fast-check | 间距不超过外圆角一半时 nestedRadius(o, d, own) 恒等于 o 减 d |
 | V-04b | 同层同值 | 量 | audit.nested-radius（只比内外一对） | 同一深度兄弟圆角相等未测 | 无 | 同一嵌套深度的兄弟元素 computed border-radius 全部相等 |
-| V-04c | 最小 4px | 算 | innerRadius（min 参数，默认 0） | 默认下限未设为 4 | fast-check | innerRadius(o, g, 4) 对所有输入不小于 4 |
+| V-04c | 最小 4px | 算 | nestedRadius（min 参数，默认 0） | 默认下限未设为 4 | fast-check | nestedRadius(o, d, own, 4) 对所有输入不小于 4 |
 | V-04d | 超椭圆连续曲率 | 人判 | 无 | 无 | 无 | 超椭圆与普通圆角并排看，转角处是否无明显接缝 |
 | V-05a | 光标反馈与抬起 | 人判 | 无 | 无 | 无 | 拖拽时对照笔记，光标样式与抬起后的回位是否同一节奏 |
 | V-05b | 插入线位置 | 算 | 无 | 插入线位置无函数 | fast-check | 插入线纵坐标等于目标索引前后两项边界的中点 |
@@ -185,7 +187,7 @@
 | I-05 | 视口内多个主按钮 | 量 | 无 | 主按钮与字号层级数未计 | 无 | 视口内声明为主按钮的元素个数不超过 1 |
 | I-06 | 紫蓝渐变与装饰图标 | 算 | 无（audit.motion-properties 只管动画中的模糊） | 渐变与装饰图标比例未查 | Stylelint | 非声明组件的样式中，gradient 声明数为 0 |
 | I-07 | 阴影看着脏 | 算 | 无（本仓库无阴影规则） | 阴影取值不限令牌 | Stylelint | 源码 box-shadow 的值只能是 --shadow-* 令牌 |
-| I-08 | 圆角无标准答案 | 人判 | innerRadius（同心部分） | 圆角取值本身无检查 | 无 | 并排看三种圆角的同类产品样片，哪种与该产品类别惯例一致 |
+| I-08 | 圆角无标准答案 | 人判 | nestedRadius（同心部分） | 圆角取值本身无检查 | 无 | 并排看三种圆角的同类产品样片，哪种与该产品类别惯例一致 |
 | I-09 | 表单组内外间距比 | 量 | audit.layout-gap（只量最小间距） | 组内与组间间距的比值未算 | 无 | 同组间距与组间间距之比不超过声明值 |
 | I-10 | 删除项要退场动效 | 量 | 无 | 移除前的过渡未检测 | 无 | 删除后元素在声明时长内仍在 DOM，且 opacity 或 transform 有变化 |
 | I-11 | 字数限制圆环超出标红 | 算 | 无 | 超出数与标记段未算 | fast-check | 超出数等于 max(0, 长度 减 上限)，标记段恰为超出部分 |
@@ -204,6 +206,51 @@
 | I-24 | 追问为什么 | 人判 | 无 | 无 | 无 | 对照对方建议的前提清单，看审核记录是否追问到前提 |
 
 ---
+
+## 五、Haz（@diegohaz）38 条
+
+来源：x.com/diegohaz 2026 年全部帖子、长文与 codepen.io/diegohaz；每条的链接、看的深度和原文要点见 `haz-inventory.md`。H-01、H-03、H-06、H-08、H-25 的视频逐帧看过，数字和公式来自原视频或源码。
+
+| id | 内容 | 类别 | 现有覆盖 | 缺口 | 现成件 | 判据 |
+|---|---|---|---|---|---|---|
+| H-01 | 药丸按钮光学留白：圆角端平均吃掉 r²(1−π/4)/半高 | 算 | cornerLoss、pillInsets | 渲染后的测量未做 | fast-check | 标签一侧平均留白等于 px；1lh 图标距上、下、端点都等于 py |
+| H-02 | 悬停菜单安全多边形与 50 ms 停留（另有维基百科悬停卡片一例） | 算 | hoverIntent（safe-zone） | 真实页面上的指针路径测量未做 | fast-check | 三条路径都通过；停住后 55 ms 内指针下的项响应 |
+| H-03 | 嵌套圆角：内 = 外 − 边框 − 内边距，下限外圆角一半，距离到两倍外圆角时用自身圆角 | 算 | nestedRadius、audit.nested-radius（声明 own） | 自身圆角不等于外圆角时的升段是我们的推广，原视频只画了相等的情况 | fast-check | 三段连续；d ≤ R/2 时与同心一致；d ≥ 2R 时等于自身圆角；own = R 时与原图一致 |
+| H-04 | 导航链接 gap 的悬停死区 | 量 | audit.dead-zone | 无 | 无 | 沿列表轴每 1px 取点都命中某个链接（elementFromPoint），死区为 0 |
+| H-05 | 关闭按钮常显，min-width 给标签留位 | 量 | audit.state-room（占位） | 关闭按钮是否只在悬停时出现未测 | 无 | 未悬停时关闭按钮可见，标签宽度不小于声明的 min-width |
+| H-06 | 多行盒子里的图标：align-items:start，margin-block (1lh−s)/2，margin-inline (1cap−s)/2 | 算 | boxInsets、audit.even-inset | 无 | fast-check | 图标上方、前方、到文字的空白相等；各尺寸图标中心在同一条竖线上，落在第一行中线；渲染后图标前方与上方空白相等 |
+| H-07 | 侧边栏折叠时切换按钮不跳 | 量 | audit.transition-continuity | 未声明针对切换按钮的探针 | 无 | 折叠前后切换按钮的 border-box 位置在容差内不变 |
+| H-08 | 均匀内边距 px = py + (1lh−1cap)/2；按钮三形态（纯文字、加图标、纯图标） | 算 | boxInsets、pillInsets、audit.even-inset | 无 | fast-check | 一行文字四周看得见的空白相等；1lh 图标距上、前、文字都是 py；纯图标盒子为正方形；渲染后文字旁空白等于大写字母上方空白（1px 内） |
+| H-09 | 徽章混合底色、文字着色、负 margin 复位图标，任意底色可读 | 量 | audit.text-contrast | 多底色下的对比度未声明 | culori | 在声明的每种底色上文字对比度不低于阈值 |
+| H-10 | 复选框 3:1 对比度放在边缘而非填充 | 量 | audit.boundary-contrast | 浏览器原生绘制的控件不判 | culori | 画出的边框（没有边框则填充）与所在表面对比度不低于 3:1 |
+| H-11 | 复选框卡片的各状态 | 量 | audit.state-room | 未声明卡片状态 | 无 | 未选、选中、禁用三态 border-box 尺寸相同 |
+| H-12 | 勾选缺角：r = check/2 + gap，c = r·√2 | 算 | checkNotch | 渲染后的测量未做 | fast-check | 按 CSS Shapes 的圆角裁剪算多边形：两个内角都用满半径、圆心都落在勾的中心，切口到勾处处为 gap，从边到边一条平滑曲线 |
+| H-13 | 文件夹标签外弯曲线、第一个标签的直角例外 | 算 | reverseCurvature | 第一个标签的例外与 1px 下探未写成规则 | 无 | 曲线半径等于标签圆角；第一个标签选中时面板该角为 0 |
+| H-14 | 可滚动标签：触屏淡出、桌面箭头、到头后悬停保持禁用、scroll-padding | 量 | audit.focus-obscured | 悬停保持禁用未测 | 无 | 键盘聚焦的标签与箭头、淡出区不重叠；Chrome 的聚焦滚动不理会已在视野内条目的 scroll-padding，需 focusin 时 scrollIntoView |
+| H-15 | 激活导航项要有高对比指示条，两侧留空 | 量 | audit.boundary-contrast（within） | 无 | culori | 指示条对比度不低于 3:1，与容器左右两侧距离都至少 1px |
+| H-16 | 字重变化不引起布局位移 | 量 | reserve、audit.state-room | 无 | 无 | 激活前后每个标签宽度不变 |
+| H-17 | 导航类型、进度导航、目录样式 | 人判 | 无 | 无 | 无 | 与原视频并排看导轨、编号、进度状态是否齐全 |
+| H-18 | 表单接近原则（subgrid） | 量 | audit.label-proximity | 无 | 无 | 每个标签到自己字段的距离小于到任何其他字段的距离 |
+| H-19 | 文本框在多种底色上保持可读 | 量 | audit.metamorphic（theme-invariant） | 多底色下的对比度未声明 | culori | 在声明的底色上文字与边框对比度不低于阈值 |
+| H-20 | 用户自选主题色，代码块语法色随之重算 | 量 | audit.text-contrast | 底色随机时未测 | culori | 对抽样的任意底色，每种语法色对比度不低于阈值 |
+| H-21 | 不要纯白字配纯黑底 | 量 | audit.text-contrast（thresholds.contrastMax） | 无 | culori | 正文与背景对比度不超过声明上限 |
+| H-22 | 面包屑悬停盒子负外边距，文字与下方标题左对齐 | 量 | audit.layout-alignment（measure: text） | 无 | 无 | 面包屑第一项文字左边与标题文字左边之差在 1px 内 |
+| H-23 | 外链图标不单独换行（word joiner） | 量 | audit.last-line | 未针对图标 | 无 | 图标所在行至少含一个前文字符 |
+| H-24 | 键帽：一个颜色派生 lip、dish 与文字色 | 算 | keycap | 渲染后的测量未做；源码的回退文字色在 l 0.57–0.65 间对比度不足 4.5 | fast-check | lip、dish 按源码的两档差值且随 l 连续；保留 c、h；文字色与直接按 sRGB 算的 WCAG 结果一致（含 CodePen 六种底色） |
+| H-25 | 修 Claude 生成界面：图标等距、箭头等距、展开 300ms、可访问名称 | 量 | audit.transition-continuity、audit.nested-radius | 图标到边的等距未测 | 无 | 卡片内图标到上边与左边的距离相等；展开有过渡 |
+| H-26 | 分段控件锚点指示与选中投影 | 人判 | 无 | 无 | 无 | 与 CodePen 并排看指示块移动与投影 |
+| H-27 | 加减号过渡 | 人判 | 无 | 无 | 无 | 并排看旋转与线条收缩是否同一节奏 |
+| H-28 | corner-shape 斜切分隔 | 人判 | 无 | 无 | 无 | 并排看斜切角度与分段 |
+| H-29 | CSS anchors 动画 | 人判 | 无 | 无 | 无 | 并排看过渡 |
+| H-30 | 背景图案（点阵、网格、危险区斜纹） | 人判 | 无 | 无 | 无 | 危险区是否用了与其他区不同的图案 |
+| H-31 | 列表组件：导轨、分支曲线、标记 | 人判 | 无 | 无 | 无 | 与原视频并排看标记种类与导轨 |
+| H-32 | Tooltip 与复制后原地反馈 | 人判 | chooseFeedback | 无 | 无 | 复制后是否原地反馈 |
+| H-33 | 删除按钮红底还是红字 | 人判 | 无 | 无 | 无 | 原帖为投票，无结论 |
+| H-34 | 按钮组合式 API 与 `$` 前缀变体 | 人判 | 无 | 无 | 无 | 对照原图看组合方式 |
+| H-35 | 悬停卡片的可访问性 | 人判 | 无 | 无 | 无 | 卡片内容能否不经悬停在页面中访问 |
+| H-36 | 链接与提交按钮用 pointer，下拉按钮用默认光标 | 量 | audit.cursor | 无 | 无 | computed cursor 与声明相符 |
+| H-37 | 按下内缩 1px | 算 | pressScale | 渲染后的测量未做 | fast-check | 每个轴缩放后都正好少 inset 像素，与尺寸无关 |
+| H-38 | 键帽动画与按键音（影片） | 人判 | 无 | 无 | 无 | 并排看键帽动画与音效同步 |
 
 ## 不确定的条目
 
@@ -228,3 +275,5 @@
 19. I-15：Playwright toHaveScreenshot 需要基线，而 browser-practices.md 默认不鼓励截图基线断言，两者冲突，需要决定。
 20. 现成件清单里的 Utopia 许可证未核实，本矩阵未使用它。
 21. 现有覆盖只按代码名称与 grep 核对，未运行 audit、rule-model、room-model 的测试，覆盖的实际强度未验证。
+22. H-02 的原文说三角是"从指针到子菜单最近的两个角"，而笔记 002 的三角是到近边的两个角；测试里的三角按原文写。安全多边形从指针的上一个位置画（笔记 002 的"用较早的那个位置作顶点"），因为从当前位置画的形状总包含当前位置。
+23. H-03 第三段（下限之后升到自身圆角）只在图表上：从约 1.25R 线性升到 2R 处的自身圆角。`nestedRadius` 按"从同心线与下限的交点 R/2 起线性升到 2R"实现，自身圆角等于外圆角时正是原图；自身圆角不等时是我们的推广。

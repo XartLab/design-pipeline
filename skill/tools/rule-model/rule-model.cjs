@@ -179,21 +179,28 @@ function chooseChoice(input) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// hoverIntent(input): timing and pointer intent. Sources: 025-hover-timing.md, 002-cascade-menu.md.
+// hoverIntent(input): timing and pointer intent. Sources: 025-hover-timing.md, 002-cascade-menu.md;
+// the safe zone from Haz (@diegohaz), 2026-12-03, https://x.com/diegohaz/status/2128298193737965651.
 //   { type: "delay", size: "label" | "card" | "preview" | "cascade", warm }
-//     -> { openMs, closeMs, rule } plus cooldownMs for a label, dwellMs and dragOpenMs for a cascade.
-//   { type: "safe-zone", previous, pointer, parent, submenu, side: "right" | "left", hoveredMs }
-//     -> { safe, switchNow, rule }.
+//     -> { openMs, closeMs, rule } plus cooldownMs for a label, dragOpenMs for a cascade.
+//   { type: "safe-zone", previous, pointer, popover, restMs } -> { safe, switchNow, rule }.
 // Delay numbers: label 500 open and 0 close; "Leaving the group hides it at once." warm label 0.
 // Card 700/300 and preview 900/400 are the prompt's defaults ("Opens after 700ms", "300ms grace").
-// Cascade 220/360 with a 1200 ms dwell cap and 420 ms when dragging an item over a folder.
+// Cascade 220/360 and 420 ms when dragging an item over a folder.
 // Undecided: a warm card or preview ("swaps ... in place", after a 60 ms slow pointer, not a delay:
 // none); a touch input; whether a warm label's 400 ms cooldown is inclusive (the caller owns the
-// clock; cooldownMs only reports the number); the safe zone for a submenu that opens up or down.
-// Safe zone: the triangle runs from the pointer's previous position to the two corners of the
-// submenu's near edge; "Track the last two pointermove positions and use the older one as the apex".
-// The pointer must be within the parent's last min(90, max(56, 43% of its width)) toward the submenu,
-// and "The pointer inside an open submenu ends all protection." After 1200 ms a hover switches anyway.
+// clock; cooldownMs only reports the number); a popover that moves while the pointer travels.
+// Safe zone: "Connect the pointer to all 4 corners of the popup. Now each straight path to the popup
+// is inside the shape, wherever the popup opens. Draw the shape again on each move, so a pointer that
+// turns away is out at once. And when the pointer stops inside, wait 50 ms, then let the item under
+// it respond." The shape is the convex hull of the pointer's previous position and the four corners
+// ("Track the last two pointermove positions and use the older one as the apex", note 002: a shape
+// drawn from the current position always holds it). restMs is the time since the last pointermove.
+// 50 ms is under the 55 ms (drag) and 96 ms (tap) that Deber et al. (CHI 2015) found noticeable on
+// indirect touch input. "The pointer inside an open submenu ends all protection" (note 002).
+// This replaces note 002's triangle to the near edge, its 56-90 px reach and its 1200 ms dwell cap:
+// the triangle fails two of the source's three pointer paths (tests/rule-model.test.cjs).
+const REST_MS = 50;
 function hoverIntent(input) {
   const none = () => ({ openMs: null, closeMs: null, rule: "none" });
   if (!isObject(input)) return none();
@@ -203,7 +210,7 @@ function hoverIntent(input) {
       case "label": return { openMs: input.warm ? 0 : 500, closeMs: 0, cooldownMs: 400, rule: input.warm ? "025.label-warm" : "025.label-cold" };
       case "card": return input.warm ? none() : { openMs: 700, closeMs: 300, rule: "025.card" };
       case "preview": return input.warm ? none() : { openMs: 900, closeMs: 400, rule: "025.preview" };
-      case "cascade": return { openMs: 220, closeMs: 360, dwellMs: 1200, dragOpenMs: 420, rule: "002.cascade" };
+      case "cascade": return { openMs: 220, closeMs: 360, dragOpenMs: 420, rule: "002.cascade" };
       default: return none();
     }
   }
@@ -211,19 +218,29 @@ function hoverIntent(input) {
   return none();
 }
 
-function safeZone({ previous, pointer, parent, submenu, side, hoveredMs }) {
+// Andrew's monotone chain, counter-clockwise, collinear points dropped.
+function convexHull(points) {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list) => list.reduce((chain, p) => {
+    while (chain.length >= 2 && cross(chain[chain.length - 2], chain[chain.length - 1], p) <= 0) chain.pop();
+    chain.push(p);
+    return chain;
+  }, []);
+  const lower = half(sorted);
+  const upper = half([...sorted].reverse());
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+function safeZone({ previous, pointer, popover, restMs }) {
   const neutral = { safe: false, switchNow: true, rule: "none" };
-  if (!point(previous) || !point(pointer) || !rect(parent) || !rect(submenu) || !oneOf(side, ["right", "left"]) || !finite(hoveredMs) || hoveredMs < 0) return neutral;
-  const right = side === "right";
-  const edgeX = right ? submenu.x : submenu.x + submenu.width; // the submenu's near edge
-  const triangle = [previous, { x: edgeX, y: submenu.y }, { x: edgeX, y: submenu.y + submenu.height }];
-  const reach = Math.min(90, Math.max(56, 0.43 * parent.width));
-  const inReach = right ? pointer.x >= parent.x + parent.width - reach : pointer.x <= parent.x + reach;
-  const inSubmenu = pointer.x >= submenu.x && pointer.x <= submenu.x + submenu.width && pointer.y >= submenu.y && pointer.y <= submenu.y + submenu.height;
-  const safe = !inSubmenu && inReach && insidePolygon(pointer, triangle, 0.5);
-  // "switch once the pointer leaves the zone, or when 1200ms have passed since the hover began"
-  const switchNow = !safe || hoveredMs >= 1200;
-  return { safe, switchNow, rule: safe ? (switchNow ? "002.safe-zone-dwell" : "002.safe-zone") : "002.outside-zone" };
+  if (!point(previous) || !point(pointer) || !rect(popover) || popover.width <= 0 || popover.height <= 0 || !finite(restMs) || restMs < 0) return neutral;
+  const { x, y, width, height } = popover;
+  const inPopover = pointer.x >= x && pointer.x <= x + width && pointer.y >= y && pointer.y <= y + height;
+  const shape = convexHull([previous, { x, y }, { x: x + width, y }, { x: x + width, y: y + height }, { x, y: y + height }]);
+  const safe = !inPopover && insidePolygon(pointer, shape, 0.5);
+  const switchNow = !safe || restMs >= REST_MS;
+  return { safe, switchNow, rule: safe ? (switchNow ? "H-02.rest" : "H-02.safe-polygon") : "H-02.outside" };
 }
 
 // ---------------------------------------------------------------------------------------------

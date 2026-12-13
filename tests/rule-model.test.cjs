@@ -51,25 +51,96 @@ const choiceInput = fc.oneof(
 
 const number = fc.integer({ min: -400, max: 400 });
 const pt = fc.record({ x: number, y: number });
-// A parent menu, a submenu to its right overlapping it by 8 px, and a pointer history heading there.
+const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+const cornersOf = (r) => [{ x: r.x, y: r.y }, { x: r.x + r.width, y: r.y }, { x: r.x + r.width, y: r.y + r.height }, { x: r.x, y: r.y + r.height }];
+// A popover on any side of the pointer, and a pointer part of the way along a straight line from its
+// previous position to any point of the popover.
 const zone = fc.record({
-  parentW: fc.integer({ min: 100, max: 300 }), parentH: fc.integer({ min: 80, max: 300 }),
-  subW: fc.integer({ min: 100, max: 300 }), subH: fc.integer({ min: 40, max: 400 }), subTop: fc.integer({ min: -100, max: 100 }),
-  fromBack: fc.integer({ min: 9, max: 56 }), fromY: fc.integer({ min: -60, max: 260 }),
-  toY: fc.double({ min: 0, max: 1, noNaN: true }), along: fc.double({ min: 0, max: 0.9, noNaN: true }),
+  x: fc.integer({ min: -300, max: 300 }), y: fc.integer({ min: -300, max: 300 }),
+  width: fc.integer({ min: 20, max: 300 }), height: fc.integer({ min: 20, max: 400 }),
+  from: pt, toX: fc.double({ min: 0, max: 1, noNaN: true }), toY: fc.double({ min: 0, max: 1, noNaN: true }),
+  along: fc.double({ min: 0, max: 1, noNaN: true }),
 }).map((z) => {
-  const parent = { x: 0, y: 0, width: z.parentW, height: z.parentH };
-  const submenu = { x: z.parentW - 8, y: z.subTop, width: z.subW, height: z.subH };
-  const previous = { x: z.parentW - z.fromBack, y: z.fromY };
-  const target = { x: submenu.x, y: submenu.y + z.toY * submenu.height };
-  const pointer = { x: previous.x + (target.x - previous.x) * z.along, y: previous.y + (target.y - previous.y) * z.along };
-  return { parent, submenu, previous, pointer, side: "right" };
-});
-const mirror = (z) => {
-  const flip = (p) => ({ x: -p.x, y: p.y });
-  const flipRect = (r) => ({ x: -(r.x + r.width), y: r.y, width: r.width, height: r.height });
-  return { parent: flipRect(z.parent), submenu: flipRect(z.submenu), previous: flip(z.previous), pointer: flip(z.pointer), side: "left" };
+  const popover = { x: z.x, y: z.y, width: z.width, height: z.height };
+  const target = { x: popover.x + z.toX * popover.width, y: popover.y + z.toY * popover.height };
+  const pointer = { x: z.from.x + (target.x - z.from.x) * z.along, y: z.from.y + (target.y - z.from.y) * z.along };
+  return { popover, previous: z.from, pointer };
+}).filter((z) => !inRect(z.previous, z.popover) && !inRect(z.pointer, z.popover));
+// The eight symmetries of the square, applied to a whole scene.
+const SYMMETRIES = [
+  (p) => ({ x: p.x, y: p.y }), (p) => ({ x: -p.y, y: p.x }), (p) => ({ x: -p.x, y: -p.y }), (p) => ({ x: p.y, y: -p.x }),
+  (p) => ({ x: -p.x, y: p.y }), (p) => ({ x: p.x, y: -p.y }), (p) => ({ x: p.y, y: p.x }), (p) => ({ x: -p.y, y: -p.x }),
+];
+function transformed(z, move) {
+  const corners = cornersOf(z.popover).map(move);
+  const xs = corners.map((c) => c.x);
+  const ys = corners.map((c) => c.y);
+  const popover = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+  return { popover, previous: move(z.previous), pointer: move(z.pointer) };
+}
+
+// ---------- the source's three pointer paths (Haz, x.com/diegohaz/status/2128298193737965651) ----------
+// "1. Diagonal. From the item that opens a submenu, straight to the last item of the submenu. The
+// pointer crosses the next item on the way. 2. Stop. The same move, but the pointer stops on that next
+// item. Now that item must respond. 3. Hover card. From the end of a wide link, straight to the button
+// in its hover card." A pointer moves 1 px/ms and reports every 8 ms; time is stepped 1 ms at a time.
+// The item under a stopped pointer must respond within 55 ms, the drag latency Deber et al. (CHI 2015)
+// found noticeable on indirect touch input.
+const MENU = {
+  owner: "A",
+  items: { A: { x: 0, y: 0, width: 200, height: 32 }, B: { x: 0, y: 32, width: 200, height: 32 }, C: { x: 0, y: 64, width: 200, height: 32 } },
+  popover: { x: 204, y: 0, width: 200, height: 160 },
 };
+const CARD = { owner: "link", items: { link: { x: 0, y: 0, width: 400, height: 20 } }, popover: { x: 0, y: 28, width: 360, height: 120 } };
+function line(from, to, stopAt = 1) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y);
+  const samples = [];
+  for (let t = 0; t <= length * stopAt; t += 8) samples.push({ t, x: from.x + ((to.x - from.x) * t) / length, y: from.y + ((to.y - from.y) * t) / length });
+  return samples;
+}
+const PATHS = {
+  diagonal: { scene: MENU, samples: line({ x: 150, y: 16 }, { x: 300, y: 144 }), restMs: 0 },
+  stop: { scene: MENU, samples: line({ x: 150, y: 16 }, { x: 300, y: 144 }, 0.18), restMs: 300 },
+  "hover card": { scene: CARD, samples: line({ x: 390, y: 10 }, { x: 40, y: 130 }), restMs: 0 },
+};
+// keep({ previous, pointer, popover, restMs, outsideMs }) -> whether the open popover stays while the
+// pointer is over something else; the popover and its owner always keep it.
+function simulate(path, keep) {
+  const { scene, samples, restMs } = path;
+  const end = samples[samples.length - 1].t + restMs;
+  const under = (p) => (inRect(p, scene.popover) ? "popover" : Object.keys(scene.items).find((id) => inRect(p, scene.items[id])) ?? null);
+  let active = scene.owner;
+  let leftAt = null;
+  let at = 0;
+  const timeline = [];
+  for (let t = 0; t <= end; t += 1) {
+    while (at + 1 < samples.length && samples[at + 1].t <= t) at += 1;
+    const pointer = samples[at];
+    const previous = samples[Math.max(0, at - 1)];
+    const over = under(pointer);
+    if (active === scene.owner) {
+      if (over === "popover" || over === scene.owner) leftAt = null;
+      else {
+        leftAt ??= t;
+        if (!keep({ previous, pointer, popover: scene.popover, restMs: t - pointer.t, outsideMs: t - leftAt })) active = over;
+      }
+    }
+    timeline.push({ t, over, open: active === scene.owner, active });
+  }
+  return timeline;
+}
+function passes(name, keep) {
+  const path = PATHS[name];
+  const timeline = simulate(path, keep);
+  if (name === "stop") {
+    const stoppedAt = path.samples[path.samples.length - 1].t;
+    const at = timeline[stoppedAt + 55];
+    return at.over === "B" && at.active === "B";
+  }
+  const reached = timeline.findIndex((step) => step.over === "popover");
+  return reached > 0 && timeline.slice(0, reached + 1).every((step) => step.open) && timeline[timeline.length - 1].open;
+}
+const viaHoverIntent = (f) => (s) => !f({ type: "safe-zone", previous: s.previous, pointer: s.pointer, popover: s.popover, restMs: s.restMs }).switchNow;
 
 const bookParams = fc.record({ kind: fc.constant("book"), intensity: fc.constantFrom("subtle", "book", "dramatic"), pages: fc.constantFrom(2, 3, 4, 6), closing: maybeBool });
 const listParams = fc.record({ kind: fc.constant("list"), stepMs: maybe(fc.integer({ min: 0, max: 100 })), cap: maybe(fc.integer({ min: 1, max: 20 })) });
@@ -347,50 +418,45 @@ const properties = {
       assert.ok(at("label").closeMs < at("card").closeMs && at("card").closeMs < at("preview").closeMs);
       assert.deepEqual([at("card").openMs, at("card").closeMs, at("preview").openMs, at("preview").closeMs], [700, 300, 900, 400]);
     },
-    "a cascade opens in 220 ms, closes in 360, switches anyway after 1200 and opens a dragged-over folder in 420": (f) => {
-      assert.deepEqual(f({ type: "delay", size: "cascade" }), { openMs: 220, closeMs: 360, dwellMs: 1200, dragOpenMs: 420, rule: "002.cascade" });
+    "a cascade opens in 220 ms, closes in 360 and opens a dragged-over folder in 420": (f) => {
+      assert.deepEqual(f({ type: "delay", size: "cascade" }), { openMs: 220, closeMs: 360, dragOpenMs: 420, rule: "002.cascade" });
       assert.deepEqual(f({ type: "delay", size: "cascade", warm: true }), f({ type: "delay", size: "cascade" }));
     },
-    "a pointer heading for the submenu inside the triangle is safe until 1200 ms": (f) => assertProperty(fc.property(zone, fc.integer({ min: 0, max: 1199 }), (z, hoveredMs) => {
-      const result = f({ type: "safe-zone", ...z, hoveredMs });
+    "a pointer on its way to any point of the popover is safe until it rests 50 ms": (f) => assertProperty(fc.property(zone, fc.integer({ min: 0, max: 49 }), (z, restMs) => {
+      const result = f({ type: "safe-zone", ...z, restMs });
       assert.equal(result.safe, true);
       assert.equal(result.switchNow, false);
-      assert.equal(f({ type: "safe-zone", ...z, hoveredMs: 1200 }).switchNow, true, "a pointer that stops there still gets its new submenu");
+      const rested = f({ type: "safe-zone", ...z, restMs: 50 });
+      assert.equal(rested.switchNow, true, "the item under a pointer that stops responds");
     })),
-    "a pointer that is not safe switches at once": (f) => assertProperty(fc.property(zone, pt, fc.integer({ min: 0, max: 5000 }), (z, pointer, hoveredMs) => {
-      const result = f({ type: "safe-zone", ...z, pointer, hoveredMs });
+    "a pointer that turns away is out at once": (f) => assertProperty(fc.property(zone, fc.integer({ min: -60, max: 60 }), fc.integer({ min: -60, max: 60 }), (z, dx, dy) => {
+      fc.pre(Math.hypot(dx, dy) >= 1 && cornersOf(z.popover).every((c) => dx * (c.x - z.previous.x) + dy * (c.y - z.previous.y) < 0));
+      const pointer = { x: z.previous.x + dx, y: z.previous.y + dy };
+      const result = f({ type: "safe-zone", ...z, pointer, restMs: 0 });
+      assert.equal(result.safe, false);
+      assert.equal(result.switchNow, true);
+    })),
+    "a pointer that is not safe switches at once": (f) => assertProperty(fc.property(zone, pt, fc.integer({ min: 0, max: 5000 }), (z, pointer, restMs) => {
+      const result = f({ type: "safe-zone", ...z, pointer, restMs });
       if (!result.safe) assert.equal(result.switchNow, true);
     })),
-    "a pointer inside the submenu ends the protection": (f) => assertProperty(fc.property(zone, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (z, a, b) => {
-      const pointer = { x: z.submenu.x + a * z.submenu.width, y: z.submenu.y + b * z.submenu.height };
-      assert.equal(f({ type: "safe-zone", ...z, pointer, hoveredMs: 0 }).safe, false);
+    "a pointer inside the popover ends the protection": (f) => assertProperty(fc.property(zone, fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), (z, a, b) => {
+      const pointer = { x: z.popover.x + a * z.popover.width, y: z.popover.y + b * z.popover.height };
+      assert.equal(f({ type: "safe-zone", ...z, pointer, restMs: 0 }).safe, false);
     })),
-    "a pointer far back in the parent, or beyond the triangle's height, is not safe": (f) => assertProperty(fc.property(zone, (z) => {
-      const back = { ...z.pointer, x: z.parent.x + 1 };
-      assert.equal(f({ type: "safe-zone", ...z, pointer: back, hoveredMs: 0 }).safe, false, "outside the last 56 to 90 px of the parent");
-      const above = { x: z.pointer.x, y: z.submenu.y - 500 };
-      assert.equal(f({ type: "safe-zone", ...z, pointer: above, previous: { x: z.previous.x, y: z.submenu.y + 1 }, hoveredMs: 0 }).safe, false, "far above the submenu's top corner");
+    "the answer is the same wherever the popover opens": (f) => assertProperty(fc.property(zone, pt, fc.integer({ min: 0, max: 100 }), (z, pointer, restMs) => {
+      const scene = { ...z, pointer };
+      const answer = f({ type: "safe-zone", ...scene, restMs });
+      for (const move of SYMMETRIES) assert.deepEqual(f({ type: "safe-zone", ...transformed(scene, move), restMs }), answer);
     })),
-    "the zone is the same mirrored for a submenu that opens to the left": (f) => assertProperty(fc.property(zone, fc.integer({ min: 0, max: 2000 }), (z, hoveredMs) => {
-      const right = f({ type: "safe-zone", ...z, hoveredMs });
-      const left = f({ type: "safe-zone", ...mirror(z), hoveredMs });
-      assert.deepEqual(left, right);
-    })),
-    "the reach is min(90, max(56, 43% of the parent's width)) from the near edge": (f) => {
-      const base = { type: "safe-zone", previous: { x: 0, y: 50 }, submenu: { x: 392, y: 0, width: 100, height: 200 }, side: "right", hoveredMs: 0 };
-      for (const [width, reach] of [[100, 56], [200, 86], [300, 90]]) {
-        const parent = { x: 400 - width, y: 0, width, height: 200 };
-        const at = (x) => f({ ...base, parent, previous: { x, y: 100 }, pointer: { x, y: 100 } }).safe;
-        assert.equal(at(400 - reach + 0.01), true, `width ${width}`);
-        assert.equal(at(400 - reach - 0.5), false, `width ${width}`);
-      }
+    "the shape keeps a 0.5 px buffer at its edge": (f) => {
+      // From (0, 50) to the corner (100, 0): at x = 50 the edge is at y = 25, and 1 px of y is 0.894 px from it.
+      const at = (y) => f({ type: "safe-zone", previous: { x: 0, y: 50 }, pointer: { x: 50, y }, popover: { x: 100, y: 0, width: 100, height: 100 }, restMs: 0 }).safe;
+      assert.equal(at(24.6), true);
+      assert.equal(at(24.3), false);
     },
-    "the triangle keeps a 0.5 px buffer at its edge": (f) => {
-      const input = { type: "safe-zone", parent: { x: 0, y: 0, width: 200, height: 200 }, submenu: { x: 192, y: 0, width: 100, height: 200 }, side: "right", previous: { x: 150, y: 100 }, hoveredMs: 0 };
-      const at = (y) => f({ ...input, pointer: { x: 170, y } }).safe;
-      // From (150, 100) to (192, 0): at x = 170 the upper edge is at y = 52.38.
-      assert.equal(at(52.0), true);
-      assert.equal(at(50.5), false);
+    "passes the source's three pointer paths: diagonal, stop and hover card": (f) => {
+      for (const name of Object.keys(PATHS)) assert.equal(passes(name, viaHoverIntent(f)), true, name);
     },
     "returns the neutral value where the note decides nothing": (f) => {
       assert.equal(f({ type: "delay", size: "card", warm: true }).rule, "none");
@@ -399,9 +465,9 @@ const properties = {
     "returns the neutral value outside the domain": (f) => {
       const none = { openMs: null, closeMs: null, rule: "none" };
       for (const bad of [undefined, null, 1, {}, { type: "hover" }, { type: "delay" }, { type: "delay", size: "page" }, { type: "delay", size: "label", warm: "yes" }]) assert.deepEqual(f(bad), none, JSON.stringify(bad));
-      const zoneBase = { type: "safe-zone", parent: { x: 0, y: 0, width: 100, height: 100 }, submenu: { x: 92, y: 0, width: 100, height: 100 }, previous: { x: 50, y: 50 }, pointer: { x: 60, y: 50 }, side: "right", hoveredMs: 0 };
+      const zoneBase = { type: "safe-zone", popover: { x: 92, y: 0, width: 100, height: 100 }, previous: { x: 50, y: 50 }, pointer: { x: 60, y: 50 }, restMs: 0 };
       assert.equal(f(zoneBase).safe, true);
-      for (const patch of [{ previous: null }, { pointer: { x: NaN, y: 1 } }, { parent: { x: 0, y: 0, width: -1, height: 1 } }, { side: "up" }, { hoveredMs: -1 }, { hoveredMs: NaN }, { submenu: null }]) {
+      for (const patch of [{ previous: null }, { pointer: { x: NaN, y: 1 } }, { popover: { x: 0, y: 0, width: -1, height: 1 } }, { popover: { x: 92, y: 0, width: 0, height: 100 } }, { popover: { x: 92, y: 0, width: 100, height: 0 } }, { restMs: -1 }, { restMs: NaN }, { popover: null }]) {
         assert.deepEqual(f({ ...zoneBase, ...patch }), { safe: false, switchNow: true, rule: "none" }, JSON.stringify(patch));
       }
       assertProperty(fc.property(garbage, (input) => { f(input); }));
@@ -959,24 +1025,24 @@ const mutants = {
     "a preview opens before a card": (input) => { const r = real.hoverIntent(input); return r.rule === "025.preview" ? { ...r, openMs: 600 } : r; },
     "a preview closes before a card": (input) => { const r = real.hoverIntent(input); return r.rule === "025.preview" ? { ...r, closeMs: 200 } : r; },
     "a cascade swaps its two delays": (input) => { const r = real.hoverIntent(input); return r.rule === "002.cascade" ? { ...r, openMs: 360, closeMs: 220 } : r; },
-    "a cascade dwells 600 ms": (input) => { const r = real.hoverIntent(input); return r.rule === "002.cascade" ? { ...r, dwellMs: 600 } : r; },
     "a dragged-over folder opens at 220 ms": (input) => { const r = real.hoverIntent(input); return r.rule === "002.cascade" ? { ...r, dragOpenMs: 220 } : r; },
-    "the zone has no reach limit": (input) => formulaZone({ reach: () => Infinity })(input),
-    "the zone reach is a fixed 90 px": (input) => formulaZone({ reach: () => 90 })(input),
-    "the zone reach is 43% with no floor or ceiling": (input) => formulaZone({ reach: (w) => 0.43 * w })(input),
-    "the pointer in the submenu stays protected": (input) => formulaZone({ protectSubmenu: true })(input),
-    "the triangle ends at the submenu's top corner only": (input) => formulaZone({ corners: "top" })(input),
-    "the triangle's apex is the current pointer": (input) => formulaZone({ apex: "pointer" })(input),
-    "the zone ignores a submenu that opens left": (input) => formulaZone({ ignoreSide: true })(input),
-    "the zone has no buffer": (input) => formulaZone({ buffer: 0 })(input),
-    "the zone buffer is 2 px": (input) => formulaZone({ buffer: 2 })(input),
-    "the dwell cap is never reached": (input) => { const r = real.hoverIntent(input); return r.safe ? { ...r, switchNow: false } : r; },
-    "the dwell cap is 600 ms": (input) => { const r = real.hoverIntent(input); return r.safe ? { ...r, switchNow: input.hoveredMs >= 600 } : r; },
-    "a safe pointer never switches, even outside the zone": (input) => { const r = real.hoverIntent(input); return input?.type === "safe-zone" && !r.safe ? { ...r, switchNow: false } : r; },
+    "the shape is the triangle to the two nearest corners": (input) => formulaZone({ corners: "nearest-two" })(input),
+    "the shape is the triangle to the corners of the left edge": (input) => formulaZone({ corners: "left-edge" })(input),
+    "the shape is drawn from the current pointer": (input) => formulaZone({ apex: "pointer" })(input),
+    "the shape is its bounding box": (input) => formulaZone({ box: true })(input),
+    "the pointer in the popover stays protected": (input) => formulaZone({ protectPopover: true })(input),
+    "the shape has no buffer": (input) => formulaZone({ buffer: 0 })(input),
+    "the shape's buffer is 2 px": (input) => formulaZone({ buffer: 2 })(input),
+    "a resting pointer stays protected": (input) => formulaZone({ restMs: Infinity })(input),
+    "the rest wait is 500 ms": (input) => formulaZone({ restMs: 500 })(input),
+    "the rest wait is 100 ms": (input) => formulaZone({ restMs: 100 })(input),
+    "no rest wait": (input) => formulaZone({ restMs: 0 })(input),
+    "a safe pointer never switches, even outside the shape": (input) => { const r = real.hoverIntent(input); return input?.type === "safe-zone" && !r.safe ? { ...r, switchNow: false } : r; },
     "domain: a warm card is guessed to open at once": (input) => (input?.type === "delay" && input.size === "card" && input.warm ? { openMs: 0, closeMs: 300, rule: "guess" } : real.hoverIntent(input)),
     "domain: a warm preview is guessed to open at once": (input) => (input?.type === "delay" && input.size === "preview" && input.warm ? { openMs: 0, closeMs: 400, rule: "guess" } : real.hoverIntent(input)),
     "domain: a missing previous position is guessed safe": (input) => (input?.type === "safe-zone" && !input.previous ? { safe: true, switchNow: false, rule: "guess" } : real.hoverIntent(input)),
-    "domain: a negative time is guessed zero": (input) => (input?.type === "safe-zone" && input.hoveredMs < 0 ? real.hoverIntent({ ...input, hoveredMs: 0 }) : real.hoverIntent(input)),
+    "domain: a negative rest is guessed zero": (input) => (input?.type === "safe-zone" && input.restMs < 0 ? real.hoverIntent({ ...input, restMs: 0 }) : real.hoverIntent(input)),
+    "domain: a popover with no width is read as a line": (input) => (input?.type === "safe-zone" && input.popover?.width === 0 ? formulaZone({ allowEmpty: true })(input) : real.hoverIntent(input)),
     "domain: an unknown size is guessed a label": (input) => (input?.type === "delay" && !["label", "card", "preview", "cascade"].includes(input.size) ? real.hoverIntent({ ...input, size: "label" }) : real.hoverIntent(input)),
   },
   stagger: {
@@ -1176,18 +1242,42 @@ function formulaZone(sw = {}) {
   return (input) => {
     if (input?.type !== "safe-zone") return real.hoverIntent(input);
     const base = real.hoverIntent(input);
-    if (base.rule === "none") return base;
-    const { previous, pointer, parent, submenu, hoveredMs } = input;
-    const right = sw.ignoreSide ? true : input.side === "right";
-    const edgeX = right ? submenu.x : submenu.x + submenu.width;
-    const bottom = sw.corners === "top" ? submenu.y : submenu.y + submenu.height;
+    if (base.rule === "none" && !(sw.allowEmpty && input.popover?.width === 0)) return base;
+    const { previous, pointer, popover, restMs } = input;
     const apex = sw.apex === "pointer" ? pointer : previous;
-    const reach = (sw.reach ?? ((w) => Math.min(90, Math.max(56, 0.43 * w))))(parent.width);
-    const inReach = right ? pointer.x >= parent.x + parent.width - reach : pointer.x <= parent.x + reach;
-    const inSubmenu = pointer.x >= submenu.x && pointer.x <= submenu.x + submenu.width && pointer.y >= submenu.y && pointer.y <= submenu.y + submenu.height;
-    const safe = (sw.protectSubmenu || !inSubmenu) && inReach && insidePolygon(pointer, [apex, { x: edgeX, y: submenu.y }, { x: edgeX, y: bottom }], sw.buffer ?? 0.5);
-    return { safe, switchNow: !safe || hoveredMs >= 1200, rule: "x" };
+    const corners = cornersOf(popover);
+    let shape;
+    if (sw.corners === "nearest-two") shape = [apex, ...[...corners].sort((a, b) => Math.hypot(a.x - apex.x, a.y - apex.y) - Math.hypot(b.x - apex.x, b.y - apex.y)).slice(0, 2)];
+    else if (sw.corners === "left-edge") shape = [apex, corners[0], corners[3]];
+    else shape = hullOf([apex, ...corners]);
+    if (sw.box) {
+      const xs = [apex.x, popover.x, popover.x + popover.width];
+      const ys = [apex.y, popover.y, popover.y + popover.height];
+      shape = cornersOf({ x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) });
+    }
+    const inPopover = inRect(pointer, popover);
+    const safe = (sw.protectPopover || !inPopover) && insidePolygon(pointer, shape, sw.buffer ?? 0.5);
+    return { safe, switchNow: !safe || restMs >= (sw.restMs ?? 50), rule: "x" };
   };
+}
+// The test's own hull (gift wrapping), so the mutants do not share the module's code.
+function hullOf(points) {
+  const unique = points.filter((p, i) => points.findIndex((q) => q.x === p.x && q.y === p.y) === i);
+  if (unique.length < 3) return unique;
+  let start = unique.reduce((a, b) => (b.x < a.x || (b.x === a.x && b.y < a.y) ? b : a));
+  const hull = [];
+  let current = start;
+  do {
+    hull.push(current);
+    let next = unique[0] === current ? unique[1] : unique[0];
+    for (const p of unique) {
+      const cross = (next.x - current.x) * (p.y - current.y) - (next.y - current.y) * (p.x - current.x);
+      const farther = Math.hypot(p.x - current.x, p.y - current.y) > Math.hypot(next.x - current.x, next.y - current.y);
+      if (cross < 0 || (cross === 0 && farther)) next = p;
+    }
+    current = next;
+  } while (current !== start && hull.length <= unique.length);
+  return hull;
 }
 
 // Run with each mutant (seed 420): the property that rejects it is listed by ROOM_MODEL_REJECTIONS=1.
@@ -1216,6 +1306,27 @@ for (const [name, versions] of Object.entries(mutants)) {
     assert.deepEqual(survivors, [], `mutants that every ${name} property accepts: a property is too weak`);
   });
 }
+
+test("of the source's four ways to keep a hover menu open, only the safe polygon passes all three paths", () => {
+  const { insidePolygon } = require("../skill/tools/room-model/room-model.cjs");
+  const near = (s) => (c) => Math.hypot(c.x - s.previous.x, c.y - s.previous.y);
+  const ways = {
+    // "The submenu closes when the pointer touches another item."
+    "no fix": () => false,
+    // "The popup waits 500 ms before it closes."
+    "close delay": (s) => s.outsideMs < 500,
+    // "Nothing reacts while the pointer moves inside a triangle from the pointer to the 2 nearest corners of the submenu."
+    "safe triangle": (s) => insidePolygon(s.pointer, [s.previous, ...cornersOf(s.popover).sort((a, b) => near(s)(a) - near(s)(b)).slice(0, 2)], 0.5),
+    "safe polygon": viaHoverIntent(real.hoverIntent),
+  };
+  const table = Object.fromEntries(Object.entries(ways).map(([way, keep]) => [way, Object.fromEntries(Object.keys(PATHS).map((name) => [name, passes(name, keep)]))]));
+  assert.deepEqual(table, {
+    "no fix": { diagonal: false, stop: true, "hover card": false },
+    "close delay": { diagonal: true, stop: false, "hover card": true },
+    "safe triangle": { diagonal: true, stop: false, "hover card": false },
+    "safe polygon": { diagonal: true, stop: true, "hover card": true },
+  });
+});
 
 test("the module exports its fourteen functions and nothing else", () => {
   assert.deepEqual(Object.keys(real).sort(), ["chooseChoice", "chooseFeedback", "chooseOverlay", "chooseWait", "countRing", "freshness", "hoverIntent", "insertionIndex", "neighbourShift", "placeOverlay", "placeTooltip", "reverseCurvature", "stagger", "tilt"]);
