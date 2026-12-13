@@ -1,0 +1,13 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["*.md", "docs/**", ".github/*.md", "skill*/references/**/*.md"]
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["package-lock.json", "sources.lock.json", "skill/vendor/**", ".github/dependabot.yml"]
+bug:
+  - head-branch: ["^fix/"]
+enhancement:
+  - head-branch: ["^feat/"]
+chore:
+  - changed-files:
+      - any-glob-to-any-file: [".github/workflows/**", ".github/ISSUE_TEMPLATE/**", ".github/labeler.yml"]
