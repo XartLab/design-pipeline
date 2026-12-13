@@ -1067,6 +1067,10 @@ media is copied or shipped.
   lengthening, the unbroken table-cell string, the huge number and truncation with no way back, from
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at
   `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73`, MIT, Copyright (c) 2026 Iven Xu.
+- `skill/scripts/interaction-layout-shift.cjs` (the audit probe's cold-load layout-shift pass): the
+  cold load with content arriving late, one `layout-shift` observer, the largest session window as the
+  score and a cause per shift, from https://github.com/emilkowalski/skills (`skills/fix-layout-shift`)
+  at `5feb474`, MIT, Copyright (c) 2026 Emil Kowalski. Read only; the code is this repository's.
 
 ## Template bank: measured references and named fonts (2026-11-04)
 

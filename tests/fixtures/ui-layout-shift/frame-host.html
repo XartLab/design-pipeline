@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout shift fixture: frame host</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Inter"; src: url("fonts/Inter-var.woff") format("woff"); font-weight: 100 900; font-display: block; }
+html { background: #fff; color: #18181b; font: 16px/1.5 Inter, sans-serif; }
+body { margin: 0; padding: 24px 16px; }
+iframe { display: block; width: 100%; max-width: 640px; height: 520px; border: 0; }
+</style>
+</head>
+<body>
+<!-- The frame has a fixed box, so the host never shifts; the page inside it does. -->
+<iframe src="shifty.html" title="Embedded team page"></iframe>
+</body>
+</html>
