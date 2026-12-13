@@ -217,8 +217,8 @@
       },
       "licenseScope": "Project component implementation only. The app supplies its own Native Shell runtime.",
       "name": {
-        "en": "Native Shell (NSH) controls",
-        "zh": "原生界面、按钮、输入框、弹窗、选项卡、开关、复选框、下拉框和卡片"
+        "en": "Native Shell (NSH) controls and graphics",
+        "zh": "原生界面、按钮、输入框、弹窗、选项卡、开关、复选框、下拉框和卡片、订单簿、盘口、深度图、热图、示波器和频谱"
       },
       "category": "controls",
       "status": "stable",
@@ -231,7 +231,9 @@
           "toggle",
           "select",
           "card",
-          "app-ui"
+          "app-ui",
+          "data-chart",
+          "signal-display"
         ],
         "platforms": [
           "nsh"
@@ -266,15 +268,40 @@
           "app-ui": [
             "View",
             "Text"
+          ],
+          "data-chart": [
+            "Canvas",
+            "Text"
+          ],
+          "signal-display": [
+            "Canvas",
+            "Shader"
           ]
         },
-        "fallback": "Reuse the app UI layer. Compose nsh/base behavior with NSH Theme Tokens and primitives. See references/native-shell.md."
+        "fallback": "Reuse app controls and portable data models. Use nsh/base for input, Canvas for plots and Shader for optional effects. See references/native-shell.md."
       },
       "provenance": {
         "source": "Native Shell app UI",
         "license": "project-owned",
         "attribution": "App-owned UI over the existing NSH runtime."
-      }
+      },
+      "keywords": [
+        "chart",
+        "order book",
+        "OrderBook",
+        "DepthChart",
+        "depth chart",
+        "heatmap",
+        "heat map",
+        "candlestick",
+        "图表",
+        "K线",
+        "热力图",
+        "oscilloscope",
+        "waveform",
+        "spectrum analyzer",
+        "波形"
+      ]
     },
     {
       "id": "native/dom-numeric-transition",

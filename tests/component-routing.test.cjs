@@ -231,3 +231,22 @@ test("NSH project discovery and component inventory stay isolated from web targe
   assert.deepEqual(run("component", "providers").probe.providers.map(p => p.id), ["project-nsh"]);
   assert.ok(!run("component", "providers", "--framework", "react").probe.providers.some(p => p.id === "project-nsh"));
 });
+
+test("NSH instruments reuse project drawing primitives without claiming a chart library", () => {
+  const snapshot = catalog();
+  for (const brief of ["订单簿、深度图、K线热图和示波器", "OrderBook DepthChart heatmap waveform"]) {
+    const result = routeComponents({ catalog: snapshot, brief, platform: "nsh" });
+    const chart = result.routes.find(r => r.capability === "data-chart").selected;
+    const signal = result.routes.find(r => r.capability === "signal-display").selected;
+    assert.deepEqual(chart.recommendedComponents, ["Canvas", "Text"]);
+    assert.deepEqual(signal.recommendedComponents, ["Canvas", "Shader"]);
+    for (const selected of [chart, signal]) {
+      assert.equal(selected.mode, "project-owned");
+      assert.equal(selected.install, undefined);
+    }
+    const web = routeComponents({ catalog: snapshot, brief, platform: "web" });
+    assert.ok(!web.capabilities.some(c => ["data-chart", "signal-display"].includes(c)));
+  }
+  const unrelated = routeComponents({ catalog: snapshot, brief: "flowchart button", platform: "nsh" });
+  assert.deepEqual(unrelated.capabilities, ["button"]);
+});
