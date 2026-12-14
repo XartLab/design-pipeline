@@ -9,6 +9,13 @@ Load the page on a slow network at two widths, record every layout shift with it
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Reserve only the required space. Measure the next target before and after the actual data change, including user-triggered shifts that CLS may omit.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Per width: CLS, each shift with its score, what moved, the cause (content inserted above, an image without reserved size, a font swap) and the fix, with the screen before and after.
 
 Computed job: every result is measured; report the numbers.

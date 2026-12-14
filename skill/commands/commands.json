@@ -65,7 +65,8 @@
         "Report the checks and ask the owner to accept the result; a passing check is not visual acceptance."
       ],
       "ablation": "not yet",
-      "counterparts": []
+      "counterparts": [],
+      "edit": "Start with one existing primitive or a small component for a distinct responsibility. Connect its event to a real caller and verify the next user action there."
     },
     {
       "name": "motion",
@@ -84,7 +85,8 @@
       "ablation": "not yet",
       "counterparts": [
         "animate"
-      ]
+      ],
+      "edit": "Tie movement to the real trigger and direct it toward the resulting state. Check a fast repeat and reduced motion."
     },
     {
       "name": "template",
@@ -117,7 +119,8 @@
       "ablation": "not yet",
       "counterparts": [
         "break-ui"
-      ]
+      ],
+      "edit": "Reproduce the supplied extreme content in the real component. Keep suffixes and actions reachable, then restore ordinary data and verify it still fits."
     },
     {
       "name": "measure",
@@ -151,7 +154,8 @@
       "counterparts": [
         "ui-review",
         "unslop-design"
-      ]
+      ],
+      "edit": "When the user explicitly requests an edit, change only the competing cue and compare the same content before and after. Identify any remaining visual choice as judgment."
     },
     {
       "name": "repair",
@@ -204,7 +208,8 @@
       "ablation": "KatanaUI overlays, Sonnet with vs without it: both fixed all 33 baseline failures; blind review preferred the arm without it (tighter diff, behaviour tests). Its value is acceptance: the same measurement across builds. docs/research/ablation-interrupt.md",
       "counterparts": [
         "interrupt-ui"
-      ]
+      ],
+      "edit": "Retarget from the current position. Reverse midway and reopen before completion. Verify the final state, hit target and focus after old callbacks would have run."
     },
     {
       "name": "shift",
@@ -223,7 +228,8 @@
       "ablation": "not yet; calibrated on two fixtures (unsized image and late banner fail with both causes at both widths; reserved space passes)",
       "counterparts": [
         "fix-layout-shift"
-      ]
+      ],
+      "edit": "Reserve only the required space. Measure the next target before and after the actual data change, including user-triggered shifts that CLS may omit."
     },
     {
       "name": "review-motion",
@@ -299,7 +305,8 @@
       "ablation": "not yet",
       "counterparts": [
         "remove-animations"
-      ]
+      ],
+      "edit": "Remove the unnecessary delay or movement. Keep state feedback and check that rapid input and reduced motion reach the same end state."
     },
     {
       "name": "choreograph",
@@ -319,7 +326,8 @@
       "ablation": "not yet",
       "counterparts": [
         "choreograph"
-      ]
+      ],
+      "edit": "Coordinate the affected elements on one timeline. Check the first useful action, a rapid repeat and the reduced-motion result."
     },
     {
       "name": "gestures",
@@ -339,7 +347,8 @@
       "ablation": "not yet",
       "counterparts": [
         "gestures"
-      ]
+      ],
+      "edit": "Use the existing pointer surface and handle cancellation. Verify a short drag, a committed drag and the equivalent keyboard action."
     },
     {
       "name": "motion-perf",
@@ -416,7 +425,8 @@
       "ablation": "not yet",
       "counterparts": [
         "ask-sonner"
-      ]
+      ],
+      "edit": "Bind progress, success and failure to one operation. Verify that retry updates the intended notification and concurrent operations remain distinct."
     },
     {
       "name": "foundations",
@@ -454,7 +464,8 @@
       "ablation": "not yet",
       "counterparts": [
         "typography"
-      ]
+      ],
+      "edit": "Use the project's text styles. For numeric alignment keep the signs and precision intact, then compare the decimal positions with mixed values."
     },
     {
       "name": "color",
@@ -473,7 +484,8 @@
       "ablation": "not yet",
       "counterparts": [
         "color"
-      ]
+      ],
+      "edit": "Reuse the current palette and add an independent cue where color carries meaning. Check contrast in the relevant states and verify the distinction without hue."
     },
     {
       "name": "surfaces",
@@ -492,7 +504,8 @@
       "ablation": "not yet",
       "counterparts": [
         "surfaces"
-      ]
+      ],
+      "edit": "Use the current surface tokens. Check the affected layer over both a quiet and a dense background and preserve legibility and focus indication."
     },
     {
       "name": "components",
@@ -511,7 +524,8 @@
       "ablation": "not yet",
       "counterparts": [
         "component-design"
-      ]
+      ],
+      "edit": "Prefer a prop, slot or callback in the caller. Extend the component for a missing behavior. Keep the default and one existing caller working. For sorting, verify row identity, the row action and reset. For refresh, keep the filter and exercise retry."
     },
     {
       "name": "words",
@@ -586,7 +600,8 @@
       "counterparts": [
         "ui-polish",
         "interaction-details"
-      ]
+      ],
+      "edit": "Change the specific affordance. Exercise its actual trigger twice, including keyboard activation or a reversal, and verify the next target and focus."
     },
     {
       "name": "forms",
@@ -605,7 +620,8 @@
       "ablation": "not yet",
       "counterparts": [
         "forms-and-inputs"
-      ]
+      ],
+      "edit": "Use the actual input and submission path. Preserve the draft on failure. Check the relevant interaction, such as IME confirmation, a second submit while pending or a late response after clearing the query."
     },
     {
       "name": "touch",
@@ -624,7 +640,8 @@
       "ablation": "not yet",
       "counterparts": [
         "touch-and-accessibility"
-      ]
+      ],
+      "edit": "Preserve the visible icon. Test the center, the edge and the gap to its neighbor with real hit testing, then check keyboard focus."
     },
     {
       "name": "mobile",
@@ -643,7 +660,8 @@
       "ablation": "not yet",
       "counterparts": [
         "mobile-native"
-      ]
+      ],
+      "edit": "Use the project's existing viewport handling. Check that the focused field and action remain reachable as the visible area changes and returns."
     },
     {
       "name": "perf",
@@ -757,7 +775,8 @@
       "ablation": "not yet",
       "counterparts": [
         "unslop-writing"
-      ]
+      ],
+      "edit": "Edit the visible wording at the point of action. Confirm the label still describes the outcome and the accessible name agrees."
     },
     {
       "name": "ship-check",

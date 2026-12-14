@@ -9,6 +9,13 @@ Design a component: anatomy, variants, states, sizes and its contract.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Prefer a prop, slot or callback in the caller. Extend the component for a missing behavior. Keep the default and one existing caller working. For sorting, verify row identity, the row action and reset. For refresh, keep the filter and exercise retry.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A component spec: anatomy, variants, sizes and every state in one matrix, each part bound to tokens, with a preview page of variant x state; then the measured state checks (contrast, focus, hit area, room, fit) with fixes, and judged notes apart.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

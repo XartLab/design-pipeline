@@ -9,6 +9,13 @@ Toasts and transient notifications: placement, stacking, timing, pause on hover,
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Bind progress, success and failure to one operation. Verify that retry updates the intended notification and concurrent operations remain distinct.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Toast behaviour decided and implemented: kind and dismiss time from the rule model, placement, stacking, pause-and-resume timer, swipe dismissal and the live region; measured checks listed apart from the hand tests (screen reader, touch).
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

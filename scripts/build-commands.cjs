@@ -25,6 +25,15 @@ function render(c) {
     "",
     "Request: $ARGUMENTS",
     "",
+    ...(c.edit ? [
+      "## Focused edit",
+      "",
+      "For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. " + c.edit,
+      "Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.",
+      "",
+      "## Full procedure",
+      "",
+    ] : []),
     `Deliver: ${c.output}`,
     "",
     KIND[c.kind],
@@ -62,6 +71,13 @@ function build(check) {
   const { routes } = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
   const want = new Map(commands.filter((c) => c.status !== "planned").map((c) => [`${c.name}.md`, render(c)]));
   want.set("../references/frontend-practice.md", renderPractice(routes));
+  // The website uses the same requests the router checks, without shipping the gallery to agents.
+  const examples = Object.fromEntries(commands.filter(c => c.status !== "planned").map(c => [
+    c.name, routes[c.name].practices.map(({ id, example }) => [id, example]),
+  ]));
+  want.set("../../docs/skills/requests.generated.js",
+    "// Generated from command-routes.json by scripts/build-commands.cjs.\n" +
+    "const CommandRequests = " + JSON.stringify(examples, null, 2) + ";\n");
   const problems = [];
   for (const [file, text] of want) {
     const target = path.join(dir, file);

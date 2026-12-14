@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933)
 
-[在线案例与提示词](https://xartlab.github.io/design-pipeline/) · [快速开始](#快速开始) · [功能文档](docs/features.md) · [参与贡献](.github/CONTRIBUTING.md)
+[前端 A/B 对比](https://xartlab.github.io/design-pipeline/) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [快速开始](#快速开始) · [功能文档](docs/features.md) · [参与贡献](.github/CONTRIBUTING.md)
 
 </div>
 

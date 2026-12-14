@@ -9,6 +9,13 @@ Build or fix a palette: roles, contrast, states, dark mode, data colours.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Reuse the current palette and add an independent cue where color carries meaning. Check contrast in the relevant states and verify the distinction without hue.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A palette table: every text and mark colour against each ground it sits on, its contrast ratio in each theme and pass or fail against 4.5:1 or 3:1; neutral chroma; then a fix list with before and after ratios, and judged notes on roles and mood apart.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

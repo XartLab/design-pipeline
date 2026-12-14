@@ -9,6 +9,13 @@ Touch targets, gestures and accessibility measured on the page: sizes, focus, na
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Preserve the visible icon. Test the center, the edge and the gap to its neighbor with real hit testing, then check keyboard focus.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Per touch and accessibility item: the audit that measures it, the measured value at 390 and 1280 px, the threshold and the fix; then a list of what the audit cannot see, marked not verified.
 
 Computed job: every result is measured; report the numbers.

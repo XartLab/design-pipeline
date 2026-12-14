@@ -9,6 +9,13 @@ Choose and set type: families, scale, measure, leading, numerals, CJK.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Use the project's text styles. For numeric alignment keep the signs and precision intact, then compare the decimal positions with mixed values.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A type specimen page: each style at its size with leading, its ratio to the step below and its measure in characters, the families with measured glyph coverage of the real copy; then measured findings with fixes, and judged notes apart.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

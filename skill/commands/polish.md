@@ -9,6 +9,13 @@ The last ten percent: hit areas, focus, hover, press, copy, empty and loading de
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Change the specific affordance. Exercise its actual trigger twice, including keyboard activation or a reversal, and verify the next target and focus.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A before and after table for the last ten percent of one surface: measured details with values before and after the fix, then the judged details fixed or recorded with a reason.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.
