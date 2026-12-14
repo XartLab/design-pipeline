@@ -91,3 +91,14 @@ test("reference canvas writes the page, refuses to overwrite, and claims no acce
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("components carry the measured weight and line height and never a made-up size or spacing", () => {
+  const script = core.writeCanvas(core.modelFromExtraction(EXTRACTION))["canvas.js"];
+  assert.ok(script.includes("fontWeight") && script.includes("lineHeight"));
+  assert.ok(!/\b16\b\s*\)\.px|\{ px: 16 \}|\? body\.px : 16/.test(script), "no 16px fallback");
+  const bare = core.modelFromExtraction({ ...EXTRACTION, spacing: { scale: [], grid: null } });
+  assert.ok(bare.unmeasured.some((item) => item.startsWith("components")));
+  const noBody = core.modelFromExtraction({ ...EXTRACTION, type: { ...EXTRACTION.type, body: null } });
+  assert.ok(noBody.unmeasured.some((item) => item.startsWith("components")));
+  assert.equal(core.modelFromExtraction(EXTRACTION).unmeasured.length, 1);
+});

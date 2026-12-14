@@ -52,7 +52,7 @@ function modelFromExtraction(extraction) {
     bodySize: extraction.type?.body ?? UNMEASURED,
     spacing: { scale: spacing, grid: extraction.spacing?.grid ?? UNMEASURED },
     radius: UNMEASURED,
-    unmeasured: ["radius"],
+    unmeasured: ["radius", ...(scale.some((item) => item.size === extraction.type?.body) && spacing.length && roles.length ? [] : ["components (body size, type scale or spacing not measured)"])],
     lowConfidence: extraction.lowConfidence || [],
   };
 }
@@ -152,14 +152,17 @@ function components() {
   const bg = colour(role("background"), null), surface = colour(role("surface"), null), text = colour(role("text"), null);
   const border = colour(role("border"), null), primary = colour(role("primary"), null);
   if (!(bg && text && primary)) return root.append(el("p", { class: "unmeasured", text: "${UNMEASURED}: background, text and primary roles are needed to build components." })), root;
-  const body = TASTE.typeScale.find((item) => item.size === TASTE.bodySize) || TASTE.typeScale[0];
-  const heading = TASTE.typeScale[TASTE.typeScale.length - 1];
-  const pad = (TASTE.spacing.scale[Math.min(2, TASTE.spacing.scale.length - 1)] || { px: 16 }).px;
-  const stage = el("div", { class: "stage", style: { background: bg, color: text, padding: pad * 2 + "px", ...font(TASTE.fonts.body) } });
-  stage.append(el("button", { type: "button", style: { background: primary, color: bg, border: "0", padding: pad / 2 + "px " + pad + "px", fontSize: (body ? body.px : 16) + "px", ...font(TASTE.fonts.body) }, text: "Primary" }));
+  const body = TASTE.typeScale.find((item) => item.size === TASTE.bodySize);
+  const heading = [...TASTE.typeScale].sort((x, y) => y.px - x.px)[0];
+  const step = TASTE.spacing.scale[Math.min(2, TASTE.spacing.scale.length - 1)];
+  if (!body || !heading || !step) return root.append(el("p", { class: "unmeasured", text: "${UNMEASURED}: a measured body size, type scale and spacing are needed to build components." })), root;
+  const pad = step.px;
+  const type = (item, family) => ({ ...font(family), fontSize: item.px + "px", ...(known(item.fontWeight) ? { fontWeight: String(item.fontWeight) } : {}), ...(known(item.lineHeight) ? { lineHeight: String(item.lineHeight) } : {}) });
+  const stage = el("div", { class: "stage", style: { background: bg, color: text, padding: pad * 2 + "px" } });
+  stage.append(el("button", { type: "button", style: { background: primary, color: bg, border: "0", padding: pad / 2 + "px " + pad + "px", ...type(body, TASTE.fonts.body) }, text: "Primary" }));
   const card = el("div", { style: { background: surface || bg, border: "1px solid " + (border || text), padding: pad + "px", marginTop: pad + "px" } },
-    el("h3", { style: { margin: "0 0 " + pad / 2 + "px", ...(heading ? { fontSize: heading.px + "px" } : {}), ...font(TASTE.fonts.heading) }, text: "Card heading" }),
-    el("p", { style: { margin: "0", fontSize: (body ? body.px : 16) + "px" }, text: "Body text in the measured body size." }));
+    el("h3", { style: { margin: "0 0 " + pad / 2 + "px", ...type(heading, TASTE.fonts.heading) }, text: "Card heading" }),
+    el("p", { style: { margin: "0", ...type(body, TASTE.fonts.body) }, text: "Body text in the measured body size." }));
   stage.append(card);
   root.append(stage);
   return root;
