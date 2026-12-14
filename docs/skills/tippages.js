@@ -19,13 +19,46 @@ const TipPages = (() => {
     document.head.append(local);
   }
 
+  // The index is laid out like a skill page too: the same header, column and notes. From the tips' own site it
+  // keeps the category filter and, where the demo pages are on this machine, a card that plays its demo.
+  let filter = "all";
   function index(view) {
-    view.innerHTML = `<div class="command-page tip-index"><a class="cm-back" href="#">← 前端设计技能</a>
-      <h1>Vibe Design Tips <span class="c">${TipIndex.length}</span></h1>
-      <p class="lead">每一条都是一整段提示词加一个会动的效果。点开看效果自己播放，再把提示词或命令复制给 Claude Code。</p>
-      ${categories.map(([key, title]) => `<section><h2>${title}</h2><div class="tip-grid">${TipIndex.filter((tip) => tip.category === key).map((tip) =>
-        `<a href="#frontend/${tip.id}" data-tip="${tip.tip}"><small>${number(tip)}</small><b>${tip.zh}</b><span lang="en">${tip.name}</span>${demoOf(tip) ? "" : "<em>演示待补</em>"}</a>`).join("")}</div></section>`).join("")}
-    </div>`;
+    const cards = (list) => list.map((tip) =>
+      `<a href="#frontend/${tip.id}" data-tip="${tip.tip}"><small>${number(tip)}</small><b>${tip.zh}</b><span lang="en">${tip.name}</span>${demoOf(tip) ? "" : "<em>演示待补</em>"}</a>`).join("");
+    const tally = new Map();
+    for (const tip of TipIndex) { const skill = CommandGuide.skill(demoOf(tip)?.command); if (skill) tally.set(skill, (tally.get(skill) || 0) + 1); }
+    const owners = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const whole = "用 kubai-design-tips 检查这个界面";
+    view.innerHTML = `<article class="capability tip-index">
+      <header class="skill-intro">
+        <div class="crumb"><a href="#">技能</a><span>/</span>Vibe Design Tips</div>
+        <h1>Vibe Design Tips <span>${TipIndex.length} 条</span></h1>
+        <p>每一条是一个会动的效果加一整段提示词。点开看效果自己播放，再把提示词或命令复制给 Claude Code。</p>
+      </header>
+      <div class="skill-layout">
+        <div class="skill-content">
+          <section class="skill-effect">
+            <h2>全部效果</h2>
+            <nav class="cm-demos tip-filter" aria-label="按类别筛选">${[["all", "全部"], ...categories].map(([key, title]) =>
+              `<button type="button" data-filter="${key}" aria-pressed="${key === filter}">${title}</button>`).join("")}</nav>
+            ${categories.map(([key, title]) => `<section data-category="${key}"${filter === "all" || filter === key ? "" : " hidden"}><h3>${title} <small>${TipIndex.filter((tip) => tip.category === key).length}</small></h3>
+              <div class="tip-grid">${cards(TipIndex.filter((tip) => tip.category === key))}</div></section>`).join("")}
+          </section>
+        </div>
+        <aside class="skill-notes">
+          <section><h2>整套检查</h2><div class="cm-action"><code>${whole}</code><button data-copy="${whole}" aria-label="复制这句话">${svg("copy", 1.7)}</button></div></section>
+          <section><h2>搭配使用</h2>${owners.map(([skill, count]) => `<a href="${skill.href}"><b>${skill.title}</b><span>${count} 条 tip 走这个命令</span></a>`).join("")}</section>
+          <section class="sources"><h2>来源与说明</h2><a href="https://vibedesign.tips/" target="_blank" rel="noreferrer">vibedesign.tips ↗</a><a href="https://vibedesign.tips/skills/" target="_blank" rel="noreferrer">安装这套技能 ↗</a></section>
+        </aside>
+      </div>
+    </article>`;
+    view.querySelector(".tip-filter").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-filter]");
+      if (!tab) return;
+      filter = tab.dataset.filter;
+      for (const other of tab.parentElement.children) other.setAttribute("aria-pressed", String(other === tab));
+      for (const section of view.querySelectorAll("[data-category]")) section.hidden = filter !== "all" && filter !== section.dataset.category;
+    });
     previews(view);
   }
 
@@ -44,9 +77,12 @@ const TipPages = (() => {
     }, { rootMargin: "200px" });
     for (const card of view.querySelectorAll(".tip-grid a")) {
       const demo = window.TipDemos[card.dataset.tip];
-      if (!demo || card.querySelector(".tip-thumb")) continue;
-      card.insertAdjacentHTML("afterbegin", `<span class="tip-thumb" style="aspect-ratio:${demo.ratio}"><iframe data-src="${demo.src}" tabindex="-1" aria-hidden="true"></iframe></span>`);
-      watching.observe(card);
+      if (card.querySelector(".tip-thumb")) continue;
+      // A note has no demo page of its own; its card keeps the same shape so the grid stays even.
+      card.insertAdjacentHTML("afterbegin", demo
+        ? `<span class="tip-thumb"><iframe data-src="${demo.src}" tabindex="-1" aria-hidden="true"></iframe></span>`
+        : `<span class="tip-thumb tip-thumb-none" aria-hidden="true">Note</span>`);
+      if (demo) watching.observe(card);
     }
     view.querySelector(".tip-index").classList.add("tip-live");
   }
@@ -120,7 +156,7 @@ const TipPages = (() => {
           ${demo ? `<section><h2>Claude Code 命令</h2><div class="cm-action"><code>${demo.invoke}</code><button data-copy="${demo.invoke}" aria-label="复制命令">${svg("copy", 1.7)}</button></div></section>` : ""}
           <section><h2>搭配使用</h2>${skill ? `<a href="${skill.href}"><b>${skill.title}</b><span>${skill.purpose}</span></a>` : ""}${near.map((other) =>
             `<a href="#frontend/${other.id}"><b>${other.zh}</b><span>${number(other)} · ${other.name}</span></a>`).join("")}</section>
-          <section class="sources"><h2>来源与说明</h2>${tip.demo ? `<a href="${tip.demo}" target="_blank" rel="noreferrer">vibedesign.tips 原页 ↗</a>` : ""}<a href="#tips">全部 ${TipIndex.length} 条</a></section>
+          <section class="sources"><h2>来源与说明</h2>${tip.demo ? `<a href="${tip.demo}" target="_blank" rel="noreferrer">vibedesign.tips 原页 ↗</a>` : ""}<a href="https://vibedesign.tips/skills/" target="_blank" rel="noreferrer">安装这套技能 ↗</a><a href="#tips">全部 ${TipIndex.length} 条</a></section>
         </aside>
       </div>
       <nav class="pager" aria-label="Tips 翻页">${turn(TipIndex[at - 1], "← 上一条")}${turn(TipIndex[at + 1], "下一条 →")}</nav>

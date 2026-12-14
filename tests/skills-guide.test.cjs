@@ -879,6 +879,18 @@ test("every Vibe Design Tip has a page with its comparison, its prompt and a req
   const links = await page.$$eval(".tip-grid a", (nodes) => nodes.map((a) => a.hash.slice("#frontend/".length)));
   assert.deepEqual([...links].sort(), companions.map((item) => item.id.slice("kubai-".length)).sort());
   assert.equal(await page.$$eval(".tip-grid em", (nodes) => nodes.length), 0, "a tip has no comparison yet");
+  // The index is laid out like a skill page and filters by category in place.
+  assert.deepEqual(
+    await page.evaluate(() => [".skill-intro .crumb a", ".skill-layout > .skill-content .tip-filter", ".skill-notes .cm-action [data-copy]", ".skill-notes section:nth-of-type(2) a[href^='#skills/']", ".skill-notes .sources a"].filter((selector) => !document.querySelector(selector))),
+    [], "the tips index is missing parts of the skill page template");
+  const groups = await page.$$eval("[data-category]", (sections) => sections.map((section) => [section.dataset.category, section.querySelectorAll(".tip-grid a").length]));
+  assert.equal(await page.$$eval(".tip-filter button", (buttons) => buttons.length), groups.length + 1);
+  for (const [key, count] of groups) {
+    await page.click(`.tip-filter [data-filter="${key}"]`);
+    assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("[data-category]:not([hidden])")].map((section) => section.dataset.category).join(), document.querySelectorAll("[data-category]:not([hidden]) .tip-grid a").length, document.querySelector(".tip-filter [aria-pressed=true]").dataset.filter]), [key, count, key]);
+  }
+  await page.click('.tip-filter [data-filter="all"]');
+  assert.equal(await page.$$eval("[data-category]:not([hidden]) .tip-grid a", (nodes) => nodes.length), links.length);
   for (const id of links) {
     await go(page, id);
     const practice = companions.find((item) => item.id === "kubai-" + id);

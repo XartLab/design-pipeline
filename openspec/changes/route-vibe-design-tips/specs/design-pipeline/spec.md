@@ -50,6 +50,20 @@ A tip page SHALL have the sections and the notes column of a skill page: when to
 - **WHEN** a reader goes from a skill page to a tip page
 - **THEN** the headings, the column widths and the notes column are in the same places, and the prompt opens only when asked
 
+### Requirement: The tips index uses the skill page's template
+
+The tips index SHALL have a skill page's header, content column and notes column. It SHALL group the tips by category, filter them by category in place, and, where the demo copies are on the machine, play each tip's demo in its card while the card is on screen.
+
+#### Scenario: Filtering by category
+
+- **WHEN** the reader picks a category
+- **THEN** only that category's tips remain, and the choice is still set when they come back from a tip
+
+#### Scenario: A fresh checkout
+
+- **WHEN** the demo copies are absent
+- **THEN** the index lists every tip by number and name with no network request
+
 ### Requirement: A tip page shows the author's own demo when it is on the machine
 
 `scripts/fetch-tip-demos.cjs` SHALL copy each numbered tip's demo page and the files it loads from vibedesign.tips into git-ignored paths. A tip page SHALL show that copy as the first view of the comparison card when it is present, with the comparison one tab away and only the view on screen loaded, and SHALL read nothing of it from the repository.
