@@ -2,347 +2,530 @@
 const Comparisons = (() => {
   "use strict";
   const book = [
-    ["100.03", "18.42"], ["100.02", "32.70"], ["100.01", "10.12"],
-    ["99.99", "42.64"], ["99.98", "16.08"], ["99.97", "27.33"]
+    ["100.03", "18.42"],
+    ["100.02", "32.70"],
+    ["100.01", "10.12"],
+    ["99.99", "42.64"],
+    ["99.98", "16.08"],
+    ["99.97", "27.33"],
   ];
-  const quotes = [["ETH", "3,210", 126], ["BTC", "67,430", 348], ["SOL", "142", 91]];
+  const quotes = [
+    ["ETH", "3,210", 126],
+    ["BTC", "67,430", 348],
+    ["SOL", "142", 91],
+  ];
   const line = (a, b) => `<div class="ab-line"><span>${a}</span><b>${b}</b></div>`;
-  const pill = label => `<span class="ab-pill">${label}</span>`;
-  const bar = label => `<span class="ab-cta">${label}</span>`;
-  const panel = (title, body, meta = '') => `<div class="ab-app"><div class="ab-bar"><b>${title}</b><small>${meta}</small></div>${body}</div>`;
-  const grid = rows => rows.map(row => `<div class="ab-row">${row.map(value => `<span>${value}</span>`).join('')}</div>`).join('');
-  const city = { 上海: ['静安寺', '徐家汇', '人民广场'], 深圳: ['福田中心', '南山科技园', '深圳湾'] };
+  const bar = (label) => `<button type="button" class="ab-cta">${label}</button>`;
+  const panel = (title, body, meta = "") =>
+    `<div class="ab-app"><div class="ab-bar"><b>${title}</b><small>${meta}</small></div>${body}</div>`;
+  const grid = (rows) =>
+    rows.map((row) => `<div class="ab-row">${row.map((value) => `<span>${value}</span>`).join("")}</div>`).join("");
+  const city = { 上海: ["静安寺", "徐家汇", "人民广场"], 深圳: ["福田中心", "南山科技园", "深圳湾"] };
   const chartData = [
-    [44,42,51,48,53,62,57,60,55,57,66,68,74,64,58,61,65,60,68,72,78,76,83,78,88,84,91],
-    [82,88,76,74,80,72,67,69,64,67,55,59,52,47,50,60,49,52,43,49,47,53,60,58,69,66,72]
+    [44, 42, 51, 48, 53, 62, 57, 60, 55, 57, 66, 68, 74, 64, 58, 61, 65, 60, 68, 72, 78, 76, 83, 78, 88, 84, 91],
+    [82, 88, 76, 74, 80, 72, 67, 69, 64, 67, 55, 59, 52, 47, 50, 60, 49, 52, 43, 49, 47, 53, 60, 58, 69, 66, 72],
   ];
   function chart(after, alternate) {
-    const path = values => values.map((v,i) => `${i?'L':'M'}${i*10+6},${108-v}`).join(' ');
+    const path = (values) => values.map((v, i) => `${i ? "L" : "M"}${i * 10 + 6},${108 - v}`).join(" ");
     const values = chartData[Number(alternate)];
-    const grid = Array.from({length:12}, (_,i)=>`M${i*24+6},8v90`).join(' ') + ' M6,18h264 M6,38h264 M6,58h264 M6,78h264 M6,98h264';
+    const grid =
+      Array.from({ length: 12 }, (_, i) => `M${i * 24 + 6},8v90`).join(" ") +
+      " M6,18h264 M6,38h264 M6,58h264 M6,78h264 M6,98h264";
     return `<div class="ab-graph">
       <div>${values.at(-1)}.00 <small>USD</small></div>
       <svg viewBox="0 0 276 124" role="img" aria-label="今日与昨日价格走势">
-        <path d="${grid}" stroke="currentColor" opacity="${after ? .12 : .58}" stroke-width="${after?1:1.5}"/>
-        <path d="${path(chartData[Number(!alternate)])}" fill="none" stroke="currentColor" opacity="${after ? .28 : .8}" stroke-width="${after?1.3:2}"/>
-        <path d="${path(values)}" fill="none" stroke="var(--ab-up)" stroke-width="${after?2.5:2}" stroke-linejoin="round"/>
-        ${after?`<circle cx="266" cy="${108-values.at(-1)}" r="4" fill="var(--ab-up)" stroke="var(--card)" stroke-width="2"/>`:''}
+        <path d="${grid}" stroke="currentColor" opacity="${after ? 0.12 : 0.58}" stroke-width="${after ? 1 : 1.5}"/>
+        <path d="${path(chartData[Number(!alternate)])}" fill="none" stroke="currentColor" opacity="${after ? 0.28 : 0.8}" stroke-width="${after ? 1.3 : 2}"/>
+        <path d="${path(values)}" fill="none" stroke="var(--ab-up)" stroke-width="${after ? 2.5 : 2}" stroke-linejoin="round"/>
+        ${after ? `<circle cx="266" cy="${108 - values.at(-1)}" r="4" fill="var(--ab-up)" stroke="var(--card)" stroke-width="2"/>` : ""}
         <g fill="currentColor" font-size="12"><text x="6" y="119">09:30</text><text x="115" y="119">12:00</text><text x="235" y="119">15:00</text></g>
       </svg></div>`;
   }
 
   const scenes = {
-    market(after, s) {
-      const rows = book.map(([price, size], i) => {
-        const depth = after ? `<i class="ab-depth"><i style="width:${Number(size)*2}%"></i></i>` : '';
-        const side = after ? (i<3?'卖 ':'买 ') : '';
-        const content = `<span>${side}${price}</span>${depth}<span>${size}</span>`;
-        if (!after) return `<div class="ab-quote">${content}</div>`;
-        return `<button class="ab-quote ${i<3?'ask':'bid'}" data-level="${i}" aria-pressed="${s.level===i}" aria-label="选择${side}价 ${price} 数量 ${size}">${content}</button>`;
-      }).join('');
-      return panel("ETH / USD", `<div class="ab-book"><div class="ab-quote ab-col"><span>价格</span><span>数量</span></div>${rows}</div>
-        <div class="ab-order">限价 <b>${after?book[s.level][0]:'手动填写'}</b></div>`, "六档盘口");
-    },
-    sort(after, s) {
-      const data = [...quotes];
-      if (after) data.sort((a,b) => (s.flip?1:-1)*(a[2]-b[2]));
-      return panel("自选行情", grid([['名称','最新价',after?(s.flip?'成交量 ↑':'成交量 ↓'):'成交量'], ...data]), "3 项");
-    },
-    retry(after, s) {
-      const list = grid([['名称','最新价','成交量'], ...quotes]);
-      if (s.flip) return panel("自选行情", list, "已更新");
-      return panel("自选行情", after?list+'<div class="ab-alert">更新失败 · 仍显示上次结果</div>':'<div class="ab-empty">请求失败</div>', after?'3 项':'');
-    },
-    'live-values'(after, s) {
-      return panel("价格提醒", `<div class="ab-value"><strong>${s.flip?'99.99':'100.00'}</strong>${bar('提醒')}<i class="ab-baseline"></i></div>`, "原位 ┆");
+    "live-values"(after, s) {
+      return panel(
+        "价格提醒",
+        `<div class="ab-value"><strong>${s.flip ? "99.99" : "100.00"}</strong>${bar("提醒")}<i class="ab-baseline"></i></div>`,
+        "原位 ┆"
+      );
     },
     loading(after, s) {
-      return panel("订单详情", `<div class="ab-summary-host"><div class="ab-summary">${s.busy?'':line('云端存储 · 1 年','¥ 99.00')}</div>${bar('确认订单')}<i class="ab-baseline"></i></div>`, "原位 ┄");
+      return panel(
+        "订单详情",
+        `<div class="ab-summary-host"><div class="ab-summary">${s.busy ? "" : line("云端存储 · 1 年", "¥ 99.00")}</div>${bar("确认订单")}<i class="ab-baseline"></i></div>`,
+        "本地模拟"
+      );
     },
-    'long-content'(after, s) {
-      const name = s.flip?'quotes':'market-depth_snapshot_2026-12-14_090000';
-      return panel('导出记录', `<div class="ab-file"><span data-name="${name}" title="${name}.csv">${name}</span><span>.csv</span>${bar('下载')}</div>`, 'CSV');
+    "long-content"(after, s) {
+      const name = s.flip ? "quotes" : "market-depth_snapshot_2026-12-14_090000";
+      const csv = [
+        "symbol,price,volume",
+        ...quotes.map(([code, price, volume]) => `${code},${price.replaceAll(",", "")},${volume}`),
+      ].join("\r\n");
+      return panel(
+        "导出记录",
+        `<div class="ab-file"><span data-name="${name}" title="${name}.csv">${name}</span><span>.csv</span><a class="ab-cta" download="${name}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}">下载</a></div>`,
+        "CSV"
+      );
     },
-    'ime-commit'(after, s) {
-      return panel("消息", `<div class="ab-chat"><div class="ab-bubble">会议在哪儿？</div><div class="ab-sent"></div></div>
-        <input class="ab-field" aria-label="${after?'B':'A'} 消息草稿" tabindex="-1" readonly placeholder="输入消息">`, "本地模拟");
+    "decimal-alignment"(after, s) {
+      const values = s.flip ? ["+8.9", "−350.883", "47.01", "+2.1234"] : ["99.99", "100.0", "−4.1250", "12.875"];
+      return panel(
+        "成交明细",
+        `<div class="ab-decimals">${values
+          .map((v, i) => {
+            const [integer, fraction] = v.split(".");
+            return `<div><small>09:4${i}</small><span>${integer}<i>.</i><span>${fraction}</span></span></div>`;
+          })
+          .join("")}</div>`,
+        "价格 / USD"
+      );
     },
-    'submit-once'() {
-      return panel("保存偏好", `${line("行情提醒",pill("已开启"))}<div class="ab-save">${bar("保存设置")}</div>`, '本地模拟');
-    },
-    'latest-result'() {
-      return panel("搜索站点", '<div class="ab-city"></div><div class="ab-list"></div>', '本地模拟');
-    },
-    'decimal-alignment'(after, s) {
-      const values = s.flip?['+8.9','−350.883','47.01','+2.1234']:['99.99','100.0','−4.1250','12.875'];
-      return panel("成交明细", `<div class="ab-decimals">${values.map((v,i)=>{
-        const [integer, fraction] = v.split('.');
-        return `<div><small>09:4${i}</small><span>${integer}<i>.</i><span>${fraction}</span></span></div>`;
-      }).join('')}</div>`, "价格 / USD");
-    },
-    'first-read'(after, s) {
-      return panel('实时价格', chart(after, s.flip), '今日 · 昨日');
+    "first-read"(after, s) {
+      return panel("实时价格", chart(after, s.flip), "今日 · 昨日");
     },
     color(after, s) {
-      const rows = [['ETH',true, '2.31'],['BTC',false,'0.67'],['SOL',false,'1.28'],['AVAX',true,'1.05']];
-      return panel("今日涨跌", `<div class="${s.flip?'ab-gray':''}">${rows.map(([ticker, up, n]) =>
-        line(ticker,`<span class="${up?'bid':'ask'}">${after?(up?'↑ +':'↓ −'):''}${n}%</span>`)).join('')}</div>`, s.flip?'灰度':'彩色');
+      const rows = [
+        ["ETH", true, "2.31"],
+        ["BTC", false, "0.67"],
+        ["SOL", false, "1.28"],
+        ["AVAX", true, "1.05"],
+      ];
+      return panel(
+        "今日涨跌",
+        `<div class="${s.flip ? "ab-gray" : ""}">${rows
+          .map(([ticker, up, n]) =>
+            line(ticker, `<span class="${up ? "bid" : "ask"}">${after ? (up ? "↑ +" : "↓ −") : ""}${n}%</span>`)
+          )
+          .join("")}</div>`,
+        s.flip ? "灰度" : "彩色"
+      );
     },
-    'popup-origin'() {
-      return `<div class="ab-menu"><div class="ab-popup"><b>复制链接</b><span>移动至…</span><span>重命名</span></div>${bar('更多 ···')}</div>`;
+    "popup-origin"(after) {
+      const id = after ? "menu-b" : "menu-a";
+      return `<div class="ab-menu"><div class="ab-popup" id="${id}">${["全部文件", "仅看收藏", "最近打开"].map((name) => `<button>${name}</button>`).join("")}</div><button class="ab-cta" data-toggle aria-controls="${id}">筛选 ···</button></div>`;
     },
-    interrupt() {
-      return `<div class="ab-drawer"><b>筛选结果</b><div class="ab-sheet"><strong>按类型筛选</strong>${line('全部','✓')}${line('已收藏','')}</div></div>`;
+    "dialog-motion"(after) {
+      const id = after ? "dialog-b" : "dialog-a";
+      return `<div class="ab-menu ab-detail">
+        <button class="ab-small" data-toggle aria-controls="${id}" aria-haspopup="dialog">报价详情</button>
+        <div class="ab-popup" id="${id}" role="dialog" aria-label="ETH 行情详情">
+          <strong>ETH / USD</strong><span>${quotes[0][1]}</span>
+          <button class="ab-cta">关闭</button>
+        </div></div>`;
+    },
+    interrupt(after) {
+      const id = after ? "sheet-b" : "sheet-a";
+      return `<div class="ab-drawer"><button class="ab-small" data-toggle aria-controls="${id}">收起筛选</button><div class="ab-sheet" id="${id}"><strong>按类型筛选</strong>
+        ${["全部", "已收藏"].map((name, n) => `<button class="ab-line" aria-pressed="${!n}" data-filter="${name}">${name}</button>`).join("")}</div></div>`;
     },
     stagger() {
-      return panel("文件操作",`<div class="ab-stack">${['新建文件','导入数据','共享链接'].map((text,i)=>line(text,['＋','↑','↗'][i])).join('')}</div>`);
+      return panel(
+        "选择工具",
+        `<div class="ab-stack">${["新建文件", "导入数据", "共享链接"].map((text) => `<button class="ab-line" aria-pressed="false"><span>${text}</span><b>＋</b></button>`).join("")}</div>`
+      );
     },
-    'neighbor-targets'(after, s) {
-      return panel("播放列表", `<div class="ab-target"><span class="ab-hit">＋</span><span class="ab-tap" style="--dx:${s.flip?4:18}px"></span></div>`, '同一触点');
+    "neighbor-targets"(after, s) {
+      return panel(
+        "播放列表",
+        `<div class="ab-target"><button class="ab-hit" aria-label="添加一项" data-delta="1">＋</button><button class="ab-hit" aria-label="移除一项" data-delta="-1">−</button><span class="ab-tap" style="--dx:${s.flip ? 4 : 18}px"></span></div>`,
+        `${s.items[+after]} 项`
+      );
     },
-    'keyboard-occlusion'(after, s) {
-      return `<div class="ab-phone ${s.flip?'':'typing'}"><b>个人资料</b><div class="ab-field">陈雨｜</div>${bar('保存')}<div class="ab-keys">模拟键盘</div></div>`;
+    "keyboard-occlusion"(after, s) {
+      return `<div class="ab-phone ${s.flip ? "" : "typing"}"><b>个人资料</b><input class="ab-field" maxlength="15" aria-label="${after ? "B" : "A"} 昵称">${bar("保存")}<div class="ab-keys">模拟键盘</div></div>`;
     },
-    toast() { return panel('上传文件', '<div class="ab-toasts"></div>', '本地模拟'); }
+    toast() {
+      return panel("上传文件", '<div class="ab-toasts" role="status"></div>', "本地模拟");
+    },
   };
 
   // Re-read actual positions after rendering and resizing. No hard-coded pixel results.
   function measure(id, stage, reading) {
-    const get = sel => stage.querySelector(sel);
-    const bounds = el => el.getBoundingClientRect();
-    const px = n => Math.abs(n).toFixed(1).replace(/\.0$/, '') + ' px';
-    if (id === 'live-values' || id === 'loading') {
-      const horizontal = id === 'live-values';
-      const el = get(horizontal?'.ab-value strong':'.ab-summary');
-      const button = get('.ab-cta');
+    const get = (sel) => stage.querySelector(sel);
+    const bounds = (el) => el.getBoundingClientRect();
+    const px = (n) => Math.abs(n).toFixed(1).replace(/\.0$/, "") + " px";
+    if (id === "live-values" || id === "loading") {
+      const horizontal = id === "live-values";
+      const el = get(horizontal ? ".ab-value strong" : ".ab-summary");
+      const button = get(".ab-cta");
       const original = el.textContent;
-      const field = horizontal?'left':'top';
+      const field = horizontal ? "left" : "top";
       const position = bounds(button)[field];
       if (horizontal) el.textContent = "99.99";
-      else el.classList.add('unloaded');
+      else el.classList.add("unloaded");
       const rest = bounds(button)[field];
-      const marker = get('.ab-baseline');
-      marker.style.setProperty('--start', (rest - bounds(marker.parentElement)[field]) + 'px');
+      const marker = get(".ab-baseline");
+      marker.style.setProperty("--start", rest - bounds(marker.parentElement)[field] + "px");
       if (horizontal) el.textContent = original;
-      else el.classList.remove('unloaded');
-      reading.textContent = '位移 ' + px(position - rest);
-    } else if (id === 'decimal-alignment') {
-      const lefts = [...stage.querySelectorAll('.ab-decimals i')].map(el => bounds(el).left);
-      reading.textContent = '偏差 ' + px(Math.max(...lefts)-Math.min(...lefts));
-    } else if (id === 'long-content') {
-      const row = get('.ab-file');
+      else el.classList.remove("unloaded");
+      reading.textContent = "位移 " + px(position - rest);
+    } else if (id === "decimal-alignment") {
+      const lefts = [...stage.querySelectorAll(".ab-decimals i")].map((el) => bounds(el).left);
+      reading.textContent = "偏差 " + px(Math.max(...lefts) - Math.min(...lefts));
+    } else if (id === "long-content") {
+      const row = get(".ab-file");
       // Fit only the base name. The extension and the download action keep their full width.
-      if (stage.closest('.after')) {
-        const label = get('[data-name]'), name = label.dataset.name;
+      if (stage.closest(".after")) {
+        const label = get("[data-name]"),
+          name = label.dataset.name;
         label.textContent = name;
         let end = name.length;
         while (end > 0 && label.scrollWidth > label.clientWidth) {
-          label.textContent = name.slice(0, --end) + '…';
+          label.textContent = name.slice(0, --end) + "…";
         }
       }
-      reading.textContent = bounds(get('.ab-cta')).right > bounds(row).right + .5 ? '下载被遮挡' : '下载可见';
-    } else if (id === 'neighbor-targets') {
-      const target = bounds(get('.ab-hit')), tap = bounds(get('.ab-tap'));
-      const hit = tap.x+tap.width/2 <= target.right && tap.x+tap.width/2 >= target.left;
-      reading.textContent = Math.round(target.width) + ' px · ' + (hit?'命中':'未命中');
-    } else if (id === 'keyboard-occlusion') {
-      const keys = get('.ab-keys');
-      reading.textContent = keys.offsetHeight && bounds(get('.ab-cta')).bottom>bounds(keys).top ? '保存被遮挡':'保存可见';
+      reading.textContent = bounds(get(".ab-cta")).right > bounds(row).right + 0.5 ? "下载被遮挡" : "下载可见";
+    } else if (id === "neighbor-targets") {
+      const target = bounds(get(".ab-hit")),
+        tap = bounds(get(".ab-tap"));
+      const x = tap.x + tap.width / 2,
+        y = tap.y + tap.height / 2;
+      const hit = x >= target.left && x < target.right && y >= target.top && y < target.bottom;
+      reading.textContent = Math.round(target.width) + " px · " + (hit ? "命中" : "未命中");
+    } else if (id === "keyboard-occlusion") {
+      const keys = get(".ab-keys");
+      reading.textContent = keys.offsetHeight && bounds(get(".ab-cta")).bottom > bounds(keys).top ? "保存被遮挡" : "保存可见";
     }
   }
 
-  function animatePair(id, stages) {
-    const animations = [];
-    const play = (element, frames, settings) => animations.push(element.animate(frames, {fill:'both',...settings}));
-    for (const [side, stage] of stages.entries()) {
-      if (id === 'popup-origin') {
-        const menu = stage.querySelector('.ab-popup');
-        menu.style.transformOrigin = side?'bottom right':'center';
-        play(menu, [{transform:side?'scale(.92)':'scale(.1)',opacity:0},{transform:'scale(1)',opacity:1}],
-          {duration:side?190:480,easing:side?'cubic-bezier(.2,.9,.3,1)':'ease-in'});
-      } else if (id === 'interrupt') {
-        const frame = (y, offset) => ({transform:`translateY(${y}%)`,offset});
-        play(stage.querySelector('.ab-sheet'), [frame(104,0),frame(42,.32),frame(side?42:0,.321),frame(82,.62),frame(side?82:104,.621),frame(0,1)], {duration:1050});
-      } else {
-        stage.querySelectorAll('.ab-line').forEach((el, i) =>
-          play(el, [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],
-            {duration:240,delay:i*(side?55:270),easing:'ease-out'}));
+  function playExample({ id, stages, readings, trigger, root, on, live }) {
+    const pause = root.querySelector(".ab-pause"),
+      slow = root.querySelector(".ab-slow");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let rate = 1,
+      animations = [],
+      frame,
+      open = true;
+    const sheets = stages.map((stage) => stage.querySelector(".ab-sheet"));
+    const menus = stages.map((stage) => stage.querySelector(".ab-popup"));
+    const toggles = stages.map((stage) => stage.querySelector("[data-toggle]"));
+    const cancel = () => {
+      cancelAnimationFrame(frame);
+      animations.forEach((a) => a.cancel());
+      animations = [];
+    };
+    function update(value) {
+      open = value;
+      for (const toggle of toggles) {
+        if (!toggle) continue;
+        toggle.setAttribute("aria-expanded", String(open));
+        if (id === "interrupt") toggle.textContent = open ? "收起筛选" : "打开筛选";
       }
     }
-    return animations;
+    function track() {
+      const batch = animations;
+      batch.forEach((a) => {
+        a.playbackRate = rate;
+      });
+      pause.disabled = !batch.length;
+      pause.textContent = "暂停";
+      Promise.allSettled(batch.map((a) => a.finished)).then(() => {
+        if (batch === animations) pause.disabled = true;
+      });
+    }
+    function move(value, steps = 0, reset = false) {
+      const tops = sheets.map((el) => el.getBoundingClientRect().top);
+      const offsets = sheets.map((el) => {
+        const matrix = getComputedStyle(el).transform;
+        return matrix === "none" ? 0 : new DOMMatrixReadOnly(matrix).m42;
+      });
+      cancel();
+      update(value);
+      sheets.forEach((el, i) => {
+        const out = el.offsetHeight + 6,
+          end = open ? 0 : out;
+        const start = i && !reset ? offsets[i] : open ? out : 0;
+        el.style.transform = `translateY(${end}px)`;
+        el.setAttribute("aria-hidden", String(!open));
+        el.inert = !open;
+        if (reduced.matches) {
+          readings[i].textContent = "";
+          return;
+        }
+        const animation = el.animate([{ transform: `translateY(${start}px)` }, { transform: `translateY(${end}px)` }], {
+          duration: 540,
+          easing: "ease-out",
+        });
+        animation.currentTime = 0;
+        animations.push(animation);
+        if (!reset) readings[i].textContent = `跳变 ${+Math.abs(el.getBoundingClientRect().top - tops[i]).toFixed(1)} px`;
+        else readings[i].textContent = "";
+      });
+      track();
+      if (steps && animations.length) {
+        // Interrupt the running animations. Slow playback and pause also affect the reversal.
+        const watch = () => {
+          if (animations[0].currentTime >= 225) move(!open, steps - 1);
+          else frame = requestAnimationFrame(watch);
+        };
+        frame = requestAnimationFrame(watch);
+      }
+    }
+    function menu(value) {
+      cancel();
+      update(value);
+      menus.forEach((el, i) => {
+        el.hidden = !open;
+        const dialog = id === "dialog-motion";
+        if (dialog) readings[i].textContent = "";
+        if (!open || reduced.matches) return;
+        el.style.transformOrigin = i && !dialog ? "bottom right" : "center";
+        animations.push(
+          el.animate(
+            [
+              { transform: i ? (dialog ? "scale(.96)" : "scale(.92)") : "scale(.1)", opacity: 0 },
+              { transform: "scale(1)", opacity: 1 },
+            ],
+            { duration: i ? 190 : 480, easing: i ? "cubic-bezier(.2,.9,.3,1)" : "ease-in" }
+          )
+        );
+        if (dialog) readings[i].textContent = "原速 " + animations.at(-1).effect.getTiming().duration + " ms";
+      });
+      track();
+    }
+    function stack() {
+      cancel();
+      if (!reduced.matches)
+        stages.forEach((stage, i) =>
+          stage.querySelectorAll(".ab-line").forEach((el, n) => {
+            animations.push(
+              el.animate(
+                [
+                  { opacity: 0, transform: "translateY(12px)" },
+                  { opacity: 1, transform: "translateY(0)" },
+                ],
+                { duration: 240, delay: n * (i ? 55 : 270), fill: "backwards", easing: "ease-out" }
+              )
+            );
+          })
+        );
+      track();
+    }
+    function replay() {
+      trigger.hidden = slow.hidden = pause.hidden = reduced.matches;
+      live.textContent = reduced.matches ? "已减少动态效果，显示最终状态" : "";
+      if (id === "interrupt") move(true, 2, true);
+      else if (id === "popup-origin" || id === "dialog-motion") menu(true);
+      else stack();
+    }
+    stages.forEach((stage, i) => {
+      if (id === "stagger") {
+        on(stage, "click", (e) => {
+          const row = e.target.closest(".ab-line");
+          if (!row) return;
+          const next = row.getAttribute("aria-pressed") !== "true";
+          row.setAttribute("aria-pressed", String(next));
+          row.querySelector("b").textContent = next ? "✓" : "＋";
+          readings[i].textContent = "已选 " + stage.querySelectorAll('[aria-pressed="true"]').length + " 项";
+        });
+        return;
+      }
+      if (sheets[i])
+        on(sheets[i], "click", (e) => {
+          const option = e.target.closest("[data-filter]");
+          if (!option) return;
+          for (const choice of root.querySelectorAll("[data-filter]")) {
+            choice.setAttribute("aria-pressed", String(choice.dataset.filter === option.dataset.filter));
+          }
+          live.textContent = "已选择" + option.dataset.filter;
+        });
+      on(toggles[i], "click", (event) => {
+        if (id === "interrupt") return move(!open);
+        menu(!open);
+        if (open && event.detail === 0) menus[i].querySelector("button").focus({ preventScroll: true });
+      });
+      on(stage, "keydown", (e) => {
+        if (e.key === "Escape" && open) {
+          if (id === "interrupt") move(false);
+          else menu(false);
+          toggles[i].focus({ preventScroll: true });
+        }
+      });
+      if (menus[i])
+        on(menus[i], "click", (e) => {
+          const option = e.target.closest("button");
+          if (!option) return;
+          if (id === "popup-origin") readings[i].textContent = option.textContent;
+          menu(false);
+          toggles[i].focus({ preventScroll: true });
+        });
+    });
+    on(pause, "click", () => {
+      const resume = animations.some((a) => a.playState === "paused");
+      animations.forEach((a) => {
+        if (a.playState !== "finished") resume ? a.play() : a.pause();
+      });
+      pause.textContent = resume ? "暂停" : "继续";
+    });
+    on(slow, "click", () => {
+      rate = rate === 1 ? 0.25 : 1;
+      slow.setAttribute("aria-pressed", String(rate !== 1));
+      slow.textContent = rate === 1 ? "0.25× 慢放" : "1× 正常";
+      animations.forEach((a) => (a.playbackRate = rate));
+      if (pause.disabled) replay();
+    });
+    on(trigger, "click", replay);
+    on(reduced, "change", () => {
+      if (id === "stagger" || open) return replay();
+      trigger.hidden = slow.hidden = pause.hidden = reduced.matches;
+      live.textContent = reduced.matches ? "已减少动态效果，显示最终状态" : "";
+      if (id === "interrupt") move(false, 0, true);
+      else menu(false);
+    });
+    replay();
+    return cancel;
   }
 
   function mount(root, item) {
-    const abort = new AbortController();
-    const options = {signal:abort.signal};
-    const stages = [...root.querySelectorAll('.ab-stage')];
-    const readings = [...root.querySelectorAll('.ab-reading')];
-    const trigger = root.querySelector('.ab-trigger');
-    const live = root.querySelector('.ab-live');
-    const pause = root.querySelector('.ab-pause');
-    const slow = root.querySelector('.ab-slow');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const state = {flip:false, level:2, busy:false};
-    const timers = new Set();
-    let animations = [], rate = 1;
+    const id = item.id;
+    const abort = new AbortController(),
+      timers = new Set();
+    const stages = [...root.querySelectorAll(".ab-stage")];
+    const readings = [...root.querySelectorAll(".ab-reading")];
+    const trigger = root.querySelector(".ab-trigger"),
+      live = root.querySelector(".ab-live");
+    const on = (target, type, fn) => target.addEventListener(type, fn, { signal: abort.signal });
+    const extra = (text) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.className = "ab-secondary";
+      live.before(button);
+      return button;
+    };
     const later = (ms, fn) => {
-      const timer = setTimeout(()=>{timers.delete(timer);fn()},ms);
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        fn();
+      }, ms);
       timers.add(timer);
     };
-    const cancel = () => {
+    const cancelTasks = () => {
       timers.forEach(clearTimeout);
       timers.clear();
-      animations.forEach(a=>a.cancel());
-      animations = [];
     };
-    const resize = () => stages.forEach((stage, side)=>measure(item.id,stage,readings[side]));
-    function paint() {
-      stages.forEach((stage, side)=>{
-        stage.innerHTML = scenes[item.id](Boolean(side),state);
-        readings[side].textContent = '';
+    const context = {
+      root,
+      id,
+      stages,
+      readings,
+      trigger,
+      live,
+      on,
+      later,
+      cancelTasks,
+      extra,
+      panel,
+      line,
+      grid,
+      book,
+      quotes,
+      city,
+    };
+    let dispose;
+    const state = { flip: false, busy: false, items: [3, 3], names: ["陈雨", "陈雨"], reminders: [false, false] };
+    const resize = () => stages.forEach((stage, i) => measure(id, stage, readings[i]));
+    const paint = () => {
+      stages.forEach((stage, i) => {
+        stage.innerHTML = scenes[id](Boolean(i), state);
+        const action = stage.querySelector(".ab-cta");
+        if (id === "keyboard-occlusion") stage.querySelector("input").value = state.names[i];
+        if (id === "live-values") {
+          action.setAttribute("aria-pressed", state.reminders[i]);
+          action.textContent = state.reminders[i] ? "取消" : "提醒";
+        }
+        if (id === "loading") action.disabled = state.busy;
       });
       resize();
-    }
-    function choose(level) {
-      state.level = level;
-      stages[1].querySelectorAll('[data-level]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.level)===level));
-      stages[1].querySelector('.ab-order b').textContent = book[level][0];
-      live.textContent = 'B 已填入 ' + book[level][0];
-    }
-    function motion() {
-      cancel();
-      if (reduced.matches) {
-        trigger.hidden = slow.hidden = pause.hidden = true;
-        live.textContent = '已减少动态效果，显示最终状态';
-        return;
+    };
+    function activate(stage, i, e) {
+      const hit = e.target.closest("[data-delta]");
+      if (hit) {
+        state.items[i] = Math.max(0, state.items[i] + Number(hit.dataset.delta));
+        stage.querySelector(".ab-bar small").textContent = state.items[i] + " 项";
       }
-      trigger.hidden = slow.hidden = pause.hidden = false;
-      pause.textContent = '暂停';
-      pause.disabled = false;
-      animations = animatePair(item.id, stages);
-      animations.forEach(a=>{a.playbackRate=rate});
-      const batch = animations;
-      Promise.allSettled(batch.map(a=>a.finished)).then(()=>{
-        if (batch === animations) {pause.disabled = true;pause.textContent = '暂停'}
-      });
+      const action = e.target.closest("button.ab-cta");
+      if (!action) return;
+      if (id === "live-values") {
+        state.reminders[i] = !state.reminders[i];
+        action.textContent = state.reminders[i] ? "取消" : "提醒";
+        action.setAttribute("aria-pressed", state.reminders[i]);
+        live.textContent = state.reminders[i] ? "已设置本地提醒" : "已取消本地提醒";
+        resize();
+      } else if (id === "loading") {
+        action.textContent = "已确认";
+        action.disabled = true;
+      } else if (id === "keyboard-occlusion") {
+        action.textContent = "已保存";
+      }
     }
-    // Deliberately send the same two events to each implementation.
-    function compose(confirm) {
-      stages.forEach((stage, side) => {
-        const input = stage.querySelector('input');
-        if (confirm) {
-          input.value = '上海';
-          stage.querySelector('.ab-sent').textContent = '';
-        }
-        input.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter",isComposing:confirm}));
-        readings[side].textContent = stage.querySelector('.ab-sent').textContent ? '已发送 1 条' : '已发送 0 条';
-      });
-      trigger.textContent = confirm?'再次回车发送':'回车选词';
-      live.textContent = confirm?'第一次回车 · 选词':'第二次回车 · 发送';
-    }
-    function submit() {
-      stages.forEach((stage, side) => {
-        let count = 0, pending = false;
-        const save = () => {
-          if (side && pending) return;
-          pending = true;
-          count++;
-          stage.querySelector('.ab-cta').textContent = '保存中…';
-          readings[side].textContent = '发起 ' + count + ' 次';
-          later(850,()=>{
-            pending = false;
-            stage.querySelector('.ab-cta').textContent = '已保存';
-          });
-        };
-        save(); save();
-      });
-    }
-    function search() {
-      stages.forEach((stage, side)=>{
-        const input = stage.querySelector('.ab-city'), list = stage.querySelector('.ab-list');
-        let latest = 0;
-        const request = (query, delay) => {
-          input.textContent = query;
-          const seq = ++latest;
-          later(delay,()=>{
-            if (side && seq !== latest) return;
-            list.innerHTML = city[query].map(name=>line(name,query)).join('');
-            readings[side].textContent = query+'的结果';
-          });
-        };
-        request('上海', 1250);
-        later(180,()=>request('深圳',330));
-      });
-      live.textContent = '上海 → 深圳 · 上海的结果晚到';
-    }
-    function notify() {
-      stages.forEach((stage,side)=>{
-        const host=stage.querySelector('.ab-toasts');
-        ['正在上传','已上传 70%','上传完成'].forEach((message,i)=>{
-          const update=()=>{
-            const node = (side && host.lastElementChild) || host.appendChild(document.createElement('div'));
+    function notify(failed) {
+      stages.forEach((stage, i) => {
+        const host = stage.querySelector(".ab-toasts");
+        host.replaceChildren();
+        ["正在上传", "已上传 70%", failed ? "上传失败" : "上传完成"].forEach((message, n) => {
+          const update = () => {
+            const node = (i && host.lastElementChild) || host.appendChild(document.createElement("div"));
             node.textContent = message;
-            readings[side].textContent = host.childElementCount+' 条通知';
+            readings[i].textContent = host.childElementCount + " 条通知";
+            if (n === 2) trigger.textContent = failed ? "重试上传" : item.action;
           };
-          if (i) later(i*460,update); else update();
+          if (n) later(n * 460, update);
+          else update();
         });
       });
     }
-    function run(initial=false) {
-      cancel();
-      if (pause) return motion();
-      if (item.id==='market') return choose((state.level+1)%book.length);
-      if (item.id==='ime-commit') {
-        state.flip = !state.flip;
-        return compose(state.flip);
-      }
-      if (!initial) state.flip = !state.flip;
-      state.busy = item.id==='loading' && !initial;
+    function run() {
+      cancelTasks();
+      if (id === "toast") return notify(false);
+      state.flip = !state.flip;
+      state.busy = id === "loading";
       paint();
       if (state.busy) {
-        live.textContent = '正在加载摘要…';
-        later(650,()=>{state.busy=false;paint();live.textContent='摘要已载入'});
+        live.textContent = "正在加载摘要…";
+        later(650, () => {
+          state.busy = false;
+          paint();
+          live.textContent = "摘要已载入";
+        });
       }
-      if (item.id==='retry') trigger.textContent=state.flip?'模拟更新失败':item.action;
-      if (item.id==='submit-once') submit();
-      if (item.id==='latest-result') search();
-      if (item.id==='toast') notify();
     }
-    if (item.id==='market' || item.id==='ime-commit' || pause) paint();
-    if (item.id==='market') {
-      stages[1].addEventListener('click',e=>{
-        const level=e.target.closest('[data-level]');
-        if (level) choose(Number(level.dataset.level));
-      },options);
-    } else if (item.id==='ime-commit') {
-      stages.forEach((stage,side)=>{
-        const input=stage.querySelector('input');
-        input.addEventListener('keydown',e=>{
-          if (e.key!=='Enter' || (side && e.isComposing) || !input.value) return;
-          stage.querySelector('.ab-sent').textContent=input.value;
-          input.value='';
-        },options);
-      });
-      run(true);
-    } else if (pause) {
-      pause.addEventListener('click',()=>{
-        const resume = animations.some(a=>a.playState==='paused');
-        animations.forEach(a=>{if(a.playState!=='finished')resume?a.play():a.pause()});
-        pause.textContent=resume?'暂停':'继续';
-      },options);
-      slow.addEventListener('click',()=>{
-        rate=rate===1 ? .25 : 1;
-        slow.setAttribute('aria-pressed',rate!==1);
-        motion();
-      },options);
-      reduced.addEventListener('change',motion,options);
-      motion();
-    } else run(true);
-    trigger.addEventListener('click',()=>run(),options);
-    const observer=new ResizeObserver(resize);
-    stages.forEach(stage=>observer.observe(stage));
-    return () => {abort.abort();cancel();observer.disconnect()};
+    if (Object.hasOwn(GuideControls, id)) {
+      dispose = GuideControls[id](context);
+    } else {
+      paint();
+      if (root.querySelector(".ab-pause")) {
+        dispose = playExample(context);
+      } else {
+        stages.forEach((stage, i) => {
+          on(stage, "click", (event) => activate(stage, i, event));
+          if (id === "keyboard-occlusion")
+            on(stage, "input", (e) => {
+              state.names[i] = e.target.value;
+              stage.querySelector(".ab-cta").textContent = "保存";
+            });
+        });
+        on(trigger, "click", run);
+        if (id === "toast") {
+          on(extra("模拟失败"), "click", () => {
+            cancelTasks();
+            notify(true);
+          });
+          notify(false);
+        }
+      }
+    }
+    const observer = new ResizeObserver(resize);
+    stages.forEach((stage) => observer.observe(stage));
+    return () => {
+      abort.abort();
+      cancelTasks();
+      dispose?.();
+      observer.disconnect();
+    };
   }
 
-  return {mount};
+  return { mount };
 })();
