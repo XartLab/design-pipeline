@@ -285,3 +285,51 @@ button.ab-quote:focus-visible{outline-offset:-1px}
   .ab-pair{grid-template-columns:1fr}
   .ab-half+.ab-half{border-inline:0;border-top:1px solid var(--line-2)}
 }
+
+/* Vibe Design Tips comparisons (tips.js). */
+.tip-tune{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--sans);color:var(--fg-2)}
+.tip-tune input{width:104px;accent-color:var(--glow)}
+.tip-tune output{min-width:52px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.tip-tune select{border:1px solid var(--line-2);background:var(--bg-2);color:var(--fg);border-radius:7px;min-height:30px;padding:2px 8px;font:inherit}
+.tip-wall{--tint:1;--density:.5;width:min(100%,314px);height:196px;border-radius:13px;display:grid;place-items:center;overflow:hidden;position:relative;isolation:isolate}
+.tip-wall::before{content:"";position:absolute;inset:0;z-index:-1;transition:opacity .4s}
+.tip-wall[data-wall="0"]::before{background:radial-gradient(60% 70% at 22% 24%,#ffe9a8,transparent 70%),radial-gradient(70% 80% at 84% 18%,#9fd8ff,transparent 72%),radial-gradient(90% 70% at 60% 100%,#ffb489,transparent 70%),#cfe9ff}
+.tip-wall[data-wall="1"]::before{background:radial-gradient(42% 52% at 18% 30%,#ff4fa3,transparent 72%),radial-gradient(46% 60% at 82% 22%,#22d3ee,transparent 70%),radial-gradient(60% 60% at 62% 92%,#7c3aed,transparent 72%),radial-gradient(30% 36% at 44% 52%,#fde047,transparent 70%),#241a52}
+.tip-wall[data-wall="2"]::before{background:radial-gradient(70% 60% at 76% 12%,#234a7a,transparent 72%),radial-gradient(60% 50% at 14% 88%,#0f3d3a,transparent 70%),radial-gradient(18% 14% at 70% 30%,#e8f1ff,transparent 70%),#070b16}
+.tip-player{width:82%;padding:14px 16px 12px;border-radius:16px;display:grid;gap:4px;position:relative;font-size:14px}
+.tip-player b{font-weight:600}
+.tip-player small{font-size:12px}
+.tip-progress{height:3px;border-radius:2px;background:currentColor;opacity:.22;margin:8px 0 4px;position:relative}
+.tip-progress i{position:absolute;inset:0 67% 0 0;background:currentColor;border-radius:2px;opacity:4}
+.tip-keys{display:flex;justify-content:center;gap:22px}
+.tip-keys button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:16px}
+.tip-keys button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+/* A: one fixed frosted white, whatever sits behind it. */
+.tip-frost{background:rgb(255 255 255/.58);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:rgb(0 0 0/.86);border:1px solid rgb(255 255 255/.5)}
+.tip-frost small{color:rgb(60 60 67/.7)}
+/* B: tint, filter, edge and ink from tip 010. */
+.tip-glass{background:rgb(255 255 255/calc((.06 + .16*var(--density))*var(--tint)));backdrop-filter:blur(2px) saturate(180%) brightness(calc(1 + .06*min(var(--tint),1)));-webkit-backdrop-filter:blur(2px) saturate(180%) brightness(1.06);
+  box-shadow:inset 1.5px 1.5px 1px -1px rgb(255 255 255/.95),inset -1.5px -1.5px 1px -1px rgb(255 255 255/.55),inset 0 0 0 .5px rgb(255 255 255/.3),0 0 0 .5px rgb(0 0 0/.06),0 6px 24px rgb(0 0 0/.08);
+  color:rgb(0 0 0/.86);transition:background-color .35s,color .35s,box-shadow .35s}
+.tip-glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 90% at 0 0,rgb(255 255 255/.3),transparent 55%);box-shadow:inset 0 8px 14px -10px rgb(255 255 255/.7),inset 8px 0 14px -10px rgb(255 255 255/.45),inset 0 -8px 12px -10px rgb(0 0 0/.12)}
+.tip-glass small{color:rgb(60 60 67/.7)}
+[data-ink=light] .tip-glass{background:rgb(16 18 22/calc((.1 + .2*var(--density))*var(--tint)));backdrop-filter:blur(2px) saturate(170%) brightness(.85);-webkit-backdrop-filter:blur(2px) saturate(170%) brightness(.85);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.22),inset 0 0 0 .5px rgb(255 255 255/.1),0 0 0 .5px rgb(0 0 0/.4),0 6px 24px rgb(0 0 0/.24);color:rgb(255 255 255/.94)}
+[data-ink=light] .tip-glass::before{opacity:.33}
+[data-ink=light] .tip-glass small{color:rgb(235 235 245/.64)}
+@media (prefers-reduced-transparency:reduce){.tip-frost,.tip-glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}[data-ink=light] .tip-glass{background:#101216}}
+.tip-wave{position:relative;isolation:isolate}
+.tip-ask{all:unset;box-sizing:border-box;display:block;width:calc(100% - 24px);margin:12px;padding:9px 12px;border:1px solid var(--line-2);border-radius:20px;background:var(--bg-2);color:var(--fg-2);font-size:13px;cursor:pointer}
+.tip-ask:focus-visible{outline:2px solid var(--glow);outline-offset:1px}
+.tip-halo{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.tip-flash{animation:tip-flash .3s ease-out}
+.tip-dip{animation:tip-dip .58s cubic-bezier(.2,1.3,.4,1)}
+@keyframes tip-flash{0%{box-shadow:0 0 0 2px var(--glow)}to{box-shadow:0 0 0 2px transparent}}
+@keyframes tip-dip{0%{transform:scale(1)}16%{transform:scale(.97)}to{transform:scale(1)}}
+.tip-chat{align-self:start}
+.tip-ask-line{margin:0;padding:10px 12px 0;text-align:end;font-size:13px}
+.tip-ask-line span{display:inline-block;padding:6px 10px;background:var(--ab-faint);border-radius:10px 10px 2px 10px}
+.tip-answer{margin:0;padding:10px 12px 14px;min-height:8.4em;text-align:start;line-height:1.62;font-size:13.5px}
+.tip-blur-in{animation:tip-blur-in .4s cubic-bezier(0,0,.2,1) both}
+@keyframes tip-blur-in{0%{opacity:0;filter:blur(.09em)}60%{filter:blur(0)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.tip-flash,.tip-dip,.tip-blur-in{animation:none}}

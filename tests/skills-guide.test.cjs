@@ -114,7 +114,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 28);
+  assert.equal(all.size, 31);
   assert.equal(sources.size, originals.length);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
@@ -826,7 +826,7 @@ test("the guide exposes every installed command, request and linked demo through
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 28);
+  assert.equal(seen.size, 31);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;
@@ -860,4 +860,45 @@ test("the guide exposes every installed command, request and linked demo through
   await page.keyboard.press("Enter");
   await page.waitForSelector('[data-topic="focus-return"]');
   assert.equal(page.url(), guide + "#commands/touch");
+});
+
+test("companion tip comparisons change with their own control and settle", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+
+  await go(page, "liquid-glass");
+  const glass = () =>
+    page.$eval(".ab-half:last-child .tip-wall", (wall) => {
+      const style = getComputedStyle(wall.querySelector(".tip-glass"));
+      return [wall.dataset.ink, style.backgroundColor, style.color];
+    });
+  const bright = await glass();
+  assert.equal(bright[0], "dark");
+  await page.$eval(".tip-tune input", (input) => {
+    input.value = "0";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".tip-glass")).backgroundColor.endsWith(", 0)") || getComputedStyle(document.querySelector(".tip-glass")).backgroundColor === "rgba(0, 0, 0, 0)");
+  await trigger(page);
+  await trigger(page);
+  await page.waitForFunction((ink) => getComputedStyle(document.querySelector(".tip-glass")).color !== ink, {}, bright[2]);
+  assert.equal((await glass())[0], "light");
+  assert.match((await readings(page))[1], /^浅色字/);
+
+  await go(page, "shockwave");
+  await page.select(".tip-tune select", "frost");
+  await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background.includes("radial-gradient"));
+  assert.equal(await page.$eval(".tip-halo", (halo) => halo.style.background), "");
+  assert.match((await readings(page))[1], /霜$/);
+  await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background === "", { timeout: 5000 });
+
+  await go(page, "streaming");
+  await page.waitForFunction(
+    () => {
+      const [raw, paced] = [...document.querySelectorAll(".tip-answer")].map((node) => node.textContent);
+      return raw.length > 90 && raw === paced && !document.querySelector(".tip-blur-in");
+    },
+    { timeout: 15000 }
+  );
+  assert.deepEqual(await readings(page), ["已写完", "已写完"]);
 });

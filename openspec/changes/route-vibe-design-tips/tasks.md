@@ -17,3 +17,10 @@
 - [x] 3.1 `tests/job-route.test.cjs`, `tests/commands.test.cjs`, `tests/check-deps.test.cjs`
 - [x] 3.2 Where the companion is installed, every named tip file exists
 - [ ] 3.3 Blind run: one request per category with and without the route, on a product-like page
+
+## 4. Show a tip on the guide
+
+- [x] 4.1 Live before/after comparisons built from the tips' own values: 010 liquid glass (`surfaces`), 013 shockwave glow (`effects`), 030 streaming text (`motion`), each with one control the reader can move
+- [x] 4.2 `effects` takes focused edits, so its comparison can be requested
+- [x] 4.3 Browser test: each comparison answers its control and settles
+- [ ] 4.4 Comparisons for the remaining tips that have no counterpart on the guide (014 card delete, 018 holo card, 021 ring cards, 027 elastic entrances, 005 drag to reorder)

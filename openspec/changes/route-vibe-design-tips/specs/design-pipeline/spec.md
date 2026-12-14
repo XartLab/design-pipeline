@@ -26,3 +26,17 @@ check list. The package SHALL NOT contain the tip's text.
 
 - **WHEN** a companion practice has no `tip`, or its action does not name that tip's file
 - **THEN** the command catalog fails to load
+
+### Requirement: The guide shows a companion tip as a live comparison
+
+The command guide SHALL be able to show a companion practice as a before/after comparison on its command's page. The comparison SHALL be built from the values the tip states, SHALL offer at least one control that changes the result in place, SHALL route its title and its request to that companion practice, and SHALL say in its explanation which part of the tip it leaves out.
+
+#### Scenario: Opening a comparison
+
+- **WHEN** a reader opens the liquid glass, shockwave glow or streaming text comparison
+- **THEN** both sides render the same content, the improved side follows the tip, and its control (tint, palette or speed) changes the improved side without a reload
+
+#### Scenario: A comparison finishes
+
+- **WHEN** an animated comparison has run
+- **THEN** it leaves no running frame loop and no transient style on the page

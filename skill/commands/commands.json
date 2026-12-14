@@ -50,7 +50,8 @@
         "For a component whose states follow data or input, write its interaction contract (`designer-pipeline skill --reference interaction-state-contract --list`) with each transition's effects, and run `node <skill-root>/scripts/check-component-states.cjs --matrix <matrix>`: it reports each transition's effect level and blocks an effect that bakes on a data-driven state."
       ],
       "ablation": "not yet",
-      "counterparts": []
+      "counterparts": [],
+      "edit": "Add the effect only where the product has a place for it. Leave the page unchanged at rest, keep text readable while it runs, and give it a still form under reduced motion."
     },
     {
       "name": "build",
