@@ -501,8 +501,8 @@
       "id": "hyperframes-maintenance",
       "kind": "npm",
       "package": "hyperframes",
-      "version": "0.10.40",
-      "reviewedAt": "2026-12-13",
+      "version": "0.10.42",
+      "reviewedAt": "2026-12-14",
       "note": "The golden-case workspace and browser:install use this copy; the version scaffolded into target projects is the hyperframes entry.",
       "sites": [
         {
