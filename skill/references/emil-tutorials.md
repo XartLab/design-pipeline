@@ -1,6 +1,6 @@
 # Emil's UI tutorials and working references
 
-Start with the symptom. Apply one exercise to the current component. These are Design Pipeline exercises based on the public articles linked below. See the [official demonstrations](https://aiforui.dev/skills), [bundled README](../vendor/emil-skills/upstream/README.md) and [MIT license](../vendor/emil-skills/upstream/LICENSE). The local references work offline.
+For implementation, start with [the matching original](frontend-practice.md). Use the material below for background on a specific decision. See the [official demonstrations](https://aiforui.dev/skills), [bundled README](../vendor/emil-skills/upstream/README.md) and [MIT license](../vendor/emil-skills/upstream/LICENSE). The local references work offline.
 
 ## Design judgment
 

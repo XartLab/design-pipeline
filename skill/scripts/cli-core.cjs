@@ -575,7 +575,7 @@ function publicHelp() {
     "    propose: --experience --evidence-hash --scope --proposer --skill --target-version --evaluation-manifest-sha256 --primary-metric --metric-direction --construction-fixture --rules",
     "    rule shape: { op, id, rule: { dimension, value, appliesTo?, excludes?, expiresAt? } }; each skill has at most one rule per dimension; see references/schemas/adaptation-contract.schema.json",
     "    evaluate: --candidate --replay --held-out --evaluator; promote: --candidate --receipt --skill --approve --approval",
-    "  skill --list | skill --reference <name> --list | skill --reference <name> --section <heading-or-anchor>   (a packaged guide under references/, <name> without .md: list the guides, list one guide's headings, or read one heading with its subsections instead of the whole file; the anchor is the one guide links use; prints Markdown, or the result with --json)",
+    "  skill --list | skill --reference <name> --list | skill --reference <name> --section <heading-or-anchor>   (use a guide under references/ without .md or emil/<public-skill>. List guides, list headings or read one original section. Prints Markdown or --json)",
     "  describe <command> [<action>]   (the lines of this help that belong to one command, and the exit codes)",
     "",
     "All project paths are contained by --root. Exit 0 means success, 1 invalid/error, 2 blocked or gate failed, 3 measured fidelity mismatch.",

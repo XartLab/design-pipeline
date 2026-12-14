@@ -223,6 +223,23 @@ test("each variant differs from full only in its declared files and reported lin
       assert.equal(child.status, 0, `${layer.id}: ${args[0]} exits 0: ${child.stdout.slice(0, 300)} ${child.stderr}`);
     }
   }
+  const withoutCraft = path.join(out, "full-minus-ui-craft/design-pipeline/scripts/designer-pipeline.cjs");
+  const run = (...args) => spawnSync(process.execPath, [withoutCraft, ...args], { encoding: "utf8" });
+  const listing = run("skill", "--list");
+  assert.equal(listing.status, 0, listing.stderr);
+  assert.doesNotMatch(listing.stdout, /^(?:emil\/|design-engineering\t|frontend-practice\t)/m);
+  assert.match(listing.stdout, /^frontend-checks\t/m);
+  const unavailable = run("skill", "--reference", "emil/emil-design-eng", "--list", "--json");
+  assert.equal(unavailable.status, 1);
+  assert.match(unavailable.stdout + unavailable.stderr, /REFERENCE_NOT_FOUND/);
+  const route = run("route", "--commands", "--query", "工具栏上的提示有点慢", "--json");
+  assert.equal(route.status, 0, route.stderr);
+  assert.equal(JSON.parse(route.stdout).command, "craft");
+  assert.equal(JSON.parse(route.stdout).practice, undefined);
+  const check = run("skill", "--reference", "frontend-checks", "--section", "toolbar-intent");
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /Escape/);
+
   // 设计方向库是空清单：doctor 照常、不报缺；抽轮盘时说库没装
   const library = path.join(out, "full-minus-design-direction-library/design-pipeline/scripts/designer-pipeline.cjs");
   const doctor = JSON.parse(spawnSync(process.execPath, [library, "doctor", "--json"], { encoding: "utf8" }).stdout);

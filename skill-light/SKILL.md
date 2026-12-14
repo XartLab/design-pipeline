@@ -11,6 +11,8 @@ Even for a functional fix, follow the next user action. Test one related risk wi
 
 If the decision needs help, search [Frontend capabilities](references/frontend-practice.md) for a symptom or heading and read only the matching entry. 可以直接搜“输入法”“误触”“旧结果”“小数点”等现象。For input use `ime-commit`, `submit-once` or `latest-result`. For a control use `component-design`, `interaction-details` or `focus-return`. For visual priority use `first-read`, `color` or `surfaces`. Inferred topics and local cases are our own implementation guidance. For deeper work use one relevant passage below and the applicable [house rules](references/house-rules.md). Paths are relative to this `SKILL.md`.
 
+For toolbar hints (工具栏提示慢), read [the original tooltip decision](vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#tooltips-skip-delay-on-subsequent-hovers) and, if needed, [group scope and input](references/design-engineering.md#toolbar-intent). For a geometric loader (几何加载动画), read [the relationship between moving parts](vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md#step-2--pick-the-relationship-for-each-pair) and [the local drawing decision](references/design-engineering.md#loading-geometry). For a review alone, explain Before, After and Why without editing. Load one [focused check](references/frontend-checks.md) only when verifying.
+
 ## Route the job
 
 | The job | Open |

@@ -6,6 +6,8 @@ const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
 const { commands } = require("../skill/commands/commands.json");
+const { source, skills: originals } = require("../skill/vendor/emil-skills/manifest.json");
+const { readSection } = require("../skill/scripts/guide-core.cjs");
 const { loadCommandCatalog, routeCommand } = require("../skill/scripts/job-route-core.cjs");
 const guide = pathToFileURL(path.resolve(__dirname, "../docs/skills/index.html")).href;
 
@@ -48,11 +50,32 @@ test("frontend examples link to built commands and show paired UI at phone and d
   if (!page) return;
   const built = new Set(commands.filter((c) => c.status !== "planned").map((c) => "/design-pipeline:" + c.name));
   const catalog = loadCommandCatalog();
-  const links = (selector) => page.$$eval(selector, (anchors) => anchors.map((a) => a.hash.slice("#frontend/".length)));
+  const skills = await page.$$eval(".skill-rows a", links => links.map(a => a.hash));
+  assert.equal(new Set(skills).size, built.size);
   const all = new Set();
-  for (const first of await links(".ab-groups a")) {
-    await go(page, first);
-    for (const id of await links(".ab-cases a")) {
+  const sources = new Set();
+  for (const hash of skills) {
+    await page.evaluate(h => { location.hash = h; }, hash);
+    await page.waitForFunction(h => document.querySelector("#side [aria-current]")?.hash === h, {}, hash);
+    assert.ok(await page.$(".why p"), hash);
+    assert.ok(await page.$(".skill-when p"), hash);
+    const original = originals.find(s => hash === "#skills/" + s.name);
+    const hrefs = await page.$$eval(".sources a", links => links.map(link => link.href));
+    if (original) {
+      const [file, section] = hrefs[0].split("#");
+      assert.equal(file, source.repository + "/blob/" + source.revision + "/skills/" + original.name + "/SKILL.md");
+      assert.ok(readSection(undefined, { reference: "emil/" + original.name, section }).markdown);
+      sources.add(original.name);
+    } else {
+      assert.equal(hrefs.some(url => url.includes("emilkowalski/skills")), false);
+    }
+    for (const link of hrefs.filter(url => url.includes("/skill/references/"))) {
+      const [, reference, section] = link.match(/references\/(.+)\.md#(.+)$/);
+      assert.ok(readSection(undefined, { reference, section }).markdown);
+    }
+    const demos = await page.$$eval(".cm-demos a", links => links.map(a => a.hash.slice("#frontend/".length)));
+    if (!demos.length) assert.equal(await page.$$eval(".cm-pair p", nodes => nodes.length), 2, hash);
+    for (const id of demos) {
       assert.ok(!all.has(id), id);
       all.add(id);
       await go(page, id);
@@ -67,6 +90,10 @@ test("frontend examples link to built commands and show paired UI at phone and d
       assert.equal(direct.invoke, invoke, request);
       assert.ok(commands.find((command) => command.name === direct.command).edit, id);
       assert.ok(direct.practice?.action && direct.practice?.check, id);
+      if (direct.practice.basis === "public") {
+        const anchor = await page.$eval(".sources a", link => link.hash.slice(1));
+        assert.equal(direct.practice.action, "designer-pipeline skill --reference emil/" + direct.practice.id + " --section " + anchor);
+      }
       for (const query of [title, request.slice(invoke.length).trim()]) {
         const routed = routeCommand({ catalog, query });
         assert.equal(routed.invoke, invoke, query);
@@ -87,7 +114,8 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 23);
+  assert.equal(all.size, 28);
+  assert.equal(sources.size, originals.length);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
   await go(page, "market");
@@ -111,6 +139,173 @@ test("frontend examples link to built commands and show paired UI at phone and d
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.waitForFunction(() => document.querySelector(".ab-trigger").hidden);
   assert.equal(await page.$$eval(".ab-sheet", (nodes) => nodes.every((n) => n.getAnimations().length === 0)), true);
+});
+
+test("the home page finds a symptom or skill and waits for input composition", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await page.focus("#problem");
+  const find = query => page.$eval("#problem", (field, query) => {
+    field.value = query;
+    field.dispatchEvent(new Event("input"));
+    return document.querySelector("#matches a")?.hash;
+  }, query);
+  for (const [symptom, hash] of [
+    ["工具栏上的提示有点慢", "#skills/emil-design-eng"],
+    ["the tooltips on our toolbar feel sluggish, can you fix them?", "#skills/emil-design-eng"],
+    ["加载动画", "#skills/choreograph"],
+    ["输入法", "#skills/forms"],
+    ["/design-pipeline:craft", "#skills/emil-design-eng"],
+    ["<img src=x>", undefined],
+  ]) assert.equal(await find(symptom), hash, symptom);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.$$eval("#matches a", links => links.length), 4);
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await page.evaluate(() => document.activeElement.hash), "#skills/emil-design-eng");
+  await page.keyboard.press("ArrowUp");
+  await page.$eval("#problem", input => input.dispatchEvent(new CompositionEvent("compositionstart")));
+  await find("实时行情");
+  await page.keyboard.press("Enter");
+  assert.equal(page.url(), guide);
+  await page.$eval("#problem", input => input.dispatchEvent(new CompositionEvent("compositionend")));
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('[data-example="live-prices"]');
+});
+
+test("a press keeps its target, commits only on activation and can be cancelled", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "press");
+  const target = ".after .press-save";
+  const box = () => page.$eval(target, button => button.getBoundingClientRect().toJSON());
+  await page.hover(target);
+  const initial = await box();
+  await page.mouse.down();
+  assert.deepEqual(await readings(page), ["已保存 0 次", "已按下"]);
+  assert.deepEqual(await box(), initial);
+  await page.mouse.move(10, 10);
+  await page.mouse.up();
+  assert.deepEqual(await readings(page), ["已保存 0 次", "已保存 0 次"]);
+  await page.focus(target);
+  await page.keyboard.down("Space");
+  assert.deepEqual(await readings(page), ["已保存 0 次", "已按下"]);
+  await page.keyboard.up("Space");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector(".after .ab-reading").textContent === "已保存 1 次");
+  assert.deepEqual(await readings(page), ["已保存 1 次", "已保存 1 次"]);
+});
+
+test("an expanding transfer keeps one readable layer and reverses from the live size", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "upload");
+  const sample = time => page.$eval(".study-time", (el, time) => {
+    el.value = time;
+    el.dispatchEvent(new Event("input"));
+    return Array.from(document.querySelectorAll(".transfer"), button =>
+      [button.clientWidth, ...Array.from(button.children, child => Number(getComputedStyle(child).opacity))]);
+  }, time);
+  const [a, b] = await sample(750);
+  assert.equal(a[0], b[0]);
+  assert.ok(a[1] > 0 && a[2] > 0 && b[1] === 0 && b[2] > 0);
+  const width = await page.$eval(".after .transfer", button => {
+    button.click();
+    return button.clientWidth;
+  });
+  assert.equal(width, b[0]);
+  await page.waitForFunction(() => document.querySelector(".ab-pause").textContent === "继续");
+  assert.deepEqual(await readings(page), ["上传中", "上传中"]);
+  await page.click(".before .transfer");
+  await page.waitForFunction(() => document.querySelector(".ab-pause").textContent === "继续");
+  assert.deepEqual(await readings(page), ["上传详情", "上传详情"]);
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.waitForFunction(() => document.querySelector(".ab-trigger").hidden);
+  await page.click(".after .transfer");
+  assert.deepEqual(await readings(page), ["上传中", "上传中"]);
+});
+
+test("toolbar intent survives a short gap, resets on exit and respects keyboard dismissal", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await page.click('.quick-choices a[href="#skills/emil-design-eng"]');
+  await page.waitForSelector('[data-example="tooltip"]');
+  const target = i => '.after .hint-tools button[data-index="' + i + '"]';
+  const hints = () => page.$$eval(".hint-tools", rows => rows.map(row =>
+    row.querySelector('[role="tooltip"]:not([hidden])')?.textContent || ""));
+  const sweep = (...indices) => page.evaluate(indices => {
+    for (const i of indices) document.querySelectorAll(".after .hint-tools button")[i].dispatchEvent(new PointerEvent("pointerenter"));
+  }, indices);
+  await sweep(0, 1);
+  assert.deepEqual(await hints(), ["", ""]);
+  await page.waitForFunction(() => document.querySelectorAll('[role="tooltip"]:not([hidden])').length === 2);
+  assert.deepEqual(await hints(), ["斜体", "斜体"]);
+  await sweep(2);
+  assert.deepEqual(await hints(), ["", "下划线"]);
+  await page.$eval(".after .hint-tools", n => n.dispatchEvent(new PointerEvent("pointerleave")));
+  await sweep(3);
+  assert.deepEqual(await hints(), ["", ""]);
+  await page.keyboard.press("Escape");
+  await page.focus(target(2));
+  assert.deepEqual(await hints(), ["下划线", "下划线"]);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("aria-describedby") === null);
+  await page.keyboard.press("Tab");
+  assert.deepEqual(await hints(), ["删除线", "删除线"]);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.$$eval('.hint-tools [aria-pressed="true"]', els => els.length), 2);
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await hints(), ["", ""]);
+  await page.click(".ab-trigger");
+  await page.hover(target(0));
+  await page.waitForFunction(() => document.querySelector('.after [role="tooltip"]:not([hidden])')?.textContent === "加粗");
+  await page.hover(target(1));
+  assert.deepEqual(await hints(), ["", "斜体"]);
+  await page.hover("h1");
+  assert.deepEqual(await hints(), ["", ""]);
+});
+
+test("paired geometry uses one seekable clock with a clean static endpoint and no stale playback", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await page.click('.quick-choices a[href="#skills/choreograph"]');
+  await page.waitForSelector('[data-example="geometry"]');
+  const seek = time => page.$eval(".study-time", (track, time) => {
+    track.value = time;
+    track.dispatchEvent(new Event("input"));
+  }, time);
+  const lines = () => page.$$eval(".drawing-line", nodes => nodes.map(n => Number(n.style.strokeDashoffset)));
+  const picture = () => page.$$eval(".geometry-study svg", nodes => nodes.map(n => Array.from(n.querySelectorAll(".drawing-line"), p => p.getAttribute("d"))));
+  const [before, after] = await picture();
+  assert.deepEqual(before, after);
+  await seek(450);
+  const motion = await lines();
+  assert.equal(new Set(motion.slice(0,3)).size, 1);
+  assert.ok(motion[3] < motion[4] && motion[4] < motion[5]);
+  assert.equal(await page.$eval(".ab-pause", node => node.textContent), "继续");
+  await page.click(".ab-slow");
+  assert.deepEqual(await lines(), motion);
+  await seek(1550);
+  assert.deepEqual(await lines(), Array(6).fill(0));
+  await page.click(".ab-trigger");
+  await page.waitForFunction(() => +document.querySelector(".study-time").value > 0);
+  await page.click(".ab-pause");
+  assert.equal(await page.$eval(".ab-pause", node => node.textContent), "继续");
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.waitForFunction(() => document.querySelector(".ab-trigger").hidden);
+  assert.deepEqual(await lines(), Array(6).fill(0));
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+  await page.waitForFunction(() => !document.querySelector(".ab-trigger").hidden);
+  await page.evaluate(() => { window.oldGuideTrack = document.querySelector(".study-time"); });
+  await go(page, "live-prices");
+  const snapshot = () => page.$$eval(".tick-table", nodes => nodes.map(n => n.textContent));
+  const last = await page.evaluate(() => window.oldGuideTrack.value);
+  const initial = await snapshot();
+  await trigger(page);
+  const updated = await snapshot();
+  assert.equal(initial[0], initial[1]);
+  assert.equal(updated[0], updated[1]);
+  assert.notEqual(updated[0], initial[0]);
+  assert.equal(await page.evaluate(() => window.oldGuideTrack.value), last);
 });
 
 test("paired actions distinguish composition, duplicate submits and out-of-order results", async (t) => {
@@ -205,6 +400,7 @@ test("copy falls back to a selected command including both installation lines", 
   if (!page) return;
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
   for (const selector of [".ab-install", ".ab-request button"]) {
+    if (selector === ".ab-request button") await go(page, "tooltip");
     await page.click(selector);
     await page.waitForSelector("#manual-copy[open]");
     const selected = await page.$eval("#copy-text", (el) => el.value.slice(el.selectionStart, el.selectionEnd));
@@ -232,6 +428,7 @@ test("order book, sortable table and retry exercise real caller state", async (t
   if (!page) return;
   const value = (selector) => page.$eval(selector, (el) => el.value);
   const text = (selector) => page.$eval(selector, (el) => el.textContent);
+  await go(page, "market");
   await page.type(".before .ab-order input", "99.92");
   await page.focus('[data-level="1"]');
   await page.keyboard.press("Enter");
@@ -629,7 +826,7 @@ test("the guide exposes every installed command, request and linked demo through
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 23);
+  assert.equal(seen.size, 28);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;
@@ -654,7 +851,7 @@ test("the guide exposes every installed command, request and linked demo through
   await page.waitForSelector('[data-topic="table-sort"]');
   assert.equal(page.url(), guide + "#commands/components");
   await page.click('.cm-demos a[href="#frontend/sort"]');
-  await page.waitForSelector("[data-sort]");
+  await page.waitForFunction(() => location.hash === "#frontend/sort" && document.querySelector("[data-sort]"));
   await page.click(".ab-request a");
   await page.waitForSelector('[data-topic="table-sort"]');
   assert.equal(page.url(), guide + "#commands/components");
