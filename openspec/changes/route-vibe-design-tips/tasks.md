@@ -23,5 +23,5 @@
 - [x] 4.1 Tips section: index of all 32, one page each with the comparison, the prompt and the request
 - [x] 4.2 `scripts/build-tip-pages.cjs`: names and headings committed, full text into a git-ignored local file
 - [x] 4.3 Comparisons register themselves (`GuideTips.add`), play in a loop, pause while the reader uses them, and follow the page's motion switch
-- [ ] 4.4 A comparison for every tip, built from its own values (30 tips, 2 notes)
+- [x] 4.4 A comparison for every tip, built from its own values (30 tips, 2 notes)
 - [x] 4.5 Browser tests: every tip has a page whose title and request route to it; autoplay, controls and the motion switch

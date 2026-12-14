@@ -214,9 +214,16 @@ const CommandGuide = (() => {
       const matches = [];
       for (const row of rank(options, text)) {
         const skill = byHash.get(row.href.slice(1));
+        const demo = Frontend.find(row.href.slice(1));
+        if (!skill) { // a Vibe Design Tip: it has its own page
+          if (seen.has(row.href)) continue;
+          seen.add(row.href);
+          matches.push(`<a href="${row.href}"><span>${esc(demo.prompt)}</span><b>${demo.label} · Tip<i>→</i></b></a>`);
+          if (matches.length === 4) break;
+          continue;
+        }
         if (seen.has(skill.name)) continue;
         seen.add(skill.name);
-        const demo = Frontend.find(row.href.slice(1));
         const href = demo && demo !== skill.demos[0] ? demo.href : skill.href;
         matches.push(`<a href="${href}"><span>${esc(demo?.prompt || skill.purpose)}</span><b>${skill.original || skill.title}<i>→</i></b></a>`);
         if (matches.length === 4) break;
