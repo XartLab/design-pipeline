@@ -16,12 +16,12 @@ structure are not recoverable from pixels with the current tools: the canvas sho
 ## Refine loop
 
 1. Render the canvas (or built surface) at the reference viewport.
-2. Compare: look delta, palette match, token drift against the extraction.
+2. Compare: pixel-measure deltas and palette match of the render against the reference still.
 3. Emit one list of deltas, each with property, measured, reference, tolerance.
 4. The agent edits tokens or CSS; the next round re-measures. Stop on all within tolerance,
    no improvement for two rounds, or the round limit.
 
-Tolerances reuse the existing ones (CIEDE2000 1.0 / 2.0, look warnings); none are added.
+Tolerances are new, starting values in `reference-refine-core.cjs` (not calibrated against a reference set); the tolerances the first draft planned to reuse live in `look-core.cjs`, which is not on main. Page references (token drift against an extraction) are not refined yet.
 
 ## Compatibility
 

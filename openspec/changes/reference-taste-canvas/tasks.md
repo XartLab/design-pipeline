@@ -13,12 +13,12 @@
 
 ## 3. Refine
 
-- [ ] 3.1 Round module: render, compare (look + drift), delta list, stop rules.
-- [ ] 3.2 `reference refine` subcommand; rounds recorded in the review record.
+- [x] 3.1 Round module: render, compare (look + drift), delta list, stop rules.
+- [x] 3.2 `reference refine` subcommand; rounds recorded in the review record.
 
 ## 4. Records and tests
 
-- [ ] 4.1 `reference-spec.md`, `SKILL.md`, `package-resources.json`.
+- [x] 4.1 `reference-spec.md`, `SKILL.md`, `package-resources.json`.
 - [x] 4.2 `tests/reference-taste-canvas.test.cjs` registered in `scripts/test-manifest.json`.
 - [x] 4.3 CHANGELOG.
 

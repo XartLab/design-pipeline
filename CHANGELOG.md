@@ -5,7 +5,7 @@ All notable changes to Design Pipeline are documented here.
 ## [Unreleased]
 ### Added
 
-- Reference taste canvas (change `reference-taste-canvas`, #525): `reference canvas --extraction <extraction.json>|--image <still>` writes the measured palette, fonts, type scale, spacing and components of a reference as `.design-pipeline/taste/<slug>/index.html` + `canvas.js`; values the evidence does not support (radius, fonts of a still) stay `unmeasured`, and nothing is measured for a page. `reference refine` is the next part of the change.
+- Reference taste canvas (change `reference-taste-canvas`, #525): `reference canvas --extraction <extraction.json>|--image <still>` writes the measured palette, fonts, type scale, spacing and components of a reference as `.design-pipeline/taste/<slug>/index.html` + `canvas.js`; values the evidence does not support (radius, fonts of a still) stay `unmeasured`, and nothing is measured for a page. `reference refine --image <reference> --render <screenshot>` records one round of the render against the reference still (pixel-measure deltas against tolerances, stop rules `converged`, `stalled`, `round-limit`).
 - Guide: `references/reference-video-acquisition.md`. Records how to obtain a reference video when `yt-dlp` refuses the page (update yt-dlp, retry with cookies from a closed browser, read the player state in a headless browser and merge the streams with `ffmpeg`), what each step cannot do, and why the package ships no `reference fetch` command. Linked from `reference-spec.md#video-content-and-project-analysis`; no command, gate, schema or dependency changes.
 
 ### Changed
