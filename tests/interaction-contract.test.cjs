@@ -17,12 +17,19 @@ const transition = (matrix, from, to) => contract(matrix).transitions.find((item
 const codes = (matrix) => (checkInteractionStateCoverage(matrix).blockers || []).map((blocker) => blocker.code);
 const blocked = (edit) => { const matrix = base(); edit(matrix); return checkInteractionStateCoverage(matrix); };
 
-test("journey accepts literal typing and boolean reachability with strict keys", () => {
+test("journey accepts literal typing and selection and boolean reachability with strict keys", () => {
   const type = { kind: "type", selector: "#email", text: "a".repeat(200) };
   const reachable = { kind: "reachable", selector: "#send", equals: false };
   const validate = (input, assertion) => validateProbeFile({ schema: SCHEMA, id: "form", url: "index.html",
     probes: [{ id: "send", target: "main", steps: [{ id: "enter", input, assertions: [assertion] }] }] });
   assert.deepEqual(validate(type, reachable).probes[0].steps[0].input, type);
+  const select = { kind: "select", selector: "#role", value: " ".repeat(199) + "✓" };
+  assert.deepEqual(validate(select, reachable).probes[0].steps[0].input, select);
+  for (const value of [undefined, "", "a".repeat(201), 7]) {
+    assert.throws(() => validate({ ...select, value }, reachable), /value/);
+  }
+  assert.throws(() => validate({ ...select, selector: "" }, reachable), /selector/);
+  assert.throws(() => validate({ ...select, text: "Editor" }, reachable), /unsupported properties: text/);
   assert.equal(validate({ ...type, text: " " }, reachable).probes[0].steps[0].input.text, " ");
   for (const text of [undefined, "", "a".repeat(201), 7]) {
     assert.throws(() => validate({ ...type, text }, reachable), /text/);

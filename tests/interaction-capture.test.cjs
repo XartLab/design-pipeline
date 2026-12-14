@@ -137,6 +137,37 @@ async function capture(dir, doc) {
   return captureInteraction(probeFile, { doc, puppeteerModule: PUPPETEER_MODULE });
 }
 
+test("journey selects an enabled native option and reports unusable targets and values", { skip }, async () => {
+  const temp = process.platform === "win32" && fs.existsSync("D:/tmp") ? "D:/tmp" : os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(temp, "interaction-select-"));
+  try {
+    fs.writeFileSync(path.join(dir, "index.html"), `<!doctype html><main>
+      <select id="color"><option>Red</option><option disabled value=" Blue ">Disabled duplicate</option>
+      <option value=" Blue ">Blue</option><option disabled>Green</option>
+      <optgroup label="Unavailable" disabled><option>Black</option></optgroup></select>
+      <output id="events"></output></main><select id="outside"><option>Red</option></select>
+      <script>for (const type of ['input', 'change']) document.querySelector('main').addEventListener(type, event => {
+        document.querySelector('#events').textContent += event.type + ':' + event.target.selectedOptions[0].text + ';';
+      });</script>`);
+    const probe = { id: "palette", target: "main", steps: [{ id: "choose", timeoutMs: 20,
+      input: { kind: "select", selector: "#color", value: " Blue " },
+      assertions: [{ selector: "#events", kind: "text", equals: "input:Blue;change:Blue;" }] }] };
+    const doc = document_("index.html", probe);
+    const recorded = await capture(dir, doc);
+    assert.equal(recorded.probes[0].steps[0].observations[0].actual, "input:Blue;change:Blue;");
+    for (const [selector, value, expected] of [
+      ["#events", "Red", /step "choose".*must name a <select>/],
+      ["#outside", "Red", /step "choose".*inside main/],
+      ["#color", "Missing", /step "choose".*"Missing".*available values: \["Red"," Blue "\]/],
+      ["#color", "Green", /step "choose".*"Green".*available values: \["Red"," Blue "\]/],
+      ["#color", "Black", /step "choose".*"Black".*available values: \["Red"," Blue "\]/],
+    ]) {
+      probe.steps[0].input = { kind: "select", selector, value };
+      await assert.rejects(capture(dir, doc), expected);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("journey hit tests covered and clipped controls and restores horizontal, window and focus state", { skip }, async () => {
   const temp = process.platform === "win32" && fs.existsSync("D:/tmp") ? "D:/tmp" : os.tmpdir();
   const dir = fs.mkdtempSync(path.join(temp, "interaction-reach-"));

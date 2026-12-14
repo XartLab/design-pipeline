@@ -19,9 +19,10 @@ probe already performs.
   one task), `decode` (a reference's decisions), `reflow` (tables and long forms on a phone),
   `walk` (prove each task on the built screen) and `tune` (adjust one cause at a time, or leave
   it). The guide opens with a situation-to-command map.
-- Extend the existing journey probe with a `type` input and a `reachable` assertion, so typed
-  input and covered or unreachable controls are provable in the state a journey reached.
-- Add a members-page fixture with three task journeys, seven defect variants that must fail and
+- Extend the existing journey probe with `type` and `select` inputs and a `reachable` assertion,
+  so typed input, a chosen option and covered or unreachable controls are provable in the state
+  a journey reached.
+- Add a members-page fixture with three task journeys, twelve defect variants that must fail and
   four harmless variants that must still pass.
 
 ## Capabilities

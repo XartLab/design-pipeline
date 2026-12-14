@@ -968,17 +968,17 @@
       "name": "walk",
       "stage": "stress",
       "summary": "Walk each task on the built screen with real input and prove who was affected, how often, and that nothing was lost.",
-      "output": "Per task: the journey that drives it and its result; each observation sorted as defect (with the assertion that now catches it), suggestion (before and after at the same state) or unverified; and what was left unchanged because it already read correctly.",
+      "output": "Per task: the journey that drives it (kept in the probe file) and its result; each observation sorted as defect (with the step that now catches it), suggestion (before and after at the same state) or unverified; and a plain statement when a task has no defect.",
       "kind": "computed+judged",
       "hint": "<the built page and its tasks>",
       "steps": [
-        "Read `designer-pipeline skill --reference ui-structure --section render` and the journey rules: `designer-pipeline skill --reference stages --section stage-4-tasks`. Take the task cards from `/design-pipeline:rank`, or write them now.",
-        "Add one journey per task to the page's probe file (the one `designer-pipeline verify interaction --page <page.html>` writes; run it afterwards with `--probe`). Drive real input (`click`, `key`, `type`) and assert the visible proof on each card: the result line, the affected rows, the count. Assert `reachable` on the control a person needs next.",
-        "Run it. A failed step is a defect: wrong object, scope unlike its label, a repeat submit, lost input, a covered control. Fix the page, not the assertion.",
-        "Look at the screenshots of each state at both widths and sort what you see: defect, suggestion or unverified. A suggestion gets a before and after at the same state; the owner decides.",
-        "To change anything, hand over to `/design-pipeline:tune`: one cause at a time, kept only if the observation is gone and nothing sharing the element regressed. Read `designer-pipeline skill --reference ui-structure --section feedback-and-motion` when a control animates, and `designer-pipeline skill --reference ui-structure --section contextual-actions` when actions follow a selection."
+        "Read `designer-pipeline skill --reference ui-structure --section journey-probe` (how to write and run a journey, with an example) and `designer-pipeline skill --reference ui-structure --section render` (how to sort what you find). Take the task cards from `/design-pipeline:rank`, or write them now: object, check, act, proof for each task.",
+        "Write the probe file: `designer-pipeline verify interaction --page <page.html> --fonts \"<families the page uses>\"` creates `interaction.<page>.json` beside the page with the audit probe and runs it. Add one journey per task to its `probes`, asserting each card's Proof line in the words the screen shows, and what must not change (read-only and unselected rows, typed input after a failure).",
+        "In each journey change one thing mid-task that a label must keep up with: a filter after selecting, a second press, a retry after a failure. Assert `reachable` on the control the person needs next.",
+        "Run `designer-pipeline verify interaction --probe <file>`. A failed step is a defect and the journey that caught it stays in the file. Fix the page, not the assertion. Also press what no journey covers yet and read every result line and log entry as a user would: does it say what happened, to whom, and what failed?",
+        "Look at each state at 1280 and 390 wide and sort what you see into defect, suggestion or unverified. A page with no defect is reported as such; do not pad the list. To change anything hand over to `/design-pipeline:tune`. Read `designer-pipeline skill --reference ui-structure --section feedback-and-motion` when a control animates and `designer-pipeline skill --reference ui-structure --section contextual-actions` when actions follow a selection."
       ],
-      "ablation": "not yet; calibrated on the members-page fixture (seven one-change defects fail at the named step or check; theme swap, equal view toggles, single action and relabel pass)",
+      "ablation": "One blind run per cell, Haiku, 2026-12-14: with and without it both found two planted defects on the members fixture, and it took about twice the tool calls; its gain was the failing journey left in the probe file. Calibrated on that fixture: twelve one-change defects fail at the named step or check; theme swap, equal view toggles, single action and relabel pass. openspec/changes/integrate-ui-hierarchy/design.md",
       "counterparts": []
     },
     {

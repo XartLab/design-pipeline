@@ -685,9 +685,12 @@ and retains state between steps. Each step has a unique `id`, optional real `inp
 `assertions` and optional `timeoutMs` (default 1,000; range 1..5,000). At most 16 steps and 16
 assertions per step are supported; the step windows sum to at most 15,000 ms. Observe state at
 the end of each window. Use selector clicks, keys Escape, Enter, ArrowDown, ArrowUp and Tab,
-or `{kind: "type", selector, text}` to focus a field and type a literal string of 1–200 characters
-with the browser keyboard. Every click, type and assertion selector must identify one element
-inside the persistent `target` wrapper, including its visible readout.
+`{kind: "type", selector, text}` to focus a field and type with the browser keyboard, or
+`{kind: "select", selector, value}` to select an enabled option on a native `<select>` and fire
+`input` and `change`. Both `text` and `value` are literal strings of 1–200 characters. The step
+fails and lists available values when the requested option cannot be selected. Every click, type,
+select and assertion selector must identify one element inside the persistent `target` wrapper,
+including its visible readout.
 
 Assertions are `{selector, kind, equals}` for `visible`, `text`, `focused` or `reachable`, or
 `{selector, kind: "attribute", name, equals}`. Text compares trimmed textContent, attributes

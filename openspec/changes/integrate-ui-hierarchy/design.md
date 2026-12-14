@@ -29,6 +29,25 @@ repeat submit with a plain text assertion. No request-counting assertion is adde
 step or audit check. Each harmless variant (theme swap, equal view toggles, single action,
 relabel) must still pass, which is the evidence against false positives.
 
+## Forward test, 2026-12-14
+
+Fresh Haiku agents reviewed blinded copies of the fixture: two with one planted defect, one the
+baseline; each once with only the task and once following `walk`. One run per cell.
+
+- Both arms found both planted defects. `walk` did not raise detection; it cost about twice the
+  tool calls. What it added was a failing journey left in the probe file (one of two runs).
+- Every agent judged the baseline defective, and was right: an invite produced no Pending row, a
+  failed change was logged like a successful one, a partial failure reported only the failure, a
+  second Apply resent what had succeeded, and the pressed filter looked unpressed. None of the
+  first twelve tests covered these. The fixture was repaired and five defect variants added.
+- All three `walk` runs tripped on the command text: `--fonts` was unstated and the journey
+  rules sat in a 12,000-character section. One concluded the subcommand did not exist. The guide
+  gained a short Journey probe section with an example, and `walk` reads that instead.
+- A journey could not choose an option of a native select; `select` was added.
+
+Reading: on a small page a capable model finds behavioural defects unaided. The command's value
+is the assertion that stays, and the task card's Proof line, which is what the baseline failed.
+
 ## Coverage
 
 Where each requested ability lives. "Guide" is a section of `ui-structure.md`; commands in
@@ -36,7 +55,7 @@ backticks. Evidence is what exists in this change, not a claim that output impro
 
 | Ability or reference ([playbook.md](playbook.md)) | Held by | Evidence here |
 | --- | --- | --- |
-| Design judgement: defects apart from suggestions and gaps | Guide Render; `walk` | Seven defect and four harmless fixture variants |
+| Design judgement: defects apart from suggestions and gaps | Guide Render; `walk` | Twelve defect and four harmless fixture variants; forward test above |
 | Task awareness: one screen, three tasks | Guide Task, Hierarchy; `rank` | Three journeys on the members fixture |
 | Structure (10-25 upload queue) | Guide Structure; `structure`, `prototype` | Text only; no fixture yet |
 | Hierarchy auto-adjust (10-30) | Guide Adjust; `tune`, `lever` | Text only; the loop is run by the agent |
@@ -57,7 +76,8 @@ nothing new. "Primary one RGB step from secondary" has no check by design: it is
 
 ## Not done here
 
-Journeys still run at one viewport; phone-width behaviour is covered by the audit and by review.
+A journey cannot read a field's current value, so "typed input survives a failure" is provable
+only through an echo on the page; a `value` assertion is the next small addition. Journeys still run at one viewport; phone-width behaviour is covered by the audit and by review.
 Generating structure candidates, automatic local adjustment, and the navigation, material and
 film-like pacing ideas in [playbook.md](playbook.md) stay as guidance until a real project needs
 them. Whether the guide improves output is an open question for the ablation runner.

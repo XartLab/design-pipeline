@@ -203,15 +203,31 @@ async function recordJourney(page, probe, recordedRequests, mark, assertLocalTar
   const steps = [];
   for (const step of probe.steps) {
     assertLocalTarget();
-    if (step.input?.kind === "click" || step.input?.kind === "type") {
-      const contained = await page.evaluate((wrapperSelector, selector) => {
+    if (step.input && step.input.kind !== "key") {
+      const { kind, selector, value } = step.input;
+      const error = await page.evaluate((wrapperSelector, selector, kind, value) => {
         const wrappers = document.querySelectorAll(wrapperSelector), elements = document.querySelectorAll(selector);
-        return wrappers.length === 1 && elements.length === 1 && wrappers[0].contains(elements[0]);
-      }, probe.target, step.input.selector);
+        const element = elements[0];
+        if (wrappers.length !== 1 || elements.length !== 1 || !wrappers[0].contains(element)) {
+          return `must name one element inside ${wrapperSelector}`;
+        }
+        if (kind !== "select") return null;
+        if (!(element instanceof HTMLSelectElement)) return "must name a <select> element";
+        const options = [...element.options].filter(option => !option.matches(":disabled"));
+        const chosen = options.find(option => option.value === value);
+        if (!chosen || element.matches(":disabled")) {
+          const available = element.matches(":disabled") ? [] : options.map(option => option.value);
+          return `cannot select ${JSON.stringify(value)}; available values: ${JSON.stringify(available)}`;
+        }
+        element.selectedIndex = chosen.index;
+        element.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+        return null;
+      }, probe.target, selector, kind, value);
       assertLocalTarget();
-      if (!contained) fail(SCOPE, `probe "${probe.id}" step "${step.id}": ${step.input.kind} selector ${step.input.selector} must name one element inside ${probe.target}`);
+      if (error) fail(SCOPE, `probe "${probe.id}" step "${step.id}": ${kind} selector ${selector} ${error}`);
       if (step.input.kind === "click") await page.click(step.input.selector);
-      else {
+      else if (kind === "type") {
         await page.focus(step.input.selector);
         assertLocalTarget();
         await page.keyboard.type(step.input.text);
@@ -220,6 +236,8 @@ async function recordJourney(page, probe, recordedRequests, mark, assertLocalTar
     assertLocalTarget();
     const startedAt = Date.now();
     await sleep(step.timeoutMs);
+    // A timer may fire a millisecond before the wall clock agrees; the window is measured on the wall clock.
+    while (Date.now() - startedAt < step.timeoutMs) await sleep(1);
     assertLocalTarget();
     const observed = await page.evaluate(observeJourney, probe.target, step.assertions);
     assertLocalTarget();

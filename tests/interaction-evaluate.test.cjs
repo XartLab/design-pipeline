@@ -339,6 +339,20 @@ test("menu journey verifies real business values without inventing motion frames
   assert.equal(failed.findings[0].stepId, "choose");
 });
 
+test("a select journey verifies the captured readout and rejects a result with the wrong value", () => {
+  const doc = menuDocument(), capture = menuCapture();
+  doc.probes[0].steps[1].input = { kind: "select", selector: "#color", value: " Blue " };
+  const probe = validateProbeFile(doc).probes[0];
+  const passed = evaluateProbeFile(doc, capture);
+  assert.equal(passed.status, "passed");
+  assert.equal(journeyResultFailure(probe, passed.probes[0]), null);
+  capture.probes[0].steps[1].observations[0].actual = "None";
+  const failed = evaluateProbeFile(doc, capture);
+  assert.equal(failed.status, "failed");
+  assert.equal(failed.findings[0].stepId, "choose");
+  assert.match(journeyResultFailure(probe, failed.probes[0]), /failed/);
+});
+
 test("journey contracts reject mixed shapes, executable fields and unbounded observations", () => {
   for (const [mutate, expected] of [
     [doc => { doc.probes[0].input = { kind: "click", at: [0, 0] }; }, /unsupported properties: input/],

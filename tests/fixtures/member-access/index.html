@@ -25,7 +25,7 @@
     <section class="panel" aria-labelledby="directory-title">
       <div class="toolbar directory-header">
         <h2 id="directory-title">Directory</h2>
-        <button id="pending-only" type="button" aria-pressed="false">Pending only</button>
+        <button id="pending-only" type="button" aria-pressed="false">Pending only<span aria-hidden="true" hidden> ✓</span></button>
       </div>
       <table>
         <colgroup><col class="selection-column"><col><col class="role-column"><col class="status-column"></colgroup>
@@ -41,7 +41,7 @@
     <section class="panel" aria-labelledby="activity-title">
       <h2 id="activity-title">Recent activity</h2>
       <p id="status" role="status">No changes yet.</p>
-      <button id="retry" type="button" hidden>Retry failed member</button>
+      <button id="retry" type="button" hidden></button>
       <ol id="activity"></ol>
     </section>
   </main>

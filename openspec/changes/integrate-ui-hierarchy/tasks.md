@@ -17,6 +17,12 @@
 - [x] 4.1 Members-page fixture with an audit probe and three task journeys.
 - [x] 4.2 Seven defect variants fail at the named step or check; four harmless variants pass.
 
-## 5. Verification
+## 5. Forward test and repairs
 
-- [ ] 5.1 Focused tests, `npm run specs:check`, `npm test`, packaging.
+- [x] 5.1 Blind forward test of `walk` against a bare review; record the result in design.md.
+- [x] 5.2 Repair the fixture baseline; five more defect variants; `select` input.
+- [x] 5.3 Journey probe section in the guide; `walk` rewritten around it; a test that every named section exists.
+
+## 6. Verification
+
+- [x] 6.1 Focused tests, `npm run specs:check`, `npm test`, packaging.

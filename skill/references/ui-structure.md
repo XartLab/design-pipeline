@@ -41,7 +41,10 @@ Before structure or styling, write one card per task the screen serves. Four lin
 - **Object**: what the action will apply to, and how the person tells it from its neighbours.
 - **Check**: what they must be able to read before committing (scope, role, amount, consequence).
 - **Act**: the one control that commits, and what stays available beside it.
-- **Proof**: what the screen shows afterwards that says what happened and to whom.
+- **Proof**: what the screen shows afterwards that says what happened and to whom, for every
+  outcome. A partial failure states both halves ("Changed 1 · 1 failed: Morgan Lee"), a failed
+  item is recorded as failed, and a new object appears where the person will look for it (an
+  invite becomes a Pending row).
 
 Members page, same data, three cards:
 
@@ -223,7 +226,8 @@ Sort every observation into one of three kinds, and keep them apart in `qa.md`:
 
 - **Defect**: provable against the card. Wrong object, scope that differs from its label,
   resubmission, lost input, unreachable or covered control, overflow, a state that cannot be told
-  apart without colour. Add or extend a journey assertion or declare the audit check so it stays
+  apart without colour, a failure recorded as if it had worked, a result that names only half of
+  what happened, a toggle that looks the same on and off, a new object that appears nowhere. Add or extend a journey assertion or declare the audit check so it stays
   caught, then fix it.
 - **Suggestion**: a judgement about prominence, rhythm or density. Show before and after at the
   same state and width; the owner decides.
@@ -235,6 +239,57 @@ To change something, follow [Adjust](#adjust).
 One-variable comparisons expose a shallow review. Same page, different task: the ranking should
 move. Same task, different theme: behaviour and ranking should hold. Same structure, new label:
 still one candidate. Longer address: still the same person.
+
+## Journey probe
+
+A journey is how a task card becomes a check that stays. It lives in the page's probe file
+beside the audit probe and is run with `designer-pipeline verify interaction --probe <file>`.
+
+Get the file: `designer-pipeline verify interaction --page index.html --fonts "<family,...>"`
+writes `interaction.index.json` next to the page with one audit probe (1280 and 390 wide) and
+runs it. `--fonts` is required unless `DESIGN.md` has fontFamily tokens; pass the families the
+page really uses. If the browser driver is not found, add `--puppeteer-module <path>` and
+`--chrome <exe>`. Then add journeys to `probes` and rerun with `--probe interaction.index.json`.
+
+```json
+{
+  "id": "bulk-role-change",
+  "target": "#access",
+  "steps": [
+    { "id": "name-it", "input": { "kind": "type", "selector": "#note", "text": "Q3 access review" },
+      "assertions": [{ "selector": "#note", "kind": "focused", "equals": true }] },
+    { "id": "pick-one", "input": { "kind": "click", "selector": "#pick-ada" },
+      "assertions": [{ "selector": "#selected-count", "kind": "text", "equals": "1 selected" }] },
+    { "id": "choose-role", "input": { "kind": "select", "selector": "#bulk-role", "value": "Viewer" },
+      "assertions": [{ "selector": "#target-role", "kind": "text", "equals": "Viewer" }] },
+    { "id": "apply", "input": { "kind": "click", "selector": "#apply" }, "timeoutMs": 300,
+      "assertions": [
+        { "selector": "#status", "kind": "text", "equals": "Changed 1 member to Viewer" },
+        { "selector": "#retry", "kind": "reachable", "equals": false }
+      ] }
+  ]
+}
+```
+
+- `target` is one wrapper that stays in the page for the whole journey. Every selector you click,
+  type into or assert must match exactly one element inside it, the result line included.
+- Inputs are real: `click`, `key` (Escape, Enter, ArrowDown, ArrowUp, Tab), `type` (text into a
+  field), `select` (an option of a native `<select>` by value). Every step needs at least one
+  assertion; a step may have no input and only assert. `timeoutMs` is how long to wait before observing (default 1,000, up to 5,000).
+- Assertions compare literals: `text` (trimmed), `attribute` (with `name`), `visible`,
+  `focused`, `reachable` (visible and not covered at its centre once scrolled into view).
+  `text` is the whole trimmed text of the element, so point it at the one readout, not at a
+  container or a `<select>`. There is no "does not contain" and no reading of a field's typed
+  value: assert the exact line that should be there, and for a field let the page echo it (a
+  summary line, the row it produced).
+- Assert what the card's Proof line promises, in the words the screen shows: who, how many, and
+  both halves of a partial result. Then assert what must not have changed: the read-only row,
+  the unselected row, the typed value after a failure.
+- One journey per task. Change one thing mid-task that the label must keep up with: a filter
+  after selecting, a second press, a retry after a failure. That is where scope goes wrong.
+- A step that fails names its step, selector, expected and actual. Fix the page. Change the
+  assertion only when the card was wrong.
+- At most 16 steps and 16 assertions per step. Full contract: `stages.md`, Stage 4.
 
 ## Feedback and motion
 

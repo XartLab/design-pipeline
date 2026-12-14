@@ -152,14 +152,15 @@ function validateExpect(expectation, label) {
 }
 
 function validateJourneyInput(input, label) {
-  assertKeys(input, ["kind"], ["kind", "selector", "key", "text"], label, SCOPE);
-  assertEnum(input.kind, ["click", "key", "type"], `${label}.kind`, SCOPE);
-  if (input.kind === "click" || input.kind === "type") {
-    const keys = input.kind === "type" ? ["kind", "selector", "text"] : ["kind", "selector"];
+  assertKeys(input, ["kind"], ["kind", "selector", "key", "text", "value"], label, SCOPE);
+  assertEnum(input.kind, ["click", "key", "type", "select"], `${label}.kind`, SCOPE);
+  if (input.kind !== "key") {
+    const field = { type: "text", select: "value" }[input.kind];
+    const keys = field ? ["kind", "selector", field] : ["kind", "selector"];
     assertKeys(input, keys, keys, label, SCOPE);
     assertString(input.selector, `${label}.selector`, SCOPE);
-    if (input.kind === "type" && (typeof input.text !== "string" || !input.text.length || [...input.text].length > 200)) {
-      fail(SCOPE, `${label}.text must be a literal string of 1..200 characters`);
+    if (field && (typeof input[field] !== "string" || !input[field].length || [...input[field]].length > 200)) {
+      fail(SCOPE, `${label}.${field} must be a literal string of 1..200 characters`);
     }
   } else {
     assertKeys(input, ["kind", "key"], ["kind", "key"], label, SCOPE);

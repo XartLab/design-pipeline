@@ -279,3 +279,44 @@ test("public interaction CLI records real menu states and fails animated but una
     assert.equal(fs.existsSync(path.join(dir, "never-captured")), false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("public interaction CLI distinguishes a successful select from a select input error", t => {
+  const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
+  const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
+  const puppeteer = process.env.DESIGN_PIPELINE_PUPPETEER_MODULE;
+  let chrome;
+  try {
+    resolvePuppeteer(repoRoot, puppeteer);
+    chrome = resolveBrowser();
+  } catch (error) { if (error.code !== "TOOL_MISSING") throw error; t.skip(error.message); return; }
+  const temp = process.platform === "win32" && fs.existsSync("D:/tmp") ? "D:/tmp" : os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(temp, "interaction-select-cli-"));
+  try {
+    fs.writeFileSync(path.join(dir, "index.html"), `<!doctype html><main><select id="role"
+      onchange="document.querySelector('output').textContent=this.value">
+      <option>Viewer</option><option>Editor</option><option disabled>Owner</option></select><output></output></main>`);
+    for (const [selector, value, expected] of [
+      ["#role", "Editor", null],
+      ["output", "Editor", /must name a <select>/],
+      ["#role", "Missing", /"Missing".*available values: \["Viewer","Editor"\]/],
+      ["#role", "Owner", /"Owner".*available values: \["Viewer","Editor"\]/],
+    ]) {
+      const doc = { schema: fixture.document.schema, id: "select-cli", url: "index.html", probes: [{ id: "roles", target: "main", steps: [{
+        id: "choose", input: { kind: "select", selector, value }, timeoutMs: 20,
+        assertions: [{ selector: "output", kind: "text", equals: "Editor" }],
+      }] }] };
+      fs.writeFileSync(path.join(dir, "interaction.json"), JSON.stringify(doc));
+      const output = path.join(dir, `result-${selector === "output" ? "non-select" : value}`);
+      const result = run(["verify", "interaction", "--root", dir, "--probe", "interaction.json", "--output", output,
+        "--chrome", chrome, "--puppeteer-module", puppeteer || require.resolve("puppeteer-core", { paths: [repoRoot] }), "--json"]);
+      assert.equal(result.status, expected ? 1 : 0, result.stdout + result.stderr);
+      if (expected) {
+        assert.match(result.output.error.message, /step "choose"/);
+        assert.match(result.output.error.message, expected);
+        assert.equal(fs.existsSync(output), false);
+      } else {
+        assert.equal(result.output.status, "passed");
+      }
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
