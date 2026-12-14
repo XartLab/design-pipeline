@@ -101,3 +101,27 @@
 - #518 登记 Interface Craft（未读会员内容，登记前需核对许可）。
 - #519 可量“没灵魂”检查项；本文第二、四节的新增判据应并入。
 - 待开：Emil 提示词落成检查项的清单、`learn-taste` 与 taste 工作的比对。
+
+## 八、还有谁：从他们关注的人里找候选
+
+做法：看 Emil 和 Rauno 的 X“正在关注”（页面只渲染可见的一屏，各约 15 人，不是完整名单），再与上面各人推荐的名字交叉。只记名字、身份和被谁提到，没有读过他们的内容，下面都是候选，不是结论。
+
+| 候选 | 身份（主页自述） | 出现位置 |
+| --- | --- | --- |
+| @MSchwaibold（Marvin Schwaibold） | Shopify 设计总监 | Kevin 推荐 + Emil 关注 |
+| @jamesm（James McDonald） | Shopify 设计，studio wireframe | Kevin 推荐 + Rauno 关注 |
+| @steveruizok（Steve Ruiz） | tldraw CEO，设计兼开发 | Rauno 关注；Josh 引用过他的“找隐式状态机”提示 |
+| @shuding（Shu） | Vercel | Rauno 关注；shadcn 转发过他的 UI SDK 示例 |
+| @jsngr（Jordan Singer） | mainframe 联合创始人，前 Figma | Rauno 关注 |
+| @rsms（Rasmus Andersson） | Inter 字体作者，前 Figma/Spotify | Rauno 关注 |
+| @brian_lovin | Notion | Rauno 关注 |
+| @peduarte（Pedro Duarte） | Raycast | Rauno 关注 |
+| @Jaytel | Kevin 提到的网站点击换字体换配色的创意来源 | Kevin |
+| @karrisaarinen | Kevin 引用其“产出不等于设计”的观点 | Kevin |
+| @agusegui（Agu Seguí） | paper 创始人，前 Daylight、basement studio | Emil 关注 |
+| @jennywen | 设计负责人 | Emil 关注 |
+| @Mappletons（Maggie Appleton） | GitHub Next 研究工程师，写设计与开发 | Emil 关注 |
+| @anshuc（Anshu） | 讲如何用 AI 做精美产品，前 Apple UI/UX | Emil 关注 |
+| @kedia_naman | OpenAI 设计工程师 | Emil 关注 |
+
+优先读的三类：被两处以上提到的（Marvin、James、Steve、Shu）；字体和排版方向的 Rasmus；设计工程方向的 Naman、Agu。下一步按这个顺序读时间线，规则化的并入前面各节。
