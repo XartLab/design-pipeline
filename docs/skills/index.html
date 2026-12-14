@@ -194,6 +194,10 @@ html:has(.pal[open]){overflow:hidden}
 @media (max-width:360px){.chip[data-kind]{flex-basis:26%}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);opacity:0;background:var(--fg);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;pointer-events:none;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out);z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+#manual-copy{padding:18px}
+#manual-copy label{display:block;font-size:15px}
+#manual-copy textarea{display:block;width:100%;padding:12px;margin:14px 0;color:var(--fg);background:var(--bg-2);font:14px/1.65 var(--mono);overflow-wrap:anywhere;border:1px solid var(--line-2);border-radius:8px;resize:vertical}
+#manual-copy button{display:block;margin-left:auto;padding:8px 16px;border-radius:8px;color:var(--bg);background:var(--fg);font-size:14px}
 </style>
 <link rel="stylesheet" href="./frontend.css">
 </head>
@@ -219,6 +223,13 @@ html:has(.pal[open]){overflow:hidden}
   </div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="pal" id="manual-copy" aria-label="手动复制">
+  <form method="dialog">
+    <label for="copy-text">浏览器未允许自动复制，请复制下方已选中的内容。</label>
+    <textarea id="copy-text" readonly rows="4" autofocus></textarea>
+    <button>关闭</button>
+  </form>
+</dialog>
 <script src="./comparisons.js"></script>
 <script src="./frontend.js"></script>
 <script>
@@ -482,10 +493,20 @@ function route(event){
 }
 addEventListener('hashchange',route);route();
 const toast=document.getElementById('toast');let tt;
+const manualCopy=document.getElementById('manual-copy'),copyText=document.getElementById('copy-text');
 const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1300)};
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');
-  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}catch{say('复制不了，请手动选中')}return}
+  if(c){
+    try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}
+    catch{
+      if(!c.isConnected||pal.open)return;
+      copyText.value=c.dataset.copy;
+      manualCopy.showModal();
+      copyText.select();
+    }
+    return;
+  }
   const ch=e.target.closest('[data-kind]');if(ch){kind=ch.dataset.kind;drawGroups();return}
   const gb=e.target.closest('[data-gal]');if(gb){const g=gb.closest('section').querySelector('.gal');const w=g.querySelector('figure').getBoundingClientRect().width+12;g.scrollBy({left:w*+gb.dataset.gal,behavior:reduce?'auto':'smooth'});return}
   const p=e.target.closest('[data-play]');if(p){play(p.closest('.demo'));return}
@@ -563,7 +584,7 @@ q.addEventListener('compositionstart',()=>{composing=true});
 q.addEventListener('compositionend',()=>{composing=false});
 pal.addEventListener('cancel',e=>{if(composing)e.preventDefault()});
 addEventListener('keydown',e=>{
-  if(e.isComposing||e.keyCode===229||(pal.open&&composing))return;
+  if(e.isComposing||e.keyCode===229||(pal.open&&composing)||manualCopy.open)return;
   if(e.target.classList?.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const w=e.target.querySelector('figure').getBoundingClientRect().width+12;e.target.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:reduce?'auto':'smooth'});e.preventDefault();return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.open?pal.close():openPal();return}
   if(!pal.open||e.target!==q)return;

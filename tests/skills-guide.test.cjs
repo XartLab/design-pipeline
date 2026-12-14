@@ -165,3 +165,24 @@ test("guide search respects composition, navigation, active results and keyboard
   await page.reload();
   assert.equal(await page.$eval(".ab-card", card => card.dataset.example), "decimal-alignment");
 });
+
+test("copy falls back to a selected command including both installation lines", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+  for (const selector of [".ab-install", ".ab-request button"]) {
+    await page.click(selector);
+    await page.waitForSelector("#manual-copy[open]");
+    const selected = await page.$eval("#copy-text", el => el.value.slice(el.selectionStart, el.selectionEnd));
+    assert.equal(selected, await page.$eval(selector, el => el.dataset.copy));
+    if (selector === ".ab-install") assert.equal(selected.split("\n").length, 2);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(selector => document.activeElement.matches(selector), selector), true);
+  }
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: async value => { window.copied = value; } }
+  }));
+  await page.click(".ab-request button");
+  assert.equal(await page.evaluate(() => window.copied), await page.$eval(".ab-request button", el => el.dataset.copy));
+  assert.equal(await page.$eval("#manual-copy", dialog => dialog.open), false);
+});
