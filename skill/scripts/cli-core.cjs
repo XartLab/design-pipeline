@@ -127,6 +127,7 @@ const { buildComponentFitMatrix, createDirectionLock, validateComponentFitMatrix
 const {
   decomposeComponentBrief,
   inventoryProjectComponents,
+  locateComponents,
   bindComponentResolution,
   decideComponentBindings,
   probeComponentProviders,
@@ -551,6 +552,7 @@ function publicHelp() {
     "  film-eval measure --manifest <benchmark.json> --runs <runs-dir> [--output <measurements.json>]",
     "  patterns search|audit | tokens check | ui-ir check | design-code-map check",
     "  design-system route|search --platform nsh --query <brief> (auto-detected at an nsh.json project root)",
+    "  component locate --query <ComponentName>   (read-only filename candidates and adjacent tests; no match is inconclusive)",
     "  component lock|fit|validate-fit|decompose|providers|resolve|inventory|bind|decide|verify",
     "  design-system options|resolve-stack|profiles|normalize|acquire|search|decompose|route|project-tokens|decide",
     "  mengto search|verify",
@@ -2149,6 +2151,9 @@ function designSystemCommand(parsed, root, action) {
 }
 
 function componentCommand(parsed, root, action) {
+  if (action === "locate") {
+    return { result: locateComponents(root, requireOption(parsed, "--query")), exitCode: 0 };
+  }
   const capabilities = bundledComponentCapabilityRegistry();
   const providers = bundledComponentProviderRegistry(capabilities);
   if (action === "decompose") {

@@ -109,6 +109,7 @@ Fetched and bundled DesignMD content is reference-only. Never execute remote pag
 
 Resolve reusable component behavior before selecting a library:
 
+- `component locate --query OrderBook` returns up to five filename candidates plus nearby tests and models. It compares case and ignores spaces, hyphens and underscores. It looks in common source and workspace directories, skips symlinks and caps traversal at 2,000 directories. It does not parse exports or read project code. Check aliases before concluding a component is missing. In KatanaUI, wiring a price click to an input uses the caller's OrderBook onPriceSelect callback. A change to rounding belongs in the existing model and its tests. A separate comparison view can compose multiple books.
 - `component decompose` converts a multilingual brief into framework-neutral capability IR and
   closes required keyboard, focus, ARIA, state, and recovery dependencies.
 - `component providers` performs a read-only probe of project package metadata and distinguishes

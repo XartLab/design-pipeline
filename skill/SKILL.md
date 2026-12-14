@@ -36,6 +36,13 @@ reference read up front. Run `doctor` only when a command reports a missing tool
 A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over. A raise keeps every record but reopens the stages the new tier adds and all after them until they are recorded again; a ui or web project raised to full also needs an `openspec/changes/<id>/` directory.
 Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
 
+## Focus a frontend change
+
+A local edit in existing code can stay on rung 1 when no guided deliverable is requested. If already in a workflow, keep its decisions. For a bounded edit, start with the named component, its public inputs and one caller. If its path is unknown, use the project's symbol search or `designer-pipeline component locate --query OrderBook` with the actual component name. This optional lookup returns paths only. A missing filename proves nothing about exports or aliases.
+
+- Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
+- Keep unrelated guides, histories and catalogs out of context. For a functional change test the affected behavior directly. For a visual or interaction issue apply one relevant principle to the changed state. Load a matching guide section only if needed. Verify the adjacent state most likely to regress. Expand when evidence crosses the boundary.
+
 ## Route the task
 
 For Native Shell (NSH) apps, including projects with `nsh.json`, NSH imports or Rust NSH crates, read [Native Shell](references/native-shell.md) before selecting a frontend stack. Keep the existing app target.
