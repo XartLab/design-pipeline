@@ -8,11 +8,29 @@
 
 | 来源标记 | 来源 | 项目如何使用 |
 | --- | --- | --- |
-| `public` | 22 个有公开原件的主题 | 保留原始文件和许可证，提炼成适合本项目的一次操作和一次检查。需要深挖时再读[原件索引](../../skill/references/emil-skills.md)中的对应文件。 |
+| `public` | 22 个有公开原件的主题 | 保留原始文件和许可证，直接读[原件](../../skill/references/emil-skills.md)中匹配的章节。项目判断和验证各自独立，按需读取。 |
 | `inferred` | 23 个只在课程页看到名字的主题 | 按公开题名、说明、教程和项目经验自行设计处理方式。例如从 `component-design` 推导“调用方能做的改动留在调用方”。没有读取付费正文。 |
 | `local` | 项目从重复出现的细节独立推导 | 把输入法、异步顺序、相邻点击区域等问题各自缩到一个能复现的状态。它们不计入 Emil 的技能数。 |
 
 [Agents with Taste](https://emilkowal.ski/ui/agents-with-taste) 给出的启发是把感受说清楚，找出产生这种感受的原因，再把原因变成一个有条件的决定。[公开教程示例](../../skill/references/emil-tutorials.md)保留了从观察到判断的过程。下面是我们的应用方式。
+
+## 从一个问题找到原文
+
+[设计工程的对比](https://xartlab.github.io/design-pipeline/#skills/emil-design-eng)复用了 [Emil 官方示例](https://aiforui.dev/skills/emil-design-eng)讨论的问题。同一组工具里，初次停留可以过滤路过的指针，下一次停留意味着用户已经在寻找功能。我们的补充是明确这组控件的边界，并给键盘单独的触发方式。
+
+用户只需要说出问题。下面列出主技能在这个例子里可以分开读取的内容，方便维护者核对。Light 可以直接从[同一份索引](../../skill/references/frontend-practice.md#emil-design-eng)打开打包的原文和补充。
+
+```bash
+designer-pipeline route --commands --query "工具栏上的提示有点慢，能改一下吗？" --json
+```
+
+| 什么时候读 | 返回字段 | 这个例子对应的内容 |
+| --- | --- | --- |
+| 决定改什么 | `practice.action` | [提示何时跳过延迟](../../skill/vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#tooltips-skip-delay-on-subsequent-hovers) |
+| 需要项目判断 | `practice.supplement` | [同组边界、取消和键盘焦点](../../skill/references/design-engineering.md#toolbar-intent) |
+| 验证改动 | `practice.check` | [快速划过、停留、离开与重新进入](../../skill/references/frontend-checks.md#toolbar-intent) |
+
+`designer-pipeline skill --reference emil/emil-design-eng --section tooltips-skip-delay-on-subsequent-hovers` 只返回对应原文章节。无法确定章节时，`--list` 列出标题供选择。只有明确要求完整评审或规格时，才需要[完整流程](../../skill/references/frontend-procedures.md#craft)。
 
 ## 前端功能与验证边界
 

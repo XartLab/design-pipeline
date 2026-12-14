@@ -42,7 +42,8 @@ A local edit in existing code can stay on rung 1 when no guided deliverable is r
 
 - Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
 - Even for a functional fix, follow the next user action. Pick one risk that the change introduces. A request must respect the latest intent, a dismissed panel must leave focus somewhere useful and a changing number must keep the next target steady. Test the changed behavior and that adjacent state together. Stop when they hold.
-- Use a returned `practice` directly when relevant. If the risk is clear from the code, skip the lookup. Otherwise take one [Frontend capabilities](references/frontend-practice.md) heading such as `component-design`, `ime-commit`, `focus-return`, `live-values` or `first-read`, or let `designer-pipeline route --commands --query "<symptom>" --json` return one action and check. Keep unrelated guides, histories and catalogs out of context.
+- For a design decision use the matching original passage before choosing the change. `designer-pipeline route --commands --query "<symptom>" --json` selects one topic. Follow `practice.action` for the original chapter or a local action. When it returns a heading list choose the relevant heading. Use `practice.supplement` only for a local tradeoff and `practice.check` separately when verifying. Skip the lookup when the answer is already in context. [Offline topic index](references/frontend-practice.md).
+- For a sluggish toolbar, use `designer-pipeline skill --reference emil/emil-design-eng --section tooltips-skip-delay-on-subsequent-hovers` and the [local intent decision](references/design-engineering.md#toolbar-intent). For a review alone give Before, After and Why without editing. Keep full audit procedures out of local edits.
 
 ## Route the task
 
@@ -67,7 +68,7 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 | CSS authoring or review in any stack | `references/good-css.md` | its matched source entries |
 | An existing surface to critique, polish, distill (too much on it) or make quieter (too loud) | `references/refine-intents.md` | the one section `route` names → the existing review record in `qa.md` |
 | UI polish, accessibility, motion principles, shadcn/ui, browser driving | `references/ui-craft-sources.md` | a source only when a rule needs it |
-| Judge a command's result against Emil Kowalski's own skill or cheatsheets (the taste reference of its counterpart) | `references/emil-skills.md` | the row the command names → its `UPSTREAM-SKILL.md`, or `references/emil-tutorials.md` for a worked example |
+| Build or review using Emil Kowalski's original skills | `references/emil-skills.md` | `skill --reference emil/<skill-name> --list` then one `--section`, or open the relevant original heading directly |
 | Capture a reference's taste as a canvas, a component or idea canvas, device frames, a product photo or film of software, a UI improvement plan, `DESIGN.md` from a repository or URL | `references/ibelick-skills.md` | the one matching row → its `UPSTREAM-SKILL.md` |
 | Web treatment, section briefs, review rules W1-W7 | `references/web-direction.md` | `references/workflow-web.md` |
 | Animation decisions | `references/animation-thinking.md` | see [Animation](#animation) |

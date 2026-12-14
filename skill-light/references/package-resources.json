@@ -15,7 +15,9 @@
     "root": "skill",
     "paths": [
       "references/emil-tutorials.md",
+      "references/design-engineering.md",
       "references/frontend-practice.md",
+      "references/frontend-checks.md",
       "vendor/emil-skills",
       "vendor/ui-perspective-shots"
     ]
@@ -28,7 +30,9 @@
     "agents/openai.yaml",
     "references/house-rules.md",
     "references/emil-tutorials.md",
+    "references/design-engineering.md",
     "references/frontend-practice.md",
+    "references/frontend-checks.md",
     "references/continuity-motion.md",
     "references/ui-vocabulary.md",
     "vendor/emil-skills/manifest.json",

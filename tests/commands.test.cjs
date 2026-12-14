@@ -20,9 +20,13 @@ test("focused edits keep the caller check separate from an explicitly requested 
       assert.ok(!text.includes("## Focused edit"), command.name);
       continue;
     }
-    const [local, full] = text.split("## Full procedure");
-    assert.ok(local.includes(command.edit) && local.includes("test it in the caller"), command.name);
-    assert.ok(local.includes("review alone stays read-only"), command.name);
+    const { readSection } = require("../skill/scripts/guide-core.cjs");
+    const { markdown: full } = readSection(undefined, { reference: "frontend-procedures", section: command.name });
+    assert.ok(text.includes(command.edit) && text.includes("test it in the caller"), command.name);
+    assert.ok(text.includes("review alone stays read-only"), command.name);
+    assert.ok(text.includes("--reference frontend-procedures --section " + command.name));
+    assert.equal(text.includes(command.output), false);
+    assert.equal(command.steps.some(step => text.includes(step)), false, command.name);
     assert.ok(full.includes(command.output) && command.steps.every(step => full.includes(step)), command.name);
   }
 });

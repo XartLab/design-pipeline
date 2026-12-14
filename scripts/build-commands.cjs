@@ -5,6 +5,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { routeCommand } = require("../skill/scripts/job-route-core.cjs");
+const { source } = require("../skill/vendor/emil-skills/manifest.json");
 const dir = path.join(__dirname, "..", "skill", "commands");
 const KIND = {
   computed: "Computed job: every result is measured; report the numbers.",
@@ -12,11 +14,23 @@ const KIND = {
   "computed+judged": "Report measured checks and judgment separately; a passing check is not visual acceptance.",
 };
 
-function render(c) {
+function procedure(c) {
+  return [
+    "Deliver: " + c.output,
+    "",
+    KIND[c.kind],
+    "",
+    "Steps:",
+    "",
+    ...c.steps.map((step, i) => (i + 1) + ". " + step),
+  ];
+}
+
+function render(c, route) {
   const lines = [
     "---",
-    `description: ${JSON.stringify(c.summary)}`,
-    ...(c.hint ? [`argument-hint: ${JSON.stringify(c.hint)}`] : []),
+    "description: " + JSON.stringify(c.summary),
+    ...(c.hint ? ["argument-hint: " + JSON.stringify(c.hint)] : []),
     "---",
     "",
     "<!-- Generated from commands.json by scripts/build-commands.cjs. Edit the JSON, not this file. -->",
@@ -25,58 +39,105 @@ function render(c) {
     "",
     "Request: $ARGUMENTS",
     "",
-    ...(c.edit ? [
-      "## Focused edit",
-      "",
-      "For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. " + c.edit,
-      "Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.",
-      "",
-      "## Full procedure",
-      "",
-    ] : []),
-    `Deliver: ${c.output}`,
-    "",
-    KIND[c.kind],
-    "",
-    "Steps:",
-    "",
-    ...c.steps.map((s, i) => `${i + 1}. ${s}`),
-    "",
-    "The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.",
   ];
+  if (c.edit) {
+    lines.push(
+      "## Focused edit", "",
+      "For a requested UI change, implement it in the project and test it in the caller. Keep active workflow decisions. " + c.edit,
+      "A review alone stays read-only.", ""
+    );
+    const topic = route.practices.find(item => item.basis === "public");
+    if (topic) {
+      lines.push(
+        "For " + topic.id + ", use the matching original passage before choosing the implementation. " +
+        "Follow practice.action when available, or open one heading in `<skill-root>/vendor/emil-skills/upstream/skills/" +
+        topic.id + "/UPSTREAM-SKILL.md`. Read a local supplement only when it adds a project decision.", ""
+      );
+    }
+    lines.push(
+      "If the symptom needs a lookup, use `designer-pipeline route --commands --query \"/design-pipeline:" + c.name + " <request>\" --json`. " +
+      "Read the indicated check only for the affected behavior. Report the change and the evidence available. For a requested audit, specification or broader deliverable use " +
+      "`designer-pipeline skill --reference frontend-procedures --section " + c.name + "`."
+    );
+  } else {
+    lines.push(...procedure(c));
+  }
+  lines.push("", "The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.");
   if (c.notes) lines.push("", `Note: ${c.notes}`);
-  return `${lines.join("\n")}\n`;
+  return lines.join("\n") + "\n";
 }
 
 function renderPractice(routes) {
   const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case" };
   const lines = [
-    "# Frontend capabilities",
-    "",
-    "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->",
-    "",
-    "Use one matching heading. Each entry describes how Design Pipeline handles one frontend change. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.",
-    "",
+    "# Frontend capabilities", "",
+    "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->", "",
+    "Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Inferred topics use public course titles and our own guidance. Keep project conventions and the user’s scope. Read the linked check only if needed.", "",
   ];
-  for (const route of Object.values(routes)) {
-    for (const item of route.practices || []) {
-      lines.push(`## ${item.id}`, "", `_${labels[item.basis]}_ · ${item.example}`, "", item.action, "", `**Check** — ${item.check}`, "");
+  for (const { practices } of Object.values(routes)) {
+    for (const item of practices) {
+      lines.push("## " + item.id, "", "_" + labels[item.basis] + "_ · " + item.example, "");
+      const source = "../vendor/emil-skills/upstream/skills/" + item.id + "/UPSTREAM-SKILL.md";
+      if (item.basis === "public") {
+        lines.push("[Original skill](" + source + ")", "");
+        for (const part of item.sections || []) {
+          lines.push("- [" + part.anchor + "](" + source + "#" + part.anchor + ")" +
+            (part.local ? " · [Local judgment](design-engineering.md#" + part.local + ") · [Check](frontend-checks.md#" + part.local + ")" : ""));
+        }
+        if (item.sections) lines.push("");
+      } else {
+        lines.push(item.action, "");
+      }
+      if (item.local) lines.push("[Local judgment](design-engineering.md#" + item.local + ")", "");
+      lines.push("[Focused check](frontend-checks.md#" + item.id + ")", "");
     }
   }
+  return lines.join("\n");
+}
+
+function renderChecks(routes) {
+  const lines = ["# Focused frontend checks", "", "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->", ""];
+  for (const { practices } of Object.values(routes)) {
+    for (const item of practices) {
+      lines.push("## " + item.id, "", item.check, "");
+      for (const part of item.sections || []) {
+        if (part.local) lines.push("## " + part.local, "", part.check, "");
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
+function renderProcedures(commands) {
+  const lines = ["# Full frontend procedures", "", "<!-- Generated from commands.json by scripts/build-commands.cjs. -->", "",
+    "Use one heading for a requested audit, specification or broader deliverable. Keep reviews read-only unless the user asks for edits.", ""];
+  for (const c of commands.filter(c => c.edit)) lines.push("## " + c.name, "", ...procedure(c), "");
   return lines.join("\n");
 }
 
 function build(check) {
   const { commands } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
   const { routes } = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
-  const want = new Map(commands.filter((c) => c.status !== "planned").map((c) => [`${c.name}.md`, render(c)]));
+  const want = new Map(commands.filter((c) => c.status !== "planned").map((c) => [`${c.name}.md`, render(c, routes[c.name])]));
   want.set("../references/frontend-practice.md", renderPractice(routes));
+  want.set("../references/frontend-checks.md", renderChecks(routes));
+  want.set("../references/frontend-procedures.md", renderProcedures(commands));
   // The website uses the same requests the router checks, without shipping the gallery to agents.
   const examples = Object.fromEntries(commands.filter(c => c.status !== "planned").map(c => [
-    c.name, routes[c.name].practices.map(({ id, example }) => [id, example]),
+    c.name, routes[c.name].practices.map(({ id, example, basis }) => {
+      const row = [id, example, basis];
+      if (basis === "public") {
+        const { practice } = routeCommand({ query: example, catalog: { commands, routes } });
+        const anchor = practice?.action.match(/ --section ([a-z0-9-]+)$/)?.[1];
+        if (practice?.id !== id || !anchor) throw new Error("No original heading for " + id + " example");
+        row.push(anchor);
+      }
+      return row;
+    }),
   ]));
   want.set("../../docs/skills/requests.generated.js",
     "// Generated from command-routes.json by scripts/build-commands.cjs.\n" +
+    "const OriginalSkills = " + JSON.stringify(source.repository + "/blob/" + source.revision + "/skills/") + ";\n" +
     "const CommandRequests = " + JSON.stringify(examples, null, 2) + ";\n");
   const problems = [];
   for (const [file, text] of want) {

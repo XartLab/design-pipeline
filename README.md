@@ -11,11 +11,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933)
 
-[前端 A/B 对比](https://xartlab.github.io/design-pipeline/) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [快速开始](#快速开始) · [功能文档](docs/features.md) · [参与贡献](.github/CONTRIBUTING.md)
+[前端技能](https://xartlab.github.io/design-pipeline/) · [设计工程 A/B](https://xartlab.github.io/design-pipeline/#skills/emil-design-eng) · [动效编排 A/B](https://xartlab.github.io/design-pipeline/#skills/choreograph) · [命令索引](https://xartlab.github.io/design-pipeline/#commands) · [快速开始](#快速开始) · [功能文档](docs/features.md) · [参与贡献](.github/CONTRIBUTING.md)
 
 </div>
 
-说出你要做什么，Agent 会先和你确定设计方向，再动手做。代码检查文字溢出、间距、对齐和交互状态。你可以直接看成品，判断风格、节奏和细节是否合适。
+改一个控件，直接说遇到的问题。比如“工具栏上的提示有点慢”，Agent 会先看相邻按钮怎样共用提示，再改现有组件。做完整项目时，先确定设计方向。代码能检查文字溢出、间距、对齐和交互状态。风格与节奏可以对照改动前后的效果来判断。
 
 ## 快速开始
 
@@ -301,7 +301,7 @@ SKILLS_DOWNLOAD_MAX_BYTES=104857600 SKILLS_EXTRACT_MAX_BYTES=268435456 SKILLS_EX
 
 ## 怎么工作
 
-单个组件或动效可以直接用 Light。例如，抽屉快速反向拖动时出现跳帧，它会按问题选用对应的技能。查看 [Emil 的技能与本地教程](skill/references/emil-tutorials.md)，可以从案例直接打开配套代码、检查清单和速查表。已有项目沿用自己的组件库。
+单个组件或动效可以直接用 Light。例如，抽屉快速反向拖动时出现跳帧，它会按问题选用对应的技能。主技能和 Light 共用 [Emil 的原文](skill/references/emil-skills.md)和[项目补充](skill/references/design-engineering.md)。验证时再取[对应检查](skill/references/frontend-checks.md)。已有项目沿用自己的组件库。
 
 完整交付从 `designer-pipeline next` 开始。它每次只给 Agent 一个动作：去做、问你一个问题，或报告完成证据。按任务大小分三档：
 

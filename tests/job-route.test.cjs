@@ -745,12 +745,23 @@ test("a named skill selects its own topic with provenance and one matching guide
       const result = routeCommand({ catalog, query: id });
       assert.equal(result.command, command.name, id);
       assert.equal(result.built, true, id);
-      assert.deepEqual(result.practice, { id, basis, action, check }, id);
+      assert.equal(result.practice.id, id);
+      assert.equal(result.practice.basis, basis);
+      assert.equal(result.practice.action, basis === "public" ? "designer-pipeline skill --reference emil/" + id + " --list" : action, id);
+      assert.equal(result.practice.check, "designer-pipeline skill --reference frontend-checks --section " + id, id);
       assert.ok(JSON.stringify(result.practice).length <= 500, id);
       const section = guide.split(`\n## ${id}\n`)[1]?.split("\n## ")[0];
       assert.match(example, /[\u3400-\u9fff]/, id);
-      assert.equal(routeCommand({ catalog, query: example }).practice?.id, id, example);
-      assert.ok(section?.includes(example) && section.includes(action) && section.includes(check), id);
+      const selection = routeCommand({ catalog, query: example }).practice;
+      assert.equal(selection?.id, id, example);
+      if (basis === "public") {
+        assert.ok(selection.action.startsWith("designer-pipeline skill --reference emil/" + id + " --section "), example);
+      }
+      assert.ok(section?.includes(example) && section.includes("frontend-checks.md#" + id), id);
+      assert.ok(section.includes(basis === "public" ? "skills/" + id + "/UPSTREAM-SKILL.md" : action), id);
+      assert.ok(!section.includes(check), id);
+      const { readSection } = require("../skill/scripts/guide-core.cjs");
+      assert.ok(readSection(undefined, { reference: "frontend-checks", section: id }).markdown.includes(check));
     }
   }
   assert.deepEqual(parity.skills.filter(name => !ids.has(name)), []);
@@ -761,8 +772,8 @@ test("a named skill selects its own topic with provenance and one matching guide
 test("every practice cue reaches its topic and a separate occurrence of a shorter word still counts", () => {
   const catalog = loadCommandCatalog();
   for (const { practices = [] } of Object.values(catalog.routes)) {
-    for (const { id, cues } of practices) {
-      for (const cue of cues) {
+    for (const { id, cues, sections = [] } of practices) {
+      for (const cue of [...cues, ...sections.flatMap(s => s.cues)]) {
         const query = Array.isArray(cue) ? cue.join(" ") : cue;
         assert.equal(routeCommand({ catalog, query }).practice?.id, id, query);
       }
@@ -786,7 +797,13 @@ test("malformed and duplicate practices fail during catalog loading", (t) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const item = { id: "form", basis: "local", cues: ["error"], action: "Keep draft", check: "Retry" };
   fs.writeFileSync(path.join(dir, "commands.json"), JSON.stringify({ commands: [{ name: "test" }] }));
-  for (const bad of [[item, item], [{ ...item, basis: "unverified" }], [{ ...item, cues: [["submit", ""]] }], [{ ...item, check: "" }]]) {
+  const part = { anchor: "button", cues: ["press"] };
+  for (const bad of [
+    [item, item], [{ ...item, basis: "unverified" }], [{ ...item, cues: [["submit", ""]] }], [{ ...item, check: "" }],
+    [{ ...item, sections: [part] }], [{ ...item, basis: "public", sections: [part, part] }],
+    [{ ...item, basis: "public", sections: [{ ...part, local: "button" }] }],
+    [{ ...item, basis: "public", sections: [{ ...part, anchor: "../private" }] }],
+  ]) {
     fs.writeFileSync(path.join(dir, "command-routes.json"), JSON.stringify({
       schema: "design-pipeline.command-routes.v1", routes: { test: { keywords: ["test"], practices: bad } },
     }));
@@ -843,6 +860,46 @@ test("ordinary symptoms route to a single edit and its nearest regression, inclu
   assert.equal(tie.practice, undefined);
 });
 
+test("component and choreography routes select original headings without mixing in checks", () => {
+  const { readSection } = require("../skill/scripts/guide-core.cjs");
+  const catalog = loadCommandCatalog();
+  const read = pointer => {
+    const [, reference, section] = pointer.match(/^designer-pipeline skill --reference ([\w/-]+) --section ([\w-]+)$/);
+    return readSection(undefined, { reference, section }).markdown;
+  };
+  for (const query of [
+    "工具栏上的提示有点慢，能改一下吗？", "the tooltips on our toolbar feel sluggish, can you fix them?",
+    "/emil-design-eng the tooltips on our toolbar feel sluggish, can you fix them?", "/design-pipeline:craft 相邻按钮的提示重复等待",
+  ]) {
+    const { command, practice, stage } = routeCommand({ query, catalog });
+    assert.equal(command, "craft", query);
+    assert.equal(stage, "make");
+    assert.match(read(practice.action), /data-instant/);
+    assert.match(read(practice.supplement), /cancelled first hover/);
+    assert.match(read(practice.check), /late reopen/);
+    assert.doesNotMatch(JSON.stringify(practice), /press again|audit|late reopen/);
+  }
+  for (const command of catalog.commands) {
+    for (const item of catalog.routes[command.name].practices) {
+      for (const part of item.sections || []) {
+        for (const cue of part.cues) {
+          const phrase = Array.isArray(cue) ? cue.join(" ") : cue;
+          const { practice } = routeCommand({ query: "/" + item.id + " " + phrase, catalog });
+          assert.ok(practice.action.endsWith("--section " + part.anchor), phrase);
+          assert.ok(read(practice.action).length > 40);
+          if (part.local) assert.ok(read(practice.supplement).length > 50);
+          assert.ok(read(practice.check).length > 40);
+        }
+      }
+    }
+  }
+  const tied = routeCommand({ query: "/emil-design-eng tooltip and button press", catalog });
+  assert.match(tied.practice.action, /buttons-must-feel-responsive/);
+  const mixed = routeCommand({ query: "/emil-design-eng price flash and button press", catalog });
+  assert.match(mixed.practice.action, /--list$/);
+  assert.equal(mixed.practice.supplement, undefined);
+});
+
 test("the CLI can retrieve a single practice without unrelated examples or project files", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "practice-only-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -851,7 +908,11 @@ test("the CLI can retrieve a single practice without unrelated examples or proje
   assert.equal(result.output.practice.id, "submit-once");
   const section = run(["skill", "--reference", "frontend-practice", "--section", result.output.practice.id], root);
   assert.equal(section.status, 0, section.stderr);
-  assert.ok(JSON.stringify(section.output).includes(result.output.practice.check));
+  assert.ok(JSON.stringify(section.output).includes("frontend-checks.md#submit-once"));
+  const check = run(result.output.practice.check.split(" ").slice(1), root);
+  assert.equal(check.status, 0, check.stderr);
+  assert.ok(check.output.markdown.length > 25);
+  assert.ok(!JSON.stringify(section.output).includes(check.output.markdown));
   assert.doesNotMatch(JSON.stringify(section.output), /ime-commit|latest-result|writing-skills/);
   assert.deepEqual(fs.readdirSync(root), []);
 });

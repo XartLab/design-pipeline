@@ -110,7 +110,10 @@ test("local links in the light skill resolve inside the light package", () => {
 test("the light manifest lists its references and only the bundles it routes to", () => {
   assert.equal(manifest.packageRoot, "skill-light");
   assert.equal(manifest.package.name, "design-pipeline-light");
-  assert.deepEqual(manifest.shared, { root: "skill", paths: ["references/emil-tutorials.md", "references/frontend-practice.md", "vendor/emil-skills", "vendor/ui-perspective-shots"] });
+  assert.deepEqual(manifest.shared, { root: "skill", paths: ["references/emil-tutorials.md", "references/design-engineering.md", "references/frontend-practice.md", "references/frontend-checks.md", "vendor/emil-skills", "vendor/ui-perspective-shots"] });
+  assert.ok(skillText.includes("UPSTREAM-SKILL.md#tooltips-skip-delay-on-subsequent-hovers"));
+  assert.ok(skillText.includes("design-engineering.md#loading-geometry"));
+  assert.ok(!skillText.includes("frontend-procedures"));
   for (const file of manifest.required) assert.ok(fs.existsSync(resolvePackaged(file)), file);
   for (const reference of fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md"))) {
     assert.ok(manifest.required.includes(`references/${reference}`), reference);

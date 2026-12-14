@@ -596,6 +596,7 @@ const GuideControls = (function () {
   }
 
   return {
+    ...DesignStudies,
     market,
     sort,
     retry,

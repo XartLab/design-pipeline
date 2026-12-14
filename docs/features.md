@@ -4,7 +4,9 @@ README 只列能做什么；这里是每项能力的说明与命令。所有命�
 
 ## 内置方法
 
-**改一个前端细节。** 直接说“输入法选字时回车把消息发出去了”或“盘口价格多一位就把按钮挤走了”。Agent 先看现有组件和调用方，在原来的测试里验证一次最相关的相邻状态。需要查具体做法时，主技能和 Light 共用[按问题分节的练习](../skill/references/frontend-practice.md)。[推导依据和盘口实测](research/emil-skills-parity.md)里有具体例子。
+**改一个前端细节。** 直接说“工具栏上的提示有点慢”。[设计工程](https://xartlab.github.io/design-pipeline/#skills/emil-design-eng)会保留第一次停留的等待，随后在相邻按钮间立即切换提示。把指针移过工具栏，可以对比前后的时机。[动效编排](https://xartlab.github.io/design-pipeline/#skills/choreograph)用同一幅图形比较同时起笔和错开起笔，可暂停、慢放或拖动到同一帧。
+
+主技能和 Light 共用[前端能力索引](../skill/references/frontend-practice.md)。Agent 先看组件与调用方，按问题读一段 [Emil 的公开原文](../skill/references/emil-skills.md)，需要判断项目边界时再看[本地补充](../skill/references/design-engineering.md)。改完只取[相关检查](../skill/references/frontend-checks.md)，例如确认离开工具栏再回来会恢复首次等待。更多例子见[设计依据和盘口实测](research/emil-skills-parity.md)。
 
 CSS 写作和审查内置 [Good CSS](../skill/references/good-css.md)：完整保留已审核上游的 47 个实践、8 类指南和全部示例素材，逐项说明项目适配与验证条件。[离线示例工具](../skill/tools/good-css/README.md) 只需 Node.js，不依赖额外安装的 skill。
 

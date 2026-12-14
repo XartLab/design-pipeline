@@ -223,6 +223,7 @@ test("skill --list names every packaged guide once, sorted", () => {
     .map((name) => name.split(path.sep).join("/"))
     .filter((name) => name.endsWith(".md") && fs.statSync(path.join(referencesRoot, name)).isFile())
     .map((name) => name.slice(0, -3))
+    .concat(require("../skill/vendor/emil-skills/manifest.json").skills.map(({ name }) => "emil/" + name))
     .sort();
   const outcome = cli(["skill", "--list", "--json"]);
   assert.equal(outcome.status, 0);
@@ -234,6 +235,23 @@ test("skill --list names every packaged guide once, sorted", () => {
   const text = cli(["skill", "--list"]);
   assert.equal(text.stdout.trimEnd().split("\n").length, expected.length);
   assert.match(text.stdout, /^stages\tStage Workflow Reference\t\d+$/m);
+});
+
+test("the original source reader returns just the named passage with real provenance", () => {
+  const source = "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md";
+  const raw = fs.readFileSync(path.join(repoRoot, "skill", source));
+  const result = cli(["skill", "--reference", "emil/emil-design-eng", "--section", "tooltips-skip-delay-on-subsequent-hovers", "--json"]);
+  assert.equal(result.status, 0, result.stderr);
+  const { file, sha256, markdown, startLine, endLine } = result.json;
+  assert.equal(file, source);
+  assert.equal(sha256, crypto.createHash("sha256").update(raw).digest("hex"));
+  assert.equal(markdown, raw.toString("utf8").split(/\r?\n/).slice(startLine - 1, endLine).join("\n"));
+  assert.match(markdown, /data-instant/);
+  assert.doesNotMatch(markdown, /Review Checklist|Buttons must feel responsive/);
+  for (const reference of ["emil/no-such-skill", "emil/../stages", "emil/animate/RECIPES", "emil/learn-taste/SKILL", "emil/constructor"]) {
+    assert.throws(() => readSection(referencesRoot, { reference, section: "title" }), /invalid reference|no public skill/, reference);
+  }
+  assert.throws(() => readSection(referencesRoot, { reference: "emil/emil-design-eng", section: "missing" }), { code: "SECTION_NOT_FOUND" });
 });
 
 test("skill --reference --list shows levels and anchors, and numbers repeats", (t) => {
