@@ -4,6 +4,9 @@ Create or update `qa.md` for every design-pipeline change with this structure.
 
 ## Run verification
 
+For changed screen UI, run the [render comparison](ui-structure.md#render) and record the
+observed result here, including any unverified state or viewport.
+
 Use this recipe before declaring completion. Resolve `designer-pipeline` from the loaded
 `SKILL.md`; commands below use that public CLI and the actual project/change paths.
 

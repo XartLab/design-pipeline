@@ -225,3 +225,8 @@ registry; load only the returned source needed for this task. Bundled source rem
 material unless an existing governed route permits adaptation or execution.
 
 Every command: `designer-pipeline --help`.
+
+For screen UI design or refinement, apply [UI structure and hierarchy](references/ui-structure.md)
+at the relevant step. Explore task structures in existing direction previews, specify reading
+order in Stage 3, then tune the actual render and verify it before handoff. Keep the current
+tier and scope. For a quick fix, apply only the affected checks inline.

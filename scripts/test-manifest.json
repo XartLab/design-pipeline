@@ -1,6 +1,7 @@
 {
   "schema": "design-pipeline.test-manifest.v1",
   "tests": [
+    "ui-hierarchy.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
