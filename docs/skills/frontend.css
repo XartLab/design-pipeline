@@ -376,3 +376,12 @@ button.ab-quote:focus-visible{outline-offset:-1px}
 .tip-outline{margin:0;padding:14px 18px 14px 38px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.8}
 .tip-note{font-size:13px;color:var(--fg-2);line-height:1.7;margin-top:10px}
 .tip-note code{font:12px var(--mono)}
+.tip-original{margin:8px 0 28px}
+.tip-original h2,.tip-ours{font-size:15px;margin:0 0 10px}
+.tip-frame{display:block;width:min(100%,600px);border:1px solid var(--line-2);border-radius:14px;background:#111;margin:0 auto}
+.tip-original .tip-note{text-align:center}
+.tip-live .tip-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
+.tip-live .tip-grid a{padding:0 0 12px;overflow:hidden}
+.tip-live .tip-grid a>:not(.tip-thumb){padding:0 14px}
+.tip-thumb{display:block;position:relative;background:#111;margin-bottom:8px}
+.tip-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}

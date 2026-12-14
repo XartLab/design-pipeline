@@ -41,6 +41,20 @@ The command guide SHALL have a Vibe Design Tips section with one page per compan
 - **WHEN** the git-ignored prompt file written by `scripts/build-tip-pages.cjs` is absent
 - **THEN** the page shows the tip's section headings and where the text is installed, and no tip text is read from the repository
 
+### Requirement: A tip page shows the author's own demo when it is on the machine
+
+`scripts/fetch-tip-demos.cjs` SHALL copy each numbered tip's demo page and the files it loads from vibedesign.tips into git-ignored paths. A tip page SHALL show that copy above the comparison when it is present, and SHALL read nothing of it from the repository.
+
+#### Scenario: The demos were fetched
+
+- **WHEN** the reader opens a tip whose demo copy is on the machine
+- **THEN** the original demo plays at the top of the page, followed by the comparison, the prompt and the request
+
+#### Scenario: A fresh checkout
+
+- **WHEN** the demo copies are absent
+- **THEN** the page shows the comparison, the prompt or its headings, and the request, with no network request
+
 ### Requirement: A tip comparison plays by itself
 
 A tip comparison SHALL start without a click and repeat while it is on screen and the reader is not using it. It SHALL offer at least one control that changes the result in place, and SHALL stop moving by itself when the reader turns motion off on the page.

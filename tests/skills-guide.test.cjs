@@ -28,8 +28,12 @@ async function openGuide(t, width = 1280) {
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // Files kept only on this machine (*.local.*) stay out, so the run matches a fresh checkout.
+  await page.setRequestInterception(true);
   page.on("request", (request) => {
     if (/^https?:/.test(request.url())) errors.push("unexpected network request " + request.url());
+    if (/\.local[./]/.test(request.url())) request.abort();
+    else request.continue();
   });
   t.after(() => assert.deepEqual(errors, []));
   await page.setViewport({ width, height: 844 });
