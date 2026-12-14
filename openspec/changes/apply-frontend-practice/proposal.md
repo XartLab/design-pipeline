@@ -10,6 +10,7 @@ A price field can work on click and still submit twice, lose focus or move the n
 - Give the existing command routes one small, source-labelled action and check. Match ordinary symptoms and explicit skill names. Share the same exercises with Light as a section-addressable guide.
 - Include locally inferred exercises for named topics and independent cases across topics. Keep the public originals intact and keep private materials out.
 - Measure broken error references on rendered invalid fields inside the existing interaction audit.
+- Keep the existing tuning panel responsive after a rejected draft. Finish its error response before closing an oversized request and reject non-object edits.
 
 ## Impact
 

@@ -41,3 +41,17 @@ The existing interaction audit SHALL measure the integrity of explicit error ref
 
 - **WHEN** a valid field has an unmounted error target
 - **THEN** the audit does not report a failure or count it as a measured invalid state
+
+### Requirement: A rejected preview edit leaves the panel usable
+
+The existing tuning panel SHALL finish its error response for a malformed or oversized edit and keep the current draft and saved project unchanged.
+
+#### Scenario: An oversized draft is followed by another request
+
+- **WHEN** a valid 64 KiB edit is followed by a larger request
+- **THEN** the panel returns 413 once and the next state read still reports the last accepted draft
+
+#### Scenario: A JSON null reaches the editor
+
+- **WHEN** the editor receives a non-object JSON value
+- **THEN** it responds with a 400 error without waiting for the connection to close
