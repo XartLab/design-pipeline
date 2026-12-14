@@ -150,6 +150,39 @@ button.ab-quote:focus-visible{outline-offset:-1px}
 .ab-drawer{height:202px;padding:16px 12px;position:relative;background:var(--panel);border:1px solid var(--line-2)}
 .ab-sheet{position:absolute;inset:auto -1px -1px;padding:16px 4px 6px;box-shadow:0 -8px 30px #0001}
 .ab-sheet strong{display:block;font-weight:550;padding-inline:16px}
+.ab-sheet button{width:100%;border-radius:7px;min-height:32px}
+.ab-sheet button+button{margin-top:8px}
+.ab-sheet button[aria-pressed=true]{color:var(--glow);background:var(--ab-faint)}
+.ab-sheet button[aria-pressed=true]::after{content:"✓"}
+.ab-detail{width:min(100%,235px);align-content:start;justify-items:center}
+.ab-detail .ab-popup{padding:14px;gap:4px}
+.ab-detail .ab-popup strong{font-weight:500;font-size:13px;padding:0}
+.ab-detail .ab-popup span{font:600 24px var(--mono);padding:0 0 8px}
+.ab-detail .ab-popup button:hover{background:var(--fg)}
+.ab-keys-list{padding:0 6px;margin:7px 0;position:relative;display:grid;gap:8px}
+.ab-keys-list:focus-visible{outline:2px solid var(--glow);outline-offset:-2px}
+.ab-keys-list i{position:absolute;inset:0 6px auto;height:36px;border-radius:7px;border:1px solid var(--glow);border-left-width:4px;pointer-events:none}
+.ab-keys-list .ab-line{position:relative;height:36px;cursor:pointer;user-select:none}
+.ab-confirm{padding:16px}
+.ab-confirm strong{display:block;font-size:16px;text-wrap:balance}
+.ab-confirm p{color:var(--fg-2);font-size:13px;margin-top:6px;min-height:3.2em;overflow-wrap:anywhere}
+.ab-confirm>div{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:end}
+.ab-radius{width:min(100%,242px);display:grid;gap:16px;--radius:24px}
+.ab-frame{padding:var(--gap);border-radius:var(--radius);background:var(--card)}
+.after .ab-frame{box-shadow:0 0 0 1px var(--line-2),0 5px 12px #0001}
+.ab-inset{height:calc(148px - 2 * var(--gap));background:var(--ab-faint);border-radius:var(--radius);display:flex;align-items:end;gap:3%;padding:14px 9%;box-shadow:inset 0 0 0 1px var(--glow)}
+.after .ab-inset{border-radius:calc(var(--radius) - var(--gap))}
+.ab-inset i{flex:1;background:var(--glow);border-radius:2px}
+.ab-radius label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.ab-radius output{min-width:40px;font-family:var(--mono)}
+.ab-radius input{flex:1 1 88px;width:100%;min-width:0;min-height:28px;margin:0;accent-color:var(--glow)}
+.ab-swipe{width:min(100%,302px);text-align:center;display:grid;gap:12px}
+.ab-swipe>div{border-radius:14px;background:var(--ab-faint);box-shadow:0 0 0 1px var(--line-2);overflow:hidden}
+.ab-swipe button{display:grid;align-content:center;justify-items:start;gap:6px;width:100%;min-height:88px;padding:12px 16px;background:var(--card);border-radius:14px;font-size:14px;touch-action:pan-y;user-select:none;cursor:grab}
+.ab-swipe button:active{cursor:grabbing}
+.ab-swipe button span{font:500 14px var(--mono);color:var(--glow)}
+.ab-swipe button[data-state=archived]{cursor:pointer;background:var(--ab-faint)}
+.ab-stage .ab-swipe button:focus-visible{outline-offset:-3px;border-radius:14px}
 .ab-stack{display:grid;gap:8px;padding:10px}
 .ab-stack .ab-line{width:100%;border-radius:7px}
 .ab-stack .ab-line[aria-pressed=true]{color:var(--glow);background:var(--ab-faint)}
@@ -175,6 +208,12 @@ button.ab-quote:focus-visible{outline-offset:-1px}
   .ab-value strong{font-size:20px}
 }
 @container (max-width:255px){
+  .ab-detail .ab-popup,.ab-confirm{padding:10px}
+  .ab-confirm strong{font-size:14px}
+  .ab-confirm>div{display:grid;justify-content:stretch}
+  .ab-confirm>div button{min-height:32px}
+  .ab-keys-list .ab-line{padding-inline:6px;font-size:12px}
+  .ab-swipe button{padding:12px;font-size:12px}
   .ab-table :is(td,th){padding:4px 2px;font-size:12px}
   .ab-filter{padding:8px 5px}
   .ab-filter :is(select,button){padding-inline:4px;font-size:12px}
@@ -213,6 +252,7 @@ button.ab-quote:focus-visible{outline-offset:-1px}
   .ab-install::before{display:none}
   .ab-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 12px}
   .ab-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 8px}
+  .ab-cases:has(>a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
   .ab-groups a,.ab-cases a{font-size:13px;padding-inline:3px}
   .ab-intro{padding:12px;gap:8px}
   .ab-intro h2{font-size:18px}

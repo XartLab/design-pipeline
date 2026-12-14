@@ -87,7 +87,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 18);
+  assert.equal(all.size, 23);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
   await go(page, "market");
@@ -413,6 +413,179 @@ test("direct target, file, menu, interrupted drawer and upload actions keep thei
   assert.equal(await page.$(".ab-list"), null);
 });
 
+test("swipe uses distance, release velocity and cancellation, with keyboard undo", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "swipe");
+  const card = ".after .ab-swipe button";
+  const ready = async (a, b) =>
+    page.waitForFunction(
+      (a, b) => {
+        const cards = Array.from(document.querySelectorAll(".ab-swipe button"));
+        return cards.length === 2 && cards.every((c, i) => !c.getAnimations().length && c.dataset.state === (i ? b : a));
+      },
+      { timeout: 4300 },
+      a,
+      b
+    );
+  await trigger(page);
+  await ready("ready", "archived");
+  await page.click(card);
+  await ready("ready", "ready");
+  const [x, y, width] = await page.$eval(card, (el) => {
+    const rect = el.getBoundingClientRect();
+    return [rect.left + 28, rect.top + 32, rect.width];
+  });
+  await page.$eval(card, (el) =>
+    el.addEventListener("pointerdown", (e) => {
+      window.testDragPointer = e.pointerId;
+    })
+  );
+  const drag = async (distance) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + distance, y, { steps: 3 });
+  };
+  await drag(64);
+  const offsets = await page.$$eval(".ab-swipe button", (cards) =>
+    cards.map((c) => new DOMMatrixReadOnly(getComputedStyle(c).transform).m41)
+  );
+  assert.ok(
+    offsets.every((value) => Math.abs(value - 64) < 1),
+    String(offsets)
+  );
+  // A short drag held still before release has no remaining momentum.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 140)));
+  await page.mouse.up();
+  await ready("ready", "ready");
+  await drag(width * 0.6);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.deepEqual(await readings(page), ["待处理", "待处理"]);
+  await drag(width * 0.6);
+  await page.$eval(card, (el) => el.dispatchEvent(new PointerEvent("pointercancel", { pointerId: window.testDragPointer })));
+  await page.mouse.up();
+  await ready("ready", "ready");
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await drag(width * 0.55);
+  await page.mouse.up();
+  await ready("archived", "archived");
+  await page.focus(card);
+  await page.keyboard.press("Enter");
+  await ready("ready", "ready");
+  await page.keyboard.press("Space");
+  await ready("archived", "archived");
+  await page.click(".ab-secondary");
+  await ready("ready", "ready");
+
+  // Inject real pointer input on Chromium's clock so the velocity checks are independent of runner speed.
+  const cdp = await page.createCDPSession();
+  for (const [ms, expected] of [
+    [55, "archived"],
+    [0, "ready"],
+  ]) {
+    const start = await page.evaluate(() => (performance.timeOrigin + performance.now() - 120) / 1000);
+    for (const [type, dx, elapsed] of [
+      ["mousePressed", 0, 0],
+      ["mouseMoved", 65, ms],
+      ["mouseReleased", 65, ms],
+    ]) {
+      await cdp.send("Input.dispatchMouseEvent", {
+        type,
+        x: x + dx,
+        y,
+        button: "left",
+        buttons: type === "mouseReleased" ? 0 : 1,
+        clickCount: type === "mouseMoved" ? 0 : 1,
+        timestamp: start + elapsed / 1000,
+      });
+    }
+    await ready("ready", expected);
+    await page.click(".ab-secondary");
+  }
+});
+
+test("the selection tracks keys immediately and keeps the same result without motion", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "key-repeat");
+  const list = ".after [role=listbox]";
+  const selection = () =>
+    page.$$eval(".ab-keys-list", (lists) =>
+      lists.map((el) => {
+        const active = document.getElementById(el.getAttribute("aria-activedescendant"));
+        return active?.getAttribute("aria-selected") === "true" ? active.firstElementChild.textContent : null;
+      })
+    );
+  await page.focus(list);
+  await page.keyboard.press("ArrowDown");
+  assert.deepEqual(await selection(), ["BTC", "BTC"]);
+  const [a, b] = await readings(page);
+  assert.match(a, /[1-9]\d* px$/);
+  assert.match(b, / 0 px$/);
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowUp");
+  assert.deepEqual(await selection(), ["SOL", "SOL"]);
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await trigger(page);
+  await page.waitForFunction(() => document.querySelector(".after [aria-selected=true] span")?.textContent === "AVAX");
+  assert.deepEqual(await selection(), ["AVAX", "AVAX"]);
+  assert.ok((await readings(page)).every((value) => value.endsWith(" 0 px")));
+  await page.click(".before [role=option]");
+  assert.deepEqual(await selection(), ["ETH", "ETH"]);
+});
+
+test("inset geometry, reversible copy, dialog controls and drawer filters work in place", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "nested-radius");
+  await page.focus(".after input[type=range]");
+  for (const key of ["Home", "End", "ArrowLeft"]) {
+    await page.keyboard.press(key);
+    const values = await page.$$eval(".ab-frame", (panels) =>
+      panels.map((el) => {
+        const outer = getComputedStyle(el);
+        const inner = getComputedStyle(el.firstElementChild);
+        return [outer.borderTopLeftRadius, outer.paddingLeft, inner.borderTopLeftRadius].map((v) => parseFloat(v));
+      })
+    );
+    assert.equal(values[0][1], values[1][1]);
+    assert.equal(values[0][2], values[0][0]);
+    assert.equal(values[1][2] + values[1][1], values[1][0]);
+  }
+  await go(page, "confirm-copy");
+  const labels = () => page.$$eval(".ab-confirm .ab-cta", (els) => els.map((el) => el.textContent));
+  assert.deepEqual(await labels(), ["确定", "移除 ETH"]);
+  await page.click(".after .ab-confirm .ab-cta");
+  assert.deepEqual(await readings(page), ["自选 2 项", "自选 2 项"]);
+  assert.deepEqual(await labels(), ["撤销", "撤销"]);
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await readings(page), ["自选 3 项", "自选 3 项"]);
+  await trigger(page);
+  assert.deepEqual(await labels(), ["确定", "移除 BTC"]);
+  await page.click(".before .ab-confirm .ab-small");
+  assert.deepEqual(await readings(page), ["自选 3 项", "自选 3 项"]);
+  await go(page, "dialog-motion");
+  assert.deepEqual(await readings(page), ["原速 480 ms", "原速 190 ms"]);
+  await page.focus(".after .ab-popup button");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => document.activeElement.matches(".after [data-toggle]")), true);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.evaluate(() => document.activeElement.matches(".after [role=dialog] button")), true);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.$$eval(".ab-popup", (dialogs) => dialogs.every((el) => el.hidden)), true);
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await go(page, "interrupt");
+  await page.click('.after [data-filter="已收藏"]');
+  await page.keyboard.press("Escape");
+  assert.equal(await page.$$eval(".ab-sheet", (sheets) => sheets.every((el) => el.inert)), true);
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await page.$$eval(".ab-sheet [aria-pressed=true]", (nodes) => nodes.map((n) => n.textContent)), [
+    "已收藏",
+    "已收藏",
+  ]);
+});
+
 test("the guide exposes every installed command, request and linked demo through the same search", async (t) => {
   const page = await openGuide(t);
   if (!page) return;
@@ -450,12 +623,13 @@ test("the guide exposes every installed command, request and linked demo through
       assert.equal(result.command, command);
       assert.equal(result.practice.id, id, query);
     }
+    if (commands.find((entry) => entry.name === command).edit) assert.ok(demos.length, "missing example for " + invoke);
     for (const demo of demos) {
       assert.ok(!seen.has(demo), demo);
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 18);
+  assert.equal(seen.size, 23);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;
