@@ -1,9 +1,12 @@
-// Comparisons built from Vibe Design Tips (kubai-design-tips): 010 liquid glass,
-// 013 shockwave glow, 030 streaming text. Values are the tips' defaults, scaled to the stage.
-Object.assign(GuideControls, (() => {
+// Comparisons built from Vibe Design Tips (kubai-design-tips). Each one registers its row and its
+// control together with GuideTips.add(row, control); the values are the tip's defaults, scaled to the stage.
+// row = [id, label, command, title, prompt, before, after, action, keywords, why]
+const GuideTips = (() => {
   "use strict";
+  const rows = [];
   const side = (i) => (i ? "B" : "A");
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dark = () => document.documentElement.classList.contains("dark");
 
   function slider(live, label, min, max, step, value) {
     const wrap = document.createElement("label");
@@ -19,6 +22,17 @@ Object.assign(GuideControls, (() => {
     live.before(wrap);
     return wrap.querySelector("select");
   }
+
+  function add(row, control) {
+    rows.push(row);
+    GuideControls[row[0]] = control;
+  }
+  return { rows, add, slider, choice, side, still, dark };
+})();
+
+(() => {
+  "use strict";
+  const { add, slider, choice, side, still } = GuideTips;
 
   // 010. Tint, filter, edge and ink are the four declarations a surface changes.
   // Ink flips to light text when the backdrop's luminance is under 0.5.
@@ -73,7 +87,7 @@ Object.assign(GuideControls, (() => {
     const pick = choice(live, "配色", Object.entries(palettes).map(([key, [name]]) => [key, name]));
     let frame = 0;
     function halo(panel, node, start) {
-      const dark = document.documentElement.classList.contains("dark");
+      const dark = GuideTips.dark();
       const rings = palettes[pick.value][dark ? 1 : 2];
       const scale = panel.clientHeight / 800;
       const width = 110 * scale, reduced = still(), length = reduced ? 600 : 1000;
@@ -166,5 +180,7 @@ Object.assign(GuideControls, (() => {
     return () => cancelAnimationFrame(frame);
   }
 
-  return { "liquid-glass": liquidGlass, shockwave, streaming };
-})());
+  add(["liquid-glass","液态玻璃","surfaces","把悬浮播放器做成液态玻璃","给悬浮播放器做液态玻璃材质。","一层固定的白雾，换到深色画面就发灰，字也看不清。","着色来自背后的画面，边缘有厚度，字色随明暗切换。","切换背景","液态玻璃 毛玻璃 材质 liquid glass 浮层 透明 背景 kubai 010","清玻璃的颜色应该来自它背后的东西。模糊只留 2 像素，再提饱和度，画面才透得过来；边缘的高光让它读成一块有厚度的板。背景变暗时换成浅色字，而不是把字调得更不透明。边缘折射需要 Chromium 的 SVG 滤镜，这个小演示没有做。"], liquidGlass);
+  add(["shockwave","冲击波光环","effects","唤起时扫过一道冲击波光环","唤起助手时加一个冲击波光环，扫过面板后淡出。","输入框闪一下，面板其余部分没有回应。","四色光环从底部升起，先快后慢，一秒内淡出。","再次唤起","冲击波 光环 shockwave glow halo 唤起 特效 kubai 013","光环是一个圆心在面板下方的大圆，露出来的是一道上升的弧。半径开头极快、接近远端时变慢，强度在最后一段慢速里淡掉，所以它像一次扩散而不是一条扫描线。原文还有几像素的页面弯折和色散，需要把页面当作图像采样，这里只做了叠加的光环。"], shockwave);
+  add(["streaming","流式文字","motion","让流式文字匀速出现","回答的流式文字一块一块蹦出来，改成匀速出现。","到一块就显示一块，中间卡住，新字直接跳出来。","先进缓冲区，按积压匀速放出，每个字模糊淡入。","重新生成","流式 输出 打字机 逐字 streaming text blur in 回答 kubai 030","两侧收到的是同一串分块。右边把它们放进缓冲区，每帧按积压量决定放多少：积压多就稍快，始终落后约 0.4 秒，所以网络的顿挫不会变成画面的顿挫。中文按字出现，400 毫秒淡入，模糊在前 60% 就清掉，字在还没完全显出来时已经是清楚的。"], streaming);
+})();

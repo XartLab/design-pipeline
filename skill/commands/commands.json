@@ -446,7 +446,8 @@
       "ablation": "not yet",
       "counterparts": [
         "design-foundations"
-      ]
+      ],
+      "edit": "Fix only the findings the user approves, through the existing tokens. Change no copy, layout or component behaviour beyond them."
     },
     {
       "name": "type",
@@ -943,7 +944,8 @@
         "Stop and let the owner pick. To show them side by side use the direction preview: `designer-pipeline skill --reference direction-preview --section preview-surface`."
       ],
       "ablation": "not yet",
-      "counterparts": []
+      "counterparts": [],
+      "edit": "Change the layout inside the existing routes and components. Keep every destination reachable at each width and keep reading order the same as visual order."
     },
     {
       "name": "decode",
