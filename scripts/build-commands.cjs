@@ -68,11 +68,11 @@ function render(c, route) {
 }
 
 function renderPractice(routes) {
-  const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case" };
+  const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case", companion: "Vibe Design Tips, installed companion" };
   const lines = [
     "# Frontend capabilities", "",
     "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->", "",
-    "Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Inferred topics use public course titles and our own guidance. Keep project conventions and the user’s scope. Read the linked check only if needed.", "",
+    "Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Inferred topics use public course titles and our own guidance. Companion entries hand over to one whole tip of the installed kubai-design-tips skill. Keep project conventions and the user’s scope. Read the linked check only if needed.", "",
   ];
   for (const { practices } of Object.values(routes)) {
     for (const item of practices) {
@@ -132,6 +132,7 @@ function build(check) {
         if (practice?.id !== id || !anchor) throw new Error("No original heading for " + id + " example");
         row.push(anchor);
       }
+      if (basis === "companion") row.push(routes[c.name].practices.find(item => item.id === id).tip);
       return row;
     }),
   ]));

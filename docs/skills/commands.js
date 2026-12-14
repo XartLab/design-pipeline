@@ -186,7 +186,7 @@ const CommandGuide = (() => {
       terms: [...exact, item.original || "", item.when, item.purpose, item.group, ...item.requests.map(([, query]) => query)],
     };
   });
-  const levels = new Map([["public", "Emil 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"]]);
+  const levels = new Map([["public", "Emil 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"], ["companion", "Vibe Design Tips"]]);
   const install = "/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline";
   const project = "https://github.com/XartLab/design-pipeline";
   const link = (item, active) => `<a href="${item.href}"${active ? ' class="on" aria-current="page"' : ""}>${item.title}</a>`;
@@ -344,8 +344,9 @@ const CommandGuide = (() => {
             <div class="why"><h3>为什么这样改</h3><p>${demo?.why || why}</p></div>
           </section>
           <section class="requests"><h2>可以这样说</h2>
-            ${item.requests.map(([id, query, basis]) =>
+            ${item.requests.map(([id, query, basis, tip]) =>
               `<div class="cm-action" data-topic="${esc(id)}"><span><small>${levels.get(basis)}</small>${esc(query)}</span>
+              ${basis === "companion" && !tip.startsWith("notes/") ? `<a href="https://vibedesign.tips/${esc(tip)}/" target="_blank" rel="noreferrer">看演示 ↗</a>` : ""}
               <button data-copy="${item.invoke} ${esc(query)}" aria-label="复制完整指令">复制指令</button>
               <button data-copy="${esc(query)}" aria-label="仅复制需求">复制需求</button></div>`).join("")}
           </section>
