@@ -281,7 +281,7 @@ async function finishTransitions() {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-// :hover and :focus-visible forced on every control through the DevTools protocol (a real
+// :hover and :focus-visible forced on controls through the DevTools protocol (a real
 // pointer or Tab reaches one element at a time), after the resting styles were read. Each state is
 // cleared before the next, and the sum of the state checks is the row's audit.state-contrast.
 async function recordStates(page, options, assertLocalTarget) {
@@ -290,10 +290,13 @@ async function recordStates(page, options, assertLocalTarget) {
     await session.send("DOM.enable");
     await session.send("CSS.enable");
     const { root } = await session.send("DOM.getDocument", { depth: 0 });
-    const { nodeIds } = await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: CONTROL_SELECTOR });
-    const force = (classes) => Promise.all(nodeIds.map((nodeId) => session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [...classes] })));
     const rest = await page.evaluate(auditPage, options, auditPass("rest"));
     assertLocalTarget();
+    // Forcing a blocked control can change the open dialog through :has() even when
+    // the control itself is excluded from measurements. Reuse the active controls.
+    const selector = rest.modal ? Object.keys(rest.controls).join(",") : CONTROL_SELECTOR;
+    const { nodeIds } = selector ? await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector }) : { nodeIds: [] };
+    const force = (classes) => Promise.all(nodeIds.map((nodeId) => session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [...classes] })));
     const parts = [];
     for (const [state, classes] of Object.entries(STATE_PSEUDO_CLASSES)) {
       await force(classes);

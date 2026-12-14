@@ -778,7 +778,8 @@ after a fresh load, the fonts and two frames, against the codes in
 blur animated without end, and an infinite animation running off screen, and it reads the computed
 `view-transition-name` of every visible element (`audit.view-transition-names`): two visible
 elements may not share one name. After the resting audit it
-forces `:hover` and `:focus-visible` on every control (`audit.state-contrast`). It needs the bindable local page: `url` names the project's
+forces `:hover` and `:focus-visible` on controls (`audit.state-contrast`). While a native modal is open,
+it forces these states only on the active dialog's controls. It needs the bindable local page: `url` names the project's
 local `index.html`, and every asset the page loads (stylesheets, scripts, fonts, images, data) is a
 file inside the project. An `http(s)` page or a page outside the project is a contract error before
 the browser starts.

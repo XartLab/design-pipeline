@@ -3012,3 +3012,82 @@ test("error references check the active failure without exposing input or mistak
     <input aria-invalid="true">`);
   assert.equal(statusAt(idle, code), "not-applicable");
 });
+
+test("active dialog isolates its contents from inert background text, controls and ancestor clips", { skip: tools.skip }, async (t) => {
+  const style = `
+    html { overflow: hidden }
+    #outside { position: absolute; top: 1100px }
+    #host { overflow: hidden; width: 1px; height: 1px }
+    dialog { background: white; padding: 24px }
+    button { outline: none; font: inherit; padding: 10px }
+    #inside { width: 48px; white-space: nowrap; overflow: hidden }
+    #query:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px }`;
+  const body = `
+    <button id="background">Behind</button><p id="outside">Off screen</p>
+    <div id="host" inert>
+      <dialog id="search">
+        <input id="query" autofocus><button id="missing">Search</button>
+        <div inert><button id="disabled">Temporarily disabled</button></div>
+        <div id="inside">Really clipped words</div>
+      </dialog>
+    </div>`;
+  const result = await measure(t, "active-dialog", [reviewProbe], { html: page(style, body + '<script>document.getElementById("search").showModal()</script>') });
+  const selectors = code => findingsOf(result, code).map(finding => finding.selector);
+  assert.deepEqual(selectors("audit.content-clipping"), ["#inside"]);
+  assert.deepEqual(selectors("audit.state-contrast"), ["#missing"]);
+  const check = result.probes[0].coverage[0].checks.find(item => item.code === "audit.state-contrast");
+  assert.deepEqual(check.notMeasured.map(item => item.selector), ["#query"]);
+  assert.match(check.notMeasured[0].actual, /already focused/);
+  const ordinary = await measure(t, "ordinary-dialog", [reviewProbe], {
+    html: page(style, '<dialog open aria-modal="true">Notice</dialog><button id="background">Behind</button><p id="outside">Off screen</p>'),
+  });
+  assert.ok(findingsOf(ordinary, "audit.state-contrast").some(item => item.selector === "#background"));
+  assert.ok(findingsOf(ordinary, "audit.content-clipping").some(item => item.selector === "#outside"));
+});
+
+test("the active dialog receives the state pass even when it precedes the blocked dialog", { skip: tools.skip }, async (t) => {
+  const html = page(`
+    button { font: inherit; padding: 12px; outline: none }
+    #ok:focus-visible { outline: 2px solid #1d4ed8 }
+    body:has(#blocked:focus-visible) #ok { outline: none }
+    body:has(#blocked:hover) #ok { color: #fff; background: #fff }`, `
+    <dialog id="front"><input autofocus><button id="ok">Keep</button></dialog>
+    <dialog id="back"><button id="blocked">Behind</button></dialog>
+    <script>
+      document.getElementById("back").showModal();
+      document.getElementById("front").showModal();
+    </script>`);
+  const result = await measure(t, "stacked-modals", [reviewProbe], { html });
+  assert.deepEqual(findingsOf(result, "audit.state-contrast"), []);
+  assert.equal(statusAt(result, "audit.state-contrast"), "passed");
+});
+
+test("already focused inputs still fail for absent and faint indicators without running blur handlers", { skip: tools.skip }, async (t) => {
+  const inspect = async (name, indicator) => {
+    const result = await measure(t, name, [reviewProbe], {
+      html: page(`#field { outline:none } #field:focus-visible { ${indicator} }`, '<input autofocus id="field" onblur="this.remove()">'),
+    });
+    return { check: result.probes[0].coverage[0].checks.find(item => item.code === "audit.state-contrast"), actual: findingsOf(result, "audit.state-contrast")[0]?.actual };
+  };
+  const bare = await inspect("focused-bare", "box-shadow: 0 3px 6px #222");
+  assert.match(bare.actual, /no outline/);
+  const faint = await inspect("focused-faint", "outline: 2px solid #e4e4e7");
+  assert.match(faint.actual, /outline 1\.26:1/);
+  const { check: ring } = await inspect("focused-shadow", "box-shadow: 0 0 0 3px #1e3a8a");
+  assert.equal(ring.status, "passed");
+  assert.equal(ring.notMeasured[0].selector, "#field");
+  assert.match(ring.notMeasured[0].actual, /already focused/);
+});
+
+test("clipped paint does not obscure adjacent text while the visible part still counts", { skip: tools.skip }, async (t) => {
+  const style = `
+    section { position: relative; height: 60px }
+    .window { width: 72px; height: 42px; overflow: hidden }
+    .paint { width: 300px; height: 36px; background: #ffe600 }
+    span { position: absolute; left: 115px; top: 4px }
+    #covered { left: 8px }`;
+  const result = await measure(t, "clipped-paint", [reviewProbe], { html: page(style, `
+    <section><div class="window"><div class="paint"></div></div><span id="clear">Clear text</span></section>
+    <section><div class="window"><div class="paint"></div></div><span id="covered">Overlapping text</span></section>`) });
+  assert.deepEqual(findingsOf(result, "audit.text-contrast").map(item => item.selector), ["#covered"]);
+});

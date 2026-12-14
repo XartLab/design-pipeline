@@ -244,6 +244,22 @@ async function auditPage(options, pass) {
   });
 
   // ---- visibility (lintapple src/visibility.js): a semantic group can be visible without a box
+  // showModal() blocks the document outside the top dialog. An ordinary open dialog
+  // or an ARIA declaration alone does not. A modal escapes its host's inertness and clips.
+  const activeDialog = () => {
+    const selector = "dialog[open]:modal";
+    const dialogs = document.querySelectorAll(selector);
+    if (dialogs.length < 2) return dialogs[0] ?? null;
+    // Stacking order may differ from DOM order. The top dialog owns focus or its backdrop takes hits.
+    return document.activeElement?.closest(selector) ?? document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest(selector);
+  };
+  const modal = activeDialog();
+  const paintParent = (node) => node === modal ? null : node.parentElement;
+  const inactive = (el) => {
+    if (modal && !modal.contains(el)) return true;
+    const inert = el.closest("[inert]");
+    return Boolean(inert && (!modal || modal.contains(inert)));
+  };
   const generatedText = (el) => ["::before", "::after"].flatMap((pseudo) => {
     const style = getComputedStyle(el, pseudo);
     const literal = style.content.match(/^"((?:[^"\\]|\\.)*)"/)?.[1];
@@ -252,12 +268,12 @@ async function auditPage(options, pass) {
     return [{ pseudo, style }];
   });
   const rendered = (el) => {
-    if (!el?.isConnected || el.closest("[inert]")) return false;
+    if (!el?.isConnected || inactive(el)) return false;
     const bounds = rectOf(el);
     if (el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && bounds.width > 0 && bounds.height > 0) return true;
     // Boxless elements can paint text. Opacity applies only to ancestor boxes.
     if (!generatedText(el).length && (styleOf(el).visibility !== "visible" || !textRectsOf(el).length)) return false;
-    for (let node = el; node; node = node.parentElement) {
+    for (let node = el; node; node = paintParent(node)) {
       const style = styleOf(node);
       if (style.display === "none" || style.contentVisibility === "hidden" || (style.display !== "contents" && parseFloat(style.opacity) === 0)) return false;
     }
@@ -278,7 +294,7 @@ async function auditPage(options, pass) {
     const box = rectOf(el);
     return box.width <= 1 && box.height <= 1 && (/^(hidden|clip)$/.test(style.overflowX) || /^(hidden|clip)$/.test(style.overflowY));
   };
-  const concealed = cache((el) => (el && el !== root ? clipsAway(el) || concealed(el.parentElement) : false));
+  const concealed = cache((el) => (el && el !== root ? clipsAway(el) || concealed(paintParent(el)) : false));
   // Guard: content parked in the negative scroll area (left: -9999px, a drawer translated out to
   // the left or above) can never be scrolled into view, so it is hidden, not overflowing.
   const offscreen = (el) => {
@@ -437,7 +453,7 @@ async function auditPage(options, pass) {
     const ancestors = [];
     let containingBlock = null;
     let overlay = false;
-    for (let node = el; node; node = node.parentElement) {
+    for (let node = el; node; node = paintParent(node)) {
       overlay ||= styleOf(node).position === "fixed" || node.matches(OVERLAY);
       // Overflow below an absolute box's containing block cannot clip that box.
       if (containingBlock && node !== containingBlock) continue;
@@ -603,7 +619,7 @@ async function auditPage(options, pass) {
   // Opacity, filters and blending on the text's element or any ancestor composite the text and the
   // background under it with whatever lies behind both, so no ratio of the two holds.
   const groupEffect = (el) => {
-    for (let node = el; node; node = node.parentElement) {
+    for (let node = el; node; node = paintParent(node)) {
       const style = styleOf(node);
       if (style.display === "contents") continue;
       if (parseFloat(style.opacity) < 1) return `${selectorOf(node)} is translucent (opacity ${style.opacity})`;
@@ -615,7 +631,7 @@ async function auditPage(options, pass) {
   const resolveBackground = (el, rects) => {
     const effect = groupEffect(el);
     if (effect) return { reason: effect };
-    for (let node = el; node; node = node.parentElement) {
+    for (let node = el; node; node = paintParent(node)) {
       const style = styleOf(node);
       const boxless = style.display === "contents";
       if (style.backgroundClip === "text" || style.webkitBackgroundClip === "text") return { reason: `${selectorOf(node)} paints its background through the text (background-clip: text)` };
@@ -649,10 +665,14 @@ async function auditPage(options, pass) {
   // text placed on its own fill sits in its element's stacking order, so the element's painted
   // descendants count as well, and hit testing, where the pseudo-element answers as its element,
   // decides which side of the text they paint.
+  const paintBounds = cache((el) => clippedRect(rectOf(el), contextFor(el).clips, el, false));
   const overlappingPaint = (el, rects, provider, generated = false) => {
     for (const other of painters) {
       if (other === el || other.contains(el) || (!generated && el.contains(other))) continue;
-      const box = rectOf(other);
+      // Compute ancestor clips only for possible hits. A cropped sibling cannot cover its neighbor.
+      const bounds = rectOf(other);
+      if (!rects.some((rect) => intersects(rect, bounds))) continue;
+      const box = paintBounds(other);
       const hit = rects.find((rect) => intersects(rect, box));
       if (!hit) continue;
       if (generated || !provider.contains(other)) {
@@ -748,7 +768,7 @@ async function auditPage(options, pass) {
   // The text color expression the contrast loop reads, so a state is compared like the rest.
   const textColorOf = (el, style) => (el instanceof SVGElement ? style.fill : style.webkitTextFillColor || style.color);
   const transformedBy = (el) => {
-    for (let node = el; node && node !== root; node = node.parentElement) {
+    for (let node = el; node && node !== root; node = paintParent(node)) {
       const style = styleOf(node);
       if (["transform", "translate", "rotate", "scale"].some((property) => style[property] !== "none")) return node;
     }
@@ -758,7 +778,7 @@ async function auditPage(options, pass) {
   // transform that moves it off the page, out of its clipping ancestor or down to zero size. Display
   // none is not reported: removing an element is a deliberate change, not a lost end state.
   const hiddenBy = (el, rects) => {
-    for (let node = el; node && node !== root; node = node.parentElement) {
+    for (let node = el; node && node !== root; node = paintParent(node)) {
       const style = styleOf(node);
       if (style.display !== "contents" && parseFloat(style.opacity) === 0) return { cause: node, reason: `opacity 0 on ${selectorOf(node)}` };
     }
@@ -802,7 +822,7 @@ async function auditPage(options, pass) {
   if (pass.kind === "reduced-motion") {
     const hidden = [];
     for (const el of everything) {
-      if (decorative(el) || concealed(el)) continue;
+      if (inactive(el) || decorative(el) || concealed(el)) continue;
       const rects = contentRects(el);
       if (!rects.length) continue;
       const why = hiddenBy(el, rects);
@@ -840,7 +860,7 @@ async function auditPage(options, pass) {
     // state that only lifts, scales, filters or fades a control leaves this key as it was.
     const textKey = (el) => {
       const backgrounds = [];
-      for (let node = el; node; node = node.parentElement) backgrounds.push(styleOf(node).backgroundColor);
+      for (let node = el; node; node = paintParent(node)) backgrounds.push(styleOf(node).backgroundColor);
       return `${textColorOf(el, styleOf(el))}|${backgrounds.join("|")}`;
     };
     const SIDES = ["Top", "Right", "Bottom", "Left"];
@@ -857,7 +877,8 @@ async function auditPage(options, pass) {
     if (pass.kind === "rest") {
       return {
         viewport, contractErrors: [],
-        controls: Object.fromEntries(controlsInState.map((control) => [selectorOf(control), focusStyle(control)])),
+        modal: Boolean(modal),
+        controls: Object.fromEntries(controlsInState.map((control) => [selectorOf(control), { ...focusStyle(control), focusVisible: control.matches(":focus-visible") }])),
         texts: Object.fromEntries(texts.map((el) => [selectorOf(el), textKey(el)])),
       };
     }
@@ -897,23 +918,27 @@ async function auditPage(options, pass) {
           const shown = color.a < 1 ? { r: color.r * color.a + background.color.r * (1 - color.a), g: color.g * color.a + background.color.g * (1 - color.a), b: color.b * color.a + background.color.b * (1 - color.a), a: 1 } : color;
           return results.push({ kind, ratio: contrastRatio(shown, background.color), detail: `${hex(shown)} on ${hex(background.color)}` });
         };
-        if (now.outlineStyle !== "none" && parseFloat(now.outlineWidth) > 0 && now.outline !== before?.outline) {
-          // The browser's own ring (outline-style: auto) is drawn in two tones so it shows on any background.
-          if (now.outlineStyle === "auto") results.push({ kind: "outline", ratio: Infinity, detail: "the browser focus ring (outline-style: auto)" });
-          else {
-            const reach = parseFloat(now.outlineOffset) + parseFloat(now.outlineWidth);
-            against("outline", now.outlineColor, reach <= 0 ? own() : behind(reach));
+        const measureRings = (existing) => {
+          if (now.outlineStyle !== "none" && parseFloat(now.outlineWidth) > 0 && (existing || now.outline !== before?.outline)) {
+            // The browser's own ring (outline-style: auto) is drawn in two tones so it shows on any background.
+            if (now.outlineStyle === "auto") results.push({ kind: "outline", ratio: Infinity, detail: "the browser focus ring (outline-style: auto)" });
+            else {
+              const reach = parseFloat(now.outlineOffset) + parseFloat(now.outlineWidth);
+              against("outline", now.outlineColor, reach <= 0 ? own() : behind(reach));
+            }
           }
-        }
-        const restLayers = shadowLayers(before?.boxShadow ?? "none");
-        for (const layer of shadowLayers(now.boxShadow)) {
-          if (restLayers.includes(layer)) continue;
-          const color = layer.match(/[a-z-]+\([^)]*\)|#[\da-f]{3,8}\b/i)?.[0];
-          const [x = 0, y = 0, blur = 0, spread = 0] = (layer.replace(color || "", "").match(/-?[\d.]+px/g) || []).map(parseFloat);
-          const reach = Math.max(Math.abs(x), Math.abs(y), Math.max(0, blur) + Math.max(0, spread));
-          if (!color || reach < 1) continue;
-          against("ring (box-shadow)", color, /\binset\b/.test(layer) ? own() : behind(reach));
-        }
+          const restLayers = shadowLayers(before?.boxShadow ?? "none");
+          for (const layer of shadowLayers(now.boxShadow)) {
+            if (!existing && restLayers.includes(layer)) continue;
+            const color = layer.match(/[a-z-]+\([^)]*\)|#[\da-f]{3,8}\b/i)?.[0];
+            const [x = 0, y = 0, blur = 0, spread = 0] = (layer.replace(color || "", "").match(/-?[\d.]+px/g) || []).map(parseFloat);
+            const reach = Math.max(Math.abs(x), Math.abs(y), Math.max(0, blur) + Math.max(0, spread));
+            if (!color || reach < 1) continue;
+            if (existing && (x || y || blur || spread < 1)) continue; // An unchanged drop shadow is not ring evidence.
+            against("ring (box-shadow)", color, /\binset\b/.test(layer) ? own() : behind(reach));
+          }
+        };
+        measureRings(false);
         now.borders.forEach((border, index) => {
           const was = before?.borders[index];
           if (["none", "hidden"].includes(border.style) || !(parseFloat(border.width) > 0) || (was && was.color === border.color && was.width === border.width && was.style === border.style)) return;
@@ -925,8 +950,15 @@ async function auditPage(options, pass) {
           if (!was || !is || was.a < 1 || is.a < 1) results.push({ kind: "background change", reason: `the background changes between translucent or unreadable colors (${before.background} to ${now.background})` });
           else results.push({ kind: "background change", ratio: contrastRatio(is, was), detail: `${hex(is)} against the resting ${hex(was)}` });
         }
+        // An autofocus field can already match :focus-visible at rest. Blurring it can
+        // submit a form or close a dialog, so report the missing baseline explicitly.
+        const alreadyFocused = before?.focusVisible && !results.length;
+        if (alreadyFocused) measureRings(true);
         const measured = results.filter((result) => typeof result.ratio === "number");
-        if (measured.some((result) => result.ratio >= need)) continue;
+        if (measured.some((result) => result.ratio >= need)) {
+          if (alreadyFocused) notMeasured("audit.state-contrast", control, "the control was already focused with a visible ring, so its unfocused style could not be compared");
+          continue;
+        }
         const unsure = results.filter((result) => result.reason);
         if (!results.length) failed("audit.state-contrast", control, { expected, actual: "no outline, ring, border or background change in :focus-visible", message: "the control shows no visible focus indicator", fix: FIX.focusMissing });
         else if (unsure.length) notMeasured("audit.state-contrast", control, `focus indicator not measurable: ${unsure.map((result) => `${result.kind}: ${result.reason}`).join("; ")}`);
