@@ -9,6 +9,13 @@ One component, motion, shot or fix, built and measured in the browser.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Start with one existing primitive or a small component for a distinct responsibility. Connect its event to a real caller and verify the next user action there.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: The change, plus measured checks reported separately from the owner's visual acceptance.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

@@ -12,6 +12,21 @@ test("generated command files match commands.json", () => {
   assert.deepEqual(build(true), []);
 });
 
+test("focused edits keep the caller check separate from an explicitly requested full procedure", () => {
+  for (const command of commands) {
+    if (command.status === "planned") continue;
+    const text = fs.readFileSync(path.join(dir, command.name + ".md"), "utf8");
+    if (!command.edit) {
+      assert.ok(!text.includes("## Focused edit"), command.name);
+      continue;
+    }
+    const [local, full] = text.split("## Full procedure");
+    assert.ok(local.includes(command.edit) && local.includes("test it in the caller"), command.name);
+    assert.ok(local.includes("review alone stays read-only"), command.name);
+    assert.ok(full.includes(command.output) && command.steps.every(step => full.includes(step)), command.name);
+  }
+});
+
 test("every command has a unique kebab-case name, a summary, an output and a kind; built ones have steps", () => {
   const names = new Set();
   for (const c of commands) {

@@ -9,6 +9,13 @@ Surfaces and depth: layers, borders, shadows, radii and how they nest.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Use the current surface tokens. Check the affected layer over both a quiet and a dense background and preserve legibility and focus indication.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A layer map (ground, panel, raised, well, overlay) with each surface's fill, edge, shadow and radius; measured nesting, radius, neutral and layer-contrast findings with fixes; judged elevation notes apart.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.
