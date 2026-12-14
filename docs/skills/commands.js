@@ -368,5 +368,5 @@ const CommandGuide = (() => {
     </article>`;
     if (demo) Frontend.show(view.querySelector("#frontend"), demo, esc);
   }
-  return { has: hash => hash === "commands" || byHash.has(hash), search, render, sidebar, overview };
+  return { has: hash => hash === "commands" || byHash.has(hash), search, render, sidebar, overview, skill: name => byName.get(name) };
 })();

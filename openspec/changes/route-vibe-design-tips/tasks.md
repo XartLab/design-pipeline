@@ -29,3 +29,4 @@
 - [x] 4.7 A comparison rebuilt from a reference the user picked (keshav's storage scanner) sits beside the tips as `storage-scan`.
 - [x] 4.8 `scripts/fetch-tip-demos.cjs` copies each tip's own demo page to the machine (git-ignored); a tip page shows it above our comparison when it is there.
 - [x] 4.9 The guide loads the tool's rule functions as `GuideRules` (generated); 14 comparisons call them for inner radius, tilt, curvature, hover delays and safe zone, ripple, book fan, list stagger, overlay, feedback, wait and control choice, and menu and tooltip placement.
+- [x] 4.10 A tip page uses the skill page's template (when to use, what it changes, prompt folded, requests, notes column); the original demo and our comparison are two views of one card.

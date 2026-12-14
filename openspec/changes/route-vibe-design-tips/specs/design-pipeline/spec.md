@@ -41,14 +41,23 @@ The command guide SHALL have a Vibe Design Tips section with one page per compan
 - **WHEN** the git-ignored prompt file written by `scripts/build-tip-pages.cjs` is absent
 - **THEN** the page shows the tip's section headings and where the text is installed, and no tip text is read from the repository
 
+### Requirement: A tip page uses the skill page's template
+
+A tip page SHALL have the sections and the notes column of a skill page: when to use it, what it changes, the prompt folded behind one row, the requests, and beside them the command, the skill that owns it with related tips, and the sources.
+
+#### Scenario: Reading a tip after a skill
+
+- **WHEN** a reader goes from a skill page to a tip page
+- **THEN** the headings, the column widths and the notes column are in the same places, and the prompt opens only when asked
+
 ### Requirement: A tip page shows the author's own demo when it is on the machine
 
-`scripts/fetch-tip-demos.cjs` SHALL copy each numbered tip's demo page and the files it loads from vibedesign.tips into git-ignored paths. A tip page SHALL show that copy above the comparison when it is present, and SHALL read nothing of it from the repository.
+`scripts/fetch-tip-demos.cjs` SHALL copy each numbered tip's demo page and the files it loads from vibedesign.tips into git-ignored paths. A tip page SHALL show that copy as the first view of the comparison card when it is present, with the comparison one tab away and only the view on screen loaded, and SHALL read nothing of it from the repository.
 
 #### Scenario: The demos were fetched
 
 - **WHEN** the reader opens a tip whose demo copy is on the machine
-- **THEN** the original demo plays at the top of the page, followed by the comparison, the prompt and the request
+- **THEN** the card opens on the original demo, the comparison is one tab away, and the choice holds on the next tip
 
 #### Scenario: A fresh checkout
 

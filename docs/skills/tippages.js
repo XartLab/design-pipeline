@@ -1,4 +1,5 @@
-// One page per Vibe Design Tip: the effect playing by itself, then its whole prompt.
+// One page per Vibe Design Tip, on the same template as a skill page: when to use it, what it changes
+// (the effect playing by itself), its prompt folded, how to ask for it, and the notes column.
 // TipIndex (tips.generated.js) holds names and headings; the full text comes from tip-prompts.local.js,
 // which exists only where kubai-design-tips is installed and scripts/build-tip-pages.cjs has run.
 // tip-demos.local.js (scripts/fetch-tip-demos.cjs) lists the tips whose own demo page is on this machine.
@@ -50,26 +51,39 @@ const TipPages = (() => {
     view.querySelector(".tip-index").classList.add("tip-live");
   }
 
+  // The whole prompt stays folded, as on the tips' own site: a row to copy it, the text one click away.
   function fill(box, tip, esc) {
-    const text = window.TipPrompts?.[tip.tip];
+    const text = window.TipPrompts?.[tip.tip], size = `${tip.words} 词 · ${tip.sections.length} 节`;
     box.innerHTML = text
-      ? `<div class="tip-prompt-head"><h2>提示词</h2><span>${tip.words} 词 · ${tip.sections.length} 节</span><button type="button" class="tip-copy" aria-label="复制整段提示词">复制提示词</button></div>
-        <pre class="tip-prompt-text" tabindex="0" lang="en">${esc(text)}</pre>`
-      : `<div class="tip-prompt-head"><h2>提示词</h2><span>${tip.words} 词 · ${tip.sections.length} 节</span></div>
+      ? `<div class="tip-prompt-head"><h2>提示词</h2><button type="button" class="tip-copy" aria-label="复制整段提示词">复制提示词</button></div>
+        <details class="tip-fold"><summary><b>整段提示词</b><span>${size}</span></summary><pre class="tip-prompt-text" tabindex="0" lang="en">${esc(text)}</pre></details>`
+      : `<div class="tip-prompt-head"><h2>提示词</h2></div><details class="tip-fold"><summary><b>这段提示词讲什么</b><span>${size}</span></summary>
         <ol class="tip-outline" lang="en">${tip.sections.map((section) => `<li>${esc(section)}</li>`).join("")}</ol>
-        <p class="tip-note">全文在已安装的 kubai-design-tips 里：<code>${file(tip)}</code>。装好后运行 <code>node scripts/build-tip-pages.cjs</code>，这里就直接显示整段提示词。</p>`;
+        <p class="tip-note">全文在已安装的 kubai-design-tips 里：<code>${file(tip)}</code>。装好后运行 <code>node scripts/build-tip-pages.cjs</code>，这里就直接显示整段提示词。</p></details>`;
     const copy = box.querySelector(".tip-copy");
     if (copy) copy.dataset.copy = text;
   }
 
-  // The tip's own demo page, as its author built it. It plays by itself.
-  function original(box, tip) {
-    const demo = window.TipDemos?.[tip.tip];
-    box.hidden = !demo;
-    box.innerHTML = demo
-      ? `<h2>原作演示</h2><iframe class="tip-frame" src="${demo.src}" title="${tip.name} 原作演示" style="aspect-ratio:${demo.ratio}"></iframe>
-        <p class="tip-note">来自 <a href="${tip.demo}" target="_blank" rel="noreferrer">vibedesign.tips ↗</a> 的原页面，保存在本机。</p>`
-      : "";
+  // One card, two views, like a skill page's examples: the author's own demo page (where it is on this
+  // machine) and our comparison. Only the view on screen is loaded, so only one of them ever plays.
+  let prefer = "original";
+  function views(view, tip, esc, pick) {
+    const own = window.TipDemos?.[tip.tip], ours = demoOf(tip);
+    const which = own && ours ? pick || prefer : own ? "original" : "ours";
+    const tabs = view.querySelector(".tip-views"), frame = view.querySelector(".tip-original"), box = view.querySelector("#frontend");
+    tabs.hidden = !(own && ours);
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab.dataset.view === which));
+    frame.hidden = which !== "original";
+    box.hidden = which !== "ours";
+    if (which === "original") {
+      Frontend.stop();
+      box.replaceChildren();
+      if (!frame.firstChild) frame.innerHTML = `<iframe class="tip-frame" src="${own.src}" title="${tip.name} 原作演示"></iframe>`;
+    } else {
+      frame.replaceChildren();
+      if (ours && !box.firstChild) Frontend.show(box, ours, esc);
+      else if (!ours) box.innerHTML = `<p class="tip-note">这一条的演示还没有做。</p>`;
+    }
   }
 
   function page(view, tip, esc) {
@@ -77,28 +91,46 @@ const TipPages = (() => {
     const category = categories.find(([key]) => key === tip.category)[1];
     const turn = (other, text) => (other ? `<a href="#frontend/${other.id}"><span>${text}</span><b>${other.zh}</b></a>` : "<span></span>");
     const request = demo ? demo.invoke + " " + demo.prompt : "";
+    const call = `用 kubai-design-tips 的 ${tip.number || tip.name} ${tip.zh}`;
+    const skill = demo && CommandGuide.skill(demo.command);
+    const near = TipIndex.filter((other) => other.category === tip.category && other !== tip).slice(0, 2);
     view.innerHTML = `<article class="capability tip-page">
       <header class="skill-intro">
         <div class="crumb"><a href="#tips">Vibe Design Tips</a><span>/</span>${category}</div>
         <h1><small class="tip-no">${number(tip)}</small> ${tip.zh} <span lang="en">${tip.name}</span></h1>
         ${demo ? `<p>${demo.title}。${demo.after}</p>` : ""}
       </header>
-      <section class="tip-original" hidden></section>
-      <section class="skill-effect">
-        ${demo ? `<h2 class="tip-ours">用在我们的界面上</h2>` : ""}
-        ${demo ? `<div id="frontend"></div><div class="why"><h3>为什么这样改</h3><p>${demo.why}</p></div>` : `<p class="tip-note">这一条的演示还没有做。</p>`}
-      </section>
-      <section class="tip-prompt"></section>
-      <section class="requests tip-use"><h2>在 Claude Code 里用</h2>
-        ${demo ? `<div class="cm-action"><span><small>命令</small><code>${demo.invoke}</code> ${esc(demo.prompt)}</span><button data-copy="${esc(request)}" aria-label="复制完整指令">复制指令</button></div>` : ""}
-        <div class="cm-action"><span><small>点名</small>用 kubai-design-tips 的 ${number(tip) === "Note" ? tip.name : tip.number} ${esc(tip.zh)}</span><button data-copy="用 kubai-design-tips 的 ${tip.number || tip.name} ${esc(tip.zh)}" aria-label="复制点名这一条的说法">复制</button></div>
-        <p class="tip-note">两种说法都会让 Claude 读完整段提示词再动手：先看你的产品，问清要改哪里，只改你同意的部分。${tip.demo ? `原始演示：<a href="${tip.demo}" target="_blank" rel="noreferrer">vibedesign.tips ↗</a>` : ""}</p>
-      </section>
+      <div class="skill-layout">
+        <div class="skill-content">
+          ${demo ? `<section class="skill-when"><h2>什么时候用</h2><p>${demo.before}</p></section>` : ""}
+          <section class="skill-effect">
+            <h2>它改了什么</h2>
+            <nav class="cm-demos tip-views" aria-label="查看演示" hidden><button type="button" data-view="original">原作演示</button><button type="button" data-view="ours">用在我们的界面上</button></nav>
+            <div class="tip-original" hidden></div>
+            <div id="frontend"></div>
+            ${demo ? `<div class="why"><h3>为什么这样改</h3><p>${demo.why}</p></div>` : ""}
+          </section>
+          <section class="tip-prompt"></section>
+          <section class="requests"><h2>可以这样说</h2>
+            ${demo ? `<div class="cm-action"><span><small>命令</small>${esc(demo.prompt)}</span><button data-copy="${esc(request)}" aria-label="复制完整指令">复制指令</button><button data-copy="${esc(demo.prompt)}" aria-label="仅复制需求">复制需求</button></div>` : ""}
+            <div class="cm-action"><span><small>点名</small>${esc(call)}</span><button data-copy="${esc(call)}" aria-label="复制点名这一条的说法">复制</button></div>
+          </section>
+        </div>
+        <aside class="skill-notes">
+          ${demo ? `<section><h2>Claude Code 命令</h2><div class="cm-action"><code>${demo.invoke}</code><button data-copy="${demo.invoke}" aria-label="复制命令">${svg("copy", 1.7)}</button></div></section>` : ""}
+          <section><h2>搭配使用</h2>${skill ? `<a href="${skill.href}"><b>${skill.title}</b><span>${skill.purpose}</span></a>` : ""}${near.map((other) =>
+            `<a href="#frontend/${other.id}"><b>${other.zh}</b><span>${number(other)} · ${other.name}</span></a>`).join("")}</section>
+          <section class="sources"><h2>来源与说明</h2>${tip.demo ? `<a href="${tip.demo}" target="_blank" rel="noreferrer">vibedesign.tips 原页 ↗</a>` : ""}<a href="#tips">全部 ${TipIndex.length} 条</a></section>
+        </aside>
+      </div>
       <nav class="pager" aria-label="Tips 翻页">${turn(TipIndex[at - 1], "← 上一条")}${turn(TipIndex[at + 1], "下一条 →")}</nav>
     </article>`;
+    view.querySelector(".tip-views").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-view]");
+      if (tab) views(view, tip, esc, (prefer = tab.dataset.view));
+    });
     fill(view.querySelector(".tip-prompt"), tip, esc);
-    original(view.querySelector(".tip-original"), tip);
-    if (demo) Frontend.show(view.querySelector("#frontend"), demo, esc);
+    views(view, tip, esc);
   }
 
   let shown, current;
@@ -113,8 +145,7 @@ const TipPages = (() => {
     if (box) fill(box, shown.tip, shown.esc);
   });
   addEventListener("tip-demos", () => {
-    const box = shown?.view.querySelector(".tip-original");
-    if (box) original(box, shown.tip);
+    if (shown?.view.querySelector(".tip-views")) views(shown.view, shown.tip, shown.esc);
     else if (current) previews(current);
   });
   return { has, render, byId };

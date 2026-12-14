@@ -889,6 +889,13 @@ test("every Vibe Design Tip has a page with its comparison, its prompt and a req
       document.querySelectorAll(".tip-outline li, .tip-prompt-text").length,
     ]);
     assert.ok(outline, id + " shows neither its prompt nor its headings");
+    // A tip page is laid out like a skill page: the same sections and the same notes column.
+    const [template, skill] = await page.evaluate(() => [
+      [".skill-layout > .skill-content > .skill-when p", ".skill-effect > #frontend", ".tip-prompt details:not([open])", ".requests .cm-action [data-copy]", ".skill-notes .cm-action code", ".skill-notes .sources a"].filter((selector) => !document.querySelector(selector)),
+      document.querySelector(".skill-notes section:nth-of-type(2) a")?.hash,
+    ]);
+    assert.deepEqual(template, [], id + " is missing parts of the skill page template");
+    assert.match(skill, /^#skills\//, id + " does not link the skill that owns its command");
     for (const query of [request, title, request.slice(invoke.length).trim()]) {
       const routed = routeCommand({ catalog, query });
       assert.equal(routed.invoke, invoke, query);
