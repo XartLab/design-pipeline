@@ -116,7 +116,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 28);
+  assert.equal(all.size, 29);
   assert.equal(sources.size, originals.length);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
@@ -828,7 +828,7 @@ test("the guide exposes every installed command, request and linked demo through
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 28);
+  assert.equal(seen.size, 29);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;

@@ -64,7 +64,7 @@ const GuideTips = (() => {
     let wall = 0;
     stages.forEach((stage, i) => {
       stage.innerHTML = `<div class="tip-wall"><div class="tip-player ${i ? "tip-glass" : "tip-frost"}" role="group" aria-label="${side(i)} 播放器">
-        <b>夜航 · 第 3 章</b><small>正在播放 · 12:40 / 38:05</small><span class="tip-progress"><i></i></span>
+        <b>有声书 · 第 3 章</b><small>正在播放 · 12:40 / 38:05</small><span class="tip-progress"><i></i></span>
         <span class="tip-keys"><button type="button" aria-label="${side(i)} 上一章">‹</button><button type="button" aria-label="${side(i)} 暂停">Ⅱ</button><button type="button" aria-label="${side(i)} 下一章">›</button></span>
       </div></div>`;
     });

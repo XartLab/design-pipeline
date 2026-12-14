@@ -355,9 +355,9 @@
     const layers = `<span class="tm-art"></span><span class="tm-foil"></span>`, top = `<span class="tm-glare"></span><span class="tm-rim"></span>`;
     stages.forEach((stage, i) => {
       stage.innerHTML = `<div class="tm-holo-scene ${i ? "" : "tm-holo-plain"}"><i class="tm-holo-shadow" aria-hidden="true"></i>
-        <button type="button" class="tm-holo" data-finish="prism" aria-pressed="false" aria-label="${side(i)} 夜航会员卡，按下翻到背面">
+        <button type="button" class="tm-holo" data-finish="prism" aria-pressed="false" aria-label="${side(i)} 会员卡，按下翻到背面">
           <span class="tm-face tm-front">${layers}<span class="tm-win" aria-hidden="true"><i data-d="90"></i><i data-d="50"></i><i data-d="34"></i><i data-d="20"></i><i data-d="-12"></i></span>
-            <span class="tm-print"><b>夜航 · 会员</b><em>林澈</em><small>黑金 · No. 0218</small><i class="tm-seal"></i></span>${top}</span>
+            <span class="tm-print"><b>会员卡</b><em>林澈</em><small>黑金 · No. 0218</small><i class="tm-seal"></i></span>${top}</span>
           <span class="tm-edges" aria-hidden="true">${"<i></i>".repeat(5)}</span>
           <span class="tm-face tm-back">${layers}<span class="tm-print"><b>会员权益</b><small>每月 2 张贵宾厅券</small><small>里程 1.5 倍累积</small><small>有效期至 2027 / 06</small>
             <svg viewBox="0 0 9 9" aria-hidden="true">${code}</svg><small>出示此码核验</small></span>${top}</span>
@@ -498,7 +498,7 @@
       ["域扭曲 + 噪声溶解", "warp", 4], ["光带 + 自上而下", "band", 5], ["正弦等离子 + 干涉擦除", "plasma", 6]];
     const LOAD = 2300, ease = bezier(0.16, 1, 0.3, 1);
     stages.forEach((stage, i) => {
-      stage.innerHTML = `<div class="ab-app tm-gen"><div class="ab-bar"><b>海报生成</b><small>夜航 · 封面</small></div>
+      stage.innerHTML = `<div class="ab-app tm-gen"><div class="ab-bar"><b>海报生成</b><small>封面</small></div>
         <p class="tm-status"><span></span><i aria-hidden="true"><b></b></i></p>
         <button type="button" class="tm-gen-box" aria-label="${side(i)} 再生成一张"><canvas aria-hidden="true"></canvas>${i ? "" : `<i class="tm-spin" aria-hidden="true"></i>`}</button></div>`;
     });

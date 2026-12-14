@@ -25,3 +25,5 @@
 - [x] 4.3 Comparisons register themselves (`GuideTips.add`), play in a loop, pause while the reader uses them, and follow the page's motion switch
 - [x] 4.4 A comparison for every tip, built from its own values (30 tips, 2 notes)
 - [x] 4.5 Browser tests: every tip has a page whose title and request route to it; autoplay, controls and the motion switch
+- [x] 4.6 Every guide comparison plays by itself, the older 28 included; the guide tests pin the motion setting.
+- [x] 4.7 A comparison rebuilt from a reference the user picked (keshav's storage scanner) sits beside the tips as `storage-scan`.

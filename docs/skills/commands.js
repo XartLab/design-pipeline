@@ -309,7 +309,7 @@ const CommandGuide = (() => {
       "live-values": "live-prices", "popup-origin": "floating-surfaces", "first-read": "live-prices" }[demo?.id];
     const anchors = {
       tooltip: "tooltips-skip-delay-on-subsequent-hovers", "live-prices": "perceived-performance",
-      geometry: "step-2--pick-the-relationship-for-each-pair", upload: "sequence-when-to-wait",
+      geometry: "step-2--pick-the-relationship-for-each-pair", "storage-scan": "step-2--pick-the-relationship-for-each-pair", upload: "sequence-when-to-wait",
       swipe: "release-phase-rules", "dialog-motion": "5-easing-and-duration--or-a-spring",
       "live-values": "phase-5--fix", "keyboard-occlusion": "3-layout-has-the-wrong-height",
     };
