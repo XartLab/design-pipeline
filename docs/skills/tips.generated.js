@@ -47,7 +47,16 @@ const TipIndex = [
   "name": "ASCII and dither",
   "zh": "ASCII与像素抖色效果",
   "category": "effects",
-  "sections": [],
+  "sections": [
+   "Settings, one object shared by the layer and the panel",
+   "Helpers used throughout",
+   "Sampling",
+   "ASCII",
+   "Dither (ordered, Bayer 4x4)",
+   "Mask and layering",
+   "Rendering",
+   "Control panel"
+  ],
   "demo": "https://vibedesign.tips/003-ascii-dither/",
   "words": 1192
  },

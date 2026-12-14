@@ -26,7 +26,10 @@ for (const line of fs.readFileSync(path.join(home, "catalog/index.md"), "utf8").
   if (!found) throw new Error("no file for " + line);
   const [file, tip] = found;
   const text = fs.readFileSync(path.join(home, file), "utf8").replace(/\r\n/g, "\n");
-  const sections = [...text.matchAll(/^(?:\d+\. |## )(.+)$/gm)].map((s) => s[1].trim()).filter((s) => s.length < 80);
+  let sections = [...text.matchAll(/^(?:\d+\. |## )(.+)$/gm)].map((s) => s[1].trim()).filter((s) => s.length < 80);
+  // A tip without headings labels its parts with a line that ends in a colon.
+  if (!sections.length) sections = [...text.matchAll(/^([A-Z][^\n.]{2,60}):$/gm)].map((s) => s[1].trim());
+  if (!sections.length) throw new Error("no section headings found in " + file);
   const body = text.replace(/^# .*\n+(?:Vibe Design Tips,.*\n+)?/, "").trim();
   index.push({ id: tip.replace(/^\d{3}-|^notes\//, ""), tip, number: number || "", name: name.trim(), zh: zh.trim(), category, sections,
     demo: number ? `https://vibedesign.tips/${tip}/` : "", words: body.split(/\s+/).length });
