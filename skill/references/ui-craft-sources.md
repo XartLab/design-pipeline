@@ -93,6 +93,13 @@ not). `audit.heading-levels`, `audit.reduced-motion`, `audit.state-contrast`,
 `audit.motion-properties`, `audit.view-transition-names` and `audit.error-reference` need no declaration and always run. A
 declared selector that matches nothing is a failed finding.
 
+While a native modal dialog blocks the page, visibility and forced state checks cover
+its active controls and content. An ordinary open dialog or `aria-modal` alone leaves
+background checks in place. A clipped sibling counts as overlapping paint only where
+its box can still draw. If the page already focused a field, the audit checks any
+visible outline or ring against the contrast floor. A sufficient ring is recorded in
+`notMeasured` for the missing unfocused comparison. The audit leaves focus in place.
+
 The audit also classifies every request the page made at any viewport. A CDN or dev-server URL, or
 a file outside the project, fails the verifier's existing `external-request` finding once per
 probe, because the gate cannot hash it: self-host fonts, styles and scripts. This rule comes from
