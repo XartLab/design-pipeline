@@ -681,7 +681,55 @@ test("route --commands names the command through the CLI without writing a plan"
   assert.equal(unclear.output.practice, undefined);
 });
 
-test("a named skill selects its own exercise, with provenance and one matching guide section", () => {
+test("every command round-trips its invocation and explicit requests keep their scope", () => {
+  const catalog = loadCommandCatalog();
+  for (const command of catalog.commands) {
+    const invoke = "/design-pipeline:" + command.name;
+    const plain = routeCommand({ query: invoke, catalog });
+    assert.ok(plain.practice?.action && plain.practice?.check, invoke);
+    for (const query of [invoke, invoke + " 颜色方向、表单和输入法", "  " + invoke.toUpperCase() + "\nreview this design"]) {
+      const result = routeCommand({ query, catalog });
+      assert.equal(result.invoke, invoke, query);
+      assert.equal(result.command, command.name, query);
+      assert.deepEqual(result.candidates.map(item => item.command), [command.name]);
+      assert.equal(result.candidates[0].matchedKeywords[0], invoke);
+    }
+  }
+  const byName = query => routeCommand({ query, catalog });
+  const fromGuide = run(["route", "--commands", "--query", "/design-pipeline:color 给涨跌色加上方向箭头"]);
+  assert.equal(fromGuide.status, 0);
+  assert.equal(fromGuide.output.command, "color");
+  assert.equal(fromGuide.output.practice.id, "color");
+  assert.equal(byName("/design-pipeline:forms 连按两次下单").practice.id, "submit-once");
+  assert.equal(byName("/design-pipeline:forms /ime-commit edit this field").practice.id, "ime-commit");
+  assert.equal(byName("/design-pipeline:forms 输入法和重复提交").practice, undefined);
+  assert.equal(byName("/design-pipeline:components /emil:interrupt-ui").practice.id, "component-design");
+  for (const name of ["", "unknown", "colorful", "forms/other", "constructor"]) {
+    const result = byName("/design-pipeline:" + name + " fix layout shift and input field");
+    assert.equal(result.status, "needs-clarification", name);
+    assert.deepEqual(result.candidates, []);
+    assert.equal(result.practice, undefined);
+  }
+});
+
+test("component requests distinguish caller selection, sorting and refresh recovery", () => {
+  const catalog = loadCommandCatalog();
+  for (const [query, command, practice] of [
+    ["点选盘口把价格回填到订单", "build", "selection-binding"],
+    ["让这个表格按更新时间排序", "components", "table-sort"],
+    ["Retry a refresh without losing the current filter", "components", "refresh-retry"],
+    ["一次点击后提交失败", "forms", "forms-and-inputs"],
+    ["给已有按钮加个状态", "components", "component-design"],
+  ]) {
+    const result = routeCommand({ query, catalog });
+    assert.deepEqual([result.command, result.practice?.id], [command, practice], query);
+  }
+  for (const query of ["恢复备份，原地恢复", "帮我写一条通知"]) {
+    assert.equal(routeCommand({ query, catalog }).status, "needs-clarification", query);
+  }
+});
+
+test("a named skill selects its own topic with provenance and one matching guide section", () => {
   const catalog = loadCommandCatalog();
   const { parity } = require("../skill/commands/commands.json");
   const publicSkills = new Set(require("../skill/vendor/emil-skills/manifest.json").skills.map(item => item.name));
@@ -710,7 +758,7 @@ test("a named skill selects its own exercise, with provenance and one matching g
   assert.equal(routeCommand({ catalog, query: "/writing-skills make a rule for my input" }).practice.id, "writing-skills");
 });
 
-test("every practice cue reaches its exercise and a separate occurrence of a shorter word still counts", () => {
+test("every practice cue reaches its topic and a separate occurrence of a shorter word still counts", () => {
   const catalog = loadCommandCatalog();
   for (const { practices = [] } of Object.values(catalog.routes)) {
     for (const { id, cues } of practices) {

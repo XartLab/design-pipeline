@@ -255,7 +255,7 @@ function wholePhrases(text, hits) {
 }
 
 // Arrays join independent clues in either order, e.g. a drawer and a lost focus target.
-// Count only the strongest cue per exercise so paraphrases cannot inflate its score.
+// Count only the strongest cue per topic so paraphrases cannot inflate its score.
 function matchPractice(text, practices = []) {
   const hits = [];
   for (const item of practices) {
@@ -270,7 +270,7 @@ function matchPractice(text, practices = []) {
     if (score) hits.push({ practice: item, matchedKeywords: terms, score });
   }
   if (!hits.length) return { practice: practices[0], words: [], score: 0 };
-  // The first exercise covers the command generally. A specific failure such as an
+  // The first topic covers the command generally. A specific failure such as an
   // old response winning over a new one matters more than the word "input".
   const specific = hits.filter(hit => hit.practice !== practices[0]);
   const choices = specific.length ? wholePhrases(text, specific) : hits;
@@ -293,9 +293,19 @@ function routeCommand(options = {}) {
   const query = options.query;
   if (typeof query !== "string" || !query.trim()) invalid("query is required");
   const { commands, routes } = options.catalog || loadCommandCatalog(options.dir);
-  const text = fold(query.trim());
+  // An invocation returned by this router or copied from the guide already selects
+  // its command. Only the arguments can select a more specific topic within it.
+  const input = fold(query.trim());
+  const invocation = input.match(/^\/design-pipeline:(\S*)/);
+  const text = invocation ? input.slice(invocation[0].length).trimStart() : input;
   const named = text.match(/^\/(?:emil:)?([a-z-]+)(?:\s|$)/)?.[1] || text;
-  const scored = commands.map((command) => scoreCommand(command, routes[command.name], text, named));
+  const eligible = invocation ? commands.filter((command) => command.name === invocation[1]) : commands;
+  const scored = eligible.map((command) => scoreCommand(command, routes[command.name], text, named));
+  if (invocation && scored.length) {
+    scored[0].explicit = true;
+    scored[0].score += 1;
+    scored[0].matchedKeywords.unshift(invocation[0]);
+  }
   const explicit = scored.find((hit) => hit.explicit);
   const hits = (explicit ? [explicit] : wholePhrases(text, scored.filter((hit) => hit.score > 0)))
     .sort((a, b) => b.score - a.score || a.command.name.localeCompare(b.command.name));
@@ -307,7 +317,7 @@ function routeCommand(options = {}) {
       status: "needs-clarification",
       command: null,
       ambiguous: true,
-      instruction: hits.length
+      instruction: invocation ? "Unknown design-pipeline command. Check its name before choosing a command." : hits.length
         ? "Ask one question that tells the top candidates apart, using their summaries. Do not run any of them yet."
         : "No command matches. Ask what the user wants to end up with (a look, a motion, a check, a fix); for a whole page, product or film run `route --query` without --commands.",
     });

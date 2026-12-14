@@ -23,7 +23,7 @@ const Frontend = (() => {
       ["color", "状态辨认", "color", "去掉颜色也能分清涨跌", "在涨跌色之外补上方向和正负号，保留原来的数值精度。", "只有红绿两种颜色在表达方向。", "符号和方向在灰度下仍然可读。", "切换灰度", "色弱 色盲 红绿 配色 涨跌"]
     ]],
     ["交互动效", [
-      ["popup-origin", "菜单展开", "motion", "让菜单从触发位置展开", "菜单向上翻转时，从靠近按钮的边缘展开，缩短等待。", "从中心放大，菜单和按钮短暂分离。", "贴着触发器展开，操作来源清楚。", "重播", "animate 动画 缩放 弹出方向 过渡"],
+      ["popup-origin", "菜单展开", "polish", "让菜单从触发位置展开", "菜单向上翻转时，从靠近按钮的边缘展开，缩短等待。", "从中心放大，菜单和按钮短暂分离。", "贴着触发器展开，操作来源清楚。", "重播", "popup-origin motion animate 动画 缩放 弹出方向 过渡"],
       ["interrupt", "中途反向", "interrupt", "抽屉开到一半就能反向关闭", "打开一半就收起，再立刻打开，沿用当前位置继续运动。", "反向时先跳到终点，再开始收起。", "从当前进度反向，重新打开时也连续。", "重播", "interrupt-ui 打断 中断 侧栏 闪跳 动效"],
       ["stagger", "多元素编排", "choreograph", "让工具栏上的动作衔接起来", "让操作项稍微错开出现，避免等上一项完全结束才显示下一项。", "每项都要等上一项完全出现。", "相邻动作重叠，整组操作更早可见。", "重播", "依次出现 动画 动效 错峰 交错"]
     ]],
@@ -53,7 +53,7 @@ const Frontend = (() => {
     const item = find(hash) || examples[0];
     const previous = root.querySelector('[aria-current]');
     const clicked = root.contains(document.activeElement) && document.activeElement.closest('a');
-    const motion = item.command === 'motion' || item.command === 'choreograph' || item.command === 'interrupt';
+    const motion = ['popup-origin', 'interrupt', 'stagger'].includes(item.id);
     stop();
     document.title = item.title + ' · Design Pipeline';
     root.innerHTML = `

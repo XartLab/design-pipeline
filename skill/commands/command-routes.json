@@ -12,7 +12,20 @@
         "方向",
         "风格方案"
       ],
-      "example": "I need three directions for a new landing page"
+      "example": "I need three directions for a new landing page",
+      "practices": [
+        {
+          "id": "compare-directions",
+          "basis": "local",
+          "example": "给同一份商品详情做三个风格方案",
+          "cues": [
+            "风格方向",
+            "style directions"
+          ],
+          "action": "Hold the user task and real content constant. Vary the hierarchy, density and interaction model across three directions, each with a reason to choose it.",
+          "check": "Name what becomes easier and what is sacrificed in each version. Set aside variants that only change the palette."
+        }
+      ]
     },
     "name-it": {
       "keywords": [
@@ -58,7 +71,25 @@
         "特效",
         "辉光"
       ],
-      "example": "which visual effect gives me glow and halation in a live component"
+      "example": "which visual effect gives me glow and halation in a live component",
+      "practices": [
+        {
+          "id": "effect-budget",
+          "basis": "local",
+          "example": "给波形加一层辉光，保留细线细节",
+          "cues": [
+            "发光效果",
+            "辉光效果",
+            [
+              "波形",
+              "辉光"
+            ],
+            "waveform glow"
+          ],
+          "action": "Choose one effect that explains the signal. Composite a separate glow behind sharp source geometry and keep a plain rendering path.",
+          "check": "Toggle the effect with identical data. Check adjacent peaks, text legibility, frame cost and the fallback with effects disabled."
+        }
+      ]
     },
     "build": {
       "keywords": [
@@ -72,7 +103,67 @@
         "做一个组件",
         "实现"
       ],
-      "example": "build a pricing table component"
+      "example": "build a pricing table component",
+      "practices": [
+        {
+          "id": "single-change",
+          "basis": "local",
+          "example": "新建一个可选择的组件",
+          "cues": [
+            "新建组件",
+            "做个组件",
+            "build one component",
+            "create a component",
+            [
+              "新建",
+              "组件"
+            ]
+          ],
+          "action": "Build one working change in its real host. For a control, use the project's existing primitive, connect the input to its owner and render the resulting state.",
+          "check": "Exercise the main action and a second distinct input. Verify the caller receives each intended change and the displayed result agrees."
+        },
+        {
+          "id": "selection-binding",
+          "basis": "local",
+          "example": "把盘口点选的价格填回限价框",
+          "cues": [
+            [
+              "盘口",
+              "点选"
+            ],
+            [
+              "盘口",
+              "回填"
+            ],
+            [
+              "价格",
+              "回填"
+            ],
+            [
+              "报价",
+              "限价"
+            ],
+            [
+              "价格",
+              "限价框"
+            ],
+            [
+              "选中行",
+              "填入"
+            ],
+            [
+              "order book",
+              "price"
+            ],
+            [
+              "select",
+              "prefill"
+            ]
+          ],
+          "action": "Keep the selected key stable. Send the chosen value through the existing selection callback and let the caller own the editable field. Preserve the displayed precision.",
+          "check": "Select different rows by click and Enter. Check the field value and selection state, then type a manual override and make sure an unrelated render keeps it."
+        }
+      ]
     },
     "motion": {
       "keywords": [
@@ -116,7 +207,21 @@
         "封面",
         "海报"
       ],
-      "example": "make a key visual banner in the pack style"
+      "example": "make a key visual banner in the pack style",
+      "practices": [
+        {
+          "id": "template-content",
+          "basis": "local",
+          "example": "用已有模板做一张发布封面",
+          "cues": [
+            "套用模板",
+            "封面模板",
+            "template slots"
+          ],
+          "action": "Select a template whose slots match the actual content. Fill it with supplied titles, media and brand assets, preserving the intended hierarchy.",
+          "check": "Render at the target size. Try the longest real title and inspect line breaks, crops and safe margins before export."
+        }
+      ]
     },
     "break": {
       "keywords": [
@@ -144,7 +249,12 @@
             "空列表",
             "longest name",
             "extreme values",
-            "empty state"
+            "empty state",
+            [
+              "长文件名",
+              "下载"
+            ],
+            "长文件名"
           ],
           "action": "Replace normal content locally with a realistic extreme, then with an empty result. Preserve a way back to the original data.",
           "check": "At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content."
@@ -162,7 +272,21 @@
         "tab order",
         "实测"
       ],
-      "example": "audit the page for keyboard and hit area problems"
+      "example": "audit the page for keyboard and hit area problems",
+      "practices": [
+        {
+          "id": "measure-interaction",
+          "basis": "local",
+          "example": "在浏览器实测键盘导航是否能走完整个流程",
+          "cues": [
+            "实测交互",
+            "实测页面",
+            "measure interaction"
+          ],
+          "action": "Run the shortest complete path on the built local page. Record the target, input, expected state and the browser evidence for that state.",
+          "check": "Repeat with the keyboard and a changed data state. Distinguish a reproduced failure from missing evidence and from a visual preference."
+        }
+      ]
     },
     "review": {
       "keywords": [
@@ -232,7 +356,20 @@
             "主次不清",
             "visual noise",
             "competing focal points",
-            "fights for attention"
+            "fights for attention",
+            [
+              "曲线",
+              "先被看见"
+            ],
+            [
+              "网格",
+              "历史线"
+            ],
+            [
+              "曲线",
+              "网格"
+            ],
+            "实时曲线最醒目"
           ],
           "action": "Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.",
           "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value."
@@ -250,7 +387,21 @@
         "修前端",
         "石山"
       ],
-      "example": "gpt wrote this messy frontend, clean it up"
+      "example": "gpt wrote this messy frontend, clean it up",
+      "practices": [
+        {
+          "id": "repair-frontend",
+          "basis": "local",
+          "example": "修前端时保留原来的数据和事件",
+          "cues": [
+            "修复现有前端",
+            "修复前端",
+            "repair the frontend"
+          ],
+          "action": "Reproduce the failing action in an existing consumer. Repair the smallest responsible component or caller and preserve its external inputs, events and data.",
+          "check": "Repeat the failing path and a neighboring path that already worked. Check empty, pending and error states where the changed flow reaches them."
+        }
+      ]
     },
     "learn": {
       "keywords": [
@@ -333,7 +484,24 @@
             "second click",
             "halfway through",
             "reverse the transition",
-            "close while opening"
+            "close while opening",
+            [
+              "反向",
+              "关闭"
+            ],
+            [
+              "抽屉",
+              "反向"
+            ],
+            [
+              "打开",
+              "收起",
+              "再"
+            ],
+            [
+              "反向",
+              "继续"
+            ]
           ],
           "action": "Retarget from the current position to the latest intent. Prevent a stale completion callback from hiding the reopened view.",
           "check": "Open, reverse before completion and reopen. Inspect the reversal frame and verify the final focus, visibility and hit target."
@@ -368,7 +536,23 @@
             "changing width",
             "moves under",
             "shifts when",
-            "layout jumps"
+            "layout jumps",
+            [
+              "预留位置",
+              "加载"
+            ],
+            [
+              "晚到的内容",
+              "挤走"
+            ],
+            [
+              "纵坐标",
+              "保持"
+            ],
+            [
+              "按钮",
+              "留好位置"
+            ]
           ],
           "action": "Reserve space for the late content at the affected breakpoint. Keep the next target in place while the content changes.",
           "check": "Compare its bounding box before and after a cold load or value update at narrow and wide widths. Check input-triggered moves even if CLS is zero."
@@ -407,7 +591,29 @@
               "width"
             ],
             "live quotes",
-            "ticker width"
+            "ticker width",
+            [
+              "价格",
+              "原位"
+            ],
+            [
+              "价格",
+              "进位"
+            ],
+            [
+              "价格",
+              "留在",
+              "按钮"
+            ],
+            [
+              "数字",
+              "进位"
+            ],
+            [
+              "报价",
+              "按钮",
+              "移动"
+            ]
           ],
           "action": "Reserve the formatted value range next to a fixed action. Tabular figures alone cannot absorb another integer digit or sign.",
           "check": "Swap 99.99, 100.00 and a signed extreme while the pointer stays still. Compare the adjacent button bounds and hit-test the original point."
@@ -562,7 +768,16 @@
             "一起动",
             "动效顺序",
             "entrance sequence",
-            "sequential reveal"
+            "sequential reveal",
+            "错开出现",
+            [
+              "动作",
+              "衔接"
+            ],
+            [
+              "动作",
+              "错开"
+            ]
           ],
           "action": "Start with the element that explains the state change. Overlap supporting movement so a long list cannot delay the task.",
           "check": "Replay with one item and a full group. The user can act before decorative movement ends."
@@ -724,7 +939,23 @@
             "消息提示",
             "通知堆叠",
             "duplicate notifications",
-            "stacked alerts"
+            "stacked alerts",
+            [
+              "一条通知",
+              "更新"
+            ],
+            [
+              "一条通知",
+              "上传"
+            ],
+            [
+              "上传",
+              "完成提示"
+            ],
+            [
+              "通知",
+              "堆叠"
+            ]
           ],
           "action": "Update one notification as its request progresses. Use the existing toast host and keep essential recovery actions available in place.",
           "check": "Trigger a retry and a second independent action. The first updates in place, the second remains distinct and focus stays with the task."
@@ -876,7 +1107,23 @@
             "dark theme",
             "color blind",
             "colour contrast",
-            "only by color"
+            "only by color",
+            [
+              "涨跌",
+              "颜色"
+            ],
+            [
+              "涨跌",
+              "方向"
+            ],
+            [
+              "涨跌色",
+              "正负号"
+            ],
+            [
+              "红绿",
+              "涨跌"
+            ]
           ],
           "action": "Give each meaningful state a second signal such as a sign, label or shape. Reuse the semantic color token for that role.",
           "check": "Remove hue mentally or in a preview. Distinguish the two states and check contrast on their actual backgrounds in each supported theme."
@@ -977,6 +1224,97 @@
           ],
           "action": "Inspect the public API, one caller and one test. Wire an existing event first, extend the control for its own missing state, or compose a separate responsibility.",
           "check": "Exercise an unchanged caller and the new path. Check default semantics, focus and whether the new behavior could stay at the call site."
+        },
+        {
+          "id": "table-sort",
+          "basis": "local",
+          "example": "给现有表格加成交量排序，别弄丢选中行",
+          "cues": [
+            "表格排序",
+            "表头排序",
+            [
+              "排序",
+              "表头"
+            ],
+            [
+              "列加",
+              "排序"
+            ],
+            [
+              "组件",
+              "排序"
+            ],
+            [
+              "表格",
+              "排序"
+            ],
+            [
+              "排序",
+              "成交量"
+            ],
+            [
+              "排序",
+              "选中行"
+            ],
+            [
+              "sort",
+              "column"
+            ],
+            [
+              "sort",
+              "table"
+            ]
+          ],
+          "action": "Add sorting to the existing table without mutating its input. Compare raw values, carry whole rows by stable key, and expose direction on the column header.",
+          "check": "Try both directions and reset to the original order. Keep the same row selected and verify its activation still returns the original item, including after a tie."
+        },
+        {
+          "id": "refresh-retry",
+          "basis": "local",
+          "example": "行情刷新失败后保留旧数据，允许重试",
+          "cues": [
+            [
+              "原地恢复",
+              "列表"
+            ],
+            [
+              "刷新失败",
+              "行情"
+            ],
+            [
+              "更新失败",
+              "筛选"
+            ],
+            [
+              "更新失败",
+              "数据"
+            ],
+            [
+              "刷新失败",
+              "重试"
+            ],
+            [
+              "重试",
+              "筛选"
+            ],
+            [
+              "加载失败",
+              "列表"
+            ],
+            [
+              "保留",
+              "上一次",
+              "失败",
+              "重试"
+            ],
+            [
+              "refresh",
+              "retry"
+            ],
+            "stale results on error"
+          ],
+          "action": "Keep the last successful result and the current filter while refreshing. Distinguish stale data from the first load and an empty match. Offer a retry that repeats the failed intent.",
+          "check": "Fail a refresh with a filter active, retry, then return an empty result. Check what remains visible, whether the filter survives and whether clearing it restores the full list."
         }
       ]
     },
@@ -1151,7 +1489,20 @@
             "弹出位置",
             "popover origin",
             "transform origin",
-            "opens from the wrong side"
+            "opens from the wrong side",
+            [
+              "菜单",
+              "展开"
+            ],
+            [
+              "菜单",
+              "翻转"
+            ],
+            [
+              "按钮",
+              "边缘展开"
+            ],
+            "触发位置"
           ],
           "action": "Use the placement resolved after collision handling to anchor the reveal at the edge facing the trigger.",
           "check": "Open near opposite viewport edges. When placement flips, verify the attached edge stays still and the first option remains reachable."
@@ -1206,7 +1557,15 @@
             "ime",
             "composing",
             "compositionend",
-            "composition events"
+            "composition events",
+            [
+              "选词",
+              "回车"
+            ],
+            [
+              "选词",
+              "发送"
+            ]
           ],
           "action": "Let the browser finish text composition before acting on Enter. Guard the submit shortcut during composition and keep the normal submit path.",
           "check": "Confirm a candidate with Enter, then submit deliberately. Check zero sends on confirmation, one on submission and intact composed text."
@@ -1255,7 +1614,27 @@
               "click"
             ],
             "submit twice",
-            "charged twice"
+            "charged twice",
+            [
+              "提交",
+              "只处理一次"
+            ],
+            [
+              "提交",
+              "只保存一次"
+            ],
+            [
+              "只保存一次",
+              "请求"
+            ],
+            [
+              "连续触发",
+              "提交"
+            ],
+            [
+              "回车",
+              "提交状态"
+            ]
           ],
           "action": "Guard the submit handler while the request is pending, including keyboard submission. Keep the draft available on failure.",
           "check": "Hold the response, double-activate and press Enter. Count one request, then reject it and confirm one deliberate retry is possible."
@@ -1284,7 +1663,16 @@
             "out of order",
             "stale results",
             "last search",
-            "older response"
+            "older response",
+            "最后一次搜索",
+            [
+              "请求",
+              "乱序"
+            ],
+            [
+              "搜索",
+              "最后一次"
+            ]
           ],
           "action": "Tie each result, error and pending flag to the current query. Ignore completion of superseded work, including after clearing the field.",
           "check": "Start A then B, finish B first, then resolve or reject A. The visible results and pending state still belong to B."
@@ -1380,7 +1768,16 @@
             "tapping the wrong",
             "accidental taps",
             "targets overlap",
-            "too close to tap"
+            "too close to tap",
+            [
+              "图标",
+              "点击范围"
+            ],
+            [
+              "相邻",
+              "按钮",
+              "点击"
+            ]
           ],
           "action": "Enlarge the interactive area within its own row or add space between adjacent actions. Keep any invisible extension clear of the neighbor.",
           "check": "Hit-test each center and both sides of the shared edge at the narrow width. Confirm the wrong action never fires."
@@ -1437,7 +1834,23 @@
               "obscures"
             ],
             "onscreen keyboard",
-            "virtual keyboard"
+            "virtual keyboard",
+            [
+              "键盘",
+              "提交"
+            ],
+            [
+              "键盘",
+              "保存按钮"
+            ],
+            [
+              "可见高度",
+              "底栏"
+            ],
+            [
+              "输入框",
+              "底栏"
+            ]
           ],
           "action": "Keep the focused field and its next action inside the visible viewport. Let the content scroll before pinning another footer.",
           "check": "On a phone, focus the last field, type, dismiss and reopen the keyboard. Check reachability and restored scroll position."
