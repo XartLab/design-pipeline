@@ -27,8 +27,10 @@ const GuideTips = (() => {
   // Every comparison plays by itself: while its card is on screen and the reader is not using it,
   // the trigger is pressed again every `period` ms. With motion off, nothing moves until the reader asks.
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function add(row, control, period = 4200) {
+  const period = new Map();
+  function add(row, control, ms = 4200) {
     rows.push(row);
+    period.set(row[0], ms);
     GuideControls[row[0]] = (context) => {
       const { root, trigger, on, extra } = context;
       const card = root.querySelector(".ab-card");
@@ -41,22 +43,10 @@ const GuideTips = (() => {
         try { localStorage.setItem("guide-tip-motion", still() ? "full" : "reduced"); } catch {}
         Frontend.show(root, Frontend.find("frontend/" + row[0]), escape);
       });
-      let seen = true, quietUntil = 0;
-      const busy = () => { quietUntil = performance.now() + 6000; };
-      for (const type of ["pointerdown", "pointermove", "keydown", "input", "wheel"]) on(card, type, busy, { passive: true });
-      const watch = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
-      watch.observe(card);
-      const timer = setInterval(() => {
-        if (seen && !document.hidden && !still() && performance.now() > quietUntil) trigger.click();
-      }, period);
-      return () => {
-        clearInterval(timer);
-        watch.disconnect();
-        dispose?.();
-      };
+      return dispose;
     };
   }
-  return { rows, add, slider, choice, side, still, dark };
+  return { rows, period, add, slider, choice, side, still, dark };
 })();
 
 (() => {

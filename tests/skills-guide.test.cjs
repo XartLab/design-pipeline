@@ -24,6 +24,8 @@ async function openGuide(t, width = 1280) {
   const browser = await puppeteer.launch({ executablePath, args, headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
+  // The machine's own animation setting must not decide the result.
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (request) => {

@@ -519,7 +519,23 @@ const Comparisons = (() => {
     }
     const observer = new ResizeObserver(resize);
     stages.forEach((stage) => observer.observe(stage));
+    // Every comparison plays by itself: the loop presses the main button while the card is on
+    // screen and nobody is using it, and stands back for a few seconds after any input.
+    const card = root.querySelector(".ab-card");
+    let seen = true, quietUntil = 0, own = false;
+    const busy = () => { if (!own) quietUntil = performance.now() + 6000; };
+    for (const type of ["pointerdown", "pointermove", "keydown", "input", "wheel", "click"]) on(card, type, busy);
+    const watch = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
+    watch.observe(card);
+    const loop = setInterval(() => {
+      if (!seen || document.hidden || GuideTips.still() || trigger.disabled || performance.now() < quietUntil) return;
+      own = true;
+      trigger.click();
+      own = false;
+    }, GuideTips.period.get(id) || 4200);
     return () => {
+      clearInterval(loop);
+      watch.disconnect();
       abort.abort();
       cancelTasks();
       dispose?.();
