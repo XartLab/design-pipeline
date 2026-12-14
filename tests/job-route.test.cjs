@@ -678,4 +678,118 @@ test("route --commands names the command through the CLI without writing a plan"
   const unclear = run(["route", "--query", "make this better", "--commands"]);
   assert.equal(unclear.status, 2);
   assert.equal(unclear.output.status, "needs-clarification");
+  assert.equal(unclear.output.practice, undefined);
+});
+
+test("a named skill selects its own exercise, with provenance and one matching guide section", () => {
+  const catalog = loadCommandCatalog();
+  const { parity } = require("../skill/commands/commands.json");
+  const publicSkills = new Set(require("../skill/vendor/emil-skills/manifest.json").skills.map(item => item.name));
+  const guide = fs.readFileSync(path.join(repoRoot, "skill/references/frontend-practice.md"), "utf8");
+  const ids = new Set();
+  for (const command of catalog.commands) {
+    const practices = catalog.routes[command.name].practices || [];
+    assert.deepEqual(practices.filter(item => item.basis !== "local").map(item => item.id).sort(), [...command.counterparts].sort(), command.name);
+    for (const { id, basis, example, action, check } of practices) {
+      assert.ok(!ids.has(id), id);
+      ids.add(id);
+      assert.equal(basis, publicSkills.has(id) ? "public" : parity.skills.includes(id) ? "inferred" : "local", id);
+      const result = routeCommand({ catalog, query: id });
+      assert.equal(result.command, command.name, id);
+      assert.equal(result.built, true, id);
+      assert.deepEqual(result.practice, { id, basis, action, check }, id);
+      assert.ok(JSON.stringify(result.practice).length <= 500, id);
+      const section = guide.split(`\n## ${id}\n`)[1]?.split("\n## ")[0];
+      assert.match(example, /[\u3400-\u9fff]/, id);
+      assert.equal(routeCommand({ catalog, query: example }).practice?.id, id, example);
+      assert.ok(section?.includes(example) && section.includes(action) && section.includes(check), id);
+    }
+  }
+  assert.deepEqual(parity.skills.filter(name => !ids.has(name)), []);
+  assert.equal(routeCommand({ catalog, query: "/emil:interrupt-ui review this design" }).command, "interrupt");
+  assert.equal(routeCommand({ catalog, query: "/writing-skills make a rule for my input" }).practice.id, "writing-skills");
+});
+
+test("every practice cue reaches its exercise and a separate occurrence of a shorter word still counts", () => {
+  const catalog = loadCommandCatalog();
+  for (const { practices = [] } of Object.values(catalog.routes)) {
+    for (const { id, cues } of practices) {
+      for (const cue of cues) {
+        const query = Array.isArray(cue) ? cue.join(" ") : cue;
+        assert.equal(routeCommand({ catalog, query }).practice?.id, id, query);
+      }
+    }
+  }
+  assert.equal(routeCommand({ catalog, query: "弹出方向" }).practice.id, "popup-origin");
+  assert.equal(routeCommand({ catalog, query: "弹出方向和设计方向" }).status, "needs-clarification");
+  assert.equal(routeCommand({ catalog, query: "搜索时用户清空了输入框，旧结果又回来了" }).practice.id, "latest-result");
+  assert.equal(routeCommand({ catalog, query: "这个输入框在输入法选字时就发送了" }).practice.id, "ime-commit");
+});
+
+test("malformed and duplicate practices fail during catalog loading", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "practice-catalog-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const item = { id: "form", basis: "local", cues: ["error"], action: "Keep draft", check: "Retry" };
+  fs.writeFileSync(path.join(dir, "commands.json"), JSON.stringify({ commands: [{ name: "test" }] }));
+  for (const bad of [[item, item], [{ ...item, basis: "unverified" }], [{ ...item, cues: [["submit", ""]] }], [{ ...item, check: "" }]]) {
+    fs.writeFileSync(path.join(dir, "command-routes.json"), JSON.stringify({
+      schema: "design-pipeline.command-routes.v1", routes: { test: { keywords: ["test"], practices: bad } },
+    }));
+    assert.throws(() => loadCommandCatalog(dir), /invalid or duplicate practice/);
+  }
+});
+
+test("ordinary symptoms route to a single edit and its nearest regression, including shared commands", () => {
+  const catalog = loadCommandCatalog();
+  const cases = [
+    ["关闭弹窗后焦点丢了", "touch", "focus-return"],
+    ["旁边的操作总是误触", "touch", "neighbor-targets"],
+    ["输入法选字也发出去了", "forms", "ime-commit"],
+    ["提交失败以后不能丢掉草稿", "forms", "forms-and-inputs"],
+    ["快速搜索时旧结果覆盖新结果", "forms", "latest-result"],
+    ["Double click on place order sends two requests", "forms", "submit-once"],
+    ["买卖金额小数点没对齐", "type", "decimal-alignment"],
+    ["盘口从 99.99 跳到 100.00，按钮被挤走", "shift", "live-values"],
+    ["关到一半按第二次没用", "interrupt", "interrupt-ui"],
+    ["这个弹层感觉像从按钮展开的", "polish", "popup-origin"],
+    ["The menu flickers on hover", "polish", "hover-stability"],
+    ["按下保存后没有反馈", "polish", "interaction-details"],
+    ["手机软键盘遮住底部按钮", "mobile", "keyboard-occlusion"],
+    ["像模板一样的卡片", "review", "unslop-design"],
+    ["The grid fights for attention", "review", "first-read"],
+    ["帮我评审界面", "review", "ui-review"],
+    ["界面里有好几种硬编码颜色", "foundations", "token-drift"],
+    ["禁用和启用完全看不出区别", "color", "disabled-state"],
+    ["这种布局叫什么", "words", "design-vocabulary"],
+    ["给已有按钮加个状态", "components", "component-design"],
+    ["Turn this into a skill", "learn", "writing-skills"],
+    ["记住这个偏好", "learn", "learn-taste"],
+  ];
+  for (const [query, command, id] of cases) {
+    const result = routeCommand({ query, catalog });
+    assert.equal(result.command, command, query);
+    assert.equal(result.practice?.id, id, query);
+    assert.ok(result.candidates.every(item => !("practice" in item)), query);
+  }
+  for (const query of ["帮我看看", "formidable", "a drawer", "输入法和误触", "这个接口怎么写", "旧数据覆盖了备份"]) {
+    const result = routeCommand({ query, catalog });
+    assert.equal(result.status, "needs-clarification", query);
+    assert.equal(result.practice, undefined, query);
+  }
+  const tie = routeCommand({ query: "输入法和重复提交", catalog });
+  assert.equal(tie.command, "forms");
+  assert.equal(tie.practice, undefined);
+});
+
+test("the CLI can retrieve a single practice without unrelated examples or project files", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "practice-only-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const result = run(["route", "--commands", "--query", "please prevent duplicate submission"], root);
+  assert.equal(result.status, 0);
+  assert.equal(result.output.practice.id, "submit-once");
+  const section = run(["skill", "--reference", "frontend-practice", "--section", result.output.practice.id], root);
+  assert.equal(section.status, 0, section.stderr);
+  assert.ok(JSON.stringify(section.output).includes(result.output.practice.check));
+  assert.doesNotMatch(JSON.stringify(section.output), /ime-commit|latest-result|writing-skills/);
+  assert.deepEqual(fs.readdirSync(root), []);
 });

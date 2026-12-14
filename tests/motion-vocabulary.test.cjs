@@ -198,6 +198,12 @@ test("the glossary parser reads the upstream format and refuses a reshaped file"
   assert.throws(() => parseGlossary("# No glossary here"), /Glossary/);
   assert.throws(() => parseGlossary(`${sample}\n* **Linear**: constant speed.`), /not a category heading or a term line/);
   assert.throws(() => parseGlossary(`${sample}\n- **Pop in** — Again.`), /repeats term ids/);
+  const footer = "\n\n---\n\nBefore/after examples and docs for this skill: https://aiforui.dev/skills/animation-vocabulary\n";
+  assert.deepEqual(parseGlossary(sample + footer), parsed);
+  assert.deepEqual(parseGlossary((sample + footer).replaceAll("\n", "\r\n")), parsed);
+  for (const tail of ["\n---", "\n---\nUnknown footer", footer + "- **Late term** — Do not lose this."]) {
+    assert.throws(() => parseGlossary(sample + tail), /not a category heading or a term line/);
+  }
 });
 
 test("a wrong vocabulary is rejected", () => {

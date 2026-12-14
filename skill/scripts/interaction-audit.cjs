@@ -63,6 +63,7 @@ const AUDIT_CODES = Object.freeze([
   "audit.cursor",
   "audit.even-inset",
   "audit.view-transition-names",
+  "audit.error-reference",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports

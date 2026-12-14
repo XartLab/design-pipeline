@@ -2862,6 +2862,35 @@ async function auditPage(options, pass) {
     });
   }
 
+  // Descriptions may point to hidden help text. A pertinent aria-errormessage needs
+  // a visible destination. Only inspect references supplied by the invalid state.
+  const invalidFields = elements.filter((el) => el.matches('[aria-invalid="true" i]:is([aria-errormessage], [aria-describedby])'));
+  if (invalidFields.length) {
+    // Count duplicate IDs without interpreting generated IDs as CSS selectors.
+    const byId = new Map();
+    for (const node of document.querySelectorAll("[id]")) byId.set(node.id, byId.has(node.id) ? null : node);
+    for (const field of invalidFields) {
+      for (const attribute of ["aria-errormessage", "aria-describedby"]) {
+        const ids = (field.getAttribute(attribute) || "").split(/[\t\n\f\r ]+/).filter(Boolean);
+        for (const id of new Set(ids)) {
+          checks["audit.error-reference"].checked += 1;
+          const target = byId.get(id);
+          let problem;
+          if (target === undefined) problem = "missing target";
+          else if (target === null) problem = "duplicate target ID";
+          else if (attribute === "aria-errormessage" && target === field) problem = "self-reference";
+          else if (attribute === "aria-errormessage" && (!hasVisibleContent(target) || decorative(target))) problem = "hidden error target";
+          if (problem) failed("audit.error-reference", field, {
+            expected: attribute === "aria-errormessage" ? "one visible error element with this ID" : "one description element with this ID",
+            actual: `${attribute} ${id}: ${problem}`,
+            message: `the invalid control has a broken ${attribute} reference`,
+            fix: `Point ${attribute} at a unique element for this field. Show the error while the value is invalid and clear it on recovery.`,
+          });
+        }
+      }
+    }
+  }
+
   // audit.state-contrast is measured by the state passes after this one; the driver puts their sum
   // here, and a summary that finds this placeholder instead rejects the row as incomplete.
   checks["audit.state-contrast"] = null;

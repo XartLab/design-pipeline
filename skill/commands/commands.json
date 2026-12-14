@@ -169,20 +169,22 @@
     {
       "name": "learn",
       "stage": "finish",
-      "summary": "Turn this session's design corrections into checks, or one-line rules when no check can express them.",
-      "output": "Proposed checks and rules with their reasons; only approved ones are written.",
+      "summary": "Turn a design correction into a test, local rule or focused skill draft.",
+      "output": "One proposed test or rule per recurring problem, or a focused skill draft when requested. Save only authorized changes.",
       "kind": "judged",
       "hint": "",
       "steps": [
-        "Collect corrections from this session: explicit ones, the user's own edits to your code, repeated nudges, reverts.",
+        "Start with the specific example the user named. When asked to learn from the session, collect the user's corrections, edits, repeated requests and reverts within this task.",
         "Keep only those a fresh agent would repeat elsewhere in this project.",
         "For each, propose a check first (lint rule, token restriction, test); otherwise one sentence with its reason, written where the project keeps its rules.",
-        "Propose, then stop. Write only what the user approves; mark a guessed reason as inferred and ask.",
+        "For a requested skill draft, state the trigger, decision, reason, exception and one check. Try it against one matching request and a nearby non-match. Keep it local unless the user requests broader installation.",
+        "Keep inferred reasons explicit. Propose the draft and write only what the user authorized.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
       "ablation": "not yet",
       "counterparts": [
-        "learn-taste"
+        "learn-taste",
+        "writing-skills"
       ]
     },
     {
@@ -595,8 +597,8 @@
       "hint": "<form page or component>",
       "steps": [
         "Read what forms are held to: `designer-pipeline skill --reference interface-defaults --section forms-and-feedback`, UC-12, UC-16, UC-33 and UC-40 in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`, and `designer-pipeline skill --reference mobile-web --section 3-input-zoom-and-the-16px-rule` for keyboard type and zoom.",
-        "Measure with a copy of the probe `designer-pipeline verify interaction --page <page.html>` writes (run with `--probe`, add `--stress` for long values and long error text): field and button size and spacing (`audit.target-size`, `audit.control-gap`), field stack gaps (`declare.stacks` with `audit.layout-gap`), focus ring and error-text contrast (`audit.state-contrast`, `audit.text-contrast`), a submit button that keeps its width idle versus busy (`declare.stateRooms` with `audit.state-room`), and fields that stay at 16px or more (`declare.scales`: property `font-size`, selector `input, textarea, select`, whole-number steps from 16 to 79, tolerance 0.05).",
-        "Judge what no audit decides, per field: a visible label tied to the control (wrapped or `for`), hint before the mistake, validation timing (after the first blur or on submit, not on every key), the error as text beside the field and linked to it, focus on the first error, correct `type`, `inputmode` and `autocomplete`, paste allowed, Enter submits, submit stays enabled until the request starts, updates announced in a polite status region.",
+        "Measure with a copy of the probe `designer-pipeline verify interaction --page <page.html>` writes (run with `--probe`, add `--stress` for long values and long error text): field and button size and spacing (`audit.target-size`, `audit.control-gap`), field stack gaps (`declare.stacks` with `audit.layout-gap`), focus ring and error-text contrast (`audit.state-contrast`, `audit.text-contrast`), a submit button that keeps its width idle versus busy (`declare.stateRooms` with `audit.state-room`), and fields that stay at 16px or more (`declare.scales`: property `font-size`, selector `input, textarea, select`, whole-number steps from 16 to 79, tolerance 0.05). In the rendered invalid state, `audit.error-reference` checks the provided error and description IDs and whether an active error target is visible.",
+        "Judge what no audit decides, per field: a visible label tied to the control (wrapped or `for`), hint before the mistake, validation timing (after the first blur or on submit, not on every key), whether the right error is present, understandable and announced for its field, focus on the first error, correct `type`, `inputmode` and `autocomplete`, paste allowed, Enter submits, submit stays enabled until the request starts, updates announced in a polite status region.",
         "Deliver the table with the two kinds of result in separate columns, then the fixes ordered by severity. Say which states were not rendered, so their rows read as not verified.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
       ],
@@ -683,12 +685,12 @@
       "name": "ask",
       "stage": "think",
       "summary": "Describe the situation in a sentence; get the one command to run next.",
-      "output": "One command: its slash name, one line on why it fits and what it needs from the user; or one question that separates the top two when they tie.",
+      "output": "One command with the reason and a relevant check when available, or a single question to distinguish candidates.",
       "kind": "computed",
       "hint": "<describe the situation in a sentence>",
       "steps": [
-        "Run `designer-pipeline route --query \"<the user's own sentence>\" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` and the scored `candidates`; nothing is written.",
-        "On `status: ready`, answer with `invoke`, the `summary` and the matched keywords as the reason, plus what the command needs from the user (a page or url, a diff, a sentence). Do not run it. If `built` is false, say it is not built yet and name the closest built command from `candidates`.",
+        "Run `designer-pipeline route --query \"<the user's own sentence>\" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` the scored `candidates` and at most one `practice`; nothing is written.",
+        "On `status: ready`, give the command and why it fits. Use the returned practice for one concrete suggestion when present. Describe inferred and local advice as Design Pipeline's own. Mention missing inputs only if necessary. Do not execute the suggested command. If unbuilt, say so and name the closest built candidate.",
         "On `needs-clarification`, ask one question that tells the top `candidates` apart, using their summaries, and route again on the answer. With no candidates, ask what the user wants to end up with (a look, a motion, a check, a fix).",
         "A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query \"<brief>\"` without `--commands` and follow the job plan it returns.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`."
@@ -875,18 +877,24 @@
     {
       "name": "swift",
       "stage": "make",
-      "summary": "Write Swift for a native app the way the rest of the pipeline writes code: value types, data-race safety, small views.",
-      "output": "TBD",
+      "summary": "Implement or review a Swift component using the existing target and its concurrency model.",
+      "output": "A scoped edit or review, the behavior exercised and any checks that still need a device or toolchain.",
       "kind": "judged",
-      "status": "planned",
       "counterparts": [
         "write-swift"
       ],
-      "ablation": "not yet"
+      "ablation": "not yet",
+      "hint": "<Swift view or issue>",
+      "steps": [
+        "Inspect the target, deployment settings and a caller. Check the available Swift version before adopting a newer feature.",
+        "Use the matching passage of `<skill-root>/vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md` for the relevant state, ownership or concurrency decision.",
+        "Keep state with its owner and preserve the existing public API where possible. Respect review-only requests.",
+        "Use the project's build and a focused test when available. Report which target ran. Leave unavailable toolchain and device checks explicitly unverified."
+      ]
     }
   ],
   "parity": {
-    "source": "Emil Kowalski's skills: github.com/emilkowalski/skills (22, MIT) and the aiforui.dev course list (23 names, content not read), as of 2026-12-11",
+    "source": "https://github.com/emilkowalski/skills and public titles at https://aiforui.dev/ (2026-12-14). Inferred exercises are original Design Pipeline interpretations.",
     "skills": [
       "ask-emil",
       "animation-vocabulary",
@@ -934,8 +942,6 @@
       "writing-skills",
       "write-swift"
     ],
-    "elsewhere": {
-      "writing-skills": "XartLab/Agentskills: the skill-writing rules and skill-creator"
-    }
+    "elsewhere": {}
   }
 }

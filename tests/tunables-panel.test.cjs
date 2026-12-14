@@ -174,6 +174,11 @@ test("an invalid or unknown draft value answers 400 and writes nothing", async (
       assert.equal((await put(panel, "api/draft", { values: [1] })).json.error.code, "VALUE_INVALID");
       assert.equal((await put(panel, "api/draft", { values: { accent: "red" } })).status, 400);
       assert.equal((await call(panel, "api/draft", { method: "PUT", body: "{ not json" })).json.error.code, "BODY_INVALID");
+      for (const body of ["null", "[]", "false"]) {
+        const invalid = await call(panel, "api/draft", { method: "PUT", body });
+        assert.equal(invalid.status, 400, body);
+        assert.equal(invalid.json.error.code, "BODY_INVALID");
+      }
       assert.equal((await post(panel, "api/save", { revision: (await call(panel, "api/state")).json.revision, values: { "card-radius": 999 } })).status, 400);
       assert.equal((await call(panel, "api/state")).json.dirty, false, "the refused values never became a draft");
       assert.equal(hashTree(dir), before);
@@ -181,15 +186,24 @@ test("an invalid or unknown draft value answers 400 and writes nothing", async (
   } finally { cleanup(dir); }
 });
 
-test("a body over 64 KB is refused with 413", async () => {
+test("the panel accepts 64 KiB, returns one 413 above it and remains usable without changing the draft", async () => {
   const dir = makePage(tmp());
   try {
     await withPanel(dir, async (panel) => {
-      const big = JSON.stringify({ values: { "title-text": "x".repeat(70 * 1024) } });
-      const answer = await call(panel, "api/draft", { method: "PUT", headers: { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(big)) }, body: big }).catch((error) => ({ status: error.code }));
-      assert.ok([413, "ECONNRESET", "EPIPE"].includes(answer.status), String(answer.status));
-      if (answer.status === 413) assert.equal(answer.json.error.code, "BODY_TOO_LARGE");
-      assert.equal((await call(panel, "api/state")).status, 200, "the server keeps running");
+      const before = hashTree(dir);
+      const max = JSON.stringify({ values: { "card-radius": 20 } }).padEnd(64 * 1024);
+      assert.equal((await call(panel, "api/draft", { method: "PUT", body: max })).status, 200);
+      for (const length of [64 * 1024 + 1, 192 * 1024]) {
+        const body = JSON.stringify({ values: {} }).padEnd(length);
+        const headers = length > 128 * 1024 ? {} : { "Content-Length": String(Buffer.byteLength(body)) };
+        const answer = await call(panel, "api/draft", { method: "PUT", headers, body });
+        assert.equal(answer.status, 413);
+        assert.equal(answer.json.error.code, "BODY_TOO_LARGE");
+        const state = await call(panel, "api/state");
+        assert.equal(state.status, 200);
+        assert.equal(state.json.effective["card-radius"], 20);
+      }
+      assert.equal(hashTree(dir), before);
     });
   } finally { cleanup(dir); }
 });

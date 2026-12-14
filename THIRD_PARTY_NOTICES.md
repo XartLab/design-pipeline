@@ -799,7 +799,7 @@ a release asset and is not mirrored. The template's native Windows render and WS
 
 The byte-preserved snapshot under `skill/vendor/emil-skills/upstream/` is from
 https://github.com/emilkowalski/skills at reviewed commit
-`8191efe18fc813cc77854c0b7dc10960d18130fa` (reviewed 2026-12-12).
+`8660acef2380863cd8a6f40febd208e4f396d0d2` (reviewed 2026-12-14).
 Every `skills/<folder>/**` (22 skills), the root `LICENSE`, `README.md`, `ui-cheatsheet.md` and
 `performance-cheatsheet.md` are retained (36 files); other root files are excluded.
 

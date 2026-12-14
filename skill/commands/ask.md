@@ -9,14 +9,14 @@ Describe the situation in a sentence; get the one command to run next.
 
 Request: $ARGUMENTS
 
-Deliver: One command: its slash name, one line on why it fits and what it needs from the user; or one question that separates the top two when they tie.
+Deliver: One command with the reason and a relevant check when available, or a single question to distinguish candidates.
 
 Computed job: every result is measured; report the numbers.
 
 Steps:
 
-1. Run `designer-pipeline route --query "<the user's own sentence>" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` and the scored `candidates`; nothing is written.
-2. On `status: ready`, answer with `invoke`, the `summary` and the matched keywords as the reason, plus what the command needs from the user (a page or url, a diff, a sentence). Do not run it. If `built` is false, say it is not built yet and name the closest built command from `candidates`.
+1. Run `designer-pipeline route --query "<the user's own sentence>" --commands --json`. It scores the sentence against every command in `skill/commands/commands.json`, planned ones included, and returns `command`, `invoke`, `built`, `summary` the scored `candidates` and at most one `practice`; nothing is written.
+2. On `status: ready`, give the command and why it fits. Use the returned practice for one concrete suggestion when present. Describe inferred and local advice as Design Pipeline's own. Mention missing inputs only if necessary. Do not execute the suggested command. If unbuilt, say so and name the closest built candidate.
 3. On `needs-clarification`, ask one question that tells the top `candidates` apart, using their summaries, and route again on the answer. With no candidates, ask what the user wants to end up with (a look, a motion, a check, a fix).
 4. A whole page, product or film is a deliverable, not one command: run `designer-pipeline route --query "<brief>"` without `--commands` and follow the job plan it returns.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.

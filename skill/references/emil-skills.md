@@ -5,13 +5,12 @@ bundle, with his two cheatsheets. They are the taste reference for the commands 
 counterparts: the command measures what can be measured, and his skill is what the rest is judged
 against. Open only the row the command names.
 
-- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa), MIT, `Copyright (c) 2026 Emil Kowalski`.
+- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2), MIT, `Copyright (c) 2026 Emil Kowalski`.
 - Integrity: `vendor/emil-skills/manifest.json` lists every file with its size, Git blob id and
   SHA-256, and `sources.lock.json` pins the revision; `npm run sources:update` follows upstream.
 - Cheatsheets: `vendor/emil-skills/upstream/ui-cheatsheet.md` (interface details: problem, fix) and
   `vendor/emil-skills/upstream/performance-cheatsheet.md` (performance: problem, fix).
-- His paid course is not here: for its skills only the names are known, and the counterparts judge
-  by the cheatsheets and the pipeline's own guides.
+- [Frontend practice](frontend-practice.md) separates public topics, exercises inferred from the public course titles and independent local cases. The exercises are ours. No private course materials are included.
 
 ## Tutorials
 
@@ -23,7 +22,6 @@ Dispositions:
 
 - `guided` means a pipeline command sends you to the skill as its taste reference.
 - `rules held` means the pipeline holds the skill's content as its own data; the file ships for comparison.
-- `not routed` means nothing routes to the skill.
 
 | Skill | Use it when | Entry | Needs | Disposition |
 | --- | --- | --- | --- | --- |
@@ -32,7 +30,7 @@ Dispositions:
 | `animation-performance` | Keeping motion inside the frame budget; the taste reference for `/motion-perf`. | `vendor/emil-skills/upstream/skills/animation-performance/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `animation-vocabulary` | Its glossary is held as `motion-vocabulary.json`; open it to check a term against the original. | `vendor/emil-skills/upstream/skills/animation-vocabulary/UPSTREAM-SKILL.md` | Nothing. | `rules held` |
 | `apple-design` | Fluid, physical, gesture-driven motion on the web; the taste reference for `/apple`. | `vendor/emil-skills/upstream/skills/apple-design/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
-| `ask-emil` | Routes among this repository's skills; the pipeline's `/ask` routes among its own commands instead. | `vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` | The page or source the command is working on. | `not routed` |
+| `ask-emil` | Choosing among public topics. The pipeline's `/ask` recommends a local command and a focused exercise when available. | `vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` | The task in the user's own words. | `guided` |
 | `ask-sonner` | Toasts built with the Sonner library; the taste reference for `/toast` when the project uses Sonner. | `vendor/emil-skills/upstream/skills/ask-sonner/UPSTREAM-SKILL.md` | A project using `sonner`. | `guided` |
 | `break-ui` | Worst-case data against one piece of UI; the taste reference for `/break`. | `vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `choreograph` | Several elements moving as one group; the taste reference for `/choreograph`. | `vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
@@ -48,7 +46,7 @@ Dispositions:
 | `prototype` | Several versions of one piece behind a picker; the taste reference for `/prototype`. | `vendor/emil-skills/upstream/skills/prototype/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `remove-animations` | Motion an interface does not need; the taste reference for `/quiet`. | `vendor/emil-skills/upstream/skills/remove-animations/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `review-animations` | A strict review of motion code; the taste reference for `/review-motion`. | `vendor/emil-skills/upstream/skills/review-animations/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
-| `write-swift` | Writing Swift for a native app; no pipeline command uses it yet (`/swift` is planned). | `vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md` | Swift source. | `not routed` |
+| `write-swift` | An existing native component or concurrency issue for `/swift`. | `vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md` | Swift source and target settings. | `guided` |
 
 ## Precedence
 

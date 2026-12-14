@@ -71,6 +71,7 @@ function project(page, { design = fs.readFileSync(path.join(FIXTURES, "design-to
   fs.writeFileSync(path.join(dir, "DESIGN.md"), design);
   if (page) fs.copyFileSync(path.join(FIXTURES, page), path.join(dir, "index.html"));
   if (font) fs.copyFileSync(FONT, path.join(dir, "fixture.woff"));
+  if (font && page === "drifted.html") fs.copyFileSync(path.join(path.dirname(FONT), "EBGaramond-400.woff"), path.join(dir, "note.woff"));
   fs.writeFileSync(path.join(change, "reference.md"), "# Reference\n");
   fs.writeFileSync(path.join(change, "graybox.png"), "png");
   fs.writeFileSync(path.join(change, "design.md"), RECONCILIATION());
@@ -316,7 +317,7 @@ test("an applicable change with a built page and tokens but no measurement is wa
   assert.equal(result.status, "ready");
   const warning = result.warnings.find((item) => item.code === "reconciliation-unmeasured");
   assert.ok(warning);
-  assert.match(warning.message, /reconciliation measure --change-root openspec\/changes\/measured/);
+  assert.ok(warning.message.includes(`reconciliation measure --change-root ${CHANGE} --project-root .`), warning.message);
   // No built page: nothing to measure, nothing to warn about.
   const unbuilt = project(null);
   assert.ok(!checkSpecReconciliation(unbuilt.change).warnings.some((item) => item.code === "reconciliation-unmeasured"));
@@ -350,7 +351,7 @@ test("a drifted page blocks until each measured drift is reconciled by value", {
   assert.equal(blocked.status, 2);
   assert.equal(blocked.output.reason, "reconciliation-measured-drift");
   const major = blocked.output.specDrift.measured.findings.filter((item) => item.severity === "major");
-  assert.deepEqual(major.map((item) => item.implemented).sort(), ["#3a6df0", "#767682", "DejaVu Serif"].sort());
+  assert.deepEqual(major.map((item) => item.implemented).sort(), ["#3a6df0", "#767682", "Fixture Serif"].sort());
   // The translucent ink is composited over white, not read as its opaque token.
   assert.ok(major.some((item) => item.implemented === "#767682" && item.samples.includes("p.muted")));
   // The 1px off-token rule is a stray: a warning, not a blocker.
@@ -366,7 +367,7 @@ test("a drifted page blocks until each measured drift is reconciled by value", {
   fs.writeFileSync(path.join(fixture.change, "design.md"), RECONCILIATION([
     "| colors.primary | #3366ff | #3a6df0 | render showed the CTA fill measured at #3a6df0 |",
     "| colors.ink muted | #1a1a2e | rgba ink, composited #767682 | render showed helper text at 60% ink |",
-    "| typography.body | Fixture Display | DejaVu Serif | render showed the note paragraph in the fallback serif |",
+    "| typography.body | Fixture Display | Fixture Serif | render showed the note paragraph in the fallback serif |",
   ]));
   const reconciled = check(fixture.dir);
   assert.equal(reconciled.status, 0, reconciled.stdout);

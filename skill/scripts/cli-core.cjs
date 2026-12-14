@@ -465,7 +465,7 @@ function publicHelp() {
     "  resume --change-root <dir>",
     "  explain-block --change-root <dir>",
     "  package --change-root <dir> --output <file>",
-    "  route --query [--write --output] | route --query --commands   (--commands: the one slash command that fits the sentence, from skill/commands; nothing is written)",
+    "  route --query [--write --output] | route --query --commands   (--commands recommends one slash command and at most one practice for a symptom or skill name, with no project writes)",
     "  fonts query --text <copy>|--text-file <file> [--style mincho|gothic|kai|fangsong|round|display|handwriting|mono] [--contrast high|low] [--weight 700] [--path <font file or dir>] [--catalog <file>] [--limit 20]   (fonts whose measured cmap covers every character; near misses list the missing ones)",
     "  fonts measure --path <font file or dir> [--text <copy>|--text-file <file>]   (cmap coverage per glyph set, weights, stroke contrast, style)",
     "  fonts refresh [--source <id> --revision <commit>|head] [--output <file>] [--discover]   (re-measure the pinned sources by HTTP range; default output is the user cache)",

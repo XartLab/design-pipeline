@@ -97,7 +97,7 @@ test("house rules set precedence, map upstream links and keep acceptance with th
 });
 
 test("local links in the light skill resolve inside the light package", () => {
-  for (const file of ["SKILL.md", "references/emil-tutorials.md", ...fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md")).map(name => `references/${name}`)]) {
+  for (const file of ["SKILL.md", ...manifest.shared.paths.filter(name => name.endsWith(".md")), ...fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md")).map(name => `references/${name}`)]) {
     const text = fs.readFileSync(resolvePackaged(file), "utf8");
     for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
       if (/^https?:/.test(target)) continue;
@@ -110,7 +110,7 @@ test("local links in the light skill resolve inside the light package", () => {
 test("the light manifest lists its references and only the bundles it routes to", () => {
   assert.equal(manifest.packageRoot, "skill-light");
   assert.equal(manifest.package.name, "design-pipeline-light");
-  assert.deepEqual(manifest.shared, { root: "skill", paths: ["references/emil-tutorials.md", "vendor/emil-skills", "vendor/ui-perspective-shots"] });
+  assert.deepEqual(manifest.shared, { root: "skill", paths: ["references/emil-tutorials.md", "references/frontend-practice.md", "vendor/emil-skills", "vendor/ui-perspective-shots"] });
   for (const file of manifest.required) assert.ok(fs.existsSync(resolvePackaged(file)), file);
   for (const reference of fs.readdirSync(path.join(lightRoot, "references")).filter(name => name.endsWith(".md"))) {
     assert.ok(manifest.required.includes(`references/${reference}`), reference);
@@ -139,14 +139,15 @@ test("the light package holds one SKILL.md, its references and the shared bundle
   const expected = ["SKILL.md", "agents/openai.yaml", "PACKAGE.json", ".claude-plugin/plugin.json",
     ...fs.readdirSync(path.join(lightRoot, "references")).map(name => `references/${name}`)];
   for (const bundle of manifest.shared.paths) {
-    if (bundle === "references/emil-tutorials.md") { expected.push(bundle); continue; }
+    if (bundle.startsWith("references/")) { expected.push(bundle); continue; }
     const vendorManifest = JSON.parse(fs.readFileSync(path.join(sharedRoot, bundle, "manifest.json"), "utf8"));
     expected.push(`${bundle}/manifest.json`, ...vendorManifest.snapshot.objects.map(object => `${bundle}/upstream/${storedPath(object.path)}`));
   }
   assert.deepEqual([...inside].sort(), expected.sort());
 
-  const extracted = run("tar", ["-xzf", "design-pipeline-light-skill.tgz", "design-pipeline-light/PACKAGE.json", "design-pipeline-light/.claude-plugin/plugin.json"], path.join(root, "a"));
+  const extracted = run("tar", ["-xzf", "design-pipeline-light-skill.tgz", "design-pipeline-light/PACKAGE.json", "design-pipeline-light/.claude-plugin/plugin.json", "design-pipeline-light/references/frontend-practice.md"], path.join(root, "a"));
   assert.equal(extracted.status, 0, extracted.stderr);
+  assert.deepEqual(fs.readFileSync(path.join(root, "a/design-pipeline-light/references/frontend-practice.md")), fs.readFileSync(resolvePackaged("references/frontend-practice.md")));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "a/design-pipeline-light/PACKAGE.json"), "utf8")).name, "design-pipeline-light");
   const plugin = JSON.parse(fs.readFileSync(path.join(root, "a/design-pipeline-light/.claude-plugin/plugin.json"), "utf8"));
   assert.equal(plugin.name, "design-pipeline-light");

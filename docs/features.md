@@ -4,6 +4,8 @@ README 只列能做什么；这里是每项能力的说明与命令。所有命�
 
 ## 内置方法
 
+**改一个前端细节。** 直接说“输入法选字时回车把消息发出去了”或“盘口价格多一位就把按钮挤走了”。Agent 先看现有组件和调用方，在原来的测试里验证一次最相关的相邻状态。需要查具体做法时，主技能和 Light 共用[按问题分节的练习](../skill/references/frontend-practice.md)。[推导依据和盘口实测](research/emil-skills-parity.md)里有具体例子。
+
 CSS 写作和审查内置 [Good CSS](../skill/references/good-css.md)：完整保留已审核上游的 47 个实践、8 类指南和全部示例素材，逐项说明项目适配与验证条件。[离线示例工具](../skill/tools/good-css/README.md) 只需 Node.js，不依赖额外安装的 skill。
 
 视觉设计内置 [tasteskill v2.1.5](../skill/references/taste-skill.md)：新网站、旧站改造、应用界面（仪表盘、后台、设置）和成品评审四条路线，完整原文随工具发布，无需另装 Taste 技能。附带的 `draw.mjs`、`inspect.mjs`、`lint.mjs`、`assets.mjs` 可由 Agent 在目标项目中按需运行；其中关于审美的检查结果只作参考，不是本流程的门禁。经典风格与生图技能已移出上游，不再随包发布。

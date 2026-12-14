@@ -53,6 +53,10 @@ function parseGlossary(text) {
   for (let index = start + 1; index < lines.length; index += 1) {
     const line = lines[index];
     if (/^## /.test(line)) break;
+    // The public demo link follows the last category. A separator alone is not an
+    // end marker: reject any other tail so new or malformed terms cannot disappear.
+    if (line === "---" && lines.slice(index + 1).join("\n").trim() ===
+        "Before/after examples and docs for this skill: https://aiforui.dev/skills/animation-vocabulary") break;
     if (!line.trim() || /^_.*_$/.test(line.trim())) continue;
     const heading = line.match(/^### (.+?) — (.+)$/);
     if (heading) {
