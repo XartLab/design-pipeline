@@ -82,6 +82,7 @@ A token may raise a floor, never lower it below the WCAG values (24px targets, 4
 | `audit.cursor` | The computed `cursor` of each declared element is the declared keyword | exact match | `declare.cursors` | Haz (H-36) |
 | `audit.even-inset` | The space beside a declared box's first text equals the space above its capitals (baseline from the character box and the font's ascent, cap height from the ink of "H"); with an icon first, the space before the icon equals the space above it; a transform, a vertical writing mode, no text or a character box that does not match the font is indeterminate | 1px | `declare.evenBoxes` | Haz (H-06, H-08); [math-first-rules.md](math-first-rules.md) (`boxInsets`) |
 | `audit.view-transition-names` | No two visible elements share one computed `view-transition-name`; the name is read from computed style, so a stylesheet rule counts. `none` and the root element's browser-assigned `root` name are not authored participants, and `match-element` is unique per element by definition, so none count as collisions. A page that names no element reports `not-applicable` | none | none | `UIW` Pseudo-elements, native styling, and View Transitions |
+| `audit.error-reference` | A rendered control with `aria-invalid="true"` has unique targets for the IDs supplied in `aria-errormessage` and `aria-describedby`. An active error target is visible. Hidden descriptions are allowed | none | none | [WAI-ARIA](https://www.w3.org/TR/wai-aria-1.2/#aria-errormessage) |
 
 `audit.font-family` and every check without a `declare` input (`audit.page-metadata` too) always run; `thresholds.fonts` is
 required. The optional selector checks are `audit.tabular-numbers` (declared numbers, plus inferred
@@ -89,7 +90,7 @@ numeric cells), `audit.content-overflow`, `audit.control-inset`, `audit.layout-g
 `audit.layout-alignment`, `audit.nested-radius`, `audit.state-room` (`declare.stateRooms`), `audit.feedback-entry` (`declare.feedbackEntry`), `audit.overlay-room` (`declare.overlays`), `audit.scale-adherence` (`declare.scales`), `audit.primary-count` (`declare.primaryZones`), `audit.neutral-gray` (`declare.neutralSurfaces`), `audit.text-wrap` (`declare.wrapText`), `audit.last-line` (`declare.headings`), `audit.touch-hover` (`declare.touch`), `audit.transition-continuity` (`declare.transitions`), `audit.metamorphic` (`declare.metamorphic`), `audit.share-card` (`declare.metadata`), `audit.dead-zone` (`declare.hoverLists`), `audit.boundary-contrast` (`declare.boundaries`), `audit.focus-obscured` (`declare.scrollers`), `audit.label-proximity` (`declare.fieldGroups`), `audit.cursor` (`declare.cursors`), `audit.even-inset` (`declare.evenBoxes`), and `audit.line-length` and `audit.line-height`
 (running text is a role only the author knows: labels, captions, table cells and hero lines are
 not). `audit.heading-levels`, `audit.reduced-motion`, `audit.state-contrast`,
-`audit.motion-properties` and `audit.view-transition-names` need no declaration and always run. A
+`audit.motion-properties`, `audit.view-transition-names` and `audit.error-reference` need no declaration and always run. A
 declared selector that matches nothing is a failed finding.
 
 The audit also classifies every request the page made at any viewport. A CDN or dev-server URL, or

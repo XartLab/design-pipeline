@@ -41,7 +41,8 @@ Not sure which route fits: `designer-pipeline route --query "<the ask>"` names o
 A local edit in existing code can stay on rung 1 when no guided deliverable is requested. If already in a workflow, keep its decisions. For a bounded edit, start with the named component, its public inputs and one caller. If its path is unknown, use the project's symbol search or `designer-pipeline component locate --query OrderBook` with the actual component name. This optional lookup returns paths only. A missing filename proves nothing about exports or aliases.
 
 - Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
-- Keep unrelated guides, histories and catalogs out of context. For a functional change test the affected behavior directly. For a visual or interaction issue apply one relevant principle to the changed state. Load a matching guide section only if needed. Verify the adjacent state most likely to regress. Expand when evidence crosses the boundary.
+- Even for a functional fix, follow the next user action. Pick one risk that the change introduces. A request must respect the latest intent, a dismissed panel must leave focus somewhere useful and a changing number must keep the next target steady. Test the changed behavior and that adjacent state together. Stop when they hold.
+- Use a returned `practice` directly when relevant. If the risk is clear from the code, skip the lookup. Otherwise take one [Frontend practice](references/frontend-practice.md) heading such as `component-design`, `ime-commit`, `focus-return`, `live-values` or `first-read`, or let `designer-pipeline route --commands --query "<symptom>" --json` return one action and check. Keep unrelated guides, histories and catalogs out of context.
 
 ## Route the task
 

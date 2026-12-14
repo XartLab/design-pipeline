@@ -210,9 +210,21 @@ function loadCommandCatalog(dir = commandsDir) {
   }
   const missing = commands.filter((command) => !routes.routes[command.name]).map((command) => command.name);
   if (missing.length) invalid(`commands without routing keywords: ${missing.join(", ")}`);
+  const ids = new Set();
+  const phrase = (value) => typeof value === "string" && value.trim().length > 0;
   for (const [name, route] of Object.entries(routes.routes)) {
-    if (!Array.isArray(route.keywords) || !route.keywords.length || route.keywords.some((keyword) => typeof keyword !== "string" || !keyword.trim())) {
+    if (!Array.isArray(route.keywords) || !route.keywords.length || !route.keywords.every(phrase)) {
       invalid(`command route ${name} keywords are invalid`);
+    }
+    if (route.practices === undefined) continue;
+    if (!Array.isArray(route.practices) || !route.practices.length) invalid(`command route ${name} practices are invalid`);
+    for (const item of route.practices) {
+      if (!isObject(item) || !phrase(item.id) || !/^[a-z]+(-[a-z]+)*$/.test(item.id) || ids.has(item.id)
+        || !["public", "inferred", "local"].includes(item.basis) || !phrase(item.action) || !phrase(item.check)
+        || !Array.isArray(item.cues) || !item.cues.every((cue) => phrase(cue) || (Array.isArray(cue) && cue.length >= 2 && cue.every(phrase)))) {
+        invalid(`command route ${name} has an invalid or duplicate practice`);
+      }
+      ids.add(item.id);
     }
   }
   return { commands, routes: routes.routes };
@@ -231,19 +243,61 @@ function keywordMatches(text, keyword) {
   return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(text);
 }
 
-// Routes a sentence to one command of skill/commands/commands.json, planned ones included. A phrase of
-// n words scores n, so a specific phrase beats a bare word; equal top scores ask instead of guessing.
+// 方向 inside 弹出方向 is only a fragment. A separate 方向 elsewhere is still a candidate.
+function wholePhrases(text, hits) {
+  if (hits.length < 2) return hits;
+  const phrases = hits.flatMap(hit => hit.matchedKeywords);
+  return hits.filter(({ matchedKeywords }) => {
+    const [word] = matchedKeywords;
+    if (matchedKeywords.length !== 1 || !CJK.test(word)) return true;
+    return !phrases.some(longer => longer !== word && longer.includes(word) && !text.replaceAll(longer, " ").includes(word));
+  });
+}
+
+// Arrays join independent clues in either order, e.g. a drawer and a lost focus target.
+// Count only the strongest cue per exercise so paraphrases cannot inflate its score.
+function matchPractice(text, practices = []) {
+  const hits = [];
+  for (const item of practices) {
+    let score = 0;
+    let terms;
+    for (const cue of item.cues) {
+      const parts = Array.isArray(cue) ? cue : [cue];
+      if (!parts.every((part) => keywordMatches(text, part))) continue;
+      const weight = parts.reduce((sum, part) => sum + keywordWeight(part), 0);
+      if (weight > score) { score = weight; terms = parts; }
+    }
+    if (score) hits.push({ practice: item, matchedKeywords: terms, score });
+  }
+  if (!hits.length) return { practice: practices[0], words: [], score: 0 };
+  // The first exercise covers the command generally. A specific failure such as an
+  // old response winning over a new one matters more than the word "input".
+  const specific = hits.filter(hit => hit.practice !== practices[0]);
+  const choices = specific.length ? wholePhrases(text, specific) : hits;
+  const score = Math.max(...choices.map(hit => hit.score));
+  const best = choices.filter(hit => hit.score === score);
+  return { practice: best.length === 1 ? best[0].practice : undefined, words: best.flatMap(hit => hit.matchedKeywords), score };
+}
+
+function scoreCommand(command, route, text, named) {
+  const explicit = route.practices?.find((item) => item.id === named);
+  if (explicit) return { command, matchedKeywords: [named], score: 1, practice: explicit, explicit: true };
+  const matchedKeywords = route.keywords.filter((keyword) => keywordMatches(text, keyword));
+  const basic = matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0);
+  const { practice, words, score } = matchPractice(text, route.practices);
+  return { command, matchedKeywords: [...new Set([...matchedKeywords, ...words])], score: basic + score, practice };
+}
+
+// Exact names and explicit slash invocations take priority. Otherwise tied commands still ask.
 function routeCommand(options = {}) {
   const query = options.query;
   if (typeof query !== "string" || !query.trim()) invalid("query is required");
   const { commands, routes } = options.catalog || loadCommandCatalog(options.dir);
-  const text = fold(query);
-  const hits = commands
-    .map((command) => {
-      const matchedKeywords = routes[command.name].keywords.filter((keyword) => keywordMatches(text, keyword));
-      return { command, matchedKeywords, score: matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0) };
-    })
-    .filter((hit) => hit.score > 0)
+  const text = fold(query.trim());
+  const named = text.match(/^\/(?:emil:)?([a-z-]+)(?:\s|$)/)?.[1] || text;
+  const scored = commands.map((command) => scoreCommand(command, routes[command.name], text, named));
+  const explicit = scored.find((hit) => hit.explicit);
+  const hits = (explicit ? [explicit] : wholePhrases(text, scored.filter((hit) => hit.score > 0)))
     .sort((a, b) => b.score - a.score || a.command.name.localeCompare(b.command.name));
   const candidates = hits.slice(0, 4).map((hit) => ({ command: hit.command.name, score: hit.score, matchedKeywords: hit.matchedKeywords, summary: hit.command.summary }));
   const base = { schema: COMMAND_ROUTE_SCHEMA, query, candidates };
@@ -259,6 +313,7 @@ function routeCommand(options = {}) {
     });
   }
   const top = hits[0].command;
+  const detail = hits[0].practice;
   return sortValue({
     ...base,
     status: "ready",
@@ -268,6 +323,7 @@ function routeCommand(options = {}) {
     summary: top.summary,
     built: top.status !== "planned",
     invoke: `/design-pipeline:${top.name}`,
+    ...(detail && top.status !== "planned" ? { practice: { id: detail.id, basis: detail.basis, action: detail.action, check: detail.check } } : {}),
     ambiguous: false,
     instruction: "Name this one command and why it fits; do not run it. If it is not built yet, say so and offer the closest built command.",
   });

@@ -1,14 +1,15 @@
 ---
 name: design-pipeline-light
-description: Build, polish or review a single UI component, transition, gesture or motion detail. Use for layout shifts, interrupted transitions, spacing, typography, interaction states, animation timing and launch shots of a real interface. 适合单个组件、排版和动效微调。Includes Expo motion, Swift component fixes, existing Sonner toasts and guidance on choosing an Emil skill. For a whole page, site, film, edit or reference replica, use design-pipeline.
+description: Build, fix or review a single UI component, transition, gesture or motion detail. Use for input and focus bugs, pending states, layout shifts, interrupted transitions, spacing, typography, animation timing and launch shots of a real interface. 适合局部功能修复、组件复用、表单、键盘焦点、排版和动效微调。Includes Expo motion, Swift component fixes, existing Sonner toasts and guidance on choosing an Emil skill. For a whole page, site, film, edit or reference replica, use design-pipeline.
 ---
 
 # design-pipeline-light
 
 For a local edit inspect the public API, one caller and the nearest test first. Use an existing prop, slot or event at the caller when it fits. Extend the same control for a missing state. Build a new component only when a distinct responsibility cannot be composed from existing parts.
 
-For a functional fix stay with the project code. For design or motion, pick one row and read only the relevant passage and applicable [house rules](references/house-rules.md). Test the changed state and its nearest regression risk. Expand only when evidence requires it. There is no CLI, state file or
-gate here. Paths are relative to this `SKILL.md`.
+Even for a functional fix, follow the next user action. Test one related risk with the changed behavior. A request follows the latest intent, closing a panel returns focus and a changing number keeps the next target steady. Stop when the affected path works. There is no CLI, state file or gate here.
+
+If the decision needs help, search [Frontend practice](references/frontend-practice.md) for one heading and read just that exercise. For input use `ime-commit`, `submit-once` or `latest-result`. For a control use `component-design`, `interaction-details`, `focus-return` or `neighbor-targets`. For visual priority use `first-read`, `decimal-alignment`, `color` or `surfaces`. Inferred topics and local cases are our own exercises. For deeper work use one relevant passage below and the applicable [house rules](references/house-rules.md). Paths are relative to this `SKILL.md`.
 
 ## Route the job
 
@@ -39,8 +40,7 @@ gate here. Paths are relative to this `SKILL.md`.
 | Turn this session's design corrections into lasting rules | `vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md` |
 | Launch video and stills of the real UI on a tilted plane | `vendor/ui-perspective-shots/upstream/skills/ui-perspective-shots/UPSTREAM-SKILL.md` |
 
-Two rows can apply (build, then review): do them in that order. Open nothing else until the job
-needs it.
+When the user requests both a build and a review, handle them in that order. Open a second source only if the work needs it.
 
 ## Learn from a worked example
 

@@ -108,10 +108,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 43 codes, twenty-six optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 43);
+test("the audit contract has 44 codes, twenty-six optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 44);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.view-transition-names"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.view-transition-names", "audit.error-reference"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -422,7 +422,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 43 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 44 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -525,7 +525,8 @@ test("the clean page passes every check at both viewports and native completion 
   const row = result.probes[0];
   assert.equal(result.status, "passed", JSON.stringify(result.findings, null, 2));
   assert.deepEqual(row.findings, []);
-  for (const viewport of VIEWPORTS) for (const [code, status] of Object.entries(statuses(row, viewport))) assert.equal(status, code === "audit.view-transition-names" ? "not-applicable" : "passed", `${code} at ${viewport}`);
+  const absent = new Set(["audit.view-transition-names", "audit.error-reference"]);
+  for (const viewport of VIEWPORTS) for (const [code, status] of Object.entries(statuses(row, viewport))) assert.equal(status, absent.has(code) ? "not-applicable" : "passed", `${code} at ${viewport}`);
   const probe = validateProbeFile(probeDoc("clean", PROBES.clean)).probes[0];
   assert.equal(auditResultFailure(probe, row), null);
   const failedCheck = clone(row);
@@ -2973,4 +2974,41 @@ test("view transition names: two visible elements sharing a name fail, a unique 
   assert.equal(statusAt(none, "audit.view-transition-names"), "not-applicable");
   const coverage = none.probes[0].coverage[0].checks.find((check) => check.code === "audit.view-transition-names");
   assert.equal(coverage.checked, 0);
+});
+
+test("error references check the active failure without exposing input or mistaking hidden help for an error", { skip: tools.skip }, async (t) => {
+  const code = "audit.error-reference";
+  const inspect = (name, body) => measure(t, name, [{ id: "errors", kind: "audit", thresholds: { fonts: ["sans-serif"] } }], {
+    html: page("input:not([hidden]){display:block;width:180px;height:36px;margin-bottom:12px;font:inherit}", body),
+  });
+  const broken = await inspect("broken-errors", `
+    <input id="price" aria-invalid="true" value="private-draft" aria-errormessage="gone">
+    <input id="qty" aria-invalid="true" aria-errormessage="dup">
+    <span id="dup">One</span><span id="dup">Two</span>
+    <input id="when" aria-invalid="true" aria-errormessage="collapsed">
+    <div id="collapsed" hidden>Not visible yet</div>
+    <input id="name" aria-invalid="true" aria-describedby="help typo">
+    <span id="help" hidden>May be hidden</span>
+    <input id="self" aria-invalid="true" aria-errormessage="self">`);
+  const found = findingsOf(broken, code);
+  assert.equal(statusAt(broken, code), "failed");
+  assert.deepEqual(found.map(({ selector, actual }) => [selector, actual]), [
+    ["#price", "aria-errormessage gone: missing target"],
+    ["#qty", "aria-errormessage dup: duplicate target ID"],
+    ["#when", "aria-errormessage collapsed: hidden error target"],
+    ["#name", "aria-describedby typo: missing target"],
+    ["#self", "aria-errormessage self: self-reference"],
+  ]);
+  assert.doesNotMatch(JSON.stringify(found), /private-draft/);
+  assert.match(found[0].fix, /unique element/);
+  const fixed = await inspect("resolved-errors", `
+    <input id="price" aria-invalid="true" aria-errormessage=":r2:" aria-describedby="hint unit">
+    <span id=":r2:">Use a positive price</span><span id="hint" hidden>Decimal</span><span id="unit">USD</span>`);
+  assert.equal(statusAt(fixed, code), "passed");
+  assert.equal(fixed.probes[0].coverage[0].checks.find(check => check.code === code).checked, 3);
+  const idle = await inspect("idle-errors", `
+    <input aria-invalid="false" aria-errormessage="not-mounted">
+    <input aria-invalid="true" aria-errormessage="not-rendered" hidden>
+    <input aria-invalid="true">`);
+  assert.equal(statusAt(idle, code), "not-applicable");
 });

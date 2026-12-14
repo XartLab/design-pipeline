@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Generates skill/commands/<name>.md (Claude Code plugin commands) from skill/commands/commands.json.
+// Generate the plugin commands and the section-addressable practice guide for both skills.
 // --check exits 1 when a generated file is missing, stale or orphaned.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -39,15 +39,35 @@ function render(c) {
   return `${lines.join("\n")}\n`;
 }
 
+function renderPractice(routes) {
+  const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case" };
+  const lines = [
+    "# Frontend practice",
+    "",
+    "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->",
+    "",
+    "Use one matching heading. Each exercise is Design Pipeline's own interpretation. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.",
+    "",
+  ];
+  for (const route of Object.values(routes)) {
+    for (const item of route.practices || []) {
+      lines.push(`## ${item.id}`, "", `_${labels[item.basis]}_`, "", item.action, "", `**Check** — ${item.check}`, "");
+    }
+  }
+  return lines.join("\n");
+}
+
 function build(check) {
   const { commands } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
+  const { routes } = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
   const want = new Map(commands.filter((c) => c.status !== "planned").map((c) => [`${c.name}.md`, render(c)]));
+  want.set("../references/frontend-practice.md", renderPractice(routes));
   const problems = [];
   for (const [file, text] of want) {
     const target = path.join(dir, file);
     const have = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
     if (have === text) continue;
-    if (check) problems.push(`${have === null ? "missing" : "stale"}: skill/commands/${file}`);
+    if (check) problems.push(`${have === null ? "missing" : "stale"}: ${path.posix.join("skill/commands", file)}`);
     else fs.writeFileSync(target, text);
   }
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !want.has(f))) {
