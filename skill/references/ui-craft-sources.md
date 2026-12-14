@@ -27,7 +27,8 @@ says so; [record](web-interface-guidelines.md)), which is not vendored. `BU` is
 `skills/fixing-motion-performance/SKILL.md` and `FM` is `skills/fixing-metadata/SKILL.md` of the same repository ([record](ibelick-ui-skills.md));
 all three files ship in the `ibelick-skills` bundle for comparison.
 `UIW` is the pinned rule inventory of raphaelsalaja/userinterface-wiki, one file per rule
-([record](userinterface-wiki-rules.md)).
+([record](userinterface-wiki-rules.md)). `DF` is the public posts of the designers the owner follows
+(Emil Kowalski, Kevin, Marvin Schwaibold; [record](https://github.com/XartLab/design-pipeline/blob/main/docs/research/design-feed-sources.md)), restated as project rules; the person is named in the row.
 [Rule coverage](#rule-coverage) maps every rule of those lists to a row here.
 
 ## Measured audit
@@ -206,6 +207,11 @@ finding status, removed signals) in [interface-discipline.md](interface-discipli
 | UC-56 | Morphing icons: morphing is used only when the project draws linear icons and the two states read as the same object; every icon shares one viewBox and the same three-line structure, an unused line collapses to one constant, rotational variants reuse one group, stroke line caps are round, rotation uses the project spring primitive, reduced motion falls back to the end state, and the icon is `aria-hidden` while the control keeps its own name. | `UIW` Morphing icons; [interface defaults](interface-defaults.md#motion-details-not-in-the-motion-rules) |
 | UC-57 | Predictive prefetching: prefetching happens only where latency is noticeable and the framework supports it safely; intent is predicted from pointer trajectory or an approaching keyboard focus rather than from every visible link or hover; a hit-slop option widens the prediction area; touch devices use a bounded fallback; navigation still works when the speculative work is unavailable or cancelled. | `UIW` Predictive prefetching |
 | UC-58 | Visual depth: elevation and spacing tokens come first; shadows share one light direction, use layered low-opacity depth rather than a single dark smudge, and stay subordinate to readable contrast; a semi-transparent border adapts to both themes; a shadow is animated through a pseudo-element opacity layer; the six-layer button anatomy is used only as an optional authored style where the surface and contrast contract support it. | `UIW` Typography and visual treatment; [interface defaults](interface-defaults.md#surfaces) |
+| UC-59 | Overlay origin: a popover, menu or tooltip grows from its trigger, so its `transform-origin` sits on the trigger side or anchor point (a centred modal keeps the centre). Read the computed origin of each declared overlay against the trigger rect while it opens. | `DF` Emil Kowalski, Kevin |
+| UC-60 | Skeleton fidelity: a skeleton block takes the size of the real element, measured from the loaded UI at each audited width, and the swap moves nothing; run `verify shift` across the swap and report the shift list. | `DF` Emil Kowalski (skeleton prompt) |
+| UC-61 | Menu width: a dropdown is as wide as its longest label plus 16px to the edge; short labels use a minimum width, very long ones a maximum width and truncate with the full text still reachable (see the truncation rule in `interface-defaults.md`). | `DF` Kevin |
+| UC-62 | Concurrent background tasks share one notification with a count and a per-task state on hover; progress may collapse, an error never does and offers a retry at once. | `DF` Kevin |
+| UC-63 | Layout grid layer: a base grid step is declared (8px unless the project says otherwise) and padding, radius and gaps are multiples of it; the safe-area padding and the content area are named separately. When a model generates the layout it is given the grid and the bounds, and the result is verified to land on the grid afterwards. | `DF` Marvin Schwaibold |
 
 ## Precedence
 
