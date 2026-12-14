@@ -2,7 +2,7 @@
 
 - [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
 - [从 Emil 的公开示例到一次前端修改](research/emil-skills-parity.md)区分公开原件、按题名推导的练习和项目实测，附盘口案例。
-- [在线技能说明页](https://xartlab.github.io/design-pipeline/) · [本地源码](skills/index.html)：每条路线什么时候用、拿到什么、怎么开口。
+- [在线技能说明页](https://xartlab.github.io/design-pipeline/) · [前端练习](https://xartlab.github.io/design-pipeline/#practice) · [本地源码](skills/index.html)。搜“输入法”或“小数点”，看该改哪里、怎么复测。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
 - [项目动效规范](../MOTION.md)：本仓库的静态呈现，以及目标项目的动效边界。

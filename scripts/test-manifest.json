@@ -236,6 +236,7 @@
     "interrupt.test.cjs",
     "shift.test.cjs",
     "motion-capture.test.cjs",
-    "interaction-page.test.cjs"
+    "interaction-page.test.cjs",
+    "skills-guide.test.cjs"
   ]
 }

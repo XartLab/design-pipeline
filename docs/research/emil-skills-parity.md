@@ -16,6 +16,10 @@
 
 ## 用一处故障选一个练习
 
+在[说明页](https://xartlab.github.io/design-pipeline/#practice)搜“输入法”或“组件”，可以直接打开[选字时误提交](https://xartlab.github.io/design-pipeline/#practice/ime-commit)或[组件边界](https://xartlab.github.io/design-pipeline/#practice/component-design)。每个问题都能单独复制。
+
+维护时在 [command-routes.json](../../skill/commands/command-routes.json) 修改例子、来源和触发词。在 [practice.zh.json](../skills/practice.zh.json) 按相同标识写中文标题、改法和复测步骤。运行 `node scripts/build-commands.cjs` 同步生成练习引用和离线页面中的数据。
+
 | 用户看到什么 | 先改哪里 | 旁边最容易坏的状态 |
 | --- | --- | --- |
 | “输入法选字就把消息发了” | [输入确认](../../skill/references/frontend-practice.md#ime-commit)让组合输入先结束，提交快捷键尊重输入法状态。 | 选词不发送，下一次主动回车只发送一次。 |

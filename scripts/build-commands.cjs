@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Generate the plugin commands and the section-addressable practice guide for both skills.
+// Generate plugin commands, the shared practice reference and the offline guide's search data.
 // --check exits 1 when a generated file is missing, stale or orphaned.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -57,11 +57,34 @@ function renderPractice(routes) {
   return lines.join("\n");
 }
 
+function renderGuide(html, routes, copy) {
+  // Leave the hand-written guide untouched outside this JSON block. It must also work on file://.
+  const marker = /(<script type="application\/json" id="practice-data">)[\s\S]*?(<\/script>)/g;
+  if ([...html.matchAll(marker)].length !== 1) throw new Error("Expected one practice-data block in the skills guide");
+  const remaining = new Set(Object.keys(copy));
+  const records = [];
+  for (const [command, route] of Object.entries(routes)) {
+    for (const { id, basis, example, cues } of route.practices || []) {
+      const row = copy[id];
+      if (!remaining.delete(id) || !Array.isArray(row) || row.length !== 3 || !row.every(s => typeof s === "string" && s.trim())) {
+        throw new Error(`Expected one title, action and check for ${id} in practice.zh.json`);
+      }
+      const [title, action, check] = row;
+      records.push(JSON.stringify({ id, command, basis, example, cues, title, action, check }).replaceAll("<", "\\u003c"));
+    }
+  }
+  if (remaining.size) throw new Error(`Orphaned practice.zh.json entries: ${[...remaining].join(", ")}`);
+  return html.replace(marker, (_, start, end) => `${start}\n[\n${records.join(",\n")}\n]\n${end}`);
+}
+
 function build(check) {
   const { commands } = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8"));
   const { routes } = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
   const want = new Map(commands.filter((c) => c.status !== "planned").map((c) => [`${c.name}.md`, render(c)]));
   want.set("../references/frontend-practice.md", renderPractice(routes));
+  const guide = "../../docs/skills/index.html";
+  want.set(guide, renderGuide(fs.readFileSync(path.join(dir, guide), "utf8"), routes,
+    JSON.parse(fs.readFileSync(path.join(dir, "../../docs/skills/practice.zh.json"), "utf8"))));
   const problems = [];
   for (const [file, text] of want) {
     const target = path.join(dir, file);
@@ -84,4 +107,4 @@ if (require.main === module) {
   process.exitCode = problems.length ? 1 : 0;
 }
 
-module.exports = { build, render };
+module.exports = { build, render, renderGuide };

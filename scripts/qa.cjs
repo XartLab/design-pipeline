@@ -70,6 +70,8 @@ const statusBefore = statusBytes();
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-hermetic-qa-"));
 const isolatedHome = path.join(tempRoot, "home");
 fs.mkdirSync(isolatedHome, { recursive: true });
+// Windows Chrome can stall on startup when the temporary USERPROFILE lacks AppData/Local.
+if (process.platform === "win32") fs.mkdirSync(path.join(isolatedHome, "AppData", "Local"), { recursive: true });
 // Tests create scratch directories under os.tmpdir(); point it inside tempRoot so the finally
 // block removes them. Without this every QA run left thousands of directories (and a 0.33 GB
 // install copy) in the system temp folder.

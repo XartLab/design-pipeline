@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>design-pipeline · 技能</title>
 <meta name="claude:search" content="design-pipeline 技能说明页：每条设计路线的做什么、什么时候用、前后对比和可复制的提示词。深色文档站风格，侧栏目录、⌘K 搜索、卡片网格和详情页，类似 AI 技能目录站。">
-<meta name="description" content="design-pipeline 的每条路线：做什么、什么时候用、和谁搭、改了什么、怎么开口。">
+<meta name="description" content="用 design-pipeline 做设计、修界面。按实际问题查找前端练习，查看具体改法和复测步骤。">
 <style>
 :root{
   --bg:#fbfbfa;--bg-2:#f2f2f0;--card:#ffffff;--panel:#f4f4f2;--line:#e7e7e4;--line-2:#dcdcd8;
@@ -35,8 +35,8 @@ code{font-size:.86em;background:var(--bg-2);border:1px solid var(--line);padding
 .iconbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--fg-2);transition:color .15s,border-color .15s}
 .iconbtn:hover{color:var(--fg)}
 .iconbtn svg{width:16px;height:16px}
-.search{height:32px;width:172px;border-radius:8px;border:1px solid var(--line-2);display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--fg-3);font-size:14px}
-.search kbd{margin-left:auto;font:11px var(--mono);color:var(--fg-3)}
+.search{height:32px;width:172px;border-radius:8px;border:1px solid var(--line-2);display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--fg-2);font-size:14px}
+.search kbd{margin-left:auto;font:11px var(--mono)}
 .cta{height:32px;padding:0 14px;border-radius:999px;background:var(--cta);color:#fff;font-size:14px;font-weight:575;display:inline-flex;align-items:center}
 .side{position:fixed;top:64px;bottom:0;left:0;width:260px;overflow:auto;padding:16px 10px 40px;font-size:14px}
 .side .k{color:var(--fg-3);font-size:12.5px;margin:22px 6px 6px}
@@ -175,15 +175,64 @@ table.bw td:last-child{color:var(--fg-2)}
 .wfsteps li::before{content:counter(s,decimal-leading-zero);font:12px var(--mono);color:var(--glow);text-shadow:0 0 4px var(--glow-a);padding-top:3px}
 .wfsteps b{font-weight:575}
 .wfsteps p{color:var(--fg-2);margin:4px 0 0;font-size:14.5px}
-.pal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:50}
-.pal.on{display:flex}
-.pbox{width:min(560px,92vw);background:var(--card);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.4);transform-origin:top center;animation:pin .16s var(--ease-out)}
+.stats a:hover span,.practice a:hover,.source a{text-decoration:underline;text-underline-offset:4px}
+.stats a span::after{content:' →';color:var(--glow)}
+h1[tabindex="-1"]:focus-visible{outline:none}
+h1[tabindex="-1"]:focus-visible::before{content:"";position:absolute;inset:0 auto 0 -12px;width:3px;background:var(--glow)}
+.practice{padding-top:20px;max-width:760px}
+.practice-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.practice h1{max-width:none;font-size:clamp(30px,4vw,42px);line-height:1.24;text-wrap:balance;margin-bottom:12px}
+.practice .lead{color:var(--fg-2);font-size:16px}
+.practice .chips{gap:6px;margin-bottom:22px}
+.practice .chip{height:36px}
+.practice .chip span{color:var(--fg-2)}
+.practice .chip[aria-pressed=true] span{color:inherit;opacity:1}
+.find{color:var(--fg-2);font-size:14px;min-height:40px;flex:none}
+.find svg{vertical-align:-2px;margin-right:6px}
+.find:hover,.back:hover{color:var(--fg)}
+.cases{list-style:none;padding:0;margin:0}
+.case{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line-2);padding:16px 2px;scroll-margin-top:80px}
+.case:hover{background:var(--bg-2)}
+.practice .case:hover{text-decoration:none}
+.case b,.pbox li b{display:block;font-weight:575}
+.case small,.pbox li small{display:block;color:var(--fg-2);font-size:14px;margin-top:3px;text-wrap:balance}
+.origin{font-size:12px;color:var(--fg-2);margin-left:auto;flex:none}
+.case::after{content:'→';color:var(--fg-2)}
+.example{max-width:680px}
+.back{display:inline-block;color:var(--fg-2);font-size:14px;padding:5px 0;margin-bottom:24px}
+.example .eyebrow{overflow-wrap:anywhere}
+.sample{display:flex;align-items:center;gap:20px;margin:24px 0 36px;padding:14px 18px;background:var(--bg-2);border-radius:12px}
+.sample blockquote{margin:0;line-height:1.65}
+.sample button{font-size:13px;margin-left:auto;flex:none;background:var(--card);border:1px solid var(--line-2);padding:8px 12px;border-radius:8px}
+.sample button:hover{border-color:var(--fg-2)}
+.example h2{font-size:18px}
+.example p{margin:6px 0 28px;line-height:1.8}
+.example footer{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 24px;margin-top:40px;border-top:1px solid var(--line-2);padding:18px 0;color:var(--fg-2);font-size:14px;overflow-wrap:anywhere}
+.example footer code{font-size:13px}
+.pal{width:min(608px,calc(100vw - 24px));max-width:none;margin:12vh auto auto;margin-top:12dvh;padding:0;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.4);transform-origin:top center}
+.pal::backdrop{background:rgba(0,0,0,.54)}
+html:has(.pal[open]){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.pal[open]{animation:pin .16s var(--ease-out)}}
 @keyframes pin{from{opacity:0;transform:scale(.97)}}
-.pbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:15px var(--sans);padding:14px 16px;outline:none}
-.pbox ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
-.pbox li a{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:8px;font-size:14px}
-.pbox li a span{color:var(--fg-3);font-size:12.5px;text-align:right}
-.pbox li a.sel{background:var(--nav-on)}
+.query{display:flex;align-items:center;border-bottom:1px solid var(--line-2)}
+.query:focus-within{border-color:var(--fg-2)}
+.query input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:16px var(--sans);padding:16px;outline:none}
+.query input::placeholder{color:var(--fg-2)}
+.query button{color:var(--fg-2);font-size:14px;padding:10px;margin-right:6px}
+.pbox ul{list-style:none;margin:0;padding:6px;max-height:54vh;max-height:min(54dvh,calc(82dvh - 90px));overflow:auto;overscroll-behavior:contain}
+.pbox ul:empty{display:none}
+.pbox li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.pbox li small{font-size:13px}
+.pbox li.sel{background:var(--nav-on)}
+@media (hover:hover){.pbox li:not(.sel):hover{background:var(--bg-2)}}
+#search-status{border-top:1px solid var(--line);padding:10px 18px;font-size:13px;color:var(--fg-2)}
+@media (max-width:520px){
+  .top{padding:0 12px}.tools{gap:6px}.logo{gap:6px;font-size:14px}.cta{padding:0 10px}.search{width:32px;padding:0;justify-content:center}
+  .practice{padding-top:0}.practice .chips{justify-content:space-between;gap:4px}.practice .chip{padding:0 7px;gap:4px;font-size:13px}.case{gap:10px}.case::after{display:none}
+  .sample{flex-wrap:wrap;gap:12px;padding:16px}.sample button{margin-left:0}
+  .pal{margin-top:16px}.pbox li{gap:8px;padding:10px}.pbox ul{max-height:42dvh}
+}
+@media (max-width:380px){.practice .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.practice .chip{padding:0 14px;justify-content:space-between}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);opacity:0;background:var(--fg);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;pointer-events:none;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out);z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -199,8 +248,80 @@ table.bw td:last-child{color:var(--fg-2)}
 </header>
 <nav class="side" id="side" aria-label="技能目录"></nav>
 <main><div class="col" id="view"></div></main>
-<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="搜索技能"><div class="pbox"><input id="q" placeholder="搜技能、场景或命令…" autocomplete="off"><ul id="res"></ul></div></div>
+<dialog class="pal" id="pal" aria-label="搜索路线、流程和前端练习">
+  <div class="pbox">
+    <div class="query">
+      <input id="q" role="combobox" aria-label="搜索路线、问题或命令" placeholder="搜路线、问题或命令…" aria-controls="res" aria-autocomplete="list" aria-expanded="true" autocomplete="off" autofocus>
+      <button id="closepal" type="button" aria-label="关闭搜索">关闭</button>
+    </div>
+    <ul id="res" role="listbox" aria-label="搜索结果"></ul>
+    <div id="search-status" role="status"></div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Generated by scripts/build-commands.cjs from command-routes.json and practice.zh.json. -->
+<script type="application/json" id="practice-data">
+[
+{"id":"animation-vocabulary","command":"name-it","basis":"public","example":"这种文字依次出现的动画术语是什么","cues":["动效名称","动画术语","这种动画","effect called","animation called",["动画术语","是什么"]],"title":"说清动效","action":"先指明哪个属性在变、由什么触发、停在哪儿，再给效果取名。","check":"用这个词把需求重说一遍。让另一个人照着做，看方向和节奏能否复现。"},
+{"id":"animate","command":"motion","basis":"public","example":"这个图标要加动画吗","cues":["动起来","过渡动画","过渡曲线","animate the","add a transition"],"title":"决定要不要动","action":"说清这段运动帮人理解了什么。临时面板可以从触发它的控件展开，按下就给反馈。","check":"分别在正常模式和减少动态效果模式下操作。落点一致，下一步都能做。"},
+{"id":"break-ui","command":"break","basis":"public","example":"超长地址会把表格撑爆吗","cues":["超长","长文本","空数据","挤爆","空列表","longest name","extreme values","empty state"],"title":"用极端内容试布局","action":"在本地换上真实的超长内容，再换成空结果。保留恢复原始数据的办法。","check":"在支持的最窄宽度下，检查主操作、溢出和阅读顺序，再恢复普通内容。"},
+{"id":"ui-review","command":"review","basis":"inferred","example":"帮我评审界面，看看哪个操作最难找","cues":["界面哪里","检查界面","评审界面","审一下界面","界面评审","看看界面","界面有问题","review the ui","ui critique","ui review","review this screen","审核界面"],"title":"先找最妨碍操作的一步","action":"沿主流程做一次，找到代价最大的阻碍，先指出能解开它的最小改动。","check":"把每条发现指到具体元素和状态，分清已复现的故障、待测风险和审美偏好。"},
+{"id":"unslop-design","command":"review","basis":"inferred","example":"整页都是一样的卡片，太像模板了","cues":["ai 味","ai味","模板感","像模板","千篇一律","全是卡片","一样的卡片","same card","identical cards","cookie cutter","generic cards","template feel","ai generated look","looks generic","looks like a template","ai slop","slop","template sameness"],"title":"让内容决定布局","action":"挑一组重复的装饰卡片。需要逐项比较就试试行列，需要看趋势就试试一张图。","check":"遮住品牌名，看还能否认出产品的用途，再检查去掉装饰后是否丢了重要区别。"},
+{"id":"first-read","command":"review","basis":"local","example":"报价图的网格抢眼，实时线反而看不见","cues":["网格抢眼","看不清主次","视觉噪音","主次不清","visual noise","competing focal points","fights for attention"],"title":"让主信息先被看见","action":"找出第一眼该看的内容和最抢眼的干扰项。只减弱后者，比如实时曲线旁的次级网格。","check":"用同一组最密集的数据对比。主线应容易追踪，网格仍能帮人估读数值。"},
+{"id":"learn-taste","command":"learn","basis":"public","example":"把这次纠正变成一条以后能用的规则","cues":["这次纠正","记住这个偏好","记下规则","remember this preference","learn my style"],"title":"从一次修改提炼偏好","action":"写出这次改了什么、为什么改。能稳定复现的故障优先写成本地回归测试。","check":"各找一个适用和不适用的例子。推测出的偏好要经本人确认再保存。"},
+{"id":"writing-skills","command":"learn","basis":"inferred","example":"把这条按钮规则写成技能","cues":["写成技能","写个技能","写技能","写成 skill","写成skill","封装成技能","write a skill","turn this into a skill","skill instructions"],"title":"把经验写成技能","action":"写清触发条件、判断依据、一个实例和适用边界，把检查放在相应动作旁边。","check":"用一条应该触发和一条相近但应跳过的请求试跑。项目约定留在项目里，获准后再保存。"},
+{"id":"interrupt-ui","command":"interrupt","basis":"public","example":"侧栏打开一半就关闭会跳回起点","cues":["连点","打开一半","关到一半","中途关闭",["展开","收起"],["第二次","没反应"],"突然闪回","快速开关","rapid clicks","second click","halfway through","reverse the transition","close while opening"],"title":"接住反向操作","action":"从当前画面转向用户最新的目标，取消过期的结束回调，避免它把重新打开的面板藏起来。","check":"展开一半就关闭，再立刻打开。看转向那一帧，再检查最终的可见性、焦点和点击区域。"},
+{"id":"fix-layout-shift","command":"shift","basis":"public","example":"图片还没载入时别把下面的按钮挤走","cues":["挤走","跳动","晃动","布局偏移","推开","跟着动","位置变了","button moves","changing width","moves under","shifts when","layout jumps"],"title":"避免内容加载时移位","action":"在出问题的屏幕宽度，为晚到的内容预留空间，稳住用户正要点的目标。","check":"在窄屏和宽屏量冷启动、数值更新前后的按钮边界。即使 CLS 为零，也要查输入引起的移动。"},
+{"id":"live-values","command":"shift","basis":"local","example":"盘口价格变成三位数时按钮偏了","cues":[["数字","变"],["价格","变"],["盘口","跳"],["价格","挤"],["price","changes"],["numbers","changing"],["counter","width"],"live quotes","ticker width"],"title":"稳住数字旁的按钮","action":"按格式化后的最长数值给报价留宽，算上符号和进位。等宽数字只能解决同样位数的宽度差。","check":"指针停在按钮边缘，依次切换 99.99、100.00 和带符号的极值。量按钮边界，再查原坐标还能否点中。"},
+{"id":"review-animations","command":"review-motion","basis":"public","example":"检查动画修改有没有引入闪跳","cues":["检查动画","审查动画","动效代码","review transitions","motion in this diff"],"title":"检查改动过的动效","action":"沿一次过渡从触发看到清理，找出响应过晚或带动相邻元素的属性。","check":"在改动前后重放同一路径，把每个问题定位到改动的代码或具体画面。"},
+{"id":"find-animation-opportunities","command":"find-motion","basis":"public","example":"哪些地方值得加动画","cues":[["哪里","动画"],["哪些","动效"],["值得","动画"],"该不该动","would animation help","worth animating",["值得","加动画"]],"title":"找值得动的地方","action":"找到用户容易跟丢对象的状态切换。只有运动能解释去向时，才建议加上它。","check":"指出静态切换时哪里更难跟上。找不到具体困难，就保留原来的界面。"},
+{"id":"improve-animations","command":"improve-motion","basis":"public","example":"帮我盘点全站动效，按影响排个顺序","cues":["全站动效","所有动画","动效盘点","audit motion","improve all transitions"],"title":"按触发方式整理动效","action":"把反复出现的运动按触发方式归类。先修共用的实现，再处理单个例外。","check":"重放一个高频操作和一个例外，在计划中写清还有哪些路径没测。"},
+{"id":"remove-animations","command":"quiet","basis":"public","example":"每次操作都要等，能关掉动画吗","cues":["关掉动画","减少动效","动画太多","太花哨","关闭动画","disable animations","reduce motion","less animation"],"title":"减少重复等待","action":"先去掉高频操作里多余的等待，留下能交代位置或归属变化的线索。","check":"连续使用快捷键，再反向操作。关掉动画后仍应知道自己在哪、焦点在哪、操作是否成功。"},
+{"id":"choreograph","command":"choreograph","basis":"public","example":"让工具栏里的操作依次出现","cues":["交错出现","依次出现","一起动","动效顺序","entrance sequence","sequential reveal"],"title":"安排一组元素的出场","action":"先出现能解释状态变化的元素，让次要元素的运动适当重叠，避免列表越长等待越久。","check":"分别放一个项目和整组项目。装饰动画结束前，用户就能开始操作。"},
+{"id":"gestures","command":"gestures","basis":"public","example":"下拉刷新时拖动不跟手","cues":["下拉刷新","跟手","拖动","甩动","不跟手","swiping","flick velocity","pointer capture"],"title":"让拖动跟手","action":"让手指按住的点始终跟着手指移动。松开时结合实际位移和速度决定落点。","check":"试一次短促快甩、一次长距离慢拖和一次中途取消。手势区外仍能正常滚动页面。"},
+{"id":"animation-performance","command":"motion-perf","basis":"public","example":"打开侧栏时动画卡顿","cues":["动画不流畅",["动画","卡顿"],["动效","性能"],"滚动发卡","丢帧","frame drops","animation stutters","stuttering"],"title":"定位动画掉帧","action":"反复录制同一个动作，分清耗时来自布局、绘制还是脚本，先处理最贵的一项。","check":"在相同视口重走原路径，对比每帧耗时，同时确认关键视觉线索还在。"},
+{"id":"ask-lapse","command":"lapse","basis":"inferred","example":"放慢这段展开过程，看看哪一帧不对","cues":["慢速回放","放慢","慢动作","一帧一帧","play it slowly","slow playback","step through frames"],"title":"逐帧找到异常","action":"单独录下触发动作，慢看首次响应、反向和停稳的时刻，标记元素关系出错的那一帧。","check":"回到原速重看后再判断。注明采集工具没能捕获的动作。"},
+{"id":"animate-expo","command":"native-motion","basis":"public","example":"用现有 Expo 工程调整原生动画","cues":["移动端原生动效","rn 动效","expo motion","native transition"],"title":"调整 Expo 原生动效","action":"沿用工程里的原生动画方案，让手势驱动的位置更新走它支持的高性能路径。","check":"在支持的设备上，松手后立刻反向拖动，再试减少动态效果。标明未验证的设备。"},
+{"id":"ask-sonner","command":"toast","basis":"public","example":"保存和重试的成功提示叠在了一起","cues":["轻提示","提示叠","提示堆叠","消息堆叠","消息提示","通知堆叠","duplicate notifications","stacked alerts"],"title":"让通知跟着请求更新","action":"沿用现有通知容器，一个请求只更新一条提示。重要的重试入口留在操作发生的地方。","check":"重试一次，再做另一件事。第一条就地更新，第二条独立显示，焦点留在当前任务。"},
+{"id":"design-foundations","command":"foundations","basis":"inferred","example":"这个页面第一眼找不到主操作","cues":["主操作","第一眼","视觉重心","主次","间距","留白","primary action","visual priority","spacing feels","first glance"],"title":"组织主操作和数值","action":"确定用户最先需要读什么。把标签、数值和操作靠在一起，先削弱一个干扰项，再决定是否加强主信息。","check":"切到内容最满的状态，看能否立即找到操作，并说清它会改变哪个值。"},
+{"id":"token-drift","command":"foundations","basis":"local","example":"排查偏离设计系统的硬编码颜色","cues":["令牌漂移","硬编码颜色","设计变量","不符合设计系统","token drift","hardcoded colors","design tokens","design system tokens"],"title":"找出偏离设计系统的样式","action":"从最终计算值追到它的主题和语义变量，在能覆盖问题的最小共用范围内替换局部覆盖。","check":"在每个主题中对比一个受影响和一个原本正常的调用方。核实最终值后再决定是否需要新变量。"},
+{"id":"typography","command":"type","basis":"inferred","example":"中英文混排时行距太挤","cues":["字距","行距","字号","字重","中文换行","正文太长","line spacing","body type","font size","font weights"],"title":"用真实文字调整排版","action":"用目标语言的真实内容确定字号和行宽。先用一个明确的线索区分标题和正文，再考虑增加字号层级。","check":"在窄屏试最长标签、中英文混排和备用字体，看能否读清并认出原有分组。"},
+{"id":"decimal-alignment","command":"type","basis":"local","example":"报价的小数点没有对齐","cues":["小数点","数字列","对齐金额","列金额","decimal points","the decimals",["金额列","对齐"],["数字","位数"],"numeric columns","tabular digits","decimal alignment",["小数点","对齐"]],"title":"让小数点对齐","action":"用真实数值对齐可比较列的小数点，单位分开排。字体支持时开启等宽数字。","check":"试正负号切换、整数进位和本地化后的最长金额。比对小数点横坐标，确认精度没丢。"},
+{"id":"color","command":"color","basis":"inferred","example":"涨跌只靠红绿，怎么让人分得清","cues":["暗色模式","深色模式","色差","对比度","红绿","色弱","颜色区分","red and green","dark theme","color blind","colour contrast","only by color"],"title":"让状态不只靠颜色区分","action":"沿用表示该状态的语义色，再给它一个符号、文字或形状线索。","check":"去掉色相后分辨两种状态，再逐个主题检查它们和实际背景的对比度。"},
+{"id":"disabled-state","command":"color","basis":"local","example":"按钮禁用和启用时看不出区别","cues":[["禁用","启用"],["禁用","看不出"],["不可用","区别"],["disabled","enabled"],"looks disabled"],"title":"说清控件为什么不可用","action":"让禁用外观与控件的实际状态一致。用户能解除限制时，把原因写在旁边。","check":"禁用时分别用鼠标和键盘触发，再满足条件重试。外观变化应与操作能否生效一致。"},
+{"id":"surfaces","command":"surfaces","basis":"inferred","example":"弹窗和背景糊在一起","cues":["糊在一起","浮层边界","背景分不开","背景融在","描边","层次感","surface depth","blends into","nested corners","flat shadows"],"title":"分清面板与背景","action":"选一个清楚的边缘线索分开面板和背景。内嵌层的圆角根据外层圆角和内缩距离来定。","check":"分别放到最简单和最繁忙的背景上。去掉一层阴影后边界和嵌套关系仍清楚，就删掉它。"},
+{"id":"component-design","command":"components","basis":"inferred","example":"给现有组件加个属性还是拆一个新组件","cues":["已有组件","现有组件","现有控件","加个属性","新组件","组件拆分","已有按钮","现有按钮","复用组件","组件封装","existing component","existing button","new component","add a variant","component states"],"title":"复用、扩展还是新建组件","action":"先读公开接口、一个调用方和一个测试。能接现有事件就留在调用方，缺自身状态就扩展，职责独立才拆开组合。","check":"对照一个未改的调用方和新路径，检查默认语义和焦点，再确认新逻辑是否必须进组件。"},
+{"id":"design-vocabulary","command":"words","basis":"inferred","example":"这种布局叫什么","cues":["这种布局","这种排版","布局术语","设计术语","视觉词汇","name of this layout","design vocabulary",["布局","叫什么"],["排版","叫什么"]],"title":"说清元素间的关系","action":"给看得到的关系起名，比如共用一条基线，再指出它和最相近的对齐方式差在哪里。","check":"用这个词描述一次修改。如果还能理解成两种改法，补上方向或参照边。"},
+{"id":"apple-design","command":"apple","basis":"public","example":"想要苹果那种拖到一半能接住的感觉","cues":["流体动效","iOS 手感","苹果风格","swiftui feel","spring response"],"title":"保持手势与落点连续","action":"让被拖动的对象始终能看出去向。手势交给动画时沿用当下速度。","check":"在运动中途接住它，往相反方向拖。检查转向是否连续，开启减少动态效果后也能到达相同位置。"},
+{"id":"emil-design-eng","command":"craft","basis":"public","example":"这个控件能不能再精致一点","cues":["手感不对","打磨控件","打磨组件","feel more responsive","polish this component"],"title":"打磨最高频的操作","action":"亲手做一次最常用的操作，稳住目标，按下时立即让人看到响应。","check":"按下、移出再松开，然后再按一次。取消时反馈应清除，下一次操作能立即生效。"},
+{"id":"ui-polish","command":"polish","basis":"inferred","example":"微调间距，让这组控件的边缘更整齐","cues":["最后打磨","微调一下","微调间距","边缘不齐","finishing pass","polish the ui","final polish"],"title":"微调边缘和间距","action":"把控件和最近的同级元素并排看，先修一处不一致的内边距、视觉对齐或轮廓。","check":"用真实标签切换普通、聚焦和忙碌状态，以正常比例检查边缘和周围的间距。"},
+{"id":"interaction-details","command":"polish","basis":"inferred","example":"按下保存没有反馈","cues":["没有反馈","没反馈","看不出点","点到了","按下去","按压反馈","没有反应","busy state","no feedback","pressed state","loading feedback","hover and press","hover 效果","悬停效果"],"title":"把按下和等待分开反馈","action":"按下就给触感反馈，请求开始后再显示等待。给标签留好宽度，在原处显示结果。","check":"先按下再取消，再让慢请求分别成功和失败。状态能清除，目标不移位，失败后能重试。"},
+{"id":"hover-stability","command":"polish","basis":"local","example":"鼠标移上去就闪，指针没动也会反复触发","cues":["悬停闪","反复闪烁","鼠标移上去就闪",["hover","flickers"],"hover flicker","hover loop"],"title":"消除悬停闪烁","action":"固定接收指针的区域，只让子元素动。子菜单和触发器之间留一条能走过去的路径。","check":"把鼠标停在各条边缘，再斜着移进菜单。检查是否仍会闪烁或提前关闭。"},
+{"id":"popup-origin","command":"polish","basis":"local","example":"菜单靠近屏幕边缘时弹出方向不对","cues":["弹出方向","从按钮展开","弹层位置","弹出位置","popover origin","transform origin","opens from the wrong side"],"title":"让菜单从正确的边展开","action":"等避让屏幕边缘后的实际位置确定，再把展开原点放到靠近触发器的一侧。","check":"在视口相对的两边分别打开。翻转方向后，靠近触发器的边保持稳定，第一项仍能点到。"},
+{"id":"forms-and-inputs","command":"forms","basis":"inferred","example":"提交失败后刚填的内容都丢了","cues":["输入框","价格框","校验","输入错误","提交失败","错误提示","填好的","报错信息","field error","submit fails","invalid field","error text","lost my input","price field"],"title":"保留填写内容并说明错误","action":"提交失败时保留已填内容。在对应输入框旁给出可执行的修正提示，并把控件关联到提示。","check":"填错一次，沿错误关联找到提示，再改正并提交。检查草稿、提示清除和最后的焦点。"},
+{"id":"ime-commit","command":"forms","basis":"local","example":"输入法选字时按回车把消息发出去了","cues":["输入法","选字","拼音候选","候选词","ime","composing","compositionend","composition events"],"title":"选字时别触发提交","action":"让输入法先完成组词。组合输入期间跳过回车快捷键，结束后沿用正常的提交入口。","check":"按回车确认候选词，发送次数应为零。再主动按一次回车，只发送一次，文字完整。"},
+{"id":"submit-once","command":"forms","basis":"local","example":"连按两次下单出现重复提交","cues":["重复提交",["双击","提交"],["点击","两次请求"],["double click","submit"],["double-click","submit"],"重复下单","连按两次","重复请求",["双击","付款"],["连点","提交"],"double submit","duplicate submission",["double click","order"],["two requests","click"],"submit twice","charged twice"],"title":"防止重复提交","action":"在共用提交入口拦住进行中的重复请求，让按钮和回车走同一条路径。失败时保留草稿。","check":"延迟响应，双击后再按回车，只应发出一次请求。让它失败，再主动重试一次。"},
+{"id":"latest-result","command":"forms","basis":"local","example":"搜索框清空了，旧结果又回来了","cues":["旧结果","旧请求","过期响应",["旧数据","搜索"],["请求","先发"],["搜索","覆盖"],"stale responses","out of order","stale results","last search","older response"],"title":"防止旧结果覆盖新搜索","action":"让结果、错误和加载状态都跟随当前查询。输入被替换或清空后，忽略旧请求的完成事件。","check":"先发 A 再发 B，让 B 先完成。之后无论 A 成功还是失败，内容和等待状态都应属于 B。"},
+{"id":"touch-and-accessibility","command":"touch","basis":"inferred","example":"按 Tab 时看不清焦点在哪里","cues":["焦点","触控","点击范围","读屏","键盘操作","tab 键","focus ring missing","lost focus","focus gets lost","keyboard focus","mis-tap","hard to tap","hit box"],"title":"看清焦点与点击区域","action":"让可见控件和实际触发范围一致。给键盘焦点留出清楚且不会被裁掉的边界。","check":"用 Tab 正反向移动并用键盘触发。再点相邻控件的交界处，确认哪个控件收到了操作。"},
+{"id":"focus-return","command":"touch","basis":"local","example":"弹窗关闭后焦点没有回到原来的按钮","cues":[["焦点","关闭"],["焦点","弹窗"],["焦点","模态"],["焦点","回到"],["focus","closing"],["focus","dialog"],["focus","modal"],"restore focus","return focus"],"title":"关闭弹窗后找回焦点","action":"优先让弹层组件把焦点交还打开它的控件。若该控件已删除，就选同一任务里下一个合理的位置。","check":"用键盘打开，按 Esc 关闭。移除触发器后再试，分别检查当前焦点和下一次 Tab 的落点。"},
+{"id":"neighbor-targets","command":"touch","basis":"local","example":"两个相邻操作很容易误触","cues":["误触","点错","点击区域","点不准","点击热区","手指点","触控区域","tapping the wrong","accidental taps","targets overlap","too close to tap"],"title":"避免相邻操作误触","action":"在各自所在行内扩大点击范围，或拉开相邻操作的间距。隐形点击区不要盖住邻居。","check":"在窄屏点两个控件的中心，再点交界线两侧。确认每次都只触发目标操作。"},
+{"id":"mobile-native","command":"mobile","basis":"public","example":"手机网页底部超出了安全区","cues":["移动端适配","安全区","手机浏览器","横竖屏","mobile safari","phone browser"],"title":"适配手机可见区域","action":"按实际可见区域安排当前内容，避开设备安全区，保留浏览器缩放和普通滚动。","check":"试试转屏、收起浏览器工具栏和聚焦输入框。最后一步操作始终要能触达。"},
+{"id":"keyboard-occlusion","command":"mobile","basis":"local","example":"手机软键盘挡住提交按钮","cues":["软键盘","键盘挡","键盘遮",["键盘","底部"],["keyboard","covers"],["keyboard","obscures"],"onscreen keyboard","virtual keyboard"],"title":"别让软键盘挡住下一步","action":"让当前输入框和下一步操作都能进入可见区域。优先让内容可滚动，再考虑固定底栏。","check":"在手机上聚焦最后一栏，输入后收起再唤出键盘。检查按钮能否触达，滚动位置是否恢复。"},
+{"id":"performance","command":"perf","basis":"inferred","example":"首屏加载很慢，先找出原因","cues":["首屏","加载很慢","打开很慢","加载太慢","渲染慢","打开要等","initial load","slow to load","slow to open","load time","takes too long to load"],"title":"定位首次可用的瓶颈","action":"分开量第一次看见有用内容和第一次操作得到响应的耗时，沿较慢的路径查阻塞资源或长任务。","check":"在相同缓存、视口和网络条件下重测。对比对应耗时，再做一次完整操作。"},
+{"id":"engineering-vocabulary","command":"eng-words","basis":"inferred","example":"搜索时该用防抖还是节流","cues":["防抖","节流","技术词","术语怎么说","工程术语","throttle","race condition","technical name"],"title":"区分防抖与节流","action":"先列出事件发生的顺序，再判断需要等到输入暂停，还是限制一段时间内更新的次数。","check":"连续输入一串字符，标记哪些回调实际执行。所选术语应能预测这个顺序。"},
+{"id":"ask-emil","command":"ask","basis":"public","example":"这种情况不知道用哪个技能","cues":["选哪个技能","该用什么技能","which tool fits","recommend a skill"],"title":"按故障选一条命令","action":"从出问题的动作出发，找能检查它的最小命令。此时只给建议，保留现场。","check":"说清这条命令能解决什么。只有缺少的信息会改变选择时才追问。"},
+{"id":"pick-ui-library","command":"pick-library","basis":"public","example":"做命令面板用什么库合适","cues":["选组件库","哪个库","现成的库","choose a library","library should we use"],"title":"先试现有组件库","action":"先用已安装的基础组件试最难的要求，明确能力缺口后再考虑增加依赖。","check":"实际走一次最棘手的交互，比如用键盘重新打开嵌套菜单，写清仍缺什么。"},
+{"id":"prototype","command":"prototype","basis":"public","example":"想并排比较两版菜单","cues":["对比两版","比较两版","并排比较","两种方案","compare two versions","compare variants"],"title":"只改一个变量做对比","action":"两版保持内容和状态一致，只改有争议的一处关系，比如数值和标签的对比度。","check":"在相同滚动位置和选中状态下切换。说清哪一步更容易做，以及另一版保留了什么优势。"},
+{"id":"unslop-writing","command":"copy","basis":"inferred","example":"确认删除的按钮文字能再直白一点吗","cues":["写得不明白","按钮文字","按钮名字","按钮的名字","提示语",["按钮","怎么写"],"操作名称","delete label","button text","confirmation wording","rewrite the label","unclear message"],"title":"让按钮说出操作后果","action":"把用户操作的对象和实际结果写进标签。涉及删除时说清会失去什么、能否恢复。","check":"单独读一遍按钮，再核对点击处理和恢复路径。删掉产品做不到的承诺。"},
+{"id":"prep-for-prod","command":"ship-check","basis":"inferred","example":"上线前检查一遍下单流程","cues":["发布前","发版前","上线检查","发布检查","ready for launch","before release","before shipping"],"title":"上线前走一遍关键路径","action":"用接近上线的内容完成关键流程，包括失败和恢复。先解决无法操作的步骤。","check":"用项目构建产物在窄屏复测，分别记下受阻的步骤和未测的路径。"},
+{"id":"package-my-work","command":"package","basis":"inferred","example":"用同一组数据做个前后对比视频","cues":["前后对比","改动对比","录个对照","成果展示","对比视频","before vs after","comparison video","show the changes"],"title":"录制可比较的前后效果","action":"两边使用同样的数据、视口、缩放和操作，从差异开始出现的位置录起。","check":"对齐首帧和输入时刻，去掉真实身份信息。保持播放速度一致，避免制造虚假的提速。"},
+{"id":"product-thinking","command":"product","basis":"inferred","example":"这个额外的确认步骤有必要吗","cues":["有必要吗","有必要做","给谁用","核心任务","用户目标","解决什么问题","do we need","user goal","problem are we solving"],"title":"判断确认步骤能否省掉","action":"写出用户在此做的决定和随后能做的事。先在纸上去掉这一步，找出损失的信息或控制权。","check":"分别走一次成功和恢复流程。只有这一步会改变决定或保护重要限制时才保留。"},
+{"id":"get-creative","command":"spark","basis":"inferred","example":"卡住了，能不能换个思路","cues":["换个思路","换个方向","新点子","想点新","跳出常规","another idea","explore a direction","different approach"],"title":"从产品约束找新方向","action":"固定数据，挑一个有用的关系做一次夸张实验，比如放大实时值和历史值的区别。","check":"在最繁忙的任务里和当前版本对比。这条独特线索仍帮得上忙才留下。"},
+{"id":"build-a-tool","command":"lever","basis":"inferred","example":"做个调节面板让我拖着调时长","cues":["调动画参数","可调面板","调节面板","拖着调","实时调整","interactive controls","tune the values","adjust in real time"],"title":"做一个临时调节控件","action":"只暴露还拿不准的那个参数，标明真实单位、当前值、有效范围和重置入口。控件留在本地。","check":"试两端的值再重置，只把选定值写回源文件。确认正式页面里没有临时控件。"},
+{"id":"borrow-a-brain","command":"borrow","basis":"inferred","example":"用排版师的视角看看这个列表","cues":["的视角","的角度看","像设计师","从谁的角度","through the eyes of","as a typographer","approach this like",["的视角","师"]],"title":"借一个专业判断标准","action":"从公开案例或专业领域中借一个判断标准，用自己的话解释它所面对的约束。","check":"放到当前任务里试一次，再指出一个不适用的场景。分清原作者的观点和自己的推导。"},
+{"id":"write-swift","command":"swift","basis":"public","example":"修一下 SwiftUI 列表的状态更新","cues":["swift 组件","swift concurrency","swiftui view"],"title":"明确 SwiftUI 状态归属","action":"沿用项目的 Swift 版本和隔离规则，让视图状态只有一个负责人，生命周期结束时取消相关任务。","check":"在工具链可用时构建项目并做针对性测试。任务完成前离开页面，确认旧结果不会更新下一个视图。"}
+]
+</script>
 <script>
 const I={
   ladder:'<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/>',
@@ -393,8 +514,48 @@ const byId=Object.fromEntries(S.map(s=>[s.id,s]));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KINDS=[['all','全部'],['ui','界面'],['web','网页'],['image','图'],['film','片子']];let kind='all';
 const view=document.getElementById('view'),side=document.getElementById('side');
+const practice=JSON.parse(document.getElementById('practice-data').textContent);
+const sources={public:'公开主题',inferred:'自主推导',local:'项目案例'};
+let basis='all';
+
+function practiceIndex(){
+  const filters=Object.entries({all:'全部',...sources});
+  view.innerHTML=`<section class="practice">
+    <div class="eyebrow">design-pipeline · ${practice.length} 个场景</div>
+    <div class="practice-head"><h1>前端练习</h1><button class="find" data-search>${document.querySelector('#openpal svg').outerHTML}按问题搜索</button></div>
+    <p class="lead">选一个问题，看改法和复测步骤。</p>
+    <div class="chips" role="group" aria-label="按练习来源筛选">
+      ${filters.map(([key,label])=>`<button class="chip" data-basis="${key}" aria-pressed="${key===basis}">${label}<span>${practice.filter(p=>key==='all'||p.basis===key).length}</span></button>`).join('')}
+    </div>
+    <ul class="cases" id="cases"></ul>
+  </section>`;
+  drawCases();
+}
+function drawCases(){
+  view.querySelectorAll('[data-basis]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.basis===basis));
+  document.getElementById('cases').innerHTML=practice.filter(p=>basis==='all'||basis===p.basis).map(p=>
+    `<li><a class="case" href="#practice/${esc(p.id)}"><span><b>${esc(p.title)}</b><small>${esc(p.example)}</small></span><span class="origin">${sources[p.basis]}</span></a></li>`
+  ).join('');
+}
+function practiceDetail(p){
+  const source={
+    public:`参考 Emil 的<a href="https://github.com/emilkowalski/skills/tree/main/skills/${encodeURIComponent(p.id)}">公开技能</a>，由项目改写为练习。`,
+    inferred:'根据<a href="https://aiforui.dev/">公开课程页</a>的题名自行推导，内容由本项目编写。',
+    local:'本项目根据前端问题独立编写的练习。'
+  }[p.basis];
+  view.innerHTML=`<article class="practice example">
+    <a class="back" href="#practice">← 前端练习</a>
+    <div class="eyebrow">${sources[p.basis]} · ${esc(p.id)}</div>
+    <h1>${esc(p.title)}</h1>
+    <div class="sample"><blockquote>${esc(p.example)}</blockquote><button data-copy="${esc(p.example)}">复制问题</button></div>
+    <h2>怎么改</h2><p>${esc(p.action)}</p>
+    <h2>怎么复测</h2><p>${esc(p.check)}</p>
+    <footer><code>/design-pipeline:${esc(p.command)}</code><span class="source">${source}</span></footer>
+  </article>`;
+}
 function renderSide(cur){
   let h='<div class="k">开始</div><a href="#" class="'+(cur==='home'?'on':'')+'">总览</a>';
+  h+=`<a href="#practice" class="${cur==='practice'?'on':''}">前端练习</a>`;
   h+=Object.entries(WF).map(([k,w])=>`<a href="#flow-${k}" class="${cur==='wf:'+k?'on':''}">流程 · ${w.name}</a>`).join('');
   for(const g of GROUPS){h+=`<div class="k">${g.name}</div>`+S.filter(s=>s.g===g.id).map(s=>`<a href="#${s.id}" class="${cur===s.id?'on':''}">${s.name}</a>`).join('')}
   side.innerHTML=h;
@@ -407,7 +568,7 @@ function home(){
   <h1>说一句要做什么，拿回一份经得起看的设计</h1>
   <p class="sub">给 agent 的设计技能：页面、界面、图、片子都走同一条线。每条路线都写了做什么、什么时候用、改了什么。</p>
   <div class="cmd"><span class="d">$</span><span class="t">/plugin install design-pipeline@design-pipeline</span><button data-copy="/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline">[copy]</button></div>
-  <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>${Object.keys(WF).length}</b><span>条流程</span></div></div></section>
+  <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>${Object.keys(WF).length}</b><span>条流程</span></div><a href="#practice"><b>${practice.length}</b><span>个前端练习</span></a></div></section>
   <section style="margin-top:64px"><h2>可用的路线 <span class="c" id="cnt">${S.length}</span></h2><p class="lead">按实际项目里会用到的顺序排。按你要交付的东西筛一下：</p>
   <div class="chips" role="group" aria-label="按交付物筛选">${KINDS.map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===kind}">${n}<span>${k==='all'?S.length:S.filter(s=>s.k.split(',').includes(k)).length}</span></button>`).join('')}</div>
   <div id="groups"></div></section>
@@ -451,13 +612,18 @@ function workflow(k){const w=WF[k];
   view.innerHTML=`<section class="dhead" style="grid-template-columns:1fr"><div><div class="eyebrow">流程</div><h1 style="margin-top:10px">${w.name}</h1><p class="sub">${w.d}</p></div></section>
   <ol class="wfsteps">${w.steps.map(id=>byId[id]).map(s=>`<li><div><a href="#${s.id}"><b>${s.name}</b></a><p>${s.tl} <code>${esc(s.invoke)}</code></p></div></li>`).join('')}</ol>`;
 }
-function route(){
+function route(event){
   const h=location.hash.slice(1);let cur='home';
-  if(byId[h]){cur=h;detail(byId[cur])}
-  else if(h.startsWith('flow-')&&WF[h.slice(5)]){cur='wf:'+h.slice(5);workflow(h.slice(5))}
+  const entry=practice.find(p=>h==='practice/'+p.id);
+  if(entry){cur='practice';practiceDetail(entry)}
+  else if(h==='practice'){cur='practice';practiceIndex()}
+  else if(Object.hasOwn(byId,h)){cur=h;detail(byId[cur])}
+  else if(h.startsWith('flow-')&&Object.hasOwn(WF,h.slice(5))){cur='wf:'+h.slice(5);workflow(h.slice(5))}
   else {home();drawGroups()}
+  const title=view.querySelector('h1');
+  if(event&&title){title.tabIndex=-1;title.focus({preventScroll:true})}
   renderSide(cur);window.scrollTo(0,0);
-  document.title='design-pipeline · '+(cur==='home'?'技能':cur.startsWith('wf:')?WF[cur.slice(3)].name:byId[cur].name);
+  document.title='design-pipeline · '+(cur==='home'?'技能':title.textContent);
 }
 addEventListener('hashchange',route);route();
 const toast=document.getElementById('toast');let tt;
@@ -466,6 +632,8 @@ document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');
   if(c){try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}catch{say('复制不了，请手动选中')}return}
   const ch=e.target.closest('[data-kind]');if(ch){kind=ch.dataset.kind;drawGroups();return}
+  const filter=e.target.closest('[data-basis]');if(filter){basis=filter.dataset.basis;drawCases();return}
+  if(e.target.closest('[data-search]')){openPal();return}
   const gb=e.target.closest('[data-gal]');if(gb){const g=gb.closest('section').querySelector('.gal');const w=g.querySelector('figure').getBoundingClientRect().width+12;g.scrollBy({left:w*+gb.dataset.gal,behavior:reduce?'auto':'smooth'});return}
   const p=e.target.closest('[data-play]');if(p){play(p.closest('.demo'));return}
   const sl=e.target.closest('[data-slow]');if(sl){const on=sl.getAttribute('aria-pressed')!=='true';sl.setAttribute('aria-pressed',on);sl.textContent=on?'0.25× 慢放':'1× 慢放'}
@@ -482,25 +650,79 @@ function play(demo){
     a.animate([{transform:'scale(.96)',opacity:0,transformOrigin:'top left'},{transform:'scale(1)',opacity:1,transformOrigin:'top left'}],{duration:180*slow,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
   }
 }
-const pal=document.getElementById('pal'),q=document.getElementById('q'),res=document.getElementById('res');let sel=0,items=[],lastFocus=null;
-function draw(){const t=q.value.trim().toLowerCase();
-  items=[...S.map(s=>({h:'#'+s.id,n:s.name,d:s.tl,k:(s.name+s.tl+s.desc+s.id+s.invoke+s.prompts.join('')).toLowerCase()})),...Object.entries(WF).map(([k,w])=>({h:'#flow-'+k,n:'流程 · '+w.name,d:w.d,k:(w.name+w.d).toLowerCase()}))].filter(x=>!t||x.k.includes(t));
-  sel=Math.min(sel,Math.max(items.length-1,0));
-  res.innerHTML=items.length?items.map((x,i)=>`<li><a href="${x.h}" class="${i===sel?'sel':''}">${x.n}<span>${x.d}</span></a></li>`).join(''):'<li style="padding:12px;color:var(--fg-3);font-size:14px">没有匹配的路线。试试 route --query。</li>';
-  res.querySelector('.sel')?.scrollIntoView({block:'nearest'});}
-const openPal=()=>{lastFocus=document.activeElement;pal.classList.add('on');q.value='';sel=0;draw();q.focus()};
-const closePal=()=>{pal.classList.remove('on');lastFocus?.focus?.()};
+const pal=document.getElementById('pal'),q=document.getElementById('q'),res=document.getElementById('res');
+const searchStatus=document.getElementById('search-status');
+const catalog=[
+  ...S.map(s=>({href:'#'+s.id,title:s.name,description:s.tl,tag:'路线',terms:[s.id,s.invoke,s.desc,...s.prompts]})),
+  ...Object.entries(WF).map(([key,w])=>({href:'#flow-'+key,title:w.name,description:w.d,tag:'流程',terms:['流程 '+w.name]})),
+  {href:'#practice',title:'前端练习',description:'按问题找改法和复测步骤',tag:'目录',terms:['practice']},
+  ...practice.map(p=>({href:'#practice/'+p.id,title:p.title,description:p.example,tag:sources[p.basis],
+    terms:[p.id,'/'+p.id,'/design-pipeline:'+p.command,sources[p.basis],...p.cues.filter(c=>typeof c==='string')],cues:p.cues}))
+];
+const words=s=>' '+s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function relevance(row,text,inPractice){
+  if(!text)return row.cues?(inPractice?2:0):1;
+  const fields=[row.title,row.description,...row.terms].map(s=>s.toLowerCase());
+  if(fields.includes(text))return 5;
+  if(fields[0].includes(text))return 4;
+  if(fields[1].includes(text))return 3;
+  if(fields.some(s=>s.includes(text)))return 2;
+  const contains=part=>/[a-z]/i.test(part)?words(text).includes(words(part)):text.includes(part);
+  if(row.cues?.some(cue=>Array.isArray(cue)?cue.every(contains):contains(cue)))return 1;
+  return 0;
+}
+let sel=0,items=[],composing=false;
+function selectResult(index){
+  const option=res.children[index];
+  if(!option)return;
+  const old=res.children[sel];
+  if(old){old.classList.remove('sel');old.setAttribute('aria-selected','false')}
+  sel=index;
+  option.classList.add('sel');
+  option.setAttribute('aria-selected','true');
+  q.setAttribute('aria-activedescendant',option.id);
+  option.scrollIntoView({block:'nearest'});
+}
+function draw(){
+  const text=q.value.trim().toLowerCase();
+  const inPractice=!!view.querySelector('.practice');
+  items=catalog.map(row=>({row,score:relevance(row,text,inPractice)})).filter(hit=>hit.score)
+    .sort((a,b)=>b.score-a.score).map(hit=>hit.row);
+  q.removeAttribute('aria-activedescendant');
+  res.innerHTML=items.map((row,i)=>`<li id="result-${i}" role="option" aria-selected="false" data-index="${i}"><span><b>${esc(row.title)}</b><small>${esc(row.description)}</small></span><span class="origin">${row.tag}</span></li>`).join('');
+  searchStatus.textContent=items.length?`${items.length} 条结果 · ↑ ↓ 选择，回车打开`:'没找到匹配项。试试“输入法”或“小数点”。';
+  selectResult(0);
+}
+function openPal(){
+  q.value='';composing=false;
+  pal.showModal();
+  draw();
+  q.focus();
+}
+function activate(index){
+  if(!items[index])return;
+  pal.close();
+  location.hash=items[index].href;
+}
 document.getElementById('openpal').onclick=openPal;
-pal.addEventListener('click',e=>{if(e.target===pal||e.target.closest('a'))closePal()});
-q.addEventListener('input',()=>{sel=0;draw()});
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('#openpal kbd').textContent='Ctrl K';
+document.getElementById('closepal').onclick=()=>pal.close();
+pal.addEventListener('click',e=>{
+  if(e.target===pal)pal.close();
+  const option=e.target.closest('[role=option]');
+  if(option)activate(Number(option.dataset.index));
+});
+q.addEventListener('input',draw);
+q.addEventListener('compositionstart',()=>{composing=true});
+q.addEventListener('compositionend',()=>{composing=false});
+pal.addEventListener('cancel',e=>{if(composing)e.preventDefault()});
 addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229||(pal.open&&composing))return;
   if(e.target.classList?.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const w=e.target.querySelector('figure').getBoundingClientRect().width+12;e.target.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:reduce?'auto':'smooth'});e.preventDefault();return}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('on')?closePal():openPal();return}
-  if(!pal.classList.contains('on'))return;
-  if(e.key==='Escape')closePal();
-  else if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1);draw();e.preventDefault()}
-  else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);draw();e.preventDefault()}
-  else if(e.key==='Enter'&&items[sel]){location.hash=items[sel].h;closePal()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.open?pal.close():openPal();return}
+  if(!pal.open||e.target!==q)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectResult(sel+(e.key==='ArrowDown'?1:-1))}
+  else if(e.key==='Enter'){e.preventDefault();activate(sel)}
 });
 const root=document.documentElement;
 try{if(localStorage.getItem('dp-theme')==='light')root.classList.remove('dark')}catch{}
