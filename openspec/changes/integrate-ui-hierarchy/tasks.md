@@ -26,3 +26,11 @@
 ## 6. Verification
 
 - [x] 6.1 Focused tests, `npm run specs:check`, `npm test`, packaging.
+
+## 7. `rank` as one whole skill
+
+- [x] 7.1 Write `references/task-rank.md`: posture, hard rules, six phases with completion criteria, signatures, report format, variants
+- [x] 7.2 Point the `rank` command at the whole file and register it in the package
+- [x] 7.3 Blind run against the old command and no skill; record the result and replace the two rules it showed to be wrong
+- [ ] 7.4 Second blind run on a product-like page
+- [ ] 7.5 The same shape for `structure`, `decode`, `reflow`, `walk`, `tune`

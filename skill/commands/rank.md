@@ -1,25 +1,22 @@
 ---
-description: "Rank a product screen from the task: what must be read first, what commits, what recedes."
-argument-hint: "<the screen, and the task or tasks it serves>"
+description: "Put a product screen into each task's state and show what is ranked wrong there, with the change for each."
+argument-hint: "<the screen> [for <task>] [+ apply] | apply all | apply 1, 3 | cards only <the screen>"
 ---
 
 <!-- Generated from commands.json by scripts/build-commands.cjs. Edit the JSON, not this file. -->
 
-Rank a product screen from the task: what must be read first, what commits, what recedes.
+Put a product screen into each task's state and show what is ranked wrong there, with the change for each.
 
 Request: $ARGUMENTS
 
-Deliver: One task card per task (object, check, act, proof) and the hierarchy that follows from each, in the project's component and token names; for an existing screen, the smallest change per task or the reason it stands as it is.
+Deliver: A dev-only task switcher on the real screen (Idle and one position per task, Current / Ranked, Squint) and a report: task cards, what is ranked wrong per task with its change, decisions for the owner, and what stands. Nothing in the component changes until the owner says which findings to apply.
 
 Judged job: say which findings are judgment; nothing here is measured.
 
 Steps:
 
-1. Read `designer-pipeline skill --reference ui-structure --section task`. Write one card per task the screen serves, with fixture data that keeps the cards honest (same-name people, a very long value, a pending item, a read-only item).
-2. Read `designer-pipeline skill --reference ui-structure --section hierarchy`. For each card decide grouping, alignment, spacing, component variant and type, in that order, stopping when the card reads correctly. Use tokens and components from the project's DESIGN.md and inventory; name them.
-3. When a card turns on a choice or on a selection, read `designer-pipeline skill --reference ui-structure --section choosing-a-control` or `designer-pipeline skill --reference ui-structure --section contextual-actions` and name the control and the three selection states (none, one, several) in the card.
-4. Compare the cards: say what changes rank when the task changes. If two different tasks get the same ranking, re-read the cards.
-5. For an existing screen, look at a real render in each task's state before proposing anything. If a card already reads correctly at the phone and desktop widths, say so and change nothing.
-6. Deliver the cards and decisions. Mark each line as taken from the project, from a reference, or your judgment. Next: `/design-pipeline:walk` proves the behaviour on the built screen.
+1. Read the whole of `<skill-root>/references/task-rank.md` and follow it as written: posture, hard rules, the six phases with their completion criteria, the required output format and the invocation variants. Do not skip a phase because the answer looks obvious from the idle screen.
+2. Take colours, sizes, weights and component variants from the project's DESIGN.md and component inventory. A missing variant is a finding to report, not something to invent.
+3. Stop after the report unless the request said `+ apply`. Which ranking is better is the owner's judgment, made by flipping the switcher. Next: `/design-pipeline:walk` proves the behaviour on the applied screen.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

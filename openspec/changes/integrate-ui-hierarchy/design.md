@@ -48,6 +48,33 @@ baseline; each once with only the task and once following `walk`. One run per ce
 Reading: on a small page a capable model finds behavioural defects unaided. The command's value
 is the assertion that stays, and the task card's Proof line, which is what the baseline failed.
 
+## `rank` as one whole skill, 2026-12-14
+
+Emil Kowalski's skills and Kubai's tips share a shape the first six commands here lacked: one job
+with its non-scope named, a posture, hard rules, phases with completion criteria, a symptom to
+cause to change table, a required report, a stop before changing the product, and something the
+owner flips with their own hand. `rank` is rewritten to that shape in `references/task-rank.md`;
+the command now reads that whole file instead of sections of `ui-structure.md`.
+
+One blind run on an unseen invoices page (Haiku; bare, the old command, the new skill):
+
+| | Bare | Old `rank` | New `rank` |
+| --- | --- | --- | --- |
+| One filled action per task state | two remain | yes | yes |
+| Commit moved beside its rows, scope in the label | moved, no scope | both | scope only; a hard rule forbade the move |
+| Statuses, title and labels quieted; amounts aligned | no | no | yes |
+| Row controls | quiet | quiet | bold on every row (misread the table) |
+| Task switcher, Current / Ranked, Squint | no | no | yes |
+| Report | summary | cards and changes | 12 findings by severity, decisions, what stands |
+| Time, tokens | 1 min, 76k | 2 min, 99k | 5.5 min, 147k |
+
+The new shape produced what the old one could not (subtraction, per-state ranking, the switcher),
+and lost on a rule I wrote: "nothing the person clicks may move" stopped it from putting the
+commit beside its rows. That rule and "project tokens only" are replaced: start from what the
+product has, add a missing variant to the shared component, and move the commit to its object
+while keeping it still inside a state. The row-control signature now says which rows are quiet.
+One run per cell on a grey wireframe page; a product-like page and a second run are still owed.
+
 ## Coverage
 
 Where each requested ability lives. "Guide" is a section of `ui-structure.md`; commands in
