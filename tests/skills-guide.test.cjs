@@ -6,6 +6,7 @@ const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
 const { commands } = require("../skill/commands/commands.json");
+const { loadCommandCatalog, routeCommand } = require("../skill/scripts/job-route-core.cjs");
 const guide = pathToFileURL(path.resolve(__dirname, "../docs/skills/index.html")).href;
 
 async function openGuide(t) {
@@ -43,6 +44,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
   const page = await openGuide(t);
   if (!page) return;
   const built = new Set(commands.filter(c => c.status !== "planned").map(c => "/design-pipeline:" + c.name));
+  const catalog = loadCommandCatalog();
   const links = selector => page.$$eval(selector, anchors => anchors.map(a => a.hash.slice("#frontend/".length)));
   const all = new Set();
   for (const first of await links(".ab-groups a")) {
@@ -54,6 +56,15 @@ test("frontend examples link to built commands and show paired UI at phone and d
       const [invoke, request] = await page.$eval(".ab-request", el => [el.querySelector("code").textContent, el.querySelector("button").dataset.copy]);
       assert.ok(built.has(invoke), invoke);
       assert.ok(request.startsWith(invoke + " "), request);
+      const title = await page.$eval("#ab-title", el => el.textContent);
+      const direct = routeCommand({ catalog, query: request });
+      assert.equal(direct.invoke, invoke, request);
+      assert.ok(direct.practice?.action && direct.practice?.check, id);
+      for (const query of [title, request.slice(invoke.length).trim()]) {
+        const routed = routeCommand({ catalog, query });
+        assert.equal(routed.invoke, invoke, query);
+        assert.equal(routed.practice?.id, direct.practice.id, query);
+      }
       assert.equal(await page.$$eval(".ab-stage", stages => stages.filter(s => s.childElementCount).length), 2, id);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, id);
       assert.equal(await page.$$eval(".ab-half", halves => halves.every(half => {

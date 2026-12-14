@@ -44,6 +44,8 @@
 
 ## 怎样复查
 
+在[前端能力页](https://xartlab.github.io/design-pipeline/#frontend/market)选择场景，复制指令即可保留命令和需求。只说需求时，工具根据用户的动作和现象匹配。明确写出 `/design-pipeline:components` 时，工具只在这个命令里区分组件边界、表格排序和刷新重试。拼错命令会提示核对名称。
+
 直接改组件时，在项目自己的测试里做最相邻的一次验证。若已经运行 `verify interaction`，`audit.error-reference` 还能检查渲染出的无效字段有没有指向丢失或重复的 ID，以及生效的错误提示是否隐藏。没有提供引用时该项显示 `not-applicable`。提示是否有帮助、读屏是否正确播报仍需单独判断。
 
 主技能可以按自然语言或确切题名查一个例子。Light 从[同一份能力说明](../../skill/references/frontend-practice.md)只读对应小节。

@@ -4,6 +4,14 @@
 
 Use one matching heading. Each entry describes how Design Pipeline handles one frontend change. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.
 
+## compare-directions
+
+_Local case_ · 给同一份商品详情做三个风格方案
+
+Hold the user task and real content constant. Vary the hierarchy, density and interaction model across three directions, each with a reason to choose it.
+
+**Check** — Name what becomes easier and what is sacrificed in each version. Set aside variants that only change the palette.
+
 ## animation-vocabulary
 
 _Public skill_ · 这种文字依次出现的动画术语是什么
@@ -11,6 +19,30 @@ _Public skill_ · 这种文字依次出现的动画术语是什么
 Describe which property changes, what starts it and how it ends before naming the effect.
 
 **Check** — Rephrase the request with the term. A second person should be able to reproduce the timing and direction.
+
+## effect-budget
+
+_Local case_ · 给波形加一层辉光，保留细线细节
+
+Choose one effect that explains the signal. Composite a separate glow behind sharp source geometry and keep a plain rendering path.
+
+**Check** — Toggle the effect with identical data. Check adjacent peaks, text legibility, frame cost and the fallback with effects disabled.
+
+## single-change
+
+_Local case_ · 新建一个可选择的组件
+
+Build one working change in its real host. For a control, use the project's existing primitive, connect the input to its owner and render the resulting state.
+
+**Check** — Exercise the main action and a second distinct input. Verify the caller receives each intended change and the displayed result agrees.
+
+## selection-binding
+
+_Local case_ · 把盘口点选的价格填回限价框
+
+Keep the selected key stable. Send the chosen value through the existing selection callback and let the caller own the editable field. Preserve the displayed precision.
+
+**Check** — Select different rows by click and Enter. Check the field value and selection state, then type a manual override and make sure an unrelated render keeps it.
 
 ## animate
 
@@ -20,6 +52,14 @@ Name what the movement explains. For a transient panel, reveal it from its trigg
 
 **Check** — Repeat at normal speed and with reduced motion. The end state and access to the next action must agree.
 
+## template-content
+
+_Local case_ · 用已有模板做一张发布封面
+
+Select a template whose slots match the actual content. Fill it with supplied titles, media and brand assets, preserving the intended hierarchy.
+
+**Check** — Render at the target size. Try the longest real title and inspect line breaks, crops and safe margins before export.
+
 ## break-ui
 
 _Public skill_ · 超长地址会把表格撑爆吗
@@ -27,6 +67,14 @@ _Public skill_ · 超长地址会把表格撑爆吗
 Replace normal content locally with a realistic extreme, then with an empty result. Preserve a way back to the original data.
 
 **Check** — At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content.
+
+## measure-interaction
+
+_Local case_ · 在浏览器实测键盘导航是否能走完整个流程
+
+Run the shortest complete path on the built local page. Record the target, input, expected state and the browser evidence for that state.
+
+**Check** — Repeat with the keyboard and a changed data state. Distinguish a reproduced failure from missing evidence and from a visual preference.
 
 ## ui-review
 
@@ -51,6 +99,14 @@ _Local case_ · 报价图的网格抢眼，实时线反而看不见
 Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.
 
 **Check** — Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.
+
+## repair-frontend
+
+_Local case_ · 修前端时保留原来的数据和事件
+
+Reproduce the failing action in an existing consumer. Repair the smallest responsible component or caller and preserve its external inputs, events and data.
+
+**Check** — Repeat the failing path and a neighboring path that already worked. Check empty, pending and error states where the changed flow reaches them.
 
 ## learn-taste
 
@@ -235,6 +291,22 @@ _Inferred from a public title_ · 给现有组件加个属性还是拆一个新�
 Inspect the public API, one caller and one test. Wire an existing event first, extend the control for its own missing state, or compose a separate responsibility.
 
 **Check** — Exercise an unchanged caller and the new path. Check default semantics, focus and whether the new behavior could stay at the call site.
+
+## table-sort
+
+_Local case_ · 给现有表格加成交量排序，别弄丢选中行
+
+Add sorting to the existing table without mutating its input. Compare raw values, carry whole rows by stable key, and expose direction on the column header.
+
+**Check** — Try both directions and reset to the original order. Keep the same row selected and verify its activation still returns the original item, including after a tie.
+
+## refresh-retry
+
+_Local case_ · 行情刷新失败后保留旧数据，允许重试
+
+Keep the last successful result and the current filter while refreshing. Distinguish stale data from the first load and an empty match. Offer a retry that repeats the failed intent.
+
+**Check** — Fail a refresh with a filter active, retry, then return an empty result. Check what remains visible, whether the filter survives and whether clearing it restores the full list.
 
 ## design-vocabulary
 
