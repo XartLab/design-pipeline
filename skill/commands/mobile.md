@@ -9,6 +9,13 @@ Mobile web traps: viewport height, safe areas, tap highlight, input zoom, oversc
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Use the project's existing viewport handling. Check that the focused field and action remain reachable as the visible area changes and returns.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Mobile traps for one page: a measured list (value, threshold, fix) from the 390 px audit, a scanned list of source lines for the traps no audit measures, and the rules that need a real phone.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

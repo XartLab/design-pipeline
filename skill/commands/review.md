@@ -9,6 +9,13 @@ Review an existing surface for template sameness, fake data, decoration without 
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. When the user explicitly requests an edit, change only the competing cue and compare the same content before and after. Identify any remaining visual choice as judgment.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A Before / After / Why table, one row per issue, hard problems first.
 
 Judged job: say which findings are judgment; nothing here is measured.

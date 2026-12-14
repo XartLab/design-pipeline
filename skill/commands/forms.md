@@ -9,6 +9,13 @@ Forms and inputs: labels, validation timing, errors in place, keyboard and autof
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Use the actual input and submission path. Preserve the draft on failure. Check the relevant interaction, such as IME confirmation, a second submit while pending or a late response after clearing the query.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A field-by-field table for one form (and each of its states: empty, invalid, busy, success): measured values from the browser, judged items, and the fix for each.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

@@ -9,6 +9,13 @@ Make several elements move as one: order, stagger, shared curve, one owner.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Coordinate the affected elements on one timeline. Check the first useful action, a rapid repeat and the reduced-motion result.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A choreography table (member, start, delay, duration, curve, origin) taken from the project tokens, the implementation with one owner, and the slowed lapse report with the measured start gaps, end time and distinct curves.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

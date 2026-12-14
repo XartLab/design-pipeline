@@ -9,6 +9,13 @@ Remove the motion a surface does not need, keeping the changes it must explain.
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Remove the unnecessary delay or movement. Keep state feedback and check that rapid input and reduced motion reach the same end state.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Per animation: kept (with its purpose), reduced (old value to new value) or deleted (with the code that waited for it), the cleanup done, and the page re-measured before and after.
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.

@@ -38,7 +38,7 @@ const Frontend = (() => {
     href: '#frontend/' + id, invoke: '/design-pipeline:' + command
   })));
   const search = examples.map(item => ({
-    href: item.href, title: item.title, description: item.prompt, tag: '前端',
+    href: item.href, title: item.title, description: item.prompt, tag: '前端', command: item.command,
     terms: [item.id, item.name, item.label, item.invoke, item.command, ...item.keywords.split(' ')]
   }));
   const find = hash => examples.find(row => row.href === '#' + hash);
@@ -59,7 +59,7 @@ const Frontend = (() => {
     root.innerHTML = `
       <header class="ab-head">
         <div><span class="eyebrow">design-pipeline · ${examples.length} 个 A/B 对比</span><h1>前端 Skill 能做什么？</h1></div>
-        <button class="ab-install" data-copy="${install}">复制安装命令</button>
+        <div class="ab-links"><a href="#commands">全部命令</a><button class="ab-install" data-copy="${install}">复制安装命令</button></div>
       </header>
       <nav class="ab-groups" aria-label="前端能力">
         ${groups.map(([name], i) => link(examples.find(e => e.group === i), name, item.group === i)).join('')}
@@ -75,7 +75,7 @@ const Frontend = (() => {
             ${motion?'<button class="ab-pause" type="button">暂停</button><button class="ab-slow" type="button" aria-pressed="false">0.25× 慢放</button>':''}
             <span class="ab-live" role="status"></span>
           </div>
-          <div class="ab-request"><span><code>${item.invoke}</code> ${item.prompt}</span>
+          <div class="ab-request"><span><a href="#commands/${item.command}"><code>${item.invoke}</code></a> ${item.prompt}</span>
           <button data-copy="${item.invoke} ${item.prompt}" aria-label="复制这条指令">复制指令</button></div>
         </div>
         <div class="ab-pair">

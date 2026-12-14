@@ -9,6 +9,13 @@ Interrupt every animation halfway and measure which ones jump, restart or ignore
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Retarget from the current position. Reverse midway and reopen before completion. Verify the final state, hit target and focus after old callbacks would have run.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: Per animation: interruption result (measured position jump, restart, dropped input) and the fix.
 
 Computed job: every result is measured; report the numbers.

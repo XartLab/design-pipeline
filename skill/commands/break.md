@@ -9,6 +9,13 @@ Feed a component or page worst-case content and report what broke, with a fix fo
 
 Request: $ARGUMENTS
 
+## Focused edit
+
+For a requested local UI change, implement it in the project and test it in the caller. Keep active workflow decisions. Reproduce the supplied extreme content in the real component. Keep suffixes and actions reachable, then restore ordinary data and verify it still fits.
+Report the change and what you verified, then stop. Use the full procedure below for a requested audit, specification or broader deliverable. A review alone stays read-only.
+
+## Full procedure
+
 Deliver: A fix list: scenario, what broke (measured), the fix.
 
 Computed job: every result is measured; report the numbers.
