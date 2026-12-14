@@ -244,7 +244,9 @@ function loadCommandCatalog(dir = commandsDir) {
       ids.add(item.id);
     }
   }
-  return { commands, routes: routes.routes };
+  // A package can omit its design guidance during ablation while keeping commands usable.
+  const hasGuidance = fs.existsSync(path.resolve(dir, "../references/frontend-practice.md"));
+  return { commands, routes: routes.routes, hasGuidance };
 }
 
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
@@ -338,7 +340,7 @@ function scoreCommand(command, route, text, named) {
 function routeCommand(options = {}) {
   const query = options.query;
   if (typeof query !== "string" || !query.trim()) invalid("query is required");
-  const { commands, routes } = options.catalog || loadCommandCatalog(options.dir);
+  const { commands, routes, hasGuidance = true } = options.catalog || loadCommandCatalog(options.dir);
   // An invocation returned by this router or copied from the guide already selects
   // its command. Only the arguments can select a more specific topic within it.
   const input = fold(query.trim());
@@ -369,7 +371,7 @@ function routeCommand(options = {}) {
     });
   }
   const top = hits[0].command;
-  const detail = hits[0].practice;
+  const detail = hasGuidance ? hits[0].practice : undefined;
   return sortValue({
     ...base,
     status: "ready",

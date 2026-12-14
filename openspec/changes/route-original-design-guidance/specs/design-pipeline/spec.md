@@ -15,6 +15,12 @@ The command router SHALL select the relevant public source for a supported inter
 - **WHEN** the request names a missing heading, a non-public skill or an unsafe path
 - **THEN** the reader returns an error without reading arbitrary files or substituting unrelated guidance
 
+#### Scenario: UI craft sources removed during evaluation
+
+- **WHEN** an evaluation variant removes the UI craft layer
+- **THEN** command selection and independent verification remain usable
+- **AND** the guide and router omit references to the absent original and local design chapters
+
 #### Scenario: Review instead of editing
 
 - **WHEN** the user requests a review only

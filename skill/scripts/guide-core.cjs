@@ -13,7 +13,10 @@ const skillRoot = path.dirname(defaultReferencesRoot);
 // Only the installed public SKILL files are addressable. No caller-supplied
 // vendor path, recipes, arbitrary fixture roots or directory traversal.
 function originalNames() {
-  return require("../vendor/emil-skills/manifest.json").skills.map(({ name }) => "emil/" + name);
+  const manifest = path.join(skillRoot, "vendor/emil-skills/manifest.json");
+  // A UI-craft ablation omits the whole bundle. Other references still work.
+  if (!fs.existsSync(manifest)) return [];
+  return JSON.parse(fs.readFileSync(manifest, "utf8")).skills.map(({ name }) => "emil/" + name);
 }
 
 function splitLines(markdown) {
