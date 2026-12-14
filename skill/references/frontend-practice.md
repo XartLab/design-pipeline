@@ -6,7 +6,7 @@ Use one matching heading. Each exercise is Design Pipeline's own interpretation.
 
 ## animation-vocabulary
 
-_Public skill_
+_Public skill_ · 这种文字依次出现的动画术语是什么
 
 Describe which property changes, what starts it and how it ends before naming the effect.
 
@@ -14,7 +14,7 @@ Describe which property changes, what starts it and how it ends before naming th
 
 ## animate
 
-_Public skill_
+_Public skill_ · 这个图标要加动画吗
 
 Name what the movement explains. For a transient panel, reveal it from its trigger and let it respond immediately.
 
@@ -22,7 +22,7 @@ Name what the movement explains. For a transient panel, reveal it from its trigg
 
 ## break-ui
 
-_Public skill_
+_Public skill_ · 超长地址会把表格撑爆吗
 
 Replace normal content locally with a realistic extreme, then with an empty result. Preserve a way back to the original data.
 
@@ -30,7 +30,7 @@ Replace normal content locally with a realistic extreme, then with an empty resu
 
 ## ui-review
 
-_Inferred from a public title_
+_Inferred from a public title_ · 帮我评审界面，看看哪个操作最难找
 
 Follow the primary task once. Identify the most costly obstacle and the smallest change that would remove it before commenting on style.
 
@@ -38,7 +38,7 @@ Follow the primary task once. Identify the most costly obstacle and the smallest
 
 ## unslop-design
 
-_Inferred from a public title_
+_Inferred from a public title_ · 整页都是一样的卡片，太像模板了
 
 Replace one repeated decorative block with the product's real content structure. Let rows support comparison or a single chart reveal the change.
 
@@ -46,7 +46,7 @@ Replace one repeated decorative block with the product's real content structure.
 
 ## first-read
 
-_Local case_
+_Local case_ · 报价图的网格抢眼，实时线反而看不见
 
 Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.
 
@@ -54,7 +54,7 @@ Identify the intended first read and its strongest competitor. Reduce just the c
 
 ## learn-taste
 
-_Public skill_
+_Public skill_ · 把这次纠正变成一条以后能用的规则
 
 Extract the correction and its reason from the example. Prefer a local regression test when the failure is observable.
 
@@ -62,7 +62,7 @@ Extract the correction and its reason from the example. Prefer a local regressio
 
 ## writing-skills
 
-_Inferred from a public title_
+_Inferred from a public title_ · 把这条按钮规则写成技能
 
 Draft a narrow trigger, the decision and its reason, one concrete example and an explicit boundary. Keep checks next to the behavior.
 
@@ -70,7 +70,7 @@ Draft a narrow trigger, the decision and its reason, one concrete example and an
 
 ## interrupt-ui
 
-_Public skill_
+_Public skill_ · 侧栏打开一半就关闭会跳回起点
 
 Retarget from the current position to the latest intent. Prevent a stale completion callback from hiding the reopened view.
 
@@ -78,7 +78,7 @@ Retarget from the current position to the latest intent. Prevent a stale complet
 
 ## fix-layout-shift
 
-_Public skill_
+_Public skill_ · 图片还没载入时别把下面的按钮挤走
 
 Reserve space for the late content at the affected breakpoint. Keep the next target in place while the content changes.
 
@@ -86,7 +86,7 @@ Reserve space for the late content at the affected breakpoint. Keep the next tar
 
 ## live-values
 
-_Local case_
+_Local case_ · 盘口价格变成三位数时按钮偏了
 
 Reserve the formatted value range next to a fixed action. Tabular figures alone cannot absorb another integer digit or sign.
 
@@ -94,7 +94,7 @@ Reserve the formatted value range next to a fixed action. Tabular figures alone 
 
 ## review-animations
 
-_Public skill_
+_Public skill_ · 检查动画修改有没有引入闪跳
 
 Trace one changed transition from its trigger to cleanup. Look for a late first response or a property that moves a sibling.
 
@@ -102,7 +102,7 @@ Trace one changed transition from its trigger to cleanup. Look for a late first 
 
 ## find-animation-opportunities
 
-_Public skill_
+_Public skill_ · 哪些地方值得加动画
 
 Find the state change where users could lose track of an object. Suggest movement only if it clarifies the destination.
 
@@ -110,7 +110,7 @@ Find the state change where users could lose track of an object. Suggest movemen
 
 ## improve-animations
 
-_Public skill_
+_Public skill_ · 帮我盘点全站动效，按影响排个顺序
 
 Group the repeated motion patterns by trigger. Fix the shared cause of a bad pattern before adjusting individual instances.
 
@@ -118,7 +118,7 @@ Group the repeated motion patterns by trigger. Fix the shared cause of a bad pat
 
 ## remove-animations
 
-_Public skill_
+_Public skill_ · 每次操作都要等，能关掉动画吗
 
 Remove waiting from repeated actions first. Preserve the cue that explains a change in location or ownership.
 
@@ -126,7 +126,7 @@ Remove waiting from repeated actions first. Preserve the cue that explains a cha
 
 ## choreograph
 
-_Public skill_
+_Public skill_ · 让工具栏里的操作依次出现
 
 Start with the element that explains the state change. Overlap supporting movement so a long list cannot delay the task.
 
@@ -134,7 +134,7 @@ Start with the element that explains the state change. Overlap supporting moveme
 
 ## gestures
 
-_Public skill_
+_Public skill_ · 下拉刷新时拖动不跟手
 
 Keep the touched point attached to the finger. On release use the actual displacement and velocity to choose the destination.
 
@@ -142,7 +142,7 @@ Keep the touched point attached to the finger. On release use the actual displac
 
 ## animation-performance
 
-_Public skill_
+_Public skill_ · 打开侧栏时动画卡顿
 
 Profile one repeatable motion. Isolate the expensive layout, paint or script before changing how the movement looks.
 
@@ -150,7 +150,7 @@ Profile one repeatable motion. Isolate the expensive layout, paint or script bef
 
 ## ask-lapse
 
-_Inferred from a public title_
+_Inferred from a public title_ · 放慢这段展开过程，看看哪一帧不对
 
 Isolate the trigger and scrub through first response, reversal and settling. Mark the frame where the intended relationship breaks.
 
@@ -158,7 +158,7 @@ Isolate the trigger and scrub through first response, reversal and settling. Mar
 
 ## animate-expo
 
-_Public skill_
+_Public skill_ · 用现有 Expo 工程调整原生动画
 
 Use the existing native animation runtime. Keep gesture-driven position updates on its supported fast path.
 
@@ -166,7 +166,7 @@ Use the existing native animation runtime. Keep gesture-driven position updates 
 
 ## ask-sonner
 
-_Public skill_
+_Public skill_ · 保存和重试的成功提示叠在了一起
 
 Update one notification as its request progresses. Use the existing toast host and keep essential recovery actions available in place.
 
@@ -174,7 +174,7 @@ Update one notification as its request progresses. Use the existing toast host a
 
 ## design-foundations
 
-_Inferred from a public title_
+_Inferred from a public title_ · 这个页面第一眼找不到主操作
 
 Choose the first thing someone needs to read. Group its label, value and action, then reduce one competing cue before adding emphasis.
 
@@ -182,7 +182,7 @@ Choose the first thing someone needs to read. Group its label, value and action,
 
 ## token-drift
 
-_Local case_
+_Local case_ · 排查偏离设计系统的硬编码颜色
 
 Trace the offending computed value to its semantic token and theme. Replace the local override at the smallest shared owner.
 
@@ -190,7 +190,7 @@ Trace the offending computed value to its semantic token and theme. Replace the 
 
 ## typography
 
-_Inferred from a public title_
+_Inferred from a public title_ · 中英文混排时行距太挤
 
 Set the reading size and measure with real content in the target script. Separate heading from body with one strong cue before adding another size.
 
@@ -198,7 +198,7 @@ Set the reading size and measure with real content in the target script. Separat
 
 ## decimal-alignment
 
-_Local case_
+_Local case_ · 报价的小数点没有对齐
 
 Use the real script and values. In comparable numeric columns align the decimal anchors, keep units separate and use tabular figures where the font supports them.
 
@@ -206,7 +206,7 @@ Use the real script and values. In comparable numeric columns align the decimal 
 
 ## color
 
-_Inferred from a public title_
+_Inferred from a public title_ · 涨跌只靠红绿，怎么让人分得清
 
 Give each meaningful state a second signal such as a sign, label or shape. Reuse the semantic color token for that role.
 
@@ -214,7 +214,7 @@ Give each meaningful state a second signal such as a sign, label or shape. Reuse
 
 ## disabled-state
 
-_Local case_
+_Local case_ · 按钮禁用和启用时看不出区别
 
 Make availability clear in the actual control state. Pair the disabled treatment with a nearby reason when the user can resolve it.
 
@@ -222,7 +222,7 @@ Make availability clear in the actual control state. Pair the disabled treatment
 
 ## surfaces
 
-_Inferred from a public title_
+_Inferred from a public title_ · 弹窗和背景糊在一起
 
 Use one edge cue to separate a surface from its surroundings. For an inset child derive its corner from the outer curve and inset.
 
@@ -230,7 +230,7 @@ Use one edge cue to separate a surface from its surroundings. For an inset child
 
 ## component-design
 
-_Inferred from a public title_
+_Inferred from a public title_ · 给现有组件加个属性还是拆一个新组件
 
 Inspect the public API, one caller and one test. Wire an existing event first, extend the control for its own missing state, or compose a separate responsibility.
 
@@ -238,7 +238,7 @@ Inspect the public API, one caller and one test. Wire an existing event first, e
 
 ## design-vocabulary
 
-_Inferred from a public title_
+_Inferred from a public title_ · 这种布局叫什么
 
 Name the observable relationship between parts, such as a shared baseline, and distinguish it from its closest visual neighbor.
 
@@ -246,7 +246,7 @@ Name the observable relationship between parts, such as a shared baseline, and d
 
 ## apple-design
 
-_Public skill_
+_Public skill_ · 想要苹果那种拖到一半能接住的感觉
 
 Preserve the connection between the touched object and its destination. Use current velocity when the gesture hands off to motion.
 
@@ -254,7 +254,7 @@ Preserve the connection between the touched object and its destination. Use curr
 
 ## emil-design-eng
 
-_Public skill_
+_Public skill_ · 这个控件能不能再精致一点
 
 Try the most repeated action first. Keep its target steady and let the user see the response on contact.
 
@@ -262,7 +262,7 @@ Try the most repeated action first. Keep its target steady and let the user see 
 
 ## ui-polish
 
-_Inferred from a public title_
+_Inferred from a public title_ · 微调间距，让这组控件的边缘更整齐
 
 Compare the control with its nearest sibling. Resolve one inconsistent inset, optical alignment or edge before increasing decoration.
 
@@ -270,7 +270,7 @@ Compare the control with its nearest sibling. Resolve one inconsistent inset, op
 
 ## interaction-details
 
-_Inferred from a public title_
+_Inferred from a public title_ · 按下保存没有反馈
 
 Show contact immediately, then a distinct pending state when work begins. Reserve the label width and expose completion where the action happened.
 
@@ -278,7 +278,7 @@ Show contact immediately, then a distinct pending state when work begins. Reserv
 
 ## hover-stability
 
-_Local case_
+_Local case_ · 鼠标移上去就闪，指针没动也会反复触发
 
 Keep the hit region fixed and animate its child. For a submenu preserve a reachable path into the panel.
 
@@ -286,7 +286,7 @@ Keep the hit region fixed and animate its child. For a submenu preserve a reacha
 
 ## popup-origin
 
-_Local case_
+_Local case_ · 菜单靠近屏幕边缘时弹出方向不对
 
 Use the placement resolved after collision handling to anchor the reveal at the edge facing the trigger.
 
@@ -294,7 +294,7 @@ Use the placement resolved after collision handling to anchor the reveal at the 
 
 ## forms-and-inputs
 
-_Inferred from a public title_
+_Inferred from a public title_ · 提交失败后刚填的内容都丢了
 
 Keep the entered value on failure. Place a specific recovery hint by its field and connect the invalid control to the message.
 
@@ -302,7 +302,7 @@ Keep the entered value on failure. Place a specific recovery hint by its field a
 
 ## ime-commit
 
-_Local case_
+_Local case_ · 输入法选字时按回车把消息发出去了
 
 Let the browser finish text composition before acting on Enter. Guard the submit shortcut during composition and keep the normal submit path.
 
@@ -310,7 +310,7 @@ Let the browser finish text composition before acting on Enter. Guard the submit
 
 ## submit-once
 
-_Local case_
+_Local case_ · 连按两次下单出现重复提交
 
 Guard the submit handler while the request is pending, including keyboard submission. Keep the draft available on failure.
 
@@ -318,7 +318,7 @@ Guard the submit handler while the request is pending, including keyboard submis
 
 ## latest-result
 
-_Local case_
+_Local case_ · 搜索框清空了，旧结果又回来了
 
 Tie each result, error and pending flag to the current query. Ignore completion of superseded work, including after clearing the field.
 
@@ -326,7 +326,7 @@ Tie each result, error and pending flag to the current query. Ignore completion 
 
 ## touch-and-accessibility
 
-_Inferred from a public title_
+_Inferred from a public title_ · 按 Tab 时看不清焦点在哪里
 
 Keep the visible control and its actual target in agreement. Give keyboard focus a visible boundary that survives clipping.
 
@@ -334,7 +334,7 @@ Keep the visible control and its actual target in agreement. Give keyboard focus
 
 ## focus-return
 
-_Local case_
+_Local case_ · 弹窗关闭后焦点没有回到原来的按钮
 
 Let the overlay primitive return focus to the opener. If the action removes it, choose the next logical survivor in the same task.
 
@@ -342,7 +342,7 @@ Let the overlay primitive return focus to the opener. If the action removes it, 
 
 ## neighbor-targets
 
-_Local case_
+_Local case_ · 两个相邻操作很容易误触
 
 Enlarge the interactive area within its own row or add space between adjacent actions. Keep any invisible extension clear of the neighbor.
 
@@ -350,7 +350,7 @@ Enlarge the interactive area within its own row or add space between adjacent ac
 
 ## mobile-native
 
-_Public skill_
+_Public skill_ · 手机网页底部超出了安全区
 
 Fit the active surface to the visible area and respect the device insets. Preserve browser zoom and ordinary scrolling.
 
@@ -358,7 +358,7 @@ Fit the active surface to the visible area and respect the device insets. Preser
 
 ## keyboard-occlusion
 
-_Local case_
+_Local case_ · 手机软键盘挡住提交按钮
 
 Keep the focused field and its next action inside the visible viewport. Let the content scroll before pinning another footer.
 
@@ -366,7 +366,7 @@ Keep the focused field and its next action inside the visible viewport. Let the 
 
 ## performance
 
-_Inferred from a public title_
+_Inferred from a public title_ · 首屏加载很慢，先找出原因
 
 Separate the cost of the first useful view from the cost of the first response. Trace the slower path to the blocking asset or long task.
 
@@ -374,7 +374,7 @@ Separate the cost of the first useful view from the cost of the first response. 
 
 ## engineering-vocabulary
 
-_Inferred from a public title_
+_Inferred from a public title_ · 搜索时该用防抖还是节流
 
 Describe the event sequence first, then name the mechanism. Distinguish waiting for a pause from limiting the rate of updates.
 
@@ -382,7 +382,7 @@ Describe the event sequence first, then name the mechanism. Distinguish waiting 
 
 ## ask-emil
 
-_Public skill_
+_Public skill_ · 这种情况不知道用哪个技能
 
 Start from the failing action and name the smallest command that can examine it. Keep recommendations read-only.
 
@@ -390,7 +390,7 @@ Start from the failing action and name the smallest command that can examine it.
 
 ## pick-ui-library
 
-_Public skill_
+_Public skill_ · 做命令面板用什么库合适
 
 Check the installed primitive for the hardest requirement before considering a new dependency.
 
@@ -398,7 +398,7 @@ Check the installed primitive for the hardest requirement before considering a n
 
 ## prototype
 
-_Public skill_
+_Public skill_ · 想并排比较两版菜单
 
 Keep content and state identical across alternatives. Change the single relationship under debate, such as value versus label contrast.
 
@@ -406,7 +406,7 @@ Keep content and state identical across alternatives. Change the single relation
 
 ## unslop-writing
 
-_Inferred from a public title_
+_Inferred from a public title_ · 确认删除的按钮文字能再直白一点吗
 
 Use the user's object and the actual outcome in the action label. For a destructive action say what disappears and whether recovery exists.
 
@@ -414,7 +414,7 @@ Use the user's object and the actual outcome in the action label. For a destruct
 
 ## prep-for-prod
 
-_Inferred from a public title_
+_Inferred from a public title_ · 上线前检查一遍下单流程
 
 Take the critical path with production content, including its failure and recovery. Fix an unreachable action before cosmetic issues.
 
@@ -422,7 +422,7 @@ Take the critical path with production content, including its failure and recove
 
 ## package-my-work
 
-_Inferred from a public title_
+_Inferred from a public title_ · 用同一组数据做个前后对比视频
 
 Use the same data, viewport, zoom and action on both sides of the change. Start where the difference becomes meaningful.
 
@@ -430,7 +430,7 @@ Use the same data, viewport, zoom and action on both sides of the change. Start 
 
 ## product-thinking
 
-_Inferred from a public title_
+_Inferred from a public title_ · 这个额外的确认步骤有必要吗
 
 Write down the user decision and the next action it unlocks. Remove a step on paper and identify the lost information or control.
 
@@ -438,7 +438,7 @@ Write down the user decision and the next action it unlocks. Remove a step on pa
 
 ## get-creative
 
-_Inferred from a public title_
+_Inferred from a public title_ · 卡住了，能不能换个思路
 
 Take a constraint from the product and exaggerate one useful relationship, such as live versus historical values. Keep the data fixed.
 
@@ -446,7 +446,7 @@ Take a constraint from the product and exaggerate one useful relationship, such 
 
 ## build-a-tool
 
-_Inferred from a public title_
+_Inferred from a public title_ · 做个调节面板让我拖着调时长
 
 Expose just the uncertain variable with its real units, current value, useful bounds and reset. Keep the temporary control local.
 
@@ -454,7 +454,7 @@ Expose just the uncertain variable with its real units, current value, useful bo
 
 ## borrow-a-brain
 
-_Inferred from a public title_
+_Inferred from a public title_ · 用排版师的视角看看这个列表
 
 Borrow one decision criterion from a published example or a named discipline. Explain the constraint behind it in your own words.
 
@@ -462,7 +462,7 @@ Borrow one decision criterion from a published example or a named discipline. Ex
 
 ## write-swift
 
-_Public skill_
+_Public skill_ · 修一下 SwiftUI 列表的状态更新
 
 Follow the target's Swift version and isolation rules. Keep a single owner for view state and cancel work when its owner ends.
 

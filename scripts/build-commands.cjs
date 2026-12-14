@@ -51,7 +51,7 @@ function renderPractice(routes) {
   ];
   for (const route of Object.values(routes)) {
     for (const item of route.practices || []) {
-      lines.push(`## ${item.id}`, "", `_${labels[item.basis]}_`, "", item.action, "", `**Check** — ${item.check}`, "");
+      lines.push(`## ${item.id}`, "", `_${labels[item.basis]}_ · ${item.example}`, "", item.action, "", `**Check** — ${item.check}`, "");
     }
   }
   return lines.join("\n");

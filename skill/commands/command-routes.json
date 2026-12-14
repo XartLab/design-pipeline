@@ -29,12 +29,17 @@
         {
           "id": "animation-vocabulary",
           "basis": "public",
+          "example": "这种文字依次出现的动画术语是什么",
           "cues": [
             "动效名称",
             "动画术语",
             "这种动画",
             "effect called",
-            "animation called"
+            "animation called",
+            [
+              "动画术语",
+              "是什么"
+            ]
           ],
           "action": "Describe which property changes, what starts it and how it ends before naming the effect.",
           "check": "Rephrase the request with the term. A second person should be able to reproduce the timing and direction."
@@ -87,6 +92,7 @@
         {
           "id": "animate",
           "basis": "public",
+          "example": "这个图标要加动画吗",
           "cues": [
             "动起来",
             "过渡动画",
@@ -129,6 +135,7 @@
         {
           "id": "break-ui",
           "basis": "public",
+          "example": "超长地址会把表格撑爆吗",
           "cues": [
             "超长",
             "长文本",
@@ -169,6 +176,7 @@
         {
           "id": "ui-review",
           "basis": "inferred",
+          "example": "帮我评审界面，看看哪个操作最难找",
           "cues": [
             "界面哪里",
             "检查界面",
@@ -189,6 +197,7 @@
         {
           "id": "unslop-design",
           "basis": "inferred",
+          "example": "整页都是一样的卡片，太像模板了",
           "cues": [
             "ai 味",
             "ai味",
@@ -215,6 +224,7 @@
         {
           "id": "first-read",
           "basis": "local",
+          "example": "报价图的网格抢眼，实时线反而看不见",
           "cues": [
             "网格抢眼",
             "看不清主次",
@@ -257,6 +267,7 @@
         {
           "id": "learn-taste",
           "basis": "public",
+          "example": "把这次纠正变成一条以后能用的规则",
           "cues": [
             "这次纠正",
             "记住这个偏好",
@@ -270,6 +281,7 @@
         {
           "id": "writing-skills",
           "basis": "inferred",
+          "example": "把这条按钮规则写成技能",
           "cues": [
             "写成技能",
             "写个技能",
@@ -301,13 +313,20 @@
         {
           "id": "interrupt-ui",
           "basis": "public",
+          "example": "侧栏打开一半就关闭会跳回起点",
           "cues": [
             "连点",
             "打开一半",
             "关到一半",
             "中途关闭",
-            ["展开", "收起"],
-            ["第二次", "没反应"],
+            [
+              "展开",
+              "收起"
+            ],
+            [
+              "第二次",
+              "没反应"
+            ],
             "突然闪回",
             "快速开关",
             "rapid clicks",
@@ -336,6 +355,7 @@
         {
           "id": "fix-layout-shift",
           "basis": "public",
+          "example": "图片还没载入时别把下面的按钮挤走",
           "cues": [
             "挤走",
             "跳动",
@@ -356,6 +376,7 @@
         {
           "id": "live-values",
           "basis": "local",
+          "example": "盘口价格变成三位数时按钮偏了",
           "cues": [
             [
               "数字",
@@ -407,6 +428,7 @@
         {
           "id": "review-animations",
           "basis": "public",
+          "example": "检查动画修改有没有引入闪跳",
           "cues": [
             "检查动画",
             "审查动画",
@@ -433,6 +455,7 @@
         {
           "id": "find-animation-opportunities",
           "basis": "public",
+          "example": "哪些地方值得加动画",
           "cues": [
             [
               "哪里",
@@ -473,6 +496,7 @@
         {
           "id": "improve-animations",
           "basis": "public",
+          "example": "帮我盘点全站动效，按影响排个顺序",
           "cues": [
             "全站动效",
             "所有动画",
@@ -501,6 +525,7 @@
         {
           "id": "remove-animations",
           "basis": "public",
+          "example": "每次操作都要等，能关掉动画吗",
           "cues": [
             "关掉动画",
             "减少动效",
@@ -530,6 +555,7 @@
         {
           "id": "choreograph",
           "basis": "public",
+          "example": "让工具栏里的操作依次出现",
           "cues": [
             "交错出现",
             "依次出现",
@@ -559,6 +585,7 @@
         {
           "id": "gestures",
           "basis": "public",
+          "example": "下拉刷新时拖动不跟手",
           "cues": [
             "下拉刷新",
             "跟手",
@@ -592,10 +619,17 @@
         {
           "id": "animation-performance",
           "basis": "public",
+          "example": "打开侧栏时动画卡顿",
           "cues": [
             "动画不流畅",
-            ["动画", "卡顿"],
-            ["动效", "性能"],
+            [
+              "动画",
+              "卡顿"
+            ],
+            [
+              "动效",
+              "性能"
+            ],
             "滚动发卡",
             "丢帧",
             "frame drops",
@@ -623,6 +657,7 @@
         {
           "id": "ask-lapse",
           "basis": "inferred",
+          "example": "放慢这段展开过程，看看哪一帧不对",
           "cues": [
             "慢速回放",
             "放慢",
@@ -653,6 +688,7 @@
         {
           "id": "animate-expo",
           "basis": "public",
+          "example": "用现有 Expo 工程调整原生动画",
           "cues": [
             "移动端原生动效",
             "rn 动效",
@@ -679,6 +715,7 @@
         {
           "id": "ask-sonner",
           "basis": "public",
+          "example": "保存和重试的成功提示叠在了一起",
           "cues": [
             "轻提示",
             "提示叠",
@@ -710,6 +747,7 @@
         {
           "id": "design-foundations",
           "basis": "inferred",
+          "example": "这个页面第一眼找不到主操作",
           "cues": [
             "主操作",
             "第一眼",
@@ -728,6 +766,7 @@
         {
           "id": "token-drift",
           "basis": "local",
+          "example": "排查偏离设计系统的硬编码颜色",
           "cues": [
             "令牌漂移",
             "硬编码颜色",
@@ -760,6 +799,7 @@
         {
           "id": "typography",
           "basis": "inferred",
+          "example": "中英文混排时行距太挤",
           "cues": [
             "字距",
             "行距",
@@ -778,6 +818,7 @@
         {
           "id": "decimal-alignment",
           "basis": "local",
+          "example": "报价的小数点没有对齐",
           "cues": [
             "小数点",
             "数字列",
@@ -785,8 +826,14 @@
             "列金额",
             "decimal points",
             "the decimals",
-            ["金额列", "对齐"],
-            ["数字", "位数"],
+            [
+              "金额列",
+              "对齐"
+            ],
+            [
+              "数字",
+              "位数"
+            ],
             "numeric columns",
             "tabular digits",
             "decimal alignment",
@@ -816,6 +863,7 @@
         {
           "id": "color",
           "basis": "inferred",
+          "example": "涨跌只靠红绿，怎么让人分得清",
           "cues": [
             "暗色模式",
             "深色模式",
@@ -836,11 +884,24 @@
         {
           "id": "disabled-state",
           "basis": "local",
+          "example": "按钮禁用和启用时看不出区别",
           "cues": [
-            ["禁用", "启用"],
-            ["禁用", "看不出"],
-            ["不可用", "区别"],
-            ["disabled", "enabled"],
+            [
+              "禁用",
+              "启用"
+            ],
+            [
+              "禁用",
+              "看不出"
+            ],
+            [
+              "不可用",
+              "区别"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
             "looks disabled"
           ],
           "action": "Make availability clear in the actual control state. Pair the disabled treatment with a nearby reason when the user can resolve it.",
@@ -864,6 +925,7 @@
         {
           "id": "surfaces",
           "basis": "inferred",
+          "example": "弹窗和背景糊在一起",
           "cues": [
             "糊在一起",
             "浮层边界",
@@ -895,6 +957,7 @@
         {
           "id": "component-design",
           "basis": "inferred",
+          "example": "给现有组件加个属性还是拆一个新组件",
           "cues": [
             "已有组件",
             "现有组件",
@@ -931,6 +994,7 @@
         {
           "id": "design-vocabulary",
           "basis": "inferred",
+          "example": "这种布局叫什么",
           "cues": [
             "这种布局",
             "这种排版",
@@ -968,6 +1032,7 @@
         {
           "id": "apple-design",
           "basis": "public",
+          "example": "想要苹果那种拖到一半能接住的感觉",
           "cues": [
             "流体动效",
             "iOS 手感",
@@ -994,6 +1059,7 @@
         {
           "id": "emil-design-eng",
           "basis": "public",
+          "example": "这个控件能不能再精致一点",
           "cues": [
             "手感不对",
             "打磨控件",
@@ -1020,6 +1086,7 @@
         {
           "id": "ui-polish",
           "basis": "inferred",
+          "example": "微调间距，让这组控件的边缘更整齐",
           "cues": [
             "最后打磨",
             "微调一下",
@@ -1035,6 +1102,7 @@
         {
           "id": "interaction-details",
           "basis": "inferred",
+          "example": "按下保存没有反馈",
           "cues": [
             "没有反馈",
             "没反馈",
@@ -1057,6 +1125,7 @@
         {
           "id": "hover-stability",
           "basis": "local",
+          "example": "鼠标移上去就闪，指针没动也会反复触发",
           "cues": [
             "悬停闪",
             "反复闪烁",
@@ -1074,6 +1143,7 @@
         {
           "id": "popup-origin",
           "basis": "local",
+          "example": "菜单靠近屏幕边缘时弹出方向不对",
           "cues": [
             "弹出方向",
             "从按钮展开",
@@ -1104,6 +1174,7 @@
         {
           "id": "forms-and-inputs",
           "basis": "inferred",
+          "example": "提交失败后刚填的内容都丢了",
           "cues": [
             "输入框",
             "价格框",
@@ -1126,6 +1197,7 @@
         {
           "id": "ime-commit",
           "basis": "local",
+          "example": "输入法选字时按回车把消息发出去了",
           "cues": [
             "输入法",
             "选字",
@@ -1142,12 +1214,25 @@
         {
           "id": "submit-once",
           "basis": "local",
+          "example": "连按两次下单出现重复提交",
           "cues": [
             "重复提交",
-            ["双击", "提交"],
-            ["点击", "两次请求"],
-            ["double click", "submit"],
-            ["double-click", "submit"],
+            [
+              "双击",
+              "提交"
+            ],
+            [
+              "点击",
+              "两次请求"
+            ],
+            [
+              "double click",
+              "submit"
+            ],
+            [
+              "double-click",
+              "submit"
+            ],
             "重复下单",
             "连按两次",
             "重复请求",
@@ -1178,11 +1263,15 @@
         {
           "id": "latest-result",
           "basis": "local",
+          "example": "搜索框清空了，旧结果又回来了",
           "cues": [
             "旧结果",
             "旧请求",
             "过期响应",
-            ["旧数据", "搜索"],
+            [
+              "旧数据",
+              "搜索"
+            ],
             [
               "请求",
               "先发"
@@ -1218,6 +1307,7 @@
         {
           "id": "touch-and-accessibility",
           "basis": "inferred",
+          "example": "按 Tab 时看不清焦点在哪里",
           "cues": [
             "焦点",
             "触控",
@@ -1239,6 +1329,7 @@
         {
           "id": "focus-return",
           "basis": "local",
+          "example": "弹窗关闭后焦点没有回到原来的按钮",
           "cues": [
             [
               "焦点",
@@ -1277,6 +1368,7 @@
         {
           "id": "neighbor-targets",
           "basis": "local",
+          "example": "两个相邻操作很容易误触",
           "cues": [
             "误触",
             "点错",
@@ -1312,6 +1404,7 @@
         {
           "id": "mobile-native",
           "basis": "public",
+          "example": "手机网页底部超出了安全区",
           "cues": [
             "移动端适配",
             "安全区",
@@ -1326,6 +1419,7 @@
         {
           "id": "keyboard-occlusion",
           "basis": "local",
+          "example": "手机软键盘挡住提交按钮",
           "cues": [
             "软键盘",
             "键盘挡",
@@ -1367,6 +1461,7 @@
         {
           "id": "performance",
           "basis": "inferred",
+          "example": "首屏加载很慢，先找出原因",
           "cues": [
             "首屏",
             "加载很慢",
@@ -1399,6 +1494,7 @@
         {
           "id": "engineering-vocabulary",
           "basis": "inferred",
+          "example": "搜索时该用防抖还是节流",
           "cues": [
             "防抖",
             "节流",
@@ -1429,6 +1525,7 @@
         {
           "id": "ask-emil",
           "basis": "public",
+          "example": "这种情况不知道用哪个技能",
           "cues": [
             "选哪个技能",
             "该用什么技能",
@@ -1456,6 +1553,7 @@
         {
           "id": "pick-ui-library",
           "basis": "public",
+          "example": "做命令面板用什么库合适",
           "cues": [
             "选组件库",
             "哪个库",
@@ -1484,6 +1582,7 @@
         {
           "id": "prototype",
           "basis": "public",
+          "example": "想并排比较两版菜单",
           "cues": [
             "对比两版",
             "比较两版",
@@ -1514,13 +1613,17 @@
         {
           "id": "unslop-writing",
           "basis": "inferred",
+          "example": "确认删除的按钮文字能再直白一点吗",
           "cues": [
             "写得不明白",
             "按钮文字",
             "按钮名字",
             "按钮的名字",
             "提示语",
-            ["按钮", "怎么写"],
+            [
+              "按钮",
+              "怎么写"
+            ],
             "操作名称",
             "delete label",
             "button text",
@@ -1549,6 +1652,7 @@
         {
           "id": "prep-for-prod",
           "basis": "inferred",
+          "example": "上线前检查一遍下单流程",
           "cues": [
             "发布前",
             "发版前",
@@ -1580,6 +1684,7 @@
         {
           "id": "package-my-work",
           "basis": "inferred",
+          "example": "用同一组数据做个前后对比视频",
           "cues": [
             "前后对比",
             "改动对比",
@@ -1611,6 +1716,7 @@
         {
           "id": "product-thinking",
           "basis": "inferred",
+          "example": "这个额外的确认步骤有必要吗",
           "cues": [
             "有必要吗",
             "有必要做",
@@ -1643,6 +1749,7 @@
         {
           "id": "get-creative",
           "basis": "inferred",
+          "example": "卡住了，能不能换个思路",
           "cues": [
             "换个思路",
             "换个方向",
@@ -1674,6 +1781,7 @@
         {
           "id": "build-a-tool",
           "basis": "inferred",
+          "example": "做个调节面板让我拖着调时长",
           "cues": [
             "调动画参数",
             "可调面板",
@@ -1705,6 +1813,7 @@
         {
           "id": "borrow-a-brain",
           "basis": "inferred",
+          "example": "用排版师的视角看看这个列表",
           "cues": [
             "的视角",
             "的角度看",
@@ -1737,6 +1846,7 @@
         {
           "id": "write-swift",
           "basis": "public",
+          "example": "修一下 SwiftUI 列表的状态更新",
           "cues": [
             "swift 组件",
             "swift concurrency",

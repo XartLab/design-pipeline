@@ -690,7 +690,7 @@ test("a named skill selects its own exercise, with provenance and one matching g
   for (const command of catalog.commands) {
     const practices = catalog.routes[command.name].practices || [];
     assert.deepEqual(practices.filter(item => item.basis !== "local").map(item => item.id).sort(), [...command.counterparts].sort(), command.name);
-    for (const { id, basis, action, check } of practices) {
+    for (const { id, basis, example, action, check } of practices) {
       assert.ok(!ids.has(id), id);
       ids.add(id);
       assert.equal(basis, publicSkills.has(id) ? "public" : parity.skills.includes(id) ? "inferred" : "local", id);
@@ -700,7 +700,9 @@ test("a named skill selects its own exercise, with provenance and one matching g
       assert.deepEqual(result.practice, { id, basis, action, check }, id);
       assert.ok(JSON.stringify(result.practice).length <= 500, id);
       const section = guide.split(`\n## ${id}\n`)[1]?.split("\n## ")[0];
-      assert.ok(section?.includes(action) && section.includes(check), id);
+      assert.match(example, /[\u3400-\u9fff]/, id);
+      assert.equal(routeCommand({ catalog, query: example }).practice?.id, id, example);
+      assert.ok(section?.includes(example) && section.includes(action) && section.includes(check), id);
     }
   }
   assert.deepEqual(parity.skills.filter(name => !ids.has(name)), []);
