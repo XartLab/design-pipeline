@@ -1,8 +1,8 @@
-# Frontend practice
+# Frontend capabilities
 
 <!-- Generated from command-routes.json by scripts/build-commands.cjs. -->
 
-Use one matching heading. Each exercise is Design Pipeline's own interpretation. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.
+Use one matching heading. Each entry describes how Design Pipeline handles one frontend change. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.
 
 ## animation-vocabulary
 

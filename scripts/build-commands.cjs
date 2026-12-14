@@ -42,11 +42,11 @@ function render(c) {
 function renderPractice(routes) {
   const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case" };
   const lines = [
-    "# Frontend practice",
+    "# Frontend capabilities",
     "",
     "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->",
     "",
-    "Use one matching heading. Each exercise is Design Pipeline's own interpretation. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.",
+    "Use one matching heading. Each entry describes how Design Pipeline handles one frontend change. Public topics have a bundled original in [Emil's skills](https://github.com/emilkowalski/skills). Inferred topics use names visible on the [course page](https://aiforui.dev/). Local cases belong to this project. Keep the current task and project conventions in charge.",
     "",
   ];
   for (const route of Object.values(routes)) {

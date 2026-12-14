@@ -6,15 +6,17 @@
 
 2026-12-14 核对了 [Emil 的公开仓库](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills)、[公开演示](https://aiforui.dev/skills)和 [AI for UI 的课程页](https://aiforui.dev/)。课程页介绍了 46 个技能，页面上可以逐个核对 32 个名字。其中 9 个也在公开仓库的 22 个技能里，两个来源合计能识别 45 个不同的名字。课程目录的完整组成未知。
 
-| 练习标记 | 来源 | 项目如何使用 |
+| 来源标记 | 来源 | 项目如何使用 |
 | --- | --- | --- |
 | `public` | 22 个有公开原件的主题 | 保留原始文件和许可证，提炼成适合本项目的一次操作和一次检查。需要深挖时再读[原件索引](../../skill/references/emil-skills.md)中的对应文件。 |
-| `inferred` | 23 个只在课程页看到名字的主题 | 按公开题名、说明、教程和项目经验自行设计练习。例如从 `component-design` 推导“调用方能做的改动留在调用方”。没有读取付费正文。 |
+| `inferred` | 23 个只在课程页看到名字的主题 | 按公开题名、说明、教程和项目经验自行设计处理方式。例如从 `component-design` 推导“调用方能做的改动留在调用方”。没有读取付费正文。 |
 | `local` | 项目从重复出现的细节独立推导 | 把输入法、异步顺序、相邻点击区域等问题各自缩到一个能复现的状态。它们不计入 Emil 的技能数。 |
 
-[Agents with Taste](https://emilkowal.ski/ui/agents-with-taste) 给出的启发是把感受说清楚，找出产生这种感受的原因，再把原因变成一个有条件的决定。[公开教程练习](../../skill/references/emil-tutorials.md)保留了从观察到判断的过程。下面是我们的应用方式。
+[Agents with Taste](https://emilkowal.ski/ui/agents-with-taste) 给出的启发是把感受说清楚，找出产生这种感受的原因，再把原因变成一个有条件的决定。[公开教程示例](../../skill/references/emil-tutorials.md)保留了从观察到判断的过程。下面是我们的应用方式。
 
-## 用一处故障选一个练习
+## 前端功能与验证边界
+
+在[前端能力页](https://xartlab.github.io/design-pipeline/#frontend/market)可以操作同一组数据，比较新增组件、复用原有接口和处理异常状态时的差别。示例在浏览器本地运行，不发送真实请求。
 
 | 用户看到什么 | 先改哪里 | 旁边最容易坏的状态 |
 | --- | --- | --- |
@@ -44,7 +46,7 @@
 
 直接改组件时，在项目自己的测试里做最相邻的一次验证。若已经运行 `verify interaction`，`audit.error-reference` 还能检查渲染出的无效字段有没有指向丢失或重复的 ID，以及生效的错误提示是否隐藏。没有提供引用时该项显示 `not-applicable`。提示是否有帮助、读屏是否正确播报仍需单独判断。
 
-主技能可以按自然语言或确切题名查一个例子。Light 从[同一份练习](../../skill/references/frontend-practice.md)只读对应小节。
+主技能可以按自然语言或确切题名查一个例子。Light 从[同一份能力说明](../../skill/references/frontend-practice.md)只读对应小节。
 
 ```sh
 designer-pipeline route --commands --query "输入法选字时回车也发出消息" --json
@@ -52,4 +54,4 @@ designer-pipeline route --commands --query "/forms-and-inputs" --json
 designer-pipeline skill --reference frontend-practice --section ime-commit
 ```
 
-[路由表](../../skill/commands/command-routes.json)维护提示语、来源、动作和检查。[生成脚本](../../scripts/build-commands.cjs)同步两种入口共用的练习。[回归测试](../../tests/job-route.test.cjs)核对具名主题、自然语言、同一命令下的分流、无匹配和并列情况。命令归类正确只说明定位到相应做法，是否修好仍要回到组件验证。
+[路由表](../../skill/commands/command-routes.json)维护提示语、来源、动作和检查。[生成脚本](../../scripts/build-commands.cjs)同步两种入口共用的能力说明。[回归测试](../../tests/job-route.test.cjs)核对具名主题、自然语言、同一命令下的分流、无匹配和并列情况。命令归类正确只说明定位到相应做法，是否修好仍要回到组件验证。

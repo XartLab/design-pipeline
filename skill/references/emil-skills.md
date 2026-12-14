@@ -10,11 +10,11 @@ against. Open only the row the command names.
   SHA-256, and `sources.lock.json` pins the revision; `npm run sources:update` follows upstream.
 - Cheatsheets: `vendor/emil-skills/upstream/ui-cheatsheet.md` (interface details: problem, fix) and
   `vendor/emil-skills/upstream/performance-cheatsheet.md` (performance: problem, fix).
-- [Frontend practice](frontend-practice.md) separates public topics, exercises inferred from the public course titles and independent local cases. The exercises are ours. No private course materials are included.
+- [Frontend capabilities](frontend-practice.md) separates public topics, decisions inferred from the public course titles and independent local cases. The implementation guidance is ours. No private course materials are included.
 
 ## Tutorials
 
-Use [Emil tutorials and local references](emil-tutorials.md) for the matching worked exercise and original reading. Keep the existing command as the entry point.
+Use [Emil tutorials and local references](emil-tutorials.md) for the matching example and original reading. Keep the existing command as the entry point.
 
 ## Skills
 
@@ -30,7 +30,7 @@ Dispositions:
 | `animation-performance` | Keeping motion inside the frame budget; the taste reference for `/motion-perf`. | `vendor/emil-skills/upstream/skills/animation-performance/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `animation-vocabulary` | Its glossary is held as `motion-vocabulary.json`; open it to check a term against the original. | `vendor/emil-skills/upstream/skills/animation-vocabulary/UPSTREAM-SKILL.md` | Nothing. | `rules held` |
 | `apple-design` | Fluid, physical, gesture-driven motion on the web; the taste reference for `/apple`. | `vendor/emil-skills/upstream/skills/apple-design/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
-| `ask-emil` | Choosing among public topics. The pipeline's `/ask` recommends a local command and a focused exercise when available. | `vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` | The task in the user's own words. | `guided` |
+| `ask-emil` | Choosing among public topics. The pipeline's `/ask` recommends a local command and a relevant action and check when available. | `vendor/emil-skills/upstream/skills/ask-emil/UPSTREAM-SKILL.md` | The task in the user's own words. | `guided` |
 | `ask-sonner` | Toasts built with the Sonner library; the taste reference for `/toast` when the project uses Sonner. | `vendor/emil-skills/upstream/skills/ask-sonner/UPSTREAM-SKILL.md` | A project using `sonner`. | `guided` |
 | `break-ui` | Worst-case data against one piece of UI; the taste reference for `/break`. | `vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `choreograph` | Several elements moving as one group; the taste reference for `/choreograph`. | `vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |

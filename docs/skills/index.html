@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111110'/%3E%3Cpath d='M4 18L12 5L20 18Z M8 14H16' stroke='%2362cbff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
 <title>design-pipeline · 技能</title>
 <meta name="claude:search" content="design-pipeline 技能说明页：每条设计路线的做什么、什么时候用、前后对比和可复制的提示词。深色文档站风格，侧栏目录、⌘K 搜索、卡片网格和详情页，类似 AI 技能目录站。">
-<meta name="description" content="design-pipeline 的每条路线：做什么、什么时候用、和谁搭、改了什么、怎么开口。">
+<meta name="description" content="用 Design Pipeline 新建组件、扩展现有功能、优化布局与动效。同一组数据，直接对比改动前后的界面。">
 <style>
 :root{
   --bg:#fbfbfa;--bg-2:#f2f2f0;--card:#ffffff;--panel:#f4f4f2;--line:#e7e7e4;--line-2:#dcdcd8;
-  --fg:#111110;--fg-2:#5c5c58;--fg-3:#8d8d88;--nav-on:#ececea;
-  --glow:#0a84d6;--glow-a:rgba(10,132,214,.35);--cta:#0a84ff;
+  --fg:#111110;--fg-2:#5c5c58;--fg-3:#686864;--nav-on:#ececea;
+  --glow:#0769ad;--glow-a:rgba(10,132,214,.35);--cta:#096bd8;
   --panel-grad:radial-gradient(120% 100% at 50% 0%,#ffffff 0%,#efefed 100%);
 }
 .dark{
   --bg:#111110;--bg-2:#161615;--card:#141414;--panel:#0d0d0d;--line:#1f1f1e;--line-2:#2a2a28;
-  --fg:#ffffff;--fg-2:#a1a19c;--fg-3:#6f6f6a;--nav-on:#2a2a28;
-  --glow:#62cbff;--glow-a:rgba(98,203,255,.6);--cta:#1a8cff;
+  --fg:#ffffff;--fg-2:#a1a19c;--fg-3:#92928c;--nav-on:#2a2a28;
+  --glow:#62cbff;--glow-a:rgba(98,203,255,.6);
   --panel-grad:radial-gradient(120% 100% at 50% 0%,#1b1b1a 0%,#0b0b0b 100%);
 }
-:root{--sans:Inter,"Inter Fallback",-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--mono:"JetBrains Mono","SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease-out:cubic-bezier(.23,1,.32,1)}
+:root{--sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease-out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
@@ -27,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--glow);outline-offset:2px;border-radius:6px}
 code,.mono{font-family:var(--mono)}
 code{font-size:.86em;background:var(--bg-2);border:1px solid var(--line);padding:.05em .35em;border-radius:5px}
-.top{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);z-index:20}
+.top{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 16px;background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
 .logo{display:flex;align-items:center;gap:10px;font-weight:575;letter-spacing:-.02em}
 .logo .mk{width:28px;height:28px;border-radius:7px;background:var(--panel-grad);border:1px solid var(--line-2);display:grid;place-items:center}
 .logo .mk svg{width:16px;height:16px;color:var(--glow);filter:drop-shadow(0 0 2px var(--glow-a))}
@@ -35,45 +36,35 @@ code{font-size:.86em;background:var(--bg-2);border:1px solid var(--line);padding
 .iconbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--fg-2);transition:color .15s,border-color .15s}
 .iconbtn:hover{color:var(--fg)}
 .iconbtn svg{width:16px;height:16px}
-.search{height:32px;width:172px;border-radius:8px;border:1px solid var(--line-2);display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--fg-3);font-size:14px}
-.search kbd{margin-left:auto;font:11px var(--mono);color:var(--fg-3)}
+.search{height:32px;width:172px;border-radius:8px;border:1px solid var(--line-2);display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;color:var(--fg-2);font-size:14px}
+.search kbd{margin-left:auto;font:12px var(--mono)}
 .cta{height:32px;padding:0 14px;border-radius:999px;background:var(--cta);color:#fff;font-size:14px;font-weight:575;display:inline-flex;align-items:center}
 .side{position:fixed;top:64px;bottom:0;left:0;width:260px;overflow:auto;padding:16px 10px 40px;font-size:14px}
 .side .k{color:var(--fg-3);font-size:12.5px;margin:22px 6px 6px}
 .side .k:first-child{margin-top:4px}
-.side a{display:block;padding:6px;border-radius:6px;color:var(--fg-2);transition:color .12s,background .12s}
+.side a{display:block;padding:4px 6px;border-radius:6px;color:var(--fg-2);transition:color .12s,background .12s}
+.side a+a{margin-top:8px}
 .side a:hover{color:var(--fg)}
 .side a.on{background:var(--nav-on);color:var(--fg);font-weight:575}
 main{margin-left:260px;padding:96px 32px 120px;min-height:100vh;overflow-x:clip}
 .col{max-width:804px;margin:0 auto}
 @media (max-width:980px){.side{display:none}main{margin-left:0}.search{width:40px}.search span,.search kbd{display:none}}
-.hero{position:relative;padding:72px 0 40px}
-.hero .bgp{position:absolute;top:0;bottom:0;right:-200px;width:min(860px,100%);pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%),linear-gradient(transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 55%),linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-composite:intersect;opacity:.38}
-.bgp ul{list-style:none;margin:0;padding:0;font:12px/33px var(--mono);color:var(--fg-3);text-align:right;animation:drift 60s linear infinite;white-space:nowrap}
-.bgp li b{color:var(--glow);font-weight:400}
-@keyframes drift{to{transform:translateY(-50%)}}
-@media (prefers-reduced-motion:reduce){.bgp ul{animation:none}}
-@media (max-width:860px){.hero .bgp{display:none}h1{font-size:36px}main{padding:88px 20px 96px}}
-.pr span{min-width:0;overflow-wrap:anywhere}
-.dhead>div,.dbody>div,.dbody>aside{min-width:0}
-table.bw td{overflow-wrap:anywhere}
+@media (max-width:860px){main{padding:88px 20px 96px}}
 .eyebrow{font:12.5px var(--mono);color:var(--fg-2)}
 h1{font-size:48px;line-height:1.08;font-weight:575;letter-spacing:-.03em;margin:14px 0 18px;max-width:560px;position:relative}
-.sub{font-size:17px;color:var(--fg);opacity:.9;margin:0 0 22px;max-width:540px;position:relative}
-.cmd{position:relative;display:flex;align-items:center;gap:10px;max-width:524px;background:var(--bg-2);border-radius:8px;padding:12px 14px;font:13.5px var(--mono);font-weight:600}
+@media (max-width:860px){h1{font-size:clamp(26px,8.6vw,36px);line-height:1.2}}
+.sub{font-size:17px;color:var(--fg);margin:0 0 22px;max-width:540px;position:relative}
+.cmd{position:relative;display:flex;align-items:center;gap:10px;max-width:524px;background:var(--bg-2);border-radius:8px;padding:8px 14px;font:13.5px var(--mono);font-weight:600}
 .cmd .d{color:var(--fg-3);font-weight:400}
-.cmd .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cmd button{margin-left:auto;color:var(--fg-2);font:13px var(--mono);flex:none}
+.cmd .t{overflow-wrap:anywhere;line-height:1.5}
+.cmd button{margin-left:auto;color:var(--fg-2);font:13px var(--mono);flex:none;min-height:32px}
 .cmd button:hover{color:var(--fg)}
-.stats{display:flex;gap:32px;margin-top:28px;position:relative}
-.stats b{display:block;font-size:22px;font-weight:575;letter-spacing:-.02em}
-.stats span{font:12px var(--mono);color:var(--fg-2)}
 h2{font-size:22px;font-weight:575;letter-spacing:-.025em;margin:0 0 6px}
 h2 .c{color:var(--fg-3)}
 .lead{font-size:17px;margin:0 0 28px}
 .group{display:grid;grid-template-columns:1fr 470px;gap:40px;border-top:1px solid var(--line);padding:32px 0}
 @media (max-width:860px){.group{grid-template-columns:1fr}}
-.group .n{font:11px var(--mono);color:var(--fg-3)}
+.group .n{font:12px var(--mono);color:var(--fg-3)}
 .group h3{font-size:24px;font-weight:575;letter-spacing:-.025em;margin:6px 0 8px}
 .group p{color:var(--fg-2);margin:0;font-size:15px;max-width:300px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -82,6 +73,7 @@ h2 .c{color:var(--fg-3)}
 .card:active{transform:scale(.985)}
 .pan{height:134px;border-radius:12px;background:var(--panel-grad);border:1px solid var(--line);display:grid;place-items:center;position:relative;overflow:hidden}
 .pan::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(127,127,127,.04) 3px 4px);pointer-events:none}
+.pan:has(>.mono)::after{content:none}
 .pan svg{width:46px;height:46px;color:var(--glow);filter:drop-shadow(0 0 2px var(--glow-a));transition:transform .25s var(--ease-out)}
 .card .ct{padding:14px 8px 8px}
 .card b{font-weight:575;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -149,9 +141,9 @@ table.bw td:last-child{color:var(--fg-2)}
 .menu div{height:22px;border-radius:5px;margin:3px 0;background:var(--line);opacity:.8}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);font-size:13.5px;color:var(--fg-2);display:inline-flex;align-items:center;gap:6px;transition:color .15s,background .15s,border-color .15s}
-.chip span{font:11px var(--mono);color:var(--fg-3)}
+.chip span{font:12px var(--mono);color:var(--fg-3)}
 .chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.chip[aria-pressed=true] span{color:inherit;opacity:.6}
+.chip[aria-pressed=true] span{color:inherit}
 .group[hidden]{display:none}
 .pairimg{padding:0}.pairimg img{width:100%;height:auto;display:block}
 .gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
@@ -175,18 +167,39 @@ table.bw td:last-child{color:var(--fg-2)}
 .wfsteps li::before{content:counter(s,decimal-leading-zero);font:12px var(--mono);color:var(--glow);text-shadow:0 0 4px var(--glow-a);padding-top:3px}
 .wfsteps b{font-weight:575}
 .wfsteps p{color:var(--fg-2);margin:4px 0 0;font-size:14.5px}
-.pal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:50}
-.pal.on{display:flex}
-.pbox{width:min(560px,92vw);background:var(--card);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.4);transform-origin:top center;animation:pin .16s var(--ease-out)}
+h1[tabindex="-1"]:focus-visible{outline:none}
+h1[tabindex="-1"]:focus-visible::before{content:"";position:absolute;inset:0 auto 0 -12px;width:3px;background:var(--glow)}
+.pal{width:min(608px,calc(100vw - 24px));max-width:none;margin:12vh auto auto;margin-top:12dvh;padding:0;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.4);transform-origin:top center}
+.pal::backdrop{background:rgba(0,0,0,.54)}
+html:has(.pal[open]){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.pal[open]{animation:pin .16s var(--ease-out)}}
 @keyframes pin{from{opacity:0;transform:scale(.97)}}
-.pbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);font:15px var(--sans);padding:14px 16px;outline:none}
-.pbox ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
-.pbox li a{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:8px;font-size:14px}
-.pbox li a span{color:var(--fg-3);font-size:12.5px;text-align:right}
-.pbox li a.sel{background:var(--nav-on)}
+.query{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-2)}
+.query input{flex:1;min-width:0;border:0;background:var(--card);color:var(--fg);font:16px var(--sans);padding:16px;outline:none}
+.query input:focus-visible{outline:2px solid var(--glow);outline-offset:-5px;border-radius:14px}
+.query input::placeholder{color:var(--fg-2)}
+.query button{color:var(--fg-2);font-size:14px;padding:10px;margin-right:6px}
+.pbox ul{list-style:none;margin:0;padding:6px;max-height:54vh;max-height:min(54dvh,calc(82dvh - 90px));overflow:auto;overscroll-behavior:contain}
+.pbox ul:empty{display:none}
+.pbox li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.pbox li small{font-size:13px}
+.pbox li.sel{background:var(--nav-on)}
+@media (hover:hover){.pbox li:not(.sel):hover{background:var(--bg-2)}}
+#search-status{border-top:1px solid var(--line);padding:10px 18px;font-size:13px;color:var(--fg-2)}
+@media (max-width:520px){
+  .chip[data-kind]{flex:auto;justify-content:center;padding:0 6px;gap:4px;font-size:13px;height:36px}
+  .top{padding:0 12px}.tools{gap:8px}.logo{gap:6px;font-size:14px}.cta{padding:0 10px}.search{width:32px;padding:0;justify-content:center}
+  .pal{margin-top:16px}.pbox li{gap:8px;padding:10px}.pbox ul{max-height:42dvh}
+}
+@media (max-width:360px){.chip[data-kind]{flex-basis:26%}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);opacity:0;background:var(--fg);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:8px;pointer-events:none;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out);z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+#manual-copy{padding:18px}
+#manual-copy label{display:block;font-size:15px}
+#manual-copy textarea{display:block;width:100%;padding:12px;margin:14px 0;color:var(--fg);background:var(--bg-2);font:14px/1.65 var(--mono);overflow-wrap:anywhere;border:1px solid var(--line-2);border-radius:8px;resize:vertical}
+#manual-copy button{display:block;margin-left:auto;padding:8px 16px;border-radius:8px;color:var(--bg);background:var(--fg);font-size:14px}
 </style>
+<link rel="stylesheet" href="./frontend.css">
 </head>
 <body>
 <header class="top">
@@ -199,8 +212,26 @@ table.bw td:last-child{color:var(--fg-2)}
 </header>
 <nav class="side" id="side" aria-label="技能目录"></nav>
 <main><div class="col" id="view"></div></main>
-<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="搜索技能"><div class="pbox"><input id="q" placeholder="搜技能、场景或命令…" autocomplete="off"><ul id="res"></ul></div></div>
+<dialog class="pal" id="pal" aria-label="搜索路线、流程和前端能力">
+  <div class="pbox">
+    <div class="query">
+      <input id="q" role="combobox" aria-label="搜索路线、问题或命令" placeholder="搜功能、路线或命令…" aria-controls="res" aria-autocomplete="list" aria-expanded="true" autocomplete="off" autofocus>
+      <button id="closepal" type="button" aria-label="关闭搜索">关闭</button>
+    </div>
+    <ul id="res" role="listbox" aria-label="搜索结果"></ul>
+    <div id="search-status" role="status"></div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="pal" id="manual-copy" aria-label="手动复制">
+  <form method="dialog">
+    <label for="copy-text">浏览器未允许自动复制，请复制下方已选中的内容。</label>
+    <textarea id="copy-text" readonly rows="4" autofocus></textarea>
+    <button>关闭</button>
+  </form>
+</dialog>
+<script src="./comparisons.js"></script>
+<script src="./frontend.js"></script>
 <script>
 const I={
   ladder:'<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/>',
@@ -394,24 +425,19 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const KINDS=[['all','全部'],['ui','界面'],['web','网页'],['image','图'],['film','片子']];let kind='all';
 const view=document.getElementById('view'),side=document.getElementById('side');
 function renderSide(cur){
-  let h='<div class="k">开始</div><a href="#" class="'+(cur==='home'?'on':'')+'">总览</a>';
+  let h='<div class="k">开始</div><a href="#" class="'+(cur==='home'?'on':'')+'">前端能力</a>';
+  h+=`<a href="#routes" class="${cur==='routes'?'on':''}">全部路线</a>`;
   h+=Object.entries(WF).map(([k,w])=>`<a href="#flow-${k}" class="${cur==='wf:'+k?'on':''}">流程 · ${w.name}</a>`).join('');
   for(const g of GROUPS){h+=`<div class="k">${g.name}</div>`+S.filter(s=>s.g===g.id).map(s=>`<a href="#${s.id}" class="${cur===s.id?'on':''}">${s.name}</a>`).join('')}
   side.innerHTML=h;
 }
 const card=s=>`<a class="card" href="#${s.id}"><span class="pan">${svg(s.icon)}</span><span class="ct"><b>${s.name}</b><span>${s.tl}</span></span></a>`;
 function home(){
-  const bg=[...S,...S].map(s=>`<li>&gt; ${esc(s.prompts[0])}  → <b>${s.id}</b></li>`).join('');
-  view.innerHTML=`<section class="hero"><div class="bgp" aria-hidden="true"><ul>${bg}</ul></div>
-  <div class="eyebrow">design-pipeline · 技能</div>
-  <h1>说一句要做什么，拿回一份经得起看的设计</h1>
-  <p class="sub">给 agent 的设计技能：页面、界面、图、片子都走同一条线。每条路线都写了做什么、什么时候用、改了什么。</p>
-  <div class="cmd"><span class="d">$</span><span class="t">/plugin install design-pipeline@design-pipeline</span><button data-copy="/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline">[copy]</button></div>
-  <div class="stats"><div><b>${S.length}</b><span>条路线</span></div><div><b>${Object.keys(WF).length}</b><span>条流程</span></div></div></section>
-  <section style="margin-top:64px"><h2>可用的路线 <span class="c" id="cnt">${S.length}</span></h2><p class="lead">按实际项目里会用到的顺序排。按你要交付的东西筛一下：</p>
+  view.innerHTML=`<div id="frontend"></div>
+  <section id="routes"><h2>全部路线 <span class="c" id="cnt">${S.length}</span></h2><p class="lead">按交付物选路线，查看效果和调用方式。</p>
   <div class="chips" role="group" aria-label="按交付物筛选">${KINDS.map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===kind}">${n}<span>${k==='all'?S.length:S.filter(s=>s.k.split(',').includes(k)).length}</span></button>`).join('')}</div>
   <div id="groups"></div></section>
-  <section style="margin-top:48px"><h2>流程</h2><p class="lead">几条路线串起来，从开始到交付。</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(WF).map(([k,w])=>`<a class="card" href="#flow-${k}"><span class="pan" style="height:90px"><span class="mono" style="color:var(--glow);text-shadow:0 0 6px var(--glow-a);font-size:22px">${String(w.steps.length).padStart(2,'0')}</span></span><span class="ct"><b>${w.name}</b><span>${w.d}</span></span></a>`).join('')}</div></section>`;
+  <section style="margin-top:48px"><h2>流程</h2><p class="lead">几条路线串起来，从开始到交付。</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(WF).map(([k,w])=>`<a class="card" href="#flow-${k}"><span class="pan" style="height:90px;background:var(--panel)"><span class="mono" style="color:var(--glow);font-size:22px">${String(w.steps.length).padStart(2,'0')}</span></span><span class="ct"><b>${w.name}</b><span>${w.d}</span></span></a>`).join('')}</div></section>`;
 }
 function drawGroups(){const el=document.getElementById('groups');if(!el)return;const vis=S.filter(s=>kind==='all'||s.k.split(',').includes(kind));
   el.innerHTML=GROUPS.map(g=>{const c=vis.filter(s=>s.g===g.id);return c.length?`<div class="group"><div><div class="n">${g.n}</div><h3>${g.name}</h3><p>${g.d}</p></div><div class="cards">${c.map(card).join('')}</div></div>`:''}).join('');
@@ -451,20 +477,36 @@ function workflow(k){const w=WF[k];
   view.innerHTML=`<section class="dhead" style="grid-template-columns:1fr"><div><div class="eyebrow">流程</div><h1 style="margin-top:10px">${w.name}</h1><p class="sub">${w.d}</p></div></section>
   <ol class="wfsteps">${w.steps.map(id=>byId[id]).map(s=>`<li><div><a href="#${s.id}"><b>${s.name}</b></a><p>${s.tl} <code>${esc(s.invoke)}</code></p></div></li>`).join('')}</ol>`;
 }
-function route(){
+function route(event){
   const h=location.hash.slice(1);let cur='home';
-  if(byId[h]){cur=h;detail(byId[cur])}
-  else if(h.startsWith('flow-')&&WF[h.slice(5)]){cur='wf:'+h.slice(5);workflow(h.slice(5))}
-  else {home();drawGroups()}
-  renderSide(cur);window.scrollTo(0,0);
-  document.title='design-pipeline · '+(cur==='home'?'技能':cur.startsWith('wf:')?WF[cur.slice(3)].name:byId[cur].name);
+  const active=view.querySelector("#frontend");
+  if(active&&Frontend.has(h)){Frontend.show(active,h);renderSide(cur);return}
+  Frontend.stop();
+  if(Object.hasOwn(byId,h)){cur=h;detail(byId[cur])}
+  else if(h.startsWith('flow-')&&Object.hasOwn(WF,h.slice(5))){cur='wf:'+h.slice(5);workflow(h.slice(5))}
+  else {home();drawGroups();Frontend.show(document.getElementById("frontend"),h);if(h==="routes")cur="routes"}
+  const title=view.querySelector('h1');
+  if(event&&title){title.tabIndex=-1;title.focus({preventScroll:true})}
+  renderSide(cur);
+  if(cur==='routes')document.getElementById('routes').scrollIntoView();else window.scrollTo(0,0);
+  if(cur!=='home')document.title='design-pipeline · '+(cur==='routes'?'全部路线':title.textContent);
 }
 addEventListener('hashchange',route);route();
 const toast=document.getElementById('toast');let tt;
+const manualCopy=document.getElementById('manual-copy'),copyText=document.getElementById('copy-text');
 const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1300)};
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');
-  if(c){try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}catch{say('复制不了，请手动选中')}return}
+  if(c){
+    try{await navigator.clipboard.writeText(c.dataset.copy);say('已复制')}
+    catch{
+      if(!c.isConnected||pal.open)return;
+      copyText.value=c.dataset.copy;
+      manualCopy.showModal();
+      copyText.select();
+    }
+    return;
+  }
   const ch=e.target.closest('[data-kind]');if(ch){kind=ch.dataset.kind;drawGroups();return}
   const gb=e.target.closest('[data-gal]');if(gb){const g=gb.closest('section').querySelector('.gal');const w=g.querySelector('figure').getBoundingClientRect().width+12;g.scrollBy({left:w*+gb.dataset.gal,behavior:reduce?'auto':'smooth'});return}
   const p=e.target.closest('[data-play]');if(p){play(p.closest('.demo'));return}
@@ -482,25 +524,72 @@ function play(demo){
     a.animate([{transform:'scale(.96)',opacity:0,transformOrigin:'top left'},{transform:'scale(1)',opacity:1,transformOrigin:'top left'}],{duration:180*slow,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
   }
 }
-const pal=document.getElementById('pal'),q=document.getElementById('q'),res=document.getElementById('res');let sel=0,items=[],lastFocus=null;
-function draw(){const t=q.value.trim().toLowerCase();
-  items=[...S.map(s=>({h:'#'+s.id,n:s.name,d:s.tl,k:(s.name+s.tl+s.desc+s.id+s.invoke+s.prompts.join('')).toLowerCase()})),...Object.entries(WF).map(([k,w])=>({h:'#flow-'+k,n:'流程 · '+w.name,d:w.d,k:(w.name+w.d).toLowerCase()}))].filter(x=>!t||x.k.includes(t));
-  sel=Math.min(sel,Math.max(items.length-1,0));
-  res.innerHTML=items.length?items.map((x,i)=>`<li><a href="${x.h}" class="${i===sel?'sel':''}">${x.n}<span>${x.d}</span></a></li>`).join(''):'<li style="padding:12px;color:var(--fg-3);font-size:14px">没有匹配的路线。试试 route --query。</li>';
-  res.querySelector('.sel')?.scrollIntoView({block:'nearest'});}
-const openPal=()=>{lastFocus=document.activeElement;pal.classList.add('on');q.value='';sel=0;draw();q.focus()};
-const closePal=()=>{pal.classList.remove('on');lastFocus?.focus?.()};
+const pal=document.getElementById('pal'),q=document.getElementById('q'),res=document.getElementById('res');
+const searchStatus=document.getElementById('search-status');
+const catalog=[
+  ...S.map(s=>({href:'#'+s.id,title:s.name,description:s.tl,tag:'路线',terms:[s.id,s.invoke,s.desc,...s.prompts]})),
+  ...Object.entries(WF).map(([key,w])=>({href:'#flow-'+key,title:w.name,description:w.d,tag:'流程',terms:['流程 '+w.name]})),
+  ...Frontend.search
+];
+function relevance(row,text){
+  if(!text)return row.tag==='前端'?0:1;
+  const fields=[row.title,row.description,...row.terms].map(s=>s.toLowerCase());
+  if(fields.includes(text))return 5;
+  if(fields[0].includes(text))return 4;
+  if(fields[1].includes(text))return 3;
+  return fields.some(s=>s.includes(text))?2:0;
+}
+let sel=0,items=[],composing=false;
+function selectResult(index){
+  const option=res.children[index];
+  if(!option)return;
+  const old=res.children[sel];
+  if(old){old.classList.remove('sel');old.setAttribute('aria-selected','false')}
+  sel=index;
+  option.classList.add('sel');
+  option.setAttribute('aria-selected','true');
+  q.setAttribute('aria-activedescendant',option.id);
+  option.scrollIntoView({block:'nearest'});
+}
+function draw(){
+  const text=q.value.trim().toLowerCase();
+  items=catalog.map(row=>({row,score:relevance(row,text)})).filter(hit=>hit.score)
+    .sort((a,b)=>b.score-a.score).map(hit=>hit.row);
+  q.removeAttribute('aria-activedescendant');
+  res.innerHTML=items.map((row,i)=>`<li id="result-${i}" role="option" aria-selected="false" data-index="${i}"><span><b>${esc(row.title)}</b><small>${esc(row.description)}</small></span><span class="origin">${row.tag}</span></li>`).join('');
+  searchStatus.textContent=items.length?`${items.length} 条结果 · ↑ ↓ 选择，回车打开`:'没找到匹配项。试试“输入法”或“小数点”。';
+  selectResult(0);
+}
+function openPal(){
+  q.value='';composing=false;
+  pal.showModal();
+  draw();
+  q.focus();
+}
+function activate(index){
+  if(!items[index])return;
+  pal.close();
+  location.hash=items[index].href;
+}
 document.getElementById('openpal').onclick=openPal;
-pal.addEventListener('click',e=>{if(e.target===pal||e.target.closest('a'))closePal()});
-q.addEventListener('input',()=>{sel=0;draw()});
+if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('#openpal kbd').textContent='Ctrl K';
+document.getElementById('closepal').onclick=()=>pal.close();
+pal.addEventListener('click',e=>{
+  if(e.target===pal)pal.close();
+  const option=e.target.closest('[role=option]');
+  if(option)activate(Number(option.dataset.index));
+});
+q.addEventListener('input',draw);
+q.addEventListener('compositionstart',()=>{composing=true});
+q.addEventListener('compositionend',()=>{composing=false});
+pal.addEventListener('cancel',e=>{if(composing)e.preventDefault()});
 addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229||(pal.open&&composing)||manualCopy.open)return;
   if(e.target.classList?.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const w=e.target.querySelector('figure').getBoundingClientRect().width+12;e.target.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:reduce?'auto':'smooth'});e.preventDefault();return}
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('on')?closePal():openPal();return}
-  if(!pal.classList.contains('on'))return;
-  if(e.key==='Escape')closePal();
-  else if(e.key==='ArrowDown'){sel=Math.min(sel+1,items.length-1);draw();e.preventDefault()}
-  else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);draw();e.preventDefault()}
-  else if(e.key==='Enter'&&items[sel]){location.hash=items[sel].h;closePal()}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.open?pal.close():openPal();return}
+  if(!pal.open||e.target!==q)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();selectResult(sel+(e.key==='ArrowDown'?1:-1))}
+  else if(e.key==='Enter'){e.preventDefault();activate(sel)}
 });
 const root=document.documentElement;
 try{if(localStorage.getItem('dp-theme')==='light')root.classList.remove('dark')}catch{}

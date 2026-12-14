@@ -42,7 +42,7 @@ A local edit in existing code can stay on rung 1 when no guided deliverable is r
 
 - Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
 - Even for a functional fix, follow the next user action. Pick one risk that the change introduces. A request must respect the latest intent, a dismissed panel must leave focus somewhere useful and a changing number must keep the next target steady. Test the changed behavior and that adjacent state together. Stop when they hold.
-- Use a returned `practice` directly when relevant. If the risk is clear from the code, skip the lookup. Otherwise take one [Frontend practice](references/frontend-practice.md) heading such as `component-design`, `ime-commit`, `focus-return`, `live-values` or `first-read`, or let `designer-pipeline route --commands --query "<symptom>" --json` return one action and check. Keep unrelated guides, histories and catalogs out of context.
+- Use a returned `practice` directly when relevant. If the risk is clear from the code, skip the lookup. Otherwise take one [Frontend capabilities](references/frontend-practice.md) heading such as `component-design`, `ime-commit`, `focus-return`, `live-values` or `first-read`, or let `designer-pipeline route --commands --query "<symptom>" --json` return one action and check. Keep unrelated guides, histories and catalogs out of context.
 
 ## Route the task
 
