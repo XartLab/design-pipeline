@@ -177,6 +177,14 @@ merged dark surfaces it lists. A challenge or block page (`REFERENCE_BLOCKED`), 
 (`REFERENCE_HTTP_STATUS`) or a page that renders nothing (`REFERENCE_EMPTY`) exits 1; use a
 screenshot as an image reference instead.
 
+To keep the measured design language as material for later pages run
+`reference canvas --extraction <extraction.json>` (or `--image <still>`): it writes
+`.design-pipeline/taste/<slug>/index.html` and `canvas.js` with the palette, fonts, type scale,
+spacing and components built from those values only. Radius, and the font family, weight and
+components of a still, stay `unmeasured`: ask for the page or the font, never guess. It measures
+nothing for a page (no extraction fails with `EXTRACTION_REQUIRED`), overwrites only with
+`--replace`, and claims neither Component Conformance nor Visual Acceptance.
+
 For a local video run `reference analyze-video --path <contained-video> --output <new-dir>`.
 Inspect ordered timed windows, record named target/property/state observations and uncertainties,
 and bind `videoAnalysis` in the existing reference carrier. A note alone does not finish temporal
