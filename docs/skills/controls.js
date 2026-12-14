@@ -324,5 +324,287 @@ const GuideControls = (function () {
     on(previousError, "click", () => run(true));
     run();
   }
-  return { market, sort, retry, "ime-commit": compose, "submit-once": submit, "latest-result": search };
+
+  function keyRepeat({ stages, panel, on, trigger, readings, later, cancelTasks, quotes }) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const rows = [...quotes, ["AVAX", "38.56"]];
+    let current = 0;
+    const lists = stages.map((stage, i) => {
+      stage.innerHTML = panel(
+        "选择行情",
+        `<div role="listbox" aria-label="${side(i)} 选择行情" tabindex="0" class="ab-keys-list">
+         <i aria-hidden="true"></i>
+         ${rows.map(([code, price], j) => `<div role="option" id="quote-${i}-${j}" class="ab-line"><span>${code}</span><b>${price}</b></div>`).join("")}</div>`,
+        "↑ ↓"
+      );
+      const list = stage.querySelector("[role=listbox]");
+      const options = [...list.querySelectorAll("[role=option]")];
+      on(list, "keydown", (e) => {
+        const keys = { ArrowDown: current + 1, ArrowUp: current - 1, Home: 0, End: rows.length - 1 };
+        if (!Object.hasOwn(keys, e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        cancelTasks();
+        choose(Math.max(0, Math.min(keys[e.key], rows.length - 1)));
+      });
+      on(list, "click", (e) => {
+        const index = options.indexOf(e.target.closest("[role=option]"));
+        if (index < 0) return;
+        cancelTasks();
+        list.focus({ preventScroll: true });
+        choose(index);
+      });
+      return { list, options, mark: list.querySelector("i") };
+    });
+    function choose(index, instant = false) {
+      current = index;
+      lists.forEach(({ list, options, mark }, i) => {
+        const from = getComputedStyle(mark).transform;
+        const to = `translateY(${options[index].offsetTop}px)`;
+        mark.getAnimations().forEach((a) => a.cancel());
+        mark.style.transform = to;
+        if (!i && !instant && !reduced.matches)
+          mark.animate([{ transform: from }, { transform: to }], { duration: 300, easing: "ease-out" });
+        options.forEach((option, j) => option.setAttribute("aria-selected", String(j === index)));
+        list.setAttribute("aria-activedescendant", options[index].id);
+        const gap = Math.abs(mark.getBoundingClientRect().top - options[index].getBoundingClientRect().top);
+        readings[i].textContent = instant ? "选中 " + rows[index][0] : `${rows[index][0]} · 初始偏移 ${Math.round(gap)} px`;
+      });
+    }
+    on(reduced, "change", () => choose(current, true));
+    on(trigger, "click", () => {
+      cancelTasks();
+      choose(0, true);
+      for (let j = 1; j < rows.length; j++) later(85 * j, () => choose(j));
+    });
+    choose(0, true);
+  }
+
+  function confirmCopy({ stages, quotes, panel, on, trigger, readings, live }) {
+    let current = 0;
+    const forms = stages.map((stage, i) => {
+      stage.innerHTML = panel(
+        "编辑自选",
+        `<div class="ab-confirm"><strong></strong><p></p><div><button class="ab-small">取消</button><button class="ab-cta"></button></div></div>`,
+        "本地模拟"
+      );
+      const cancel = stage.querySelector(".ab-small");
+      const confirm = stage.querySelector(".ab-cta");
+      on(cancel, "click", () => show("kept", i));
+      on(confirm, "click", () => show(confirm.dataset.next, i));
+      on(stage, "keydown", (e) => {
+        if (e.key === "Escape" && !cancel.hidden) show("kept", i);
+      });
+      return { cancel, confirm, title: stage.querySelector("strong"), description: stage.querySelector("p") };
+    });
+    function show(state, source) {
+      const code = quotes[current][0];
+      const removed = state === "removed";
+      const ready = state === "ask";
+      const remaining = quotes.filter(([symbol]) => !removed || code !== symbol).map(([symbol]) => symbol);
+      forms.forEach(({ cancel, confirm, title, description }, i) => {
+        title.textContent = ready ? (i ? `从自选移除 ${code}？` : "确认操作？") : removed ? `已移除 ${code}` : `已保留 ${code}`;
+        description.textContent = ready
+          ? i
+            ? "只更改这份列表，移除后可以撤销。"
+            : "是否要继续当前操作？"
+          : remaining.join(" · ");
+        cancel.hidden = !ready;
+        confirm.dataset.next = ready ? "removed" : "ask";
+        confirm.textContent = ready ? (i ? `移除 ${code}` : "确定") : removed ? "撤销" : "再次编辑";
+        readings[i].textContent = "自选 " + remaining.length + " 项";
+      });
+      if (source !== undefined) {
+        forms[source].confirm.focus({ preventScroll: true });
+        live.textContent = forms[1].title.textContent;
+      }
+    }
+    on(trigger, "click", () => {
+      current = (current + 1) % quotes.length;
+      show("ask");
+    });
+    show("ask");
+  }
+
+  function nestedRadius({ stages, on, trigger, readings }) {
+    const panels = stages.map((stage, i) => {
+      stage.innerHTML = `<div class="ab-radius">
+        <div class="ab-frame"><div class="ab-inset" aria-hidden="true">
+          ${[27, 42, 38, 51, 67, 48, 61, 53, 74, 88, 69, 84].map((n) => `<i style="height:${n}%"></i>`).join("")}
+        </div></div>
+        <label>间距 <output></output><input type="range" min="4" max="20" step="1" aria-label="${side(i)} 卡片内边距"></label>
+      </div>`;
+      const slider = stage.querySelector("input");
+      on(slider, "input", () => setInset(slider.valueAsNumber));
+      return {
+        slider,
+        frame: stage.querySelector(".ab-frame"),
+        inset: stage.querySelector(".ab-inset"),
+        value: stage.querySelector("output"),
+      };
+    });
+    function setInset(px) {
+      panels.forEach(({ slider, frame, inset, value }, i) => {
+        slider.value = px;
+        slider.setAttribute("aria-valuetext", px + " 像素");
+        frame.style.setProperty("--gap", px + "px");
+        value.value = px + " px";
+        readings[i].textContent = "内圆角 " + getComputedStyle(inset).borderTopLeftRadius;
+      });
+    }
+    on(trigger, "click", () => setInset(panels[0].slider.valueAsNumber >= 12 ? 6 : 18));
+    setInset(14);
+  }
+
+  function swipe({ stages, on, trigger, readings, live, extra, later, cancelTasks }) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const undo = extra("还原");
+    let drag = null;
+    const cards = stages.map((stage, i) => {
+      stage.innerHTML = `<div class="ab-swipe"><div><button type="button"></button></div><small>向右拖动，或按回车</small></div>`;
+      const card = stage.querySelector("button");
+      let dragged = false;
+      on(card, "pointerdown", (e) => {
+        if (drag || e.button !== 0 || !e.isPrimary) return;
+        dragged = card.dataset.state !== "archived";
+        if (!dragged) return;
+        cancelTasks();
+        const origin = new DOMMatrixReadOnly(
+          getComputedStyle(card).transform === "none" ? undefined : getComputedStyle(card).transform
+        ).m41;
+        drag = { id: e.pointerId, card, start: e.clientX, origin, history: [], distance: 0 };
+        card.setPointerCapture(e.pointerId);
+        cards.forEach((c, j) => {
+          stop(c);
+          paint(j, false);
+        });
+        track(e);
+      });
+      on(card, "pointermove", track);
+      on(card, "pointerup", (e) => {
+        if (drag?.id !== e.pointerId) return;
+        track(e);
+        const { distance, origin, history } = drag;
+        const [first] = history,
+          last = history.at(-1);
+        // A coarse event clock can give several samples the same time. In that case use distance alone.
+        const elapsed = last.t - first.t;
+        const velocity = elapsed > 0 ? (last.x - first.x) / elapsed : 0;
+        drag = null;
+        if (Math.abs(distance) < 4 && origin < 1) {
+          dragged = false;
+          return reset();
+        }
+        release(origin + distance, velocity);
+      });
+      for (const event of ["lostpointercapture", "pointercancel"])
+        on(card, event, (e) => {
+          if (drag?.id === e.pointerId) reset();
+        });
+      on(card, "keydown", (e) => {
+        if (e.key === "Escape") reset();
+      });
+      on(card, "click", (e) => {
+        // A completed or cancelled drag may also produce a click, including with reduced motion.
+        if (drag || (e.detail && dragged)) return;
+        if (card.dataset.state === "archived") reset();
+        else {
+          reset();
+          release(card.offsetWidth, 0);
+        }
+      });
+      return card;
+    });
+    function stop(card) {
+      card.getAnimations().forEach((a) => {
+        a.onfinish = null;
+        a.cancel();
+      });
+      card.style.transform = "";
+    }
+    function paint(i, archived) {
+      const card = cards[i];
+      card.dataset.state = archived ? "archived" : "ready";
+      card.setAttribute("aria-label", side(i) + (archived ? " 撤销归档" : " 归档 ETH 提醒"));
+      stages[i].querySelector("small").textContent = archived ? "点击或按回车撤销" : "向右拖动，或按回车";
+      card.innerHTML = archived ? "<b>已归档</b><span>撤销</span>" : "<b>ETH 价格提醒</b><span>3,210 →</span>";
+      readings[i].textContent = archived ? "已归档" : "待处理";
+    }
+    function reset() {
+      cancelTasks();
+      const held = drag;
+      drag = null;
+      if (held?.card.hasPointerCapture(held.id)) held.card.releasePointerCapture(held.id);
+      cards.forEach((c, i) => {
+        stop(c);
+        paint(i, false);
+      });
+      live.textContent = "提醒已还原";
+    }
+    function track(e) {
+      if (drag?.id !== e.pointerId) return;
+      drag.distance = e.clientX - drag.start;
+      const x = drag.origin + drag.distance;
+      // Old movement must not turn a pause before release into a flick.
+      drag.history = drag.history.filter((p) => e.timeStamp - p.t <= 100);
+      drag.history.push({ x, t: e.timeStamp });
+      cards.forEach((c, i) => {
+        const width = c.offsetWidth;
+        const dx = x < 0 ? x * 0.12 : x > width ? width + (x - width) * 0.12 : x;
+        c.style.transform = `translateX(${dx}px)`;
+        readings[i].textContent = Math.max(0, Math.min(100, Math.round((100 * dx) / width))) + "%";
+      });
+    }
+    function release(x, speed) {
+      const results = cards.map((card, i) => {
+        const width = card.offsetWidth;
+        const archived = x >= width * 0.45 || Boolean(i && x >= 10 && speed > 0.5 && x + speed * 150 >= width * 0.45);
+        const from = card.style.transform || "none";
+        stop(card);
+        const complete = () => paint(i, archived);
+        if (reduced.matches) complete();
+        else {
+          const end = archived ? width : 0;
+          const ms = archived ? Math.max(95, Math.min(210, (width - x) / Math.max(0.1, speed))) : 170;
+          const animation = card.animate([{ transform: from }, { transform: `translateX(${end}px)` }], {
+            duration: ms,
+            easing: "ease-out",
+          });
+          animation.onfinish = () => {
+            if (card.isConnected && !drag) complete();
+          };
+        }
+        return archived ? "已归档" : "回位";
+      });
+      live.textContent = "A " + results[0] + "，B " + results[1];
+    }
+    on(undo, "click", reset);
+    on(trigger, "click", () => {
+      reset();
+      const x = cards[0].offsetWidth * 0.25;
+      const ms = 70;
+      cards.forEach((c) => {
+        c.style.transform = `translateX(${x}px)`;
+        if (!reduced.matches) c.animate([{ transform: "none" }, { transform: c.style.transform }], { duration: ms });
+      });
+      later(ms, () => release(x, x / ms));
+    });
+    on(reduced, "change", () => {
+      if (reduced.matches) cards.forEach((c) => c.getAnimations().forEach((a) => a.finish()));
+    });
+    reset();
+    return () => cards.forEach(stop);
+  }
+
+  return {
+    market,
+    sort,
+    retry,
+    swipe,
+    "ime-commit": compose,
+    "submit-once": submit,
+    "latest-result": search,
+    "key-repeat": keyRepeat,
+    "confirm-copy": confirmCopy,
+    "nested-radius": nestedRadius,
+  };
 })();

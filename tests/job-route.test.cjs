@@ -769,6 +769,13 @@ test("every practice cue reaches its topic and a separate occurrence of a shorte
     }
   }
   assert.equal(routeCommand({ catalog, query: "弹出方向" }).practice.id, "popup-origin");
+  assert.equal(routeCommand({ catalog, query: "给首页做三个设计方向" }).command, "directions");
+  for (const query of ["价格列表补上方向键导航", "用方向键浏览报价，焦点看不见了"]) {
+    assert.equal(routeCommand({ catalog, query }).practice.id, "touch-and-accessibility", query);
+  }
+  for (const query of ["方向键切换时高亮跟不上", "去掉方向键切换时的动画", "连按方向键时高亮慢半拍"]) {
+    assert.equal(routeCommand({ catalog, query }).practice.id, "remove-animations", query);
+  }
   assert.equal(routeCommand({ catalog, query: "弹出方向和设计方向" }).status, "needs-clarification");
   assert.equal(routeCommand({ catalog, query: "搜索时用户清空了输入框，旧结果又回来了" }).practice.id, "latest-result");
   assert.equal(routeCommand({ catalog, query: "这个输入框在输入法选字时就发送了" }).practice.id, "ime-commit");

@@ -106,9 +106,19 @@ const Comparisons = (() => {
       const id = after ? "menu-b" : "menu-a";
       return `<div class="ab-menu"><div class="ab-popup" id="${id}">${["全部文件", "仅看收藏", "最近打开"].map((name) => `<button>${name}</button>`).join("")}</div><button class="ab-cta" data-toggle aria-controls="${id}">筛选 ···</button></div>`;
     },
+    "dialog-motion"(after) {
+      const id = after ? "dialog-b" : "dialog-a";
+      return `<div class="ab-menu ab-detail">
+        <button class="ab-small" data-toggle aria-controls="${id}" aria-haspopup="dialog">报价详情</button>
+        <div class="ab-popup" id="${id}" role="dialog" aria-label="ETH 行情详情">
+          <strong>ETH / USD</strong><span>${quotes[0][1]}</span>
+          <button class="ab-cta">关闭</button>
+        </div></div>`;
+    },
     interrupt(after) {
       const id = after ? "sheet-b" : "sheet-a";
-      return `<div class="ab-drawer"><button class="ab-small" data-toggle aria-controls="${id}">收起筛选</button><div class="ab-sheet" id="${id}"><strong>按类型筛选</strong>${line("全部", "✓")}${line("已收藏", "")}</div></div>`;
+      return `<div class="ab-drawer"><button class="ab-small" data-toggle aria-controls="${id}">收起筛选</button><div class="ab-sheet" id="${id}"><strong>按类型筛选</strong>
+        ${["全部", "已收藏"].map((name, n) => `<button class="ab-line" aria-pressed="${!n}" data-filter="${name}">${name}</button>`).join("")}</div></div>`;
     },
     stagger() {
       return panel(
@@ -229,6 +239,7 @@ const Comparisons = (() => {
         const start = i && !reset ? offsets[i] : open ? out : 0;
         el.style.transform = `translateY(${end}px)`;
         el.setAttribute("aria-hidden", String(!open));
+        el.inert = !open;
         if (reduced.matches) {
           readings[i].textContent = "";
           return;
@@ -257,17 +268,20 @@ const Comparisons = (() => {
       update(value);
       menus.forEach((el, i) => {
         el.hidden = !open;
+        const dialog = id === "dialog-motion";
+        if (dialog) readings[i].textContent = "";
         if (!open || reduced.matches) return;
-        el.style.transformOrigin = i ? "bottom right" : "center";
+        el.style.transformOrigin = i && !dialog ? "bottom right" : "center";
         animations.push(
           el.animate(
             [
-              { transform: i ? "scale(.92)" : "scale(.1)", opacity: 0 },
+              { transform: i ? (dialog ? "scale(.96)" : "scale(.92)") : "scale(.1)", opacity: 0 },
               { transform: "scale(1)", opacity: 1 },
             ],
             { duration: i ? 190 : 480, easing: i ? "cubic-bezier(.2,.9,.3,1)" : "ease-in" }
           )
         );
+        if (dialog) readings[i].textContent = "原速 " + animations.at(-1).effect.getTiming().duration + " ms";
       });
       track();
     }
@@ -293,7 +307,7 @@ const Comparisons = (() => {
       trigger.hidden = slow.hidden = pause.hidden = reduced.matches;
       live.textContent = reduced.matches ? "已减少动态效果，显示最终状态" : "";
       if (id === "interrupt") move(true, 2, true);
-      else if (id === "popup-origin") menu(true);
+      else if (id === "popup-origin" || id === "dialog-motion") menu(true);
       else stack();
     }
     stages.forEach((stage, i) => {
@@ -308,6 +322,15 @@ const Comparisons = (() => {
         });
         return;
       }
+      if (sheets[i])
+        on(sheets[i], "click", (e) => {
+          const option = e.target.closest("[data-filter]");
+          if (!option) return;
+          for (const choice of root.querySelectorAll("[data-filter]")) {
+            choice.setAttribute("aria-pressed", String(choice.dataset.filter === option.dataset.filter));
+          }
+          live.textContent = "已选择" + option.dataset.filter;
+        });
       on(toggles[i], "click", (event) => {
         if (id === "interrupt") return move(!open);
         menu(!open);
@@ -324,7 +347,7 @@ const Comparisons = (() => {
         on(menus[i], "click", (e) => {
           const option = e.target.closest("button");
           if (!option) return;
-          readings[i].textContent = option.textContent;
+          if (id === "popup-origin") readings[i].textContent = option.textContent;
           menu(false);
           toggles[i].focus({ preventScroll: true });
         });
@@ -383,7 +406,24 @@ const Comparisons = (() => {
       timers.forEach(clearTimeout);
       timers.clear();
     };
-    const context = { root, id, stages, readings, trigger, live, on, later, extra, panel, line, grid, book, quotes, city };
+    const context = {
+      root,
+      id,
+      stages,
+      readings,
+      trigger,
+      live,
+      on,
+      later,
+      cancelTasks,
+      extra,
+      panel,
+      line,
+      grid,
+      book,
+      quotes,
+      city,
+    };
     let dispose;
     const state = { flip: false, busy: false, items: [3, 3], names: ["陈雨", "陈雨"], reminders: [false, false] };
     const resize = () => stages.forEach((stage, i) => measure(id, stage, readings[i]));
@@ -453,7 +493,7 @@ const Comparisons = (() => {
       }
     }
     if (Object.hasOwn(GuideControls, id)) {
-      GuideControls[id](context);
+      dispose = GuideControls[id](context);
     } else {
       paint();
       if (root.querySelector(".ab-pause")) {
