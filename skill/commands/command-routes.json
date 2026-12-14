@@ -54,8 +54,32 @@
               "是什么"
             ]
           ],
-          "action": "Describe which property changes, what starts it and how it ends before naming the effect.",
-          "check": "Rephrase the request with the term. A second person should be able to reproduce the timing and direction."
+          "check": "Rephrase the request with the term. A second person should be able to reproduce the timing and direction.",
+          "sections": [
+            {
+              "anchor": "sequencing--timing--coordinating-multiple-elements-or-moments",
+              "cues": [
+                [
+                  "依次出现",
+                  "动画术语"
+                ],
+                [
+                  "stagger",
+                  "effect called"
+                ]
+              ]
+            },
+            {
+              "anchor": "transitions-between-states--connecting-one-state-view-or-element-to-another",
+              "cues": [
+                [
+                  "shape",
+                  "turns into"
+                ],
+                "形状变换术语"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -186,13 +210,34 @@
           "example": "这个图标要加动画吗",
           "cues": [
             "动起来",
-            "过渡动画",
-            "过渡曲线",
             "animate the",
             "add a transition"
           ],
-          "action": "Name what the movement explains. For a transient panel, reveal it from its trigger and let it respond immediately.",
-          "check": "Repeat at normal speed and with reduced motion. The end state and access to the next action must agree."
+          "check": "Repeat at normal speed and with reduced motion. The end state and access to the next action must agree.",
+          "sections": [
+            {
+              "anchor": "1-should-this-animate-at-all",
+              "cues": [
+                "要加动画吗",
+                "should this animate",
+                "should it move"
+              ]
+            },
+            {
+              "anchor": "5-easing-and-duration--or-a-spring",
+              "cues": [
+                "过渡曲线",
+                "过渡动画",
+                "easing",
+                "what duration",
+                "which curve",
+                [
+                  "弹窗",
+                  "动画"
+                ]
+              ]
+            }
+          ]
         }
       ]
     },
@@ -241,23 +286,30 @@
           "id": "break-ui",
           "basis": "public",
           "example": "超长地址会把表格撑爆吗",
-          "cues": [
-            "超长",
-            "长文本",
-            "空数据",
-            "挤爆",
-            "空列表",
-            "longest name",
-            "extreme values",
-            "empty state",
-            [
-              "长文件名",
-              "下载"
-            ],
-            "长文件名"
-          ],
-          "action": "Replace normal content locally with a realistic extreme, then with an empty result. Preserve a way back to the original data.",
-          "check": "At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content."
+          "cues": [],
+          "check": "At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content.",
+          "sections": [
+            {
+              "anchor": "phase-2--build-the-worst-case",
+              "cues": [
+                "超长",
+                "长文本",
+                "空数据",
+                "挤爆",
+                "空列表",
+                "longest name",
+                "extreme values",
+                "empty state",
+                [
+                  "长文件名",
+                  "下载"
+                ],
+                "长文件名",
+                "worst case",
+                "stress test"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -372,7 +424,8 @@
             "实时曲线最醒目"
           ],
           "action": "Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.",
-          "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value."
+          "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.",
+          "local": "live-prices"
         }
       ]
     },
@@ -419,15 +472,21 @@
           "id": "learn-taste",
           "basis": "public",
           "example": "把这次纠正变成一条以后能用的规则",
-          "cues": [
-            "这次纠正",
-            "记住这个偏好",
-            "记下规则",
-            "remember this preference",
-            "learn my style"
-          ],
-          "action": "Extract the correction and its reason from the example. Prefer a local regression test when the failure is observable.",
-          "check": "Try one case where the rule should apply and one where it should stay out. Confirm inferred preferences before saving them."
+          "cues": [],
+          "check": "Try one case where the rule should apply and one where it should stay out. Confirm inferred preferences before saving them.",
+          "sections": [
+            {
+              "anchor": "phase-3-generalize-and-find-the-why",
+              "cues": [
+                "这次纠正",
+                "记住这个偏好",
+                "记下规则",
+                "remember this preference",
+                "learn my style",
+                "remember this correction"
+              ]
+            }
+          ]
         },
         {
           "id": "writing-skills",
@@ -465,46 +524,52 @@
           "id": "interrupt-ui",
           "basis": "public",
           "example": "侧栏打开一半就关闭会跳回起点",
-          "cues": [
-            "连点",
-            "打开一半",
-            "关到一半",
-            "中途关闭",
-            [
-              "展开",
-              "收起"
-            ],
-            [
-              "第二次",
-              "没反应"
-            ],
-            "突然闪回",
-            "快速开关",
-            "rapid clicks",
-            "second click",
-            "halfway through",
-            "reverse the transition",
-            "close while opening",
-            [
-              "反向",
-              "关闭"
-            ],
-            [
-              "抽屉",
-              "反向"
-            ],
-            [
-              "打开",
-              "收起",
-              "再"
-            ],
-            [
-              "反向",
-              "继续"
-            ]
-          ],
-          "action": "Retarget from the current position to the latest intent. Prevent a stale completion callback from hiding the reopened view.",
-          "check": "Open, reverse before completion and reopen. Inspect the reversal frame and verify the final focus, visibility and hit target."
+          "cues": [],
+          "check": "Open, reverse before completion and reopen. Inspect the reversal frame and verify the final focus, visibility and hit target.",
+          "sections": [
+            {
+              "anchor": "3-fix-the-cause",
+              "cues": [
+                "连点",
+                "打开一半",
+                "关到一半",
+                "中途关闭",
+                [
+                  "展开",
+                  "收起"
+                ],
+                [
+                  "第二次",
+                  "没反应"
+                ],
+                "突然闪回",
+                "快速开关",
+                "rapid clicks",
+                "second click",
+                "halfway through",
+                "reverse the transition",
+                "close while opening",
+                [
+                  "反向",
+                  "关闭"
+                ],
+                [
+                  "抽屉",
+                  "反向"
+                ],
+                [
+                  "打开",
+                  "收起",
+                  "再"
+                ],
+                [
+                  "反向",
+                  "继续"
+                ],
+                "open and close it quickly"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -525,37 +590,50 @@
           "basis": "public",
           "example": "图片还没载入时别把下面的按钮挤走",
           "cues": [
-            "挤走",
-            "跳动",
-            "晃动",
-            "布局偏移",
-            "推开",
             "跟着动",
             "位置变了",
-            "button moves",
             "changing width",
-            "moves under",
-            "shifts when",
-            "layout jumps",
-            [
-              "预留位置",
-              "加载"
-            ],
-            [
-              "晚到的内容",
-              "挤走"
-            ],
-            [
-              "纵坐标",
-              "保持"
-            ],
-            [
-              "按钮",
-              "留好位置"
-            ]
+            "shifts when"
           ],
-          "action": "Reserve space for the late content at the affected breakpoint. Keep the next target in place while the content changes.",
-          "check": "Compare its bounding box before and after a cold load or value update at narrow and wide widths. Check input-triggered moves even if CLS is zero."
+          "check": "Compare its bounding box before and after a cold load or value update at narrow and wide widths. Check input-triggered moves even if CLS is zero.",
+          "sections": [
+            {
+              "anchor": "phase-5--fix",
+              "cues": [
+                "挤走",
+                "推开",
+                "button moves",
+                "moves under",
+                [
+                  "预留位置",
+                  "加载"
+                ],
+                [
+                  "晚到的内容",
+                  "挤走"
+                ],
+                [
+                  "纵坐标",
+                  "保持"
+                ],
+                [
+                  "按钮",
+                  "留好位置"
+                ]
+              ]
+            },
+            {
+              "anchor": "phase-4--diagnose",
+              "cues": [
+                "跳动",
+                "晃动",
+                "布局偏移",
+                "layout jumps",
+                "content jumps",
+                "页面跳动"
+              ]
+            }
+          ]
         },
         {
           "id": "live-values",
@@ -616,7 +694,8 @@
             ]
           ],
           "action": "Reserve the formatted value range next to a fixed action. Tabular figures alone cannot absorb another integer digit or sign.",
-          "check": "Swap 99.99, 100.00 and a signed extreme while the pointer stays still. Compare the adjacent button bounds and hit-test the original point."
+          "check": "Swap 99.99, 100.00 and a signed extreme while the pointer stays still. Compare the adjacent button bounds and hit-test the original point.",
+          "local": "live-prices"
         }
       ]
     },
@@ -635,15 +714,21 @@
           "id": "review-animations",
           "basis": "public",
           "example": "检查动画修改有没有引入闪跳",
-          "cues": [
-            "检查动画",
-            "审查动画",
-            "动效代码",
-            "review transitions",
-            "motion in this diff"
-          ],
-          "action": "Trace one changed transition from its trigger to cleanup. Look for a late first response or a property that moves a sibling.",
-          "check": "Replay that path with the previous and current code. Attribute each issue to a changed line or a specific frame."
+          "cues": [],
+          "check": "Replay that path with the previous and current code. Attribute each issue to a changed line or a specific frame.",
+          "sections": [
+            {
+              "anchor": "the-ten-non-negotiable-standards",
+              "cues": [
+                "检查动画",
+                "审查动画",
+                "动效代码",
+                "review transitions",
+                "motion in this diff",
+                "review animation"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -662,29 +747,35 @@
           "id": "find-animation-opportunities",
           "basis": "public",
           "example": "哪些地方值得加动画",
-          "cues": [
-            [
-              "哪里",
-              "动画"
-            ],
-            [
-              "哪些",
-              "动效"
-            ],
-            [
-              "值得",
-              "动画"
-            ],
-            "该不该动",
-            "would animation help",
-            "worth animating",
-            [
-              "值得",
-              "加动画"
-            ]
-          ],
-          "action": "Find the state change where users could lose track of an object. Suggest movement only if it clarifies the destination.",
-          "check": "Explain what would be harder to follow without it. Leave the interface alone if there is no such case."
+          "cues": [],
+          "check": "Explain what would be harder to follow without it. Leave the interface alone if there is no such case.",
+          "sections": [
+            {
+              "anchor": "the-gate",
+              "cues": [
+                [
+                  "哪里",
+                  "动画"
+                ],
+                [
+                  "哪些",
+                  "动效"
+                ],
+                [
+                  "值得",
+                  "动画"
+                ],
+                "该不该动",
+                "would animation help",
+                "worth animating",
+                [
+                  "值得",
+                  "加动画"
+                ],
+                "where would motion help"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -703,15 +794,31 @@
           "id": "improve-animations",
           "basis": "public",
           "example": "帮我盘点全站动效，按影响排个顺序",
-          "cues": [
-            "全站动效",
-            "所有动画",
-            "动效盘点",
-            "audit motion",
-            "improve all transitions"
-          ],
-          "action": "Group the repeated motion patterns by trigger. Fix the shared cause of a bad pattern before adjusting individual instances.",
-          "check": "Replay a frequent interaction and one exception to the pattern. Keep uncovered paths explicit in the plan."
+          "cues": [],
+          "check": "Replay a frequent interaction and one exception to the pattern. Keep uncovered paths explicit in the plan.",
+          "sections": [
+            {
+              "anchor": "phase-2--audit",
+              "cues": [
+                "全站动效",
+                "所有动画",
+                "动效盘点",
+                "audit motion",
+                "improve all transitions",
+                "audit all animations"
+              ]
+            },
+            {
+              "anchor": "phase-3--vet-prioritize-confirm",
+              "cues": [
+                [
+                  "影响",
+                  "排个顺序"
+                ],
+                "prioritize animations"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -732,39 +839,46 @@
           "id": "remove-animations",
           "basis": "public",
           "example": "每次操作都要等，能关掉动画吗",
-          "cues": [
-            "关掉动画",
-            "减少动效",
-            "动画太多",
-            "太花哨",
-            "关闭动画",
-            [
-              "方向键",
-              "慢半拍"
-            ],
-            [
-              "方向键",
-              "跟不上"
-            ],
-            [
-              "方向键",
-              "去掉",
-              "动画"
-            ],
-            [
-              "方向键",
-              "关掉动画"
-            ],
-            [
-              "方向键",
-              "关闭动画"
-            ],
-            "disable animations",
-            "reduce motion",
-            "less animation"
-          ],
-          "action": "Remove waiting from repeated actions first. Preserve the cue that explains a change in location or ownership.",
-          "check": "Repeat the shortcut and reverse it. Check that orientation, focus and confirmation still make sense without movement."
+          "cues": [],
+          "check": "Repeat the shortcut and reverse it. Check that orientation, focus and confirmation still make sense without movement.",
+          "sections": [
+            {
+              "anchor": "the-gate",
+              "cues": [
+                "关掉动画",
+                "减少动效",
+                "动画太多",
+                "太花哨",
+                "关闭动画",
+                [
+                  "方向键",
+                  "慢半拍"
+                ],
+                [
+                  "方向键",
+                  "跟不上"
+                ],
+                [
+                  "方向键",
+                  "去掉",
+                  "动画"
+                ],
+                [
+                  "方向键",
+                  "关掉动画"
+                ],
+                [
+                  "方向键",
+                  "关闭动画"
+                ],
+                "disable animations",
+                "reduce motion",
+                "less animation",
+                "tone down",
+                "too much motion"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -782,15 +896,12 @@
         {
           "id": "choreograph",
           "basis": "public",
-          "example": "让工具栏里的操作依次出现",
+          "example": "新建工作区的欢迎页里，标题和操作项应该怎样错开出现？",
           "cues": [
-            "交错出现",
-            "依次出现",
             "一起动",
             "动效顺序",
             "entrance sequence",
             "sequential reveal",
-            "错开出现",
             [
               "动作",
               "衔接"
@@ -800,8 +911,95 @@
               "错开"
             ]
           ],
-          "action": "Start with the element that explains the state change. Overlap supporting movement so a long list cannot delay the task.",
-          "check": "Replay with one item and a full group. The user can act before decorative movement ends."
+          "check": "Interrupt the sequence in the middle. Make sure the next action works immediately, including with reduced motion.",
+          "sections": [
+            {
+              "anchor": "step-2--pick-the-relationship-for-each-pair",
+              "local": "loading-geometry",
+              "check": "Compare the same drawing at the same elapsed time. Finish while the drawing is incomplete, then restart. The real result takes priority. Check pause, resumption and the still reduced-motion state.",
+              "cues": [
+                "几何加载",
+                "几何图形",
+                "加载动画",
+                [
+                  "loading",
+                  "shapes"
+                ],
+                "geometric loader",
+                "loading choreography",
+                [
+                  "loading",
+                  "几何"
+                ],
+                [
+                  "图形",
+                  "衔接"
+                ],
+                [
+                  "加载动画",
+                  "衔接"
+                ]
+              ]
+            },
+            {
+              "anchor": "overlap-the-stagger",
+              "cues": [
+                "错开出现",
+                "交错出现",
+                "依次出现",
+                "stagger",
+                "错峰",
+                [
+                  "操作",
+                  "衔接"
+                ]
+              ]
+            },
+            {
+              "anchor": "together-by-default",
+              "cues": [
+                "view swap",
+                "swap views",
+                "卡片删除",
+                "列表补位",
+                "切换视图",
+                [
+                  "delete",
+                  "card",
+                  "list"
+                ],
+                [
+                  "删除",
+                  "卡片",
+                  "列表"
+                ]
+              ]
+            },
+            {
+              "anchor": "sequence-when-to-wait",
+              "cues": [
+                "胶囊展开",
+                [
+                  "展开",
+                  "文字重叠"
+                ],
+                [
+                  "展开",
+                  "新旧内容"
+                ],
+                [
+                  "pill",
+                  "expands",
+                  "card"
+                ],
+                [
+                  "upload",
+                  "pill",
+                  "resizes"
+                ]
+              ]
+            }
+          ]
         }
       ]
     },
@@ -823,17 +1021,33 @@
           "basis": "public",
           "example": "下拉刷新时拖动不跟手",
           "cues": [
-            "下拉刷新",
             "跟手",
             "拖动",
-            "甩动",
-            "不跟手",
-            "swiping",
-            "flick velocity",
-            "pointer capture"
+            "swiping"
           ],
-          "action": "Keep the touched point attached to the finger. On release use the actual displacement and velocity to choose the destination.",
-          "check": "Try a short fast flick, a long slow drag and cancellation. Also confirm normal page scroll outside the gesture."
+          "check": "Try a short fast flick, a long slow drag and cancellation. Also confirm normal page scroll outside the gesture.",
+          "sections": [
+            {
+              "anchor": "track-phase-rules",
+              "cues": [
+                "下拉刷新",
+                "不跟手",
+                "pointer capture",
+                "follow the finger"
+              ]
+            },
+            {
+              "anchor": "release-phase-rules",
+              "cues": [
+                "甩动",
+                "甩就归档",
+                "flick velocity",
+                "松手时",
+                "松手后",
+                "let go halfway"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -857,23 +1071,36 @@
           "basis": "public",
           "example": "打开侧栏时动画卡顿",
           "cues": [
-            "动画不流畅",
-            [
-              "动画",
-              "卡顿"
-            ],
             [
               "动效",
               "性能"
-            ],
-            "滚动发卡",
-            "丢帧",
-            "frame drops",
-            "animation stutters",
-            "stuttering"
+            ]
           ],
-          "action": "Profile one repeatable motion. Isolate the expensive layout, paint or script before changing how the movement looks.",
-          "check": "Record the same path on the same viewport after the edit. Compare frame times and watch for a lost visual cue."
+          "check": "Record the same path on the same viewport after the edit. Compare frame times and watch for a lost visual cue.",
+          "sections": [
+            {
+              "anchor": "the-symptom-table",
+              "cues": [
+                "动画不流畅",
+                [
+                  "动画",
+                  "卡顿"
+                ],
+                "滚动发卡",
+                "丢帧",
+                "frame drops",
+                "animation stutters",
+                "stuttering",
+                "janky"
+              ]
+            },
+            {
+              "anchor": "will-change",
+              "cues": [
+                "will-change"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -925,14 +1152,31 @@
           "id": "animate-expo",
           "basis": "public",
           "example": "用现有 Expo 工程调整原生动画",
-          "cues": [
-            "移动端原生动效",
-            "rn 动效",
-            "expo motion",
-            "native transition"
-          ],
-          "action": "Use the existing native animation runtime. Keep gesture-driven position updates on its supported fast path.",
-          "check": "On a supported device, reverse the gesture during release and test reduced motion. Identify any device path left untested."
+          "cues": [],
+          "check": "On a supported device, reverse the gesture during release and test reduced motion. Identify any device path left untested.",
+          "sections": [
+            {
+              "anchor": "6-keep-it-off-the-js-thread",
+              "cues": [
+                "移动端原生动效",
+                "rn 动效",
+                "expo motion",
+                "原生动画",
+                "native transition",
+                [
+                  "android",
+                  "stutters"
+                ]
+              ]
+            },
+            {
+              "anchor": "5-timing-or-spring",
+              "cues": [
+                "expo spring",
+                "原生弹簧"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -954,32 +1198,53 @@
           "example": "保存和重试的成功提示叠在了一起",
           "cues": [
             "轻提示",
-            "提示叠",
-            "提示堆叠",
-            "消息堆叠",
-            "消息提示",
-            "通知堆叠",
-            "duplicate notifications",
-            "stacked alerts",
-            [
-              "一条通知",
-              "更新"
-            ],
-            [
-              "一条通知",
-              "上传"
-            ],
-            [
-              "上传",
-              "完成提示"
-            ],
-            [
-              "通知",
-              "堆叠"
-            ]
+            "消息提示"
           ],
-          "action": "Update one notification as its request progresses. Use the existing toast host and keep essential recovery actions available in place.",
-          "check": "Trigger a retry and a second independent action. The first updates in place, the second remains distinct and focus stays with the task."
+          "check": "Trigger a retry and a second independent action. The first updates in place, the second remains distinct and focus stays with the task.",
+          "sections": [
+            {
+              "anchor": "picking-the-right-call",
+              "cues": [
+                "提示叠",
+                "提示堆叠",
+                "消息堆叠",
+                "通知堆叠",
+                "duplicate notifications",
+                "stacked alerts",
+                [
+                  "一条通知",
+                  "更新"
+                ],
+                [
+                  "一条通知",
+                  "上传"
+                ],
+                [
+                  "上传",
+                  "完成提示"
+                ],
+                [
+                  "通知",
+                  "堆叠"
+                ],
+                "loading toast"
+              ]
+            },
+            {
+              "anchor": "styling--the-escalation-ladder",
+              "cues": [
+                [
+                  "toast",
+                  "tailwind"
+                ],
+                [
+                  "toasts",
+                  "tailwind"
+                ],
+                "sonner styles"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1396,11 +1661,38 @@
             "流体动效",
             "iOS 手感",
             "苹果风格",
-            "swiftui feel",
-            "spring response"
+            "swiftui feel"
           ],
-          "action": "Preserve the connection between the touched object and its destination. Use current velocity when the gesture hands off to motion.",
-          "check": "Catch it mid-flight and drag in the other direction. Check continuity and provide the same destination with reduced motion."
+          "check": "Catch it mid-flight and drag in the other direction. Check continuity and provide the same destination with reduced motion.",
+          "sections": [
+            {
+              "anchor": "3-interruptibility--the-single-most-important-principle",
+              "cues": [
+                [
+                  "苹果",
+                  "接住"
+                ],
+                [
+                  "ios",
+                  "interruptibility"
+                ]
+              ]
+            },
+            {
+              "anchor": "4-behavior-over-animation--use-springs",
+              "cues": [
+                "spring response",
+                [
+                  "苹果",
+                  "弹簧"
+                ],
+                [
+                  "spring",
+                  "drawer"
+                ]
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1418,16 +1710,127 @@
         {
           "id": "emil-design-eng",
           "basis": "public",
-          "example": "这个控件能不能再精致一点",
+          "example": "按钮的按压手感有点迟钝，能调整一下吗？",
           "cues": [
             "手感不对",
             "打磨控件",
             "打磨组件",
-            "feel more responsive",
-            "polish this component"
+            "polish this component",
+            "设计工程",
+            "design engineering",
+            "控件能不能再精致"
           ],
-          "action": "Try the most repeated action first. Keep its target steady and let the user see the response on contact.",
-          "check": "Press, release outside and press again. Check that feedback clears on cancel and the next action remains available."
+          "check": "Follow the affected control from first contact to its next use. For a review, show Before, After and Why. Keep observations separate from measured defects.",
+          "sections": [
+            {
+              "anchor": "tooltips-skip-delay-on-subsequent-hovers",
+              "local": "toolbar-intent",
+              "check": "Sweep across without stopping. Pause over one control, cross its gap to the next, leave the group and re-enter. Only a shown hint should unlock instant neighbors. Focus by keyboard, dismiss with Escape, and check for a late reopen.",
+              "cues": [
+                [
+                  "工具栏",
+                  "提示"
+                ],
+                [
+                  "工具条",
+                  "提示"
+                ],
+                [
+                  "提示",
+                  "相邻按钮"
+                ],
+                [
+                  "悬停",
+                  "提示"
+                ],
+                [
+                  "气泡",
+                  "提示慢"
+                ],
+                "工具提示",
+                "提示时机",
+                "tooltip",
+                "tooltips"
+              ]
+            },
+            {
+              "anchor": "buttons-must-feel-responsive",
+              "local": "contact-and-commit",
+              "check": "Press, move outside and release. Repeat with the keyboard. One accepted activation should commit once, and cancel or rejection should leave the next attempt available.",
+              "cues": [
+                "feel more responsive",
+                "button press",
+                "按压手感",
+                "按下去没感觉",
+                [
+                  "按钮",
+                  "按压反馈"
+                ],
+                [
+                  "按住",
+                  "保存按钮"
+                ]
+              ]
+            },
+            {
+              "anchor": "make-popovers-origin-aware",
+              "local": "floating-surfaces",
+              "check": "Open near opposing edges. Match the start to the actual anchor after collision handling. Reverse midway, dismiss and confirm focus returns to the trigger.",
+              "cues": [
+                "review this popover",
+                "popover",
+                "浮层起点"
+              ]
+            },
+            {
+              "anchor": "perceived-performance",
+              "local": "live-prices",
+              "check": "Replay a burst, a reversal and an extra integer digit. Compare the action position, the identity of the row under the pointer and the last displayed value. Judge the reading order separately.",
+              "cues": [
+                [
+                  "行情",
+                  "闪烁"
+                ],
+                [
+                  "价格",
+                  "整行闪"
+                ],
+                [
+                  "行情",
+                  "太乱"
+                ],
+                [
+                  "报价",
+                  "闪个不停"
+                ],
+                [
+                  "price",
+                  "flash"
+                ],
+                [
+                  "quotes",
+                  "flicker"
+                ]
+              ]
+            },
+            {
+              "anchor": "review-format",
+              "cues": [
+                "before after why",
+                "设计工程评审",
+                "只评审这个控件"
+              ]
+            },
+            {
+              "anchor": "core-philosophy",
+              "cues": [
+                "设计品味",
+                "设计哲学",
+                "design philosophy",
+                "train my taste"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1479,7 +1882,8 @@
             "悬停效果"
           ],
           "action": "Show contact immediately, then a distinct pending state when work begins. Reserve the label width and expose completion where the action happened.",
-          "check": "Press and cancel, then try success and failure on a slow request. Check that the state clears, the target holds still and retry works."
+          "check": "Press and cancel, then try success and failure on a slow request. Check that the state clears, the target holds still and retry works.",
+          "local": "contact-and-commit"
         },
         {
           "id": "hover-stability",
@@ -1526,7 +1930,8 @@
             "触发位置"
           ],
           "action": "Use the placement resolved after collision handling to anchor the reveal at the edge facing the trigger.",
-          "check": "Open near opposite viewport edges. When placement flips, verify the attached edge stays still and the first option remains reachable."
+          "check": "Open near opposite viewport edges. When placement flips, verify the attached edge stays still and the first option remains reachable.",
+          "local": "floating-surfaces"
         }
       ]
     },
@@ -1826,14 +2231,44 @@
           "example": "手机网页底部超出了安全区",
           "cues": [
             "移动端适配",
-            "安全区",
             "手机浏览器",
             "横竖屏",
             "mobile safari",
             "phone browser"
           ],
-          "action": "Fit the active surface to the visible area and respect the device insets. Preserve browser zoom and ordinary scrolling.",
-          "check": "Try rotation, collapsed browser chrome and a focused input. Check that the final action stays reachable."
+          "check": "Try rotation, collapsed browser chrome and a focused input. Check that the final action stays reachable.",
+          "sections": [
+            {
+              "anchor": "7-content-stops-at-the-notch",
+              "cues": [
+                "安全区",
+                "safe area",
+                "notch",
+                "home indicator"
+              ]
+            },
+            {
+              "anchor": "4-page-zooms-into-the-input",
+              "cues": [
+                "input zoom",
+                [
+                  "zooms",
+                  "input"
+                ],
+                [
+                  "输入框",
+                  "页面放大"
+                ]
+              ]
+            },
+            {
+              "anchor": "2-grayblue-flash-on-tap",
+              "cues": [
+                "tap highlight",
+                "flash gray"
+              ]
+            }
+          ]
         },
         {
           "id": "keyboard-occlusion",
@@ -1955,14 +2390,21 @@
           "id": "ask-emil",
           "basis": "public",
           "example": "这种情况不知道用哪个技能",
-          "cues": [
-            "选哪个技能",
-            "该用什么技能",
-            "which tool fits",
-            "recommend a skill"
-          ],
-          "action": "Start from the failing action and name the smallest command that can examine it. Keep recommendations read-only.",
-          "check": "Explain what that command would resolve. Ask only when the missing fact changes the choice."
+          "cues": [],
+          "check": "Explain what that command would resolve. Ask only when the missing fact changes the choice.",
+          "sections": [
+            {
+              "anchor": "common-situations",
+              "cues": [
+                "选哪个技能",
+                "该用什么技能",
+                "不知道用哪个",
+                "which tool fits",
+                "recommend a skill",
+                "which skill"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1984,14 +2426,34 @@
           "basis": "public",
           "example": "做命令面板用什么库合适",
           "cues": [
-            "选组件库",
             "哪个库",
-            "现成的库",
-            "choose a library",
-            "library should we use"
+            "现成的库"
           ],
-          "action": "Check the installed primitive for the hardest requirement before considering a new dependency.",
-          "check": "Try the awkward interaction, such as reopening a nested menu by keyboard, and name any remaining gap."
+          "check": "Try the awkward interaction, such as reopening a nested menu by keyboard, and name any remaining gap.",
+          "sections": [
+            {
+              "anchor": "ui-components--primitives",
+              "cues": [
+                [
+                  "命令面板",
+                  "库"
+                ],
+                [
+                  "command palette",
+                  "library"
+                ]
+              ]
+            },
+            {
+              "anchor": "common-mismatches-to-catch",
+              "cues": [
+                "选组件库",
+                "选库",
+                "choose a library",
+                "library should we use"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2012,16 +2474,22 @@
           "id": "prototype",
           "basis": "public",
           "example": "想并排比较两版菜单",
-          "cues": [
-            "对比两版",
-            "比较两版",
-            "并排比较",
-            "两种方案",
-            "compare two versions",
-            "compare variants"
-          ],
-          "action": "Keep content and state identical across alternatives. Change the single relationship under debate, such as value versus label contrast.",
-          "check": "Switch at the same scroll and selection position. State which task is easier and what the other version preserves."
+          "cues": [],
+          "check": "Switch at the same scroll and selection position. State which task is easier and what the other version preserves.",
+          "sections": [
+            {
+              "anchor": "phase-4--build-the-picker-harness",
+              "cues": [
+                "对比两版",
+                "比较两版",
+                "并排比较",
+                "两种方案",
+                "compare two versions",
+                "compare variants",
+                "side by side"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -2277,12 +2745,29 @@
           "basis": "public",
           "example": "修一下 SwiftUI 列表的状态更新",
           "cues": [
-            "swift 组件",
-            "swift concurrency",
-            "swiftui view"
+            "swift 组件"
           ],
-          "action": "Follow the target's Swift version and isolation rules. Keep a single owner for view state and cancel work when its owner ends.",
-          "check": "Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view."
+          "check": "Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view.",
+          "sections": [
+            {
+              "anchor": "6-concurrency-in-swiftui",
+              "cues": [
+                [
+                  "swiftui",
+                  "状态更新"
+                ],
+                "swiftui view",
+                "swiftui task"
+              ]
+            },
+            {
+              "anchor": "5-structured-concurrency",
+              "cues": [
+                "swift concurrency",
+                "swift task group"
+              ]
+            }
+          ]
         }
       ]
     }

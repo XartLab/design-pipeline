@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111110'/%3E%3Cpath d='M4 18L12 5L20 18Z M8 14H16' stroke='%2362cbff' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
 <title>design-pipeline · 技能</title>
-<meta name="claude:search" content="design-pipeline 技能说明页：每条设计路线的做什么、什么时候用、前后对比和可复制的提示词。深色文档站风格，侧栏目录、⌘K 搜索、卡片网格和详情页，类似 AI 技能目录站。">
+<meta name="theme-color" content="#111110">
 <meta name="description" content="用 Design Pipeline 新建组件、扩展现有功能、优化布局与动效。同一组数据，直接对比改动前后的界面。">
 <style>
 :root{
@@ -200,10 +200,12 @@ html:has(.pal[open]){overflow:hidden}
 #manual-copy textarea{display:block;width:100%;padding:12px;margin:14px 0;color:var(--fg);background:var(--bg-2);font:14px/1.65 var(--mono);overflow-wrap:anywhere;border:1px solid var(--line-2);border-radius:8px;resize:vertical}
 #manual-copy button{display:block;margin-left:auto;padding:8px 16px;border-radius:8px;color:var(--bg);background:var(--fg);font-size:14px}
 </style>
-<link rel="stylesheet" href="./frontend.css?v=2">
+<link rel="stylesheet" href="./frontend.css?v=3">
+<link rel="stylesheet" href="./guide.css?v=3">
 </head>
 <body>
 <header class="top">
+  <button type="button" id="open-nav" class="iconbtn" aria-label="打开技能目录" aria-haspopup="dialog"><svg viewBox="0 0 20 20" stroke="currentColor" fill="none"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
   <a class="logo" href="#"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18 L12 5 L20 18 Z"/><path d="M8 14h8"/></svg></span>design-pipeline</a>
   <div class="tools">
     <button class="iconbtn" id="theme" aria-label="切换明暗"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -212,6 +214,7 @@ html:has(.pal[open]){overflow:hidden}
   </div>
 </header>
 <nav class="side" id="side" aria-label="技能目录"></nav>
+<dialog id="guide-nav" aria-label="技能目录"><button type="button">关闭目录</button><nav class="side"></nav></dialog>
 <main><div class="col" id="view"></div></main>
 <dialog class="pal" id="pal" aria-label="搜索路线、流程和前端能力">
   <div class="pbox">
@@ -231,13 +234,15 @@ html:has(.pal[open]){overflow:hidden}
     <button>关闭</button>
   </form>
 </dialog>
-<script src="./controls.js?v=2"></script>
-<script src="./comparisons.js?v=2"></script>
-<script src="./frontend.js?v=2"></script>
-<script src="./requests.generated.js?v=2"></script>
-<script src="./commands.js?v=2"></script>
+<script src="./studies.js?v=3"></script>
+<script src="./controls.js?v=3"></script>
+<script src="./comparisons.js?v=3"></script>
+<script src="./frontend.js?v=3"></script>
+<script src="./requests.generated.js?v=3"></script>
+<script src="./commands.js?v=3"></script>
 <script>
 const I={
+  magnify:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5"/>',
   ladder:'<path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   swatch:'<rect x="3" y="4" width="7" height="16" rx="2"/><path d="M10 8l5-3 4 7-9 6"/><circle cx="6.5" cy="16" r="1"/>',
@@ -428,18 +433,28 @@ const byId=Object.fromEntries(S.map(s=>[s.id,s]));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KINDS=[['all','全部'],['ui','界面'],['web','网页'],['image','图'],['film','片子']];let kind='all';
 const view=document.getElementById('view'),side=document.getElementById('side');
-function renderSide(cur){
-  let h='<div class="k">开始</div><a href="#" class="'+(cur==='home'?'on':'')+'">前端能力</a>';
-  h+=`<a href="#commands" class="${cur==='commands'?'on':''}">全部命令</a>`;
-  h+=`<a href="#routes" class="${cur==='routes'?'on':''}">全部路线</a>`;
-  h+=Object.entries(WF).map(([k,w])=>`<a href="#flow-${k}" class="${cur==='wf:'+k?'on':''}">流程 · ${w.name}</a>`).join('');
-  for(const g of GROUPS){h+=`<div class="k">${g.name}</div>`+S.filter(s=>s.g===g.id).map(s=>`<a href="#${s.id}" class="${cur===s.id?'on':''}">${s.name}</a>`).join('')}
-  side.innerHTML=h;
+function renderSide(cur) {
+  const nav = (hash, title, active) => `<a href="#${hash}"${active ? ' class="on" aria-current="page"' : ''}>${title}</a>`;
+  const routes = cur === "routes" || Object.hasOwn(byId, cur) || cur.startsWith("wf:");
+  let h = '<div class="k">开始</div>' + nav("", "技能概览", cur === "home") +
+    nav("commands", "命令索引", cur === "commands") + nav("routes", "项目路线与工作流", cur === "routes");
+  if (routes) {
+    h += '<div class="k">工作流</div>' + Object.entries(WF).map(([key,w]) => nav("flow-" + key, w.name, cur === "wf:" + key)).join("");
+    for (const group of GROUPS) h += `<div class="k">${group.name}</div>` +
+      S.filter(s => s.g === group.id).map(s => nav(s.id, s.name, cur === s.id)).join("");
+  } else h += CommandGuide.sidebar(cur);
+  const scroll = side.scrollTop;
+  side.innerHTML = h;
+  side.scrollTop = scroll;
+  const active = side.querySelector(".on");
+  if (active && side.clientHeight) {
+    const y = active.offsetTop - side.scrollTop;
+    if (y < 0 || y + active.offsetHeight > side.clientHeight) side.scrollTop = active.offsetTop - side.clientHeight / 3;
+  }
 }
 const card=s=>`<a class="card" href="#${s.id}"><span class="pan">${svg(s.icon)}</span><span class="ct"><b>${s.name}</b><span>${s.tl}</span></span></a>`;
-function home(){
-  view.innerHTML=`<div id="frontend"></div>
-  <section id="routes"><h2>全部路线 <span class="c" id="cnt">${S.length}</span></h2><p class="lead">按交付物选路线，查看效果和调用方式。</p>
+function projectRoutes(){
+  view.innerHTML=`<section id="routes"><h1>项目路线 <span class="c" id="cnt">${S.length}</span></h1><p class="lead">按交付物选路线，查看效果和调用方式。</p>
   <div class="chips" role="group" aria-label="按交付物筛选">${KINDS.map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===kind}">${n}<span>${k==='all'?S.length:S.filter(s=>s.k.split(',').includes(k)).length}</span></button>`).join('')}</div>
   <div id="groups"></div></section>
   <section style="margin-top:48px"><h2>流程</h2><p class="lead">几条路线串起来，从开始到交付。</p><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${Object.entries(WF).map(([k,w])=>`<a class="card" href="#flow-${k}"><span class="pan" style="height:90px;background:var(--panel)"><span class="mono" style="color:var(--glow);font-size:22px">${String(w.steps.length).padStart(2,'0')}</span></span><span class="ct"><b>${w.name}</b><span>${w.d}</span></span></a>`).join('')}</div></section>`;
@@ -482,20 +497,41 @@ function workflow(k){const w=WF[k];
   view.innerHTML=`<section class="dhead" style="grid-template-columns:1fr"><div><div class="eyebrow">流程</div><h1 style="margin-top:10px">${w.name}</h1><p class="sub">${w.d}</p></div></section>
   <ol class="wfsteps">${w.steps.map(id=>byId[id]).map(s=>`<li><div><a href="#${s.id}"><b>${s.name}</b></a><p>${s.tl} <code>${esc(s.invoke)}</code></p></div></li>`).join('')}</ol>`;
 }
-function route(event){
-  const h=location.hash.slice(1);let cur='home';
-  const active=view.querySelector("#frontend");
-  if(active&&Frontend.has(h)){Frontend.show(active,h);renderSide(cur);return}
+function route(event) {
+  const h = location.hash.slice(1);
+  const currentExample = view.querySelector(".cm-demos a:focus")?.hash === "#" + h;
+  if (currentExample && view.querySelector(".cm-demos [aria-current]")?.hash === "#" + h) {
+    view.querySelector(".skill-effect").scrollIntoView({ block: "nearest" });
+    return;
+  }
+  let cur = "home";
   Frontend.stop();
-  if(CommandGuide.has(h)){cur="commands";CommandGuide.render(view,h,esc)}
-  else if(Object.hasOwn(byId,h)){cur=h;detail(byId[cur])}
-  else if(h.startsWith('flow-')&&Object.hasOwn(WF,h.slice(5))){cur='wf:'+h.slice(5);workflow(h.slice(5))}
-  else {home();drawGroups();Frontend.show(document.getElementById("frontend"),h);if(h==="routes")cur="routes"}
-  const title=view.querySelector('h1');
-  if(event&&title){title.tabIndex=-1;title.focus({preventScroll:true})}
+  if (CommandGuide.has(h)) {
+    cur = h;
+    CommandGuide.render(view, h, esc);
+  } else if (Object.hasOwn(byId,h)) {
+    cur = h;
+    detail(byId[cur]);
+  } else if (h.startsWith("flow-") && Object.hasOwn(WF,h.slice(5))) {
+    cur = "wf:" + h.slice(5);
+    workflow(h.slice(5));
+  } else if (h === "routes") {
+    cur = h;
+    projectRoutes();
+    drawGroups();
+  } else CommandGuide.overview(view, rankSearch, esc);
+  const title = view.querySelector("h1");
+  if (currentExample) {
+    view.querySelector(".cm-demos [aria-current]")?.focus({ preventScroll:true });
+  } else {
+    if (event && title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll:true });
+    }
+    window.scrollTo(0,0);
+  }
   renderSide(cur);
-  if(cur==='routes')document.getElementById('routes').scrollIntoView();else window.scrollTo(0,0);
-  if(cur!=='home')document.title='design-pipeline · '+(cur==='routes'?'全部路线':title.textContent);
+  document.title = (title?.textContent || "技能概览") + " · Design Pipeline";
 }
 addEventListener('hashchange',route);route();
 const toast=document.getElementById('toast');let tt;
@@ -538,14 +574,17 @@ const catalog=[
   ...Frontend.search,
   ...CommandGuide.search
 ];
-function relevance(row,text){
-  if(!text)return row.tag==='前端'?0:1;
-  if(row.tag==='命令' && row.exact.includes(text))return 6;
-  const fields=[row.title,row.description,...row.terms].map(s=>s.toLowerCase());
-  if(fields.includes(text))return 5;
-  if(fields[0].includes(text))return 4;
-  if(fields[1].includes(text))return 3;
-  return fields.some(s=>s.includes(text))?2:0;
+function relevance(row, text) {
+  if (!text) return row.tag === "技能" ? 1 : 0;
+  if (row.exact?.includes(text)) return 10;
+  const fields = [row.title,row.description,...row.terms].map(s => s.toLowerCase());
+  if (fields.includes(text)) return row.tag === "示例" ? 9 : 8;
+  if (fields[0].includes(text)) return 7;
+  if (fields[1].includes(text)) return 6;
+  if (fields.some(s => s.includes(text))) return 5;
+  const matches = field => field.length > 1 && (/[\u3400-\u9fff]/.test(field)
+    ? text.includes(field) : text.split(/[^a-z0-9-]+/).includes(field));
+  return Math.min(4, new Set(fields.filter(matches)).size);
 }
 let sel=0,items=[],composing=false;
 function selectResult(index){
@@ -559,10 +598,12 @@ function selectResult(index){
   q.setAttribute('aria-activedescendant',option.id);
   option.scrollIntoView({block:'nearest'});
 }
-function draw(){
-  const text=q.value.trim().toLowerCase();
-  items=catalog.map(row=>({row,score:relevance(row,text)})).filter(hit=>hit.score)
+function rankSearch(rows, text) {
+  return rows.map(row=>({row,score:relevance(row,text)})).filter(hit=>hit.score)
     .sort((a,b)=>b.score-a.score).map(hit=>hit.row);
+}
+function draw(){
+  items=rankSearch(catalog, q.value.trim().toLowerCase());
   q.removeAttribute('aria-activedescendant');
   res.innerHTML=items.map((row,i)=>`<li id="result-${i}" role="option" aria-selected="false" data-index="${i}"><span><b>${esc(row.title)}</b><small>${esc(row.description)}</small></span><span class="origin">${row.tag}</span></li>`).join('');
   searchStatus.textContent=items.length?`${items.length} 条结果 · ↑ ↓ 选择，回车打开`:'没找到匹配项。试试“输入法”或“小数点”。';
@@ -579,6 +620,16 @@ function activate(index){
   pal.close();
   location.hash=items[index].href;
 }
+const guideNav = document.getElementById('guide-nav');
+document.getElementById('open-nav').onclick=()=>{
+  const pane=guideNav.querySelector("nav");
+  pane.innerHTML=side.innerHTML;
+  guideNav.showModal();
+  pane.querySelector(".on")?.scrollIntoView({block:"center"});
+};
+guideNav.addEventListener("click",e=>{
+  if(e.target===guideNav || e.target.closest("button,a")) guideNav.close();
+});
 document.getElementById('openpal').onclick=openPal;
 if(!/Mac|iPhone|iPad/.test(navigator.platform))document.querySelector('#openpal kbd').textContent='Ctrl K';
 document.getElementById('closepal').onclick=()=>pal.close();
@@ -592,7 +643,7 @@ q.addEventListener('compositionstart',()=>{composing=true});
 q.addEventListener('compositionend',()=>{composing=false});
 pal.addEventListener('cancel',e=>{if(composing)e.preventDefault()});
 addEventListener('keydown',e=>{
-  if(e.isComposing||e.keyCode===229||(pal.open&&composing)||manualCopy.open)return;
+  if(e.isComposing||e.keyCode===229||(pal.open&&composing)||manualCopy.open||guideNav.open)return;
   if(e.target.classList?.contains('gal')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const w=e.target.querySelector('figure').getBoundingClientRect().width+12;e.target.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:reduce?'auto':'smooth'});e.preventDefault();return}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.open?pal.close():openPal();return}
   if(!pal.open||e.target!==q)return;

@@ -212,6 +212,21 @@ function loadCommandCatalog(dir = commandsDir) {
   if (missing.length) invalid(`commands without routing keywords: ${missing.join(", ")}`);
   const ids = new Set();
   const phrase = (value) => typeof value === "string" && value.trim().length > 0;
+  const cues = (items) => Array.isArray(items) && items.every((cue) =>
+    phrase(cue) || (Array.isArray(cue) && cue.length >= 2 && cue.every(phrase)));
+  const anchor = (value) => typeof value === "string" && /^[a-z0-9]+(?:-+[a-z0-9]+)*$/.test(value);
+  function validSections(item) {
+    if (item.sections === undefined) return true;
+    if (item.basis !== "public" || !Array.isArray(item.sections) || !item.sections.length) return false;
+    const headings = new Set();
+    for (const part of item.sections) {
+      if (!isObject(part) || !anchor(part.anchor) || headings.has(part.anchor)) return false;
+      if (!cues(part.cues) || !part.cues.length) return false;
+      if (part.local !== undefined && (!anchor(part.local) || !phrase(part.check))) return false;
+      headings.add(part.anchor);
+    }
+    return true;
+  }
   for (const [name, route] of Object.entries(routes.routes)) {
     if (!Array.isArray(route.keywords) || !route.keywords.length || !route.keywords.every(phrase)) {
       invalid(`command route ${name} keywords are invalid`);
@@ -220,14 +235,18 @@ function loadCommandCatalog(dir = commandsDir) {
     if (!Array.isArray(route.practices) || !route.practices.length) invalid(`command route ${name} practices are invalid`);
     for (const item of route.practices) {
       if (!isObject(item) || !phrase(item.id) || !/^[a-z]+(-[a-z]+)*$/.test(item.id) || ids.has(item.id)
-        || !["public", "inferred", "local"].includes(item.basis) || !phrase(item.action) || !phrase(item.check)
-        || !Array.isArray(item.cues) || !item.cues.every((cue) => phrase(cue) || (Array.isArray(cue) && cue.length >= 2 && cue.every(phrase)))) {
+        || !["public", "inferred", "local"].includes(item.basis) || !phrase(item.check)
+        || (item.basis !== "public" && !phrase(item.action)) || !cues(item.cues)
+        || (item.local !== undefined && !anchor(item.local))
+        || !validSections(item)) {
         invalid(`command route ${name} has an invalid or duplicate practice`);
       }
       ids.add(item.id);
     }
   }
-  return { commands, routes: routes.routes };
+  // A package can omit its design guidance during ablation while keeping commands usable.
+  const hasGuidance = fs.existsSync(path.resolve(dir, "../references/frontend-practice.md"));
+  return { commands, routes: routes.routes, hasGuidance };
 }
 
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
@@ -256,17 +275,46 @@ function wholePhrases(text, hits) {
 
 // Arrays join independent clues in either order, e.g. a drawer and a lost focus target.
 // Count only the strongest cue per topic so paraphrases cannot inflate its score.
+function bestCue(text, cues) {
+  let score = 0;
+  let terms = [];
+  for (const cue of cues) {
+    const parts = Array.isArray(cue) ? cue : [cue];
+    if (!parts.every((part) => keywordMatches(text, part))) continue;
+    const weight = parts.reduce((sum, part) => sum + keywordWeight(part), 0);
+    if (weight > score) { score = weight; terms = parts; }
+  }
+  return { score, terms };
+}
+
+// A named invocation fixes the skill, but its arguments still select a chapter.
+// With equal evidence for different chapters, offer the original index.
+function selectSection(item, text) {
+  const choices = (item.sections || []).map(s => ({ ...s, ...bestCue(text, s.cues) }))
+    .filter(s => s.score).sort((a, b) => b.score - a.score);
+  return choices[0]?.score > (choices[1]?.score || 0) ? choices[0] : undefined;
+}
+
+function describePractice(item, text) {
+  const { id, basis } = item;
+  const section = selectSection(item, text);
+  const local = section?.local || item.local;
+  const read = (reference, anchor) => "designer-pipeline skill --reference " + reference +
+    (anchor ? " --section " + anchor : " --list");
+  return {
+    id, basis,
+    action: basis === "public" ? read("emil/" + id, section?.anchor) : item.action,
+    ...(local ? { supplement: read("design-engineering", local) } : {}),
+    check: read("frontend-checks", section?.local || id),
+  };
+}
+
 function matchPractice(text, practices = []) {
   const hits = [];
   for (const item of practices) {
-    let score = 0;
-    let terms;
-    for (const cue of item.cues) {
-      const parts = Array.isArray(cue) ? cue : [cue];
-      if (!parts.every((part) => keywordMatches(text, part))) continue;
-      const weight = parts.reduce((sum, part) => sum + keywordWeight(part), 0);
-      if (weight > score) { score = weight; terms = parts; }
-    }
+    const { score, terms } = bestCue(text, item.sections
+      ? item.cues.concat(item.sections.flatMap(section => section.cues))
+      : item.cues);
     if (score) hits.push({ practice: item, matchedKeywords: terms, score });
   }
   if (!hits.length) return { practice: practices[0], words: [], score: 0 };
@@ -292,7 +340,7 @@ function scoreCommand(command, route, text, named) {
 function routeCommand(options = {}) {
   const query = options.query;
   if (typeof query !== "string" || !query.trim()) invalid("query is required");
-  const { commands, routes } = options.catalog || loadCommandCatalog(options.dir);
+  const { commands, routes, hasGuidance = true } = options.catalog || loadCommandCatalog(options.dir);
   // An invocation returned by this router or copied from the guide already selects
   // its command. Only the arguments can select a more specific topic within it.
   const input = fold(query.trim());
@@ -323,7 +371,7 @@ function routeCommand(options = {}) {
     });
   }
   const top = hits[0].command;
-  const detail = hits[0].practice;
+  const detail = hasGuidance ? hits[0].practice : undefined;
   return sortValue({
     ...base,
     status: "ready",
@@ -333,9 +381,11 @@ function routeCommand(options = {}) {
     summary: top.summary,
     built: top.status !== "planned",
     invoke: `/design-pipeline:${top.name}`,
-    ...(detail && top.status !== "planned" ? { practice: { id: detail.id, basis: detail.basis, action: detail.action, check: detail.check } } : {}),
+    ...(detail && top.status !== "planned" ? { practice: describePractice(detail, text) } : {}),
     ambiguous: false,
-    instruction: "Name this one command and why it fits; do not run it. If it is not built yet, say so and offer the closest built command.",
+    instruction: top.status === "planned"
+      ? "This command is planned. Offer the closest built command."
+      : "For a recommendation, name the command and why it fits, then stop. For a requested change, apply the matching guidance in the project. Load the relevant check when verifying.",
   });
 }
 

@@ -1,9 +1,10 @@
 # Emil Kowalski's skills
 
 Every public skill of Emil Kowalski's emilkowalski/skills ships byte-preserved in the `emil-skills`
-bundle, with his two cheatsheets. They are the taste reference for the commands that are their
-counterparts: the command measures what can be measured, and his skill is what the rest is judged
-against. Open only the row the command names.
+bundle, with his two cheatsheets. Start with the original decision for the task. Use
+`designer-pipeline skill --reference emil/<name> --list`, then read the relevant `--section`.
+The [local additions](design-engineering.md) and [focused checks](frontend-checks.md) are independent.
+Open only the relevant heading. The [full procedures](frontend-procedures.md) are for explicit audits and broader deliverables.
 
 - Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2), MIT, `Copyright (c) 2026 Emil Kowalski`.
 - Integrity: `vendor/emil-skills/manifest.json` lists every file with its size, Git blob id and
@@ -34,7 +35,7 @@ Dispositions:
 | `ask-sonner` | Toasts built with the Sonner library; the taste reference for `/toast` when the project uses Sonner. | `vendor/emil-skills/upstream/skills/ask-sonner/UPSTREAM-SKILL.md` | A project using `sonner`. | `guided` |
 | `break-ui` | Worst-case data against one piece of UI; the taste reference for `/break`. | `vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `choreograph` | Several elements moving as one group; the taste reference for `/choreograph`. | `vendor/emil-skills/upstream/skills/choreograph/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
-| `emil-design-eng` | The design-engineering bar for polish, components and motion decisions; the taste reference for `/craft`. | `vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
+| `emil-design-eng` | Use the original interaction decision in `/craft` when implementing a component or reviewing it. | `vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md` | A component, caller or specific concern. | `guided` |
 | `find-animation-opportunities` | Where motion is missing and where it must not be added; the taste reference for `/find-motion`. | `vendor/emil-skills/upstream/skills/find-animation-opportunities/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `fix-layout-shift` | Content that jumps as fonts, images or data arrive; the taste reference for `/shift`. | `vendor/emil-skills/upstream/skills/fix-layout-shift/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `gestures` | Drag, swipe and sheets that track the finger; the taste reference for `/gestures`. | `vendor/emil-skills/upstream/skills/gestures/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
