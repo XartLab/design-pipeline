@@ -169,7 +169,7 @@
     const curve = choice(live, "曲线", [["1", "superellipse(1.25)"], ["0", "round"]]);
     const able = CSS.supports("corner-shape", "superellipse(1.25)");
     function render() {
-      const R = Number(outer.input.value), p = pads[pad], panel = Math.max(4, R - p), chip = Math.max(4, panel - 8);
+      const R = Number(outer.input.value), p = pads[pad], panel = GuideRules.nestedRadius(R, p, 0, 4), chip = GuideRules.nestedRadius(panel, 8, 0, 4);
       stages.forEach((stage, i) => {
         const box = stage.firstElementChild.style;
         box.setProperty("--R", R + "px"); box.setProperty("--p", p + "px");
@@ -376,7 +376,7 @@
       last = now; clock += dt;
       const idle = 1 - smooth(9000, 10500, now - poked); // the sway fades out when nobody has touched it for a while
       let tx = (2.2 * Math.sin(0.9 * clock + 0.6) + 0.8 * Math.sin(2.3 * clock)) * idle * max / 12, ty = (3.2 * Math.sin(0.7 * clock) + 0.9 * Math.sin(1.9 * clock + 1.2)) * idle * max / 12;
-      if (pointer) { tx = -(pointer[1] * 2 - 1) * max; ty = (pointer[0] * 2 - 1) * max; }
+      if (pointer) ({ rotateX: tx, rotateY: ty } = GuideRules.tilt({ x: pointer[0], y: pointer[1] }, { x: 0, y: 0, width: 1, height: 1 }, max));
       if (reduced) tx = ty = 0;
       s.vx += (140 * (tx - s.rx) - 15 * s.vx) * dt; s.rx += s.vx * dt;
       s.vy += (140 * (ty - s.ry) - 15 * s.vy) * dt; s.ry += s.vy * dt;
@@ -668,7 +668,7 @@
       }
       const flowing = !reduced && now - poked < 10000;
       if (flowing) phi += 2 * Math.PI / 17.07 * dt; // 0.2 noise cells a second round a circle of radius 0.543
-      const [w, h, ratio] = fit(canvas), unit = w / FRAME * ratio, c = v.bend / RADIUS, P = mix(860, 1500, (1 - v.bend) / 2), blur = Number(depth.input.value) * unit;
+      const [w, h, ratio] = fit(canvas), unit = w / FRAME * ratio, c = v.bend * GuideRules.reverseCurvature(RADIUS, true), P = mix(860, 1500, (1 - v.bend) / 2), blur = Number(depth.input.value) * unit;
       if (target.w !== canvas.width || target.h !== canvas.height) {
         target.w = canvas.width; target.h = canvas.height;
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, target.tex);

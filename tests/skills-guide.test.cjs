@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
@@ -951,4 +952,20 @@ test("a tip comparison plays by itself, answers its controls and stays still whe
     { timeout: 15000 }
   );
   assert.deepEqual(await readings(page), ["已写完", "已写完"]);
+});
+
+test("tip comparisons decide with the tool's own rule functions", async (t) => {
+  const page = await openGuide(t);
+  const rules = { ...require("../skill/tools/room-model/room-model.cjs"), ...require("../skill/tools/rule-model/rule-model.cjs") };
+  assert.deepEqual(await page.evaluate(() => Object.keys(GuideRules).sort()), Object.keys(rules).sort());
+  const calls = [["stagger", [2, { kind: "book", intensity: 42, pages: 4 }]], ["neighbourShift", [1, 3, 5, 12]], ["hoverIntent", [{ type: "delay", size: "card" }]],
+    ["chooseOverlay", [{ about: "action", reversible: false, scope: "item", anchored: true }]], ["chooseWait", [{ shape: "content", durationMs: 900, layoutKnown: true }]],
+    ["placeOverlay", [{ x: 300, y: 380, width: 24, height: 24 }, { width: 160, height: 300 }, { width: 400, height: 420 }, { stickyTop: 40, stickyBottom: 44 }]]];
+  for (const [name, args] of calls) assert.deepEqual(await page.evaluate((name, args) => GuideRules[name](...args), name, args), rules[name](...args), name);
+  // A rule the tool already has is called, never written out again beside it.
+  for (const file of ["tips-material.js", "tips-motion.js", "tips-parts.js", "tips-layout.js"]) {
+    const source = fs.readFileSync(path.join(__dirname, "../docs/skills", file), "utf8");
+    assert.doesNotMatch(source, /0\.7 \*\* |inTriangle|28 \* \(open/, `${file} writes out a rule that GuideRules has: call GuideRules instead`);
+    assert.match(source, /GuideRules\./, `${file} calls no rule function`);
+  }
 });

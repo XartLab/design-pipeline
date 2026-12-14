@@ -57,7 +57,11 @@
   // a drawer that leaves the page in view. Escape closes, focus returns to the opener, buttons name the action.
   function overlays({ stages, readings, trigger, live, on }) {
     const after = clock();
-    const kinds = { remove: "气泡确认，贴着按钮", member: "对话框，写明影响", edit: "抽屉，页面仍可见", archive: "立即执行，可撤销" };
+    // What each case is, in the tool's own terms. GuideRules.chooseOverlay picks the surface from it.
+    const facts = { archive: { about: "action", reversible: true }, remove: { about: "action", reversible: false, scope: "item", anchored: true },
+      member: { about: "action", reversible: false, scope: "large" }, edit: { about: "form", length: "long", needsPage: true } };
+    const surface = (act) => GuideRules.chooseOverlay(facts[act]).kind;
+    const kinds = { "direct-undo": "立即执行，可撤销", popconfirm: "气泡确认，贴着按钮", dialog: "对话框，写明影响", drawer: "抽屉，页面仍可见" };
     const fresh = () => ({ name: "陈雨", place: "上海浦东", file: true, member: true, archived: false });
     const state = [fresh(), fresh()], open = [null, null];
     stages.forEach((stage, i) => {
@@ -133,13 +137,14 @@
           <button type="button" class="tp-btn" data-tone="main" data-do="${act}" data-focus aria-label="A 确定">确定</button></div></div>`, true, pop);
         return;
       }
-      readings[1].textContent = kinds[act];
-      if (act === "archive") {
+      const kind = surface(act);
+      readings[1].textContent = kinds[kind];
+      if (kind === "direct-undo") {
         apply(1, act);
         show(1, opener, false, `<div class="tp-undo"><span>订单已归档</span><button type="button" class="tp-link" data-undo aria-label="B 撤销归档">撤销</button></div>`,
           false, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }]);
         open[1].timer = after(5000, () => shut(1));
-      } else if (act === "remove") {
+      } else if (kind === "popconfirm") {
         const node = show(1, opener, focus, `<div class="tp-pop" role="dialog" aria-label="B 删除附件确认"><p><b>删除这个附件？</b>删除后无法恢复。</p>
           <div class="tp-acts"><button type="button" class="tp-btn" data-cancel aria-label="B 保留附件">取消</button>
           <button type="button" class="tp-btn" data-tone="danger" data-do="remove" data-focus aria-label="B 删除附件，无法恢复">删除附件</button></div></div>`,
@@ -147,7 +152,7 @@
         const from = opener.getBoundingClientRect(), box = root.getBoundingClientRect();
         node.style.top = Math.min(from.bottom - box.top + 6, root.clientHeight - node.offsetHeight - 6) + "px";
         node.style.right = box.right - from.right + "px";
-      } else if (act === "member") {
+      } else if (kind === "dialog") {
         show(1, opener, focus, `<div class="tp-dialog" role="dialog" aria-modal="true" aria-label="B 移除协作者"><strong>把周宁移出这笔订单？</strong>
           <p>他负责的 3 个项目会转给你。移除后不能撤销，要再加入得重新邀请。</p><div class="tp-acts"><button type="button" class="tp-btn" data-cancel aria-label="B 保留协作者">取消</button>
           <button type="button" class="tp-btn" data-tone="danger" data-do="member" data-focus aria-label="B 移除协作者周宁">移除协作者</button></div></div>`, true, pop);
@@ -237,7 +242,12 @@
       { pic: "¥", title: "收款成功", time: "1 分钟前", body: "青禾设计支付 ¥1,280.00，已入账。" },
       { pic: "!", title: "新设备登录", time: "2 分钟前", body: "Windows · 上海。不是你的话请立即处理。", acts: ["不是我", "是我"], keep: true },
     ];
-    const kinds = { archive: "动作提示：5 秒内可撤销", copy: "状态提示：3.5 秒后离开", upload: "进度提示：就地变成结果", mention: "通知：叠放并留存" };
+    // What each event is, in the tool's own terms. GuideRules.chooseFeedback says toast or notification and how long it stays.
+    const facts = { archive: { cause: "own-now", need: "step" }, copy: { cause: "own-now", need: "none" }, upload: { cause: "own-now", running: true }, mention: { cause: "other" } };
+    const feedback = (event) => GuideRules.chooseFeedback(facts[event]);
+    const stay = (dismiss, ms) => Math.min(dismiss.maxMs ?? ms, Math.max(dismiss.minMs, ms));
+    const kinds = { "toast-action": (d) => `动作提示：${d.minMs / 1000} 秒内可撤销`, "toast-status": (d) => `状态提示：${stay(d, 3500) / 1000} 秒后离开`,
+      "toast-progress": () => "进度提示：就地变成结果", notification: () => "通知：叠放并留存" };
     stages.forEach((stage, i) => {
       const s = side(i);
       stage.innerHTML = `<div class="ab-app tp-tn"><div class="ab-bar"><b>本周任务</b><span class="tp-bell" role="img" aria-label="${s} 没有未读通知">${svg(icons.bell)}<i hidden></i></span></div>
@@ -407,33 +417,33 @@
     });
 
     function run() {
-      const kind = pick.value;
+      const { kind, dismiss } = feedback(pick.value);
       after.clear();
       if (toast) beat = after(100, tick);
       rows.forEach((row) => (row.hidden = false));
       readings[0].textContent = "一律底部提示，3 秒消失";
-      readings[1].textContent = kinds[kind];
+      readings[1].textContent = kinds[kind](dismiss);
       live.textContent = "事件：" + pick.selectedOptions[0].textContent;
       cards.forEach((card) => card.node.remove());
       cards = [];
       kept = 0;
       spread = false;
       arrange(0);
-      if (kind === "mention") {
+      if (kind === "notification") {
         leave();
         return news.forEach((item, n) => after(n * 900, () => {
           snack(item.title);
           notify(item);
         }));
       }
-      if (kind === "copy") {
+      if (kind === "toast-status") {
         snack("操作成功");
-        show({ icon: "done", text: "链接已复制", ms: 3500, shine: true });
-      } else if (kind === "archive") {
+        show({ icon: "done", text: "链接已复制", ms: stay(dismiss, 3500), shine: true });
+      } else if (kind === "toast-action") {
         rows.forEach((row) => (row.hidden = true));
         snack("操作成功");
         show({
-          icon: "count", text: "已归档<i>“发票导出”</i>", action: "撤销", close: true, ms: 5000,
+          icon: "count", text: "已归档<i>“发票导出”</i>", action: "撤销", close: true, ms: dismiss.minMs,
           onAct() {
             rows[1].hidden = false;
             show({ swap: true, icon: "done", text: "任务已恢复", action: "", close: false, ms: 1500, shine: true });
@@ -444,7 +454,7 @@
         show({ icon: "busy", text: "正在上传<i> 品牌手册.pdf</i>", ms: Infinity });
         after(1800, () => {
           snack("上传成功");
-          show({ swap: true, icon: "done", text: "已上传<i>到文件</i>", action: "打开", ms: 3000, shine: true, onAct: leave });
+          show({ swap: true, icon: "done", text: "已上传<i>到文件</i>", action: "打开", ms: dismiss.minMs, shine: true, onAct: leave });
         });
       }
     }
@@ -890,12 +900,14 @@
     }
     function load() {
       const ms = Number(speed.input.value), fill = (i) => tasks.map((task, n) => row(task, n, i)).join("");
+      // The tool's own rule says whether this wait shows a skeleton, after how long, and for how long at least.
+      const wait = GuideRules.chooseWait({ shape: "content", durationMs: ms, layoutKnown: true });
       let shown = 0;
       lists[0].innerHTML = `<div class="tp-wait">${spinner}</div>`;
       after(ms, () => ((lists[0].innerHTML = fill(0)), count(0)));
       lists[1].replaceChildren();
       lists[1].setAttribute("aria-busy", "true");
-      const bones = after(300, () => {
+      const bones = wait.timing && after(wait.timing.showAfterMs, () => {
         shown = performance.now();
         lists[1].innerHTML = tasks.map((task, n) => bone(n)).join("");
         const left = lists[1].getBoundingClientRect().left;
@@ -903,9 +915,8 @@
         lists[1].querySelectorAll(".tp-sk").forEach((shape) => shape.style.setProperty("--x", shape.getBoundingClientRect().left - left + "px"));
       });
       after(ms, () => {
-        after.cancel(bones);
-        // What appeared after 300 ms stays at least 500 ms.
-        after(shown ? Math.max(0, 500 - (performance.now() - shown)) : 0, () => {
+        if (bones) after.cancel(bones);
+        after(shown ? Math.max(0, wait.timing.minShownMs - (performance.now() - shown)) : 0, () => {
           lists[1].setAttribute("aria-busy", "false");
           if (!shown) return (lists[1].innerHTML = fill(1)), count(1);
           tasks.forEach((task, n) => after(n * 40, () => {
@@ -935,7 +946,8 @@
       if (kind === "list") {
         load();
         readings[0].textContent = "空白里转圈，然后整块跳出";
-        readings[1].textContent = ms < 300 ? "不到 300 毫秒：不显示加载" : "300 毫秒后出骨架，至少留 500";
+        const { timing } = GuideRules.chooseWait({ shape: "content", durationMs: ms, layoutKnown: true });
+        readings[1].textContent = timing ? `${timing.showAfterMs} 毫秒后出骨架，至少留 ${timing.minShownMs}` : "不到 300 毫秒：不显示加载";
       } else if (kind === "sync") {
         stages.forEach((stage, i) => sync(i));
         readings[0].textContent = "按钮变宽，整页蒙灰";
@@ -982,20 +994,24 @@
     const check = (i, key, text = "") => `<label class="tp-check"><input type="checkbox" data-key="${key}"${state[i][key] ? " checked" : ""} aria-label="${side(i)} ${names[key]}">${text}</label>`;
     const select = (i, key, label, options) => `<select data-key="${key}" aria-label="${side(i)} ${label}">${options.map(([value, text]) => `<option value="${value}"${state[i][key] === value ? " selected" : ""}>${text}</option>`).join("")}</select>`;
     const foot = (text) => `<p class="tp-foot">${text}</p>`;
+    // What each question is, in the tool's own terms. GuideRules.chooseChoice names B's control.
+    const asked = { saved: { question: "toggle", effect: "immediate" }, submitted: { question: "toggle", effect: "on-submit" },
+      view: { question: "one-of", count: 3, short: true }, act: { question: "action", hasPrimary: false } };
+    const chosen = (name) => GuideRules.chooseChoice(asked[name]).kind;
     const scenes = {
       switch: (i, s) => `<div class="ab-bar"><b>通知设置</b><small>自动保存</small></div>${["desk", "digest", "quiet"].map((key, n) => `<div class="tp-set"><span>${names[key]}</span>${
-        i ? flip(1, key) : n ? check(0, key) : `<span class="tp-radios" role="radiogroup" aria-label="A 桌面通知">${[["true", "开"], ["false", "关"]].map(([value, text]) =>
+        i ? (chosen("saved") === "switch" ? flip(1, key) : check(1, key)) : n ? check(0, key) : `<span class="tp-radios" role="radiogroup" aria-label="A 桌面通知">${[["true", "开"], ["false", "关"]].map(([value, text]) =>
           `<label><input type="radio" name="tp-desk" data-key="desk" value="${value}"${String(s.desk) === value ? " checked" : ""}>${text}</label>`).join("")}</span>`}</div>`).join("")}${foot(s.note || "改动会自动保存")}`,
       form: (i, s) => `<div class="ab-bar"><b>新建项目</b><small>提交后生效</small></div><div class="tp-set"><span>名称</span><b>结算页改版</b></div>
-        ${["secret", "mail"].map((key) => (i ? `<div class="tp-set">${check(1, key, names[key])}</div>` : `<div class="tp-set"><span>${names[key]}</span>${flip(0, key)}</div>`)).join("")}
+        ${["secret", "mail"].map((key) => (i && chosen("submitted") === "checkbox" ? `<div class="tp-set">${check(1, key, names[key])}</div>` : `<div class="tp-set"><span>${names[key]}</span>${flip(i, key)}</div>`)).join("")}
         <div class="tp-set"><small>${s.note || "还没有提交"}</small><button type="button" class="tp-btn" data-tone="main" data-key="submit" aria-label="${side(i)} 创建项目">创建</button></div>`,
-      one: (i, s) => `<div class="ab-bar"><b>任务</b>${i ? `<span class="tp-seg" role="radiogroup" aria-label="B 视图">${Object.entries(views).map(([value, text]) =>
+      one: (i, s) => `<div class="ab-bar"><b>任务</b>${i && chosen("view") === "segmented" ? `<span class="tp-seg" role="radiogroup" aria-label="B 视图">${Object.entries(views).map(([value, text]) =>
           `<button type="button" role="radio" aria-checked="${s.view === value}" tabindex="${s.view === value ? 0 : -1}" data-key="view" data-value="${value}" aria-label="B 视图：${text}">${text}</button>`).join("")}</span>`
-        : select(0, "view", "视图", Object.entries(views))}</div>
+        : select(i, "view", "视图", Object.entries(views))}</div>
         <div class="tp-set"><span>负责人</span>${select(i, "owner", "负责人", [["all", "全部成员"], ["chen", "陈雨"], ["zhou", "周宁"], ["lin", "林夏"], ["zhao", "赵青"]])}</div>
         <div class="tp-view" data-view="${s.view}" aria-hidden="true">${"<i></i>".repeat(s.view === "cal" ? 14 : s.view === "board" ? 6 : 4)}</div>`,
-      menu: (i, s) => `<div class="ab-bar"><b>12 月报表</b>${i ? `<button type="button" class="tp-btn" data-key="open" aria-haspopup="menu" aria-expanded="${s.open}" aria-label="B 更多操作">更多${svg(icons.down, 12)}</button>`
-        : select(0, "act", "操作", [["", "操作"], ...Object.entries(acts)])}</div>
+      menu: (i, s) => `<div class="ab-bar"><b>12 月报表</b>${i && chosen("act") === "dropdown-menu" ? `<button type="button" class="tp-btn" data-key="open" aria-haspopup="menu" aria-expanded="${s.open}" aria-label="B 更多操作">更多${svg(icons.down, 12)}</button>`
+        : select(i, "act", "操作", [["", "操作"], ...Object.entries(acts)])}</div>
         <div class="tp-set"><span>语言</span>${select(i, "lang", "语言", [["zh", "简体中文"], ["en", "English"], ["ja", "日本語"]])}</div>
         ${words[s.lang].map((word, n) => `<div class="ab-line"><span>${word}</span><b>${["¥128,400", "312", "6"][n]}</b></div>`).join("")}${foot(s.note || "&nbsp;")}
         ${i && s.open ? `<div class="tp-menu tp-drop" role="menu" aria-label="B 报表操作">${Object.entries(acts).map(([value, text]) => `<button type="button" role="menuitem" data-key="act" data-value="${value}"${value === "remove" ? ' data-menu="delete"' : ""} aria-label="B ${text}">${text}</button>`).join("")}</div>` : ""}`,
@@ -1206,7 +1222,10 @@
   function hoverTiming({ stages, readings, trigger, live, on }) {
     const after = clock();
     // open delay, grace after leaving, fade in, fade out, where it comes from
-    const kinds = { label: [500, 0, 140, 60, "none"], card: [700, 300, 200, 120, "translateY(-4px)"], preview: [900, 400, 250, 140, "translateX(8px)"] };
+    // How long each size waits and stays is the tool's own rule (GuideRules.hoverIntent).
+    const wait = (size) => GuideRules.hoverIntent({ type: "delay", size });
+    const kinds = { label: [wait("label").openMs, wait("label").closeMs, 140, 60, "none"], card: [wait("card").openMs, wait("card").closeMs, 200, 120, "translateY(-4px)"],
+      preview: [wait("preview").openMs, wait("preview").closeMs, 250, 140, "translateX(8px)"] };
     const tools = [["<b>B</b>", "加粗 Ctrl+B"], ["<i>I</i>", "斜体 Ctrl+I"], ["<u>U</u>", "下划线 Ctrl+U"], ["<s>S</s>", "删除线"], [svg("M6.5 9.5l3-3M7 4.5l1-1a3 3 0 0 1 4.3 4.3l-1 1M9 11.5l-1 1a3 3 0 0 1-4.3-4.3l1-1", 14), "插入链接 Ctrl+K"]];
     const people = [["周宁", "财务组 · 负责结算"], ["陈雨", "设计组 · 负责界面"], ["林夏", "前端组 · 负责实现"]];
     const files = [["报价单-v3.pdf", "PDF · 2 页 · 周宁"], ["结算页改版.fig", "设计稿 · 14 屏 · 陈雨"], ["周报-12-14.md", "文档 · 昨天 · 林夏"], ["发票导出.csv", "表格 · 312 行"], ["会议纪要.md", "文档 · 周一 · 赵青"]];
@@ -1322,7 +1341,7 @@
         group(isIn) {
           api.inGroup = isIn;
           if (isIn || !i || pick.value !== "label") return;
-          if (shown >= 0) warm = performance.now() + 400;
+          if (shown >= 0) warm = performance.now() + wait("label").cooldownMs;
           hide();
         },
         overlay(isIn) {

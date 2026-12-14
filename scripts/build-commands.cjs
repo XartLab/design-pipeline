@@ -140,6 +140,18 @@ function build(check) {
     "// Generated from command-routes.json by scripts/build-commands.cjs.\n" +
     "const OriginalSkills = " + JSON.stringify(source.repository + "/blob/" + source.revision + "/skills/") + ";\n" +
     "const CommandRequests = " + JSON.stringify(examples, null, 2) + ";\n");
+  // The guide's comparisons call the same rule functions the audits use, so the browser gets the two
+  // modules as they are, wrapped to resolve the one require between them.
+  const rules = ["room-model", "rule-model"].map((name) => {
+    const body = fs.readFileSync(path.join(dir, "../tools", name, name + ".cjs"), "utf8").replace(/\r\n/g, "\n");
+    return `  load(${JSON.stringify(name)}, function (module, exports, require) {\n${body}\n  });\n`;
+  });
+  want.set("../../docs/skills/rules.generated.js",
+    "// Generated from skill/tools/room-model and skill/tools/rule-model by scripts/build-commands.cjs.\n" +
+    "const GuideRules = (() => {\n  const modules = {};\n" +
+    "  const load = (name, body) => {\n    const module = { exports: {} };\n" +
+    "    body(module, module.exports, (id) => modules[/([a-z-]+)\\.cjs$/.exec(id)[1]]);\n    modules[name] = module.exports;\n  };\n" +
+    rules.join("") + "  return { ...modules[\"room-model\"], ...modules[\"rule-model\"] };\n})();\n");
   const problems = [];
   for (const [file, text] of want) {
     const target = path.join(dir, file);

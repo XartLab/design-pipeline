@@ -46,18 +46,13 @@
   }
   const press = (button, on) => button.setAttribute("aria-pressed", String(on));
 
-  // 002. Open delay 220 ms, close delay 360 ms, safe window rechecked every 80 ms for at most 1200 ms.
-  // Safe zone: the pointer is inside the triangle from the older of its last two positions to the submenu's
-  // two near corners (signs of the three edge cross products) and within the parent's last
-  // min(90, max(56, 43% of its width)) px. Entrance: translateX(-8px) scale(.88,.98), 360 ms cubic-bezier(.2,1.45,.35,1).
-  const cross = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
-  function inTriangle(p, a, b, c) {
-    const d = [cross(a, b, p), cross(b, c, p), cross(c, a, p)];
-    return !(d.some((v) => v < 0) && d.some((v) => v > 0));
-  }
+  // 002. Open and close delays and the safe zone come from GuideRules.hoverIntent (220 and 360 ms; the hull of
+  // the pointer's previous position and the submenu's four corners, released after a 50 ms rest). The zone is
+  // rechecked every 80 ms for at most 1200 ms. Entrance: translateX(-8px) scale(.88,.98), 360 ms cubic-bezier(.2,1.45,.35,1).
   function cascadeMenu({ stages, readings, trigger, live, on, extra }) {
     const tree = [["新建", ["文档", "表格", "演示文稿", "白板"]], ["最近打开", ["季度复盘", "订单导出", "发布计划"]], ["导出为", ["PDF", "Word", "Markdown"]], ["移动到", ["我的空间", "团队空间", "归档"]], ["重命名"]];
-    const T = { open: 220, close: 360, recheck: 80, safeMax: 1200 };
+    const rule = GuideRules.hoverIntent({ type: "delay", size: "cascade" });
+    const T = { open: rule.openMs, close: rule.closeMs, recheck: 80, safeMax: 1200 };
     const folder = `<svg class="tn-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.6 4.3c0-.7.5-1.2 1.2-1.2h2.9l1.4 1.5h6.1c.7 0 1.2.5 1.2 1.2v6.5c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2z"/><path class="tn-flap" d="M1.6 6.6h12.8v5.7c0 .7-.5 1.2-1.2 1.2H2.8c-.7 0-1.2-.5-1.2-1.2z"/></svg>`;
     const sheet = `<svg class="tn-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v8c0 .7-.5 1.2-1.2 1.2H4c-.7 0-1.2-.5-1.2-1.2V3c0-.7.5-1.2 1.2-1.2z"/><path d="M9 2v3.2h3.3"/></svg>`;
     const chevron = `<svg class="tn-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>`;
@@ -112,17 +107,21 @@
     }
     function safe(m) {
       if (m.open < 0 || m.pts.length < 2) return false;
-      const root = box(m.root), sub = box(m.sub), [apex, p] = m.pts;
-      const band = Math.min(90, Math.max(56, 0.43 * m.root.offsetWidth));
-      const inside = p[0] >= root.r - band && inTriangle(p, apex, [sub.l, sub.t], [sub.l, sub.b]);
-      m.zone.setAttribute("points", inside ? `${apex[0]},${apex[1]} ${sub.l},${sub.t} ${sub.l},${sub.b}` : "0,0");
-      return inside;
+      const sub = box(m.sub), [apex, p] = m.pts;
+      // The tool's own rule decides: the hull of the pointer's previous position and the submenu's four
+      // corners is safe, until the pointer has rested in it for 50 ms.
+      const zone = GuideRules.hoverIntent({ type: "safe-zone", previous: { x: apex[0], y: apex[1] }, pointer: { x: p[0], y: p[1] },
+        popover: { x: sub.l, y: sub.t, width: sub.r - sub.l, height: sub.b - sub.t }, restMs: performance.now() - m.moved });
+      const corners = [apex[1] < sub.t ? null : [sub.l, sub.t], [sub.r, sub.t], [sub.r, sub.b], apex[1] > sub.b ? null : [sub.l, sub.b]].filter(Boolean);
+      m.zone.setAttribute("points", zone.safe ? [apex, ...corners].map((c) => c.join(",")).join(" ") : "0,0");
+      return zone.safe && !zone.switchNow;
     }
     // Every pointer position, real or scripted, comes through here in scene coordinates.
     function feed(m, x, y) {
       const last = m.pts[1];
       if (last && last[0] === x && last[1] === y) return;
       m.pts = [last || [x, y], [x, y]];
+      m.moved = performance.now();
       const inSub = m.open >= 0 && hit(box(m.sub), x, y);
       const inRoot = !inSub && hit(box(m.root), x, y);
       const row = inRoot ? m.rows.findIndex((el) => y >= m.root.offsetTop + el.offsetTop - 1 && y < m.root.offsetTop + el.offsetTop + el.offsetHeight + 1) : -1;
@@ -292,10 +291,11 @@
       const ripple = list.i && d && d.gap !== null && d.gap !== d.from && !still();
       others.forEach((id, j) => {
         const row = list.rows[id];
-        let to = slot(list.i || !d ? j : list.order.indexOf(id)), n = 0;
-        if (ripple) { n = j < d.gap ? d.gap - 1 - j : j - d.gap; to += (j < d.gap ? -1 : 1) * A * 0.7 ** n; }
+        let to = slot(list.i || !d ? j : list.order.indexOf(id));
+        const lean = ripple ? GuideRules.neighbourShift(j, d.gap, others.length, A) : null;
+        if (lean) to += lean.shiftPx;
         row.next = to;
-        row.at = now + (ripple || (list.i && d) ? 24 * n : 0);
+        row.at = now + (lean ? lean.delayMs : 0);
         row.node.classList.toggle("tn-over", Boolean(!list.i && d && d.gap !== null && list.order.indexOf(id) === d.gap));
       });
       const shown = Boolean(list.i && d && d.gap !== null && d.gap !== d.from);
@@ -400,7 +400,7 @@
     return () => loop.stop();
   }
 
-  add(["cascade-menu","级联菜单","polish","让级联菜单的子菜单稳住，斜着移过去不会换掉","给文件菜单的级联菜单加安全三角区和延迟，子菜单别一滑就换。","指到哪行就立刻展开哪行，斜着移向子菜单时被中间的行换掉。","指针朝子菜单移动时落在安全三角区内，路过的行不高亮也不展开。","自动演示","级联菜单 子菜单 安全三角区 延迟 cascade menu safe triangle submenu hover kubai 002","子菜单在右边，人会走斜线过去，路上必然压到别的行。右边用三个时间加一个三角形挡住误触：悬停 220 毫秒才展开，指针离开后 360 毫秒才关，从上一个指针位置到子菜单近边两角围成的三角形内，路过的行不高亮；停在三角形里超过 1200 毫秒仍会切换，所以不会卡住。子菜单从父行一侧弹出，360 毫秒，略微过冲。这个小演示的根菜单一直开着，没有做根菜单的开合、向左翻转、拖拽悬停 420 毫秒和 popover 顶层。"], cascadeMenu);
+  add(["cascade-menu","级联菜单","polish","让级联菜单的子菜单稳住，斜着移过去不会换掉","给文件菜单的级联菜单加安全三角区和延迟，子菜单别一滑就换。","指到哪行就立刻展开哪行，斜着移向子菜单时被中间的行换掉。","指针朝子菜单移动时落在安全区内，路过的行不高亮也不展开；停住就换。","自动演示","级联菜单 子菜单 安全三角区 延迟 cascade menu safe triangle submenu hover kubai 002","子菜单在右边，人会走斜线过去，路上必然压到别的行。右边用三个时间加一个三角形挡住误触：悬停 220 毫秒才展开，指针离开后 360 毫秒才关，从上一个指针位置到子菜单近边两角围成的三角形内，路过的行不高亮；停在三角形里超过 1200 毫秒仍会切换，所以不会卡住。子菜单从父行一侧弹出，360 毫秒，略微过冲。这个小演示的根菜单一直开着，没有做根菜单的开合、向左翻转、拖拽悬停 420 毫秒和 popover 顶层。"], cascadeMenu);
   add(["drag-ripple","拖拽避让","gestures","拖拽排序时让两侧的行像水波一样避让","给待办列表做拖拽排序，落点两侧的行带避让动效。","拖起的行盖住落点，其余行不动，松手后直接跳到新顺序。","拖起的行缩到九成并让到一边，落点画一条细线，两侧的行按距离依次让开。","自动演示","拖拽排序 避让动效 波纹 落点线 弹簧 drag to reorder ripple sortable kubai 005","拖动时最需要看清的是落点，所以拖起的行缩到 90% 并让到一边，落点处只画一条文字色 15% 的细线。线两侧第 n 行移动 8 × 0.7ⁿ 像素，并晚 24 × n 毫秒起步，近的先动、动得多，推力像水波一样传开；松手后每一行用弹簧落位，约 0.25 秒停稳。按 Esc 或拖出列表会取消并弹回。这个小演示只做了竖向列表，没有做横向图标栏。"], dragRipple);
 
   // 006. Layer n (0 the cover, 1..N the pages) turns angle(n) = A * 0.7^n about the left hinge and starts
@@ -474,8 +474,9 @@
         book.open = open;
         book.o.to = open ? 1 : 0;
         book.layers.forEach((layer, n) => {
-          layer.next = open && !flat ? A * 0.7 ** n : 0;
-          layer.at = now + 28 * (open ? n : N - n);
+          const turn = GuideRules.stagger(n, { kind: "book", intensity: A, pages: N, closing: !open });
+          layer.next = open && !flat ? turn.angleDeg : 0;
+          layer.at = now + turn.delayMs;
         });
       });
       stages[0].querySelectorAll(".tn-book").forEach((el) => el.classList.toggle("tn-up", pinned));
@@ -933,7 +934,7 @@
       tune.output.textContent = Number(value[kind]).toFixed(2);
     }
     // Container first, content after: children start 25 ms later, 30 ms apart, eight at most.
-    const follow = (el, shift) => [...el.children].forEach((kid, n) => kid.animate([{ opacity: 0, transform: shift }, { opacity: 1, transform: "none" }], timing(260, "cubic-bezier(.22,1,.36,1)", 25 + 30 * Math.min(n, 8))));
+    const follow = (el, shift) => [...el.children].forEach((kid, n) => kid.animate([{ opacity: 0, transform: shift }, { opacity: 1, transform: "none" }], timing(260, "cubic-bezier(.22,1,.36,1)", 25 + GuideRules.stagger(n, { kind: "list" }).delayMs)));
     function open(v, kind, k = 1, at) {
       if (v.kind) shut(v);
       const el = v.pops[kind], S = Number(value[kind]);

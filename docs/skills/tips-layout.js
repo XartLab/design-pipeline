@@ -322,24 +322,28 @@
         later(130, () => pop.remove());
       }));
     }
-    function placeMenu(win, pop, at, space) {
+    // Both placements are the tool's own rules (GuideRules); this only applies the rect they return.
+    function placeMenu(win, pop, at) {
       pop.style.maxHeight = "";
-      const high = pop.offsetHeight, wide = pop.offsetWidth, start = Math.max(space.top, at.bottom + GAP);
-      const below = space.bottom - start, above = at.top - GAP - space.top, up = high > below && above > below;
-      const cap = Math.max(52, Math.min(high, up ? above : below)), left = clamp(at.left, space.left, space.right - wide);
-      pop.style.cssText = `left:${left}px;top:${up ? at.top - GAP - cap : start}px;max-height:${cap}px`;
-      return (up ? "向上翻" : "向下") + (Math.abs(left - at.left) > 1 ? " · 平移" : "") + (cap < high ? " · 限高 " + Math.round(cap) : "");
+      const foot = part(win, "foot");
+      // Flip, then shift, then limit the height, inside the window less the header, the bottom bar and the margin.
+      const put = GuideRules.placeOverlay({ x: at.left, y: at.top, width: at.width, height: at.height }, { width: pop.offsetWidth, height: pop.offsetHeight },
+        { width: win.clientWidth, height: foot.offsetTop + foot.offsetHeight }, { stickyTop: part(win, "head").offsetHeight, stickyBottom: foot.offsetHeight, gap: GAP, edge: PAD });
+      if (!put.rect) return "放不下";
+      pop.style.cssText = `left:${put.rect.x}px;top:${put.rect.y}px;max-height:${put.rect.height}px`;
+      return (put.side === "top" ? "向上翻" : "向下") + (put.steps.shifted ? " · 平移" : "") + (put.steps.limited ? " · 限高 " + Math.round(put.rect.height) : "");
     }
     function placeTip(win, pop, at, space) {
       const wide = pop.offsetWidth, high = pop.offsetHeight, x = (at.left + at.right) / 2, y = (at.top + at.bottom) / 2;
-      const where = at.top - space.top >= high + GAP ? "top" : space.bottom - at.bottom >= high + GAP ? "bottom" : space.right - at.right >= wide + GAP ? "right" : "left";
-      const flat = where === "top" || where === "bottom";
-      const left = flat ? clamp(x - wide / 2, space.left, space.right - wide) : where === "right" ? at.right + GAP : at.left - GAP - wide;
-      const top = flat ? (where === "top" ? at.top - GAP - high : at.bottom + GAP) : clamp(y - high / 2, space.top, space.bottom - high);
+      // One of eight placements inside the room; the last one is kept until the preferred side has 24 px to spare.
+      const put = GuideRules.placeTooltip({ x: at.left - space.left, y: at.top - space.top, width: at.right - at.left, height: at.bottom - at.top }, { width: wide, height: high },
+        { width: space.right - space.left, height: space.bottom - space.top }, { gap: GAP, hysteresis: 24, preferred: "top", previous: pop.dataset.place, edge: 0 });
+      if (!put.rect) return "放不下";
+      const left = put.rect.x + space.left, top = put.rect.y + space.top;
       pop.style.cssText = `left:${left}px;top:${top}px;--ax:${clamp(x - left, 10, wide - 10)}px;--ay:${clamp(y - top, 10, high - 10)}px`;
-      pop.dataset.side = where;
-      const lean = flat ? (x - wide / 2 < space.left ? "靠左" : x + wide / 2 > space.right ? "靠右" : "居中") : y - high / 2 < space.top ? "靠上" : y + high / 2 > space.bottom ? "靠下" : "居中";
-      return { top: "上方", bottom: "下方", left: "左侧", right: "右侧" }[where] + " · " + lean;
+      pop.dataset.place = put.placement;
+      pop.dataset.side = put.placement.split("-")[0];
+      return put.placement.split("-").map((part) => ({ top: "上方", bottom: "下方", left: "左侧", right: "右侧" })[part]).join("") + (put.shifted ? " · 平移" : "");
     }
     function place() {
       wins.forEach((win, i) => {
@@ -351,7 +355,7 @@
           pop.toggleAttribute("data-below", text.scrollTop + text.clientHeight < text.scrollHeight - 1);
           readings[i].textContent = i ? (text.scrollHeight > text.clientHeight ? "标题和按钮不动，中间滚动" : "整个放得下") : over > 0 ? "超出窗口 " + px(over) : "整个放得下";
         } else if (i) {
-          readings[i].textContent = kind === "menu" ? placeMenu(win, pop, box(win, anchor(win)), space) : placeTip(win, pop, chipBox(win), space);
+          readings[i].textContent = kind === "menu" ? placeMenu(win, pop, box(win, anchor(win))) : placeTip(win, pop, chipBox(win), space);
         } else {
           // A is never measured for placement; this only reports how much of it the reader cannot see.
           const seen = kind === "menu" && target[0] === "head" ? { left: 0, top: 0, right: win.clientWidth, bottom: part(win, "foot").offsetTop } : box(win, part(win, "body"));
