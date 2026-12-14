@@ -248,6 +248,8 @@ html:has(.pal[open]){overflow:hidden}
 <script src="./comparisons.js?v=4"></script>
 <script src="./frontend.js?v=4"></script>
 <script src="./requests.generated.js?v=4"></script>
+<script src="./tips.generated.js?v=4"></script>
+<script src="./tippages.js?v=4"></script>
 <script src="./commands.js?v=4"></script>
 <script>
 const I={
@@ -446,7 +448,7 @@ function renderSide(cur) {
   const nav = (hash, title, active) => `<a href="#${hash}"${active ? ' class="on" aria-current="page"' : ''}>${title}</a>`;
   const routes = cur === "routes" || Object.hasOwn(byId, cur) || cur.startsWith("wf:");
   let h = '<div class="k">开始</div>' + nav("", "技能概览", cur === "home") +
-    nav("commands", "命令索引", cur === "commands") + nav("routes", "项目路线与工作流", cur === "routes");
+    nav("commands", "命令索引", cur === "commands") + nav("tips", "Vibe Design Tips", cur === "tips") + nav("routes", "项目路线与工作流", cur === "routes");
   if (routes) {
     h += '<div class="k">工作流</div>' + Object.entries(WF).map(([key,w]) => nav("flow-" + key, w.name, cur === "wf:" + key)).join("");
     for (const group of GROUPS) h += `<div class="k">${group.name}</div>` +
@@ -515,7 +517,10 @@ function route(event) {
   }
   let cur = "home";
   Frontend.stop();
-  if (CommandGuide.has(h)) {
+  if (TipPages.has(h)) {
+    cur = "tips";
+    TipPages.render(view, h, esc);
+  } else if (CommandGuide.has(h)) {
     cur = h;
     CommandGuide.render(view, h, esc);
   } else if (Object.hasOwn(byId,h)) {

@@ -18,9 +18,10 @@
 - [x] 3.2 Where the companion is installed, every named tip file exists
 - [ ] 3.3 Blind run: one request per category with and without the route, on a product-like page
 
-## 4. Show a tip on the guide
+## 4. A page per tip on the guide
 
-- [x] 4.1 Live before/after comparisons built from the tips' own values: 010 liquid glass (`surfaces`), 013 shockwave glow (`effects`), 030 streaming text (`motion`), each with one control the reader can move
-- [x] 4.2 `effects` takes focused edits, so its comparison can be requested
-- [x] 4.3 Browser test: each comparison answers its control and settles
-- [ ] 4.4 Comparisons for the remaining tips that have no counterpart on the guide (014 card delete, 018 holo card, 021 ring cards, 027 elastic entrances, 005 drag to reorder)
+- [x] 4.1 Tips section: index of all 32, one page each with the comparison, the prompt and the request
+- [x] 4.2 `scripts/build-tip-pages.cjs`: names and headings committed, full text into a git-ignored local file
+- [x] 4.3 Comparisons register themselves (`GuideTips.add`), play in a loop, pause while the reader uses them, and follow the page's motion switch
+- [ ] 4.4 A comparison for every tip, built from its own values (30 tips, 2 notes)
+- [x] 4.5 Browser tests: every tip has a page whose title and request route to it; autoplay, controls and the motion switch

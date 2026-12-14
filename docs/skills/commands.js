@@ -169,7 +169,7 @@ const CommandGuide = (() => {
     const source = requests.find(([, , basis]) => basis === "public")?.[0];
     return {
       ...row, group: group.label, requests, source,
-      demos: Frontend.examples.filter(item => item.command === row.name),
+      demos: Frontend.examples.filter(item => item.command === row.name && !TipPages.byId.has(item.id)),
       href: "#skills/" + (source || row.name),
       invoke: "/design-pipeline:" + row.name,
     };
@@ -346,7 +346,7 @@ const CommandGuide = (() => {
           <section class="requests"><h2>可以这样说</h2>
             ${item.requests.map(([id, query, basis, tip]) =>
               `<div class="cm-action" data-topic="${esc(id)}"><span><small>${levels.get(basis)}</small>${esc(query)}</span>
-              ${basis === "companion" && !tip.startsWith("notes/") ? `<a href="https://vibedesign.tips/${esc(tip)}/" target="_blank" rel="noreferrer">看演示 ↗</a>` : ""}
+              ${basis === "companion" ? `<a href="#frontend/${esc(tip.replace(/^\d{3}-|^notes\//, ""))}">效果与提示词 →</a>` : ""}
               <button data-copy="${item.invoke} ${esc(query)}" aria-label="复制完整指令">复制指令</button>
               <button data-copy="${esc(query)}" aria-label="仅复制需求">复制需求</button></div>`).join("")}
           </section>

@@ -4,20 +4,6 @@
 
 Use one heading for a requested audit, specification or broader deliverable. Keep reviews read-only unless the user asks for edits.
 
-## effects
-
-Deliver: The chosen catalog effects with parameters, the target runtime or stack, and each effect's level; anything that would be baked in a live component is raised before build.
-
-Report measured checks and judgment separately; a passing check is not visual acceptance.
-
-Steps:
-
-1. Read only `designer-pipeline skill --reference effect-catalog --list` and, for compositions, `--reference layer-scene-contract --list`.
-2. Choose effects by what they must say on screen, from `effect-catalog.json`; when a reference names a tool's effect ("AE Glow", "Resolve Halation"), find its catalog id in `translations`.
-3. Run `node <skill-root>/scripts/effect-runtime.cjs --effects <ids> --runtimes <runtime or stack such as rive-runtime+wgpu>` and report the level of each effect.
-4. Record the effects with their parameters, the runtime and the levels in the change's motion.md. An effect that resolves to bake in a live, data-bound component goes to the user: drop it, change the stack, or accept the frozen version.
-5. For a component whose states follow data or input, write its interaction contract (`designer-pipeline skill --reference interaction-state-contract --list`) with each transition's effects, and run `node <skill-root>/scripts/check-component-states.cjs --matrix <matrix>`: it reports each transition's effect level and blocks an effect that bakes on a data-driven state.
-
 ## build
 
 Deliver: The change, plus measured checks reported separately from the owner's visual acceptance.
@@ -156,20 +142,6 @@ Steps:
 4. Implement: an empty live region in the page at load with `role="status"` (`alert` only for an error that must interrupt), no focus taken, a timer that pauses on hover, focus and a hidden document and resumes with the time left, swipe dismissal per `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull`, a named close button of at least 24 px, and enter and exit from the project tokens with an opacity-only reduced-motion form.
 5. Measure with a probe: `audit.overlay-room` (`declare.overlays` with the trigger, the toast selector, `action: "click"`, the sticky bars), `audit.target-size`, `audit.reduced-motion`, `audit.motion-properties` through `designer-pipeline verify interaction --probe interaction.json`; then `designer-pipeline verify interrupt --url <page> --selector <trigger>` and `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-toast` for the enter and exit curve.
 6. Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks.
-
-## foundations
-
-Deliver: A scorecard of five fundamentals (hierarchy, alignment, rhythm, contrast, density): per fundamental the measured findings with their values, then one judged line; it ends in one fix list, measured fixes first.
-
-Report measured checks and judgment separately; a passing check is not visual acceptance.
-
-Steps:
-
-1. Run `designer-pipeline verify interaction --page <page.html>`. Contrast (`audit.text-contrast`, `audit.state-contrast`), heading order (`audit.heading-levels`) and the type floor need no declaration. Then add to the written `interaction.<page>.json`: `declare.alignGroups` (items that should share an edge), `declare.stacks` and `declare.scales` for `gap` and `padding` (the project's spacing tokens, or a `references/scales.json` preset the owner names) and `declare.primaryZones` (one main action per zone); run it again with `--probe interaction.<page>.json`.
-2. Run `designer-pipeline composition capture --url <page> --output .design-pipeline/foundations`, then `designer-pipeline verify composition --image .design-pipeline/foundations/screenshot.png --elements .design-pipeline/foundations/elements.json --profile ui`. Its `flat-hierarchy`, `no-focal-point`, `off-balance`, `alignment-near-miss`, `clutter` and `type-scale-sprawl` warnings are measured prompts, not verdicts.
-3. Judge what no check reads with `designer-pipeline skill --reference design-review-dimensions --section dimensions` (hierarchy, craft, function) and, for density, `--reference craft-density-and-review-loop --section 2-craft-density`. Label each such line judged.
-4. Report the scorecard: per fundamental the measured values (ratios, px, counts) and the judged line, then the fix list. A passing check is not visual acceptance.
-5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 ## type
 
@@ -312,17 +284,3 @@ Steps:
 4. Judge the rest and mark it judgment: read `designer-pipeline skill --reference plain-language --section interface-copy` and put the consequence or action first, keep scope and limits, and check the copy fits the product (`content-specificity`). Names, prices and facts come from `brand-facts` or the owner, never from you.
 5. Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after.
 6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
-
-## structure
-
-Deliver: Two or three structures for one task with the same data and rules: first action, path to done, likely mistake and recovery for each; which are ruled out and why; a recommendation labelled as prediction or observation.
-
-Judged job: say which findings are judgment; nothing here is measured.
-
-Steps:
-
-1. Read `designer-pipeline skill --reference ui-structure --section structure`. Fix the task, the data, the permissions and the submit rules in writing before drawing anything.
-2. Give each candidate a different organising principle (act in the row, review exceptions first, select then act). A renamed button or a new palette is the same candidate; replace it.
-3. For each: first action, path to completion, the likely mistake and how the person recovers. Rule out any that can hit the wrong object, exceed a permission, submit twice, lose input or hide a needed control.
-4. Compare the rest by recovery, then steps and reading load, then what it costs to build from existing components. Step counts without people trying it are a prediction; say so.
-5. Stop and let the owner pick. To show them side by side use the direction preview: `designer-pipeline skill --reference direction-preview --section preview-surface`.

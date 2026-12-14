@@ -27,16 +27,35 @@ check list. The package SHALL NOT contain the tip's text.
 - **WHEN** a companion practice has no `tip`, or its action does not name that tip's file
 - **THEN** the command catalog fails to load
 
-### Requirement: The guide shows a companion tip as a live comparison
+### Requirement: The guide gives every companion tip a page
 
-The command guide SHALL be able to show a companion practice as a before/after comparison on its command's page. The comparison SHALL be built from the values the tip states, SHALL offer at least one control that changes the result in place, SHALL route its title and its request to that companion practice, and SHALL say in its explanation which part of the tip it leaves out.
+The command guide SHALL have a Vibe Design Tips section with one page per companion practice. A page SHALL show a before/after comparison built from the values the tip states, then the tip's prompt, then the request that routes to it. The comparison's title and request SHALL route to that companion practice, and its explanation SHALL say which part of the tip it leaves out.
 
-#### Scenario: Opening a comparison
+#### Scenario: Opening a tip
 
-- **WHEN** a reader opens the liquid glass, shockwave glow or streaming text comparison
-- **THEN** both sides render the same content, the improved side follows the tip, and its control (tint, palette or speed) changes the improved side without a reload
+- **WHEN** a reader opens a tip's page
+- **THEN** the comparison, the prompt or its headings, and the request are shown in that order
 
-#### Scenario: A comparison finishes
+#### Scenario: The full text is not installed
 
-- **WHEN** an animated comparison has run
-- **THEN** it leaves no running frame loop and no transient style on the page
+- **WHEN** the git-ignored prompt file written by `scripts/build-tip-pages.cjs` is absent
+- **THEN** the page shows the tip's section headings and where the text is installed, and no tip text is read from the repository
+
+### Requirement: A tip comparison plays by itself
+
+A tip comparison SHALL start without a click and repeat while it is on screen and the reader is not using it. It SHALL offer at least one control that changes the result in place, and SHALL stop moving by itself when the reader turns motion off on the page.
+
+#### Scenario: The reader takes over
+
+- **WHEN** the reader moves a control or uses the comparison
+- **THEN** the loop waits until they have been idle for a few seconds
+
+#### Scenario: Motion turned off
+
+- **WHEN** the reader turns motion off on a tip page
+- **THEN** nothing on the comparison moves by itself, each effect shows its reduced form, and the choice holds on the next page
+
+#### Scenario: A comparison finishes or is left
+
+- **WHEN** an animated comparison has settled, or the reader leaves its page
+- **THEN** it requests no further animation frames

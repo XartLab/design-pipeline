@@ -114,7 +114,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 31);
+  assert.equal(all.size, 28);
   assert.equal(sources.size, originals.length);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
@@ -826,7 +826,7 @@ test("the guide exposes every installed command, request and linked demo through
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 31);
+  assert.equal(seen.size, 28);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;
@@ -862,41 +862,85 @@ test("the guide exposes every installed command, request and linked demo through
   assert.equal(page.url(), guide + "#commands/touch");
 });
 
-test("companion tip comparisons change with their own control and settle", async (t) => {
+test("every Vibe Design Tip has a page with its comparison, its prompt and a request that routes to it", async (t) => {
   const page = await openGuide(t);
   if (!page) return;
+  const catalog = loadCommandCatalog();
+  const companions = Object.values(catalog.routes).flatMap((route) => route.practices.filter((item) => item.basis === "companion"));
+  await page.evaluate(() => { location.hash = "#tips"; });
+  await page.waitForSelector(".tip-grid");
+  const links = await page.$$eval(".tip-grid a", (nodes) => nodes.map((a) => a.hash.slice("#frontend/".length)));
+  assert.deepEqual([...links].sort(), companions.map((item) => item.id.slice("kubai-".length)).sort());
+  assert.equal(await page.$$eval(".tip-grid em", (nodes) => nodes.length), 0, "a tip has no comparison yet");
+  for (const id of links) {
+    await go(page, id);
+    const practice = companions.find((item) => item.id === "kubai-" + id);
+    const [invoke, request, title, outline] = await page.evaluate(() => [
+      document.querySelector(".ab-request code").textContent,
+      document.querySelector(".ab-request button").dataset.copy,
+      document.querySelector("#ab-title").textContent,
+      document.querySelectorAll(".tip-outline li, .tip-prompt-text").length,
+    ]);
+    assert.ok(outline, id + " shows neither its prompt nor its headings");
+    for (const query of [request, title, request.slice(invoke.length).trim()]) {
+      const routed = routeCommand({ catalog, query });
+      assert.equal(routed.invoke, invoke, query);
+      assert.equal(routed.practice?.id, practice.id, query);
+    }
+    assert.equal(await page.$$eval(".ab-stage", (stages) => stages.filter((s) => s.childElementCount).length), 2, id);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, id);
+    assert.equal(
+      await page.$$eval(".ab-half", (halves) =>
+        halves.every((half) => {
+          const rect = (selector) => half.querySelector(selector).getBoundingClientRect();
+          const preview = rect(".ab-stage > :first-child");
+          return preview.top >= rect(".ab-label").bottom && preview.bottom <= rect(".ab-caption").top;
+        })
+      ),
+      true,
+      `${id} must leave its labels and captions clear`
+    );
+  }
+});
+
+test("a tip comparison plays by itself, answers its controls and stays still when motion is off", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  const wall = () => page.$eval(".ab-half:last-child .tip-wall", (node) => node.dataset.wall);
 
   await go(page, "liquid-glass");
-  const glass = () =>
-    page.$eval(".ab-half:last-child .tip-wall", (wall) => {
-      const style = getComputedStyle(wall.querySelector(".tip-glass"));
-      return [wall.dataset.ink, style.backgroundColor, style.color];
-    });
-  const bright = await glass();
-  assert.equal(bright[0], "dark");
+  assert.equal(await wall(), "0");
+  await page.waitForFunction(() => document.querySelector(".ab-half:last-child .tip-wall").dataset.wall === "1", { timeout: 6000 });
   await page.$eval(".tip-tune input", (input) => {
     input.value = "0";
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".tip-glass")).backgroundColor.endsWith(", 0)") || getComputedStyle(document.querySelector(".tip-glass")).backgroundColor === "rgba(0, 0, 0, 0)");
-  await trigger(page);
-  await trigger(page);
-  await page.waitForFunction((ink) => getComputedStyle(document.querySelector(".tip-glass")).color !== ink, {}, bright[2]);
-  assert.equal((await glass())[0], "light");
-  assert.match((await readings(page))[1], /^浅色字/);
+  await page.waitForFunction(() => /, 0\)$/.test(getComputedStyle(document.querySelector(".tip-glass")).backgroundColor));
+  assert.equal(await page.$eval(".ab-half:last-child .tip-wall", (node) => node.dataset.ink), "light");
+  await page.click(".tip-motion");
+  await page.waitForSelector(".ab-card.tip-still");
+  const before = await wall();
+  await new Promise((done) => setTimeout(done, 3600));
+  assert.equal(await wall(), before, "nothing may move by itself with motion off");
+  await page.click(".tip-motion");
+  await page.waitForSelector(".ab-card:not(.tip-still)");
 
-  await go(page, "shockwave");
+  await go(page, "shockwave-glow");
   await page.select(".tip-tune select", "frost");
   await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background.includes("radial-gradient"));
   assert.equal(await page.$eval(".tip-halo", (halo) => halo.style.background), "");
   assert.match((await readings(page))[1], /霜$/);
-  await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background === "", { timeout: 5000 });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".tip-halo")[1].style.background === "" && !document.querySelector(".tip-wave [style*=translate]"),
+    { timeout: 5000 }
+  );
 
-  await go(page, "streaming");
+  await go(page, "streaming-text");
+  await page.select(".tip-tune select", "decode");
   await page.waitForFunction(
     () => {
       const [raw, paced] = [...document.querySelectorAll(".tip-answer")].map((node) => node.textContent);
-      return raw.length > 90 && raw === paced && !document.querySelector(".tip-blur-in");
+      return raw.length > 90 && raw === paced && !document.querySelector(".tip-answer [data-s], .tip-answer [class]");
     },
     { timeout: 15000 }
   );
