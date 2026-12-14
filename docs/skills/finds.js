@@ -3,6 +3,7 @@
 (() => {
   "use strict";
   const { add, slider, side, still } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
 
   // name, size in GB, colour, note shown while the row is pointed at
   const parts = [

@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const { add, slider, choice, side, still, dark } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;

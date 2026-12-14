@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const { add, slider, choice, side, still } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mix = (a, b, t) => a + (b - a) * t;
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -871,7 +872,7 @@
       if (kind !== pick.value || !stages[1].childElementCount) { pick.value = kind; build(); }
       to(0);
       began = still() ? -1 : performance.now();
-      live.textContent = kinds[kind][0] + (still() ? "：动效已关，请自己滚动或拖动滑块" : "：两侧一起从头滚到底，也可以自己滚");
+      live.textContent = kinds[kind][0] + (still() ? "：已暂停，可以自己滚动" : "：两侧一起从头滚到底，也可以自己滚");
       auto.kick();
     }
     stages.forEach((stage) => ["wheel", "pointerdown", "keydown", "touchstart"].forEach((type) => on(stage, type, () => { began = -1; }, { passive: true })));
@@ -1106,6 +1107,6 @@
     return () => clearTimeout(timer);
   }
 
-  add(["elastic-entrances","弹性入场","motion","给菜单、面板和预览做弹性入场","订单页的菜单、搜索面板和预览都是居中淡入，改成弹性入场。","三种浮层都从自己的中心淡入并放大，背后的页面不动。","菜单从按钮一角压扁着弹出，面板用弹簧落位，预览从点击处长出，页面后退并变模糊。","下一种","弹性入场 弹簧动画 错开动画 入场 回弹 菜单 面板 预览 elastic entrance spring stagger kubai 027","入场不只是淡入：位移、形变、透明度一起走，周围的东西也跟着动。菜单从按钮一角出发，沿展开方向压到 0.86，360 毫秒里过冲约 6.6%，透明度 170 毫秒就到位；居中面板用阻尼比 0.68 的弹簧，180 毫秒落位；预览从点击的那一点以 0.78 长出，背后的页面退到 0.95 并模糊 4 像素。容器先到，里面的内容晚 25 毫秒、每项隔 30 毫秒跟上。越大的东西弹得越少，离场一律 150 毫秒 ease-in、不回弹。这个小演示做了十种预设里的三种，没有做子菜单、浮动工具栏、提示、手风琴、列表、通知和页面切换，调节面板也只留了每种的一个主参数。"], elasticEntrances);
+  add(["elastic-entrances","弹性入场","motion","给菜单、面板和预览做弹性入场","订单页的菜单、搜索面板和预览都是居中淡入，改成弹性入场。","三种浮层都从自己的中心淡入并放大，背后的页面不动。","菜单从按钮一角压扁着弹出，面板用弹簧落位，预览从点击处长出，页面后退并变模糊。","下一种","弹性入场 弹簧动画 错开动画 入场 回弹 菜单 面板 预览 elastic entrance spring stagger kubai 027","入场不只是淡入：位移、形变、透明度一起走，周围的东西也跟着动。菜单从按钮一角出发，沿展开方向压到 0.86，360 毫秒里过冲约 6.6%，透明度 170 毫秒就到位；居中面板用阻尼比 0.68 的弹簧，180 毫秒落位；预览从点击的那一点以 0.78 长出，背后的页面退到 0.95 并模糊 4 像素。容器先到，里面的内容晚 25 毫秒、每项隔 30 毫秒跟上。越大的东西弹得越少，离场一律 150 毫秒 ease-in、不回弹。这个小演示做了十种预设里的三种，没有做子菜单、浮动工具栏、提示、手风琴、列表、通知和页面切换。"], elasticEntrances);
   add(["popover-origin","弹出层锚点","motion","修正弹出层锚点，让浮层从按钮那一角长出来","客户列表的筛选浮层像凭空冒出来，帮我修一下弹出层锚点。","菜单以自己的中心为原点缩放，看起来和按钮没有关系。","原点放在菜单贴着按钮的那个角；翻到上方或跟着指针时，原点一起换。","下一个位置","弹出层锚点 下拉菜单锚点 从触发处展开 transform-origin 原点 右键菜单 popover origin dropdown kubai","两边的时长、曲线和缩放完全一样，只差一个 transform-origin。按钮下方的菜单从贴着按钮的上角长出，放不下翻到上方时原点换到下角，右键菜单从指针处长出，关闭时缩回同一个点。原文的默认值是 0.96 到 1、打开 150 毫秒 ease-out、关闭 100 毫秒，这个幅度下差别很细，可以把起始缩放拉小或开慢放来看；圆点标出的是当前原点。这个小演示没有做子菜单从父项一侧展开，也没有做居中覆盖触发器时才用中心的情形。"], popoverOrigin);
 })();

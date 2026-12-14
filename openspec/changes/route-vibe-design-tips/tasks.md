@@ -30,3 +30,4 @@
 - [x] 4.8 `scripts/fetch-tip-demos.cjs` copies each tip's own demo page to the machine (git-ignored); a tip page shows it above our comparison when it is there.
 - [x] 4.9 The guide loads the tool's rule functions as `GuideRules` (generated); 14 comparisons call them for inner radius, tilt, curvature, hover delays and safe zone, ripple, book fan, list stagger, overlay, feedback, wait and control choice, and menu and tooltip placement.
 - [x] 4.10 A tip page uses the skill page's template (when to use, what it changes, prompt folded, requests, notes column); the original demo and our comparison are two views of one card.
+- [x] 4.11 One bar on every tip comparison (重播, 暂停, 0.25× 慢放) driven by a shared clock; sliders, selects, extra buttons and the motion switch are gone, variants come with the replays.

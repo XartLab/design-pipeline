@@ -76,9 +76,6 @@
 .tp-note:hover .tp-note-x,.tp-note-x:focus-visible{opacity:1}
 .tp-clear{position:absolute;top:0;right:4px;transition:transform var(--ms) cubic-bezier(.32,.72,0,1)}
 @keyframes tp-turn{to{transform:rotate(1turn)}}
-.tip-still .tp-busy circle+circle{animation:none}
-.tip-still .tp-note{transition:opacity .15s}
-.tip-still .tp-clear{transition:none}
 
 /* 012 message bubbles: tip sizes times 0.46 (28px text on a 38px line becomes 13 on 18) */
 .tp-chat{position:relative;height:262px;display:flex;flex-direction:column;text-align:start}
@@ -148,8 +145,6 @@
 .tp-menu [data-menu=delete]{color:var(--ab-down)}
 @media (hover:hover){.tp-menu button:hover{background:var(--bg-2)}}
 @container (max-width:255px){.tp-msg{padding:0 10px}.tp-bub,.tp-flat{max-width:88%}.tp-menu button{padding:4px 3px;font-size:11px}.tp-msg .tp-dots+.tp-bub{left:10px;max-width:calc(88% - 18px)}}
-.tip-still .tp-w{animation-name:tp-w-fade;animation-duration:.15s;animation-delay:0s}
-.tip-still .tp-bub{transition:none;scale:none}
 
 /* 017 loading states */
 #frontend{--tp-band:rgb(255 255 255/.75)}
@@ -176,7 +171,6 @@
 .tp-sk-thin{height:9px}
 .tp-sk-dot{width:20px;height:20px;border-radius:50%}
 @keyframes tp-band{to{background-position:calc(var(--w,314px) - var(--x,0px)) 0,0 0}}
-.tip-still :is(.tp-sk,.tp-spinner){animation:none}
 @container (max-width:255px){.tp-row{padding:0 8px;gap:6px}.tp-row em{font-size:11px}.tp-ld .tp-toast{font-size:12px}}
 
 /* 020 choice controls */
@@ -205,7 +199,6 @@
 .tp-drop{top:40px;right:12px;flex-direction:column;min-width:112px}
 .tp-drop button{text-align:start;padding:6px 10px}
 @container (max-width:255px){.tp-set{padding:4px 8px;gap:6px;font-size:12px}.tp-seg button{padding:0 5px}.tp-radios{gap:5px}.tp-foot{padding:8px}.tp-view{padding:10px 8px}.tp-drop{right:6px}}
-.tip-still :is(.tp-switch,.tp-switch i){transition:none}
 
 /* 022 empty states */
 .tp-es{position:relative;text-align:start}
@@ -267,5 +260,4 @@
   background:var(--fg);clip-path:polygon(0 0,0 80%,26% 62%,44% 100%,62% 92%,45% 56%,78% 56%);filter:drop-shadow(0 1px 1px rgb(0 0 0/.4))}
 .tp-cursor.tp-live{opacity:1}
 @container (max-width:255px){.tp-tools{padding:6px;gap:1px}.tp-tool{width:26px}.tp-doc{padding:10px 8px 0;font-size:12px}.tp-file{padding:0 4px;font-size:11px}.tp-over[data-kind=preview]{left:44%;right:4px;padding:7px}}
-.tip-still .tp-over{transition:none}
 .tp-cc .ab-bar{min-height:50px}

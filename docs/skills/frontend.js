@@ -49,7 +49,7 @@ const Frontend = (() => {
   }
   function show(root, item, esc) {
     stop();
-    const motion = animated.has(item.id);
+    const motion = animated.has(item.id) || GuideTips.period.has(item.id);
     root.innerHTML = `
       <section class="ab-card" data-example="${item.id}" aria-labelledby="ab-title">
         <h3 id="ab-title" class="visually-hidden">${item.title}</h3>

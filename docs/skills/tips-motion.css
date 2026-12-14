@@ -258,5 +258,3 @@
 }
 
 /* Motion switched off on the page: transitions that would move things are dropped. */
-.tip-still :is(.tn-flap,.tn-flat .tn-cover,.tn-pill){transition:none}
-.tip-still .tn-flat:is(:hover,:focus-visible,.tn-up) .tn-cover{transform:none}

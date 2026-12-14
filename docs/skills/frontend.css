@@ -287,10 +287,6 @@ button.ab-quote:focus-visible{outline-offset:-1px}
 }
 
 /* Vibe Design Tips comparisons (tips.js). */
-.tip-tune{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--sans);color:var(--fg-2)}
-.tip-tune input{width:104px;accent-color:var(--glow)}
-.tip-tune output{min-width:52px;font-variant-numeric:tabular-nums;color:var(--fg)}
-.tip-tune select{border:1px solid var(--line-2);background:var(--bg-2);color:var(--fg);border-radius:7px;min-height:30px;padding:2px 8px;font:inherit}
 .tip-wall{--tint:1;--density:.5;width:min(100%,314px);height:196px;border-radius:13px;display:grid;place-items:center;overflow:hidden;position:relative;isolation:isolate}
 .tip-wall::before{content:"";position:absolute;inset:0;z-index:-1;transition:opacity .4s}
 .tip-wall[data-wall="0"]::before{background:radial-gradient(60% 70% at 22% 24%,#ffe9a8,transparent 70%),radial-gradient(70% 80% at 84% 18%,#9fd8ff,transparent 72%),radial-gradient(90% 70% at 60% 100%,#ffb489,transparent 70%),#cfe9ff}
@@ -332,7 +328,6 @@ button.ab-quote:focus-visible{outline-offset:-1px}
 .tip-answer{margin:0;padding:10px 12px 14px;min-height:8.4em;text-align:start;line-height:1.62;font-size:13.5px}
 .tip-blur-in{animation:tip-blur-in .4s cubic-bezier(0,0,.2,1) both}
 @keyframes tip-blur-in{0%{opacity:0;filter:blur(.09em)}60%{filter:blur(0)}to{opacity:1;filter:none}}
-.tip-still :is(.tip-flash,.tip-dip,.tip-blur-in){animation:none}
 .tip-lens{position:absolute;width:0;height:0;overflow:hidden}
 .tip-wave>.ab-bar,.tip-wave>.ab-line,.tip-wave>.tip-ask{will-change:auto}
 @property --tip-angle{syntax:"<angle>";inherits:false;initial-value:-60deg}
@@ -355,8 +350,6 @@ button.ab-quote:focus-visible{outline-offset:-1px}
 @keyframes tip-rise{0%{opacity:0;translate:0 .13em;filter:blur(.06em)}to{opacity:1;translate:0 0;filter:none}}
 .tip-decode{position:relative;color:transparent}
 .tip-decode::after{content:attr(data-s);position:absolute;left:50%;top:0;translate:-50% 0;color:var(--c);opacity:var(--o);white-space:nowrap}
-.tip-still :is(.tip-dip::after,.tip-think,.tip-spin,.tip-rise){animation:none}.tip-still .tip-dip::after{animation:none}.tip-still .tip-think{color:var(--fg-2);background:none}
-.tip-motion{margin-inline-start:auto}
 /* Tip pages (tippages.js). */
 .tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .tip-grid a{display:grid;gap:3px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);text-decoration:none;transition:border-color .15s}

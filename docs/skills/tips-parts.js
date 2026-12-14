@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const { add, slider, choice, side, still, dark } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
 
   const make = (html) => {
     const holder = document.createElement("template");

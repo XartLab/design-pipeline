@@ -1,57 +1,126 @@
 // Comparisons built from Vibe Design Tips (kubai-design-tips). Each one registers its row and its
 // control together with GuideTips.add(row, control); the values are the tip's defaults, scaled to the stage.
+// Every one has the same bar as a skill page's example: 重播, 暂停, 0.25× 慢放. The files that build them
+// take requestAnimationFrame, setTimeout and performance from GuideTips.clock, so the bar holds or
+// stretches everything they do.
 // row = [id, label, command, title, prompt, before, after, action, keywords, why]
 const GuideTips = (() => {
   "use strict";
   const rows = [];
   const side = (i) => (i ? "B" : "A");
-  // These pages exist to show motion, so it plays unless the reader turns it off here; the choice is remembered.
-  const still = () => { try { return localStorage.getItem("guide-tip-motion") === "reduced"; } catch { return false; } };
   const dark = () => document.documentElement.classList.contains("dark");
 
+  // One clock for the comparison on screen. Its time runs at `rate` (1, 0.25, or 0 while paused); frames and
+  // timeouts asked of it are served from one real frame loop, which only runs while something is waiting.
+  // The card's CSS and Web Animations are held to the same rate.
+  const clock = (() => {
+    let rate = 1, virtual = 0, last = performance.now(), ids = 0, pump = 0, card = null;
+    const frames = new Map(), timers = new Map();
+    const now = () => { const t = performance.now(); virtual += (t - last) * rate; last = t; return virtual; };
+    const call = (fn, at) => { try { fn(at); } catch (error) { reportError(error); } };
+    const pace = () => { if (card) for (const a of card.getAnimations({ subtree: true })) if (a.playbackRate !== rate) a.playbackRate = rate; };
+    const wake = () => { if (!pump && rate && (frames.size || timers.size)) pump = requestAnimationFrame(step); };
+    function step() {
+      pump = 0;
+      const at = now(), batch = [...frames.values()], due = [...timers].filter(([, timer]) => timer.at <= at).sort((a, b) => a[1].at - b[1].at);
+      frames.clear();
+      for (const [key, timer] of due) if (timers.delete(key)) call(timer.fn, at);
+      for (const fn of batch) call(fn, at);
+      pace();
+      wake();
+    }
+    // A reader's own click or hover can start an animation between frames; it gets the rate on the next one.
+    let pacing = 0;
+    const soon = () => { if (rate !== 1 && !pacing) pacing = requestAnimationFrame(() => { pacing = 0; pace(); }); };
+    return {
+      performance: { now },
+      requestAnimationFrame(fn) { frames.set(++ids, fn); wake(); return ids; },
+      cancelAnimationFrame(key) { frames.delete(key); },
+      setTimeout(fn, ms = 0, ...args) { timers.set(++ids, { at: now() + Math.max(0, ms), fn: () => fn(...args) }); wake(); return ids; },
+      clearTimeout(key) { timers.delete(key); },
+      rate: () => rate,
+      set(next) { now(); rate = next; pace(); wake(); },
+      // A comparison takes the clock when it mounts and gives it back, emptied, when it leaves.
+      bind(node, on) {
+        card = node;
+        for (const type of ["pointerdown", "pointerup", "pointermove", "keydown", "click", "input", "transitionrun", "animationstart"]) on(node, type, soon, true);
+        return () => { frames.clear(); timers.clear(); cancelAnimationFrame(pump); cancelAnimationFrame(pacing); pump = pacing = 0; now(); rate = 1; pace(); card = null; };
+      },
+    };
+  })();
+  // Paused: whatever the reader does in the stage applies at once instead of starting a held animation.
+  const still = () => clock.rate() === 0;
+
+  // A parameter or a variant of a comparison. It is state, not a control: the bar is the same everywhere.
+  // A variant the comparison's own run does not change is stepped once per replay, so every one is shown.
+  let variants = [];
   function slider(live, label, min, max, step, value) {
     const wrap = document.createElement("label");
-    wrap.className = "tip-tune";
     wrap.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output></output>`;
-    live.before(wrap);
     return { input: wrap.querySelector("input"), output: wrap.querySelector("output") };
   }
   function choice(live, label, options) {
     const wrap = document.createElement("label");
-    wrap.className = "tip-tune";
     wrap.innerHTML = `<span>${label}</span><select>${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join("")}</select>`;
-    live.before(wrap);
-    return wrap.querySelector("select");
+    variants.push(wrap.querySelector("select"));
+    return variants.at(-1);
   }
 
-  // Every comparison plays by itself: while its card is on screen and the reader is not using it,
-  // the trigger is pressed again every `period` ms. With motion off, nothing moves until the reader asks.
-  const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // Every comparison plays by itself (the loop is in comparisons.js): 重播 again every `period` ms of the clock.
   const period = new Map();
   function add(row, control, ms = 4200) {
-    rows.push(row);
+    rows.push([...row.slice(0, 7), "重播", ...row.slice(8)]);
     period.set(row[0], ms);
     GuideControls[row[0]] = (context) => {
-      const { root, trigger, on, extra } = context;
-      const card = root.querySelector(".ab-card");
-      card.classList.toggle("tip-still", still());
-      const dispose = control(context);
-      const motion = extra(still() ? "动效：关" : "动效：开");
-      motion.classList.add("tip-motion");
-      motion.setAttribute("aria-pressed", String(!still()));
-      on(motion, "click", () => {
-        try { localStorage.setItem("guide-tip-motion", still() ? "full" : "reduced"); } catch {}
-        Frontend.show(root, Frontend.find("frontend/" + row[0]), escape);
+      const { root, trigger, on } = context;
+      const release = clock.bind(root.querySelector(".ab-card"), on);
+      const pause = root.querySelector(".ab-pause"), slow = root.querySelector(".ab-slow");
+      let speed = 1;
+      on(pause, "click", () => {
+        clock.set(clock.rate() ? 0 : speed);
+        pause.textContent = clock.rate() ? "暂停" : "继续";
       });
-      return dispose;
+      on(slow, "click", () => {
+        speed = speed === 1 ? 0.25 : 1;
+        slow.setAttribute("aria-pressed", String(speed !== 1));
+        slow.textContent = speed === 1 ? "0.25× 慢放" : "1× 正常";
+        if (clock.rate()) clock.set(speed);
+      });
+      // 重播 while paused starts time again: a replay nobody can see is no replay.
+      on(trigger, "click", () => { if (!clock.rate()) pause.click(); }, true);
+
+      variants = [];
+      const timers = new Set();
+      const later = (wait, fn) => { const timer = clock.setTimeout(() => { timers.delete(timer); fn(); }, wait); timers.add(timer); };
+      const cancelTasks = () => { timers.forEach(clock.clearTimeout); timers.clear(); };
+      const dispose = control({ ...context, later, cancelTasks, extra: (text) => Object.assign(document.createElement("button"), { type: "button", textContent: text }) });
+      const mine = variants, own = new Set();
+      variants = [];
+      // Listeners run in the order they were added, so this one sees what the comparison's own replay did.
+      let before = [], left = null, count = 0;
+      on(trigger, "click", () => {
+        if (left) mine.forEach((select, n) => { if (select.value !== left[n]) own.add(select); });
+        before = mine.map((select) => select.value);
+        if (count++) for (const select of mine) if (!own.has(select) && select.options.length > 1) {
+          select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
+          for (const type of ["input", "change"]) select.dispatchEvent(new Event(type, { bubbles: true }));
+          before = mine.map((item) => item.value);
+        }
+      }, true);
+      on(trigger, "click", () => {
+        mine.forEach((select, n) => { if (select.value !== before[n]) own.add(select); });
+        left = mine.map((select) => select.value);
+      });
+      return () => { dispose?.(); release(); };
     };
   }
-  return { rows, period, add, slider, choice, side, still, dark };
+  return { rows, period, add, slider, choice, side, still, dark, clock };
 })();
 
 (() => {
   "use strict";
   const { add, slider, choice, side, still } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
 
   // 010. Tint, filter, edge and ink are the four declarations a surface changes.
   // Ink flips to light text when the backdrop's luminance is under 0.5.

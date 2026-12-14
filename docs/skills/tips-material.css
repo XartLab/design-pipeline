@@ -46,7 +46,6 @@
   .tm-key[data-v=text]:hover{color:var(--fg)}
   .tm-key[data-v=text]:hover i{transform:translateX(calc(3*var(--u)))}
 }
-.tip-still :is(.tm-key,.tm-key i){transition-duration:.01s}
 
 /* 004 continuous corners */
 .tm-dialog{--R:32px;--p:16px;width:min(100%,314px);display:grid;gap:12px;padding:var(--p);border-radius:var(--R);background:var(--card);border:1px solid var(--line-2);box-shadow:0 8px 20px #0000000b,0 2px 4px #00000006;font-size:13px;color:var(--fg)}
@@ -153,7 +152,6 @@
 .tm-holo-plain .tm-face .tm-glare{mix-blend-mode:normal;opacity:1;background:linear-gradient(115deg,transparent 42%,rgb(255 255 255/.28) 50%,transparent 58%) 100% 0/300% 100%;transition:background-position .7s ease}
 .tm-holo-plain .tm-holo-shadow{background:rgb(0 0 0/.22);filter:blur(6px)}
 @media(hover:hover){.tm-holo-plain .tm-holo:hover:not(.is-back){transform:scale(1.03)}.tm-holo-plain .tm-holo:hover .tm-glare{background-position:0 0}}
-.tip-still .tm-holo-plain :is(.tm-holo,.tm-face .tm-glare){transition:none}
 
 /* 024 image loading */
 .tm-gen{padding-bottom:12px}
@@ -173,7 +171,6 @@
 .tm-spin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--fg-2);display:none}
 .tm-gen-box[data-state=wait] .tm-spin{display:block;animation:tm-spin .8s linear infinite}
 @keyframes tm-spin{to{transform:rotate(360deg)}}
-.tip-still .tm-gen-box[data-state=wait] .tm-spin{animation:none}
 
 /* 021 ring cards */
 .tm-ring{width:min(100%,314px);min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-radius:13px}

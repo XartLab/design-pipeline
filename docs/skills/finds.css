@@ -12,7 +12,6 @@
 .fd-flat{display:flex;height:100%;border-radius:5px;overflow:hidden}
 .fd-flat i{display:block;height:100%}
 .fd-spin{position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid rgb(255 255 255/.18);border-top-color:#fff;animation:fd-turn .8s linear infinite}
-.tip-still .fd-spin{animation:none}
 @keyframes fd-turn{to{transform:rotate(1turn)}}
 .fd-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;margin:0;padding:0;list-style:none}
 .fd-legend li{display:flex;align-items:center;gap:7px;min-width:0;padding:3px 5px;margin:0 -5px;border-radius:6px;transition:opacity .16s ease,background-color .16s ease;outline-offset:1px}

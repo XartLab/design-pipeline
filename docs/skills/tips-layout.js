@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const { add, slider, choice, side, still } = GuideTips;
+  const { requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, performance } = GuideTips.clock;
   const fill = (stage, markup) => { stage.innerHTML = markup; return stage.firstElementChild; };
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const px = (n) => Math.round(n * 10) / 10 + " px";
@@ -43,7 +44,7 @@
         seen[i].push(card.querySelector("i").getBoundingClientRect().left - card.getBoundingClientRect().left);
         readings[i].textContent = "数字后的文字晃动 " + px(Math.max(...seen[i]) - Math.min(...seen[i]));
       }));
-      later(2100, () => (live.textContent = "数字停了；拖动栏宽看换行"));
+      later(2100, () => (live.textContent = "数字停了"));
     }
     on(width.input, "input", render);
     on(pick, "change", render);

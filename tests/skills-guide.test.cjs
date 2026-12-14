@@ -917,40 +917,77 @@ test("every Vibe Design Tip has a page with its comparison, its prompt and a req
   }
 });
 
-test("a tip comparison plays by itself, answers its controls and stays still when motion is off", async (t) => {
+test("every tip comparison plays by itself under one bar: replay, pause and slow", async (t) => {
   const page = await openGuide(t);
   if (!page) return;
   const wall = () => page.$eval(".ab-half:last-child .tip-wall", (node) => node.dataset.wall);
+  const clock = () => page.evaluate(() => GuideTips.clock.performance.now());
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  // The next variant comes with each replay; press until B's reading names the one wanted.
+  const until = async (pattern, named) => {
+    const reads = (source, yes) => page.waitForFunction((source, yes) => new RegExp(source).test(document.querySelectorAll(".ab-reading")[1].textContent) === yes, { timeout: 8000 }, source, yes);
+    for (let n = 0; n < 8 && !pattern.test((await readings(page))[1]); n++) {
+      await trigger(page);
+      // Some readings name the variant only once the run is under way.
+      if (named) await reads(named.source, false).catch(() => {}).then(() => reads(named.source, true));
+    }
+    assert.match((await readings(page))[1], pattern);
+  };
+
+  // The bar is the same on every one: no sliders, no selects, no switch of its own.
+  for (const id of await page.evaluate(() => GuideTips.rows.map((row) => row[0]))) {
+    await go(page, id);
+    assert.deepEqual(await page.$$eval(".ab-controls > :not(.ab-live)", (nodes) => nodes.map((node) => node.tagName + " " + node.textContent)),
+      ["BUTTON 重播", "BUTTON 暂停", "BUTTON 0.25× 慢放"], `${id}: a tip comparison's bar is 重播, 暂停, 0.25× 慢放; a parameter belongs in the comparison, not in the bar`);
+  }
 
   await go(page, "liquid-glass");
   assert.equal(await wall(), "0");
   await page.waitForFunction(() => document.querySelector(".ab-half:last-child .tip-wall").dataset.wall === "1", { timeout: 6000 });
-  await page.$eval(".tip-tune input", (input) => {
-    input.value = "0";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await page.waitForFunction(() => /, 0\)$/.test(getComputedStyle(document.querySelector(".tip-glass")).backgroundColor));
-  assert.equal(await page.$eval(".ab-half:last-child .tip-wall", (node) => node.dataset.ink), "light");
-  await page.click(".tip-motion");
-  await page.waitForSelector(".ab-card.tip-still");
-  const before = await wall();
-  await new Promise((done) => setTimeout(done, 3600));
-  assert.equal(await wall(), before, "nothing may move by itself with motion off");
-  await page.click(".tip-motion");
-  await page.waitForSelector(".ab-card:not(.tip-still)");
 
+  // 暂停 holds the clock, so nothing replays and nothing moves; 重播 starts it again.
+  await page.click(".ab-pause");
+  assert.equal(await page.$eval(".ab-pause", (button) => button.textContent), "继续");
+  const [held, at] = [await wall(), await clock()];
+  await sleep(3600);
+  assert.equal(await wall(), held, "nothing may move by itself while paused");
+  assert.equal(await clock(), at, "the comparison clock must stand still while paused");
+  await trigger(page);
+  assert.equal(await page.$eval(".ab-pause", (button) => button.textContent), "暂停");
+  assert.notEqual(await wall(), held);
+
+  // 0.25× 慢放 runs the clock at a quarter of real time and holds the card's animations to it.
+  await go(page, "elastic-entrances");
+  await page.click(".ab-slow");
+  assert.equal(await page.$eval(".ab-slow", (button) => button.getAttribute("aria-pressed") + " " + button.textContent), "true 1× 正常");
+  const ratio = await page.evaluate(async () => {
+    const start = [GuideTips.clock.performance.now(), performance.now()];
+    await new Promise((done) => setTimeout(done, 800));
+    return (GuideTips.clock.performance.now() - start[0]) / (performance.now() - start[1]);
+  });
+  assert.ok(Math.abs(ratio - 0.25) < 0.02, "clock ratio " + ratio);
+  await trigger(page);
+  await page.waitForFunction(() => document.querySelector(".ab-card").getAnimations({ subtree: true }).length > 0, { timeout: 4000 });
+  await sleep(60);
+  assert.deepEqual(await page.$eval(".ab-card", (card) => [...new Set(card.getAnimations({ subtree: true }).map((a) => a.playbackRate))]), [0.25]);
+
+  // A variant is no longer picked from a menu: replays walk through them.
   await go(page, "shockwave-glow");
-  await page.select(".tip-tune select", "frost");
+  await until(/霜$/);
   await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background.includes("radial-gradient"));
   assert.equal(await page.$eval(".tip-halo", (halo) => halo.style.background), "");
-  assert.match((await readings(page))[1], /霜$/);
+  await page.click(".ab-pause");
+  const frozen = await page.$$eval(".tip-halo", (halos) => halos[1].style.background);
+  await sleep(1500);
+  assert.equal(await page.$$eval(".tip-halo", (halos) => halos[1].style.background), frozen, "the halo must hold while paused");
+  await page.click(".ab-pause");
   await page.waitForFunction(
     () => document.querySelectorAll(".tip-halo")[1].style.background === "" && !document.querySelector(".tip-wave [style*=translate]"),
     { timeout: 5000 }
   );
 
   await go(page, "streaming-text");
-  await page.select(".tip-tune select", "decode");
+  await until(/^解码/, /，积压/);
   await page.waitForFunction(
     () => {
       const [raw, paced] = [...document.querySelectorAll(".tip-answer")].map((node) => node.textContent);

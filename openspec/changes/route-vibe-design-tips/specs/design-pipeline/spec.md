@@ -64,19 +64,24 @@ A tip page SHALL have the sections and the notes column of a skill page: when to
 - **WHEN** the demo copies are absent
 - **THEN** the page shows the comparison, the prompt or its headings, and the request, with no network request
 
-### Requirement: A tip comparison plays by itself
+### Requirement: A tip comparison plays by itself under one bar
 
-A tip comparison SHALL start without a click and repeat while it is on screen and the reader is not using it. It SHALL offer at least one control that changes the result in place, and SHALL stop moving by itself when the reader turns motion off on the page.
+A tip comparison SHALL start without a click and repeat while it is on screen and the reader is not using it. Its bar SHALL be the skill examples' bar and nothing else: replay, pause, and quarter speed. Pause and quarter speed SHALL act on everything the comparison does (frames, timeouts, CSS and Web Animations) through one clock. A variant of a comparison SHALL be shown by the replays in turn, not picked from a control.
 
 #### Scenario: The reader takes over
 
-- **WHEN** the reader moves a control or uses the comparison
+- **WHEN** the reader uses the comparison
 - **THEN** the loop waits until they have been idle for a few seconds
 
-#### Scenario: Motion turned off
+#### Scenario: Paused
 
-- **WHEN** the reader turns motion off on a tip page
-- **THEN** nothing on the comparison moves by itself, each effect shows its reduced form, and the choice holds on the next page
+- **WHEN** the reader presses pause
+- **THEN** the comparison's clock stands still, nothing replays, and whatever the reader does in the stage applies at once; replay or continue starts it again
+
+#### Scenario: Quarter speed
+
+- **WHEN** the reader presses quarter speed
+- **THEN** the comparison's clock runs at a quarter of real time, its animations play at that rate, and a replay comes only after the full run
 
 #### Scenario: A comparison finishes or is left
 

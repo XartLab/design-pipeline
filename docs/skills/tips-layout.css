@@ -332,7 +332,3 @@
   .tl-sys-a .tl-sys-plan button{padding:0 9px}
 }
 /* Motion off (the page's switch): every change lands at once. */
-.tip-still :is(.tl-type,.tl-wiki-float,.tl-wiki-float[data-show],.tl-wiki-sheet,.tl-foot *,.tl-win-drag,.tl-tip,.tl-pop,.tl-over,.tl-sys-b,.tl-sys-b *,.tl-shift-b *,.tl-phone-top button){transition:none;animation:none}
-.tip-still .tl-foot::before{transition:none}
-.tip-still .tl-wiki-float{transform:none;filter:none}
-.tip-still .tl-shift-b .tl-shift-follow[data-busy]::after{animation:none;border-right-color:currentColor;opacity:.5}
