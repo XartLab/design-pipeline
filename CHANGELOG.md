@@ -5,6 +5,7 @@ All notable changes to Design Pipeline are documented here.
 ## [Unreleased]
 ### Added
 
+- Review rows `UC-59` to `UC-63` from the followed designers' public posts (change `design-feed-craft-rows`): overlay origin, skeleton fidelity, menu width, notification grouping and the base grid layer, with the new source key `DF`. Review records only; no audit code.
 - Guide: `references/reference-video-acquisition.md`. Records how to obtain a reference video when `yt-dlp` refuses the page (update yt-dlp, retry with cookies from a closed browser, read the player state in a headless browser and merge the streams with `ffmpeg`), what each step cannot do, and why the package ships no `reference fetch` command. Linked from `reference-spec.md#video-content-and-project-analysis`; no command, gate, schema or dependency changes.
 
 ### Changed
