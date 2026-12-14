@@ -39,9 +39,10 @@ Computed job: every result is measured; report the numbers.
 Steps:
 
 1. Use the passage relevant to this request in `<skill-root>/vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` before choosing an approach. Apply it within the project's constraints. Distinguish design judgment from measured behavior.
-2. Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).
-3. For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.
-4. Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered.
+2. Choose the scenarios before rendering: walk `<skill-root>/vendor/interface-discipline/upstream/skills/break/scenarios.md` and keep only the axes whose cue matches what the component accepts (a fixed label never gets the long-text axis, a text input never gets item quantity). Write the kept scenarios one line each and the dropped axes with one reason, so a wrong inference is cheap to catch. Name the owner of each break (`better-typography`, `better-layout`, `better-writing`) in the fix list.
+3. Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).
+4. For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.
+5. Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered.
 
 ## review
 
@@ -52,9 +53,10 @@ Judged job: say which findings are judgment; nothing here is measured.
 Steps:
 
 1. Read `designer-pipeline skill --reference anti-slop-review --section boundary`; run the mechanical lint the review names when a page or URL is available.
-2. Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).
-3. Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.
-4. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+2. For a diff, a branch or a pull request, review the change, not the screen: follow `<skill-root>/vendor/interface-discipline/upstream/skills/interface-review/UPSTREAM-SKILL.md` for scope, consumer expansion, the removed lines and the `Introduced` / `Regression` / `Pre-existing` status of every finding, read-only on the working tree. A project decision overrides its removed-signals table (a project that owns its motion preference counts the loss of its own switch, not of `prefers-reduced-motion`).
+3. Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).
+4. Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.
+5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 ## interrupt
 
@@ -196,8 +198,9 @@ Steps:
 1. Find before drawing: read `designer-pipeline skill --reference component-capabilities --section public-lifecycle` and the project's design-system package; reuse an existing component or a catalogued source before designing a new one.
 2. Write the spec: parts (container, label, icon, indicator), variants, sizes, and the states it has (default, hover, focus-visible, pressed, selected, disabled, loading, error), each part bound to tokens. One `preview.html` shows every variant in every state, laid out as `designer-pipeline skill --reference design-system-package --section layout` describes.
 3. Measure the preview: `designer-pipeline verify interaction --page <preview.html>` checks state contrast and focus rings (`audit.state-contrast`) and hit areas (`audit.target-size`, `audit.control-gap`). In the written probe declare `stateRooms` (the box must not change between states), `scales` for padding and radius, `radiusPairs`, and `metamorphic` (`density-ordered` across sizes, `text-fits` with long labels); run it again with `--probe`. With a package, also `designer-pipeline design-system check --project-root .`.
-4. Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one).
-5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+4. To work through the component's product states one at a time (loading, empty, error, one item, a long set, plan or role, a flag), follow `<skill-root>/vendor/interface-discipline/upstream/skills/state-machine/UPSTREAM-SKILL.md`: the states are the branches the code already has, fed at its own data seam (props, then the app's mock provider), with product-shaped data and loading held still. A state the design shows but the code cannot reach is listed as missing, never added.
+5. Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one).
+6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
 ## craft
 

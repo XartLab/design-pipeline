@@ -5,6 +5,7 @@ All notable changes to Design Pipeline are documented here.
 ## [Unreleased]
 ### Added
 
+- Jakub Krehel's interface workbenches are routed (change `route-interface-workbenches`). The `interface-discipline` bundle already shipped all of jakubkrehel/skills; now `/break` keeps only the scenario axes a component's cue earns (`break/scenarios.md`) and names the dropped ones, `/components` works through product states at the component's data seam (`state-machine`), `/prototype` varies one primary axis over a shared floor (`variant`), `/measure` takes its widths from the project's breakpoints and separates Broken from Awkward (`viewport-audit`, scripts not run), and `/review` sends a diff to `interface-review`. `interface-discipline.md` gains a Workbench Skills table. No gate, receipt schema, CLI command or flag.
 - Guide: `references/reference-video-acquisition.md`. Records how to obtain a reference video when `yt-dlp` refuses the page (update yt-dlp, retry with cookies from a closed browser, read the player state in a headless browser and merge the streams with `ffmpeg`), what each step cannot do, and why the package ships no `reference fetch` command. Linked from `reference-spec.md#video-content-and-project-analysis`; no command, gate, schema or dependency changes.
 
 ### Changed
