@@ -5,7 +5,7 @@ bundle, with his two cheatsheets. They are the taste reference for the commands 
 counterparts: the command measures what can be measured, and his skill is what the rest is judged
 against. Open only the row the command names.
 
-- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8191efe18fc813cc77854c0b7dc10960d18130fa), MIT, `Copyright (c) 2026 Emil Kowalski`.
+- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2), MIT, `Copyright (c) 2026 Emil Kowalski`.
 - Integrity: `vendor/emil-skills/manifest.json` lists every file with its size, Git blob id and
   SHA-256, and `sources.lock.json` pins the revision; `npm run sources:update` follows upstream.
 - Cheatsheets: `vendor/emil-skills/upstream/ui-cheatsheet.md` (interface details: problem, fix) and

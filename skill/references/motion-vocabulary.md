@@ -2,11 +2,11 @@
 sourceMeta:
   id: emilkowalski-animation-review
   kind: github
-  url: https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animation-vocabulary/SKILL.md
-  reviewedRevision: 8191efe18fc813cc77854c0b7dc10960d18130fa
-  reviewedContentHash: 7e0593f58ad717324713112311d0460db336965c1ce063986586e3db3df2d837
+  url: https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animation-vocabulary/SKILL.md
+  reviewedRevision: 8660acef2380863cd8a6f40febd208e4f396d0d2
+  reviewedContentHash: 223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64
   contentHashScope: single-source UTF-8 bytes at reviewedRevision
-  reviewedAt: 2026-12-12T00:00:00.000Z
+  reviewedAt: 2026-12-14T00:00:00.000Z
   freshnessDays: 365
   license: MIT
   useBoundary: reference-only; terms and definitions quoted verbatim with attribution; do not install or execute upstream content
@@ -162,7 +162,7 @@ are descriptions to look up, not names to record. This is guidance; no gate read
 
 Terms, category names and definitions are quoted verbatim from
 `skills/animation-vocabulary/SKILL.md` in
-[emilkowalski/skills](https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/animation-vocabulary/SKILL.md)
+[emilkowalski/skills](https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/animation-vocabulary/SKILL.md)
 (MIT, Copyright (c) Emil Kowalski; see `THIRD_PARTY_NOTICES.md`). Aliases, close-term differences,
 local links, the anti-pattern records and this guide are project-owned. The upstream skill is not
 installed or executed.

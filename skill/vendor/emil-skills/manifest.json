@@ -3,11 +3,11 @@
   "name": "emil-skills",
   "source": {
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "8191efe18fc813cc77854c0b7dc10960d18130fa",
-    "gitTree": "73572a452a3542a4a2f5cd412d456417b94e80d6",
-    "committedAt": "2026-12-10T18:31:56+01:00",
+    "revision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+    "gitTree": "42036c7e3edbe8c870032f6ed8620d21ae56595b",
+    "committedAt": "2026-12-13T13:40:03+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-12",
+    "reviewedAt": "2026-12-14",
     "scope": [
       "skills/**",
       "LICENSE",
@@ -27,8 +27,8 @@
   "snapshot": {
     "root": "upstream",
     "fileCount": 36,
-    "byteCount": 401733,
-    "treeSha256": "4ee634d731685961b0adc6e3f5510717e6e7de777d0fdfb785a16dcb37411b67",
+    "byteCount": 403722,
+    "treeSha256": "6c43f1f5795e6d808a325e55dc37d054a98e5950f66c083f7c9850932fa7d5d5",
     "executableFiles": [],
     "objects": [
       {
@@ -62,9 +62,9 @@
       {
         "path": "skills/animate-expo/SKILL.md",
         "mode": "100644",
-        "oid": "daa89abc6b99cd10e4e2b0f717dfdd04380517b8",
-        "size": 17990,
-        "sha256": "d60af4563c7d1dcc82c905bf1d6e00f70729401576ed6aee284be059de3c9060"
+        "oid": "146345f42031842f0472d7739e7bc32169341459",
+        "size": 18083,
+        "sha256": "3abfc71f1594215e65bee5affae5838869e2bd466c9ecf605e06771ba308c1d7"
       },
       {
         "path": "skills/animate/RECIPES.md",
@@ -76,37 +76,37 @@
       {
         "path": "skills/animate/SKILL.md",
         "mode": "100644",
-        "oid": "fecc9900b9cac3591aaf1a899e461622fdde648a",
-        "size": 12088,
-        "sha256": "ed1e7bf7433aa59516eeca9bd76f55fd2feb8ff9c40fcb04ee679a135ba571a6"
+        "oid": "79647a4431bb2e8eadc34be91568fd895755374f",
+        "size": 12176,
+        "sha256": "939215f29270167564e16538112ab4c4a344427665afe4c8d30cbf5b1d7c5e79"
       },
       {
         "path": "skills/animation-performance/SKILL.md",
         "mode": "100644",
-        "oid": "25dda70adfb6ba38475d52fb2d6092e3735ee7b5",
-        "size": 13968,
-        "sha256": "fddda1077634eed8b4e1fdcfd52d47ae5f5d095d0d2610d65943a32a4eb1d099"
+        "oid": "98fa68a0e2b0066247109bb2de42773ffbe686fc",
+        "size": 14070,
+        "sha256": "dbe7b3e2291ca5aeab851f846d5de8a10792e8f191f77c64e9b2c957c529fea0"
       },
       {
         "path": "skills/animation-vocabulary/SKILL.md",
         "mode": "100644",
-        "oid": "ea385e179699450daefaf9898e9713888e09fe23",
-        "size": 13329,
-        "sha256": "7e0593f58ad717324713112311d0460db336965c1ce063986586e3db3df2d837"
+        "oid": "b661b28428a5edce9ad23d97e3fcf26210f8f5f2",
+        "size": 13430,
+        "sha256": "223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64"
       },
       {
         "path": "skills/apple-design/SKILL.md",
         "mode": "100644",
-        "oid": "c3340ffca67aecb2bfa681c4caf9bf71bd59c746",
-        "size": 22818,
-        "sha256": "6be1c6ff92c14e4d254c31ef92ef135b6f2c57552b463779ef4136fbdb2f07b8"
+        "oid": "01ef389f3c0b7c437598873d268ccde3654a1494",
+        "size": 22911,
+        "sha256": "9f2bcfe67110632119406acc2582a13a7c3d5e04f92cb71f6c67edac2bae7ed1"
       },
       {
         "path": "skills/ask-emil/SKILL.md",
         "mode": "100644",
-        "oid": "617bbcebde39ec7e283166886a23c3d04b619565",
-        "size": 5460,
-        "sha256": "f661009bf1deee8fecaba258acf5cd4d5532722ee7c40a01e1b4bb24016d4123"
+        "oid": "14e53f65d74afdeb128509f4abfe23e55d5b780d",
+        "size": 5549,
+        "sha256": "9b81c861dcf724ba7126f5839d2e5bf2034b384a8a81f22a02969b3f75ddc0a4"
       },
       {
         "path": "skills/ask-sonner/API.md",
@@ -118,9 +118,9 @@
       {
         "path": "skills/ask-sonner/SKILL.md",
         "mode": "100644",
-        "oid": "c9c3bcf6c9e41ac24320e97c869e9fadb8256155",
-        "size": 7292,
-        "sha256": "ee2e471b2a3ac342dacf31405fa11598a14077584faeba279b6411a8599b8df5"
+        "oid": "53d70df1b8c7071f83996e95d980781372b474ae",
+        "size": 7383,
+        "sha256": "3663d2c7c47eb51c324cc95e5e842a26d954b8cf646f373afabb6f87cb3abcfb"
       },
       {
         "path": "skills/break-ui/CATALOG.md",
@@ -132,9 +132,9 @@
       {
         "path": "skills/break-ui/SKILL.md",
         "mode": "100644",
-        "oid": "3e54747822330044f6887ea20011f151bc31520b",
-        "size": 14626,
-        "sha256": "31f8e9444a89707380edb4969a476bfc55801cd18f72c5b0870912a68f8d2387"
+        "oid": "71b60826b42f34d7d07901649da04c8569d73f17",
+        "size": 14715,
+        "sha256": "350dec2a6b65dfa36d247e2d7091cb8a9fd121254b0a9a6f11f54c04f3de0683"
       },
       {
         "path": "skills/choreograph/RECIPES.md",
@@ -146,23 +146,23 @@
       {
         "path": "skills/choreograph/SKILL.md",
         "mode": "100644",
-        "oid": "76eb062897e46fa1e3241ae46552fee9a1d43d97",
-        "size": 15632,
-        "sha256": "1f8de7bc468529709fee8ff8be25c0228012b4780f332cb04071b44262c7d2f6"
+        "oid": "7035e18a6dd8c766a97a09ef6809ed2749014b9a",
+        "size": 15724,
+        "sha256": "3e59090b754b2782e4a12d1f592f972b631d2c7718934e9b5ae27bb3a0276072"
       },
       {
         "path": "skills/emil-design-eng/SKILL.md",
         "mode": "100644",
-        "oid": "55d35f364af31344b894cab10d928f772984b2fa",
-        "size": 27822,
-        "sha256": "890c640904144ceb5ebc6cd6ba82453fb2f35f9df2b3dec14930c42a2f11e4d7"
+        "oid": "72bc823051dfdb7905adfa94a257c23bd21bdd95",
+        "size": 27918,
+        "sha256": "4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8"
       },
       {
         "path": "skills/find-animation-opportunities/SKILL.md",
         "mode": "100644",
-        "oid": "7da026c32994865a410290f9dc9e9e819dbe3a28",
-        "size": 9839,
-        "sha256": "57ddad0d9e50785571717619d3f1757219bdd70c972492f400e84c9736c869e4"
+        "oid": "5a78cca74385d4e89b93c1f224b4fa9576ec4d00",
+        "size": 9948,
+        "sha256": "ad03701cf21e0400f6f207ba30e4deed5258a77fb5f649e41bded6efdcdad3d4"
       },
       {
         "path": "skills/fix-layout-shift/CATALOG.md",
@@ -174,16 +174,16 @@
       {
         "path": "skills/fix-layout-shift/SKILL.md",
         "mode": "100644",
-        "oid": "24677e991ea8b72779a1b1c08f9cc3748d6b0af3",
-        "size": 14501,
-        "sha256": "c21a7b2edf1628baf16bdb55daee5f170d4d7aae77c82244aa3f04f58fae366c"
+        "oid": "dba7b740ad1e2049343ea1d0cfcd6e9bfd2b2a2f",
+        "size": 14598,
+        "sha256": "b94972d62d55869c9ca6c69bcc24f5f00f5d8bd21051f6f76fab54cf46c39d87"
       },
       {
         "path": "skills/gestures/SKILL.md",
         "mode": "100644",
-        "oid": "94c0e891ff6dc4479eca3c5582b34b6d591d76dd",
-        "size": 9469,
-        "sha256": "a5eed4d371a44e9e1f530dd266d8ba047dafb6f1a5a4b17b1e4bd842a6c5ed9f"
+        "oid": "07181ab84e125aa111a8fb12b5771edd3f71ef06",
+        "size": 9558,
+        "sha256": "7fc38441b4ee9b1cb23c19f57ea879c26c043a247d289979ac91368b1787a6ea"
       },
       {
         "path": "skills/improve-animations/AUDIT.md",
@@ -202,37 +202,37 @@
       {
         "path": "skills/improve-animations/SKILL.md",
         "mode": "100644",
-        "oid": "720a3e84b83ab874f135b5c3d6cc12ec5e3a6e52",
-        "size": 8679,
-        "sha256": "08167a984f84fcadc798ae4e140f1042dafd3bd93669288292643582ea4af948"
+        "oid": "6df7877bf2f56c9533a8dfaa4a2d75a0f49004ff",
+        "size": 8778,
+        "sha256": "d85710d9046371d32fe11f7694ddea7f28d3af92bccf50dd0bb13f11626befb4"
       },
       {
         "path": "skills/interrupt-ui/SKILL.md",
         "mode": "100644",
-        "oid": "69a01bee3d56d650bd1b2866eb876c5d4d97649c",
-        "size": 5010,
-        "sha256": "4a6b1d898a91b5a2c55ebfc048f6841aff02d391ed10c0012b4fa9936eab344a"
+        "oid": "73f66c569ad8f1ff52940cbba3cdfac103f4d318",
+        "size": 5103,
+        "sha256": "b59edeb59f36e892500a279f3cc51f5b5ef4ed227ebfc3e63b223ac97eecc906"
       },
       {
         "path": "skills/learn-taste/SKILL.md",
         "mode": "100644",
-        "oid": "f3d1bcbc3e6905100c2675673a72585181735472",
-        "size": 9251,
-        "sha256": "d031e268cca3a20aa6386244e0c241869ded4f87b467b470ddc373733041b7d5"
+        "oid": "cb56740877a0242aa7c8e5d42f6ff8160d3a47cd",
+        "size": 9343,
+        "sha256": "adb601981b0b5da94fddff3138d8d3b65ba704a3c6f4a7058ac7c63aab32f1fd"
       },
       {
         "path": "skills/mobile-native/SKILL.md",
         "mode": "100644",
-        "oid": "561c46e40b001827f64eb9d3df746a927bd18c30",
-        "size": 16870,
-        "sha256": "a0dd9059ed4a18a3c0cb4f18eb09d0008d184aa30329e4dc7ef17312e04ee860"
+        "oid": "2a4216bbd83784e928ebb646ba88deeec3c7cbfa",
+        "size": 16964,
+        "sha256": "153a52f33f1dbe992404a05139616fb9e1c227fee4e81d5a0513780a5caf0331"
       },
       {
         "path": "skills/pick-ui-library/SKILL.md",
         "mode": "100644",
-        "oid": "29c1f20a90b36d536389dc0a11c5a4bee75af359",
-        "size": 4692,
-        "sha256": "fc593ba5f77132c48866fe6c715795934f553286ded19553306d41a9aa1a41b2"
+        "oid": "a71fadf2e9b21008c6b03623405b72cdd06ec69a",
+        "size": 4788,
+        "sha256": "6a563113a951c2b06a2c67065070abab88e5ddc75ee1b44b75dec525c31308fc"
       },
       {
         "path": "skills/prototype/PICKER.md",
@@ -244,23 +244,23 @@
       {
         "path": "skills/prototype/SKILL.md",
         "mode": "100644",
-        "oid": "a0d7c292fcb2345ccf2c16c3460a80d49b5cd2be",
-        "size": 8061,
-        "sha256": "41921710d169e7b25d75afe62a8b7a6d5f74e5715ced165da040e53f778ab4ec"
+        "oid": "f379aee8fe488ed823650f4dc8705d4cc166c3ce",
+        "size": 8151,
+        "sha256": "2b70c6a84f7dea0edee9be47987684437ebc7aa7d999c0b889b146318bd549b4"
       },
       {
         "path": "skills/remove-animations/SKILL.md",
         "mode": "100644",
-        "oid": "001bfe3f9fba102603d5cdfb5b6be74cb61884a4",
-        "size": 11510,
-        "sha256": "31a729f8956b9823457ac88cd4d9e0a347858c26a5a67ca9a2aad6615c500894"
+        "oid": "23912fddbc20c72477ce73e17565cef1280150e0",
+        "size": 11608,
+        "sha256": "92604ae1de1f390253b9ddf8287e761df2408d66b458cae3d7a1ecf7a6816792"
       },
       {
         "path": "skills/review-animations/SKILL.md",
         "mode": "100644",
-        "oid": "fda7305d2c7b80ee9acc669dc35497fa1015f9a0",
-        "size": 8253,
-        "sha256": "2528efb498ee4740a33039c2101b5aa2b800deeb969bf87c28fb20daac062b1a"
+        "oid": "58d6c2da30397d12ea3220acc7183765492a4b58",
+        "size": 8351,
+        "sha256": "1b883627bc5b1fc7ed0b37dd5277ca37195b678e0474429af91129a179235d2f"
       },
       {
         "path": "skills/review-animations/STANDARDS.md",
