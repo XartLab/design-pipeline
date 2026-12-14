@@ -539,3 +539,51 @@ _Public skill_ · 修一下 SwiftUI 列表的状态更新
 Follow the target's Swift version and isolation rules. Keep a single owner for view state and cancel work when its owner ends.
 
 **Check** — Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view.
+
+## task-rank
+
+_Local case_ · 同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排
+
+Write object, check, act and proof for the task. Group those, give the commit control the one accent, and let controls of other tasks recede.
+
+**Check** — Switch to the screen's other task and confirm the ranking moves. Confirm two same-name rows can still be told apart.
+
+## task-structure
+
+_Local case_ · 上传队列是行内处理、先审异常还是批量勾选
+
+Hold the task, data and submit rules fixed. Vary the organising principle and rule out any version that can act on the wrong object or submit twice.
+
+**Check** — Change a filter mid-task and state exactly which items the action will apply to in each version.
+
+## reference-decode
+
+_Local case_ · 这张参考图为什么看着舒服，帮我反推出来
+
+Blur the reference and list its first three reads. Name the task they serve and restate grouping, levels and the single accent in the project's own tokens.
+
+**Check** — Drop each emphasised element one level and say what breaks. Carry over no sizes or colours.
+
+## task-walk
+
+_Local case_ · 把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人
+
+Drive the task with real input and assert the visible result: who was affected, how many, and that a retry sends only what failed.
+
+**Check** — Re-run after a filter change and after a failure. Confirm scope matches its label and the needed control is reachable.
+
+## table-reflow
+
+_Local case_ · 这个十列的表格在手机上怎么排，列太多放不下
+
+Keep the columns people compare across rows and scroll them inside the table's own region. Turn rows handled one at a time into cards that keep every label.
+
+**Check** — Reach the last column by keyboard and by touch. Confirm sort, filter, the selection count and row actions survive at 390.
+
+## local-tune
+
+_Local case_ · 这个页面层级差一点，帮我自动微调，没必要改就别动
+
+Name one observation against the task. Try one cause in a copy with existing tokens, and compare under the same data, state and width.
+
+**Check** — Keep it only if the observation is gone and every state sharing the element holds at both widths. Otherwise discard it and say the screen stands.

@@ -11,10 +11,11 @@ navigation.
 - component states, content hierarchy, accessibility semantics, focus order, and keyboard behavior;
 - screen-space HUD, captions, menus, toolbars, status layers, and fallback presentation;
 - asset treatment and visual fidelity invariants derived from `reference.md`.
-
-For screen UI, record the [hierarchy decisions](ui-structure.md#hierarchy) for each distinct
-task layout in the existing design.md before Spec Reconciliation. Carry them into first-render review.
 - for web pages, section-brief ground, density and dominant element as Layout grid, Color token and Component inventory rows (`references/web-direction.md`, Section briefs).
+
+For product screens, record one [task card](ui-structure.md#task) per task and the
+[hierarchy decisions](ui-structure.md#hierarchy) that follow from it in the existing design.md
+before Spec Reconciliation. Carry them into first-render review.
 
 ## Does Not Own
 

@@ -226,7 +226,8 @@ material unless an existing governed route permits adaptation or execution.
 
 Every command: `designer-pipeline --help`.
 
-For screen UI design or refinement, apply [UI structure and hierarchy](references/ui-structure.md)
-at the relevant step. Explore task structures in existing direction previews, specify reading
-order in Stage 3, then tune the actual render and verify it before handoff. Keep the current
-tier and scope. For a quick fix, apply only the affected checks inline.
+For product screens (forms, tables, panels, dialogs), read
+[task, structure and hierarchy](references/ui-structure.md) first: write a task card per task,
+rank the screen from it, prove behaviour with journey and audit probes, and judge prominence on
+the real render. Leaving a screen that already reads correctly unchanged is a valid result. Keep
+the current tier and scope; for a quick fix apply only the affected part.

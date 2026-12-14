@@ -1,77 +1,253 @@
-# Screen UI structure and hierarchy
+# Screen UI: task, structure and hierarchy
 
-## Runtime
+Use this for product screens: forms, tables, panels, dialogs, settings. A screen has no single
+correct hierarchy. What should be loud depends on what the person is there to do, so the same
+members page is ranked differently for inviting someone, changing roles in bulk and recovering
+from a failed change. Decide from the task, check behaviour with the existing probes, and judge
+the look with your eyes on a real render.
 
-For screen UI use ui-layout.json in the project root. Record goal, paths (each with grouping, steps and tradeoff), selected (zero-based) and reason. For a single fixed path include constraint. Run verify ui before delivery. Web interaction checks also read the file when verifying index.html.
+| Question | Who answers | With what |
+| --- | --- | --- |
+| Did the right thing happen to the right object, once? | The journey probe | Visible readouts asserted after real input (`stages.md`, journey) |
+| Does it fit, reach, align, keep its states? | The audit probe | Declared checks at a desktop and a phone width (`workflow-web.md#probe`) |
+| Is the right thing prominent for this task? | You, then the owner | Same-state screenshots, the task card below |
 
-For a local page set target to "html", map title, detail, primary and secondary to distinct
-visible CSS selectors, and list local stylesheets, scripts and other dependencies in assets.
-Run designer-pipeline verify ui --json from the project root. It loads index.html offline at 390, 768 and 1440px. Inspect views[].before and
-views[].trial. Apply suggested fixes
-to the source with project tokens, then rerun. Only an unmodified render can pass. Replica
-mode suppresses trial edits. For native UI set target to "native", use component IDs for
-the four roles and follow the existing manual render review.
-These comparisons are heuristics for prominence and bounds. Inspect semantics, actual task
-success, states and focus separately.
+Code never scores prominence. A rule such as "the primary button is heavier than the secondary"
+fails on equal peers, on a single action and on a quiet page that was already right, and a tool
+that sets such a rule and then meets it has proved nothing.
 
-Reuse the project's existing components first. Inspect modules.components for catalog
-alternatives matched to goal (optional capabilities array or --catalog override). Use the
-existing component fit workflow before adopting an alternative. Routing is advisory.
-Set componentStates and motionReceipt to project-relative files when available. The existing
-component matrix and motion validators check these and bind their inputs to the gate.
-Keep matrix evidence paths relative to the project. Missing optional reports are unverified.
-Review views[].layout for action alignment, small targets and table overflow. Page overflow
-greater than one pixel blocks delivery. Compare views[].feedback for primary hover and
-reduced-motion styling. Keep verify interaction for actual input journeys and lifecycle checks.
+## Map
 
-Use existing project artifacts, fixtures and approval rules. Skip non-UI work.
+One job per command; each reads only the section it names. Start from the situation.
+
+| Situation | Command | Section here | Also uses |
+| --- | --- | --- | --- |
+| "What should stand out on this screen?" | `rank` | Task, Hierarchy | `foundations`, `type`, `color` |
+| "Is there a better way to organise this task?" | `structure` | Structure | `prototype`, `directions` |
+| "Why does this reference work?" | `decode` | Reading a reference | `borrow`, `words` |
+| "Which control: select, radio, combobox, table?" | `rank` | Choosing a control | `components`, `pick-library` |
+| "This table or long form has to work on a phone" | `reflow` | Narrow screens | `mobile`, `touch`, `break` |
+| "Actions should follow what is selected" | `rank`, `walk` | Contextual actions | `forms` |
+| "Did the right thing happen to the right object?" | `walk` | Render | `measure`, `break` |
+| "Nudge it until it reads right, or leave it" | `tune` | Adjust | `lever`, `prototype` |
+| "The button feels off" | `walk` | Feedback and motion | `motion`, `interrupt`, `polish`, `toast` |
+| "Glass, depth, a cinematic entrance" | `tune` | Material and pacing | `surfaces`, `apple`, `choreograph`, `quiet` |
+| "Is it precise?" (baselines, optical centre, rhythm) | `craft` | Hierarchy | `foundations`, `measure` |
+
+## Task
+
+Before structure or styling, write one card per task the screen serves. Four lines each:
+
+- **Object**: what the action will apply to, and how the person tells it from its neighbours.
+- **Check**: what they must be able to read before committing (scope, role, amount, consequence).
+- **Act**: the one control that commits, and what stays available beside it.
+- **Proof**: what the screen shows afterwards that says what happened and to whom.
+
+Members page, same data, three cards:
+
+| Task | Object | Check | Act | Proof |
+| --- | --- | --- | --- | --- |
+| Invite one person | The address being typed | The role they will get | Invite | "Invited ada@… as Editor", a Pending row |
+| Change roles in bulk | The selected rows and their count | Target role; what a filter has hidden | Apply to N | Rows show the new role; read-only rows unchanged |
+| Recover a partial failure | The one member that failed | The reason; that the rest succeeded | Retry that one | Failure clears; nothing sent twice |
+
+The card is the hierarchy brief: Object and Check must be readable without hunting, Act gets the
+emphasis, everything else recedes. When the task changes, the ranking changes: row controls are
+quiet while inviting and become the subject while editing roles. If a tool or a review gives the
+same advice for two different cards, it has not read the task.
+
+Data that makes the card honest belongs in the fixture: two people with the same name, one very
+long address, a pending invite, a read-only member. Identity must survive all four.
+
+## Reading a reference
+
+When a reference screen feels right, recover its decisions before borrowing its look. Three
+passes on the screenshot:
+
+1. **Squint.** Blur it or step back. Write down the first three things still visible, in order.
+   That is its hierarchy; count how few levels it uses.
+2. **Remove.** For each emphasised element ask what breaks if it drops one level. What does not
+   break was decoration, and the reference probably spent its emphasis elsewhere on purpose.
+3. **Name the task.** Fill a task card for the reference. The grouping, the single accent and
+   the quiet parts usually fall out of that card.
+
+Carry over the decisions: what is grouped, what is one level, where the one accent goes, what is
+plain text. Express them with this project's tokens and components (`DESIGN.md`, the component
+inventory). Copying sizes and colours from a reference built for another task imports its
+ranking along with its look.
 
 ## Structure
 
-For open layout exploration, name the user's goal, required content, permissions and success
-state. Hold these constant. Give each existing candidate a different organizing principle.
-Vary grouping, navigation, placement of context or the point of review within allowed behavior.
-Describe the first action, path to completion, likely mistake and recovery for each.
-If two candidates differ only in styling, replace one with a different task layout.
+For an open layout, hold the task, the data, the permissions and the submit rules fixed, and give
+each candidate a different organising principle: act in the row, review exceptions first, select
+then act in bulk. Use the existing direction preview (`direction-preview.md`); show the same task
+completed in each.
 
-Example for uploads: compare an inline queue, an issue-first review pane and a selection-led
-table. Use the same four valid and two invalid files. Check whether users can locate both
-errors and predict which files will be submitted. Keep submission rules identical.
-Prefer the clearest scope and recovery, then the shorter path. Cite observed preview evidence
-and label predicted outcomes as hypotheses. Preserve any fixed reference or approved flow.
+- Renaming a button or changing colours is the same candidate. Count candidates by what the
+  person does and in what order.
+- Drop first any candidate that can do the wrong thing: wrong object, action beyond permission,
+  a repeat submit, lost input, a needed control that cannot be reached. A good screenshot does
+  not buy that back.
+- Then compare recovery, then steps and reading load, then the cost of building it from existing
+  components. Frequent and undoable favours acting in the row; costly favours review first; one
+  action over many objects favours selection.
+- Step counts are a stand-in. Without people trying it, state the comparison as a prediction.
+- A fixed flow or a replica keeps its structure. Say so and move on.
 
 ## Hierarchy
 
-In Stage 3, carry the chosen structure and reason forward. For each distinct task, write one
-short entry with the following decisions. Reuse existing component and token names.
+Emphasis is a budget and quiet is the default. Spend it in this order, stopping as soon as the
+card reads correctly, because each later step is louder and harder to keep consistent:
 
-- Information priority: what must be read first, what must be checked before acting, and
-  what can recede. Specify how errors or a changed task alter that order.
-- Information types: distinguish identity, metadata, status and action by grouping, labels,
-  alignment and typography. Keep critical distinctions visible without color.
-- Component priority: identify the primary action, supporting controls and repeated row
-  actions. Map emphasis to existing variants and spacing tokens. Specify narrow-screen
-  reading order, keyboard order and visible focus.
+1. **Grouping**: put Object, Check and Act together; separate what belongs to another task.
+2. **Alignment**: one starting edge per group; numbers and statuses on their own column.
+3. **Spacing**: more space between groups than inside them, from the spacing scale.
+4. **Component variant**: one filled action per task region; the rest outline, ghost or text.
+5. **Type**: weight before size. Identity in the stronger weight, metadata in the muted colour
+   at the same size. Three text levels are usually enough for a working screen.
 
-Example: for inviting a member, group address, role and Invite. Keep the role legible before
-submission. Show Pending as text. Use quieter row controls unless editing roles is the task.
+What restraint looks like in practice:
+
+- One accent, spent on the current task's Act. If two things carry it, one of them is wrong or
+  they are peers, and peers get no accent.
+- Equal options stay equal: view toggles, filters and tabs share one weight. A screen with one
+  action needs no secondary invented beside it.
+- Status is a word first ("Pending", "Failed"), colour second. Remove the colour and check that
+  nothing is lost.
+- Repeated row controls are the quietest thing in the row until the row is the task.
+- Long values keep their distinguishing part visible. An address cut after twelve characters
+  makes two colleagues identical; keep the local part and let the domain shorten, or wrap.
+- A selection states its scope where the action is: "Apply to 3", and "1 hidden by filter" when
+  that is true.
+- Errors sit by the thing that failed and keep what was typed.
+
+"Leave it as it is" is a result. If the card already reads correctly at both widths, record the
+render you looked at and why it stands. Do not add weight, colour or motion to show work.
+
+## Choosing a control
+
+Pick the control from four facts about the choice, then look for it in the project's inventory
+before anything external (`components`, `pick-library`).
+
+| Fact | Points to |
+| --- | --- |
+| One of 2 to 5, all worth seeing | Radio group or segmented control |
+| One of many | Select; a combobox with search past about 15 options |
+| Several of a few | Checkboxes; chips when the chosen set must stay visible |
+| Several of many | Multi-select combobox with the chosen set shown and removable |
+| On or off, applied at once | Switch. If it waits for Save it is a checkbox |
+| A wrong pick is costly or hard to undo | Show the consequence beside the control; never preselect the risky option |
+
+Say which options were dropped and why, which states the chosen component lacks (empty, loading,
+error, disabled, long label), and what it costs to adapt.
+
+## Narrow screens
+
+A wide table or form does not shrink; it is re-ranked for the phone. Decide from how the rows are
+used, per task:
+
+- **Compared across rows** (prices, statuses, dates): keep those columns as columns and let the
+  table scroll sideways inside its own region, first column pinned, with a visible cue that more
+  follows. Page-level sideways scroll is a defect; a contained one that keyboard and touch can
+  travel to the last column is a choice.
+- **Handled one at a time** (approve, edit, retry): one card per row. Identity first, the field
+  the task checks second, the action last. Keep every column's label on the card; a value without
+  its label is lost data.
+- **Rarely needed**: move to a detail view opened from the row. Hiding a field the task's Check
+  line needs, to make the overflow go away, trades a layout defect for a behaviour defect.
+
+Whatever the shape, these survive: column names, sort and filter, the selection and its count,
+row actions, and the scope label on a bulk action. Sample at the phone and desktop widths and on
+both sides of each width where the layout switches shape. Long forms: one column, labels above,
+the commit control reachable without scrolling back, sections that can be left and resumed.
+
+## Contextual actions
+
+Actions that depend on selection have three states, and each needs an answer: nothing selected
+(what is the entry point, and is it stable?), one selected, several selected (count and scope
+shown where the action is). Put what depends on an object near the object; keep global entries
+where they were.
+
+- Nothing moves under the pointer between hover and click. A bar that appears may push content
+  only if the thing being clicked stays put; otherwise reserve its room.
+- Clearing the selection, Escape and finishing the action all return to the first state, with
+  focus back on something sensible (the row, or the control that opened the bar).
+- An action the person may not perform on part of the selection says so before the click:
+  "Apply to 2 of 3 · 1 read-only".
+- Walk it with a journey: select, filter, act, clear; assert count, scope and focus at each step.
+
+## Adjust
+
+When the render misses its card, try the smallest local change in a throwaway copy, and write the
+change back only if it earns it. This is a loop with an exit, including the exit "leave it".
+
+1. **Name one observation** against the card, with state and width: "at 390 the two Alex Kim rows
+   cannot be told apart". No observation, no adjustment.
+2. **Keep the baseline**: capture the untouched render at every state and width that shares the
+   element.
+3. **Try one cause**, in the Hierarchy order, using only existing tokens and variants. Work in a
+   copy or a disposable page; the source is untouched until step 5. For a value that has to be
+   found by eye, expose it with `lever` instead of guessing.
+4. **Recapture under the same conditions**: data, state, theme, width, fonts loaded, motion
+   preference. Compare against the baseline.
+5. **Decide by something the change did not define.** Keep it only if the observation is gone
+   and nothing regressed in any sharing state at either width. Otherwise discard it and record
+   what was tried and why it failed. A replica keeps its reference; record the discrepancy
+   instead of adjusting.
+6. **Stop** when the card reads correctly, when the next step would change structure (back to
+   Structure), or when it needs the owner's taste (show before and after and ask).
+
+Off limits in this loop: defaults, permissions, submit conditions, keyboard order, copy meaning.
+
+## Material and pacing
+
+Blur, translucency, depth and staged entrances are allowed one job: showing which layer is in
+front, or where attention should go next. Check them last, after the task works plain.
+
+- **Material**: try it over a light, a dark and a busy background, and with the blur
+  unsupported. Text, focus rings and disabled states must hold in all four; when they do not,
+  use the solid surface token. See `surfaces` and `apple`.
+- **Pacing**: split the flow into arrive, orient, act, confirm, and write what the person needs
+  to see at each moment. Motion may lead the eye from one to the next; it may not delay the act.
+  Repeated use must not wait for a transition to finish. See `choreograph` and `quiet`.
+- **The off test**: with decoration and animation off, the same task completes in the same
+  number of steps and every state is still told apart.
 
 ## Render
 
-At first render inspect real content at the target widths, including a relevant stress case
-such as a long name, error or mixed selection. Compare the intended reading order with the
-visible grouping and focus path. Locate the specific competing element or ambiguity.
+Look at the built screen with the fixture data, in each task's state, at the phone and desktop
+widths, and at any width where the layout reflows. Reach a state through real input; a dialog or
+an error is never judged from the first screen.
 
-Within implementation scope, automatically apply the smallest local correction using existing
-tokens. Try spacing or alignment for grouping, type weight for reading priority, or a quieter
-variant for competing actions. Change one cause at a time. Preserve semantics, permissions,
-defaults, interaction order, contrast, focus and hit areas. Respect reference fidelity.
+Sort every observation into one of three kinds, and keep them apart in `qa.md`:
 
-Recapture with the same fixture, state and viewport. Keep a change only if it resolves the
-identified issue without regressions. Otherwise revert that change. If the structure itself
-must change, route it through the existing direction decision. Stop when checks pass or the
-next change requires a decision. Never manufacture a change for an already clear layout.
+- **Defect**: provable against the card. Wrong object, scope that differs from its label,
+  resubmission, lost input, unreachable or covered control, overflow, a state that cannot be told
+  apart without colour. Add or extend a journey assertion or declare the audit check so it stays
+  caught, then fix it.
+- **Suggestion**: a judgement about prominence, rhythm or density. Show before and after at the
+  same state and width; the owner decides.
+- **Unverified**: no browser, fonts not loaded, a state you could not reach, missing motion
+  evidence. Name it. It is neither a pass nor a failure.
 
-In existing QA notes record issue, before/after evidence paths, adjustment and verification
-result. If unchanged, cite the inspected render and reason. Record reference discrepancies
-in the existing reconciliation table where applicable. Mark missing evidence as unverified.
+To change something, follow [Adjust](#adjust).
+
+One-variable comparisons expose a shallow review. Same page, different task: the ranking should
+move. Same task, different theme: behaviour and ranking should hold. Same structure, new label:
+still one candidate. Longer address: still the same person.
+
+## Feedback and motion
+
+Name what the control does before judging its motion: opening a share menu is not sharing. Walk
+the lifecycle with the journey probe and `verify interrupt`: press and release, press and leave,
+slow response, repeat press, failure and retry, with keyboard and touch as well as the pointer.
+One intent sends one request. With reduced motion, the progress and the result still show. Turn
+material and transitions off and run the task once more; if it no longer completes, they were
+carrying meaning they should not. Use the project's motion tokens and its motion receipt.
+
+## Record
+
+In the change `design.md`, one task card per task and the hierarchy decisions that follow from
+it, in project component and token names. In `qa.md`, per observation: kind, state and width,
+evidence paths before and after, what changed or why it stands. A structure change goes back
+through the direction decision. Behaviour results never stand in for visual acceptance.

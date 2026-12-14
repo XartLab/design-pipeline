@@ -197,8 +197,6 @@
     "scripts/edit-project-core.cjs",
     "references/film-edit.md",
     "references/pipeline-reference.md",
-    "scripts/ui-layout.cjs",
-    "scripts/capture-hierarchy.cjs",
     "scripts/workflow-core.cjs",
     "scripts/workflows/shared.cjs",
     "scripts/workflows/film.cjs",

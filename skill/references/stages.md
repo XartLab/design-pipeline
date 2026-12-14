@@ -684,17 +684,19 @@ an ordered state journey `{id, target, steps}`; never mix the two shapes. Named 
 and retains state between steps. Each step has a unique `id`, optional real `input`, nonempty
 `assertions` and optional `timeoutMs` (default 1,000; range 1..5,000). At most 16 steps and 16
 assertions per step are supported; the step windows sum to at most 15,000 ms. Observe state at
-the end of each window. Use actual selector clicks or keys Escape, Enter, ArrowDown, ArrowUp and
-Tab; no expressions, internal setters or synthetic DOM events. Every click/assertion selector
-must identify one element inside the persistent `target` wrapper, including its visible readout.
+the end of each window. Use selector clicks, keys Escape, Enter, ArrowDown, ArrowUp and Tab,
+or `{kind: "type", selector, text}` to focus a field and type a literal string of 1–200 characters
+with the browser keyboard. Every click, type and assertion selector must identify one element
+inside the persistent `target` wrapper, including its visible readout.
 
-Assertions are `{selector, kind, equals}` for `visible`, `text` or `focused`, or
-`{selector, kind: "attribute", name, equals}`. Visible/focused compare booleans; text compares
-trimmed textContent; attributes compare a string or null. A missing element cannot satisfy
-false/null. Visibility means positive rendered geometry without hiding styles on it or ancestors;
-it does not establish click reachability or visual quality. Capture returns actual step values,
-not invented motion frames. A journey proves only its declared DOM states; keep motion,
-structural fidelity, persistence, backend behavior and owner acceptance as separate coverage.
+Assertions are `{selector, kind, equals}` for `visible`, `text`, `focused` or `reachable`, or
+`{selector, kind: "attribute", name, equals}`. Text compares trimmed textContent, attributes
+compare a string or null, and the remaining kinds compare booleans. A missing element cannot
+satisfy false or null. Visibility requires positive geometry and no hiding styles on the element
+or its ancestors. Reachability also requires the centre to hit the element or a descendant after
+scrolling into view. The probe restores ancestor and window scroll positions and preserves focus.
+A journey proves its declared DOM states. Verify motion, structural fidelity, persistence, backend
+behavior and owner acceptance separately.
 
 Before editing, `next` records the owned task window's Git root/branch/HEAD, working-file and index
 snapshot, and original literal authorization in native progress. Paths are relative to changeRoot

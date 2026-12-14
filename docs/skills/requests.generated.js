@@ -363,5 +363,41 @@ const CommandRequests = {
       "write-swift",
       "修一下 SwiftUI 列表的状态更新"
     ]
+  ],
+  "rank": [
+    [
+      "task-rank",
+      "同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排"
+    ]
+  ],
+  "structure": [
+    [
+      "task-structure",
+      "上传队列是行内处理、先审异常还是批量勾选"
+    ]
+  ],
+  "decode": [
+    [
+      "reference-decode",
+      "这张参考图为什么看着舒服，帮我反推出来"
+    ]
+  ],
+  "walk": [
+    [
+      "task-walk",
+      "把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人"
+    ]
+  ],
+  "reflow": [
+    [
+      "table-reflow",
+      "这个十列的表格在手机上怎么排，列太多放不下"
+    ]
+  ],
+  "tune": [
+    [
+      "local-tune",
+      "这个页面层级差一点，帮我自动微调，没必要改就别动"
+    ]
   ]
 };

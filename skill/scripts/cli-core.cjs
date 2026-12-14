@@ -489,7 +489,7 @@ function publicHelp() {
     "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>]] [--chrome <exe>]",
     "  evidence refs --project-root <dir> [--chrome <exe>] [--puppeteer-module <path>]   (numbers the built index.html's visible elements at 1440x900 and as an emulated 390x844 phone: writes evidence/refs.json and a badged evidence/refs.png, and evidence/refs-mobile.json and refs-mobile.png with m: references; each current capture is kept, never rewritten; index.html is not changed)",
     "  evidence review-page --project-root <dir>   (writes evidence/review.html: index.html with <base href=\"../\"> and a comment overlay for the owner's current section or final review; needs a current evidence/refs.json; index.html is not changed)",
-    "  verify ui|motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
+    "  verify motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
     "    verify components --matrix <file> [--evidence-root <dir>] [--require-files]",
     "    verify motion --receipt <file> [--require-lifecycle]",
     "    verify audio --audio <wav|mp3|mp4> [--storyboard <storyboard.json>] [--target web|podcast|broadcast]",
@@ -1445,44 +1445,7 @@ function filmEvidenceInputs(board, plan) {
   return [...productSourceFiles(board), ...narrationFiles(board), ...(typeof board.referenceCuts === "string" ? [board.referenceCuts] : []), ...(plan?.jobPlanPath ? [plan.jobPlanPath] : [])];
 }
 
-function verifyLayout(parsed, root, project) {
-    const state = workflow.readState(project);
-    const {spec,error} = require("./ui-layout.cjs").inspect(project,state);
-    if (error) fail("hierarchy",error);
-    const inputs = ["ui-layout.json","index.html",...(spec.assets || [])];
-    const modules = {motion:"not-provided",states:"not-provided"};
-    const evidence = name => {
-      const local = contained(project,name,"UI evidence");
-      inputs.push(path.relative(project,local));
-      return readJson(local,"UI evidence");
-    };
-    if (spec.motionReceipt) {
-      const motion = evaluateMotion(evidence(spec.motionReceipt));
-      modules.motion = {status:motion.status,coverage:motion.coverage};
-    }
-    if (spec.componentStates) {
-      const matrix = evidence(spec.componentStates);
-      modules.states = checkComponentMatrix(matrix,{evidenceRoot:project,requireFiles:true}).status;
-      for (const entry of matrix.entries) inputs.push(...entry.evidence);
-    }
-    modules.components = routeComponents({catalog:componentSourceCatalog(parsed,root),
-      brief:spec.goal,platform:"web",capabilities:spec.capabilities});
-    const files = inputs.map(f => resolveInside(project,f,"UI input",{mustExist:true}));
-    const payload = {html:files[1],locked:state?.mode==="replicate"};
-    for (const key of ["title","detail","primary","secondary"]) payload[key]=spec[key];
-    const {value:result} = runKernel("capture-hierarchy.cjs",[JSON.stringify(payload),
-      option(parsed,"--chrome",""),option(parsed,"--puppeteer-module","")],project);
-    if (!["failed","passed"].includes(result?.status)) fail("hierarchy","Invalid capture report");
-    result.modules = modules;
-    return {result, inputs};
-}
-
 function verifyCommand(parsed, root, action) {
-  if (action === "ui") {
-    const project = contained(root,option(parsed,"--project-root","."),"--project-root");
-    const {result} = verifyLayout(parsed,root,project);
-    return {result, exitCode:result.status === "passed" ? 0 : 2};
-  }
   const gate = option(parsed, "--gate");
   if (gate) {
     const file = artifact(parsed, root, "--artifact");
@@ -1593,16 +1556,6 @@ function verifyCommand(parsed, root, action) {
     // Lineage is read before the report is written: a request that resolves only once the report
     // exists, through any alias the filesystem accepts, stays absent and reopens the gate.
     const lineage = interactionLineage(project, kernel.value.capture.requests);
-    if (localPage && path.resolve(localPage) === path.join(project,"index.html") &&
-        fs.existsSync(path.join(project,"ui-layout.json"))) {
-      const layout = verifyLayout(parsed,root,project);
-      result.ui = layout.result;
-      lineage.files.push(...layout.inputs);
-      if (result.ui.status !== "passed") {
-        result.status = "failed";
-        result.findings = [...(result.findings || []), ...result.ui.findings];
-      }
-    }
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(resultFile, `${JSON.stringify(result, null, 2)}\n`);
     workflow.recordGate(project, "interaction", result.status, [probeFile, ...(localPage ? [localPage] : [])], result, lineage);

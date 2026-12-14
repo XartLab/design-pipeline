@@ -309,6 +309,22 @@ function menuCapture() {
   ] }] };
 }
 
+test("reachable false requires a resolved node and a boolean observation in both result paths", () => {
+  const doc = menuDocument(), capture = menuCapture();
+  doc.probes[0].steps[0].assertions[0].kind = "reachable";
+  const observed = capture.probes[0].steps[0].observations[0];
+  observed.kind = "reachable";
+  const result = evaluateProbeFile(doc, capture);
+  const probe = validateProbeFile(doc).probes[0];
+  assert.equal(journeyResultFailure(probe, result.probes[0]), null);
+  result.probes[0].steps[0].assertions[0].actual = "false";
+  assert.match(journeyResultFailure(probe, result.probes[0]), /actual must be true or false/);
+  observed.actual = "false";
+  assert.throws(() => evaluateProbeFile(doc, capture), /actual must be true or false/);
+  Object.assign(observed, { found: false, actual: null });
+  assert.equal(evaluateProbeFile(doc, capture).findings[0].code, "state-target-missing");
+});
+
 test("menu journey verifies real business values without inventing motion frames", () => {
   const doc = menuDocument(), capture = menuCapture();
   const result = evaluateProbeFile(doc, capture);

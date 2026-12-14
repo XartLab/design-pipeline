@@ -254,7 +254,7 @@ test("public interaction CLI records real menu states and fails animated but una
     const doc = { schema: fixture.document.schema, id: "menu-cli", url: "index.html", probes: [{ id: "menu", target: "#wrapper", steps: [
       { id: "initial", timeoutMs: 20, assertions: [{ selector: "#menu", kind: "visible", equals: false }] },
       { id: "open", input: { kind: "click", selector: "#toggle" }, timeoutMs: 80, assertions: [{ selector: "#menu", kind: "visible", equals: true }] },
-      { id: "choose", input: { kind: "click", selector: "#blue" }, timeoutMs: 80, assertions: [{ selector: "#selected", kind: "text", equals: "Blue" }] },
+      { id: "choose", input: { kind: "click", selector: "#blue" }, timeoutMs: 80, assertions: [{ selector: "#selected", kind: "text", equals: "Blue" }, { selector: "#blue", kind: "reachable", equals: true }] },
       { id: "close", input: { kind: "key", key: "Escape" }, timeoutMs: 80, assertions: [{ selector: "#menu", kind: "visible", equals: false }, { selector: "#toggle", kind: "focused", equals: true }, { selector: "#selected", kind: "text", equals: "Blue" }] },
     ] }] };
     for (const broken of [false, true]) {

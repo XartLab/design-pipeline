@@ -2285,6 +2285,217 @@
           "check": "Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view."
         }
       ]
+    },
+    "rank": {
+      "keywords": [
+        "task card",
+        "rank this screen",
+        "information hierarchy",
+        "信息层级",
+        "任务卡",
+        "组件层级"
+      ],
+      "example": "rank this screen for the invite task, the information hierarchy feels flat",
+      "practices": [
+        {
+          "id": "task-rank",
+          "basis": "local",
+          "example": "同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排",
+          "cues": [
+            "信息层级",
+            "任务卡",
+            [
+              "同一个页面",
+              "不同任务"
+            ],
+            "task card",
+            [
+              "same screen",
+              "different task"
+            ],
+            [
+              "该突出",
+              "不一样"
+            ],
+            "主次怎么排"
+          ],
+          "action": "Write object, check, act and proof for the task. Group those, give the commit control the one accent, and let controls of other tasks recede.",
+          "check": "Switch to the screen's other task and confirm the ranking moves. Confirm two same-name rows can still be told apart."
+        }
+      ]
+    },
+    "structure": {
+      "keywords": [
+        "task structure",
+        "organise this flow",
+        "organize this flow",
+        "ways to structure",
+        "任务结构",
+        "结构方案"
+      ],
+      "example": "show me ways to structure this upload flow, same files and rules",
+      "practices": [
+        {
+          "id": "task-structure",
+          "basis": "local",
+          "example": "上传队列是行内处理、先审异常还是批量勾选",
+          "cues": [
+            "任务结构",
+            "结构方案",
+            [
+              "行内",
+              "批量"
+            ],
+            "task structure",
+            [
+              "inline",
+              "bulk",
+              "review first"
+            ]
+          ],
+          "action": "Hold the task, data and submit rules fixed. Vary the organising principle and rule out any version that can act on the wrong object or submit twice.",
+          "check": "Change a filter mid-task and state exactly which items the action will apply to in each version."
+        }
+      ]
+    },
+    "decode": {
+      "keywords": [
+        "decode this reference",
+        "why does this screen work",
+        "reverse engineer this design",
+        "反推",
+        "拆解参考"
+      ],
+      "example": "decode this reference screenshot, why does this screen work",
+      "practices": [
+        {
+          "id": "reference-decode",
+          "basis": "local",
+          "example": "这张参考图为什么看着舒服，帮我反推出来",
+          "cues": [
+            "反推",
+            "拆解参考",
+            [
+              "参考图",
+              "为什么"
+            ],
+            "decode this reference",
+            [
+              "reference",
+              "why",
+              "works"
+            ]
+          ],
+          "action": "Blur the reference and list its first three reads. Name the task they serve and restate grouping, levels and the single accent in the project's own tokens.",
+          "check": "Drop each emphasised element one level and say what breaks. Carry over no sizes or colours."
+        }
+      ]
+    },
+    "walk": {
+      "keywords": [
+        "walk the task",
+        "task walkthrough",
+        "walk each task",
+        "任务走查",
+        "走一遍任务"
+      ],
+      "example": "walk the task on this page: invite, bulk role change and retry",
+      "practices": [
+        {
+          "id": "task-walk",
+          "basis": "local",
+          "example": "把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人",
+          "cues": [
+            "任务走查",
+            "走一遍任务",
+            [
+              "改错",
+              "对象"
+            ],
+            "task walkthrough",
+            [
+              "wrong",
+              "member",
+              "changed"
+            ]
+          ],
+          "action": "Drive the task with real input and assert the visible result: who was affected, how many, and that a retry sends only what failed.",
+          "check": "Re-run after a filter change and after a failure. Confirm scope matches its label and the needed control is reachable."
+        }
+      ]
+    },
+    "reflow": {
+      "keywords": [
+        "table on mobile",
+        "table on a phone",
+        "reflow this table",
+        "wide table",
+        "表格适配手机",
+        "复杂表单适配",
+        "表格转手机"
+      ],
+      "example": "this wide table has to work on a phone, reflow this table",
+      "practices": [
+        {
+          "id": "table-reflow",
+          "basis": "local",
+          "example": "这个十列的表格在手机上怎么排，列太多放不下",
+          "cues": [
+            "表格适配手机",
+            "表格转手机",
+            [
+              "表格",
+              "手机",
+              "放不下"
+            ],
+            [
+              "列太多",
+              "手机"
+            ],
+            "table on mobile",
+            [
+              "wide table",
+              "phone"
+            ]
+          ],
+          "action": "Keep the columns people compare across rows and scroll them inside the table's own region. Turn rows handled one at a time into cards that keep every label.",
+          "check": "Reach the last column by keyboard and by touch. Confirm sort, filter, the selection count and row actions survive at 390."
+        }
+      ]
+    },
+    "tune": {
+      "keywords": [
+        "fine tune this screen",
+        "tune the hierarchy",
+        "nudge until it reads",
+        "自动微调",
+        "层级微调",
+        "微调层级"
+      ],
+      "example": "fine tune this screen, the hierarchy is close but not right",
+      "practices": [
+        {
+          "id": "local-tune",
+          "basis": "local",
+          "example": "这个页面层级差一点，帮我自动微调，没必要改就别动",
+          "cues": [
+            "自动微调",
+            "层级微调",
+            "微调层级",
+            [
+              "差一点",
+              "微调"
+            ],
+            "fine tune this screen",
+            [
+              "tune",
+              "hierarchy"
+            ]
+          ],
+          "action": "Name one observation against the task. Try one cause in a copy with existing tokens, and compare under the same data, state and width.",
+          "check": "Keep it only if the observation is gone and every state sharing the element holds at both widths. Otherwise discard it and say the screen stands."
+        }
+      ]
     }
   }
 }
