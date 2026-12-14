@@ -9,7 +9,7 @@ For a local edit inspect the public API, one caller and the nearest test first. 
 
 Even for a functional fix, follow the next user action. Test one related risk with the changed behavior. A request follows the latest intent, closing a panel returns focus and a changing number keeps the next target steady. Stop when the affected path works. There is no CLI, state file or gate here.
 
-If the decision needs help, search [Frontend practice](references/frontend-practice.md) for a symptom or heading and read just that exercise. 可以直接搜“输入法”“误触”“旧结果”“小数点”等现象。For input use `ime-commit`, `submit-once` or `latest-result`. For a control use `component-design`, `interaction-details` or `focus-return`. For visual priority use `first-read`, `color` or `surfaces`. Inferred topics and local cases are our own exercises. For deeper work use one relevant passage below and the applicable [house rules](references/house-rules.md). Paths are relative to this `SKILL.md`.
+If the decision needs help, search [Frontend capabilities](references/frontend-practice.md) for a symptom or heading and read only the matching entry. 可以直接搜“输入法”“误触”“旧结果”“小数点”等现象。For input use `ime-commit`, `submit-once` or `latest-result`. For a control use `component-design`, `interaction-details` or `focus-return`. For visual priority use `first-read`, `color` or `surfaces`. Inferred topics and local cases are our own implementation guidance. For deeper work use one relevant passage below and the applicable [house rules](references/house-rules.md). Paths are relative to this `SKILL.md`.
 
 ## Route the job
 

@@ -4,26 +4,11 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
-const { renderGuide } = require("../scripts/build-commands.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
-const { routes } = require("../skill/commands/command-routes.json");
-const copy = require("../docs/skills/practice.zh.json");
-const exercises = Object.values(routes).flatMap(route => route.practices || []);
+const { commands } = require("../skill/commands/commands.json");
 const guide = pathToFileURL(path.resolve(__dirname, "../docs/skills/index.html")).href;
 
-test("guide generation keeps data inside the script and rejects missing or obsolete translations", () => {
-  const template = '<script type="application/json" id="practice-data">[]</script>';
-  const row = ['Title', 'Read </script><b> and $& literally', 'Check'];
-  const catalog = { touch: { practices: [{ id: "focus-return" }] } };
-  const html = renderGuide(template, catalog, { "focus-return": row });
-  assert.equal(html.split("</script>").length, 2);
-  assert.equal(JSON.parse(html.slice(html.indexOf(">") + 1, html.lastIndexOf("<")))[0].action, row[1]);
-  assert.throws(() => renderGuide(template, catalog, {}), /focus-return/);
-  assert.throws(() => renderGuide(template, {}, { stale: row }), /stale/);
-  assert.throws(() => renderGuide(template + template, {}, {}), /practice-data/);
-});
-
-test("offline guide finds each practice, respects composition and restores keyboard focus", async t => {
+async function openGuide(t) {
   let executablePath;
   try { executablePath = resolveBrowser(); }
   catch (error) {
@@ -37,28 +22,103 @@ test("offline guide finds each practice, respects composition and restores keybo
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    if (/^https?:/.test(request.url())) errors.push("unexpected network request " + request.url());
+  });
+  t.after(() => assert.deepEqual(errors, []));
   await page.setViewport({ width: 390, height: 844 });
-  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.goto(guide);
-  await page.click('.stats a[href="#practice"]');
-  await page.waitForSelector(".case");
-  for (const key of ["public", "inferred", "local", "all"]) {
-    await page.click(`[data-basis="${key}"]`);
-    const targets = await page.$$eval(".case", links => links.map(a => a.hash));
-    assert.deepEqual(targets, exercises.filter(x => key === "all" || x.basis === key).map(x => "#practice/" + x.id));
-  }
-  await page.click("[data-search]");
-  const failures = await page.evaluate(rows => {
-    const input = document.querySelector("#q"), misses = [];
-    for (const [term, title] of rows) {
-      input.value = term;
-      input.dispatchEvent(new Event("input"));
-      const active = document.getElementById(input.getAttribute("aria-activedescendant"));
-      if (active?.querySelector("b").textContent !== title) misses.push(term);
+  return page;
+}
+
+async function go(page, id) {
+  await page.evaluate(id => { location.hash = "#frontend/" + id; }, id);
+  await page.waitForSelector(`[data-example="${id}"]`);
+}
+
+const readings = page => page.$$eval(".ab-reading", nodes => nodes.map(n => n.textContent));
+const trigger = page => page.click(".ab-trigger");
+
+test("frontend examples link to built commands and show paired UI at phone and desktop widths", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  const built = new Set(commands.filter(c => c.status !== "planned").map(c => "/design-pipeline:" + c.name));
+  const links = selector => page.$$eval(selector, anchors => anchors.map(a => a.hash.slice("#frontend/".length)));
+  const all = new Set();
+  for (const first of await links(".ab-groups a")) {
+    await go(page, first);
+    for (const id of await links(".ab-cases a")) {
+      assert.ok(!all.has(id), id);
+      all.add(id);
+      await go(page, id);
+      const [invoke, request] = await page.$eval(".ab-request", el => [el.querySelector("code").textContent, el.querySelector("button").dataset.copy]);
+      assert.ok(built.has(invoke), invoke);
+      assert.ok(request.startsWith(invoke + " "), request);
+      assert.equal(await page.$$eval(".ab-stage", stages => stages.filter(s => s.childElementCount).length), 2, id);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, id);
+      assert.equal(await page.$$eval(".ab-half", halves => halves.every(half => {
+        const rect = selector => half.querySelector(selector).getBoundingClientRect();
+        const preview = rect(".ab-stage > :first-child");
+        return preview.top >= rect(".ab-label").bottom && preview.bottom <= rect(".ab-caption").top;
+      })), true, `${id} must leave its labels and captions clear`);
     }
-    return misses;
-  }, exercises.flatMap(({id, example}) => [id, example].map(term => [term, copy[id][0]])));
-  assert.deepEqual(failures, []);
+  }
+  assert.equal(all.size, 18);
+  await page.setViewport({ width: 1280, height: 820 });
+  await page.click("#theme");
+  await go(page, "market");
+  await page.click('[data-level="4"]');
+  assert.deepEqual(await page.$$eval(".ab-order b", nodes => nodes.map(n => n.textContent)), ["手动填写", "99.98"]);
+  await go(page, "sort");
+  const volume = () => page.$$eval(".ab-row:nth-child(3) span:first-child", nodes => nodes.map(n => n.textContent));
+  assert.deepEqual(await volume(), ["ETH", "BTC"]);
+  await trigger(page);
+  assert.deepEqual(await volume(), ["ETH", "SOL"]);
+  for (const id of ["live-values", "loading", "decimal-alignment"]) {
+    await go(page, id);
+    const [a,b] = await readings(page);
+    assert.match(a, /[1-9].* px$/, id);
+    assert.match(b, / 0 px$/, id);
+  }
+  await go(page, "interrupt");
+  await page.click(".ab-slow");
+  await page.click(".ab-pause");
+  assert.equal(await page.$eval(".ab-pause", b => b.textContent), "继续");
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.waitForFunction(() => document.querySelector(".ab-trigger").hidden);
+  assert.equal(await page.$$eval(".ab-sheet", nodes => nodes.every(n => n.getAnimations().length === 0)), true);
+});
+
+test("paired actions distinguish composition, duplicate submits and out-of-order results", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await go(page, "ime-commit");
+  const drafts = () => page.$$eval(".ab-stage input", nodes => nodes.map(n => n.value));
+  assert.deepEqual(await drafts(), ["", "上海"]);
+  assert.deepEqual(await readings(page), ["已发送 1 条", "已发送 0 条"]);
+  await trigger(page);
+  assert.deepEqual(await drafts(), ["", ""]);
+  assert.deepEqual(await readings(page), ["已发送 1 条", "已发送 1 条"]);
+  await go(page, "submit-once");
+  await trigger(page);
+  assert.deepEqual(await readings(page), ["发起 2 次", "发起 1 次"]);
+  await go(page, "latest-result");
+  await trigger(page);
+  await page.waitForFunction(() => document.querySelector(".before .ab-list").textContent.includes("上海"));
+  assert.deepEqual(await readings(page), ["上海的结果", "深圳的结果"]);
+  await go(page, "long-content");
+  assert.deepEqual(await readings(page), ["下载被遮挡", "下载可见"]);
+  assert.equal(await page.$eval(".after [data-name]", n => n.scrollWidth <= n.clientWidth && n.title.endsWith(".csv")), true);
+  await go(page, "keyboard-occlusion");
+  assert.deepEqual(await readings(page), ["保存被遮挡", "保存可见"]);
+  await trigger(page);
+  assert.deepEqual(await readings(page), ["保存可见", "保存可见"]);
+});
+
+test("guide search respects composition, navigation, active results and keyboard focus", async t => {
+  const page = await openGuide(t);
+  if (!page) return;
+  await page.click("#openpal");
   const search = value => page.$eval("#q", (q, value) => {
     q.value = value;
     q.dispatchEvent(new Event("input"));
@@ -78,15 +138,14 @@ test("offline guide finds each practice, respects composition and restores keybo
   });
   assert.equal(await active(), "result-1");
   assert.equal(await page.$eval("#pal", p => p.open), true);
-  assert.equal(page.url(), guide + "#practice");
+  assert.equal(page.url(), guide);
   await search("zzz-no-such-entry");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   assert.equal(await active(), null);
   assert.equal(await page.$eval("#pal", p => p.open), true);
   await page.keyboard.press("Escape");
-  assert.equal(await page.evaluate(() => document.activeElement.matches("[data-search]")), true);
-
+  assert.equal(await page.evaluate(() => document.activeElement.id), "openpal");
   await page.keyboard.down("Control");
   await page.keyboard.press("k");
   await page.keyboard.up("Control");
@@ -94,20 +153,15 @@ test("offline guide finds each practice, respects composition and restores keybo
   assert.equal(await page.$eval("#res .sel .origin", el => {
     const bounds = el.getBoundingClientRect(), q = document.querySelector("#q").getBoundingClientRect();
     return bounds.top >= q.bottom && bounds.right <= innerWidth;
-  }), true, "source label stays inside the results, clear of the query");
+  }), true, "source label stays clear of the query");
   await page.keyboard.press("Enter");
-  await page.waitForSelector(".example");
-  assert.equal(page.url(), guide + "#practice/ime-commit");
-  assert.equal(await page.$eval(".example [data-copy]", b => b.dataset.copy), exercises.find(p => p.id === "ime-commit").example);
+  await page.waitForSelector('[data-example="ime-commit"]');
+  assert.equal(page.url(), guide + "#frontend/ime-commit");
   assert.equal(await page.evaluate(() => document.activeElement.tagName), "H1");
-  await page.setViewport({ width: 1280, height: 820 });
   await page.click("#openpal");
-  await search("component-design");
+  await search("小数点");
   await page.click("#res .sel");
-  await page.waitForSelector('.source a[href="https://aiforui.dev/"]');
-  assert.equal(page.url(), guide + "#practice/component-design");
-  assert.deepEqual(await page.$$eval(".example p", nodes => nodes.map(n => n.textContent)), copy["component-design"].slice(1));
+  await page.waitForSelector('[data-example="decimal-alignment"]');
   await page.reload();
-  assert.equal(await page.$eval("h1", h => h.textContent), copy["component-design"][0]);
-  assert.deepEqual(errors, []);
+  assert.equal(await page.$eval(".ab-card", card => card.dataset.example), "decimal-alignment");
 });
