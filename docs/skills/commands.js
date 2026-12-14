@@ -36,6 +36,8 @@ const CommandGuide = (() => {
         purpose: "把数据和事件接到实际页面，操作后能看到调用方更新。", related: "components type" },
       { name: "components", title: "扩展已有组件", when: "表格能显示行情，加排序后却选错了行。",
         purpose: "沿用已有行事件，补齐排序、重置、加载和重试等状态。", related: "build break" },
+      { name: "states", title: "逐个状态调试", original: "State Machine", when: "加载、空和出错状态，要等接口变慢或失败才看得到。", purpose: "把一个组件的每个状态用模拟数据渲染到临时页面，配一个切换器逐个调整。", related: "components break", comparison: ["改完出错提示，再断网刷新一次确认。","临时页上列出加载、空、出错和成功四个状态，用切换器逐个查看。","状态摆在一起，才看得出哪一个被漏掉。"] },
+      { name: "from-design", title: "按设计稿实现", original: "Build Design", when: "手上有 Figma 文件或设计图，要做成和它一致的界面。", purpose: "从设计源读取数值，用项目已有的 token 和组件实现，再和设计逐项比对。", related: "build components", comparison: ["看着设计图估一个间距和字号。","从设计文件读出数值，对应到项目已有的 token，做完并排比对并列出偏差。","设计没有画出来的改动属于偏差，由你决定是否保留。"] },
       { name: "forms", title: "表单与搜索", when: "回车选字却提交了表单，旧搜索结果还会覆盖新结果。",
         purpose: "分开处理输入法、提交和异步返回，失败后保留草稿并允许重试。", related: "touch copy" },
       { name: "toast", title: "通知与进度", original: "Ask Sonner", when: "一次上传留下三条提示，用户分不清哪条有效。",
@@ -66,6 +68,7 @@ const CommandGuide = (() => {
         purpose: "删去拖慢操作的运动，保留必要的状态变化和确认反馈。", related: "touch motion" },
     ] },
     { label: "排版与视觉", intro: "用字形、颜色和空间建立信息层次。", entries: [
+      { name: "layout", title: "布局与对齐", original: "Better Layout", when: "字段挤在一起分不出组，或换成长译文后标签和输入框对不上。", purpose: "用间距分组，对齐到共同的边，再用缩放、长文本和镜像方向检验结构。", related: "foundations type", comparison: ["每组字段外面加一圈边框。","组内收紧、组间拉开，标签和输入框对齐到同一条边。","靠间距分组，界面上的线更少，层次仍然清楚。"] },
       { name: "foundations", title: "建立视觉层次", when: "所有标题、数字和按钮看起来一样重要。",
         purpose: "明确主次，统一留白、字号和颜色规则，定位偏离设计变量的地方。", related: "type color",
         comparison: ["标题、说明和提交按钮用同样的粗体与亮色。","页面保留一个醒目的提交动作，说明文字贴近相关输入框。","减少竞争之后，读者可以从字段自然走向下一步。"] },
@@ -113,6 +116,8 @@ const CommandGuide = (() => {
       { name: "measure", title: "浏览器实测", when: "截图看不出按钮能否点中，或 Tab 能否走完整个流程。",
         purpose: "在本地页面检查命中、焦点、裁切和对比度，给出元素和证据。", related: "touch break",
         comparison: ["截图里按钮完整可见，认为可以提交。","在浏览器里用 Tab 抵达按钮，再用键盘提交并核对焦点去向。","看得见、点得到和能完成操作需要分别确认。"] },
+      { name: "viewports", title: "逐宽度检查", original: "Viewport Audit", when: "页面在手机和桌面上正常，中间某个宽度却换行错位。", purpose: "按项目断点从 320 像素扫到宽屏，修复每个出问题的宽度，保留修复前后的截图。", related: "measure mobile", comparison: ["只在 390 和 1280 两个宽度各看一眼。","沿项目断点逐个宽度检查，在 768 发现导航换成两行，修复后同一宽度再截一张。","问题常出在断点之间，只有在那个宽度才看得到。"] },
+      { name: "review-change", title: "审查界面改动", original: "Interface Review", when: "一个分支或 PR 改了界面，想知道它引入或弄坏了什么。", purpose: "先确定改动范围并展开到受影响的页面，再把每条问题标成新引入、回退或原本就有。", related: "review review-motion", comparison: ["把整个页面的问题都算到这次改动上。","只报这次改动影响到的页面，每条标明是新引入、回退还是原本就有。","分清来源，评审的人才知道这次必须修哪几条。"] },
       { name: "review-motion", title: "审查动效变更", original: "Review Animations", when: "改完弹窗后，打开和关闭的节奏不一致。",
         purpose: "对照代码变更检查目的、曲线、时长和中断行为，列出具体问题。", related: "motion interrupt",
         comparison: ["过渡效果看起来还可以。","退出时菜单从中心缩回，但进入时贴着按钮展开。建议两次都使用同一个锚点。","写出触发条件和位置变化，反馈才足够具体。"] },
@@ -139,6 +144,7 @@ const CommandGuide = (() => {
       { name: "borrow", title: "换一个专业视角", when: "从产品角度看合理的列表，实际扫读很慢。",
         purpose: "借用指定实践者的判断原则审视同一问题，并标明推断依据。", related: "type review",
         comparison: ["这个表格看着有点挤。","从排版角度检查数字的基线、列宽和单位位置，先让金额能逐行扫读。","把观察角度说清楚，建议就可以用具体内容验证。"] },
+      { name: "explain", title: "解析别人的实现", original: "Explain Interface", when: "看到一个网站的效果，想知道它是怎么做出来的。", purpose: "从线上页面或截图找出产生效果的各个层，说明每层的作用，并标明哪些是测到的、哪些是推断。", related: "name-it borrow", comparison: ["这个渐变应该是一张背景图。","页面上测到两层径向渐变叠加一层噪点，噪点的混合模式是推断。","区分测到的和推断的，照着做时才知道哪一步要自己验证。"] },
       { name: "lever", title: "制作调节工具", when: "每改一点动画时长就要编辑代码再刷新。",
         purpose: "搭一个小型参数面板，实时比较取值并带回选定参数。", related: "prototype motion",
         comparison: ["每次改动时长都要重新编辑、刷新。","在同一个弹窗上拖动时长滑杆，重播开关过程并保留选中的值。","固定其他条件，可以看清一次节奏变化带来的区别。"] },
@@ -166,7 +172,7 @@ const CommandGuide = (() => {
       terms: [...exact, item.original || "", item.when, item.purpose, item.group, ...item.requests.map(([, query]) => query)],
     };
   });
-  const levels = new Map([["public", "Emil 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"]]);
+  const levels = new Map([["public", "Emil 公开技能"], ["bundled", "Jakub 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"]]);
   const install = "/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline";
   const project = "https://github.com/XartLab/design-pipeline";
   const link = (item, active) => `<a href="${item.href}"${active ? ' class="on" aria-current="page"' : ""}>${item.title}</a>`;
@@ -293,7 +299,9 @@ const CommandGuide = (() => {
     const label = local ? "我们的设计判断" : item.source ? "本地调用说明" : "本地能力说明";
     const example = item.source && item.source !== "write-swift"
       ? `<a href="https://aiforui.dev/skills/${item.source}">官方示例 ↗</a>` : "";
-    return `${original}${example}<a href="${project}/blob/main/skill/references/${reference}">${label} ↗</a>`;
+    const bundled = (InterfaceOriginals[item.name] || []).map(name =>
+      `<a href="${InterfaceSkills}${name}/SKILL.md">Jakub 的 ${name} ↗</a>`).join("");
+    return `${original}${example}${bundled}<a href="${project}/blob/main/skill/references/${reference}">${label} ↗</a>`;
   }
   function render(view, hash, esc) {
     if (hash === "commands") return index(view);
