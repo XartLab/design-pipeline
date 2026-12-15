@@ -115,7 +115,8 @@
       "scrollers": [{ "container": ".row", "items": "a", "covers": [".row-wrap .arrow"] }, { "container": ".no-such-row", "items": "a", "covers": [".arrow"] }],
       "fieldGroups": [{ "selector": ".pairs .pair", "label": "label", "control": "input" }],
       "cursors": [{ "selector": ".menu a", "expect": "pointer" }],
-      "evenBoxes": [{ "selector": ".chip" }]
+      "evenBoxes": [{ "selector": ".chip" }],
+      "typeCurve": [{ "selector": ".off-scale", "leading": { "body": { "size": 16, "ratio": 1.2 }, "display": { "size": 48, "ratio": 1.1 } } }]
     }
   },
   "undeclared": {
