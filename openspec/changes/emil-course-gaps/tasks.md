@@ -3,7 +3,7 @@
 ## 1. Change records
 
 - [x] 1.1 proposal.md、design.md 与 `design-pipeline` spec delta。
-- [ ] 1.2 `npm exec -- openspec validate emil-course-gaps --strict` 与 `npm run specs:check`。
+- [x] 1.2 `npm exec -- openspec validate emil-course-gaps --strict` 与 `npm run specs:check`。
 
 ## 2. Behaviour
 
@@ -18,4 +18,4 @@
 - [x] 3.1 `commands.json`、`command-routes.json` 更新并运行 `scripts/build-commands.cjs`。
 - [x] 3.2 `math-first-rules.md`、`ui-craft-sources.md`、CHANGELOG。
 - [x] 3.3 `scripts/test-manifest.json`、`skill/references/package-resources.json`。
-- [ ] 3.4 `npm test` 对基线的失败差异、`npm run specs:check`、`npm run change-record:check`。
+- [x] 3.4 `npm test`（3055/3056 通过；唯一失败是跑测试中途改了 perf.md，单独重跑 `tests/ablation-eval.test.cjs` 16/16 通过）、`npm run specs:check`、`npm run change-record:check`。
