@@ -108,10 +108,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 44 codes, twenty-six optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 44);
+test("the audit contract has 45 codes, twenty-seven optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 45);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.view-transition-names", "audit.error-reference"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.view-transition-names", "audit.error-reference"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -120,7 +120,7 @@ test("the audit contract has 44 codes, twenty-six optional checks and the docume
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, contrastMax, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 3, 80, 1.3]);
   assert.equal(contrastMax, null, "the contrast cap is the owner's number and has no default");
@@ -158,7 +158,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [], typeCurve: [] });
   assert.equal(options.thresholds.contrastMax, null, "no cap unless the probe sets one");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { boundaries: [{ selector: ".check" }], scrollers: [{ container: ".tabs", items: "a", fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] } }).declare, { ...options.declare, stacks: [], boundaries: [{ selector: ".check", within: null }], scrollers: [{ container: ".tabs", items: "a", covers: [], fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] }, "optional keys become null or empty, and an alignment group measures boxes unless it says text");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
@@ -257,6 +257,9 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["a field group without a control", (probe) => { probe.declare.fieldGroups = [{ selector: ".field", label: "label" }]; }, /declare\.fieldGroups\[0\] is missing control/],
     ["a cursor that is not a keyword", (probe) => { probe.declare.cursors = [{ selector: "a", expect: "hand" }]; }, /declare\.cursors\[0\]\.expect must be one of auto, default, pointer/],
     ["even boxes that is empty", (probe) => { probe.declare.evenBoxes = []; }, /declare\.evenBoxes must be a list of 1 to 20/],
+    ["a type curve with neither curve", (probe) => { probe.declare.typeCurve = [{ selector: "p" }]; }, /declare\.typeCurve\[0\] needs tracking, leading or both/],
+    ["a rising tracking curve", (probe) => { probe.declare.typeCurve = [{ selector: "p", tracking: { a: 0, b: 0.1, c: 0.1 } }]; }, /declare\.typeCurve\[0\]\.tracking must be/],
+    ["a looser display leading", (probe) => { probe.declare.typeCurve = [{ selector: "p", leading: { body: { size: 16, ratio: 1.4 }, display: { size: 48, ratio: 1.6 } } }]; }, /declare\.typeCurve\[0\]\.leading must be/],
     ["a scroller with nothing to stay clear of", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a" }]; }, /declare\.scrollers\[0\] needs covers, fadePx or both/],
     ["a scroller with a fade of 0", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", fadePx: 0 }]; }, /declare\.scrollers\[0\]\.fadePx must be the width of the fade/],
     ["a scroller with seven covers", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", covers: Array.from({ length: 7 }, (_, at) => `.c${at}`) }]; }, /declare\.scrollers\[0\]\.covers must be a list of 1 to 6 selectors/],
@@ -2926,6 +2929,24 @@ test("Haz's measured rules: each violation fails by its measurement, each fix pa
   assert.match(evenItems[1][1], /^1[2-5](\.\d+)?px before the icon, 8px above it$/);
   assert.equal(evenItems[2][1], "not measurable: a transform is set on the box or an ancestor");
   assert.equal(evenItems[3][1], "not measurable: the box has no rendered text");
+});
+
+test("type curve: tracking and leading off the declared curves fail at the element's size, on-curve text passes, normal leading is indeterminate", { skip: tools.skip }, async (t) => {
+  const scaleModel = require("../skill/tools/scale-model/scale-model.cjs");
+  const curve = { a: -0.0223, b: 0.185, c: -0.1745 };
+  const lead = { body: { size: 16, ratio: 1.5 }, display: { size: 64, ratio: 1.1 } };
+  const on = (size) => `font-size:${size}px;letter-spacing:${scaleModel.tracking(size, curve)}em;line-height:${scaleModel.leading(size, lead)}`;
+  const html = hazPage("", `<p id="body" style="${on(16)}">Body copy on the curve</p><h2 id="mid" style="${on(40)}">A mid heading</h2><h1 id="loose" style="font-size:56px;letter-spacing:0;line-height:1.5">Loose display</h1><p id="normal" style="font-size:16px;letter-spacing:${scaleModel.tracking(16, curve)}em;line-height:normal">Normal leading</p>`);
+  const probe = hazProbe({ typeCurve: [{ selector: "#body, #mid, #loose, #normal", tracking: curve, leading: lead }] });
+  const { outcome, unchanged } = await readOnce(t, html, probe);
+  assert.equal(unchanged, true);
+  const check = outcome.checks["audit.type-curve"];
+  assert.equal(check.checked, 4);
+  assert.deepEqual(check.failed.map((item) => [item.selector, item.actual]), [
+    ["#loose", "letter-spacing 0em at 56px"],
+    ["#loose", "line-height 1.5 at 56px"],
+  ], "the page's arithmetic agrees with scale-model on the curve and fails text set off it");
+  assert.deepEqual(check.indeterminate.map((item) => [item.selector, item.actual]), [["#normal", "not measurable: line-height is normal, which the font decides"]]);
 });
 
 test("contrast cap and text alignment: text above thresholds.contrastMax fails, and alignment can be read from the text", { skip: tools.skip }, async (t) => {

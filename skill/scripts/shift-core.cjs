@@ -42,7 +42,17 @@ const FIX = {
   "shift.unknown": "No insertion, image or font explains it; look at the before and after frames.",
 };
 
-function analyzeWidth({ width, shifts, maxCls = MAX_CLS }) {
+// The last largest-contentful-paint entry is the page's LCP (later entries replace earlier ones until
+// input). null when the browser reported none. Gated only when the caller names maxLcp (ms; Web Vitals'
+// "good" is 2500); without it LCP is reported, never judged.
+function lcp(entries) {
+  const list = (entries || []).filter((e) => Number.isFinite(e.t) && e.t >= 0);
+  if (!list.length) return null;
+  const last = list.reduce((a, b) => (b.t >= a.t ? b : a));
+  return { ms: Math.round(last.t), element: last.sel || null, size: Number.isFinite(last.size) ? Math.round(last.size) : null };
+}
+
+function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null }) {
   const score = cls(shifts);
   // Apply the noise floor to the session. Preserve the small contributions when they add up.
   const over = maxCls === 0 ? score >= 0.001 : score > maxCls;
@@ -50,18 +60,21 @@ function analyzeWidth({ width, shifts, maxCls = MAX_CLS }) {
     const c = cause(s);
     return { t: Math.round(s.t), value: +s.value.toFixed(4), moved: (s.sources || []).map((x) => ({ element: x.sel, dy: Math.round(x.curr.y - x.prev.y), dx: Math.round(x.curr.x - x.prev.x) })), cause: c, fix: FIX[c.code] };
   });
-  return { width, cls: +score.toFixed(4), status: over ? "failed" : "passed", shifts: list };
+  const largest = lcp(paints);
+  const slow = maxLcp !== null && (largest === null || largest.ms > maxLcp);
+  return { width, cls: +score.toFixed(4), lcp: largest, transferBytes: Number.isFinite(bytes) ? bytes : null, status: over || slow ? "failed" : "passed", lcpOver: maxLcp === null ? null : slow, shifts: list };
 }
 
-function report(widths, maxCls = MAX_CLS) {
+function report(widths, maxCls = MAX_CLS, maxLcp = null) {
   const failed = widths.filter((w) => w.status === "failed");
   return {
     schema: "design-pipeline.shift-report.v1",
     status: failed.length ? "failed" : "passed",
-    thresholds: { maxCls, sessionGapMs: GAP_MS, sessionWindowMs: WINDOW_MS },
+    thresholds: { maxCls, maxLcp, sessionGapMs: GAP_MS, sessionWindowMs: WINDOW_MS },
+    notMeasured: ["INP: needs real interactions; read the source and field data"],
     counts: { widths: widths.length, failed: failed.length, shifts: widths.reduce((n, w) => n + w.shifts.length, 0) },
     widths,
   };
 }
 
-module.exports = { cls, cause, analyzeWidth, report, FIX, MAX_CLS };
+module.exports = { cls, cause, lcp, analyzeWidth, report, FIX, MAX_CLS };

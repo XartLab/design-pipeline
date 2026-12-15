@@ -21,7 +21,7 @@ const QUIET_MS = 2000;
 const MAX_LOAD_MS = 60000;
 
 function parseArgs(argv) {
-  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS };
+  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS, maxLcp: null };
   for (let i = 0; i < argv.length; i += 2) {
     const [k, v] = [argv[i], argv[i + 1]];
     if (!v || v.startsWith("--")) fail(SCOPE, `${k} requires a value`);
@@ -30,6 +30,7 @@ function parseArgs(argv) {
     else if (k === "--network") out.network = v;
     else if (k === "--frames") out.frames = v;
     else if (k === "--max-cls") out.maxCls = Number(v);
+    else if (k === "--max-lcp") out.maxLcp = Number(v);
     else if (k === "--chrome") out.chrome = v;
     else if (k === "--puppeteer-module") out.puppeteer = v;
     else fail(SCOPE, `unknown option ${k}`);
@@ -38,13 +39,14 @@ function parseArgs(argv) {
   if (!(out.network in NETWORKS)) fail(SCOPE, `--network must be one of ${Object.keys(NETWORKS).join(", ")}`);
   if (!out.widths.length || out.widths.some((w) => !Number.isInteger(w) || w < 200)) fail(SCOPE, "--widths takes comma-separated pixel widths, e.g. 390,1280");
   if (!(out.maxCls >= 0)) fail(SCOPE, "--max-cls must be a number >= 0");
+  if (out.maxLcp !== null && !(out.maxLcp > 0)) fail(SCOPE, "--max-lcp must be a number of milliseconds above 0");
   return out;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const RECORDER = () => {
-  const s = (window.__dpShift = { shifts: [], inserted: [], images: [], fonts: [] });
+  const s = (window.__dpShift = { shifts: [], inserted: [], images: [], fonts: [], paints: [] });
   const sel = (n) => {
     if (!n || n.nodeType !== 1) return n && n.parentElement ? sel(n.parentElement) : null;
     const parts = [];
@@ -90,14 +92,21 @@ const RECORDER = () => {
       });
     }
   }).observe({ type: "layout-shift", buffered: true });
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) s.paints.push({ t: e.renderTime || e.loadTime || e.startTime, size: e.size, sel: sel(e.element) });
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  } catch {}
 };
 
 async function loadAt(browser, url, width, opts) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: width < 600 ? 844 : 800, deviceScaleFactor: 1, isMobile: width < 600 });
   const cdp = await page.createCDPSession();
+  let bytes = 0;
+  await cdp.send("Network.enable");
+  cdp.on("Network.loadingFinished", ({ encodedDataLength }) => { if (Number.isFinite(encodedDataLength)) bytes += encodedDataLength; });
   if (NETWORKS[opts.network]) {
-    await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", NETWORKS[opts.network]);
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   }
@@ -120,8 +129,9 @@ async function loadAt(browser, url, width, opts) {
     const n = await page.evaluate(() => window.__dpShift.shifts.length);
     if (n !== last) { last = n; quietSince = Date.now(); }
   }
-  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts, origin: performance.timeOrigin }));
+  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts, paints: window.__dpShift.paints, origin: performance.timeOrigin }));
   data.loadMs = loaded === null ? null : Math.round(loaded);
+  data.bytes = bytes;
   if (opts.frames) await cdp.send("Page.stopScreencast").catch(() => {});
   await page.close();
   return { ...data, frames };
@@ -150,14 +160,14 @@ async function measure(opts) {
   try {
     for (const width of opts.widths) {
       const raw = await loadAt(browser, url, width, opts);
-      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls }), loadMs: raw.loadMs };
+      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp }), loadMs: raw.loadMs };
       if (opts.frames) saveFrames(opts.frames, width, result, raw);
       widths.push(result);
     }
   } finally {
     await browser.close();
   }
-  return { url, network: opts.network, ...report(widths, opts.maxCls) };
+  return { url, network: opts.network, ...report(widths, opts.maxCls, opts.maxLcp) };
 }
 
 if (require.main === module) {

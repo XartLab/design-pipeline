@@ -1329,8 +1329,8 @@
             "font size",
             "font weights"
           ],
-          "action": "Set the reading size and measure with real content in the target script. Separate heading from body with one strong cue before adding another size.",
-          "check": "Check the longest label, a mixed-script line and a fallback font at narrow width. Preserve readability and the intended grouping."
+          "action": "Set the reading size and measure with real content in the target script. Take letter-spacing and line-height from the size with scale-model `tracking` and `leading` instead of choosing them per style; headings `text-wrap: balance`, paragraphs `pretty`.",
+          "check": "Check the longest label, a mixed-script line and a fallback font at narrow width. Declare `typeCurve` so `audit.type-curve` measures tracking and leading at each element's size; Chinese and Japanese never tighten below 0."
         },
         {
           "id": "decimal-alignment",
@@ -1471,8 +1471,8 @@
             "nested corners",
             "flat shadows"
           ],
-          "action": "Use one edge cue to separate a surface from its surroundings. For an inset child derive its corner from the outer curve and inset.",
-          "check": "Check the quietest and busiest backgrounds. Remove a redundant shadow if the boundary and nesting remain just as clear."
+          "action": "Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.",
+          "check": "Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear."
         }
       ]
     },
@@ -2560,7 +2560,7 @@
             "before shipping"
           ],
           "action": "Take the critical path with production content, including its failure and recovery. Fix an unreachable action before cosmetic issues.",
-          "check": "Use the project build and an actual narrow screen or viewport. Record the blocked step and any untested path separately."
+          "check": "Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500` for CLS and LCP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately; INP stays unmeasured."
         }
       ]
     },
@@ -2593,7 +2593,7 @@
             "show the changes"
           ],
           "action": "Use the same data, viewport, zoom and action on both sides of the change. Start where the difference becomes meaningful.",
-          "check": "Compare the opening frame and input timing. Remove real identifiers and avoid implying a gain from different playback speeds."
+          "check": "Compare the opening frame and input timing, then export with `tools/export-presets` for the destination; it fails a file whose size, rate or encoding differs. Remove real identifiers and avoid implying a gain from different playback speeds."
         }
       ]
     },
