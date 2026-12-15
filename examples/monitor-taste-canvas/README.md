@@ -38,4 +38,4 @@ python3 -m http.server 8831
 
 - Ibelick 的帖子：https://x.com/Ibelick/status/2129174397495747053
 - scottykwok/eva-timer-analysis：https://github.com/scottykwok/eva-timer-analysis （代码为 GPL，其中的 GIF 取自该剧；都没有拷贝，只读数值）
-- Evangelion fandom wiki 静帧：https://evangelion.fandom.com/ （没有拷贝）
+- Evangelion fandom wiki 静帧（没有拷贝）：https://evangelion.fandom.com/wiki/File:Ramiel_AT_Field.png （推定图叠加层）、https://evangelion.fandom.com/wiki/File:Ireul_Hacking_Magi.png （三方表决屏）
