@@ -313,3 +313,40 @@ n 是试跑算出的每格次数。n = 5 时是 580 次。只回答三个问题�
 | 盲评 | 30 到 60 秒，约 1 万 token | 默认 17 组对局 × 场景数 × n |
 
 n = 5 时，全量单线程要几天，主要花在装了技能的那几百次上。先跑方差试跑，再按它算出的次数决定跑全量，还是先只跑 core 和 open 里最关心的几层。
+
+## 修复组（repair）：命令对代理有没有用
+
+这组回答的问题和上面不一样：工具的使用者是代理，所以不看做出来的页面好不好看，而看代理拿到技能后能不能修好一个具体问题。runner 是 `repair.mjs`，结果写进 `repair.tsv`，列和上面的 `results.tsv` 分开钉住。
+
+每个案例在 `repair/<案例>/` 下：`repo/` 是有已知缺陷的页面，`prompt.md` 是一句用户抱怨（不点名命令、不说怎么修），`case.json` 写对应的命令、目标检查和量法，`fixed/` 是参考修法，只给自测的假代理用，不会复制给代理。
+
+| 案例 | 对应命令 | 用户说 | 目标检查 |
+| --- | --- | --- | --- |
+| `price-jitter` | `type` | 价格一跳整列数字左右晃 | `audit.tabular-numbers` |
+| `heading-orphan` | `type` | 标题最后一行只剩一个字 | `audit.last-line` |
+| `nested-corners` | `surfaces` | 卡片里预览图的圆角对不上 | `audit.nested-radius` |
+| `sticky-hover` | `touch` | 手机上点完按钮一直高亮 | `audit.touch-hover` |
+| `save-grows` | `polish` | 点保存后按钮变宽、旁边的按钮被挤动 | `audit.state-room` |
+| `jumpy-load` | `perf` | 打开页面时内容往下跳 | `verify shift` 的 CLS |
+
+每次运行记下：
+
+- `fixed`：目标检查在 1280 和 390 两个宽度都通过
+- `regressions`：原页面没有、修完多出来的失败项数
+- `changedLines`：改动行数
+- `tokens`：Claude Code 结果事件里的用量
+- `routed`、`commandRead`：跑过 `route --commands`、读过这个命令的说明
+
+判定规则（跑之前定好）：
+
+- 每格先跑 3 次试跑，正式每格 10 次。
+- 命令算有用，要满足其一：full 的修好率比 bare 高 0.3 以上；或修好率相同，而新增失败或 token 少 30% 以上。
+- full 不比 bare 好，这个命令就没有证据，列为合并或删掉的候选。
+- full 修好了但 `routed` 和 `commandRead` 都是 0，功劳在技能的其他部分，命令本身仍没有证据。这种情况下一步要加 `full-minus-commands` 变体来分开量。
+
+```sh
+node evals/ablation/repair.mjs --client claude --runs 3            # 试跑
+node evals/ablation/repair.mjs --client claude --runs 10 --out <目录>  # 正式，同一目录可追加
+```
+
+需要已登录的客户端和本机的 Chrome。自测（`tests/repair-eval.test.cjs`）用假代理跑真实的量法：照参考修法改的那个记修好，什么都不改的记没修好。
