@@ -122,7 +122,7 @@ something up.
 
 Answers within about 400 ms keep a person in their flow; past that, attention drifts and progress must
 show. Test: the brief names the slowest step and whether it is under that, or how it reports progress.
-`verify shift` measures LCP and CLS once built; INP stays unmeasured there.
+Once built, `verify shift --inp auto` measures it as INP on the page's own controls.
 
 ## P17 Frequency
 

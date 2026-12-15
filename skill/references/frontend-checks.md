@@ -264,7 +264,7 @@ Read the button out of context and compare it with the handler and recovery path
 
 ## prep-for-prod
 
-Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500` for CLS and LCP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately; INP stays unmeasured.
+Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500 --inp auto --max-inp 200` for CLS, LCP and INP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately.
 
 ## package-my-work
 

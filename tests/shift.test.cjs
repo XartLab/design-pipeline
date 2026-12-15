@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
-const { cls, cause, lcp, analyzeWidth, report } = require("../skill/scripts/shift-core.cjs");
+const { cls, cause, lcp, inp, analyzeWidth, report } = require("../skill/scripts/shift-core.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
 
@@ -52,6 +52,19 @@ test("LCP is the last largest-contentful-paint entry; it is reported always and 
   assert.ok(out.notMeasured.some((line) => line.startsWith("INP")));
 });
 
+test("INP is the slowest interaction under 50, each interaction at its longest event; gated only with maxInp", () => {
+  assert.equal(inp([]), null);
+  const events = [{ id: 1, d: 40, name: "pointerdown", sel: "#a" }, { id: 1, d: 96, name: "click", sel: "#a" }, { id: 2, d: 312, name: "click", sel: "#slow" }, { id: 0, d: 900, name: "scroll" }];
+  assert.deepEqual(inp(events), { ms: 312, element: "#slow", event: "click", interactions: 2 });
+  const many = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, d: i + 1, sel: `#b${i}` }));
+  assert.equal(inp(many).ms, 98, "the slowest one in every fifty is set aside");
+  assert.equal(analyzeWidth({ width: 390, shifts: [], events }).status, "passed");
+  assert.equal(analyzeWidth({ width: 390, shifts: [], events, maxInp: 200 }).status, "failed");
+  assert.equal(analyzeWidth({ width: 390, shifts: [], events: null, maxInp: 200 }).inp, null, "no interaction pass, nothing reported");
+  assert.deepEqual(analyzeWidth({ width: 390, shifts: [], events: [], clicked: 2, maxInp: 200 }).inp, { ms: null, belowMs: 16, element: null, event: null, interactions: 0 }, "clicks too quick for Event Timing read as below 16 ms, not as missing");
+  assert.match(report([], 0, null, null, false).notMeasured[0], /--inp/);
+});
+
 const tools = (() => {
   try {
     resolvePuppeteer(repoRoot, require.resolve("puppeteer-core", { paths: [repoRoot] }));
@@ -75,8 +88,8 @@ const serve = () => new Promise((resolve) => {
   }).listen(0, "127.0.0.1", () => resolve(server));
 });
 
-const run = (url) => new Promise((resolve) => {
-  const child = spawn(process.execPath, [path.join(repoRoot, "skill/scripts/designer-pipeline.cjs"), "verify", "shift", "--url", url, "--root", repoRoot], { cwd: repoRoot });
+const run = (url, extra = []) => new Promise((resolve) => {
+  const child = spawn(process.execPath, [path.join(repoRoot, "skill/scripts/designer-pipeline.cjs"), "verify", "shift", "--url", url, "--root", repoRoot, ...extra], { cwd: repoRoot });
   let out = "";
   child.stdout.on("data", (d) => { out += d; });
   child.on("close", (status) => resolve({ status, result: JSON.parse(out) }));
@@ -113,4 +126,23 @@ test("small layout shifts count when they accumulate in one CLS window", () => {
   assert.equal(analyzeWidth({ width: 390, shifts: [shift(10, 0.0006)], maxCls: 0.0005 }).status, "failed");
   assert.equal(analyzeWidth({ width: 390, shifts, maxCls: 0.002 }).status, "passed");
   assert.equal(analyzeWidth({ width: 390, shifts: [shift(0, 0.0006), shift(1100, 0.0006)] }).status, "passed");
+});
+
+test("in a browser: --inp clicks the controls on a slowed CPU, a blocking handler fails --max-inp, a quick one passes, links are never clicked", { skip: tools.skip }, async () => {
+  const server = await serve();
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const slow = await run(`${base}/inp.html`, ["--network", "none", "--widths", "1280", "--inp", "auto", "--max-inp", "200"]);
+    assert.equal(slow.status, 2, JSON.stringify(slow.result));
+    const [w] = slow.result.widths;
+    assert.equal(w.clicked, 2, "two buttons, the link is left alone");
+    assert.match(w.inp.element, /#slow/);
+    assert.ok(w.inp.ms >= 200, `INP ${w.inp.ms}`);
+    const quick = await run(`${base}/inp.html`, ["--network", "none", "--widths", "1280", "--inp", "#fast", "--max-inp", "200"]);
+    assert.equal(quick.status, 0, JSON.stringify(quick.result));
+    const fast = quick.result.widths[0].inp;
+    assert.ok(fast.ms === null ? fast.belowMs === 16 : fast.ms < 200, JSON.stringify(fast));
+  } finally {
+    server.close();
+  }
 });

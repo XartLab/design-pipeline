@@ -24,14 +24,19 @@
 - **WHEN** a probe declares a tracking curve with `c >= 0` or a display leading looser than the body
 - **THEN** the probe SHALL be rejected before any browser starts
 
-### Requirement: Shift reports LCP and bytes
+### Requirement: Shift reports LCP, INP and bytes
 
-`verify shift` SHALL report per width the LCP time with its element and the bytes transferred, SHALL fail a width only when `--max-lcp` is given and exceeded or no LCP was observed, and SHALL state that INP is not measured.
+`verify shift` SHALL report per width the LCP time with its element and the bytes transferred; with `--inp` it SHALL click the matching controls, never links or submit buttons, and report INP with its element. A width SHALL fail only when a `--max-lcp` or `--max-inp` limit is given and exceeded.
 
 #### Scenario: No limit given
 
 - **WHEN** `verify shift` runs without `--max-lcp`
 - **THEN** LCP SHALL be reported and SHALL NOT change the exit code
+
+#### Scenario: A handler that blocks
+
+- **WHEN** `--inp auto --max-inp 200` is given and a button's click handler blocks for 250 ms
+- **THEN** that width SHALL fail and name the button; `--max-inp` without `--inp` SHALL be rejected
 
 #### Scenario: Limit exceeded
 
