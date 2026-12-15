@@ -3,12 +3,14 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const { validateReceipt } = require("./evidence-core.cjs");
+const { validateAuditProbe, evaluateStateAudit } = require("./state-audit-core.cjs");
 const { fail, jsonResult, pathInside } = require("./contract-utils.cjs");
 
 function parseArgs(argv) {
-  const allowed = new Set(["--project-root", "--adapter-path", "--output-root", "--url", "--width", "--height", "--timeout-ms", "--playwright-module"]);
+  const allowed = new Set(["--project-root", "--adapter-path", "--output-root", "--url", "--width", "--height", "--timeout-ms", "--playwright-module", "--probe", "--axe-core-module", "--chrome"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
@@ -59,13 +61,20 @@ function validatedUrl(raw) {
   return url.href;
 }
 
-function optionalModule(projectRoot, raw) {
+function optionalModule(projectRoot, raw, name = "--playwright-module") {
   if (!raw) return null;
   const candidate = path.resolve(raw);
-  if (!fs.existsSync(candidate)) fail("evidence capture", "--playwright-module does not exist");
+  if (!fs.existsSync(candidate)) fail("evidence capture", `${name} does not exist`);
   const real = fs.realpathSync(candidate);
-  if (!pathInside(projectRoot, real)) fail("evidence capture", "--playwright-module must stay inside --project-root");
+  if (!pathInside(projectRoot, real)) fail("evidence capture", `${name} must stay inside --project-root`);
   return real;
+}
+
+function optionalExecutable(raw) {
+  if (!raw) return null;
+  const candidate = path.resolve(raw);
+  if (!fs.existsSync(candidate) || !fs.statSync(candidate).isFile()) fail("evidence capture", "--chrome must be an existing file");
+  return fs.realpathSync(candidate);
 }
 
 function capture(options) {
@@ -73,18 +82,34 @@ function capture(options) {
   const adapterPath = fs.realpathSync(path.resolve(required(options, "--adapter-path")));
   if (!fs.statSync(adapterPath).isFile()) fail("evidence capture", "--adapter-path must be a file");
   const outputRoot = containedOutput(projectRoot, required(options, "--output-root"));
-  const width = positiveInteger(options["--width"] || 1280, "--width", 16384);
-  const height = positiveInteger(options["--height"] || 720, "--height", 16384);
+  let audit;
+  if (options["--probe"]) {
+    const probePath = fs.realpathSync(path.resolve(options["--probe"]));
+    if (!pathInside(projectRoot, probePath) || !fs.statSync(probePath).isFile()) fail("evidence capture", "--probe must be a file inside --project-root");
+    const bytes = fs.readFileSync(probePath);
+    let doc;
+    try { doc = JSON.parse(bytes.toString("utf8")); } catch { fail("evidence capture", "--probe must be valid JSON"); }
+    audit = { probe: validateAuditProbe(doc), probeSha256: crypto.createHash("sha256").update(bytes).digest("hex") };
+    const builtIn = fs.realpathSync(path.resolve(__dirname, "../adapters/playwright.cjs"));
+    if (path.relative(builtIn, adapterPath) !== "") fail("evidence capture", "state audits require the bundled Playwright adapter");
+    required(options, "--axe-core-module");
+    required(options, "--playwright-module");
+  } else if (options["--axe-core-module"]) fail("evidence capture", "--axe-core-module requires --probe");
+  const width = positiveInteger(options["--width"] || audit?.probe.viewport.width || 1280, "--width", 16384);
+  const height = positiveInteger(options["--height"] || audit?.probe.viewport.height || 720, "--height", 16384);
   const timeout = positiveInteger(options["--timeout-ms"] || 30000, "--timeout-ms", 300000);
   const url = validatedUrl(required(options, "--url"));
+  if (audit && (validatedUrl(audit.probe.url) !== url || audit.probe.viewport.width !== width || audit.probe.viewport.height !== height)) fail("evidence capture", "probe URL and viewport must match the capture request");
   const playwrightModule = optionalModule(projectRoot, options["--playwright-module"]);
+  const axeCoreModule = optionalModule(projectRoot, options["--axe-core-module"], "--axe-core-module");
+  const chrome = optionalExecutable(options["--chrome"]);
   const stage = `${outputRoot}.tmp-${process.pid}`;
   if (fs.existsSync(stage)) fail("evidence capture", `stale capture stage exists: ${stage}`);
   fs.mkdirSync(path.dirname(outputRoot), { recursive: true });
   if (!pathInside(projectRoot, fs.realpathSync(path.dirname(outputRoot)))) fail("evidence capture", "--output-root parent resolves outside --project-root");
   fs.mkdirSync(stage);
   try {
-    const request = { schema: "design-pipeline.web-evidence-request.v1", url, viewport: { width, height }, outputRoot: stage };
+    const request = { schema: "design-pipeline.web-evidence-request.v1", url, viewport: { width, height }, outputRoot: stage, ...(audit ? { audit } : {}) };
     const env = {
       PATH: process.env.PATH || "",
       SYSTEMROOT: process.env.SYSTEMROOT || "",
@@ -92,6 +117,8 @@ function capture(options) {
       TMP: stage,
       DESIGN_PIPELINE_ADAPTER: "1",
       ...(playwrightModule ? { DESIGN_PIPELINE_PLAYWRIGHT_MODULE: playwrightModule } : {}),
+      ...(axeCoreModule ? { DESIGN_PIPELINE_AXE_CORE_MODULE: axeCoreModule } : {}),
+      ...(chrome ? { DESIGN_PIPELINE_CHROME: chrome } : {}),
     };
     const child = spawnSync(process.execPath, [adapterPath], { input: JSON.stringify(request), encoding: "utf8", env, timeout, windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
     if (child.error) fail("evidence capture", child.error.message, { code: child.error.code === "ETIMEDOUT" ? "ADAPTER_TIMEOUT" : "ADAPTER_FAILED" });
@@ -102,6 +129,7 @@ function capture(options) {
     if (receipt.target.url !== url || receipt.target.viewport.width !== width || receipt.target.viewport.height !== height) {
       fail("evidence capture", "adapter receipt target does not match the capture request", { code: "ADAPTER_FAILED" });
     }
+    if (audit) evaluateStateAudit(JSON.parse(fs.readFileSync(path.join(stage, receipt.artifacts.accessibility), "utf8")), { ...audit, evidenceRoot: stage });
     if (fs.existsSync(outputRoot)) fail("evidence capture", "--output-root appeared during capture");
     fs.renameSync(stage, outputRoot);
     return receipt;

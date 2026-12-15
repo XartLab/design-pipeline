@@ -6,6 +6,18 @@ All notable changes to Design Pipeline are documented here.
 
 ### Added
 
+- Independent GEPA guidance optimization with the pinned complete official skill, a native
+  Python invocation tool, disjoint case splits, candidate diff/history and final-test export.
+  Outputs remain proposals for the existing feedback/OpenSpec maintainer workflow; the
+  optional runtime does not change normal production, gates or visual acceptance.
+
+- All thirteen Taste-Skill capabilities now ship with the tool: a complete pinned 62-file
+  source, task-specific adaptation guide, existing frontend/brand/image routes and built-in
+  dependency checks. Image generation uses the host provider; no separate Taste install is needed.
+
+- Complete pinned good-css source, eight CSS category references, practice-by-practice project
+  adaptation and an offline specimen builder. Existing CSS implementation/review routes now
+  expose the built-in library; no external skill, new dependency or acceptance gate is required.
 - `composition scaffold --template visual-craft` copies the drawing helper, browser study and
   license into a new project directory. Skill installation and invocation now distinguish
   the installed resource root from the user's project, with a dedicated installation guide.
@@ -51,6 +63,10 @@ All notable changes to Design Pipeline are documented here.
 
 ### Fixed
 
+- Windows native task verification and offline study boundaries now compare physical paths
+  consistently across long/short aliases while retaining link and case-sensitive root rejection.
+- Pointer capture retains each native input step after driver delays, with spacing between
+  delivered moves; real discontinuities and unresponsive targets still fail existing checks.
 - Render gate: a one-step change between two still neighbours (each under a tenth of it) counts as
   a cut even when camera moves fill its 2 s window; such planned cuts were reported missing.
 - Render gate: a planned cut also counts when one 10 fps step replaces a block of the frame (the

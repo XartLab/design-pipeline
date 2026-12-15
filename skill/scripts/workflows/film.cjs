@@ -6,20 +6,18 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { canonicalJson } = require("../contract-utils.cjs");
-const { CLI, CONCEPTS, INTAKE, REVIEW, exists, gatePassed, reference } = require("./shared.cjs");
+const { CLI, CONCEPTS, INTAKE, REVIEW, deliveryRecorded, exists, reference } = require("./shared.cjs");
+const { newestRender } = require("../film-project-core.cjs");
 
-// The draft render: out.mp4, or the first .mp4 under renders/.
 function draftRender(root) {
-  if (exists(root, "out.mp4")) return "out.mp4";
-  if (!exists(root, "renders")) return null;
-  const name = fs.readdirSync(path.join(root, "renders")).find((file) => file.endsWith(".mp4"));
-  return name ? path.join("renders", name) : null;
+  const video = newestRender(root);
+  return video ? path.relative(root, video).split(path.sep).join("/") : null;
 }
 
 const SHOT_GUIDE = "references/product-film-direction.md#from-reference-to-producible-shots";
 const REFERENCE = reference("Study 1-3 moving references and write reference.md (observed timings, cuts, rests, sound; geometry, material effects and angle response to transfer).", {
-  guides: [SHOT_GUIDE, "references/animation-thinking.md#study-a-reference-and-test-a-decision"],
-  instruction: "For the current inspected passage, confirm the source shot boundaries before decomposing one shot; 2-second sampling windows are not confirmed shots. In reference.md separate observed facts (source times/frame ids, visible objects, occlusion, key poses and whether motion belongs to subject, camera, composite or edit) from proposed production (layer order, replacement assets with actual paths, missing poses/expressions, and applicable existing choreography). Keep hidden layers and unavailable assets unknown; an MP4 is not automatically separated artwork. Use project inspect for source code and asset references, then inspect the actual asset directories/files before choosing a production mechanism; the code index excludes binary media. Continue through source shots without requiring the final storyboard in this stage.",
+  guides: ["tools/video-reference.md", SHOT_GUIDE, "references/animation-thinking.md#study-a-reference-and-test-a-decision"],
+  instruction: "Use tools/video-reference.md to choose a native cut/statistics/preview or object-measurement operation before writing bespoke sequence-analysis algorithms. Cut candidates, within-shot action phases and object measurements are different outputs; no detected cut does not establish one action. For the current inspected passage, confirm the source shot boundaries before decomposing one shot; 2-second sampling windows are not confirmed shots. In reference.md separate observed facts (source times/frame ids, visible objects, occlusion, key poses and whether motion belongs to subject, camera, composite or edit) from proposed production (layer order, replacement assets with actual paths, missing poses/expressions, and applicable existing choreography). Keep hidden layers and unavailable assets unknown; an MP4 is not automatically separated artwork. Use project inspect for source code and asset references, then inspect the actual asset directories/files before choosing a production mechanism; the code index excludes binary media. Continue through source shots without requiring the final storyboard in this stage.",
 });
 
 function renderingPlan(root) {
@@ -43,7 +41,8 @@ const usesReference = (state, root) => state.mode === "replicate" || (state.tier
 
 const PLAN = {
   id: "plan",
-  finished: (state, root) => exists(root, "storyboard.json") && (state.mode !== "replicate" || (Boolean(renderingPlan(root)) && !usesExampleBeats(root))) && gatePassed(state, root, "storyboard", ["storyboard.json", ...(usesReference(state, root) ? ["reference.md"] : [])]),
+  finished: (state, root) => exists(root, "storyboard.json") && (state.mode !== "replicate" || (Boolean(renderingPlan(root)) && !usesExampleBeats(root))),
+  gate: { name: "storyboard", inputs: (state, root) => ["storyboard.json", ...(usesReference(state, root) ? ["reference.md"] : [])] },
   action: (state, root) => {
     const fromReference = usesReference(state, root);
     const handoff = fromReference ? SHOT_HANDOFF : "Author storyboard.json from the brief or chosen direction using references/product-film-direction.md and the existing choreography. ";
@@ -61,19 +60,19 @@ const BUILD = {
     const rendering = renderingPlan(root);
     const material = rendering?.requirements.length
       ? `Implement ${rendering.requirements.join(", ")} using the recorded ${rendering.route} route. Read references/film-materials.md${rendering.route === "webgl" ? " and reuse references/film-materials/enamel.mjs for enamel" : ""}; inspect the planned material samples before full rendering. ` : "";
-    return { type: "run", command: `${material}Use references/animation-thinking.md to define the action's key poses and timing/spacing; test an uncertain movement as a short study before extending it. Build index.html from the storyboard beats, then: npx hyperframes render --output out.mp4`, why: "The subject's action, camera and edit each need an intended effect; choose the simplest route that preserves it and the required material response." };
+    return { type: "run", command: `${material}Use references/animation-thinking.md to define the action's key poses and timing/spacing; test an uncertain movement as a short study before extending it. Prioritize competing problems by whole-output impact, dependencies and rework cost. Before critical evidence gathering or a study, record the expected observation, disconfirming evidence and failure return step in existing reference notes or task descriptions. For important or repeated failures, recheck the original goal, actual source pixels and rendered output with a competing explanation or independent evidence; return the corrected unit to continuous context. Build index.html from the storyboard beats, then: npx hyperframes render --output out.mp4`, why: "The subject's action, camera and edit each need an intended effect; choose the simplest route that preserves it and the required material response. Technical checks, agent judgment and owner Visual Acceptance remain separate." };
   },
 };
 
 const CHECK = {
   id: "check",
-  finished: (state, root) => gatePassed(state, root, "film", ["storyboard.json", draftRender(root)]),
+  gate: { name: "film", inputs: (state, root) => ["storyboard.json", draftRender(root), ...["index.html", "timeline.json", "score-grid.json"].filter(file => exists(root, file))] },
   action: () => ({ type: "run", command: `${CLI} film check --project-root .`, why: "Every error gate must pass before anyone sees the draft; apply each finding's fix and rerun." }),
 };
 
 const DELIVER = {
   id: "deliver",
-  finished: (state) => Boolean(state.decisions?.delivered),
+  finished: deliveryRecorded,
   action: () => ({ type: "run", command: `Render the final quality (npx hyperframes render --quality high --output final.mp4), then: ${CLI} decide --project-root . --stage deliver --answer final.mp4`, why: "Drafts are cheap; the final render happens once, after acceptance." }),
 };
 

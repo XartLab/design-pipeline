@@ -99,6 +99,24 @@ pen-lift `gap`; it distributes drawing time by path length and retains completed
 
 ## Study a reference and test a decision
 
+When several problems compete, decide what to resolve first by impact on the whole output,
+dependencies and rework cost. Work on one demonstrable production unit; split it further only
+when a specific uncertainty needs isolation. Ordinary preparation and corrections are autonomous;
+owner calibration uses the actual unit and its consequential differences, not every internal task.
+
+Before critical evidence gathering or a study, record in existing reference notes or task
+descriptions the expected observation, what would disprove the current explanation and the next
+step if it fails. A shared camera/composite explanation, for example, predicts stable relative
+positions; changing subject/background relations require a separate explanation. Check object
+entry, exit and occlusion in context rather than fixing object count from the first frame.
+
+For an important or repeatedly failing judgment, return to the original goal, actual source
+pixels and rendered output. Test a competing explanation or use evidence not derived from the
+failed assumption; production and self-check can otherwise share the same mistake. Correct the
+cause, keep before/after versions and recheck affected evidence through the existing lineage.
+Put the corrected unit back into its continuous context before extending it. Technical checks,
+agent effect judgment and owner Visual Acceptance stay separate.
+
 Use an accessible moving reference, including a user-provided one. Select a short passage that
 contains the motion or edit decision you need to understand. Record in `reference.md` its URL/title,
 observed time range, visible subject and shot scale, pose/action changes, spacing or hold, camera/edit
@@ -116,6 +134,13 @@ In `qa.md`, record concise evidence as timecode or frame, observation, and the r
 choice or correction. Note whether the action reads, where it changes, and what the viewer can read
 afterward. Include sound observations only when heard. This is evidence for a decision, not a score,
 new checklist, or claim that a short study proves whole-film quality.
+
+When the selected job is only a passage, retain the full reference for context. If an excerpt is
+used as the production input, record the original file/hash, source bounds and extraction or
+retiming parameters so excerpt PTS maps back to the original. Check the existing report against
+that input; a local interval report for the original cannot stand in for whole-source readiness.
+Preserve old outputs outside the active composition entry directory so runtime discovery does
+not treat an archived root HTML composition as another entry point.
 
 ## Direct delegated work
 

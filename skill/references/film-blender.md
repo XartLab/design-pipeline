@@ -3,6 +3,13 @@
 Render real 3D product shots (lighting, materials, depth of field, camera moves) headless in
 Blender from a parameterized template, then judge them with the same film gates as HTML motion.
 
+For storyboard/blocking demos, start with primitive geometry, proxy characters, basic lighting and
+camera/object keyframes. Reuse an existing scene or native preview to show framing, timing, main
+actions and occlusion; choosing Blender does not require fine modeling, materials, depth of field,
+expressions or precise hand contact first. Record the demo purpose and deferred detail in existing
+storyboard notes or task descriptions. Preserve final requirements and applicable checks; refine
+once the direction is established or the current request explicitly needs that detail.
+
 ```bash
 designer-pipeline film blender                                   # list templates and parameters
 designer-pipeline film blender --project-root <dir> --template product-turntable --params params.json [--engine eevee|cycles] [--output renders/shot.mp4] [--audio assets/score-mastered.wav]
