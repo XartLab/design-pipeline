@@ -227,3 +227,9 @@ registry; load only the returned source needed for this task. Bundled source rem
 material unless an existing governed route permits adaptation or execution.
 
 Every command: `designer-pipeline --help`.
+
+For product screens (forms, tables, panels, dialogs), read
+[task, structure and hierarchy](references/ui-structure.md) first: write a task card per task,
+rank the screen from it, prove behaviour with journey and audit probes, and judge prominence on
+the real render. Leaving a screen that already reads correctly unchanged is a valid result. Keep
+the current tier and scope; for a quick fix apply only the affected part.

@@ -637,6 +637,8 @@
     "references/reference-spec.md",
     "references/reference-video-acquisition.md",
     "references/reconstruction-spec.md",
+    "references/ui-structure.md",
+    "references/task-rank.md",
     "references/design-spec.md",
     "references/anti-slop-review.md",
     "references/impeccable-contract.md",

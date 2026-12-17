@@ -1,0 +1,108 @@
+{
+  "schema": "design-pipeline.interaction-probe.v1",
+  "id": "member-access",
+  "url": "index.html",
+  "viewport": { "width": 1280, "height": 800 },
+  "probes": [
+    {
+      "id": "member-page",
+      "kind": "audit",
+      "viewports": [{ "width": 1280, "height": 800 }, { "width": 390, "height": 844 }],
+      "thresholds": { "fonts": ["system-ui"], "fontSizes": [14, 16, 20, 32] },
+      "declare": {
+        "contentBoxes": [".panel"],
+        "bodyText": ["main > p"],
+        "alignGroups": [{ "selector": "main", "items": "main > .panel", "edge": "start" }],
+        "primaryZones": [{ "zone": "#invite", "primary": "#invite [data-primary]" }],
+        "metamorphic": [{ "relation": "theme-invariant", "selector": ".panel", "attribute": "data-theme", "values": ["light", "other"] }]
+      },
+      "stress": { "scope": ["#members"] },
+      "layoutShift": { "settleMs": 100, "holdMs": 0 }
+    },
+    {
+      "id": "invite",
+      "target": "#access",
+      "steps": [
+        { "id": "write-email", "input": { "kind": "type", "selector": "#email", "text": "new@studio.example" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#email", "kind": "focused", "equals": true }] },
+        { "id": "choose-role", "input": { "kind": "select", "selector": "#invite-role", "value": "Editor" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#invite-role option:checked", "kind": "text", "equals": "Editor" }, { "selector": "#send", "kind": "text", "equals": "Invite" }, { "selector": "#send", "kind": "reachable", "equals": true }] },
+        { "id": "invite-result", "input": { "kind": "click", "selector": "#send" }, "timeoutMs": 160,
+          "assertions": [
+            { "selector": "#status", "kind": "text", "equals": "Invited new@studio.example as Editor" },
+            { "selector": "#activity li", "kind": "text", "equals": "Invited new@studio.example as Editor" },
+            { "selector": "#member-invite-4", "kind": "visible", "equals": true },
+            { "selector": "#member-invite-4 .member-email", "kind": "text", "equals": "new@studio.example" },
+            { "selector": "#role-invite-4", "kind": "text", "equals": "Editor" },
+            { "selector": "#member-invite-4 td:last-child", "kind": "text", "equals": "Pending" },
+            { "selector": "#send", "kind": "focused", "equals": true }
+          ] },
+        { "id": "filter-invite", "input": { "kind": "click", "selector": "#pending-only" }, "timeoutMs": 30,
+          "assertions": [
+            { "selector": "#member-invite-4", "kind": "visible", "equals": true },
+            { "selector": "#pending-only", "kind": "attribute", "name": "aria-pressed", "equals": "true" },
+            { "selector": "#pending-only span", "kind": "visible", "equals": true },
+            { "selector": "#pick-invite-4", "kind": "reachable", "equals": true }
+          ] },
+        { "id": "write-duplicate", "input": { "kind": "type", "selector": "#email", "text": "new@studio.example" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#email", "kind": "focused", "equals": true }] },
+        { "id": "reject-duplicate", "input": { "kind": "click", "selector": "#send" }, "timeoutMs": 160,
+          "assertions": [
+            { "selector": "#status", "kind": "text", "equals": "new@studio.example is already in the directory" },
+            { "selector": "#email:valid", "kind": "visible", "equals": true },
+            { "selector": "#activity", "kind": "text", "equals": "Invited new@studio.example as Editor" }
+          ] }
+      ]
+    },
+    {
+      "id": "bulk",
+      "target": "#access",
+      "steps": [
+        { "id": "select-active", "input": { "kind": "click", "selector": "#pick-alex-studio" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#selection", "kind": "text", "equals": "1 selected" }] },
+        { "id": "select-pending", "input": { "kind": "click", "selector": "#pick-alex-partner" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#selection", "kind": "text", "equals": "2 selected" }] },
+        { "id": "filter-pending", "input": { "kind": "click", "selector": "#pending-only" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#selection", "kind": "text", "equals": "1 selected" }, { "selector": "#pick-alex-studio", "kind": "visible", "equals": false }, { "selector": "#pending-only", "kind": "attribute", "name": "aria-pressed", "equals": "true" }] },
+        { "id": "focus-pending", "input": { "kind": "key", "key": "Tab" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#pick-alex-partner", "kind": "focused", "equals": true }] },
+        { "id": "focus-role", "input": { "kind": "key", "key": "Tab" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#bulk-role", "kind": "focused", "equals": true }] },
+        { "id": "select-viewer", "input": { "kind": "select", "selector": "#bulk-role", "value": "Viewer" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#target-role", "kind": "text", "equals": "Viewer" }] },
+        { "id": "bulk-result", "input": { "kind": "click", "selector": "#apply" }, "timeoutMs": 160,
+          "assertions": [{ "selector": "#activity", "kind": "text", "equals": "Changed alex@partner.example to Viewer" }, { "selector": "#status", "kind": "text", "equals": "Changed 1 member to Viewer" }, { "selector": "#role-alex-partner", "kind": "text", "equals": "Viewer" }, { "selector": "#role-alex-studio", "kind": "text", "equals": "Editor" }, { "selector": "#role-morgan", "kind": "text", "equals": "Editor" }, { "selector": "#role-sam", "kind": "text", "equals": "Owner" }, { "selector": "#pick-sam", "kind": "attribute", "name": "disabled", "equals": "" }] }
+      ]
+    },
+    {
+      "id": "partial-failure",
+      "target": "#access",
+      "steps": [
+        { "id": "select-alex", "input": { "kind": "click", "selector": "#pick-alex-studio" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#selection", "kind": "text", "equals": "1 selected" }] },
+        { "id": "select-morgan", "input": { "kind": "click", "selector": "#pick-morgan" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#selection", "kind": "text", "equals": "2 selected" }] },
+        { "id": "choose-viewer", "input": { "kind": "select", "selector": "#bulk-role", "value": "Viewer" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#target-role", "kind": "text", "equals": "Viewer" }] },
+        { "id": "show-failure", "input": { "kind": "click", "selector": "#apply" }, "timeoutMs": 160,
+          "assertions": [
+            { "selector": "#status", "kind": "text", "equals": "Changed 1 member to Viewer · 1 failed: Morgan Lee (morgan.production-access-and-delivery-coordination@workspace.example) — service unavailable" },
+            { "selector": "#activity li:first-child", "kind": "text", "equals": "Changed alex@studio.example to Viewer" },
+            { "selector": "#activity li:nth-child(2)", "kind": "text", "equals": "Failed morgan.production-access-and-delivery-coordination@workspace.example to Viewer — service unavailable" },
+            { "selector": "#role-alex-studio", "kind": "text", "equals": "Viewer" },
+            { "selector": "#pick-alex-studio:not(:checked)", "kind": "visible", "equals": true },
+            { "selector": "#pick-morgan:checked", "kind": "visible", "equals": true },
+            { "selector": "#selection", "kind": "text", "equals": "1 selected" },
+            { "selector": "#target-role", "kind": "text", "equals": "Viewer" },
+            { "selector": "#retry", "kind": "text", "equals": "Retry Morgan Lee → Viewer" },
+            { "selector": "#retry", "kind": "reachable", "equals": true },
+            { "selector": "#apply", "kind": "focused", "equals": true }
+          ] },
+        { "id": "choose-editor", "input": { "kind": "select", "selector": "#bulk-role", "value": "Editor" }, "timeoutMs": 30,
+          "assertions": [{ "selector": "#target-role", "kind": "text", "equals": "Editor" }, { "selector": "#retry", "kind": "text", "equals": "Retry Morgan Lee → Viewer" }] },
+        { "id": "retry-result", "input": { "kind": "click", "selector": "#retry" }, "timeoutMs": 160,
+          "assertions": [{ "selector": "#activity", "kind": "text", "equals": "Changed alex@studio.example to Viewer\nFailed morgan.production-access-and-delivery-coordination@workspace.example to Viewer — service unavailable\nChanged morgan.production-access-and-delivery-coordination@workspace.example to Viewer" }, { "selector": "#status", "kind": "text", "equals": "Changed 1 member to Viewer" }, { "selector": "#retry", "kind": "visible", "equals": false }, { "selector": "#role-morgan", "kind": "text", "equals": "Viewer" }] }
+      ]
+    }
+  ]
+}
