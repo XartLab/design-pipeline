@@ -698,5 +698,6 @@ entered over time. Not readable from Rive 2.60.0, so never claimed: node or shap
 probe), which listener owns a region (touching listeners merge), hover-only listener areas, and a
 transition's own duration. A reversal that runs on to the end and then jumps back fails as
 `interrupt.ignored` plus `interrupt.snapped-to-start`, as in the DOM, even when the closing
-animation itself jumps (the Rive switch example does this). Class: Measured. Whether the scene looks right stays
+animation itself jumps (the Rive switch example does this); a momentum carry that returns smoothly
+passes. Class: Measured. Whether the scene looks right stays
 Visual.

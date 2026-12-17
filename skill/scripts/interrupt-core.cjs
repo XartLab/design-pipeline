@@ -90,18 +90,25 @@ function analyze({ start, end, frames, reverseAt, times, reference, exit }) {
   let peak = at, peakAt = -1;
   for (let k = 0; k < rest.length && rest[k] >= at - RUN_ON_MARGIN / 2; k++) if (rest[k] > peak) { peak = rest[k]; peakAt = k; }
   const ranOn = peakAt >= 1 && (peak - at > RUN_ON_MARGIN || (peak >= 0.9 && at < 0.85));
-  if (ranOn || (final > 0.5 && at < 0.9)) findings.push({ code: "interrupt.ignored", measured: { progressBefore: +at.toFixed(2), progressPeak: +peak.toFixed(2), progressAtEnd: +final.toFixed(2), ...(ranOn && times ? { msToTurn: Math.round(times[reverseAt + peakAt] - times[reverseAt - 1]) } : {}) } });
-  // Its return after running on is a jump when most of the span goes in two frames or fewer, whatever
-  // the closing speed: a closing run that itself jumps does not excuse it.
+  // A carry that slows and comes back smoothly is a retargeting spring; it fails only when it waited
+  // out the animation at the end or returns in a jump.
+  let held = 0;
+  for (let k = 0; k < rest.length && rest[k] >= at - RUN_ON_MARGIN / 2; k++) held = rest[k] >= 0.98 ? held + 1 : held >= 2 ? held : 0;
+  let returnJump = null;
   if (ranOn && !jumped) {
-    for (let k = peakAt; k < rest.length - 1; k++) {
-      const j = rest[k + 2] !== undefined && rest[k + 2] < rest[k + 1] ? k + 2 : k + 1, to = rest[j];
-      const a = frames[reverseAt + k], b = frames[reverseAt + j];
-      if (rest[k] - to >= RETURN_JUMP && (geoStep(a, b) > MIN_JUMP_PX || Math.abs(a.opacity - b.opacity) > MIN_JUMP_OPACITY)) {
-        findings.push({ code: to <= 0.1 ? "interrupt.snapped-to-start" : "interrupt.jump", measured: { progressFrom: +rest[k].toFixed(2), progressTo: +to.toFixed(2), frames: j - k } });
-        break;
+    for (const span of [1, 2]) {
+      for (let k = peakAt; k + span < rest.length && !returnJump; k++) {
+        const a = frames[reverseAt + k], b = frames[reverseAt + k + span];
+        if (rest[k] - rest[k + span] >= RETURN_JUMP && (geoStep(a, b) > MIN_JUMP_PX || Math.abs(a.opacity - b.opacity) > MIN_JUMP_OPACITY)) returnJump = { k, span };
       }
+      if (returnJump) break;
     }
+  }
+  const waited = ranOn && held >= 2;
+  if (waited || returnJump || (final > 0.5 && at < 0.9)) findings.push({ code: "interrupt.ignored", measured: { progressBefore: +at.toFixed(2), progressPeak: +peak.toFixed(2), progressAtEnd: +final.toFixed(2), ...(ranOn && times ? { msToTurn: Math.round(times[reverseAt + peakAt] - times[reverseAt - 1]) } : {}) } });
+  if (returnJump) {
+    const { k, span } = returnJump, to = rest[k + span];
+    findings.push({ code: to <= 0.1 ? "interrupt.snapped-to-start" : "interrupt.jump", measured: { progressFrom: +rest[k].toFixed(2), progressTo: +to.toFixed(2), frames: span } });
   }
   return { status: findings.length ? "failed" : "passed", progressAtInterrupt: +at.toFixed(2), expectedStepPx: +expected.toFixed(2), findings };
 }

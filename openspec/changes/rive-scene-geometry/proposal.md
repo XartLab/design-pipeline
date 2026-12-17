@@ -21,9 +21,9 @@ is a layer that pulls the numbers out of a Rive scene. Refs #533.
   - a state transition reversed halfway, judged by `interrupt-core` `analyze`;
   - the transition's moving time against a duration scale through `scale-model`
     `durationScale` / `onScale`, reported with the `audit.scale-adherence` code.
-- `interrupt-core.analyze`: a reversal that keeps running toward the end before it turns back is
-  `interrupt.ignored`, and a return covering most of the span in two frames is a jump even when the
-  closing run itself jumps (web pages and Rive alike).
+- `interrupt-core.analyze`: a reversal that runs on and then holds at the end or returns in a jump
+  is `interrupt.ignored` (the jump is also reported, even when the closing run itself jumps); a
+  momentum carry that returns smoothly passes (web pages and Rive alike).
 - `tests/rive-scene.test.cjs` with two MIT Rive example scenes from `rive-app/rive-wasm`
   (`tests/fixtures/rive/`, provenance and licence beside them).
 - `@rive-app/canvas-advanced` as a maintenance devDependency, recorded in `sources.lock.json`.
