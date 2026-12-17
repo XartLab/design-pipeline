@@ -16,5 +16,6 @@ Report measured checks and judgment separately; a passing check is not visual ac
 Steps:
 
 1. Use the `frontend-repair` skill from XartLab/Agentskills (scanner, seven-step hunt, sizing). If it is not installed, say so and point to it.
+2. Where the project has a `design-lint.json`, run `node <skill-root>/tools/design-lint/design-lint.cjs --root <project>` before and after the repair: the finding counts per rule are the repair's measured before and after for raw colours, one-off values, primitive tokens, bare HTML and component limits.
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

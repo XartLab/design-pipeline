@@ -1,0 +1,95 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+const { spawnSync } = require("node:child_process");
+
+const tool = path.join(__dirname, "../skill/tools/design-lint/design-lint.cjs");
+const project = path.join(__dirname, "fixtures/design-lint/project");
+const { lint, explain, stripComments } = require(tool);
+
+const rows = (out, file) => out.findings.filter((f) => f.file === file).map((f) => `${f.line} ${f.rule} ${f.value}`);
+
+test("clean files pass: on-scale values, tokens, zero and negative grid steps, comments, an id string, one primary button", () => {
+  const out = lint({ root: project });
+  assert.deepEqual(rows(out, "src/good.css"), []);
+  assert.deepEqual(rows(out, "src/Good.tsx"), []);
+  assert.deepEqual(rows(out, "src/tokens.css"), [], "token files may hold literal colours and primitives");
+});
+
+test("CSS: a literal colour, off-scale padding, radius, font size and rem gap, a colour function, and a primitive token", () => {
+  assert.deepEqual(rows(lint({ root: project }), "src/bad.css").sort(), [
+    "1 lint.raw-color #ff0000",
+    "1 lint.off-scale padding: 13px",
+    "2 lint.raw-color rgb(255 0 0 / 0.5)",
+    "2 lint.off-scale border-radius: 7px",
+    "2 lint.off-scale font-size: 15px",
+    "3 lint.primitive-token --gray-900",
+    "3 lint.off-scale gap: 1.1rem",
+  ].sort());
+});
+
+test("TSX: style objects, Tailwind arbitrary values, a second primary button through an alias, and a bare <button>", () => {
+  const out = lint({ root: project });
+  const found = rows(out, "src/Bad.tsx");
+  for (const expected of ["4 lint.off-scale padding: 13px", "4 lint.raw-color #fff", "4 lint.off-scale borderRadius: 6px", "4 lint.off-scale p-[13px]", "4 lint.raw-color #123456", "4 lint.off-scale rounded-[5px]", "4 lint.off-scale text-[15px]"]) {
+    assert.ok(found.includes(expected), `${expected} in ${JSON.stringify(found)}`);
+  }
+  const limit = out.findings.filter((f) => f.rule === "lint.component-limit");
+  assert.equal(limit.length, 1);
+  assert.equal(limit[0].line, 6);
+  assert.match(limit[0].message, /appears 2 times in this file; at most 1/);
+  assert.deepEqual(out.findings.filter((f) => f.rule === "lint.raw-element").map((f) => `${f.file}:${f.line}`), ["src/Bad.tsx:7"], "a bare <button> outside the Button component's own source");
+  const scale = out.findings.find((f) => f.value === "padding: 13px" && f.file === "src/bad.css");
+  assert.equal(scale.nearest, 12, "the nearest value on the grid-4 scale");
+  assert.ok(out.findings.every((f) => f.fix && f.line > 0 && f.column > 0));
+});
+
+test("the CLI exits 2 with findings, 0 when clean, 1 for a bad config, and explains a component by an alias", () => {
+  const run = (args) => spawnSync(process.execPath, [tool, ...args], { encoding: "utf8" });
+  const dirty = run(["--root", project]);
+  assert.equal(dirty.status, 2);
+  assert.equal(JSON.parse(dirty.stdout).status, "failed");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "design-lint-"));
+  try {
+    fs.mkdirSync(path.join(dir, "src"));
+    fs.copyFileSync(path.join(project, "src/good.css"), path.join(dir, "src/good.css"));
+    fs.writeFileSync(path.join(dir, "design-lint.json"), JSON.stringify({ scales: { spacing: "grid-4" } }));
+    assert.equal(run(["--root", dir]).status, 0);
+    fs.writeFileSync(path.join(dir, "design-lint.json"), JSON.stringify({ scales: { spacing: "golden" } }));
+    const bad = run(["--root", dir]);
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /unknown scale preset golden/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  const told = JSON.parse(run(["--root", project, "--explain", "Btn"]).stdout);
+  assert.equal(told.component, "Button");
+  assert.match(told.whenNotToUse, /Link/);
+  assert.deepEqual(explain({ root: project }, "Button").limits, [{ where: 'variant="primary"', maxPerFile: 1 }]);
+});
+
+test("comments are blanked without moving lines or columns, and URLs in code keep their slashes", () => {
+  const src = "a /* x\ny */ b // c\nconst u = 'https://x.y';";
+  const out = stripComments(src, "code");
+  assert.equal(out.length, src.length);
+  assert.equal(out.split("\n").length, 3);
+  assert.match(out, /https:\/\/x\.y/);
+});
+
+test("a project of a thousand files lints in well under a second", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "design-lint-big-"));
+  try {
+    fs.writeFileSync(path.join(dir, "design-lint.json"), JSON.stringify({ scales: { spacing: "grid-4", radius: [0, 4, 8] }, components: { Button: { limits: [{ where: "variant=\"primary\"", maxPerFile: 1 }] } } }));
+    const body = fs.readFileSync(path.join(project, "src/Good.tsx"), "utf8");
+    for (let i = 0; i < 1000; i += 1) fs.writeFileSync(path.join(dir, `C${i}.tsx`), body);
+    const out = lint({ root: dir });
+    assert.equal(out.files, 1000);
+    assert.ok(out.ms < 1000, `${out.ms} ms`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

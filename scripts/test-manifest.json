@@ -227,6 +227,7 @@
     "rule-model.test.cjs",
     "scale-model.test.cjs",
     "export-presets.test.cjs",
+    "design-lint.test.cjs",
     "interaction-audit-2.test.cjs",
     "interaction-audit-3.test.cjs",
     "interaction-audit-4.test.cjs",

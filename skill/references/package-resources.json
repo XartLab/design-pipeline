@@ -1774,6 +1774,8 @@
     "tools/scale-model/scale-model.cjs",
     "tools/export-presets/export-presets.cjs",
     "references/product-principles.md",
+    "tools/design-lint/design-lint.cjs",
+    "tools/design-lint/README.md",
     "references/scales.json",
     "references/math-first-rules.md",
     "commands/commands.json",
