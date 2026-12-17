@@ -27,7 +27,7 @@ module.exports = function layout(d) {
   if (p.ground !== "none") d.rect(0, 0, W, H, p.ground);
   const ph = mon.glow(d, p.glow, 2.2 * u);
   const rulerReveal = Math.min(1, p.reveal * 3);
-  const ruler = { ...R, u, start: 0, length: W, role: "ruler", reveal: rulerReveal, filter: ph };
+  const ruler = { ...R, u, start: 0, length: W, role: double ? "phosphor" : "ruler", reveal: rulerReveal, filter: ph };
   if (top) mon.ruler(d, { ...ruler, at: 0, side: "down" });
   if (bottom) mon.ruler(d, double ? { ...ruler, at: H, side: "up" } : { ...ruler, at: H - depth, side: "down" });
   const field = mon.crossField({ x0: 0, y0, width: W, height: y1 - y0, rows: p.rows, cols: p.cols, stagger: double ? p.stagger : 0, variant: p.variant, arm: 7 * u });
@@ -43,10 +43,10 @@ module.exports = function layout(d) {
     if (double) paths.push(mon.doubleCrossPath(c.x, c.y, field.armX, field.armY, 5 * u));
     else paths.push(c.tall ? mon.tallCrossPath(c.x, c.y, u) : mon.crossPath(c.x, c.y, 7 * u));
   });
-  if (paths.length) d.raw(`<path d="${paths.join("")}" ${mon.stroke(d, "phosphor", w, ` data-part="crosses"${ph}`)}/>`);
+  if (paths.length) d.raw(`<path d="${paths.join("")}" ${mon.stroke(d, double ? "signal" : "phosphor", w, ` data-part="crosses"${ph}`)}/>`);
   if (double && p.codes && field.colPitch >= 64 * u) {
     const cap = 12 * mon.CAP * u;
-    const codes = field.crosses.slice(0, p.reveal >= 1 ? shown : Math.max(0, shown - 1)).map((c) => mon.outline(mon.crossLabel(c.row, c.column), c.x + 2.5 * u + 6 * u, c.y - field.armY * 0.68 - cap / 2, cap, d.pal.ruler));
+    const codes = field.crosses.slice(0, p.reveal >= 1 ? shown : Math.max(0, shown - 1)).map((c) => mon.outline(mon.crossLabel(c.row, c.column), c.x + 2.5 * u + 6 * u, c.y - field.armY * 0.68 - cap / 2, cap, double ? d.pal.signal : d.pal.ruler));
     if (codes.length) d.raw(`<g data-part="cross-codes">${codes.join("")}</g>`);
   }
 };
