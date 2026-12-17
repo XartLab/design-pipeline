@@ -676,3 +676,26 @@ Not decided, so not implemented (and so not defaulted): any theme, density or la
 string; a tolerance other than the 0.5 px room slack; relations across viewports (viewport widening needs
 two passes of the driver and is a later change); a `text-fits` sibling in another parent (declare the
 parent's elements as the selector); and the metrics beyond height, gap and padding.
+
+## Rive scenes (`tools/rive-scene`)
+
+A component drawn by Rive into a canvas has no DOM, so `verify interaction` cannot see it.
+`tools/rive-scene/capture-rive.cjs --probe <probe.json>` reads the numbers from the Rive runtime
+instead and judges them with the existing rules. It loads the project's `@rive-app/canvas-advanced`
+(or `--rive-module <dir>`) in Node, draws nothing, and steps the state machine at `1 / fps` seconds
+from a settled start, so runs are repeatable. The probe shape is in
+`openspec/changes/rive-scene-geometry/design.md`.
+
+| Check | Read from Rive | Judged by |
+| --- | --- | --- |
+| Hit areas | `listensToButtonAt` on a grid of cell centres; 4-connected regions mapped through `computeAlignment(fit, alignment, canvas, artboard bounds)` to CSS px, exact to one cell (`resolutionPx`) | `audit.target-size` and `audit.control-gap` with `minTargetPx` / `minControlGapPx` from `AUDIT_DEFAULTS` (or the probe's `thresholds`), edge distance as in the DOM audit |
+| Reversed transition | each named node's `worldTransform()` per frame, a declared local `box` mapped to CSS px, rotation from the matrix; opacity fixed at 1 | `interrupt-core.analyze`, as `verify interrupt` |
+| Transition time | the last frame in which a sampled node moved, in ms after the input | `scale-model` `onScale` against `durations` (`{ values }` or a `durationScale` input), tolerance half a frame by default; finding code `audit.scale-adherence` |
+
+Also reported: state machine name and inputs, animation length, fps and loop, and the states
+entered over time. Not readable from Rive 2.60.0, so never claimed: node or shape bounds (declare a
+`box`, or a node is a point), opacity, colour and paint, the list of node names (name them in the
+probe), which listener owns a region (touching listeners merge), hover-only listener areas, and a
+transition's own duration. A transition whose reverse moves the node back in one frame calibrates
+`interrupt-core` to that speed, as in the DOM. Class: Measured. Whether the scene looks right stays
+Visual.
