@@ -1,7 +1,7 @@
 name: Repair ablation
 
-# Runs real agents on the repair cases (evals/ablation/repair.mjs) on the 5090 runner, where the agent
-# client is signed in. Manual only: every run spends agent time.
+# Runs the runner's own agent client on the repair cases (evals/ablation/repair.mjs) on the 5090.
+# Manual only: every run spends agent time.
 
 on:
   workflow_dispatch:
@@ -30,8 +30,6 @@ jobs:
   repair:
     runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
     timeout-minutes: 600
-    env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -60,13 +58,13 @@ jobs:
           test -x "$path"
           echo "PUPPETEER_EXECUTABLE_PATH=$path" >> "$GITHUB_ENV"
 
-      - name: Agent client is installed and signed in
+      - name: Agent client answers
         run: |
           client="${{ inputs.client }}"
           command -v "$client" >/dev/null || { echo "::error::$client is not installed for the runner user"; exit 1; }
           if [ "$client" = claude ]; then
             timeout 120 claude -p "Reply with the single word OK." --max-turns 1 | grep -q OK \
-              || { echo "::error::claude did not answer: sign the runner user in (claude login) or set the ANTHROPIC_API_KEY secret"; exit 1; }
+              || { echo "::error::claude on this runner did not answer"; exit 1; }
           fi
 
       - name: Run the repair cases
