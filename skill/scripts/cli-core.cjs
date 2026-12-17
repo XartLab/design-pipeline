@@ -190,7 +190,7 @@ const KNOWN_OPTIONS = new Set([
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
   "--component", "--code", "--app-version", "--report",
-  "--generator", "--seed", "--reference",
+  "--generator", "--seed", "--reference", "--extraction",
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
@@ -1118,6 +1118,52 @@ function referenceExtractCommand(parsed, root) {
       lowConfidence: analysis.lowConfidence,
       creativeAcceptance: "not-assessed",
       next: "Judge the draft against the reference: keep the measured roles that carry the design, drop incidental values, measure the raster-media palette separately, then copy the chosen tokens into DESIGN.md (and design-tokens.md for website cloning) and set palette-evidence.json ready.",
+    },
+    exitCode: 0,
+  };
+}
+
+// `reference canvas` (OpenSpec change reference-taste-canvas): writes the measured design language of an
+// existing extraction (or a still image's pixel measures) as taste/<slug>/index.html + canvas.js. It
+// measures nothing for a page: without an extraction it fails and names `reference extract`.
+function referenceCanvasCommand(parsed, root) {
+  const canvas = require("./reference-canvas-core.cjs");
+  const extractionPath = option(parsed, "--extraction");
+  const imagePath = option(parsed, "--image");
+  if ((extractionPath === null) === (imagePath === null)) fail("reference canvas", "pass exactly one of --extraction <extraction.json> or --image <still>", { code: "OPTION_CONFLICT" });
+  let model;
+  if (extractionPath !== null) {
+    const file = contained(root, extractionPath, "--extraction");
+    let record;
+    try { record = JSON.parse(fs.readFileSync(file, "utf8")); } catch (error) { fail("reference canvas", `--extraction is not readable JSON: ${error.message}. Fix: pass the extraction.json written by reference extract`, { code: "EXTRACTION_REQUIRED" }); }
+    model = canvas.modelFromExtraction(record);
+  } else {
+    const file = contained(root, imagePath, "--image");
+    const measure = require("../tools/template-bank/reference-measure.cjs");
+    const tools = { ffmpeg: option(parsed, "--ffmpeg") || undefined, ffprobe: option(parsed, "--ffprobe") || undefined };
+    let measurement;
+    try { measurement = measure.measurePixels(measure.decode(file, { tools })); } catch (error) { fail("reference canvas", error.message, { code: error.code || "REFERENCE_UNREADABLE" }); }
+    model = canvas.modelFromPixels({ name: path.basename(file, path.extname(file)), measurement });
+  }
+  const output = option(parsed, "--output") ? contained(root, option(parsed, "--output"), "--output", false) : path.join(root, ".design-pipeline", "taste", model.slug);
+  if (fs.existsSync(output) && !fs.statSync(output).isDirectory()) fail("reference canvas", "--output must be a directory", { code: "OPTION_INVALID" });
+  const files = canvas.writeCanvas(model);
+  const existing = Object.keys(files).map((name) => path.join(output, name)).filter((file) => fs.existsSync(file));
+  if (existing.length && option(parsed, "--replace") !== true) fail("reference canvas", `${existing.map((file) => path.relative(root, file)).join(", ")} already exist. Fix: pass --replace to write again, or choose a new --output`, { code: "OUTPUT_EXISTS" });
+  fs.mkdirSync(output, { recursive: true });
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(output, name), text);
+  const rel = (file) => path.relative(root, file).split(path.sep).join("/");
+  return {
+    result: {
+      status: "written",
+      kind: model.kind,
+      slug: model.slug,
+      files: Object.fromEntries(Object.keys(files).map((name) => [name, rel(path.join(output, name))])),
+      unmeasured: model.unmeasured,
+      lowConfidence: model.lowConfidence,
+      creativeAcceptance: "not-assessed",
+      visualAcceptance: "not-assessed",
+      next: "Open index.html and read it as material for new pages; values marked unmeasured need the page or the font, not a guess.",
     },
     exitCode: 0,
   };
@@ -3276,6 +3322,7 @@ const COMMANDS = {
       check: { run: ({ parsed, root, command }) => spatialCommand(parsed, root, command) },
       resolve: { run: ({ parsed, root }) => referenceResolveCommand(parsed, root) },
       extract: { run: ({ parsed, root }) => referenceExtractCommand(parsed, root) },
+      canvas: { run: ({ parsed, root }) => referenceCanvasCommand(parsed, root) },
       "analyze-video": { required: ["--path", "--output"], run: ({ parsed, root }) => analyzeVideoCommand(parsed, root) },
       "track-video": { required: ["--path", "--output"], run: ({ parsed, root }) => {
         const number = name => option(parsed, name) === null ? {} : { [{ "--start": "startSec", "--end": "endSec", "--min-hold": "minHold" }[name]]: Number(option(parsed, name)) };
