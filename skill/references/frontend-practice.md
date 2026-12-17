@@ -293,7 +293,7 @@ Trace the offending computed value to its semantic token and theme. Replace the 
 
 _Inferred from a public title_ · 中英文混排时行距太挤
 
-Set the reading size and measure with real content in the target script. Separate heading from body with one strong cue before adding another size.
+Set the reading size and measure with real content in the target script. Take letter-spacing and line-height from the size with scale-model `tracking` and `leading` instead of choosing them per style; headings `text-wrap: balance`, paragraphs `pretty`.
 
 [Focused check](frontend-checks.md#typography)
 
@@ -325,7 +325,7 @@ Make availability clear in the actual control state. Pair the disabled treatment
 
 _Inferred from a public title_ · 弹窗和背景糊在一起
 
-Use one edge cue to separate a surface from its surroundings. For an inset child derive its corner from the outer curve and inset.
+Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.
 
 [Focused check](frontend-checks.md#surfaces)
 
