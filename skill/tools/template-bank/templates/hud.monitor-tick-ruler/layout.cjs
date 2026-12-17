@@ -12,7 +12,8 @@ module.exports = function layout(d) {
   const vertical = p.edge === "left" || p.edge === "right";
   const across = vertical ? W : H;
   const along = vertical ? H : W;
-  const depthPx = mon.rulerDepth(p.scale, p.label > 0);
+  const spec = { scale: p.scale, from: p.from, to: p.to, step: p.step, major: p.major, label: p.label };
+  const depthPx = mon.rulerDepth(p.scale, p.label > 0, vertical ? mon.numeralWidth(spec) : 0);
   const u = (across * p.size) / depthPx;
   if (p.ground !== "none") d.rect(0, 0, W, H, p.ground);
   const margin = (across - depthPx * u) / 2;

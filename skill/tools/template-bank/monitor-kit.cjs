@@ -98,9 +98,16 @@ const RULER_SCALES = {
   large: { line: 4, offset: 0, minor: 5, major: 9, tick: 1.4, gap: 8, font: 22 },
 };
 
-function rulerDepth(scale, labelled) {
+function rulerDepth(scale, labelled, numeralWidth = 0) {
   const R = RULER_SCALES[scale];
-  return R.line + R.offset + R.major + (labelled ? R.gap + R.font : 0);
+  return R.line + R.offset + R.major + (labelled ? R.gap + Math.max(R.font, numeralWidth) : 0);
+}
+
+// Widest numeral of a ruler, in ruler units: what a vertical ruler must reserve across its depth.
+function numeralWidth(o) {
+  const R = RULER_SCALES[o.scale || "regular"];
+  const cap = R.font * 0.72;
+  return Math.max(0, ...tickMarks(o).filter((t) => t.label).map((t) => faces.set(LATIN, t.label, 0, 0, cap, { fill: "#000" }).visibleWidth));
 }
 
 // A tick ruler along an edge. side "down": the base line at `at`, ticks and numerals below it (a ruler
@@ -231,4 +238,4 @@ function traceOffset(kind, v, seed) {
 
 const polyline = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${f1(x)} ${f1(y)}`).join("");
 
-module.exports = { f1, LATIN, CAP, unit, glow, stroke, crossPath, doubleCrossPath, tallCrossPath, crossField, crossLabel, formatOffset, tickMarks, outline, RULER_SCALES, rulerDepth, ruler, boxLabel, inkWidth, hexPoints, hexGrid, seeded, traceOffset, polyline };
+module.exports = { f1, LATIN, CAP, unit, glow, stroke, crossPath, doubleCrossPath, tallCrossPath, crossField, crossLabel, formatOffset, tickMarks, outline, RULER_SCALES, rulerDepth, numeralWidth, ruler, boxLabel, inkWidth, hexPoints, hexGrid, seeded, traceOffset, polyline };
