@@ -119,10 +119,11 @@ test("switch scene: the knob is reversed halfway and judged by interrupt-core", 
   const [t] = out.transitions;
   const knob = t.interrupt.nodes[0];
   assert.ok(knob.progressAtInterrupt >= 0.5 && knob.progressAtInterrupt < 0.9, `reversed at ${knob.progressAtInterrupt}`);
-  // The closing transition (Night to Day) moves the knob back in one frame, so interrupt-core takes
-  // that as the component's own closing speed; the reversal here is honoured only after the forward run.
-  assert.equal(knob.status, "passed");
-  assert.ok(knob.expectedStepPx > 100);
+  // The knob ignores the reversal, runs on to the end, then the closing transition moves it back in one frame.
+  assert.equal(knob.status, "failed");
+  const codes = knob.findings.map((f) => f.code);
+  assert.ok(codes.includes("interrupt.ignored") && codes.includes("interrupt.snapped-to-start"), codes.join());
+  assert.equal(t.interrupt.status, "failed");
   assert.equal(t.duration.status, "not-declared");
 });
 

@@ -32,3 +32,17 @@ The package SHALL ship `skill/tools/rive-scene/capture-rive.cjs`, which loads a 
 
 - **WHEN** a probe samples a node without a declared box
 - **THEN** the node SHALL be sampled as a point, because the runtime exposes no node bounds.
+
+### Requirement: A reversal that runs on is not interruptible
+
+`interrupt-core.analyze` SHALL report `interrupt.ignored` when, after the reversal, progress keeps rising for two or more frames by more than 0.1 of the span or to 0.9, and SHALL report the return as a jump when it then covers 0.7 of the span within two frames, whatever the closing run's speed; DOM and Rive use the same judge.
+
+#### Scenario: Ignored, then jumped back
+
+- **WHEN** a switch reversed at 0.55 runs on to 1 and returns to 0 in one frame, and its closing run is also a one-frame jump
+- **THEN** the result SHALL fail with `interrupt.ignored` and `interrupt.snapped-to-start`.
+
+#### Scenario: A retarget that carries on briefly
+
+- **WHEN** a retargeting transition gains less than 0.1 of the span after the reversal and then returns smoothly
+- **THEN** the result SHALL pass.
