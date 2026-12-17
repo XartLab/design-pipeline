@@ -21,4 +21,6 @@ Steps:
 4. Per candidate report what the route returns, computed: name, mode (package, registry-copy, reference-adaptation), licence and its evidence state, `licenseNotice`, install command, dependencies, `degradation`, `evidenceStatus`. When the pick is Animate UI also read `designer-pipeline skill --reference animate-ui --section pick-the-path`.
 5. Judge the fit separately and say it is judgment: does it match the stack, how heavy is the dependency, does its licence allow the use. Recommend one, name the route's `fallback` (build by hand only when every candidate fails the stack or the licence), and ask before installing.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command pick-library [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

@@ -16,6 +16,8 @@ Steps:
 2. Follow each returned action. Use the project's existing tokens, components and helpers before writing new ones.
 3. Report the checks and ask the owner to accept the result; a passing check is not visual acceptance.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command build [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## motion
 
 Deliver: Either no animation with the reason, or the implementation with the curve and duration taken from the project's tokens.
@@ -29,6 +31,8 @@ Steps:
 3. Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.
 4. Take curves and durations from the project's motion tokens; never invent a cubic-bezier.
 5. Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command motion [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## break
 
@@ -53,8 +57,11 @@ Steps:
 
 1. Read `designer-pipeline skill --reference anti-slop-review --section boundary`; run the mechanical lint the review names when a page or URL is available.
 2. Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).
-3. Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.
-4. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+3. For a judged review the owner or the request asks to be thorough about, run the multi-model critique in `designer-pipeline skill --reference anti-slop-review --section multi-model-critique`: the same reviewer prompt through at least two independent reviewers, each blind to the others, merged into Agreed, Contradictions and One reviewer. Contradictions go to the owner side by side, never averaged.
+4. Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.
+5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command review [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## interrupt
 
@@ -99,6 +106,8 @@ Steps:
 4. Walk the decision tree of the subtract pass for every animation: delete, reduce or keep. Reduce, do not redesign. Check the hazards before each deletion (hidden start states, `transitionend` waits, exits that delay unmount, focus moved after motion, tests that wait for classes).
 5. Delete the orphans (`@keyframes`, utilities, presence wrappers, imports) and grep each removed name. Run the same measurements again and report before and after. List two to five animations kept with the purpose that kept them, the badly built ones for `/design-pipeline:review-motion`, and what needs a human on a device.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command quiet [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## choreograph
 
 Deliver: A choreography table (member, start, delay, duration, curve, origin) taken from the project tokens, the implementation with one owner, and the slowed lapse report with the measured start gaps, end time and distinct curves.
@@ -113,6 +122,8 @@ Steps:
 4. Implement it with one owner: a parent state or one timeline starts every member in the same turn, nothing starts itself on mount. Reversing retargets every member together; reduced motion drops stagger and travel for one opacity change.
 5. For requested timing evidence, use `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --targets <n> --output .design-pipeline/lapse-<name>`. Compare actual starts, ends and interruption against the chosen relationship. A simultaneous change has no stagger budget. Check interrupted transitions with `designer-pipeline verify interrupt --url <page> --selector <trigger>`.
 6. Report measured and judged apart. Watching `lapse.html` at 0.25x and then at speed, to decide whether the group reads as one gesture, is judgment and stays "not verified" until the user accepts it.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command choreograph [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## gestures
 
@@ -129,6 +140,8 @@ Steps:
 5. Implement on pointer events with `setPointerCapture`, `transition: none` while down, `pointercancel` and `lostpointercapture` treated as release, and a grab during the settle. Then measure: a motion probe in `interaction.json` (`input: pointer-sweep`, `expect.response: "spring"`; shape in `designer-pipeline skill --reference workflow-web --list`) run with `designer-pipeline verify interaction --probe interaction.json`, `designer-pipeline verify interrupt --url <page> --selector <trigger>` for the settle, and `designer-pipeline verify interaction --page <page.html>` for hit areas and reduced motion.
 6. Report the property tests and measurements apart from the judged parts: how it feels under a finger and whether the edge resistance reads as natural, both on a real touch device.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command gestures [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## toast
 
 Deliver: Toast behaviour decided and implemented: kind and dismiss time from the rule model, placement, stacking, pause-and-resume timer, swipe dismissal and the live region; measured checks listed apart from the hand tests (screen reader, touch).
@@ -143,6 +156,8 @@ Steps:
 4. Implement: an empty live region in the page at load with `role="status"` (`alert` only for an error that must interrupt), no focus taken, a timer that pauses on hover, focus and a hidden document and resumes with the time left, swipe dismissal per `designer-pipeline skill --reference web-motion --section gestures-drag-swipe-and-pull`, a named close button of at least 24 px, and enter and exit from the project tokens with an opacity-only reduced-motion form.
 5. Measure with a probe: `audit.overlay-room` (`declare.overlays` with the trigger, the toast selector, `action: "click"`, the sticky bars), `audit.target-size`, `audit.reduced-motion`, `audit.motion-properties` through `designer-pipeline verify interaction --probe interaction.json`; then `designer-pipeline verify interrupt --url <page> --selector <trigger>` and `node <skill-root>/scripts/capture-motion.cjs lapse --url <page> --selector <trigger> --output .design-pipeline/lapse-toast` for the enter and exit curve.
 6. Report those apart from the hand tests that stay judgment: announcement by a real screen reader, pause and resume of the timer, swipe on a touch screen, and how the placement looks.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command toast [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## type
 
@@ -159,6 +174,8 @@ Steps:
 5. Render the specimen as one HTML page from the tokens with the product's own copy, run the same probe on it, and report: the specimen, the measured findings with values and fixes, then judged notes (pairing, voice, weight contrast).
 6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command type [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## color
 
 Deliver: A palette table: every text and mark colour against each ground it sits on, its contrast ratio in each theme and pass or fail against 4.5:1 or 3:1; neutral chroma; then a fix list with before and after ratios, and judged notes on roles and mood apart.
@@ -173,6 +190,8 @@ Steps:
 4. For each failing pair compute the nearest passing colour by moving OKLCH lightness only (hue and chroma kept) and give its ratio. Report the palette table, then the fixes, then the judged notes.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command color [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## surfaces
 
 Deliver: A layer map (ground, panel, raised, well, overlay) with each surface's fill, edge, shadow and radius; measured nesting, radius, neutral and layer-contrast findings with fixes; the computed elevation tokens; judged elevation notes apart.
@@ -186,6 +205,8 @@ Steps:
 3. Elevation steps from one light: compute them with `tools/scale-model` `elevation({ levels, base, ratio, angle })` (each level base * ratio^(n-1) px high, a key and an ambient shadow falling at one angle, blur growing with height) and write the `css` of each level into the elevation tokens. Then measure: `designer-pipeline composition capture --url <page> --output .design-pipeline/surfaces`, `designer-pipeline reference measure-pixels --path .design-pipeline/surfaces/screenshot.png --region <x,y,w,h>` across each layer edge for the exact fills, and compute the contrast between adjacent layers. In a dark theme each step up must be lighter, separated by fill or a hairline edge rather than a deeper shadow.
 4. Report the layer map, the measured findings with fixes, then judged notes: shadow direction and softness, cards inside cards, borders doubled by shadows.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command surfaces [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## components
 
@@ -203,6 +224,8 @@ Steps:
 6. Report the spec and preview, the measured results with fixes, then judged notes (too many variants, naming, two variants that should be one, flags that encode one state).
 7. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command components [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## craft
 
 Deliver: For a review, show Before, After and Why for each finding. For a requested audit, report the relevant measurements separately from visual judgments.
@@ -218,6 +241,8 @@ Steps:
 5. For a judgment call, use `designer-pipeline skill --reference emil-tutorials --section design-judgment`. Distinguish Emil’s principles from the reviewing model’s preference. Tie the recommendation to an observable detail, explain the tradeoff and keep working choices intact. Do not turn a preference into an audit failure.
 6. Deliver one fix list in two parts, kept apart: Measured (code, value, threshold, fix) and Judged (UC id, observation, fix, severity). End by saying which checks could not run. The result is Component Conformance evidence; it never claims Visual Acceptance, and a clean audit does not mean the surface is finished.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command craft [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## polish
 
 Deliver: A before and after table for the last ten percent of one surface: measured details with values before and after the fix, then the judged details fixed or recorded with a reason.
@@ -232,6 +257,8 @@ Steps:
 4. Fix across the whole path at one bar, touching only the target, then run the same probe again. Deliver a table: detail, before (measured value or judged observation), after, and the rows left open with the reason. Visual Acceptance stays with the owner.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command polish [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## forms
 
 Deliver: A field-by-field table for one form (and each of its states: empty, invalid, busy, success): measured values from the browser, judged items, and the fix for each.
@@ -245,6 +272,8 @@ Steps:
 3. Judge what no audit decides, per field: a visible label tied to the control (wrapped or `for`), hint before the mistake, validation timing (after the first blur or on submit, not on every key), whether the right error is present, understandable and announced for its field, focus on the first error, correct `type`, `inputmode` and `autocomplete`, paste allowed, Enter submits, submit stays enabled until the request starts, updates announced in a polite status region. Then go through `product-principles` P20 field by field: drop every field the system could already know (the code the message just delivered, the last value, what is on screen), give each remaining field the `autocomplete` token the browser fills (`one-time-code`, `email`, `tel`, `current-password`, `new-password`), and replace a Save button with saving as you type where the work allows, keeping undo.
 4. Deliver the table with the two kinds of result in separate columns, then the fixes ordered by severity. Say which states were not rendered, so their rows read as not verified.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command forms [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 ## touch
 
@@ -274,6 +303,8 @@ Steps:
 4. Traps the audit does not measure are scanned from source, not measured: run `grep -nE "100vh|user-scalable|maximum-scale|viewport-fit|safe-area-inset|overscroll-behavior|touch-action" <html and css files>` and read each hit against `designer-pipeline skill --reference mobile-web --section 1-viewport-units` (also `--section 4-tap-latency-and-touch-action`, `5-overscroll-and-pull-to-refresh`, `6-safe-area-insets`). Report a hit as a finding only when the rule is broken (for example `100vh` on a shell, `env(safe-area-inset-*)` without `viewport-fit=cover`, `user-scalable=no`), with the line.
 5. Deliver measured findings and scanned findings in separate lists. A headless desktop browser cannot reproduce browser-bar viewport changes, sticky hover timing, input zoom, overscroll, safe areas or the software keyboard; list which of these were checked from code only and need a real device (`designer-pipeline skill --reference mobile-web --section 10-status-bar-and-verification`).
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command mobile [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 ## copy
 
 Deliver: A fix list for the words on the surface: every proof element with its source or marked unsupported, every generic label with a replacement that says what happens, every placeholder; each item has the text, where it is, and the fix.
@@ -288,3 +319,5 @@ Steps:
 4. Judge the rest and mark it judgment: read `designer-pipeline skill --reference plain-language --section interface-copy` and put the consequence or action first, keep scope and limits, and check the copy fits the product (`content-specificity`). Names, prices and facts come from `brand-facts` or the owner, never from you.
 5. Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after.
 6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command copy [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).

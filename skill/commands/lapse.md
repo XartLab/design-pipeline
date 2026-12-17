@@ -20,4 +20,6 @@ Steps:
 3. Open `.design-pipeline/lapse/lapse.html` and judge at 0.25x and 0.1x, then once at speed: does movement start on the first frame after the input, does the arrival feel abrupt, is any frame wrong (a flash, a clipped edge, a wrong origin), do the elements read as one gesture. These are judgment and are listed apart from the numbers; read `designer-pipeline skill --reference web-motion --section slowed-frame-by-frame-review` for the method.
 4. A `NO_MOTION` stop means the motion is written by script every frame (requestAnimationFrame, canvas, a Rive or Lottie player), which cannot be seeked. Record it as video and read it with `designer-pipeline reference track-video`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command lapse [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

@@ -21,4 +21,6 @@ Steps:
 4. Fix the causes, run the same two commands again, and report CLS, LCP, INP and transferred bytes before and after at each width. Say plainly that these are lab numbers on emulated slow 4G and a slowed CPU, and that INP covers only the controls the pass clicked; field data comes from `web-vitals`.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/performance-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command perf [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

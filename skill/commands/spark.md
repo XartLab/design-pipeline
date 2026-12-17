@@ -21,4 +21,6 @@ Steps:
 4. Spark 3, push one idea further: take the strongest existing idea and exaggerate it until it is uncomfortable, then say which part to keep.
 5. Run each spark through the mirror test from `designer-pipeline skill --reference direction-preview --section versions`: would a neighbouring brief get this exact thing? If so, change one decision. Present the three and stop; the user picks one, and `/design-pipeline:directions` or `/design-pipeline:prototype` takes it from there.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command spark [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

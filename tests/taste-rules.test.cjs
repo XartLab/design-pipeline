@@ -1,0 +1,185 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const test = require("node:test");
+const taste = require("../skill/scripts/taste-core.cjs");
+
+const fixtures = path.join(__dirname, "fixtures", "taste-rules");
+const cli = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
+const proposals = () => JSON.parse(fs.readFileSync(path.join(fixtures, "proposals.json"), "utf8"));
+
+function project(t, { withFixture = true } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "taste-rules-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  if (withFixture) {
+    fs.mkdirSync(path.join(root, taste.DIR), { recursive: true });
+    fs.copyFileSync(path.join(fixtures, "verdicts.json"), path.join(root, taste.DIR, "verdicts.json"));
+  }
+  return root;
+}
+
+const read = (root, name) => JSON.parse(fs.readFileSync(path.join(root, taste.DIR, name), "utf8"));
+const at = "2026-12-10T00:00:00.000Z";
+
+test("a verdict records what it was about: command, component, artifact hash, measured values, redacted reason", (t) => {
+  const root = project(t, { withFixture: false });
+  fs.writeFileSync(path.join(root, "card.css"), ".card{border:1px solid}");
+  const result = taste.recordVerdict(root, { verdict: "reject", about: "border on card", reason: `too heavy, see ${root}/card.css api_key=abc123`, command: "Review", component: "Card", tags: "Elevation,surface", artifact: "card.css", measured: ["borderWidth=1", "tone=dark"], at });
+  assert.equal(result.status, "recorded");
+  const { verdict } = result;
+  assert.match(verdict.id, /^tv-[a-f0-9]{12}$/);
+  assert.deepEqual(verdict.context, { command: "review", component: "Card", tags: ["elevation", "surface"] });
+  assert.equal(verdict.artifact.path, "card.css");
+  assert.match(verdict.artifact.sha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(verdict.measured, { borderWidth: 1, tone: "dark" });
+  assert.ok(!verdict.reason.includes(root) && verdict.reason.includes("<PROJECT_ROOT>"));
+  assert.ok(verdict.reason.includes("[REDACTED]"));
+  assert.equal(taste.recordVerdict(root, { verdict: "reject", about: "border on card", reason: `too heavy, see ${root}/card.css api_key=abc123`, command: "review", component: "Card", tags: "elevation,surface", artifact: "card.css", measured: ["borderWidth=1", "tone=dark"], at }).status, "exists");
+});
+
+test("a verdict is refused without its command, its subject, or a reject's reason", (t) => {
+  const root = project(t, { withFixture: false });
+  assert.throws(() => taste.recordVerdict(root, { verdict: "reject", about: "x", command: "review" }), /reason/);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "accept", about: "x" }), /--command/);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "accept", command: "review" }), /--about/);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "maybe", about: "x", command: "review" }), /accept or reject/);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "accept", about: "x", command: "review", measured: ["oops"] }), /name=value/);
+  assert.equal(fs.existsSync(path.join(root, taste.DIR, "verdicts.json")), false);
+});
+
+test("distill input lists open verdicts by context with the proposal contract", (t) => {
+  const root = project(t);
+  const packet = taste.distillPacket(root);
+  assert.equal(packet.status, "ready");
+  assert.equal(packet.contract.schema, taste.PROPOSALS_SCHEMA);
+  assert.match(packet.guide, /--reference taste-rules --section distill/);
+  assert.deepEqual(packet.open.map((group) => group.context), ["review | Card | elevation", "review | Card | elevation+settings", "polish | Dropdown | motion", "polish | PriceCell | motion+trading"]);
+});
+
+test("distill output: rules need two consistent verdicts or one stated, and the owner's words as the quote", (t) => {
+  const root = project(t);
+  const result = taste.applyProposals(root, proposals(), { at });
+  assert.equal(result.status, "partial");
+  assert.equal(result.added.length, 2);
+  const [card, trading] = result.added;
+  assert.deepEqual(card.cites, ["tv-000000000001", "tv-000000000002"]);
+  assert.equal(card.count, 2);
+  assert.equal(card.lastAt, "2026-12-04T09:00:00.000Z");
+  assert.match(card.text, /^When \/review, Card, tagged elevation: prefer a soft shadow \(shadow-raised\) over a 1px solid border, because/);
+  assert.equal(trading.count, 1);
+  assert.deepEqual(result.refused.map((item) => item.proposal), [2, 4]);
+  assert.match(result.refused[0].problems.join(), /needs 2 consistent verdicts/);
+  assert.match(result.refused[1].problems.join(), /quote is not the owner's words/);
+  const stored = read(root, "rules.json");
+  assert.equal(stored.schema, "design-pipeline.taste-rules.v1");
+  assert.equal(stored.rules.length, 2);
+  const markdown = fs.readFileSync(path.join(root, taste.DIR, "TASTE.md"), "utf8");
+  assert.ok(markdown.includes(card.id) && markdown.includes('Owner: "the border makes the card look flat and heavy"'));
+  assert.equal(taste.distillPacket(root).open.length, 1, "only the dropdown verdict stays open");
+});
+
+test("distill refuses cites outside the rule's context, unknown verdicts and reversals of a rule", (t) => {
+  const root = project(t);
+  taste.applyProposals(root, proposals(), { at });
+  const [card] = proposals().rules;
+  const outside = { ...card, when: { command: "review", component: "Card", tags: ["settings"] } };
+  const unknown = { ...card, cites: ["tv-000000000001", "tv-0000000000ff"] };
+  const reversed = { ...card, prefer: card.over, over: card.prefer };
+  const result = taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules: [outside, unknown, reversed] }, { at });
+  assert.equal(result.added.length, 0);
+  assert.match(result.refused[0].problems.join(), /outside its when: tv-000000000001/);
+  assert.match(result.refused[1].problems.join(), /do not exist: tv-0000000000ff/);
+  assert.match(result.refused[2].problems.join(), /reverses tr-/);
+  assert.throws(() => taste.applyProposals(root, { rules: [] }), /proposals file/);
+});
+
+test("a repeated proposal merges its cites into the existing rule", (t) => {
+  const root = project(t);
+  taste.applyProposals(root, proposals(), { at });
+  taste.recordVerdict(root, { verdict: "reject", about: "border on the billing card", reason: "flat and heavy again", command: "review", component: "Card", tags: "elevation", at: "2026-12-12T00:00:00.000Z" });
+  const third = taste.distillPacket(root).open.find((group) => group.context === "review | Card | elevation").verdicts[0].id;
+  const [card] = proposals().rules;
+  const result = taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules: [{ ...card, cites: [third, "tv-000000000001"] }] }, { at });
+  assert.equal(result.merged.length, 1);
+  assert.equal(result.merged[0].count, 3);
+  assert.equal(result.merged[0].lastAt, "2026-12-12T00:00:00.000Z");
+});
+
+test("matching goes by command, component and tags, and marks what the agent still has to check", (t) => {
+  const root = project(t);
+  assert.equal(taste.matchRules(root, { command: "review" }).status, "none");
+  const [cardId] = taste.applyProposals(root, proposals(), { at }).added.map((rule) => rule.id);
+  const loose = taste.matchRules(root, { command: "review" });
+  assert.deepEqual(loose.rules.map((rule) => [rule.id, rule.pending]), [[cardId, ["component", "tags"]]]);
+  assert.deepEqual(taste.matchRules(root, { command: "review", component: "card", tags: "elevation,surface" }).rules.map((rule) => rule.pending), [undefined]);
+  assert.equal(taste.matchRules(root, { command: "review", component: "Button" }).status, "none");
+  assert.equal(taste.matchRules(root, { command: "review", component: "Card", tags: "motion" }).status, "none");
+  assert.equal(taste.matchRules(root, { command: "polish", component: "PriceCell", tags: "trading" }).rules.length, 1);
+  assert.throws(() => taste.matchRules(root, {}), /--command/);
+  assert.equal(taste.contextMatches({ command: ["review"], tags: ["elevation"] }, { command: "review", tags: ["elevation", "x"] }), true);
+});
+
+test("deleting a rule removes it and keeps it out until newer verdicts support it", (t) => {
+  const root = project(t);
+  const [card] = taste.applyProposals(root, proposals(), { at }).added;
+  const deleted = taste.deleteEntry(root, card.id, { at: "2026-12-11T00:00:00.000Z" });
+  assert.equal(deleted.status, "deleted");
+  assert.equal(taste.matchRules(root, { command: "review", component: "Card", tags: "elevation" }).status, "none");
+  assert.ok(!fs.readFileSync(path.join(root, taste.DIR, "TASTE.md"), "utf8").includes(card.id));
+  const again = taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules: [proposals().rules[0]] }, { at });
+  assert.match(again.refused[0].problems.join(), /owner deleted/);
+  for (const day of ["13", "14"]) taste.recordVerdict(root, { verdict: "reject", about: `border on card ${day}`, reason: "the border makes the card look flat and heavy", command: "review", component: "Card", tags: "elevation", at: `2026-12-${day}T00:00:00.000Z` });
+  const fresh = taste.distillPacket(root).open.find((group) => group.context === "review | Card | elevation").verdicts.filter((verdict) => verdict.at > "2026-12-12").map((verdict) => verdict.id);
+  const back = taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules: [{ ...proposals().rules[0], cites: fresh }] }, { at });
+  assert.equal(back.added[0].id, card.id);
+  assert.deepEqual(read(root, "rules.json").deleted, []);
+});
+
+test("deleting a verdict drops the rules it left without support", (t) => {
+  const root = project(t);
+  const [card, trading] = taste.applyProposals(root, proposals(), { at }).added;
+  const result = taste.deleteEntry(root, "tv-000000000002");
+  assert.deepEqual(result.droppedRules, [card.id]);
+  assert.deepEqual(read(root, "rules.json").rules.map((rule) => rule.id), [trading.id]);
+  assert.equal(read(root, "verdicts.json").verdicts.length, 3);
+  assert.throws(() => taste.deleteEntry(root, "nonsense"), /neither a rule/);
+  assert.throws(() => taste.deleteEntry(root, "tv-0000000000ff"), /no verdict/);
+});
+
+test("validation: a hand edit is kept and marked, a broken cite or file fails closed", (t) => {
+  const root = project(t);
+  taste.applyProposals(root, proposals(), { at });
+  const file = path.join(root, taste.DIR, "rules.json");
+  const stored = JSON.parse(fs.readFileSync(file, "utf8"));
+  stored.rules[0].because = "the owner rewrote this";
+  fs.writeFileSync(file, JSON.stringify(stored));
+  assert.deepEqual(taste.checkStore(root).edited, [stored.rules[0].id]);
+  assert.equal(taste.matchRules(root, { command: "review", component: "Card", tags: "elevation" }).rules[0].edited, true);
+  stored.rules[1].cites = ["tv-0000000000aa"];
+  fs.writeFileSync(file, JSON.stringify(stored));
+  assert.throws(() => taste.checkStore(root), (error) => error.code === "TASTE_INVALID" && /do not exist: tv-0000000000aa/.test(error.message));
+  fs.writeFileSync(file, "{");
+  assert.throws(() => taste.matchRules(root, { command: "review" }), /never reset/);
+  const universal = { schema: "design-pipeline.taste-rules.v1", rules: [{ ...stored.rules[0], when: {} }] };
+  fs.writeFileSync(file, JSON.stringify(universal));
+  assert.throws(() => taste.checkStore(root), /too broad/);
+});
+
+test("the CLI records, distills, matches and deletes; a refused proposal exits 2", (t) => {
+  const root = project(t);
+  const run = (...args) => spawnSync(process.execPath, [cli, "taste", ...args, "--project-root", root, "--root", root, "--json"], { encoding: "utf8", env: { ...process.env, DESIGN_PIPELINE_NOW: at } });
+  fs.copyFileSync(path.join(fixtures, "proposals.json"), path.join(root, "proposals.json"));
+  const distilled = run("distill", "--input", "proposals.json");
+  assert.equal(distilled.status, 2, distilled.stderr);
+  assert.equal(JSON.parse(distilled.stdout).added.length, 2);
+  const matched = JSON.parse(run("match", "--command", "polish", "--tag", "trading").stdout);
+  assert.equal(matched.rules.length, 1);
+  const verdict = run("verdict", "--verdict", "accept", "--about", "steady price cell", "--command", "polish", "--component", "PriceCell", "--finding", "c-1", "--source", "critique", "--measured", "flashes=0");
+  assert.equal(verdict.status, 0, verdict.stderr);
+  assert.equal(JSON.parse(verdict.stdout).verdict.finding, "c-1");
+  assert.equal(run("check").status, 0);
+  assert.equal(JSON.parse(run("delete", "--id", matched.rules[0].id).stdout).status, "deleted");
+});
