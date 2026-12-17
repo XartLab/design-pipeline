@@ -54,6 +54,11 @@ test("check fails a pull request that edits CHANGELOG.md without a release and p
   git(root, "commit", "-qam", "edit");
   assert.match(check(root, "base").join("\n"), /CHANGELOG\.md is edited without a release/);
   git(root, "reset", "-q", "--hard", "HEAD~1");
+  const moved = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8").replace("\n### Added\n\n- Old.\n", "\n");
+  fs.writeFileSync(path.join(root, "CHANGELOG.md"), moved);
+  git(root, "commit", "-qam", "move entries out");
+  assert.deepEqual(check(root, "base"), [], "removing entries (moving them to fragments) is allowed");
+  git(root, "reset", "-q", "--hard", "HEAD~1");
   release(root, "1.1.0", "2026-12-17");
   git(root, "add", "-A"); git(root, "commit", "-qm", "release");
   assert.deepEqual(check(root, "base"), []);

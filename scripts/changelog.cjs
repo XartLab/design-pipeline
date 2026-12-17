@@ -54,12 +54,18 @@ function changelogDiff(root, base) {
   return run.status === 0 ? run.stdout : "";
 }
 
-// A pull request may touch CHANGELOG.md only when it releases (adds a version heading).
+// A pull request may touch CHANGELOG.md only to release (add a version heading) or to move entries out
+// into fragments (every added line belongs to the Unreleased stub).
 function check(root, base) {
   const issues = problems(fragments(root));
   if (base) {
     const changed = changedFiles(root, base);
-    if (changed.includes("CHANGELOG.md") && !/^\+## \[\d+\.\d+\.\d+[^\]]*\]/m.test(changelogDiff(root, base))) {
+    const diff = changelogDiff(root, base);
+    const added = diff.split("\n").filter((line) => line.startsWith("+") && !line.startsWith("+++")).map((line) => line.slice(1));
+    const stubLines = new Set(STUB.split("\n"));
+    const releasing = /^\+## \[\d+\.\d+\.\d+[^\]]*\]/m.test(diff);
+    const onlyMovesOut = added.every((line) => !line.trim() || stubLines.has(line));
+    if (changed.includes("CHANGELOG.md") && !releasing && !onlyMovesOut) {
       issues.push("CHANGELOG.md is edited without a release: add changelog.d/<section>-<slug>.md instead (see changelog.d/README.md)");
     }
   }
@@ -91,7 +97,7 @@ function main(argv) {
   if (command === "preview") return { code: 0, out: render(fragments(root)) || "(no fragments)\n" };
   if (command === "check") {
     const issues = check(root, opt("--base"));
-    return { code: issues.length ? 2 : 0, out: issues.length ? `${issues.join("\n")}\n` : "OK changelog: fragments valid, CHANGELOG.md untouched\n" };
+    return { code: issues.length ? 2 : 0, out: issues.length ? `${issues.join("\n")}\n` : "OK changelog: fragments valid; CHANGELOG.md only changes at a release\n" };
   }
   if (command === "release") {
     const done = release(root, opt("--version"), opt("--date") || new Date().toISOString().slice(0, 10));
