@@ -1,0 +1,7 @@
+:root {
+  --gray-900: #18181b;
+  --blue-500: #3b82f6;
+  --color-text: var(--gray-900);
+  --color-accent: var(--blue-500);
+  --space-3: 12px;
+}

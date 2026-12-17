@@ -136,7 +136,8 @@
         "references/scales.json",
         "tools/room-model/",
         "tools/rule-model/",
-        "tools/scale-model/"
+        "tools/scale-model/",
+   "tools/design-lint/"
       ],
       "keptCode": [
         {
@@ -149,7 +150,8 @@
         "math-first checks",
         "scale model",
         "room model",
-        "rule model"
+        "rule model",
+        "design-lint"
       ]
     }
   ]
