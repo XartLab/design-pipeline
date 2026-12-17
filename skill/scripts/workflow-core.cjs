@@ -34,6 +34,7 @@ const MODES = ["brief", "replicate"];
 const { cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
 const roles = require("./workflows/roles.cjs");
 const rules = require("./workflows/rules.cjs");
+const tasteStore = require("./taste-core.cjs");
 const away = require("./workflows/away.cjs");
 const ui = require("./workflows/ui.cjs");
 const replicate = require("./workflows/replicate.cjs");
@@ -581,13 +582,32 @@ function decide(root, options = {}) {
   if (state.deliverable === "web" && stage === "intake" && options.verdict === "accept" && role.by === "owner" && state.delegation?.["creative-intent"] && card) roles.recordCreativeIntent(state, state.decisions.intake.answer);
   writeState(root, state);
   if (afterSave) afterSave();
+  const tasteVerdicts = role.by === "owner" ? recordTaste(root, state, stage, options, taste, scope) : null;
   const next = nextAction(root);
   // Reaching done renders the diligence statement from the state just written.
   if (next.type === "done") {
     roles.writeStatement(root, readState(root), { delivered: state.decisions.delivered || null, deliveryCurrent: deliveryCurrent(state, root), gates: state.gates });
-    return { status: "recorded", stage, next: nextAction(root) };
+    return { status: "recorded", stage, next: nextAction(root), ...(tasteVerdicts ? { taste: tasteVerdicts } : {}) };
   }
-  return { status: "recorded", stage, next };
+  return { status: "recorded", stage, next, ...(tasteVerdicts ? { taste: tasteVerdicts } : {}) };
+}
+
+// The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
+// never blocks a decision; the result says what failed.
+function recordTaste(root, state, stage, options, statements, scope) {
+  const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
+  const context = { command: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage], source: "decide" };
+  const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
+  const items = [];
+  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });
+  for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
+  for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
+  if (!items.length) return null;
+  try {
+    return { recorded: items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }).verdict.id) };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 // The diligence statement on demand: rendered from the current state, written only with write.

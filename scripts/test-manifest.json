@@ -150,6 +150,7 @@
     "plain-language.test.cjs",
     "publication-bridge.test.cjs",
     "record-feedback.test.cjs",
+    "taste-rules.test.cjs",
     "reference-evidence.test.cjs",
     "source-governance.test.cjs",
     "reconstruction.test.cjs",
