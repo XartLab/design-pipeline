@@ -21,11 +21,11 @@
 
 ### Requirement: A canvas is refined against its reference in recorded rounds
 
-`reference refine` SHALL render the canvas or built surface, compare it with the reference using the existing look comparison and measured spec drift, and list each property's delta. Each round SHALL be recorded, and the loop SHALL stop when all deltas are within the existing tolerances, after two rounds without improvement, or at the round limit.
+`reference refine` SHALL render the canvas or built surface, compare it with the reference using the template bank's pixel measures, and list each property's delta against its tolerance. Each round SHALL be recorded, and the loop SHALL stop when all deltas are within their tolerances, after two rounds without improvement, or at the round limit.
 
 #### Scenario: Deltas outside tolerance
 
-- **WHEN** a round finds a delta above the existing tolerance
+- **WHEN** a round finds a delta above its tolerance
 - **THEN** the report SHALL name the property, the measured and reference values and the tolerance, and the round SHALL be recorded
 
 #### Scenario: Converged

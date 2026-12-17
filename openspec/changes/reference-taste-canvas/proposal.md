@@ -21,9 +21,8 @@ refine loop do not.
 - Screenshot references: measure what pixels allow (palette, rhythm, radius candidates from edge
   curvature, type-size ratios from text boxes) and mark font family and weight as `unmeasured`
   unless the page itself is available. Nothing is guessed from the picture.
-- `reference refine`: render the canvas or the built surface, compare it with the reference using the
-  existing look comparison and measured spec drift, and report per-property deltas with the next
-  value to try. A round is recorded; the loop stops on a stated tolerance or a round limit.
+- `reference refine`: render the canvas or the built surface, compare it with the reference still using the
+  template bank's pixel measures, and report per-property deltas with what to change. A round is recorded; the loop stops on a stated tolerance or a round limit.
 
 Not in this change: browser-side comments that the agent applies live. It needs a long-running
 local server and an edit channel; it is a follow-up once the loop above exists.
@@ -35,9 +34,9 @@ local server and an edit channel; it is a follow-up once the loop above exists.
 
 ## Reuse
 
-- `reference-extract-core.cjs` (palette, type, spacing evidence), `reference-measure.cjs` and
-  `look-core.cjs` (pixels, look compare), `built-style-drift-core.cjs` (measured drift),
-  `template-bank` style packs. No new gate, receipt schema, target resolver or policy digest;
+- `reference-extract-core.cjs` (palette, type, spacing evidence) and `reference-measure.cjs` (pixels).
+  `look-core.cjs` is not on main (it is on the film branch), so look comparison and
+  `built-style-drift-core.cjs` token drift are follow-ups, not used here. No new gate, receipt schema, target resolver or policy digest;
   Component Conformance and Visual Acceptance stay separate and the canvas claims neither.
 
 ## Impact

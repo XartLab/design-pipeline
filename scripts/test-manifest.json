@@ -127,6 +127,7 @@
     "page-refs.test.cjs",
     "reference-extract.test.cjs",
     "reference-taste-canvas.test.cjs",
+    "reference-refine.test.cjs",
     "measured-spec-drift.test.cjs",
     "page-review.test.cjs",
     "workflow-next.test.cjs",

@@ -185,6 +185,15 @@ components of a still, stay `unmeasured`: ask for the page or the font, never gu
 nothing for a page (no extraction fails with `EXTRACTION_REQUIRED`), overwrites only with
 `--replace`, and claims neither Component Conformance nor Visual Acceptance.
 
+To narrow a render toward a still reference run `reference refine --image <reference> --render <screenshot>`.
+Each run is one recorded round in `.design-pipeline/refine/<slug>/rounds.json`: the deltas outside
+tolerance (ground lightness and chroma, accent and neutral share, hue spread, visual-weight offset,
+symmetry, whitespace, and each reference colour with 5% or more of the picture against the nearest
+render colour), each with its measured values and what to change. Edit the render, screenshot it and run
+again. It stops as `converged`, `stalled` (two rounds without improvement) or `round-limit` (`--max-rounds`,
+default 8); a changed reference file marks earlier rounds stale and restarts the count. The tolerances are
+starting values, and `converged` means within tolerance of the measured reference, never visual acceptance.
+
 For a local video run `reference analyze-video --path <contained-video> --output <new-dir>`.
 Inspect ordered timed windows, record named target/property/state observations and uncertainties,
 and bind `videoAnalysis` in the existing reference carrier. A note alone does not finish temporal
