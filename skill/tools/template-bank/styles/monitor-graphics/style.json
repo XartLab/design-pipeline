@@ -1,0 +1,347 @@
+{
+  "schema": "design-pipeline.template-bank-style.v1",
+  "id": "monitor-graphics",
+  "title": "Monitor graphics: 1990s mecha anime instrument screens - black grounds of hard-working instruments, signal-orange labels in boxes, green phosphor data, red only when it is bad; and the TV set's amber segment timers, squeezed Mincho plates and cross overlays",
+  "summary": "Black at 55% or more of a screen. Labels are condensed caps in 2.5-unit boxes with a faint halo, never filled except alerts; data is condensed, at 0.45 of the label, in phosphor green with a 4-unit glow; one mint element per screen, only for sync and lock. Fields are measured: crosses on a 132 x 98 step between tick rulers, numerals every 10. The TV set keeps its own values on the same black: amber lit ink, red for danger, a green bezel plate, Mincho squeezed to 0.62, crosses on a 5 x 4 grid. Motion cuts on the 2s and 3s with no easing; alerts blink one frame on, one off.",
+  "provenance": {
+    "case": "examples/monitor-taste-canvas: an original 35-piece taste canvas (owner-approved 2026-12-17); its reusable pieces are the monitor-graphics components of this pack, and the same pieces ship as React components in XartLab/KatanaUI PR #493 (src/motion/instrument/).",
+    "lineage": "The instrument-screen grammar of 1990s Japanese mecha anime, read from a 20 s compilation of monitor graphics at 6 fps and from three TV stills (colour, type, spacing and rhythm measured; frames kept private, never shipped). Borrowed: the grammar and the measured values. Never borrowed: any name, logo, organisation, mark, character, mecha, line of dialogue, proprietary font or picture.",
+    "borrow": "Every word on the components is generic placeholder copy (COOLANT LOOP, RING SCAN, 外周, 観測図); the licensed condensed grotesque is replaced by open faces; digits are drawn segments; the picture under a cross overlay is the caller's.",
+    "rounds": "template check --browser on every component at its default, every state and every listed size; counts in the PR."
+  },
+  "palette": {
+    "ground": {
+      "value": "#000000",
+      "use": "every screen, at 55% or more"
+    },
+    "signal": {
+      "value": "#F5991B",
+      "use": "labels and their boxes, frames, sector outlines"
+    },
+    "halo": {
+      "value": "#A44C14",
+      "use": "the halo around labels and boxes (decoration)"
+    },
+    "ruler": {
+      "value": "#F8A215",
+      "use": "tick rulers and their numerals"
+    },
+    "sheet": {
+      "value": "#EB830E",
+      "use": "full-bleed analysis sheets"
+    },
+    "sheet_ink": {
+      "value": "#3A1604",
+      "use": "type and tags on a sheet"
+    },
+    "sheet_rule": {
+      "value": "#7A3C25",
+      "use": "row bars on a sheet (decoration)"
+    },
+    "sheet_ground": {
+      "value": "#0A0510",
+      "use": "the dark ground behind the sheets"
+    },
+    "hex": {
+      "value": "#C77F42",
+      "use": "hex field cells and stress cells"
+    },
+    "hex_rule": {
+      "value": "#E4771D",
+      "use": "hex cell rims (decoration)"
+    },
+    "blood": {
+      "value": "#3B0201",
+      "use": "blood bars behind traces, 6-8% wide columns; sector fills"
+    },
+    "alert": {
+      "value": "#E52D27",
+      "use": "alert boxes, the cursor line"
+    },
+    "alert_deep": {
+      "value": "#C10F10",
+      "use": "filled alert box, sheet years"
+    },
+    "phosphor": {
+      "value": "#77B688",
+      "use": "traces, crosses, data ink (1.5 units with a 4-unit glow)"
+    },
+    "phosphor_dim": {
+      "value": "#2F6E52",
+      "use": "dial rings (decoration)"
+    },
+    "mint": {
+      "value": "#31F7A8",
+      "use": "sync and lock only; one element per screen"
+    },
+    "mint_dim": {
+      "value": "#0C3322",
+      "use": "the unlit part of a sync bar (decoration)"
+    },
+    "ice": {
+      "value": "#5FA6E7",
+      "use": "contours above the zero line, one selection"
+    },
+    "contour_pale": {
+      "value": "#A8C9C0",
+      "use": "contours near the zero line, above"
+    },
+    "contour_deep": {
+      "value": "#5F6FD0",
+      "use": "contours far above the zero line"
+    },
+    "contour_warm": {
+      "value": "#D7A07A",
+      "use": "contours near the zero line, below"
+    },
+    "contour_hot": {
+      "value": "#C4552A",
+      "use": "contours far below the zero line"
+    },
+    "axis": {
+      "value": "#E8E8E8",
+      "use": "contour axis and counters"
+    },
+    "circuit": {
+      "value": "#6F390D",
+      "use": "circuit lines under sync bars (decoration)"
+    },
+    "trace_rule": {
+      "value": "#C34E24",
+      "use": "the vertical ruler beside channel traces"
+    },
+    "amber": {
+      "value": "#F2A21E",
+      "use": "TV set: lit ink, digits, plate labels"
+    },
+    "amber_glow": {
+      "value": "#D06912",
+      "use": "TV set: halo around lit ink, face rules"
+    },
+    "red": {
+      "value": "#E0302A",
+      "use": "TV set: digits in danger, stripes, the rejecting panel"
+    },
+    "red_deep": {
+      "value": "#A30606",
+      "use": "TV set: rejecting panel's flash, monolith rims"
+    },
+    "red_ground": {
+      "value": "#1A0202",
+      "use": "TV set: unlit alarm hexagons"
+    },
+    "monolith": {
+      "value": "#0A0000",
+      "use": "TV set: voice-only monolith face"
+    },
+    "bezel": {
+      "value": "#3F7A1E",
+      "use": "TV set: bezel plate, graph grid, reticle rings"
+    },
+    "bezel_hi": {
+      "value": "#8CC63F",
+      "use": "TV set: bezel highlight edge"
+    },
+    "blue": {
+      "value": "#5699D1",
+      "use": "TV set: approving panel"
+    },
+    "board": {
+      "value": "#D65C16",
+      "use": "TV set: decision-board frame and labels"
+    },
+    "lock": {
+      "value": "#58F0A0",
+      "use": "TV set: reticle ticks"
+    },
+    "hairline": {
+      "value": "#F4F1E6",
+      "use": "TV set: traced outlines over a picture"
+    },
+    "cross": {
+      "value": "#0B0B0C",
+      "use": "TV set: crosses and label boxes over a picture"
+    },
+    "sky": {
+      "value": "#557AA5",
+      "use": "TV set: stand-in picture under a cross overlay (lower band)"
+    },
+    "sky_hi": {
+      "value": "#86B7C1",
+      "use": "TV set: stand-in picture, upper band"
+    },
+    "ink": {
+      "value": "#000000",
+      "use": "type on red, blue and amber fills"
+    }
+  },
+  "fonts": {
+    "roles": {
+      "label": {
+        "stack": [
+          "Antonio",
+          "Oswald",
+          "Arial Narrow"
+        ],
+        "generic": "sans-serif",
+        "weight": 700,
+        "use": "labels and alerts, caps only, tracking -0.01em; the components set them from Oswald as outlines (lettering face oswald-regular, emboldened by a 0.035 cap keyline)"
+      },
+      "data": {
+        "stack": [
+          "Barlow Condensed",
+          "Oswald",
+          "Arial Narrow"
+        ],
+        "generic": "sans-serif",
+        "weight": 600,
+        "use": "counters, sub-lines, ruler numerals and data lists at 0.45 of the label; drawn from Oswald outlines in the components"
+      },
+      "head": {
+        "stack": [
+          "Shippori Mincho B1",
+          "Noto Serif CJK JP",
+          "Noto Serif CJK SC"
+        ],
+        "generic": "serif",
+        "weight": 800,
+        "use": "TV set: kanji plates, labels and cards, always squeezed to 0.62 (d.text compress)"
+      },
+      "caps": {
+        "stack": [
+          "Archivo",
+          "Oswald",
+          "Arial Narrow"
+        ],
+        "generic": "sans-serif",
+        "weight": 700,
+        "use": "TV set: caps under the kanji at wdth 62 (Oswald outlines in the components); Latin only"
+      }
+    },
+    "faces": [
+      {
+        "family": "Antonio",
+        "weight": 700,
+        "file": "Antonio[wght].ttf",
+        "source": "https://github.com/google/fonts/tree/main/ofl/antonio",
+        "licence": "SIL OFL 1.1",
+        "author": "Vernon Adams"
+      },
+      {
+        "family": "Barlow Condensed",
+        "weight": 600,
+        "file": "BarlowCondensed-SemiBold.ttf",
+        "source": "https://github.com/google/fonts/tree/main/ofl/barlowcondensed",
+        "licence": "SIL OFL 1.1",
+        "author": "Jeremy Tribby"
+      },
+      {
+        "family": "Shippori Mincho B1",
+        "weight": 800,
+        "file": "ShipporiMinchoB1-ExtraBold.ttf",
+        "source": "https://github.com/google/fonts/tree/main/ofl/shipporiminchob1",
+        "licence": "SIL OFL 1.1",
+        "author": "FONTDASU"
+      },
+      {
+        "family": "Archivo",
+        "weight": 700,
+        "file": "Archivo[wdth,wght].ttf",
+        "source": "https://github.com/google/fonts/tree/main/ofl/archivo",
+        "licence": "SIL OFL 1.1",
+        "author": "The Archivo Project Authors"
+      }
+    ],
+    "bundled": false,
+    "substitution": "The reference labels are a licensed condensed grotesque (Helvetica Condensed) and the TV set's kanji a proprietary heavy Mincho (EB weight). The canvas uses Antonio 700, Barlow Condensed and Shippori Mincho B1 800; the components draw every Latin line from the bundled Oswald outlines (same metrics on every machine, a keyline for the weight) and the kanji from the head stack, squeezed to 0.62."
+  },
+  "layout": {
+    "grammar": [
+      "Ground #000 at 55% or more of every screen; red fills only alerts and full-bleed shots.",
+      "Labels: condensed caps at 1.0 line in a 2.5-unit box padded 0.3 em, a 6-unit halo on the box; never filled except alerts (deep red fill, black type).",
+      "Data: condensed at 0.45 of the label, phosphor #77B688 at 1.5 units with a 4-unit glow; tabular digits.",
+      "Fields are measured: grid crosses 14 units on a 132 x 98 step with a tall line every other column; double crosses with a hollow centre (two strokes 5 units apart each way, arms 0.24 of the column pitch and 0.6 of the row pitch), staggered half a pitch, between two thin rulers.",
+      "Tick rulers: a regular one has a 2-unit base line with ticks 4 units off it (minor 5, major 9); the large one a 4-unit bar with ticks on it and numerals every 10 at 22 units in #F8A215.",
+      "Blood bars #3B0201 sit behind traces as 6-8% wide columns; a red cursor line crosses at 0.28 of the height.",
+      "One mint #31F7A8 element per screen, only for sync and lock.",
+      "TV set: amber #F2A21E lit ink with a #D06912 halo, red #E0302A for danger; Mincho squeezed to 0.62 over caps at wdth 62, the caps 0.32 of the kanji; crosses on a 5 x 4 grid over a picture with a double-ruled label box."
+    ],
+    "avoid": [
+      "rounded corners",
+      "gradients on panels",
+      "glow on labels larger than 0.15 em",
+      "more than one mint element per screen",
+      "easing"
+    ]
+  },
+  "materials": {
+    "procedural": [
+      "crosses, cross fields, tick rulers, hexagon grids, seeded traces and the phosphor glow (monitor-kit.cjs)",
+      "segment digits (lettering face seven-segment)",
+      "Latin lines as Oswald outlines (lettering face oswald-regular)"
+    ],
+    "recipes": [
+      "Glow: a Gaussian blur of the lines merged under them, 2.2 units on fields and traces, 6 on boxes; parameter glow on each component.",
+      "Hazard stripes: -45 degrees, red and black or red and clear, 9 to 22 units."
+    ],
+    "collage": [
+      "Pictures only under a cross overlay (hud.monitor-cross-grid with ground none), never under labels or fields."
+    ],
+    "sources": "Everything is drawn; a picture under an overlay is the caller's.",
+    "budget": {
+      "inks": 2,
+      "effectsMax": 1,
+      "tiltedElements": 0
+    }
+  },
+  "motion": {
+    "fps": 24,
+    "grammar": [
+      "Cuts on the 2s and 3s: 83 ms and 125 ms steps, no easing, no fades.",
+      "Alerts blink one frame on, one frame off (42 ms) inside a 30-frame cycle: 18 frames blinking, 12 steady.",
+      "Shots hold 0.7-1.4 s; a burst of 5 frames between shots.",
+      "Crosses appear one per 3 frames, labels a frame later; tall lines draw down in 8 frames; hex fields fill a column per 3 frames; sync bars two per frame.",
+      "TV set: state changes cut in 0 ms; lit ink shimmers -11% every 150 ms; a countdown hitting zero freezes 12 frames, then cuts white, red, white, red."
+    ],
+    "flashLimit": "The one-on one-off blink covers small boxes only; a full-screen cut to red or white is a single frame, at most twice a second.",
+    "keyFrames": "Each component's states are its motion key frames (entering, partial, lit, off); render them and cut between them on the 2s and 3s."
+  },
+  "checks": {
+    "static": [
+      "text-overflow",
+      "text-length",
+      "type-size",
+      "contrast",
+      "accent-budget"
+    ],
+    "browser": [
+      "text-overlap",
+      "off-canvas",
+      "contrast",
+      "text-occluded",
+      "glyph-coverage"
+    ],
+    "browserOnRender": true,
+    "guidance": [
+      "64 px distinctiveness (guidance): shrunk to 64 px tall, a field reads as green crosses between orange rulers on black, a label as an orange box, an alert as a red box.",
+      "Latin lines take Latin capitals, digits and ASCII punctuation (the label face is a Latin subset); kanji go in the head-role slots.",
+      "Never draw mecha, creatures or people: a picture under a cross overlay is the caller's."
+    ],
+    "note": "The browser check runs on every render (the glow and translucent fills are measured in pixels)."
+  },
+  "examples": {
+    "note": "Canvas pieces that stay examples rather than components.",
+    "renders": [
+      {
+        "screen": "palette, fonts and type-scale cards (both sets)",
+        "file": "examples/monitor-taste-canvas/index.html",
+        "why": "their values are this style pack's palette, fonts and grammar"
+      },
+      {
+        "screen": "hard-cut shot reels (cuts, shot-cards, shot-push, shot-zero) and the two application panels",
+        "file": "examples/monitor-taste-canvas/index.html",
+        "why": "sequences and compositions of the components; the cuts are the motion grammar above"
+      }
+    ]
+  }
+}

@@ -19,7 +19,8 @@ Not for a plain page replication (use `next --mode replicate`) or for components
 1. **Report in Chinese.** The skill's closing report and the canvas notes the owner reads are in
    Chinese. Measured values, token names and code stay as the skill writes them.
 2. **The canvas is a study artifact.** It is not the deliverable. The reusable output is components
-   in the target library (for KatanaUI, `src/motion/instrument/`), built from the canvas's measured
+   in the target library (for KatanaUI, `src/motion/instrument/`; for this project's template bank, a
+   style pack plus one screen component per distinct piece, see [template-bank.md](template-bank.md)), built from the canvas's measured
    values and rules. Name each canvas piece that becomes a component and the PR that carries it.
 3. **Copyrighted references stay out of the repository.** Reference images and video frames are kept
    private (ignored `.design-pipeline/` or a private folder), as the crisis-command kit does. Only
@@ -33,4 +34,5 @@ Not for a plain page replication (use `next --mode replicate`) or for components
 - The source list holds URLs only, with the licence of each code source stated. Do not copy GPL code
   or footage.
 
-Worked example: [`examples/monitor-taste-canvas/`](../../examples/monitor-taste-canvas/).
+Worked example: [`examples/monitor-taste-canvas/`](../../examples/monitor-taste-canvas/); its pieces are
+the `monitor-graphics` style pack and its 16 components in the template bank.

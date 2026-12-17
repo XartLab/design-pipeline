@@ -1,0 +1,153 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "texture",
+  "canvas": {
+    "width": 1920,
+    "height": 1260
+  },
+  "sizes": [
+    "1920x1260",
+    "960x630",
+    "1920x1080",
+    "2560x1680"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.6,
+    3
+  ],
+  "minSize": "480x320",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "texture.monitor-channel-traces",
+  "style": "monitor-graphics",
+  "title": "Channel traces: green signal traces running down black columns with blood-red bars between them, a tick ruler on the left and a red cursor line across, each channel named beside the cursor",
+  "use": "A live signal monitor: several channels read side by side, one of them bursting.",
+  "slots": {
+    "name_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "BYPASS",
+        "INTAKE",
+        "CORE",
+        "RELAY",
+        "OUTFLOW",
+        "RETURN"
+      ],
+      "maxChars": 10,
+      "note": "channel name, caps; name_1 is INTAKE (the list is indexed by n modulo 6)"
+    }
+  },
+  "params": {
+    "channels": {
+      "type": "integer",
+      "default": 4,
+      "min": 2,
+      "max": 6,
+      "class": "proportion",
+      "note": "number of channel columns"
+    },
+    "cursor": {
+      "type": "number",
+      "default": 0.28,
+      "min": 0.12,
+      "max": 0.8,
+      "class": "proportion",
+      "note": "height of the red cursor line (share of the height)"
+    },
+    "phase": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "scroll of the traces, in heights (the running state: 3 px per frame)"
+    },
+    "bars": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "blood bars between the channels (0.22 of a channel pitch wide)"
+    },
+    "ruler": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the tick ruler on the left (ticks every 9 units, long every 5)"
+    },
+    "names": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "channel names rotated beside the cursor"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.7,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "phosphor glow on the traces (2.5-unit blur) and the cursor (4)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Units scale with the short side / 420 (the canvas piece height).",
+    "Channel pitch = (width - 30 units) / (channels + 0.2); trace i centred at 0.55 of its pitch; a trace never leaves its column (reach 0.42 of the pitch).",
+    "Names rotated a quarter turn, 26 units right of the trace, ending 8 units above the cursor; numbers 01 under the cursor and -01 at the foot."
+  ],
+  "decoration": [
+    "Blood bars, the side ruler and the glow are decoration; the channel numbers are drawn outlines derived from the order; each name sits on a ground plate."
+  ],
+  "parts": {
+    "channels": "channels",
+    "traces": "phase",
+    "cursor line": "cursor",
+    "blood bars": "bars",
+    "side ruler": "ruler",
+    "channel names": "name_{n}",
+    "names shown": "names",
+    "phosphor glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "running": {
+      "phase": 0
+    },
+    "scrolled": {
+      "phase": 0.35
+    },
+    "two-channel": {
+      "channels": 2,
+      "cursor": 0.4
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) traces; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/traces"
+    ],
+    "measured": [
+      "traces piece (640 x 420): four channels, pitch W / 4.2, blood bars #3B0201 0.22 of the pitch wide, traces #77B688 1.6 px with a 5 px glow, cursor line #E52D27 2.5 px at 0.28 of the height",
+      "side ruler #C34E24 4 px, ticks every 9 px 7 / 13 px long",
+      "one trace a smooth sine, the others jittered, one with bursts (KatanaUI traceKinds)"
+    ],
+    "summary": "Channel traces (monitor-graphics); see spec.md"
+  }
+}
