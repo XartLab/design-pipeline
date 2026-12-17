@@ -1,0 +1,214 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1920,
+    "height": 120
+  },
+  "sizes": [
+    "1920x120",
+    "3840x240",
+    "960x60",
+    "120x1080"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.1,
+    32
+  ],
+  "minSize": "120x60",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-tick-ruler",
+  "style": "monitor-graphics",
+  "title": "Tick ruler: a base line with minor and major ticks hanging off it and +10-style numerals, thin (ticks 4 units off a 2-unit line) or large (a 4-unit bar), with an optional cursor",
+  "use": "A scale along the edge of a field, a timeline or a gauge; numerals are drawn from the values.",
+  "slots": {},
+  "params": {
+    "edge": {
+      "type": "enum",
+      "values": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "default": "top",
+      "class": "decoration",
+      "note": "edge of a field the ruler sits on; ticks and numerals hang into the field"
+    },
+    "scale": {
+      "type": "enum",
+      "values": [
+        "regular",
+        "large"
+      ],
+      "default": "large",
+      "class": "decoration",
+      "note": "regular: 2-unit base line, ticks 4 off it, 14-unit numerals; large: 4-unit bar, ticks on it, 22-unit numerals"
+    },
+    "from": {
+      "type": "integer",
+      "default": 5,
+      "min": -500,
+      "max": 500,
+      "class": "decoration",
+      "note": "first value"
+    },
+    "to": {
+      "type": "integer",
+      "default": 105,
+      "min": -500,
+      "max": 500,
+      "class": "decoration",
+      "note": "last value"
+    },
+    "step": {
+      "type": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 50,
+      "class": "decoration",
+      "note": "value between two ticks"
+    },
+    "major": {
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 20,
+      "class": "decoration",
+      "note": "a long tick on every multiple of step x major"
+    },
+    "label": {
+      "type": "integer",
+      "default": 10,
+      "min": 0,
+      "max": 50,
+      "class": "decoration",
+      "note": "a numeral on every multiple of step x label; 0 = none"
+    },
+    "size": {
+      "type": "number",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 1,
+      "class": "proportion",
+      "note": "ruler depth / canvas size across it"
+    },
+    "reveal": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "share of the ticks drawn, from the start (the entrance: about 12 frames at 83 ms)"
+    },
+    "cursor_on": {
+      "type": "boolean",
+      "default": false,
+      "class": "decoration",
+      "note": "draw the cursor triangle"
+    },
+    "cursor": {
+      "type": "number",
+      "default": 0.35,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "cursor position along the ruler (it steps one tick per 83 ms frame)"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "strength of the glow (2.2-unit blur)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Ticks and numerals are placed by value: a long tick on multiples of step x major and a numeral on multiples of step x label, so a range starting off the multiples (5 to 105) still numbers +10, +20.",
+    "Regular: base line 2, ticks 4 off it, minor 5, major 9, numerals 14 after a 3 gap; large: bar 4, ticks on it, numerals 22 after an 8 gap (units of the ruler depth)."
+  ],
+  "decoration": [
+    "The glow is decoration; numerals are drawn outlines, not text slots."
+  ],
+  "parts": {
+    "edge": "edge",
+    "weight": "scale",
+    "range": "from",
+    "end": "to",
+    "tick step": "step",
+    "long ticks": "major",
+    "numerals": "label",
+    "depth": "size",
+    "entrance": "reveal",
+    "cursor": "cursor",
+    "cursor shown": "cursor_on",
+    "glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "large": {
+      "scale": "large",
+      "from": 5,
+      "to": 105,
+      "step": 1,
+      "major": 2,
+      "label": 10,
+      "reveal": 1
+    },
+    "regular": {
+      "scale": "regular",
+      "from": 0,
+      "to": 100,
+      "step": 2,
+      "major": 5,
+      "label": 5,
+      "reveal": 1
+    },
+    "entering": {
+      "scale": "large",
+      "reveal": 0.5
+    },
+    "sweep": {
+      "scale": "regular",
+      "from": 0,
+      "to": 100,
+      "step": 2,
+      "major": 5,
+      "label": 5,
+      "cursor_on": true,
+      "cursor": 0.35
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) signature, application; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/signature",
+      "monitor-taste-canvas/application"
+    ],
+    "measured": [
+      "bottom ruler of the signature piece: 4 px bar, ticks every 5 px at 5 / 9 px high, numerals +10 ... +100 every 88 px at 22 px, #F8A215",
+      "thin ruler (KatanaUI #493 RULER_SCALES.regular): 2 px line, ticks 4 px off it, numerals 14 px",
+      "the ruler draws in batches over about 12 frames of 83 ms; the cursor steps one tick per frame"
+    ],
+    "summary": "Tick ruler (monitor-graphics); see spec.md"
+  }
+}

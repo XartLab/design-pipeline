@@ -44,6 +44,14 @@
     "green": {
       "value": "#54F870",
       "use": "emissive readout segments (#54F870 as filmed, no glow measured)"
+    },
+    "amber": {
+      "value": "#F2A21E",
+      "use": "lit amber segments of the TV-set countdown (monitor-graphics canvas, measured)"
+    },
+    "red": {
+      "value": "#E0302A",
+      "use": "segments in danger: the countdown under its last 10 s and at zero (monitor-graphics canvas)"
     }
   },
   "title": "Segment readout: seven-segment digits and colons drawn from bars, as a pale LCD or as green segments on black",
@@ -156,7 +164,9 @@
       "values": [
         "lcd_ink",
         "green",
-        "white"
+        "white",
+        "amber",
+        "red"
       ],
       "default": "lcd_ink",
       "class": "decoration",
@@ -203,6 +213,28 @@
       "bar": 0.102,
       "space": 0.37,
       "slant": 0.013
+    },
+    "amber": {
+      "ground": "black",
+      "ink_role": "amber",
+      "height": 0.28,
+      "width": 0.55,
+      "stem": 0.138,
+      "bar": 0.138,
+      "gap": 0.02,
+      "space": 0.12,
+      "slant": 0
+    },
+    "amber-danger": {
+      "ground": "black",
+      "ink_role": "red",
+      "height": 0.28,
+      "width": 0.55,
+      "stem": 0.138,
+      "bar": 0.138,
+      "gap": 0.02,
+      "space": 0.12,
+      "slant": 0
     }
   },
   "provenance": {
@@ -212,11 +244,14 @@
     "confidence": "measured",
     "sampleIds": [
       "seven-segment-positive-lcd",
-      "seven-segment-emissive"
+      "seven-segment-emissive",
+      "monitor-taste-canvas/countdown",
+      "monitor-taste-canvas/shot-zero"
     ],
     "measured": [
       "lcd: black segments (#0B0B0B) on pale grey #CCCCC9; digit height 0.284 and 0.162 of the frame; vertical thickness 0.138, horizontal 0.102 of the height; digit width 0.48-0.78 of the height (median 0.551); ink gap 0.087; slant 0.75 degree; colon two square dots about 0.13 of the height",
-      "emissive: green #54F870 on black, no glow; digit height 0.299; thicknesses 0.136 and 0.102; digit width 0.818; ink gap 0.37; slant 0.75 degree"
+      "emissive: green #54F870 on black, no glow; digit height 0.299; thicknesses 0.136 and 0.102; digit width 0.818; ink gap 0.37; slant 0.75 degree",
+      "amber (TV set, monitor-taste-canvas countdown): #F2A21E on black, digit width 0.55 h, both segment thicknesses 0.138 h, gap 0.02 h, digit spacing 0.12 h, no slant; red #E0302A under the last 10 s and at zero"
     ],
     "summary": "Seven-segment readout in two measured colourways; see spec.md"
   }

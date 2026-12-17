@@ -1,0 +1,166 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1800,
+    "height": 1320
+  },
+  "sizes": [
+    "1800x1320",
+    "900x660",
+    "1920x1080",
+    "2700x1980"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1.2,
+    2
+  ],
+  "minSize": "900x660",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-neural-map",
+  "style": "monitor-graphics",
+  "title": "Neural map: a black field of small green crosses on a 132 x 98 step with three tall lines of double-tick crosses, a numbered bar ruler along the bottom, boxed orange labels top left and right, and two red alert boxes on the right edge",
+  "use": "The signature instrument screen: a map or link monitor that can raise an alert.",
+  "slots": {
+    "title": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "NEURAL MAP",
+      "maxChars": 16,
+      "note": "top-left label"
+    },
+    "sub": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "Phase 3  LINK B",
+      "maxChars": 20,
+      "note": "line under the title"
+    },
+    "unit": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "UNIT-07 OPERATOR",
+      "maxChars": 18,
+      "note": "top-right label"
+    },
+    "unit_sub": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "DATA REVIEW",
+      "maxChars": 18,
+      "note": "line under the unit label"
+    },
+    "alert_1": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "CONVERGING",
+      "maxChars": 12,
+      "note": "upper alert"
+    },
+    "alert_2": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "DRIFT 03",
+      "maxChars": 12,
+      "note": "lower alert"
+    }
+  },
+  "params": {
+    "alert": {
+      "type": "boolean",
+      "default": true,
+      "class": "rhythm",
+      "note": "the two alert boxes: the blink key frame (on 1 frame, off 1, for 12 of 24 frames)"
+    },
+    "sweep_on": {
+      "type": "boolean",
+      "default": false,
+      "class": "decoration",
+      "note": "the mint sweep line"
+    },
+    "sweep": {
+      "type": "number",
+      "default": 0.4,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "sweep position across the width (11 units per 83 ms frame)"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "phosphor glow on the field (2.2 units), boxes (6) and alerts (8)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Positions follow the 900 x 660 piece stretched to the canvas: crosses at x 100 + 132 k, y 72 + 98 k; tall lines at x 232, 496, 760 down to 600; the ruler bar at 604 with numerals +10 ... +100.",
+    "Labels 34 units in a 2.5-unit box 22 down, 6 units past the side edge; sub-lines 21 and 15 units; alerts 40 units at 392 and 458, past the right edge."
+  ],
+  "decoration": [
+    "The glow is decoration; ruler numerals are drawn outlines."
+  ],
+  "parts": {
+    "cross field": "fixed:the measured 132 x 98 step of the piece",
+    "bottom ruler": "fixed:the measured bar ruler",
+    "title": "title",
+    "title sub-line": "sub",
+    "unit label": "unit",
+    "unit sub-line": "unit_sub",
+    "alerts": "alert",
+    "alert 1": "alert_1",
+    "alert 2": "alert_2",
+    "sweep line": "sweep_on",
+    "sweep position": "sweep",
+    "phosphor glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "steady": {
+      "alert": false
+    },
+    "alert-on": {
+      "alert": true
+    },
+    "alert-off": {
+      "alert": false
+    },
+    "sweep": {
+      "alert": false,
+      "sweep_on": true,
+      "sweep": 0.4
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) signature; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/signature"
+    ],
+    "measured": [
+      "signature piece (900 x 660): crosses 14 px #77B688 1.6 px with a 2.2 px glow; tall-line crosses four 16 px ticks 5 px apart and a 28 px bar",
+      "bottom ruler: 4 px bar #F8A215, ticks every 5 px, numerals every 88 px at 22 px",
+      "labels 34 px #F5991B in 2.5 px boxes, halo 0.12 em; alerts 40 px #E52D27; alert blink 1 frame on, 1 off for 12 of 24 frames; sweep #31F7A8 at 11 px per 83 ms"
+    ],
+    "summary": "Neural map (monitor-graphics); see spec.md"
+  }
+}

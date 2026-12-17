@@ -8,7 +8,7 @@ and shared alignment lines. It works like a sound-effects bank: sounds as code, 
 knobs, measured on playback.
 
 Code: `tools/template-bank/` (`bank.cjs` render and static check, `page-check.cjs` the browser
-check, `coverage.cjs` glyph coverage, `distill.cjs` / `reference-measure.cjs` reference distillation, `layouts.cjs` / `layouts-shinbo.cjs` / `layouts-<pack>.cjs` geometry (`layout-kit.cjs` shared helpers), `lettering.cjs`
+check, `coverage.cjs` glyph coverage, `distill.cjs` / `reference-measure.cjs` reference distillation, `layouts.cjs` / `layouts-shinbo.cjs` / `layouts-<pack>.cjs` geometry (`layout-kit.cjs` shared helpers, `monitor-kit.cjs` the monitor-graphics primitives), `lettering.cjs`
 code-drawn display lettering, `parts/<name>.cjs` drawing primitives for screen components,
 `styles/<id>/style.json`, `templates/<id>/manifest.json` + `template.svg` + `spec.md`, and
 `templates/<id>/layout.cjs` for a template that carries its own geometry).
@@ -31,6 +31,7 @@ grammar + check rules; its templates are the parameterised layouts of that gramm
 | `lattice-dossier` | top frame, rail pager, section heading with ghost word, bulletin screen, four columns | Industrial dossier-terminal game site: near-black ground, a 172-unit lattice with both diagonals, three frame hairlines (y 152, y 900, x 1683), one signal cyan for state only, a rail numeral cut to its top 55% |
 | `celestial-voyage` | site top bar with hanging logo and cream tab, gilt news ticket, news section, character section with faction orbit | Star-voyage fantasy RPG site: deep navy star field, gold only as hairlines and the current state, a heavy CJK serif title over a hairline italic Latin ghost, gilt-rimmed rounded cards, faction medallions on an arc centred off-screen |
 | `crisis-command` | title card, film title line, alarm wall, countdown bezel, coupling board with a five-seat vote | Crisis-terminal and title-card grammar of 1990s Japanese mecha anime: heavy Mincho compressed in measured steps on black, red 3.06:1 hexagons with 55-degree tips over a blue lattice, drawn amber segment clocks, hard-cut state changes |
+| `monitor-graphics` | 16 screen components: crosshair field (double and grid), tick ruler, boxed label (title, counter, status, alert), channel traces, distortion contours, sync bars, sector dial, hex fill and alarm wall, analysis sheets, neural map, decision board, cross-grid overlay, stamp plate, voice-only monoliths, aiming reticle, emergency band | Instrument screens of 1990s Japanese mecha anime, from the owner-approved taste canvas `examples/monitor-taste-canvas`: black at 55% or more, signal-orange caps in boxes, phosphor-green data, one mint sync element, red only for alerts; the TV set's amber segment timers (states `amber` and `amber-danger` of `type.eva-segment-readout`), squeezed Mincho plates and cross overlays. States are the motion key frames |
 | `atomic-age` | magazine cover, travel poster, linen book, ad panel, field-guide label, flight-plan page, checklist page, orbit plate, credential, solar print | Mid-century Space-Age retro-futurism: cream paper with one vermilion against teal, mustard and charcoal, condensed two-ink mastheads, starbursts, orbits and flat rocket glyphs; and mission documents in typewriter mono with a minute-tick time ladder, edition tables, holes and stamps. Marks are slots |
 | `megastructure-ink` | shaft key visual with scale marker, top bar with depths, monitor label plate, descent HUD frame, switchboard terminal | Endless-megastructure manga and anime grammar: black and cold grey with one cold cyan light, structure as an abstract ink line system (perspective shaft, screentone, ribs, cables), a person stated only by a scale marker, white hairline HUD frames, monitors with scanlines, the pack's own rail script |
 | `devlog-terminal` | 5 (post index, article with rail, article header, figure frame, dot-matrix field) | Developer technical-writing blog with a terminal grammar: near-black ground, warm off-white ink, mono chrome (hotkey nav, tabs, dates, section heads) over a neutral grotesque, hairline rows, one inverted button, one clay accent only as pixel-glyph tiles; the mascot is an image slot; its example is the HTML note kit `examples/devlog-terminal-note-kit` (the owner's own pixel mascot) |
@@ -468,6 +469,14 @@ as `lettering-fallback`, because the style changed: Source Han Sans / Serif or N
   digits with one decimal); Latin slots take ASCII only and are sized from Archivo when `--font-dir` supplies it,
   else pinned to Noto Sans SC. Hexagons are 3.06:1 with 55-degree tips (`HEX`). Mecha, pilots and feeds are image
   slots with task sheets; the example `examples/crisis-command-ui-kit/` carries the case's pages and 26 components.
+- **monitor-graphics**: every piece of the canvas that repeats is a component (`template list --style monitor-graphics`);
+  its palette, fonts and type scale cards are the style pack itself, and the shot reels and application panels stay in
+  the example. Latin lines are Oswald outlines (lettering face `oswald-regular`, emboldened by a keyline), kanji the
+  `head` role squeezed to 0.62. Double crosses keep a hollow centre and regular ruler ticks sit 4 units off the base line
+  (as KatanaUI #493). States are key frames to cut between on the 2s and 3s: `*-entering`, `alert-off`, `lock-off`,
+  `off`, `flash`. Where the bank already had the element it was not duplicated: the countdown bezel is
+  `ui.crisis-countdown`, the title card `card.crisis-title-card`, the three-trace graph `ui.crisis-sync-graph`, the
+  stamped alarm wall `ui.crisis-alert-wall`; the canvas's amber digits are states of `type.eva-segment-readout`.
 - **megastructure-ink**: never draw a person, mecha, creature or object; the key visual's structure is
   `shaft()` in `layouts-ink.cjs` (an abstract perspective line system with screentone, `plate=drawn`) or an
   image slot for generated art (`plate=slot`, a `bg` ground layer), and the scale marker states the person

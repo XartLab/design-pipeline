@@ -1,0 +1,178 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1920,
+    "height": 720
+  },
+  "sizes": [
+    "1920x720",
+    "960x360",
+    "1920x1080",
+    "3840x1440"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1,
+    4
+  ],
+  "minSize": "480x270",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-crosshair-field",
+  "style": "monitor-graphics",
+  "title": "Crosshair field: crosses between tick rulers, as staggered double-stroke crosses with a hollow centre and row-column codes between two thin rulers, or as small grid crosses with tall lines over a numbered bar ruler",
+  "use": "A measured instrument ground behind a readout, a map or a waiting state; the field is drawn, no copy.",
+  "slots": {},
+  "params": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "double",
+        "grid"
+      ],
+      "default": "double",
+      "class": "decoration",
+      "note": "double: staggered double crosses between two thin rulers; grid: small crosses, tall lines every other column, a numbered bar ruler under the field"
+    },
+    "rows": {
+      "type": "integer",
+      "default": 5,
+      "min": 1,
+      "max": 8,
+      "class": "proportion",
+      "note": "rows of crosses"
+    },
+    "cols": {
+      "type": "integer",
+      "default": 8,
+      "min": 2,
+      "max": 16,
+      "class": "proportion",
+      "note": "columns: the field width is cols column pitches"
+    },
+    "stagger": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "proportion",
+      "note": "share of a column pitch the odd rows shift right (double only)"
+    },
+    "rulers": {
+      "type": "enum",
+      "values": [
+        "both",
+        "top",
+        "bottom",
+        "none"
+      ],
+      "default": "both",
+      "class": "decoration",
+      "note": "which rulers frame the field"
+    },
+    "codes": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "row-column code (A-01, B+00) at each double cross; dropped when the column pitch is under 64 units"
+    },
+    "reveal": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "entrance key frame: rulers by 0.33, grid tall lines by 0.4, then the crosses in row order"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "strength of the phosphor glow (2.2-unit blur) on crosses and rulers"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Units scale with the short side / 660 (the canvas piece height).",
+    "Double cross: two strokes 5 units apart each way, the square where they cross left empty; arms 0.24 of the column pitch and 0.6 of the row pitch; row pitch = field height / (rows + 0.85).",
+    "Grid cross 14 units; a cross on a tall line is two 20-unit strokes 12 apart and a 32-unit bar.",
+    "Regular ruler: 2-unit base line, ticks 4 units off it (minor 5, major 9 every 5 steps); large ruler: 4-unit bar, numerals +10 ... every 10 at 22 units."
+  ],
+  "decoration": [
+    "The glow and the cross codes are decoration; the codes and ruler numerals are drawn outlines, not text slots."
+  ],
+  "parts": {
+    "crosses": "variant",
+    "rows": "rows",
+    "columns": "cols",
+    "stagger": "stagger",
+    "tick rulers": "rulers",
+    "cross codes": "codes",
+    "entrance": "reveal",
+    "phosphor glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "double": {
+      "variant": "double",
+      "rows": 5,
+      "cols": 8,
+      "stagger": 0.5,
+      "rulers": "both",
+      "reveal": 1
+    },
+    "double-entering": {
+      "variant": "double",
+      "rows": 5,
+      "cols": 8,
+      "stagger": 0.5,
+      "rulers": "both",
+      "reveal": 0.45
+    },
+    "grid": {
+      "variant": "grid",
+      "rows": 6,
+      "cols": 12,
+      "rulers": "bottom",
+      "reveal": 1
+    },
+    "grid-entering": {
+      "variant": "grid",
+      "rows": 6,
+      "cols": 12,
+      "rulers": "bottom",
+      "reveal": 0.55
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) signature; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/signature"
+    ],
+    "measured": [
+      "grid crosses 14 px on a 132 x 98 step, a tall line every other column (signature piece, 900 x 660)",
+      "double crosses: column pitch 170, horizontal arm 41; row pitch 59, vertical arm 35; stroke gap 5 (KatanaUI #493 frame 028)",
+      "bottom ruler: 4 px bar, ticks every 5 px at 5 / 9 px, numerals +10 ... +100 at 22 px in #F8A215",
+      "crosses appear one per 3 frames (125 ms), tall lines in 8 frames"
+    ],
+    "summary": "Crosshair field (monitor-graphics); see spec.md"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "ui",
+  "canvas": {
+    "width": 1920,
+    "height": 1110
+  },
+  "sizes": [
+    "1920x1110",
+    "960x555",
+    "1920x1080",
+    "3840x2220"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1.4,
+    2.2
+  ],
+  "minSize": "960x555",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "ui.monitor-analysis-sheets",
+  "style": "monitor-graphics",
+  "title": "Analysis sheets: one or two orange document sheets on a dark ground, each with a clipped corner, a red year above, a caps header with a dark tag, a key row and seeded row bars",
+  "use": "A comparison or archive record cut in between instrument screens: stored against live data, before against after.",
+  "slots": {
+    "year_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "A.D.2046",
+        "A.D.2031"
+      ],
+      "maxChars": 10,
+      "note": "year over the sheet; year_1 is A.D.2031"
+    },
+    "title_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "COMPARATIVE ANALYSIS"
+      ],
+      "maxChars": 22,
+      "note": "sheet header"
+    },
+    "tag_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "LIVE DATA",
+        "STORED DATA"
+      ],
+      "maxChars": 12,
+      "note": "tag at the header; tag_1 is STORED DATA"
+    },
+    "key_left_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "PHYSICAL SET"
+      ],
+      "maxChars": 16,
+      "note": "key row, left"
+    },
+    "key_right_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "DIMENSION SHIFT"
+      ],
+      "maxChars": 16,
+      "note": "key row, right"
+    }
+  },
+  "params": {
+    "sheets": {
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 2,
+      "class": "proportion",
+      "note": "one sheet centred or two side by side"
+    },
+    "rows": {
+      "type": "integer",
+      "default": 30,
+      "min": 8,
+      "max": 34,
+      "class": "proportion",
+      "note": "row bars per sheet (7 units apart)"
+    },
+    "year_role": {
+      "type": "enum",
+      "values": [
+        "alert",
+        "alert_deep"
+      ],
+      "default": "alert",
+      "class": "decoration",
+      "note": "colour of the years; the measured #C10F10 reads at 3.2:1 on the dark ground, so alert #E52D27 is the default"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "dark ground #0A0510 or transparent"
+    }
+  },
+  "relations": [
+    "The 640 x 370 piece is scaled to fit and centred; sheets 286 x 300 at x 20 and 334, 34 from the top, the lower-left corner clipped from 0.88 of the height to 0.14 of the width.",
+    "Header 21 units caps with the tag (12 units on a dark plate) at its right; key row 10 units tracked 0.03 em; row bars 5 units tall, 2 apart, a 6% gap in each."
+  ],
+  "decoration": [
+    "Row bars are seeded decoration at 0.55 opacity."
+  ],
+  "parts": {
+    "sheets": "sheets",
+    "row bars": "rows",
+    "years": "year_{n}",
+    "year colour": "year_role",
+    "headers": "title_{n}",
+    "tags": "tag_{n}",
+    "key row left": "key_left_{n}",
+    "key row right": "key_right_{n}",
+    "ground": "ground"
+  },
+  "states": {
+    "pair": {
+      "sheets": 2
+    },
+    "single": {
+      "sheets": 1
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) sheets, cuts; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/sheets",
+      "monitor-taste-canvas/cuts"
+    ],
+    "measured": [
+      "sheets piece (640 x 370): sheets #EB830E, ink #3A1604, bars #7A3C25 at 0.55, years 26 px tracked 0.02 em in #C10F10 over #0A0510, header 21 px, tag 12 px, key row 10 px"
+    ],
+    "summary": "Analysis sheets (monitor-graphics); see spec.md"
+  }
+}

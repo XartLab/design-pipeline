@@ -1,0 +1,154 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1920,
+    "height": 1200
+  },
+  "sizes": [
+    "1920x1200",
+    "960x600",
+    "1920x1080",
+    "1440x1080"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.75,
+    2.4
+  ],
+  "minSize": "480x300",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-cross-grid",
+  "style": "monitor-graphics",
+  "title": "Cross-grid overlay: a 5 x 4 grid of thin black crosses with a larger centre cross over a picture, a double-ruled kanji label box at the lower right and a traced reconstruction outline with an amber halo",
+  "use": "Marking up a still or a feed as an observation or reconstruction; lay it over the picture with ground none.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "font": "head",
+      "default": "観測図",
+      "maxChars": 4,
+      "title": true,
+      "note": "kanji caption in the label box"
+    }
+  },
+  "params": {
+    "ground": {
+      "type": "enum",
+      "values": [
+        "sky",
+        "ground",
+        "none"
+      ],
+      "default": "sky",
+      "class": "decoration",
+      "note": "sky: a flat two-band stand-in for the picture; ground: black (crosses turn light); none: transparent, over the caller's picture"
+    },
+    "arm": {
+      "type": "number",
+      "default": 0.023,
+      "min": 0.012,
+      "max": 0.04,
+      "class": "proportion",
+      "note": "half-length of a grid cross / height; the centre cross is 2.6 times it"
+    },
+    "reveal": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "share of the crosses drawn, row by row (one per 3 frames); the centre cross comes with the last"
+    },
+    "trace": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "share of the reconstruction outline drawn (6 steps of 3 frames)"
+    },
+    "halo": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "strength of the amber halo around the outline"
+    },
+    "label": {
+      "type": "boolean",
+      "default": true,
+      "class": "rhythm",
+      "note": "the double-ruled label box (stamped last, held)"
+    }
+  },
+  "relations": [
+    "Crosses at x 0.1125 + 0.194 k of the width, y 0.073 + 0.25 k of the height; 1.2 units (height / 300), the centre one 1.6.",
+    "Label box at the lower right, 0.04 W and 0.047 H in: outer rule 2.2 units, inner 1 unit 4.5 in; kanji 0.1 H.",
+    "Outline 4 units, square caps, halo a 4-unit blur flooded #D06912 at 0.85."
+  ],
+  "decoration": [
+    "The stand-in sky is the picture's place; the halo is decoration."
+  ],
+  "parts": {
+    "picture": "ground",
+    "crosses": "arm",
+    "crosses drawn": "reveal",
+    "reconstruction outline": "trace",
+    "outline halo": "halo",
+    "label box": "label",
+    "label kanji": "label"
+  },
+  "states": {
+    "empty": {
+      "reveal": 0,
+      "trace": 0,
+      "label": false
+    },
+    "crosses-half": {
+      "reveal": 0.5,
+      "trace": 0,
+      "label": false
+    },
+    "crosses": {
+      "reveal": 1,
+      "trace": 0,
+      "label": false
+    },
+    "tracing": {
+      "reveal": 1,
+      "trace": 0.5,
+      "label": false
+    },
+    "reconstruction": {
+      "reveal": 1,
+      "trace": 1,
+      "label": true
+    },
+    "over-picture": {
+      "ground": "none"
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) crossgrid, tv-signature, shot-lock; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/crossgrid",
+      "monitor-taste-canvas/tv-signature",
+      "monitor-taste-canvas/shot-lock"
+    ],
+    "measured": [
+      "cross-grid piece (480 x 300): crosses 14 px #0B0B0C 1.2 px on a 93 x 75 step, centre cross 36 px 1.6 px, label 104 x 50 double-ruled (2.2 and 1 px) with 30 px kanji",
+      "reconstruction overlay (960 x 720): crosses 22 px on a 183 x 180 step, outline #F4F1E6 5 px with a 6 px #E5941C halo, label 205 x 96 with 46 px kanji",
+      "lock-on shot: 20 crosses one per 125 ms, outline in 6 steps of 125 ms, label held 1.5 s"
+    ],
+    "summary": "Cross-grid overlay (monitor-graphics); see spec.md"
+  }
+}

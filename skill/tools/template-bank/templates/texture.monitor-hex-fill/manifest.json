@@ -1,0 +1,155 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "texture",
+  "canvas": {
+    "width": 1440,
+    "height": 900
+  },
+  "sizes": [
+    "1440x900",
+    "720x450",
+    "1920x1080",
+    "2880x1800"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.5,
+    4
+  ],
+  "minSize": "480x300",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "texture.monitor-hex-fill",
+  "style": "monitor-graphics",
+  "title": "Hex fill: a pointy-top hexagon tiling lighting cell by cell, orange cells pushing in from the left with a ragged front, or a red alarm field spreading ring by ring from the centre and blinking whole",
+  "use": "A filling, loading or contamination state; in alarm mode, a hexagon alarm wall that spreads and blinks.",
+  "slots": {
+    "stamp": {
+      "kind": "text",
+      "font": "head",
+      "maxChars": 4,
+      "note": "kanji stamp in the middle, squeezed to 0.62; drawn only when set"
+    },
+    "stamp_latin": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "maxChars": 14,
+      "note": "caps under the stamp; drawn only when set"
+    }
+  },
+  "params": {
+    "mode": {
+      "type": "enum",
+      "values": [
+        "fill",
+        "alarm"
+      ],
+      "default": "fill",
+      "class": "decoration",
+      "note": "fill: orange cells, unlit cells absent; alarm: every cell drawn, unlit dark red, lit red"
+    },
+    "origin": {
+      "type": "enum",
+      "values": [
+        "left",
+        "center"
+      ],
+      "default": "left",
+      "class": "decoration",
+      "note": "where the lighting starts: a ragged front from the left (4 cells deep) or rings from the centre"
+    },
+    "fill": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "share of the lighting order reached: the key frame (a column per 125 ms in fill, a ring per 83 ms in alarm)"
+    },
+    "radius": {
+      "type": "number",
+      "default": 0.047,
+      "min": 0.025,
+      "max": 0.18,
+      "class": "proportion",
+      "note": "cell radius / short side (14 of 300 in the fill piece, 52 of 360 on the alarm wall)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Pointy-top tiling: column pitch sqrt(3) R, row pitch 1.5 R, odd rows shifted half a pitch; cells inset 1.6 units (fill) or 0.08 R (alarm).",
+    "Lighting order: from the left, the column plus up to 4 of seeded raggedness; from the centre, the ring number (plus up to 1.5 in fill mode).",
+    "The stamp plate is black with a red rule 3 units in; kanji 0.16 H squeezed to 0.62, caps 0.045 H at 0.62."
+  ],
+  "decoration": [
+    "Cell rims are decoration; the stamp is drawn only when the caller sets it."
+  ],
+  "parts": {
+    "cells": "radius",
+    "lighting": "fill",
+    "start": "origin",
+    "colouring": "mode",
+    "stamp kanji": "stamp",
+    "stamp caps": "stamp_latin",
+    "ground": "ground"
+  },
+  "states": {
+    "filling": {
+      "mode": "fill",
+      "origin": "left",
+      "fill": 0.5
+    },
+    "full": {
+      "mode": "fill",
+      "origin": "left",
+      "fill": 1
+    },
+    "spread": {
+      "mode": "alarm",
+      "origin": "center",
+      "radius": 0.083,
+      "fill": 0.25
+    },
+    "alarm-on": {
+      "mode": "alarm",
+      "origin": "center",
+      "radius": 0.144,
+      "fill": 1
+    },
+    "alarm-off": {
+      "mode": "alarm",
+      "origin": "center",
+      "radius": 0.144,
+      "fill": 0
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) hex, shot-spread, hex-wall; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/hex",
+      "monitor-taste-canvas/shot-spread",
+      "monitor-taste-canvas/hex-wall"
+    ],
+    "measured": [
+      "hex piece (480 x 300): R 14, cells #C77F42 with #E4771D 0.8 px rims, inset 1.6 px, a column per 125 ms with a 4-cell ragged front",
+      "alarm spread (640 x 360): R 30, unlit #1A0202, lit #E0302A rims 1.5 px, a ring per 83 ms, then the whole wall blinks 3 frames on, 3 off",
+      "hexagon wall (640 x 360): R 52, on 5 of 8 frames at 90 ms"
+    ],
+    "summary": "Hex fill (monitor-graphics); see spec.md"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "banner",
+  "canvas": {
+    "width": 1920,
+    "height": 480
+  },
+  "sizes": [
+    "1920x480",
+    "960x240",
+    "3840x960",
+    "1920x320"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    2,
+    12
+  ],
+  "minSize": "480x160",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "banner.monitor-emergency-band",
+  "style": "monitor-graphics",
+  "title": "Emergency band: red and black -45-degree hazard stripes across the screen with a black plate in the middle carrying squeezed kanji and condensed caps in red",
+  "use": "An emergency, lockdown or stop state across a screen or between sections.",
+  "slots": {
+    "word_cjk": {
+      "kind": "text",
+      "font": "head",
+      "default": "緊急",
+      "maxChars": 4,
+      "title": true,
+      "note": "kanji, squeezed to 0.62"
+    },
+    "word": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "EMERGENCY",
+      "maxChars": 14,
+      "note": "caps beside the kanji"
+    }
+  },
+  "params": {
+    "band": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0.36,
+      "max": 0.8,
+      "class": "proportion",
+      "note": "band height / canvas height"
+    },
+    "stripe": {
+      "type": "number",
+      "default": 0.1375,
+      "min": 0.06,
+      "max": 0.2,
+      "class": "proportion",
+      "note": "stripe width / canvas height (22 of 160)"
+    },
+    "on": {
+      "type": "boolean",
+      "default": true,
+      "class": "rhythm",
+      "note": "the blink key frame: off turns the stripes dark red and keeps the plate"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Band 0.5 of the height, centred; stripes -45 degrees, red and black of equal width (22 units at 160 high).",
+    "Plate centred with a 2-unit red rule, padding 18; kanji 44 units squeezed to 0.62, 14 units before the caps (34 units at wdth 62, tracked 0.04 em)."
+  ],
+  "decoration": [
+    "The stripes are the band; nothing else is decoration."
+  ],
+  "parts": {
+    "stripes": "stripe",
+    "band": "band",
+    "blink": "on",
+    "kanji": "word_cjk",
+    "caps": "word",
+    "plate": "fixed:a black plate with a 2-unit red rule, sized to the words",
+    "ground": "ground"
+  },
+  "states": {
+    "on": {
+      "on": true
+    },
+    "off": {
+      "on": false
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) band; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/band"
+    ],
+    "measured": [
+      "band piece (640 x 160): stripes #E0302A / #000 22 px at -45 degrees, 80 px band; plate black with a 2 px red rule, padding 4 / 18 px, kanji 44 px Mincho at 0.62, caps 34 px wdth 62 tracked 0.04 em"
+    ],
+    "summary": "Emergency band (monitor-graphics); see spec.md"
+  }
+}
