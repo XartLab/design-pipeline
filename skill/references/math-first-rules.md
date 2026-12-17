@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset` and `audit.type-curve` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match` and `audit.keyboard-walk`; and the web font bytes of `verify shift` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -491,6 +491,72 @@ aligns the items' rendered text instead of their boxes (H-22: a breadcrumb's hov
 with a negative margin keeps its text on the heading's edge).
 
 Class: Measured (Component Conformance). Whether the result looks right is Visual.
+
+## `audit.skeleton-match`
+
+The measured counterpart of `reserve` for loading states. Declare `declare.skeletons` in an audit
+probe as `[{ "selector": ".card", "loading": { "classes": ["is-loading"] } }]`; `loading` sets
+`attributes` (string values) and toggles `classes` exactly as a `declare.stateRooms` state does (one
+shared function applies them), and must set something. `loaded` takes the same keys and is optional:
+declare it when the page rests in its loading state, and the audit puts the element in `loaded` first.
+For each matched visible element the audit renders the loaded state and then the loading state
+(transitions off, forced reflow, after `document.fonts.ready`), reads the border box in each, and
+restores the page. It fails when the loading height differs from the loaded height by more than
+`max(4 px, 5% of the loaded height)`, or when the top or left edge moves by more than 1 px; the
+finding names both boxes. An element whose computed `transform` is not `none` is indeterminate. A
+selector that matches nothing fails. It compares the box of the element itself, not the layout of
+its children, and it does not judge how the skeleton looks. Layout Shift (CLS) sees the jump only
+when the data arrives, and only on a load that waits for it.
+
+Fix: give the skeleton the loaded content's box: the same height (`min-height`, `aspect-ratio` or the
+same number of lines) and the same position, so nothing moves when the data arrives.
+Class: Measured.
+
+## `audit.keyboard-walk`
+
+Declare `declare.keyboard` in an audit probe as `{ "within": "main" }` for one region, or `true` for the
+whole page. The audit presses Tab from the top of the document, up to 80 stops, and reads the focused
+element after each press. The elements that must receive focus are the visible ones in scope that
+Tab can reach: `a[href]`, `button`, `input` (not hidden), `select`, `textarea`, `summary` (the first of
+its `details`), `[contenteditable]` and `[tabindex]` of 0 or more, minus disabled, inert and `tabindex="-1"`
+elements, the unchecked radios of a group, and everything outside an open modal dialog while it is open.
+It reports four things, each with the selector:
+
+- Unreachable: an element in scope that never received focus. A walk that stopped at 80 presses lists
+  what it did not reach as not measured, not as failed.
+- Invisible focus: the focused element's own style does not change (outline, ring, border, background,
+  text colour or decoration) against its resting style. An element under 2px wide or high, or fully
+  transparent, is listed as not measured: its label or a neighbour may draw the indicator. The contrast of
+  the ring is `audit.state-contrast`.
+- Out of order: consecutive stops in scope where the next one sits in an earlier row, or earlier along
+  the inline direction in the same row (later in a right-to-left row). Boxes share a row when they
+  overlap vertically by at least half the shorter one; the inline order has 4 px of slack. Positions are
+  read at rest before the walk, so a scrolling row does not reorder itself. Two columns in DOM order
+  right then left read as one out-of-order pair.
+- Trap: Tab leaves focus on the same element, or cycles among elements without reaching the document or
+  the first stop again. What lies behind a trap is listed as not measured.
+
+The walk ends when focus returns to the document or wraps to the first stop. Focus and scroll are put
+back. A region selector that matches nothing fails. It cannot read elements inside iframes or a closed
+shadow root, and it does not judge whether the order is the best one: only that it follows the layout.
+
+Fix: use native controls, keep the DOM in reading order (not CSS `order` or positive `tabindex`), and
+give every focusable element a `:focus-visible` indicator.
+Class: Measured.
+
+## Font bytes in `verify shift`
+
+`verify shift` sums the transferred bytes of the font responses (resource type Font or a font MIME type)
+at each width from the Network events of the load, lists each font file with its bytes, and counts the
+distinct characters the page renders (non-space characters of `document.body.innerText`). A reader reads
+the two together: a 120 KB file for 40 characters is not subset. The cache is off, so the bytes are the
+cost of a first visit. `--max-font-kb <n>` fails a width whose font bytes exceed `n` KB (1024 bytes);
+without it the bytes are reported and never fail. A font drawn by a later script, after the page has
+been still for 2 s, is not counted.
+
+Fix: subset to the characters the page renders (a Latin subset, or `unicode-range` per script), serve
+woff2, and drop the weights and families the page does not use.
+Class: Measured.
 
 ## Path continuity (`stepContinuity`, `endShift`, `retraces`, `easesOut`)
 

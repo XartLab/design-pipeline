@@ -51,7 +51,9 @@
       "fieldGroups": [{ "selector": ".contact .pair", "label": "label", "control": "input" }],
       "cursors": [{ "selector": ".nav a", "expect": "pointer" }],
       "evenBoxes": [{ "selector": ".badge" }],
-      "typeCurve": [{ "selector": ".nav a", "tracking": { "a": 0, "b": 0, "c": -0.1, "floor": 0 }, "leading": { "body": { "size": 16, "ratio": 1.5 }, "display": { "size": 48, "ratio": 1.1 } } }]
+      "typeCurve": [{ "selector": ".nav a", "tracking": { "a": 0, "b": 0, "c": -0.1, "floor": 0 }, "leading": { "body": { "size": 16, "ratio": 1.5 }, "display": { "size": 48, "ratio": 1.1 } } }],
+      "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }],
+      "keyboard": true
     }
   },
   "violating": {
@@ -116,7 +118,9 @@
       "fieldGroups": [{ "selector": ".pairs .pair", "label": "label", "control": "input" }],
       "cursors": [{ "selector": ".menu a", "expect": "pointer" }],
       "evenBoxes": [{ "selector": ".chip" }],
-      "typeCurve": [{ "selector": ".off-scale", "leading": { "body": { "size": 16, "ratio": 1.2 }, "display": { "size": 48, "ratio": 1.1 } } }]
+      "typeCurve": [{ "selector": ".off-scale", "leading": { "body": { "size": 16, "ratio": 1.2 }, "display": { "size": 48, "ratio": 1.1 } } }],
+      "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }, { "selector": ".no-such-skeleton", "loading": { "classes": ["is-loading"] } }],
+      "keyboard": true
     }
   },
   "undeclared": {

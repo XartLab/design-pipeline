@@ -75,10 +75,17 @@ const tools = (() => {
   }
 })();
 
+const FONT_BYTES = fs.readFileSync(path.join(repoRoot, "skill/tools/art-motion/fonts/Inter-var.woff"));
+
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     if (req.url === "/hero.svg") {
       setTimeout(() => { res.writeHead(200, { "content-type": "image/svg+xml" }); res.end('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#888"/></svg>'); }, 600);
+      return;
+    }
+    if (req.url === "/Inter.woff") {
+      res.writeHead(200, { "content-type": "font/woff" });
+      res.end(FONT_BYTES);
       return;
     }
     const file = path.join(fixtures, path.basename(req.url));
@@ -142,6 +149,44 @@ test("in a browser: --inp clicks the controls on a slowed CPU, a blocking handle
     assert.equal(quick.status, 0, JSON.stringify(quick.result));
     const fast = quick.result.widths[0].inp;
     assert.ok(fast.ms === null ? fast.belowMs === 16 : fast.ms < 200, JSON.stringify(fast));
+  } finally {
+    server.close();
+  }
+});
+
+test("font bytes: each width lists the font files and the characters rendered; the budget gates only when given", () => {
+  const files = [{ url: "/a.woff2", bytes: 30720 }, { url: "/b.woff2", bytes: 20480 }];
+  const open = analyzeWidth({ width: 390, shifts: [], fonts: { files, characters: 12 } });
+  assert.deepEqual([open.status, open.fonts.bytes, open.fonts.kb, open.fonts.characters, open.fonts.files.length], ["passed", 51200, 50, 12, 2]);
+  assert.equal(Object.hasOwn(open.fonts, "limitKb"), false);
+  const over = analyzeWidth({ width: 390, shifts: [], fonts: { files, characters: 12 }, maxFontKb: 40 });
+  assert.equal(over.status, "failed");
+  assert.match(over.fonts.fix, /Subset/);
+  assert.equal(analyzeWidth({ width: 390, shifts: [], fonts: { files, characters: 12 }, maxFontKb: 50 }).status, "passed");
+  const out = report([over], 0, null, null, false, 40);
+  assert.equal(out.thresholds.maxFontKb, 40);
+  assert.equal(out.counts.failed, 1);
+  assert.equal(Object.hasOwn(report([open]).thresholds, "maxFontKb"), false);
+});
+
+test("in a browser: transferred font bytes and rendered characters are reported, and --max-font-kb fails an over-budget page", { skip: tools.skip }, async () => {
+  const server = await serve();
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/fonts.html`;
+    const open = await run(url, ["--network", "none"]);
+    assert.equal(open.status, 0, JSON.stringify(open.result));
+    for (const w of open.result.widths) {
+      assert.equal(w.fonts.files.length, 1);
+      assert.match(w.fonts.files[0].url, /\/Inter\.woff$/);
+      assert.ok(w.fonts.files[0].bytes >= FONT_BYTES.length, `${w.fonts.files[0].bytes} bytes`);
+      assert.equal(w.fonts.bytes, w.fonts.files[0].bytes);
+      assert.equal(w.fonts.characters, 11, "H e l o f n t s a b c");
+    }
+    const tight = await run(url, ["--network", "none", "--max-font-kb", "1"]);
+    assert.equal(tight.status, 2);
+    assert.ok(tight.result.widths.every((w) => w.fonts.status === "failed"));
+    const roomy = await run(url, ["--network", "none", "--max-font-kb", "4096"]);
+    assert.equal(roomy.status, 0);
   } finally {
     server.close();
   }
