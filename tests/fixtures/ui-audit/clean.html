@@ -38,7 +38,7 @@
     </div>
     <div class="toolbar">
       <button type="button">Start trial</button>
-      <button type="button" class="secondary">Compare plans</button>
+      <button type="button" class="secondary" aria-expanded="false" aria-controls="plan-tip">Compare plans</button>
     </div>
   </section>
   <section class="cards" id="plans">
@@ -97,6 +97,6 @@ topics.addEventListener("scroll", arrows);
 topics.addEventListener("focusin", (event) => event.target.scrollIntoView({ block: "nearest", inline: "nearest" }));
 arrows();
 </script>
-<script>document.querySelector(".toolbar .secondary").addEventListener("click", () => { document.getElementById("plan-tip").classList.add("open"); });</script>
+<script>document.querySelector(".toolbar .secondary").addEventListener("click", (event) => { document.getElementById("plan-tip").classList.add("open"); event.currentTarget.setAttribute("aria-expanded", "true"); });</script>
 </body>
 </html>
