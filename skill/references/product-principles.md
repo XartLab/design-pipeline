@@ -30,6 +30,7 @@ Read one section at a time: `designer-pipeline skill --reference product-princip
 | [P17](#p17-frequency) | How often will a person meet this? | Emil Kowalski, public `emil-design-eng` skill (frequency of use) |
 | [P18](#p18-do-it-by-hand-first) | Could we do it by hand for the first users? | Graham, "Do Things That Don't Scale" (2013) |
 | [P19](#p19-less-but-better) | What can be removed without losing the job? | Rams, ten principles of good design |
+| [P20](#p20-anticipate-instead-of-asking) | Could the system already know the answer, so the user never has to give it? | Emil Kowalski, X post of 2026-12-16 ("the best interface is no interface") |
 
 ## P1 The job
 
@@ -139,3 +140,15 @@ the brief says what is learned from the manual version that the automated one ne
 
 Remove what does not serve the job; what stays is done thoroughly. Test: the brief names at least one
 thing taken out and the job still holds.
+
+## P20 Anticipate instead of asking
+
+The best step is the one the user never takes because the system already knew the outcome: unlock by
+face instead of a code, pair the earbuds on opening the case, save as you type, offer the code the
+text message just delivered. For each input, confirmation and button, ask whether the system could
+know the answer already: from the device (location, the code just received, a passkey), from the
+last time (the previous value as the default), or from what is on screen. Test: every field in the
+flow is one the system could not fill; where the browser can fill it, the field says what it is
+(`autocomplete` with the right token, such as `one-time-code`, `email`, `tel`,
+`current-password`, `new-password`), and a document that saves itself has no Save button. Keep a
+way to see and undo what was done for the user (P13, P14).

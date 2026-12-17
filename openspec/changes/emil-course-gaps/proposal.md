@@ -8,7 +8,7 @@ Emil Kowalski 公开推荐了 6 个课程技能（prep-for-prod、package-my-wor
 - `verify interaction` 新增可选检查 `audit.type-curve`（`declare.typeCurve`），按元素的计算字号对照上面两条曲线。
 - `verify shift` 每个宽度报告 LCP（含元素）与传输字节，新增 `--max-lcp` 选项做门槛；不给就只报数。`--inp auto|<选择器>` 在 4 倍降速的 CPU 上点按钮和展开类控件，报告 INP 和最慢的控件，`--max-inp` 做门槛。
 - 新增 `tools/export-presets`：四个投放预设，导出后用 ffprobe 与 MP4 atom 顺序核对。
-- 新增指南 `references/product-principles.md`（P1–P19）。
+- 新增指南 `references/product-principles.md`（P1–P20；P20 取自 Emil 12 月 16 日的帖子：能预判的结果就不要让用户输入），`forms` 逐个字段对照 P20。
 - 命令 `type`、`surfaces`、`ship-check`、`package`、`product` 的步骤与路由实践改用以上内容。
 
 ## Capabilities
