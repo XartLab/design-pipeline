@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · 1990s mecha anime monitor graphics + TV title cards and timers</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/antonio@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+<style>
+  :root {
+    --taste-amber: #f2a21e; --taste-amber-glow: #d06912; --taste-red: #e0302a; --taste-red-deep: #a30606;
+    --taste-bezel: #3f7a1e; --taste-bezel-hi: #8cc63f; --taste-blue: #5699d1; --taste-hairline: #f4f1e6; --taste-cross: #0b0b0c;
+    --taste-mincho: 'Shippori Mincho B1', 'Noto Serif JP', serif;
+    --taste-caps: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  :root { --canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  :root {
+    --taste-ground: #000000;
+    --taste-signal: #f5991b;
+    --taste-ruler: #f8a215;
+    --taste-sheet: #eb830e;
+    --taste-blood: #3b0201;
+    --taste-alert: #e52d27;
+    --taste-alert-deep: #c10f10;
+    --taste-phosphor: #77b688;
+    --taste-mint: #31f7a8;
+    --taste-ice: #5fa6e7;
+    --taste-label: 'Antonio', 'Helvetica Neue Condensed', 'Arial Narrow', sans-serif;
+    --taste-data: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --taste-cut: steps(1, end);
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/shippori-mincho-b1@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/wdth.css">
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · 1990s mecha anime monitor graphics (neural map, analysis sheets, channel traces, distortion contours, sync bars)
+Source:   a 20 s compilation of the show's monitor graphics, read from frames at 6 fps · captured 2026-12-15
+          reference frames kept privately, not shipped with this page
+Feels:    black screens of hard-working instruments; orange labels in boxes, green phosphor data, red only when it's bad
+Rules:    - Ground #000 at ≥55% of a screen; labels #f5991b in a 2px box with a 0.12em halo, never filled except alerts
+          - Labels Antonio 700 caps at 1.0 line, tracking −0.01em; data Barlow Condensed 600, tabular, 0.45× the label size
+          - Data ink is phosphor #77b688 at 1.5px with a 4px glow; one mint #31f7a8 only for sync and lock states
+          - Fields are measured: crosses 14px on a 132 × 98 step, a tick ruler at the bottom, numerals every 10 in #f8a215
+          - Motion cuts on the 2s and 3s (83 / 125 ms); alerts blink 1 frame on, 1 off; shots hold 0.7–1.4 s; no easing
+          - Red #e52d27 fills only alerts and full-bleed shots; blood bars #3b0201 sit behind traces as 6–8% wide columns
+Swaps:    Helvetica Condensed → Antonio 700 for labels, Barlow Condensed for data
+Avoid:    rounded corners, gradients on panels, glow on labels larger than 0.15em, more than one mint element per screen
+
+Second set (TV · …): title cards, segment timers, reconstruction overlay, decision board and key-frame shots from three TV stills;
+          it shares the canvas, keeps its own values (--taste-amber #f2a21e, Mincho 800 at 62%, Archivo wdth 62) and rules:
+          digits 7-segment w .55h; state changes cut in 0 ms; lit ink shimmers −11% every 150 ms; crosses on a 5 × 4 grid.
+-->
+
+<template id="palette" data-name="Palette · black, signal orange, phosphor green, blood red" data-w="680">
+  <style>
+    :host { display: block; background: #0a0a0a; color: #ededed; font: 500 13px/17px var(--taste-data); }
+    .wrap { padding: 24px; }
+    .strip { display: flex; height: 110px; }
+    .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 12px; margin-top: 18px; }
+    .keys i { display: block; height: 30px; margin-bottom: 6px; }
+    .role { color: #8a8a8a; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:55;background:#000"></div><div style="flex:12;background:#3b0201"></div><div style="flex:10;background:#eb830e"></div><div style="flex:5;background:#f5991b"></div><div style="flex:6;background:#77b688"></div><div style="flex:4;background:#31f7a8"></div><div style="flex:3;background:#e52d27"></div><div style="flex:2;background:#f8a215"></div><div style="flex:3;background:#5fa6e7"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#000;outline:1px solid #333"></i>#000000<div class="role">ground · 55%</div></div>
+      <div><i style="background:#3b0201"></i>#3b0201<div class="role">blood bars · behind traces</div></div>
+      <div><i style="background:#eb830e"></i>#eb830e<div class="role">sheet · full-bleed documents</div></div>
+      <div><i style="background:#f5991b"></i>#f5991b<div class="role">signal · labels, frames</div></div>
+      <div><i style="background:#f8a215"></i>#f8a215<div class="role">ruler numerals</div></div>
+      <div><i style="background:#77b688"></i>#77b688<div class="role">phosphor · traces, crosses</div></div>
+      <div><i style="background:#31f7a8"></i>#31f7a8<div class="role">mint · sync and lock only</div></div>
+      <div><i style="background:#e52d27"></i>#e52d27<div class="role">alert · boxes, cursor line</div></div>
+      <div><i style="background:#c10f10"></i>#c10f10<div class="role">alert fill · deep</div></div>
+      <div><i style="background:#5fa6e7"></i>#5fa6e7<div class="role">ice · contours, one selection</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · condensed caps for labels, condensed data" data-w="620">
+  <style>
+    :host { display: block; background: #000; color: var(--taste-signal); }
+    .card { padding: 24px; }
+    .row { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: end; padding: 12px 0; border-bottom: 1px solid #2a1606; }
+    .aa1 { font: 700 104px/0.9 var(--taste-label); text-shadow: 0 0 .12em #a44c14; }
+    .aa2 { font: 600 90px/0.9 var(--taste-data); text-shadow: 0 0 .12em #a44c14; }
+    .set { font: 600 15px/20px var(--taste-data); color: #d88a36; word-break: break-all; }
+    .w { display: block; color: #8a8a8a; font-weight: 500; font-size: 13px; margin-top: 4px; }
+    .name { margin-top: 12px; font: 500 13px var(--taste-data); color: #8a8a8a; }
+  </style>
+  <div class="card">
+    <div class="row"><div class="aa1">AA</div><div class="set" style="font-family:var(--taste-label);font-weight:700">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789<span class="w">Antonio 700 · labels and alerts, caps only</span></div></div>
+    <div class="row"><div class="aa2">Aa</div><div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789<span class="w">Barlow Condensed 700 counters · 600 sub-lines · 500 data lists</span></div></div>
+    <div class="name">Helvetica Condensed (licensed) → Antonio and Barlow Condensed</div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · alert to ruler" data-w="680">
+  <style>
+    :host { display: block; background: #000; color: var(--taste-signal); }
+    .row { display: grid; grid-template-columns: 1fr 230px; align-items: baseline; gap: 18px; padding: 10px 24px; border-top: 1px solid #2a1606; }
+    .row:first-child { border-top: 0; padding-top: 22px; } .row:last-child { padding-bottom: 22px; }
+    .g { text-shadow: 0 0 .12em #a44c14; }
+    .label { font: 500 12px/15px var(--taste-data); color: #8a8a8a; }
+  </style>
+  <div class="row"><span class="g" style="font:700 60px/60px var(--taste-label);letter-spacing:-.01em">CORE BREACH</span><span class="label">alert · Antonio 700 · 60/60 · −0.01em</span></div>
+  <div class="row"><span class="g" style="font:700 34px/34px var(--taste-label);letter-spacing:-.01em">LINK MONITOR</span><span class="label">label · Antonio 700 · 34/34 · −0.01em</span></div>
+  <div class="row"><span class="g" style="font:700 32px/34px var(--taste-data);font-variant-numeric:tabular-nums">00 412 790</span><span class="label">counter · Barlow 700 · 32/34 · tabular</span></div>
+  <div class="row"><span class="g" style="font:600 17px/20px var(--taste-data)">Phase 3 · Link B</span><span class="label">sub-line · Barlow 600 · 17/20</span></div>
+  <div class="row"><span style="font:600 14px/16px var(--taste-data);color:var(--taste-ruler)">+10 +20 +30 +40 +50</span><span class="label">ruler · Barlow 600 · 14/16 · amber</span></div>
+  <div class="row"><span style="font:500 12px/14px var(--taste-data);letter-spacing:.02em">STORED DATA · PHYSICAL SET · DIMENSION SHIFT</span><span class="label">data list · Barlow 500 · 12/14 · caps</span></div>
+</template>
+
+<template id="signature" data-name="Signature · neural map, crosses between tick rulers" data-w="900" data-h="660">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; color: var(--taste-signal); }
+    svg { display: block; width: 100%; height: 100%; }
+    .box { position: absolute; border: 2.5px solid var(--taste-signal); border-radius: 0; padding: 4px 10px 2px; box-shadow: 0 0 6px #a44c1480, inset 0 0 6px #a44c1440; }
+    .box b { display: block; font: 700 34px/34px var(--taste-label); letter-spacing: -.01em; text-shadow: 0 0 .12em #a44c14; }
+    .sub { position: absolute; font: 600 21px/22px var(--taste-data); text-shadow: 0 0 .12em #a44c14; }
+    .al { position: absolute; right: -6px; border: 2.5px solid var(--taste-alert); color: var(--taste-alert); padding: 4px 12px 2px; font: 700 40px/40px var(--taste-label); text-shadow: 0 0 .12em #8a1208; box-shadow: 0 0 8px #c10f1066; }
+    .off .al { visibility: hidden; }
+    .pause { position: absolute; left: 30px; top: 104px; font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <div class="st">
+  <svg viewBox="0 0 900 660" role="img" aria-label="A black field of small green crosses on a regular grid, three tall green lines with double ticks, an orange ruler along the bottom and orange label boxes">
+    <defs><filter id="ph" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="field" stroke="#77b688" stroke-width="1.6" filter="url(#ph)"></g>
+    <g class="sweep" stroke="#31f7a8" stroke-width="2" filter="url(#ph)" visibility="hidden"><path d="M0 0v600"/></g>
+    <g class="ruler" filter="url(#ph)"></g>
+  </svg>
+  <div class="box" style="left:-6px;top:22px"><b>NEURAL MAP</b></div><div class="sub" style="left:30px;top:76px">Phase 3 &nbsp;LINK B</div>
+  <div class="box" style="right:-6px;top:22px;text-align:right"><b>UNIT-07 OPERATOR</b></div><div class="sub" style="right:12px;top:76px;font-size:15px">DATA REVIEW</div>
+  <div class="al" style="top:392px">CONVERGING</div><div class="al" style="top:458px;right:-6px">DRIFT 03</div>
+  </div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', f = root.querySelector('.field'), ru = root.querySelector('.ruler'), sw = root.querySelector('.sweep'), st = root.querySelector('.st'), btn = root.querySelector('.pause')
+    const el = (tag, at, p) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); p.append(e); return e }
+    const cols = [100, 232, 364, 496, 628, 760], rows = [72, 170, 268, 366, 464, 562]
+    for (const x of [232, 496, 760]) el('path', { d: `M${x} 0v600` }, f)
+    for (const x of cols) for (const y of rows) {
+      const tall = x === 232 || x === 496 || x === 760
+      el('path', { d: tall ? `M${x - 10} ${y - 8}v16M${x - 5} ${y - 8}v16M${x + 5} ${y - 8}v16M${x + 10} ${y - 8}v16M${x - 14} ${y}h28` : `M${x - 7} ${y}h14M${x} ${y - 7}v14` }, f)
+    }
+    el('rect', { x: 0, y: 604, width: 900, height: 4, fill: '#f8a215' }, ru)
+    for (let i = 0; i <= 180; i++) el('rect', { x: 2 + i * 5, y: 608, width: 1.4, height: i % 2 ? 5 : 9, fill: '#f8a215' }, ru)
+    for (let i = 1; i <= 10; i++) { const t = el('text', { x: 20 + (i - 1) * 88, y: 648, fill: '#f8a215', 'font-family': 'Barlow Condensed', 'font-weight': 600, 'font-size': 22 }, ru); t.textContent = `+${i * 10}` }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let n = 0, paused = false
+    const id = setInterval(() => { if (paused) return; n++; st.classList.toggle('off', (n % 24) > 12 && n % 2 === 1)
+      const x = (n * 11) % 900; sw.setAttribute('visibility', n % 48 < 30 ? 'visible' : 'hidden'); sw.firstChild.setAttribute('d', `M${x} 0v600`) }, 83)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="labels" data-name="Label · frame, counter, status and alert" data-w="560" data-h="250">
+  <style>
+    :host { display: grid; grid-template-columns: auto auto; gap: 16px 18px; align-content: start; padding: 22px; background: #000; height: 100%; box-sizing: border-box; color: var(--taste-signal); }
+    .f { border: 2.5px solid currentColor; padding: 3px 10px 1px; box-shadow: 0 0 6px #a44c1480; justify-self: start; }
+    .f b { display: block; font: 700 32px/32px var(--taste-label); letter-spacing: -.01em; text-shadow: 0 0 .12em #a44c14; }
+    .f small { display: block; font: 600 14px/16px var(--taste-data); }
+    .c small { font: 600 10px/12px var(--taste-data); letter-spacing: .04em; }
+    .c b { font: 700 32px/34px var(--taste-data); font-variant-numeric: tabular-nums; }
+    .ok { color: var(--taste-mint); box-shadow: 0 0 6px #0c573380; }
+    .ok b { text-shadow: 0 0 .12em #0c5733; }
+    .bad { background: var(--taste-alert-deep); color: #000; border-color: var(--taste-alert); box-shadow: 0 0 10px #c10f1088; }
+    .bad b { text-shadow: none; }
+  </style>
+  <div class="f"><b>COOLANT LOOP</b><small>Phase 2 · Relay to Ring C</small></div>
+  <div class="f c"><small>TIME REMAINING TO PURGE</small><b>118,406.20</b></div>
+  <div class="f ok"><small>STATUS</small><b>NOMINAL</b></div>
+  <div class="f bad"><b>PRESSURE HIGH</b></div>
+</template>
+
+<template id="sheets" data-name="Document · analysis sheets, two folders side by side" data-w="640" data-h="370">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #0a0510; overflow: hidden; }
+    .s { position: absolute; top: 34px; width: 286px; height: 300px; background: var(--taste-sheet); color: #3a1604; clip-path: polygon(0 0,100% 0,100% 100%,14% 100%,0 88%); }
+    .y { position: absolute; top: 2px; font: 700 26px/26px var(--taste-label); color: #c10f10; letter-spacing: .02em; }
+    .h { display: flex; justify-content: space-between; align-items: center; margin: 10px 8px 0; font: 700 21px/22px var(--taste-label); letter-spacing: -.01em; }
+    .h span { background: #3a1604; color: var(--taste-sheet); font: 700 12px/16px var(--taste-label); padding: 1px 5px; }
+    .k { display: flex; justify-content: space-between; margin: 4px 10px 6px; font: 600 10px/12px var(--taste-data); letter-spacing: .03em; }
+    .rows { margin: 0 12px; display: grid; gap: 2px; }
+    .rows i { display: block; height: 5px; background: linear-gradient(90deg, #7a3c25 var(--a), transparent var(--a) calc(var(--a) + 6%), #7a3c25 calc(var(--a) + 6%) var(--b), transparent var(--b)); opacity: .55; }
+  </style>
+  <div class="y" style="left:70px">A.D.2031</div><div class="y" style="left:390px">A.D.2046</div>
+  <div class="s" style="left:20px"><div class="h">COMPARATIVE ANALYSIS<span>STORED DATA</span></div><div class="k"><span>PHYSICAL SET</span><span>DIMENSION SHIFT</span></div><div class="rows r1"></div></div>
+  <div class="s" style="left:334px"><div class="h">COMPARATIVE ANALYSIS<span>LIVE DATA</span></div><div class="k"><span>PHYSICAL SET</span><span>DIMENSION SHIFT</span></div><div class="rows r2"></div></div>
+</template>
+<script>
+  taste.setup('sheets', (root) => {
+    for (const [sel, seed] of [['.r1', 3], ['.r2', 7]]) { const r = root.querySelector(sel); let s = seed
+      for (let i = 0; i < 30; i++) { s = (s * 9301 + 49297) % 233280; const a = 18 + (s % 30), b = 52 + ((s >> 3) % 40); const e = document.createElement('i'); e.style.setProperty('--a', a + '%'); e.style.setProperty('--b', b + '%'); r.append(e) } }
+  })
+</script>
+
+<template id="traces" data-name="Motion · channel traces on blood bars, red cursor line" data-w="640" data-h="420">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <canvas aria-label="Four green signal traces running down black columns with dark red bars between them, an orange ruler on the left and a red line across"></canvas>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('traces', (root) => {
+    const cv = root.querySelector('canvas'), cx = cv.getContext('2d'), btn = root.querySelector('.pause')
+    const names = ['INTAKE', 'CORE', 'RELAY', 'OUTFLOW'], kind = [.6, 1.4, .9, 0]
+    let t = 0, paused = false, raf = 0
+    const noise = (x) => Math.sin(x * 12.9898) * 43758.5453 % 1
+    const draw = () => {
+      const W = cv.clientWidth, H = cv.clientHeight, d = devicePixelRatio || 1
+      if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d) }
+      cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H)
+      const step = W / 4.2
+      for (let i = 0; i < 5; i++) { cx.fillStyle = '#3b0201'; cx.fillRect(30 + i * step - step * .12, 0, step * .22, H) }
+      cx.fillStyle = '#c34e24'; cx.fillRect(28, 0, 4, H)
+      for (let y = 0; y < H; y += 9) cx.fillRect(32, y, y % 45 ? 7 : 13, 1.3)
+      const cy = H * .28
+      names.forEach((n, i) => {
+        const x0 = 30 + step * (i + .55)
+        cx.strokeStyle = '#77b688'; cx.lineWidth = 1.6; cx.shadowColor = '#77b688'; cx.shadowBlur = 5; cx.beginPath()
+        for (let y = 0; y <= H; y += 2) {
+          const u = (y + t * 3) / H, k = kind[i]
+          const burst = Math.exp(-Math.pow(((y + t * 3 + i * 120) % (H * 1.3)) - H * .45, 2) / 900)
+          const v = k ? (noise(u * 40 + i) - .5) * 14 * k + (noise(u * 90 + i * 3) - .5) * 70 * burst * k : Math.sin(u * 14) * 34
+          y ? cx.lineTo(x0 + v, y) : cx.moveTo(x0 + v, y)
+        }
+        cx.stroke(); cx.shadowBlur = 0
+        cx.save(); cx.translate(x0 + 26, cy - 8); cx.rotate(-Math.PI / 2); cx.fillStyle = '#f5991b'; cx.font = '700 15px Antonio, sans-serif'; cx.fillText(n, 0, 0); cx.restore()
+        cx.fillStyle = '#f5991b'; cx.font = '600 15px "Barlow Condensed", sans-serif'; cx.fillText(String(i + 1).padStart(2, '0'), x0 + 18, cy + 20); cx.fillText('-' + String(i + 1).padStart(2, '0'), x0 + 18, H - 16)
+      })
+      cx.fillStyle = '#e52d27'; cx.shadowColor = '#e52d27'; cx.shadowBlur = 8; cx.fillRect(0, cy, W, 2.5); cx.shadowBlur = 0
+    }
+    const loop = () => { if (!paused) { t++; draw() } raf = requestAnimationFrame(loop) }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 40; draw(); btn.hidden = true; return }
+    loop(); btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => cancelAnimationFrame(raf)
+  })
+</script>
+
+<template id="contours" data-name="Motion · distortion contours with running counters" data-w="680" data-h="420">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <canvas aria-label="Horizontal contour lines in pale green, blue and orange that warp around two pits, with eight-digit counters in the corners"></canvas>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('contours', (root) => {
+    const cv = root.querySelector('canvas'), cx = cv.getContext('2d'), btn = root.querySelector('.pause')
+    let t = 0, paused = false, raf = 0, n = [3420788, 2195643, 1842386, 958791]
+    const draw = () => {
+      const W = cv.clientWidth, H = cv.clientHeight, d = devicePixelRatio || 1
+      if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d) }
+      cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#020102'; cx.fillRect(0, 0, W, H)
+      const x0 = 46, mid = H / 2, k = .5 + .5 * Math.sin(t / 120)
+      const pits = [[W * .52, mid * .82, 70 + 50 * k], [W * .78, mid * 1.2, 40 + 40 * (1 - k)], [W * .3, mid * 1.15, 30 * k]]
+      for (let j = -18; j <= 18; j++) {
+        const y0 = mid + j * (H * .45 / 18)
+        cx.strokeStyle = j < 0 ? (j < -10 ? '#5f6fd0' : '#a8c9c0') : (j > 10 ? '#c4552a' : '#d7a07a'); cx.globalAlpha = j < 0 ? .9 : .85
+        cx.lineWidth = 1.3; cx.beginPath()
+        for (let x = x0; x <= W; x += 4) {
+          let dy = 0
+          for (const [px, py, a] of pits) { const r2 = ((x - px) ** 2) / 4000 + ((y0 - py) ** 2) / 2400; dy += a * Math.exp(-r2) * Math.sign(y0 - py || 1) }
+          x === x0 ? cx.moveTo(x, y0 + dy) : cx.lineTo(x, y0 + dy)
+        }
+        cx.stroke()
+      }
+      cx.globalAlpha = 1
+      cx.strokeStyle = '#e8e8e8'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x0, 10); cx.lineTo(x0, H - 10); cx.moveTo(0, mid); cx.lineTo(x0 + 30, mid); cx.stroke()
+      cx.fillStyle = '#e8e8e8'; cx.font = '500 10px "Barlow Condensed", sans-serif'
+      for (let i = -9; i <= 9; i++) { const y = mid - i * (H * .45 / 9); cx.fillRect(x0 - 6, y, 6, 1); if (i) cx.fillText(String(i * 10), 14, y + 3) }
+      cx.font = '600 28px "Barlow Condensed", sans-serif'; cx.fillStyle = '#f2f2f2'
+      const f = (v) => String(v).padStart(8, '0')
+      cx.fillText('+ ' + f(n[0]), W * .48, 34); cx.fillText('− ' + f(n[1]), W * .75, 34); cx.fillText('− ' + f(n[2]), W * .48, H - 14); cx.fillText('+ ' + f(n[3]), W * .75, H - 14)
+    }
+    const loop = () => { if (!paused) { t++; if (t % 5 === 0) n = n.map((v) => Math.max(0, Math.round(v * (.93 + Math.random() * .1)))); draw() } raf = requestAnimationFrame(loop) }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 60; draw(); btn.hidden = true; return }
+    loop(); btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => cancelAnimationFrame(raf)
+  })
+</script>
+
+<template id="sync" data-name="Motion · sync bars stacking in steps, mint on black" data-w="560" data-h="420">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    .t { font: 700 15px var(--taste-label); }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 560 420" role="img" aria-label="Columns of slanted mint bars stacking up in steps, thin orange circuit lines and small SYNC tags">
+    <defs><filter id="mg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g stroke="#6f390d" stroke-width="2" fill="none"><path d="M60 400V360H200V330H330M330 330V300H420M240 400V370H460"/></g>
+    <g class="bars" fill="#31f7a8" filter="url(#mg)"></g>
+    <g class="tags"></g>
+  </svg>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('sync', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', g = root.querySelector('.bars'), tg = root.querySelector('.tags'), btn = root.querySelector('.pause'), bars = []
+    const cols = [[30, 14], [110, 14], [190, 14], [340, 8], [420, 8]]
+    cols.forEach(([x, n], c) => { for (let i = 0; i < n; i++) { const y = 380 - i * 27 - (c > 2 ? 110 : 0), w = c > 2 ? 52 : 62
+      const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', `${x},${y} ${x + w},${y - 40} ${x + w},${y - 26} ${x},${y + 14}`); if (c > 2) p.setAttribute('opacity', .55); p.setAttribute('visibility', 'hidden'); g.append(p); bars.push(p) } })
+    for (const [x, y] of [[230, 340], [300, 340], [480, 150], [480, 230]]) { const r = document.createElementNS(ns, 'rect'); Object.entries({ x: x - 4, y: y - 15, width: 54, height: 20, fill: 'none', stroke: '#31f7a8', 'stroke-width': 1.5 }).forEach(([k, v]) => r.setAttribute(k, v)); tg.append(r); const t = document.createElementNS(ns, 'text'); Object.entries({ x, y, fill: '#31f7a8', class: 't' }).forEach(([k, v]) => t.setAttribute(k, v)); t.textContent = 'SYNC'; tg.append(t) }
+    const show = (k) => bars.forEach((b, i) => b.setAttribute('visibility', i < k ? 'visible' : 'hidden'))
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(bars.length); btn.hidden = true; return }
+    let k = 0, paused = false
+    const id = setInterval(() => { if (paused) return; k = (k + 2) % (bars.length + 16); show(k) }, 83)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="dial" data-name="Panel · three-sector radar with counters" data-w="680" data-h="450">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; color: var(--taste-signal); }
+    svg { display: block; width: 100%; height: 100%; }
+    .tag { position: absolute; border: 2.5px solid var(--taste-signal); padding: 2px 8px 0; box-shadow: 0 0 6px #a44c1480; background: #000; }
+    .tag b { display: block; font: 700 24px/26px var(--taste-label); text-shadow: 0 0 .12em #a44c14; }
+    .tag small { display: block; font: 600 9px/11px var(--taste-data); letter-spacing: .04em; }
+    .tag .n { font: 700 26px/28px var(--taste-data); font-variant-numeric: tabular-nums; }
+    .pause { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 680 440" role="img" aria-label="Concentric green rings with three orange gridded sectors pointing out from a centre node, mint dashes around the edge, and counters in the corners">
+    <g class="rings" fill="none" stroke="#2f6e52" stroke-width="1.4"></g>
+    <g class="dash" stroke="#31f7a8" stroke-width="3" stroke-linecap="butt"></g>
+    <g class="sec"></g>
+  </svg>
+  <div class="tag" style="left:10px;top:12px"><b>RING SCAN</b><small>ON NODE-01 MASTER</small></div>
+  <div class="tag" style="right:10px;top:12px"><small>TIME REMAINING TO PURGE</small><span class="n t1">118,400.20</span></div>
+  <div class="tag" style="left:10px;bottom:34px"><b>SECTOR NO. 318</b></div>
+  <div class="tag" style="right:10px;bottom:34px"><small>TIME SINCE SCAN</small><span class="n t2">6.00</span></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('dial', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', el = (t, a, p) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e }
+    const C = [340, 220], rg = root.querySelector('.rings'), dg = root.querySelector('.dash'), sg = root.querySelector('.sec'), btn = root.querySelector('.pause')
+    for (let r = 24; r <= 200; r += 17) el('circle', { cx: C[0], cy: C[1], r }, rg)
+    let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280
+    for (let i = 0; i < 90; i++) { const a = rnd() * Math.PI * 2, r = 210 + rnd() * 140, x = C[0] + Math.cos(a) * r * 1.3, y = C[1] + Math.sin(a) * r * .75; if (x < 0 || x > 680 || y < 0 || y > 440) continue; const da = a + Math.PI / 2.4; el('path', { d: `M${x} ${y}l${Math.cos(da) * 7} ${Math.sin(da) * 13}` }, dg) }
+    const names = ['CORE · 01', 'RELAY · 02', 'LATTICE · 03']
+    const secs = names.map((n, i) => { const g = el('g', {}, sg); const a0 = -100 + i * 120
+      const w = 22, L = 190
+      const pts = [[30, -w * .6], [L, -w * 1.9], [L, w * 1.9], [30, w * .6]]
+      el('polygon', { points: pts.map((p) => p.join(',')).join(' '), fill: '#3b0201', stroke: '#f5991b', 'stroke-width': 2 }, g)
+      for (let k = 1; k < 7; k++) { const x = 30 + k * (L - 30) / 7, hw = w * .6 + (w * 1.3) * (k / 7); el('path', { d: `M${x} ${-hw}V${hw}`, stroke: '#f5991b', 'stroke-width': 1.2 }, g) }
+      el('path', { d: `M30 0H${L}M${(30 + L) / 2} ${-w * 1.25}L${L} ${-w * 1.9}`, stroke: '#f5991b', 'stroke-width': 1.2, opacity: .7 }, g)
+      const t = el('text', { x: 60, y: 6, fill: '#f5991b', 'font-family': 'Antonio', 'font-weight': 700, 'font-size': 14 }, g); t.textContent = n
+      return [g, a0] })
+    el('rect', { x: C[0] - 28, y: C[1] - 20, width: 56, height: 40, fill: '#000', stroke: '#f5991b', 'stroke-width': 2 }, sg)
+    const nt = el('text', { x: C[0], y: C[1] + 6, fill: '#f5991b', 'text-anchor': 'middle', 'font-family': 'Antonio', 'font-weight': 700, 'font-size': 17 }, sg); nt.textContent = 'NODE'
+    const t1 = root.querySelector('.t1'), t2 = root.querySelector('.t2')
+    let a = 0, v = 118400.2, e = 6, paused = false
+    const place = () => secs.forEach(([g, a0]) => g.setAttribute('transform', `translate(${C[0]} ${C[1]}) rotate(${a0 + a})`))
+    place()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    const id = setInterval(() => { if (paused) return; a = (a + 3) % 360; place(); v -= 0.3; e += 0.1; t1.textContent = v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); t2.textContent = e.toFixed(2) }, 125)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="blink" data-name="Motion · alert blink, 1 frame on, 1 off" data-w="560" data-h="240">
+  <style>
+    :host { display: grid; grid-template-columns: 1fr 130px 104px; gap: 12px; align-items: center; padding: 18px; background: #000; height: 100%; box-sizing: border-box; color: var(--taste-signal); }
+    .a { justify-self: start; border: 3px solid currentColor; padding: 4px 12px 0; font: 700 46px/50px var(--taste-label); text-shadow: 0 0 .12em #a44c14; box-shadow: 0 0 8px #a44c1488; }
+    .off .a { visibility: hidden; }
+    .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; height: 190px; }
+    .cells i { background: #c77f42; } .cells i.d { background: #3b0201; }
+    .bays { display: grid; gap: 10px; }
+    .bays div { border: 2px solid currentColor; padding: 2px 6px; font: 700 12px/13px var(--taste-label); }
+    .bays small { display: block; font: 600 9px/10px var(--taste-data); }
+    .pause { position: absolute; right: 10px; bottom: 6px; font: 500 12px var(--taste-data); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <div class="st"><div class="a">BREACHING</div></div>
+  <div class="cells"></div>
+  <div class="bays"><div>BAY-04-01<small>HULL · OUTER LAYER</small></div><div>BAY-04-02<small>HULL · INNER LAYER</small></div><div>BAY-04-03<small>KEEL · LOAD FRAME</small></div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('blink', (root) => {
+    const cells = root.querySelector('.cells'), st = root.querySelector('.st'), btn = root.querySelector('.pause'), list = []
+    for (let i = 0; i < 48; i++) { const e = document.createElement('i'); cells.append(e); list.push(e) }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let n = 0, paused = false
+    const id = setInterval(() => { if (paused) return; n++; st.classList.toggle('off', n % 2 === 1 && n % 30 < 18); list.forEach((e, i) => e.classList.toggle('d', i < (n % 60) * 0.8)) }, 42)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="hex" data-name="Motion · hex field filling in frame steps" data-w="480" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; }
+    svg { display: block; width: 100%; height: 100%; }
+    .pause { position: absolute; right: 10px; bottom: 6px; font: 500 12px var(--taste-data); background: #000; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 480 300" role="img" aria-label="Small orange hexagons filling a black field from the left in steps"><g class="g"></g></svg>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('hex', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', g = root.querySelector('.g'), btn = root.querySelector('.pause'), R = 14, w = Math.sqrt(3) * R, cells = []
+    let s = 5; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280
+    for (let r = 0; r < 14; r++) for (let c = 0; c < 18; c++) { const cx = 8 + c * w + (r % 2 ? w / 2 : 0), cy = 10 + r * R * 1.5
+      const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', [...Array(6)].map((_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${cx + (R - 1.6) * Math.cos(a)},${cy + (R - 1.6) * Math.sin(a)}` }).join(' '))
+      p.setAttribute('fill', '#c77f42'); p.setAttribute('stroke', '#e4771d'); p.setAttribute('stroke-width', .8); g.append(p); cells.push([p, c + rnd() * 5]) }
+    const show = (k) => cells.forEach(([p, o]) => p.setAttribute('visibility', o < k ? 'visible' : 'hidden'))
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(99); btn.hidden = true; return }
+    let k = 0, paused = false
+    const id = setInterval(() => { if (paused) return; k = (k + 1) % 34; show(k) }, 125)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="cuts" data-name="Motion · hard cuts, 0.7–1.4 s shots and a 0.2 s burst" data-w="480" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    .sh { position: absolute; inset: 0; display: none; }
+    .sh.on { display: block; }
+    .red { background: var(--taste-alert-deep); display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px; box-sizing: border-box; }
+    .red.on { display: grid; }
+    .red span { border: 1.5px solid #000; font: 700 15px/20px var(--taste-label); color: #000; text-align: center; }
+    .doc { background: var(--taste-sheet); }
+    .doc b { position: absolute; left: 18px; top: 14px; font: 700 34px/34px var(--taste-label); color: #3a1604; }
+    .doc i { position: absolute; left: 18px; right: 18px; height: 5px; background: #7a3c25; opacity: .5; }
+    .grn svg { width: 100%; height: 100%; }
+    .burst { background: repeating-linear-gradient(0deg, #f5991b 0 3px, #000 3px 9px, #31f7a8 9px 11px, #000 11px 16px); filter: blur(1.5px); }
+    .fc { position: absolute; right: 10px; top: 8px; font: 500 11px var(--taste-data); color: #8a8a8a; background: #000; padding: 0 4px; }
+    .pause { position: absolute; right: 10px; bottom: 6px; font: 500 12px var(--taste-data); background: #000; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-signal); outline-offset: 2px; }
+  </style>
+  <div class="sh red"></div>
+  <div class="sh doc"><b>ANALYSIS 04</b></div>
+  <div class="sh grn"><svg viewBox="0 0 480 300" aria-hidden="true"><g stroke="#77b688" stroke-width="1.5" class="gx"></g></svg></div>
+  <div class="sh burst"></div>
+  <span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('cuts', (root) => {
+    const [red, doc, grn, burst] = root.querySelectorAll('.sh'), fc = root.querySelector('.fc'), btn = root.querySelector('.pause')
+    for (let i = 0; i < 40; i++) { const s = document.createElement('span'); s.textContent = 'PURGED'; red.append(s) }
+    for (let i = 0; i < 26; i++) { const e = document.createElement('i'); e.style.top = 62 + i * 9 + 'px'; e.style.right = 18 + (i * 37) % 160 + 'px'; doc.append(e) }
+    const gx = root.querySelector('.gx'), ns = 'http://www.w3.org/2000/svg'
+    for (let x = 40; x < 480; x += 80) for (let y = 30; y < 300; y += 60) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M${x - 7} ${y}h14M${x} ${y - 7}v14`); gx.append(p) }
+    const shots = [[red, 1000, 'shot 1 · 24f'], [doc, 750, 'shot 2 · 18f'], [burst, 208, 'burst · 5f'], [grn, 1400, 'shot 3 · 34f']]
+    const show = (k) => { shots.forEach(([e], i) => e.classList.toggle('on', i === k)); fc.textContent = shots[k][2] }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(3); btn.hidden = true; return }
+    let k = 0, paused = false, id = 0
+    const next = () => { if (!paused) { show(k); k = (k + 1) % shots.length } id = setTimeout(next, paused ? 200 : shots[(k + shots.length - 1) % shots.length][1]) }
+    next(); btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearTimeout(id)
+  })
+</script>
+
+<template id="application" data-name="Application · backup job standby card" data-w="560" data-h="280">
+  <style>
+    :host { display: grid; grid-template-columns: 1fr 200px; gap: 16px; padding: 20px; background: #000; height: 100%; box-sizing: border-box; color: var(--taste-signal); position: relative; }
+    :host::before, :host::after { content: ''; position: absolute; left: 0; right: 0; height: 9px; background: repeating-linear-gradient(90deg, #f8a215 0 1.4px, transparent 1.4px 6px); }
+    :host::before { top: 0; } :host::after { bottom: 0; }
+    .f { border: 2.5px solid currentColor; padding: 3px 10px 1px; box-shadow: 0 0 6px #a44c1480; justify-self: start; }
+    .f b { display: block; font: 700 30px/30px var(--taste-label); text-shadow: 0 0 .12em #a44c14; }
+    .f small { display: block; font: 600 13px/15px var(--taste-data); }
+    .cnt { margin-top: 44px; } .cnt small { font-size: 9px; letter-spacing: .04em; } .cnt b { font: 700 34px/36px var(--taste-data); font-variant-numeric: tabular-nums; }
+    .ok { justify-self: end; color: var(--taste-mint); font: 700 15px/18px var(--taste-label); border: 2px solid currentColor; padding: 1px 6px; }
+    .bars { display: grid; gap: 9px; margin-top: 12px; font: 600 11px var(--taste-data); }
+    .bars div { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 8px; }
+    .bars i { display: block; height: 9px; background: linear-gradient(90deg, var(--taste-mint) var(--v), #0c3322 var(--v)); }
+  </style>
+  <div><div class="f"><b>BACKUP STANDBY</b><small>Volume 3 · nightly set · host online</small></div><div class="f cnt"><small>TIME REMAINING TO START</small><b>00:03:58.9</b></div></div>
+  <div><div class="ok">LINK READY</div><div class="bars"><div>DISK A<i style="--v:78%"></i></div><div>DISK B<i style="--v:64%"></i></div><div>INDEX<i style="--v:92%"></i></div><div>CATALOG<i style="--v:40%"></i></div><div>UPLINK<i style="--v:85%"></i></div><div>BUFFER<i style="--v:51%"></i></div></div></div>
+</template>
+
+<!-- ===== TV set: title cards, timers, reconstruction overlay, shots ===== -->
+
+
+<template id="tv-palette" data-name="TV · Palette · black, amber, red, bezel green" data-w="640">
+  <style>
+    :host { display: block; background: #0a0a0a; color: #ededed; font: 12px/17px var(--taste-caps); }
+    .wrap { padding: 24px; }
+    .strip { display: flex; height: 110px; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 14px; margin-top: 18px; }
+    .keys i { display: block; width: 100%; height: 34px; margin-bottom: 7px; }
+    .role { color: #8a8a8a; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:42;background:#000"></div><div style="flex:12;background:#f2a21e"></div><div style="flex:6;background:#d06912"></div><div style="flex:7;background:#e0302a"></div><div style="flex:6;background:#a30606"></div><div style="flex:11;background:#3f7a1e"></div><div style="flex:3;background:#8cc63f"></div><div style="flex:9;background:#5699d1"></div><div style="flex:4;background:#f4f1e6"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#000;outline:1px solid #333"></i>#000000<div class="role">ground · 42%, every screen</div></div>
+      <div><i style="background:#f2a21e"></i>#f2a21e<div class="role">lit ink · digits, labels</div></div>
+      <div><i style="background:#d06912"></i>#d06912<div class="role">halo · around lit ink</div></div>
+      <div><i style="background:#e0302a"></i>#e0302a<div class="role">alarm · digits in danger, stripes</div></div>
+      <div><i style="background:#a30606"></i>#a30606<div class="role">fill · rejecting panel</div></div>
+      <div><i style="background:#3f7a1e"></i>#3f7a1e<div class="role">bezel plate · mode row</div></div>
+      <div><i style="background:#5699d1"></i>#5699d1<div class="role">fill · approving panel</div></div>
+      <div><i style="background:#f4f1e6"></i>#f4f1e6<div class="role">hairline · overlays on pictures</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="tv-fonts" data-name="TV · Fonts · squeezed Mincho, narrow caps" data-w="620">
+  <style>
+    :host { display: block; background: #000; color: var(--taste-amber); }
+    .card { padding: 26px; }
+    .row { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: end; padding: 14px 0; border-bottom: 1px solid #2a1a0a; }
+    .aa1 { font: 800 112px/0.9 var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; text-shadow: 0 0 .12em var(--taste-amber-glow); }
+    .aa2 { font: 700 96px/0.9 var(--taste-caps); font-stretch: 62%; text-shadow: 0 0 .12em var(--taste-amber-glow); }
+    .set { font: 500 13px/19px var(--taste-caps); color: #c98a3a; word-break: break-all; }
+    .set.m { font-family: var(--taste-mincho); font-weight: 800; font-size: 18px; line-height: 26px; }
+    .name { margin-top: 14px; font: 500 12px/16px var(--taste-caps); color: #8a8a8a; }
+  </style>
+  <div class="card">
+    <div class="row"><div class="aa1">稼働</div><div class="set m">起動準備完了 第三区画 封鎖中 主回路 予備回路 一二三四五六七八九〇<br><span style="font:500 12px var(--taste-caps);color:#8a8a8a">800 · kanji labels and cards, always squeezed to 62%</span></div></div>
+    <div class="row"><div class="aa2">Aa</div><div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789<br><span style="color:#8a8a8a">700 · wdth 62 · caps under kanji · 500 for the smallest lines</span></div></div>
+    <div class="name">Matisse EB → Shippori Mincho B1 800 at scaleX .62 · Helvetica Condensed → Archivo wdth 62</div>
+  </div>
+</template>
+
+<template id="tv-type-scale" data-name="TV · Type scale · digits to micro caps" data-w="720">
+  <style>
+    :host { display: block; background: #000; color: var(--taste-amber); }
+    .row { display: grid; grid-template-columns: 1fr 230px; align-items: center; gap: 20px; padding: 12px 26px; border-top: 1px solid #2a1a0a; }
+    .row:first-child { border-top: 0; padding-top: 24px; }
+    .row:last-child { padding-bottom: 24px; }
+    .label { font: 500 11px/15px var(--taste-caps); color: #8a8a8a; }
+    .glow { text-shadow: 0 0 .12em var(--taste-amber-glow); }
+    .sq { display: inline-block; transform: scaleX(.62); transform-origin: left; white-space: nowrap; }
+    svg { display: block; height: 96px; }
+  </style>
+  <div class="row"><svg class="seg" data-text="12:40" viewBox="0 0 10 10" aria-label="12:40"></svg><span class="label">readout · 7-segment · 96 high · w .55h</span></div>
+  <div class="row"><span class="glow sq" style="font:800 64px/64px var(--taste-mincho)">封鎖中</span><span class="label">plate kanji · Mincho 800 · 64/64 · scaleX .62</span></div>
+  <div class="row"><span class="glow" style="font:700 21px/22px var(--taste-caps);font-stretch:62%">SECTOR SEALED</span><span class="label">plate caps · 700 wdth 62 · 21/22 · .32× kanji</span></div>
+  <div class="row"><span class="glow sq" style="font:800 22px/24px var(--taste-mincho)">作業終了まで</span><span class="label">field label · Mincho 800 · 22/24 · scaleX .62</span></div>
+  <div class="row"><span class="glow" style="font:500 11px/12px var(--taste-caps);font-stretch:62%;letter-spacing:.02em">TIME TO COMPLETION:</span><span class="label">micro caps · 500 wdth 62 · 11/12 · +.02em</span></div>
+</template>
+
+<template id="tv-signature" data-name="TV · Signature · reconstruction overlay, crosses over the sky" data-w="960" data-h="720">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #6b99b6; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    .hex { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .on .hex { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms steps(9, end); }
+    .beam { opacity: 0; } .on .beam { opacity: 1; }
+    .lbl { font: 800 46px var(--taste-mincho); }
+    .pause { position: absolute; right: 12px; top: 10px; font: 500 12px var(--taste-caps); background: #000; color: #f4f1e6; border: 0; padding: 4px 8px; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .hex { stroke-dashoffset: 0; } .beam { opacity: 1; } }
+  </style>
+  <div class="stage">
+  <svg viewBox="0 0 960 720" role="img" aria-label="A dark blue octahedron floating in a cloudy sky, traced by a glowing hexagon, with a grid of black crosses over the picture and a boxed label">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#86b7c1"/><stop offset=".45" stop-color="#557aa5"/><stop offset="1" stop-color="#6b99b6"/></linearGradient>
+      <filter id="cloud" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".008 .018" numOctaves="5" seed="7"/><feColorMatrix values="0 0 0 0 .86  0 0 0 0 .9  0 0 0 0 .87  0 0 0 -2.6 1.55"/><feGaussianBlur stdDeviation="1.2"/></filter>
+      <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6" result="b"/><feFlood flood-color="#e5941c" flood-opacity=".85"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0"/></filter>
+    </defs>
+    <rect width="960" height="720" fill="url(#sky)"/>
+    <rect width="960" height="720" filter="url(#cloud)" opacity=".85"/>
+    <g fill="#2e3550">
+      <path d="M30 720V612h22v-20h16v20h30v108z"/><path d="M110 720V650h40v-30h24v100z"/><path d="M290 720V610h18v-50h12v50h24v160z"/><path d="M700 720V640h50v-40h20v120z"/><path d="M880 720V590h30v-20h14v150z"/>
+    </g>
+    <g stroke="#0b0b0c" stroke-width="1.5" class="crosses"></g>
+    <g stroke-linejoin="miter">
+      <polygon points="485,150 885,470 575,700 270,380" fill="#113585"/>
+      <polygon points="485,150 660,285 575,700" fill="#375c96"/>
+      <polygon points="270,380 660,285 485,150" fill="#707cba"/>
+      <polygon points="270,380 660,285 575,700" fill="#061048"/>
+      <polygon points="660,285 885,470 575,700" fill="#1e2b59"/>
+      <path d="M270 380L660 285L885 470M660 285L575 700" stroke="#c9d6c8" stroke-width="2" fill="none" opacity=".75"/>
+    </g>
+    <g filter="url(#halo)" fill="none" stroke="#f4f1e6" stroke-linecap="square">
+      <polygon class="hex" pathLength="1" points="405,58 665,128 710,425 420,692 180,545 200,250" stroke-width="5"/>
+      <polygon class="hex" pathLength="1" points="410,258 470,282 470,330 410,355 355,330 355,282" stroke-width="5"/>
+      <path class="beam" d="M0 95L400 335L470 295L640 205" stroke-width="22" stroke="#fbf6ea"/>
+    </g>
+    <rect width="960" height="720" filter="url(#grain)"/>
+    <g transform="translate(722 598)"><rect width="205" height="96" fill="none" stroke="#0b0b0c" stroke-width="3"/><rect x="7" y="7" width="191" height="82" fill="none" stroke="#0b0b0c" stroke-width="1.5"/><text class="lbl" x="102" y="66" text-anchor="middle" fill="#0b0b0c">推定図</text></g>
+  </svg>
+  </div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('tv-signature', (root) => {
+    const g = root.querySelector('.crosses'), ns = 'http://www.w3.org/2000/svg'
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+      const x = 108 + c * 183, y = 10 + r * 180, p = document.createElementNS(ns, 'path')
+      p.setAttribute('d', `M${x - 11} ${y}h22M${x} ${y - 11}v22`); g.append(p)
+    }
+    const stage = root.querySelector('.stage'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.classList.add('on'); btn.hidden = true; return }
+    let on = false, paused = false
+    const tick = () => { if (paused) return; on = !on; stage.classList.toggle('on', on) }
+    tick(); const id = setInterval(tick, 2600)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="countdown" data-name="TV · Readout · countdown on its bezel, normal and danger" data-w="720" data-h="440">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; color: var(--taste-amber); --ink: var(--taste-amber); --halo: var(--taste-amber-glow); }
+    :host([data-state="danger"]), .danger { --ink: var(--taste-red); --halo: #8a1208; }
+    .plate { position: absolute; left: 0; top: 70px; width: 700px; height: 300px; transform: rotate(-8deg); transform-origin: left top; }
+    .bezel { position: absolute; inset: 0 0 auto 0; height: 40px; background: var(--taste-bezel); border-top: 2px solid var(--taste-bezel-hi); }
+    .face { position: absolute; left: 70px; top: 52px; right: 40px; height: 190px; border: 1.5px solid var(--halo); }
+    .lab { position: absolute; left: 10px; top: 10px; font: 800 22px/24px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; color: var(--ink); text-shadow: 0 0 .12em var(--halo); }
+    .micro { position: absolute; left: 120px; top: 16px; font: 500 11px/12px var(--taste-caps); font-stretch: 62%; color: var(--ink); }
+    .seg { position: absolute; left: 28px; top: 44px; height: 130px; color: var(--ink); filter: drop-shadow(0 0 5px var(--halo)); }
+    .seg.flick { opacity: .89; }
+    .tag { position: absolute; right: 12px; top: 12px; width: 150px; border: 1.5px solid var(--ink); padding: 6px 8px; color: var(--ink); }
+    .tag b { display: block; font: 800 44px/44px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; }
+    .tag i { font: 700 13px/14px var(--taste-caps); font-style: normal; font-stretch: 62%; }
+    .tag::after { content: ''; position: absolute; right: 6px; top: 6px; width: 34px; height: 46px; background: repeating-linear-gradient(-45deg, var(--taste-red) 0 7px, transparent 7px 14px); }
+    .modes { position: absolute; left: 90px; top: 252px; display: flex; gap: 8px; padding: 8px; background: var(--taste-bezel); border-top: 2px solid var(--taste-bezel-hi); }
+    .modes span { width: 92px; height: 34px; background: #000; display: grid; place-items: center; font: 700 15px var(--taste-caps); font-stretch: 62%; color: var(--ink); }
+    .modes span { align-content: start; padding-top: 4px; box-sizing: border-box; } .modes span.lit { box-shadow: inset 0 -9px 0 var(--taste-red); }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-amber); outline-offset: 2px; }
+  </style>
+  <div class="plate">
+    <div class="bezel"></div>
+    <div class="face">
+      <span class="lab">作業終了まで</span><span class="micro">TIME TO COMPLETION:</span>
+      <svg class="seg" viewBox="0 0 10 10" aria-label="countdown"></svg>
+      <div class="tag"><b>主系</b><i>PRIMARY CIRCUIT</i></div>
+    </div>
+    <div class="modes"><span>HOLD</span><span>LOW</span><span>NORMAL</span><span class="lit">FULL</span></div>
+  </div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('countdown', (root) => {
+    const svg = root.querySelector('.seg'), face = root.host || root.firstElementChild, btn = root.querySelector('.pause')
+    const plate = root.querySelector('.plate')
+    let t = 1600, paused = false, f = 0
+    const draw = () => { const s = Math.max(t, 0), sec = Math.floor(s / 100), cs = s % 100
+      taste7(svg, `${String(sec).padStart(2, '0')}:${String(cs).padStart(2, '0')}`); plate.classList.toggle('danger', s < 1000) }
+    draw()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    const id = setInterval(() => { if (paused) return; f++; t -= 3; if (t < -300) t = 1600; draw(); svg.classList.toggle('flick', f % 5 === 4) }, 30)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="board" data-name="TV · Panel · three-way decision board" data-w="560" data-h="420">
+  <style>
+    :host { display: block; height: 100%; background: #000; color: #000; }
+    svg { display: block; width: 100%; height: 100%; }
+    .k { font: 800 44px var(--taste-mincho); }
+    .c { font: 700 30px var(--taste-caps); font-stretch: 62%; }
+    .m { font: 500 15px/1 var(--taste-caps); font-stretch: 62%; }
+    .flash { animation: f 1.2s var(--taste-cut) infinite; }
+    @keyframes f { 50% { fill: #a30606; } }
+    @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+  </style>
+  <svg viewBox="0 0 560 420" role="img" aria-label="Three angular panels voting: two approve in blue, one rejects in red, the verdict pending">
+    <rect x="8" y="8" width="544" height="404" fill="none" stroke="#d65c16" stroke-width="3"/>
+    <g fill="#d65c16"><text class="k" x="28" y="62" transform="translate(28 0) scale(.62 1) translate(-28 0)">案件</text><text class="m" x="28" y="92">ITEM: 0412</text><text class="m" x="28" y="110">QUORUM: 2 OF 3</text></g>
+    <polygon points="210,30 360,30 360,150 330,180 240,180 210,150" fill="#5699d1"/>
+    <text class="c" x="285" y="118" text-anchor="middle">UNIT·B2</text>
+    <polygon points="30,180 190,180 260,250 260,380 30,380" fill="#5699d1"/>
+    <text class="c" x="130" y="300" text-anchor="middle">UNIT·A1</text>
+    <polygon class="flash" points="300,250 370,180 530,180 530,380 300,380" fill="#e0302a"/>
+    <text class="c" x="420" y="300" text-anchor="middle">UNIT·C3</text>
+    <path d="M285 180v30M260 250l25-40 15 40" stroke="#d65c16" stroke-width="5" fill="none"/>
+    <g transform="translate(392 48)"><rect width="130" height="52" fill="none" stroke="#f2a21e" stroke-width="2"/><text class="k" x="10" y="42" fill="#f2a21e" transform="translate(10 0) scale(.62 1) translate(-10 0)">審議中</text></g>
+  </svg>
+</template>
+
+<template id="crossgrid" data-name="TV · Mark · cross grid and boxed label over any picture" data-w="480" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: #557aa5; }
+    svg { display: block; width: 100%; height: 100%; }
+    .k { font: 800 30px var(--taste-mincho); }
+  </style>
+  <svg viewBox="0 0 480 300" role="img" aria-label="A plain picture area with a 5 by 4 grid of thin black crosses, one larger centre cross, and a double-ruled label box">
+    <rect width="480" height="300" fill="#557aa5"/><rect width="480" height="150" fill="#86b7c1" opacity=".5"/>
+    <g stroke="#0b0b0c" stroke-width="1.2" class="x"></g>
+    <path d="M222 150h36M240 132v36" stroke="#0b0b0c" stroke-width="1.6"/>
+    <g transform="translate(362 236)"><rect width="104" height="50" fill="none" stroke="#0b0b0c" stroke-width="2.2"/><rect x="4.5" y="4.5" width="95" height="41" fill="none" stroke="#0b0b0c" stroke-width="1"/><text class="k" x="52" y="36" text-anchor="middle">観測図</text></g>
+  </svg>
+</template>
+<script>
+  taste.setup('crossgrid', (root) => {
+    const g = root.querySelector('.x'), ns = 'http://www.w3.org/2000/svg'
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+      const x = 54 + c * 93, y = 22 + r * 75, p = document.createElementNS(ns, 'path')
+      p.setAttribute('d', `M${x - 7} ${y}h14M${x} ${y - 7}v14`); g.append(p)
+    }
+  })
+</script>
+
+<template id="stamp" data-name="TV · Mark · bilingual stamp plates with hazard tag" data-w="560" data-h="170">
+  <style>
+    :host { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; padding: 22px; background: #000; height: 100%; box-sizing: border-box; }
+    .p { position: relative; border: 1.5px solid var(--c); padding: 10px 12px; color: var(--c); }
+    .p b { display: block; font: 800 64px/62px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; text-shadow: 0 0 .12em var(--h); }
+    .p i { display: block; font: 700 20px/22px var(--taste-caps); font-style: normal; font-stretch: 62%; text-shadow: 0 0 .12em var(--h); }
+    .p::after { content: ''; position: absolute; right: 8px; top: 8px; width: 46px; height: 70px; background: repeating-linear-gradient(-45deg, var(--taste-red) 0 9px, transparent 9px 18px); }
+    .a { --c: var(--taste-amber); --h: var(--taste-amber-glow); }
+    .r { --c: var(--taste-red); --h: #8a1208; }
+    .r::after { display: none; }
+  </style>
+  <div class="p a"><b>外周</b><i>OUTER RING</i></div>
+  <div class="p r"><b>警告</b><i>LIMIT EXCEEDED</i></div>
+</template>
+
+<template id="cut" data-name="TV · Motion · cut to alarm, shimmer every 150 ms" data-w="480" data-h="220">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; }
+    .row { display: flex; align-items: center; gap: 18px; padding: 34px 28px; color: var(--taste-amber); }
+    .row.alarm { color: var(--taste-red); }
+    svg { height: 100px; filter: drop-shadow(0 0 5px currentColor); }
+    .flick { opacity: .89; }
+    .note { font: 800 34px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; width: 70px; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-amber); outline-offset: 2px; }
+  </style>
+  <div class="row"><svg viewBox="0 0 10 10" aria-label="reading"></svg><span class="note">通常</span></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('cut', (root) => {
+    const row = root.querySelector('.row'), svg = row.querySelector('svg'), note = row.querySelector('.note'), btn = root.querySelector('.pause')
+    const show = (a) => { row.classList.toggle('alarm', a); taste7(svg, a ? '0:00' : '1:00'); note.textContent = a ? '限界' : '通常' }
+    show(false)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(true); btn.hidden = true; return }
+    let f = 0, paused = false
+    const id = setInterval(() => { if (paused) return; f++; svg.classList.toggle('flick', f % 5 === 4); if (f % 60 === 0) show((f / 60) % 2 === 1) }, 30)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="title-card" data-name="TV · Card · episode title, black ground, squeezed Mincho" data-w="640" data-h="480">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #030201; color: #e4e0e8; overflow: hidden; }
+    .ep { position: absolute; left: 20px; top: 20px; font: 800 92px/1 var(--taste-mincho); writing-mode: vertical-rl; transform: scaleX(.78); transform-origin: left top; letter-spacing: -.04em; }
+    .t1 { position: absolute; left: 132px; top: 22px; font: 800 150px/1 var(--taste-mincho); transform: scaleX(.62); transform-origin: left top; white-space: nowrap; letter-spacing: -.06em; }
+    .t2 { position: absolute; left: 132px; top: 196px; font: 800 150px/1 var(--taste-mincho); transform: scaleX(.62); transform-origin: left top; white-space: nowrap; letter-spacing: -.06em; }
+    .en { position: absolute; left: 132px; bottom: 26px; font: 700 26px/1 var(--taste-caps); font-stretch: 62%; letter-spacing: .02em; }
+  </style>
+  <div class="ep">第七話</div><div class="t1">静かな、</div><div class="t2">雨の日</div><div class="en">EPISODE:7 &nbsp;A QUIET RAINY DAY</div>
+</template>
+
+<template id="hex-wall" data-name="TV · Wall · hexagon alarm wall, cut on and off" data-w="640" data-h="360">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    .h { fill: #3a0303; stroke: #e0302a; stroke-width: 2; }
+    .on .h.l { fill: #e0302a; }
+    .k { font: 800 40px var(--taste-mincho); fill: #000; }
+    .c { font: 700 15px var(--taste-caps); font-stretch: 62%; fill: #000; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 640 360" role="img" aria-label="A wall of red hexagons, each marked with a warning stamp, switching on and off together"><g class="g"></g></svg>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('hex-wall', (root) => {
+    const g = root.querySelector('.g'), ns = 'http://www.w3.org/2000/svg', R = 52, w = Math.sqrt(3) * R
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) {
+      const cx = 30 + c * w + (r % 2 ? w / 2 : 0), cy = 30 + r * R * 1.5
+      const pts = [...Array(6)].map((_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${cx + (R - 4) * Math.cos(a)},${cy + (R - 4) * Math.sin(a)}` }).join(' ')
+      const lit = (r * 7 + c) % 3 !== 1
+      const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', pts); p.setAttribute('class', 'h' + (lit ? ' l' : '')); g.append(p)
+      if (lit) { const t = document.createElementNS(ns, 'text'); t.setAttribute('class', 'k'); t.setAttribute('x', cx); t.setAttribute('y', cy + 4); t.setAttribute('text-anchor', 'middle'); t.setAttribute('transform', `translate(${cx} 0) scale(.62 1) translate(${-cx} 0)`); t.textContent = '警告'; g.append(t)
+        const e = document.createElementNS(ns, 'text'); e.setAttribute('class', 'c'); e.setAttribute('x', cx); e.setAttribute('y', cy + 24); e.setAttribute('text-anchor', 'middle'); e.textContent = 'WARNING'; g.append(e) }
+    }
+    const svg = root.querySelector('svg'), btn = root.querySelector('.pause')
+    svg.classList.add('on')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let f = 0, paused = false
+    const id = setInterval(() => { if (paused) return; f++; svg.classList.toggle('on', f % 8 < 5) }, 90)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="voice-only" data-name="TV · Panel · voice-only monoliths in the dark" data-w="560" data-h="340">
+  <style>
+    :host { display: flex; gap: 26px; justify-content: center; align-items: center; height: 100%; background: #000; }
+    .m { width: 120px; height: 270px; background: #0a0000; border: 2px solid #a30606; display: grid; grid-template-rows: auto 1fr auto; padding: 12px 10px; box-sizing: border-box; color: #e0302a; box-shadow: 0 0 22px #a3060655, inset 0 0 30px #a3060633; }
+    .n { font: 800 64px/1 var(--taste-caps); font-stretch: 62%; }
+    .v { align-self: end; font: 700 18px/20px var(--taste-caps); font-stretch: 62%; letter-spacing: .04em; }
+    .s { font: 800 22px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; }
+  </style>
+  <div class="m"><div class="n">03</div><div class="v">VOICE<br>ONLY</div><div class="s">音声のみ</div></div>
+  <div class="m"><div class="n">07</div><div class="v">VOICE<br>ONLY</div><div class="s">音声のみ</div></div>
+  <div class="m"><div class="n">11</div><div class="v">VOICE<br>ONLY</div><div class="s">音声のみ</div></div>
+</template>
+
+<template id="wave" data-name="TV · Graph · three traces on a green grid, converging" data-w="640" data-h="320">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <canvas aria-label="Three waveforms in orange, red and green over a green grid, slowly converging into one"></canvas>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('wave', (root) => {
+    const cv = root.querySelector('canvas'), cx = cv.getContext('2d'), btn = root.querySelector('.pause')
+    let t = 0, paused = false, raf = 0
+    const draw = () => {
+      const W = cv.clientWidth, H = cv.clientHeight, d = devicePixelRatio || 1
+      if (cv.width !== W * d) { cv.width = W * d; cv.height = H * d }
+      cx.setTransform(d, 0, 0, d, 0, 0); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H)
+      const x0 = 70, y0 = 30, gw = W - 100, gh = H - 70
+      cx.strokeStyle = '#3f7a1e'; cx.lineWidth = 1
+      for (let i = 0; i <= 10; i++) { cx.beginPath(); cx.moveTo(x0 + gw * i / 10, y0); cx.lineTo(x0 + gw * i / 10, y0 + gh); cx.stroke() }
+      for (let i = 0; i <= 6; i++) { cx.beginPath(); cx.moveTo(x0, y0 + gh * i / 6); cx.lineTo(x0 + gw, y0 + gh * i / 6); cx.stroke() }
+      cx.strokeStyle = '#8cc63f'; cx.strokeRect(x0, y0, gw, gh)
+      const k = 0.5 + 0.5 * Math.sin(t / 90), mid = y0 + gh / 2
+      ;[['#f2a21e', 0, 1], ['#e0302a', 1.3, 1.6], ['#58f0a0', 2.4, 0.7]].forEach(([c, ph, fr]) => {
+        cx.strokeStyle = c; cx.lineWidth = 2; cx.shadowColor = c; cx.shadowBlur = 6; cx.beginPath()
+        for (let x = 0; x <= gw; x += 2) { const u = x / gw * Math.PI * 6, y = mid - gh * .32 * Math.sin(u + ph * k + t / 30) * (1 - .5 * k * Math.sin(u * fr)); x ? cx.lineTo(x0 + x, y) : cx.moveTo(x0 + x, y) }
+        cx.stroke(); cx.shadowBlur = 0 })
+      cx.fillStyle = '#f2a21e'; cx.font = '700 13px Archivo Variable, Archivo, sans-serif'
+      cx.fillText('A', 30, y0 + 14); cx.fillText('B', 30, y0 + 34); cx.fillText('C', 30, y0 + 54)
+      cx.fillText(`SYNC ${(62 + 30 * k).toFixed(1)}%`, x0, H - 14)
+      cx.save(); cx.translate(x0 + gw - 150, H - 30); cx.scale(.62, 1); cx.font = '800 22px "Shippori Mincho B1", serif'; cx.fillText('同期率曲線', 0, 16); cx.restore()
+    }
+    const loop = () => { if (!paused) { t++; draw() } raf = requestAnimationFrame(loop) }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 140; draw(); btn.hidden = true; const ro = new ResizeObserver(draw); ro.observe(cv); return () => ro.disconnect() }
+    loop()
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => cancelAnimationFrame(raf)
+  })
+</script>
+
+<template id="scope" data-name="TV · Scope · aiming reticle, brackets closing to lock" data-w="420" data-h="420">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    @media (prefers-reduced-motion: reduce) { .lock { visibility: visible; } }
+    .k { font: 800 34px var(--taste-mincho); }
+    .c { font: 700 14px var(--taste-caps); font-stretch: 62%; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 420 420" role="img" aria-label="A green circular aiming reticle with crosses and four brackets that step inward to a lock">
+    <g stroke="#3f7a1e" fill="none"><circle cx="210" cy="210" r="170"/><circle cx="210" cy="210" r="110"/><circle cx="210" cy="210" r="50"/><path d="M20 210h380M210 20v380"/></g>
+    <g stroke="#58f0a0" stroke-width="1.5" class="ticks"></g>
+    <g class="brs" stroke="#f2a21e" stroke-width="4" fill="none"></g>
+    <g fill="#f2a21e"><text class="c" x="24" y="34">RANGE 8,400 M</text><text class="c" x="24" y="52">ELEV +04.20</text></g>
+    <g class="lock" fill="#e0302a"><text class="k" x="300" y="392" transform="translate(300 0) scale(.62 1) translate(-300 0)">照準固定</text><text class="c" x="300" y="408">TARGET LOCKED</text></g>
+  </svg>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('scope', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', tk = root.querySelector('.ticks'), brs = root.querySelector('.brs'), lock = root.querySelector('.lock'), btn = root.querySelector('.pause')
+    for (const [x, y] of [[100, 100], [320, 100], [100, 320], [320, 320], [210, 70], [210, 350], [70, 210], [350, 210]]) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M${x - 9} ${y}h18M${x} ${y - 9}v18`); tk.append(p) }
+    const corner = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M${sx * 24} ${sy * 0}v${sy * 24}h${-sx * 24}`.replace(/v(-?\d+)h(-?\d+)/, (m, a, b) => `v${a}h${b}`)); brs.append(p); return [p, sx, sy] })
+    const set = (r) => corner.forEach(([p, sx, sy]) => p.setAttribute('d', `M${210 + sx * r} ${210 + sy * (r - 26)}V${210 + sy * r}H${210 + sx * (r - 26)}`))
+    const steps = [150, 120, 92, 70, 52, 40, 40, 40, 40]
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set(40); btn.hidden = true; return }
+    let i = 0, paused = false
+    const id = setInterval(() => { if (paused) return; i = (i + 1) % steps.length; set(steps[i]); lock.style.visibility = i >= 5 && i % 2 ? 'visible' : 'hidden' }, 240)
+    set(steps[0]); lock.style.visibility = 'hidden'
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="band" data-name="TV · Band · emergency strip across a screen" data-w="640" data-h="160">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    .s { position: absolute; left: 0; right: 0; top: 40px; height: 80px; background: repeating-linear-gradient(-45deg, #e0302a 0 22px, #000 22px 44px); }
+    .t { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); background: #000; border: 2px solid #e0302a; padding: 4px 18px; color: #e0302a; display: flex; align-items: center; gap: 14px; }
+    .t b { font: 800 44px/48px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; width: 82px; }
+    .t i { font: 800 34px/1 var(--taste-caps); font-style: normal; font-stretch: 62%; letter-spacing: .04em; }
+  </style>
+  <div class="s"></div><div class="t"><b>緊急</b><i>EMERGENCY</i></div>
+</template>
+
+<script>
+  window.tasteShot = (root, steps, rest = 900) => {
+    const btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { steps[steps.length - 1][1](); if (btn) btn.hidden = true; return }
+    let i = 0, paused = false, id = 0
+    const next = () => { if (!paused) { steps[i][1](); } const hold = steps[i][0] + (i === steps.length - 1 ? rest : 0); i = (i + 1) % steps.length; id = setTimeout(next, paused ? 200 : hold) }
+    next()
+    if (btn) btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearTimeout(id)
+  }
+</script>
+
+<template id="shot-cards" data-name="TV · Shot · text-card montage, a cut every 4 frames" data-w="640" data-h="480">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #030201; overflow: hidden; }
+    .c { position: absolute; inset: 0; display: grid; place-items: center; }
+    .c b { font: 800 190px/1 var(--taste-mincho); transform: scaleX(.62); white-space: nowrap; letter-spacing: -.05em; }
+    .c i { position: absolute; left: 24px; bottom: 22px; font: 700 22px var(--taste-caps); font-style: normal; font-stretch: 62%; }
+    .inv { background: #e4e0e8; color: #030201; } .pos { background: #030201; color: #e4e0e8; } .red { background: #180000; color: #d00; }
+    .fc { position: absolute; right: 12px; top: 10px; font: 500 11px var(--taste-caps); color: #8a8a8a; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <div class="c pos"><b></b><i></i></div><span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('shot-cards', (root) => {
+    const c = root.querySelector('.c'), b = c.querySelector('b'), i = c.querySelector('i'), fc = root.querySelector('.fc')
+    const card = (cls, k, e, n) => () => { c.className = 'c ' + cls; b.textContent = k; i.textContent = e; fc.textContent = n }
+    return tasteShot(root, [
+      [167, card('pos', '起動', 'START-UP', '4f')], [167, card('inv', '拒絶', 'REFUSAL', '4f')], [167, card('pos', '接続', 'LINKED', '4f')],
+      [125, card('inv', '再起動', 'REBOOT', '3f')], [125, card('red', '暴走', 'RUNAWAY', '3f')], [83, card('pos', '', '', '2f · black')],
+      [1600, card('pos', '静寂', 'SILENCE', 'hold 38f')],
+    ])
+  })
+</script>
+
+<template id="shot-push" data-name="TV · Shot · push in on a monitor in three hard cuts" data-w="640" data-h="420">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    .cam { position: absolute; inset: 0; transform-origin: 62% 46%; }
+    .mon { position: absolute; left: 140px; top: 70px; width: 360px; height: 250px; border: 10px solid #1d2a14; background: #000; box-shadow: 0 0 0 2px #3f7a1e; }
+    .mon svg { position: absolute; left: 30px; top: 70px; height: 80px; color: var(--taste-amber); filter: drop-shadow(0 0 4px var(--taste-amber-glow)); }
+    .mon .l { position: absolute; left: 30px; top: 30px; font: 800 26px var(--taste-mincho); color: var(--taste-amber); transform: scaleX(.62); transform-origin: left; white-space: nowrap; }
+    .mon .bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 12px; background: var(--taste-bezel); }
+    .mon .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 64%; background: var(--taste-amber); }
+    .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: #1a120a; }
+    .fc { position: absolute; right: 12px; top: 10px; font: 500 11px var(--taste-caps); color: #8a8a8a; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <div class="cam"><div class="desk"></div><div class="mon"><span class="l">残量</span><svg viewBox="0 0 10 10" aria-label="reading"></svg><div class="bar"><i></i></div></div></div>
+  <span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('shot-push', (root) => {
+    const cam = root.querySelector('.cam'), fc = root.querySelector('.fc'), svg = root.querySelector('svg'), bar = root.querySelector('.bar i')
+    taste7(svg, '64.0')
+    const at = (s, n, v, w) => () => { cam.style.transform = `scale(${s})`; fc.textContent = n; taste7(svg, v); bar.style.width = w }
+    return tasteShot(root, [[700, at(1, 'wide · 17f', '64.0', '64%')], [700, at(1.7, 'medium · 17f', '41.2', '41%')], [1300, at(3.1, 'close · 31f', '08.7', '9%')]])
+  })
+</script>
+
+<template id="shot-lock" data-name="TV · Shot · crosses appear on the 3s, then the trace, then the label" data-w="640" data-h="480">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #557aa5; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    .k { font: 800 34px var(--taste-mincho); }
+    .fc { position: absolute; right: 12px; top: 10px; font: 500 11px var(--taste-caps); color: #0b0b0c; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: #000; color: #f4f1e6; border: 0; padding: 2px 6px; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 640 480" role="img" aria-label="Over a sky, crosses appear one by one in a grid, a glowing hexagon is traced, then a boxed label is stamped">
+    <defs><filter id="lh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feFlood flood-color="#e5941c" flood-opacity=".85"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="640" height="480" fill="#86b7c1" opacity=".5"/><rect y="240" width="640" height="240" fill="#557aa5"/>
+    <polygon points="320,110 470,250 330,400 190,250" fill="#113585"/><polygon points="320,110 470,250 300,270" fill="#707cba"/><polygon points="190,250 300,270 330,400" fill="#061048"/>
+    <g class="x" stroke="#0b0b0c" stroke-width="1.4"></g>
+    <polygon class="hx" points="300,60 470,110 500,300 310,440 150,350 160,160" fill="none" stroke="#f4f1e6" stroke-width="4" filter="url(#lh)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    <g class="lb" visibility="hidden" transform="translate(470 396)"><rect width="150" height="68" fill="none" stroke="#0b0b0c" stroke-width="2.6"/><rect x="5" y="5" width="140" height="58" fill="none" stroke="#0b0b0c" stroke-width="1.2"/><text class="k" x="75" y="47" text-anchor="middle">解析図</text></g>
+  </svg>
+  <span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('shot-lock', (root) => {
+    const ns = 'http://www.w3.org/2000/svg', g = root.querySelector('.x'), hx = root.querySelector('.hx'), lb = root.querySelector('.lb'), fc = root.querySelector('.fc')
+    const xs = []
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const x = 72 + c * 122, y = 30 + r * 120, p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M${x - 8} ${y}h16M${x} ${y - 8}v16`); p.setAttribute('visibility', 'hidden'); g.append(p); xs.push(p) }
+    const steps = [[125, () => { xs.forEach((p) => p.setAttribute('visibility', 'hidden')); hx.setAttribute('stroke-dashoffset', 1); lb.setAttribute('visibility', 'hidden'); fc.textContent = 'empty' }]]
+    xs.forEach((p, i) => steps.push([125, () => { p.setAttribute('visibility', 'visible'); fc.textContent = `cross ${i + 1} · 3f` }]))
+    for (let k = 1; k <= 6; k++) steps.push([125, () => { hx.setAttribute('stroke-dashoffset', 1 - k / 6); fc.textContent = `trace ${k}/6 · 3f` }])
+    steps.push([1500, () => { lb.setAttribute('visibility', 'visible'); fc.textContent = 'label · hold' }])
+    return tasteShot(root, steps)
+  })
+</script>
+
+<template id="shot-spread" data-name="TV · Shot · alarm spreads from the centre, ring by ring, then the wall blinks" data-w="640" data-h="360">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; }
+    svg { display: block; width: 100%; height: 100%; }
+    .fc { position: absolute; right: 12px; top: 10px; font: 500 11px var(--taste-caps); color: #8a8a8a; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <svg viewBox="0 0 640 360" role="img" aria-label="Hexagons light red from the centre outward, then the whole wall blinks"><g class="g"></g></svg>
+  <span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('shot-spread', (root) => {
+    const g = root.querySelector('.g'), ns = 'http://www.w3.org/2000/svg', R = 30, w = Math.sqrt(3) * R, fc = root.querySelector('.fc'), cells = []
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 13; c++) {
+      const cx = 22 + c * w + (r % 2 ? w / 2 : 0), cy = 22 + r * R * 1.5
+      const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', [...Array(6)].map((_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${cx + (R - 3) * Math.cos(a)},${cy + (R - 3) * Math.sin(a)}` }).join(' '))
+      p.setAttribute('stroke', '#e0302a'); p.setAttribute('stroke-width', 1.5); g.append(p); cells.push([p, Math.round(Math.hypot(cx - 320, cy - 180) / (w * 0.95))])
+    }
+    const set = (f) => cells.forEach(([p, d]) => p.setAttribute('fill', f(d) ? '#e0302a' : '#1a0202'))
+    const steps = []
+    for (let k = 0; k <= 7; k++) steps.push([83, () => { set((d) => d <= k); fc.textContent = `ring ${k} · 2f` }])
+    for (let k = 0; k < 6; k++) steps.push([125, () => { set(() => k % 2 === 0); fc.textContent = `blink · 3f` }])
+    steps.push([1200, () => { set(() => true); fc.textContent = 'hold' }])
+    return tasteShot(root, steps)
+  })
+</script>
+
+<template id="shot-zero" data-name="TV · Shot · countdown hits zero, freeze, cut to red, white flash" data-w="640" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; overflow: hidden; color: var(--taste-amber); }
+    .p { position: absolute; inset: 0; display: grid; place-items: center; }
+    svg { height: 150px; filter: drop-shadow(0 0 6px currentColor); }
+    .red { color: var(--taste-red); }
+    .flash { position: absolute; inset: 0; background: #fbf6ea; visibility: hidden; }
+    .fc { position: absolute; right: 12px; top: 10px; font: 500 11px var(--taste-caps); color: #8a8a8a; }
+    .pause { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--taste-caps); background: none; border: 0; color: #8a8a8a; cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid #f2a21e; outline-offset: 2px; }
+  </style>
+  <div class="p"><svg viewBox="0 0 10 10" aria-label="countdown"></svg></div><div class="flash"></div><span class="fc"></span>
+  <button class="pause" type="button">Pause</button>
+</template>
+<script>
+  taste.setup('shot-zero', (root) => {
+    const svg = root.querySelector('svg'), p = root.querySelector('.p'), fl = root.querySelector('.flash'), fc = root.querySelector('.fc')
+    const st = (v, red, flash, n) => () => { taste7(svg, v); p.classList.toggle('red', red); fl.style.visibility = flash ? 'visible' : 'hidden'; fc.textContent = n }
+    const steps = []
+    for (let cs = 30; cs >= 0; cs -= 3) steps.push([42, st(`00:${String(cs).padStart(2, '0')}`, false, false, 'counting · 1f')])
+    steps.push([500, st('00:00', false, false, 'freeze · 12f')], [42, st('00:00', false, true, 'white · 1f')], [42, st('00:00', true, false, 'red · 1f')], [42, st('00:00', true, true, 'white · 1f')], [1400, st('00:00', true, false, 'red · hold')])
+    return tasteShot(root, steps)
+  })
+</script>
+
+<template id="tv-application" data-name="TV · Application · print queue remaining, a panel the source never had" data-w="600" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #000; color: var(--taste-amber); }
+    .bez { height: 22px; background: var(--taste-bezel); border-top: 2px solid var(--taste-bezel-hi); }
+    .face { margin: 14px 18px 0; border: 1.5px solid var(--taste-amber-glow); padding: 12px 14px; display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
+    .lab { font: 800 20px/22px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; text-shadow: 0 0 .12em var(--taste-amber-glow); }
+    .micro { font: 500 11px/12px var(--taste-caps); font-stretch: 62%; }
+    svg.seg { height: 86px; margin-top: 8px; filter: drop-shadow(0 0 5px var(--taste-amber-glow)); }
+    .side { border-left: 1.5px solid var(--taste-amber-glow); padding-left: 12px; font: 700 13px/18px var(--taste-caps); font-stretch: 62%; }
+    .side b { display: block; font: 800 36px/38px var(--taste-mincho); transform: scaleX(.62); transform-origin: left; white-space: nowrap; }
+    .row { display: flex; gap: 6px; margin: 12px 18px; padding: 6px; background: var(--taste-bezel); border-top: 2px solid var(--taste-bezel-hi); width: max-content; }
+    .row span { width: 78px; height: 26px; background: #000; display: grid; place-items: center; font: 700 13px var(--taste-caps); font-stretch: 62%; }
+    .row span { height: 32px; align-content: start; padding-top: 3px; box-sizing: border-box; } .row span.lit { box-shadow: inset 0 -8px 0 var(--taste-red); }
+  </style>
+  <div class="bez"></div>
+  <div class="face">
+    <div><div class="lab">印刷完了まで</div><div class="micro">PRINT QUEUE REMAINING:</div><svg class="seg" data-text="18:06" viewBox="0 0 10 10" aria-label="18 minutes 6 seconds"></svg></div>
+    <div class="side"><b>第二</b>TRAY 2<br>SHEETS 214<br>TONER 61</div>
+  </div>
+  <div class="row"><span>PAUSE</span><span>DRAFT</span><span class="lit">FINE</span><span>PROOF</span></div>
+</template>
+
+<script>
+  // 7-segment digits, w .55h, stem .138h, gap .02h; colon one stem wide; lit segments only
+  window.taste7 = (svg, text) => {
+    const H = 100, W = 55, S = 13.8, G = 2, ns = 'http://www.w3.org/2000/svg'
+    const seg = {
+      a: [[G + S / 2, 0], [W - G - S / 2, 0], [W - G - S, S], [G + S, S]],
+      d: [[G + S, H - S], [W - G - S, H - S], [W - G - S / 2, H], [G + S / 2, H]],
+      g: [[G + S, H / 2 - S / 2], [W - G - S, H / 2 - S / 2], [W - G - S / 2, H / 2], [W - G - S, H / 2 + S / 2], [G + S, H / 2 + S / 2], [G + S / 2, H / 2]],
+      f: [[0, G + S / 2], [S, G + S], [S, H / 2 - G - S / 2], [S / 2, H / 2 - G], [0, H / 2 - G - S / 2]],
+      e: [[0, H / 2 + G + S / 2], [S / 2, H / 2 + G], [S, H / 2 + G + S / 2], [S, H - G - S], [0, H - G - S / 2]],
+    }
+    const mx = (p) => p.map(([x, y]) => [W - x, y])
+    seg.b = mx(seg.f); seg.c = mx(seg.e)
+    const map = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' }
+    svg.textContent = ''
+    let x = 0
+    for (const ch of text) {
+      const g = document.createElementNS(ns, 'g'); g.setAttribute('transform', `translate(${x} 0)`)
+      if (ch === ':') { for (const y of [28, 64]) { const r = document.createElementNS(ns, 'rect'); Object.entries({ x: 0, y, width: S, height: S, fill: 'currentColor' }).forEach(([k, v]) => r.setAttribute(k, v)); g.append(r) } x += S + 12 }
+      else if (ch === '.') { const r = document.createElementNS(ns, 'rect'); Object.entries({ x: 0, y: H - S, width: S, height: S, fill: 'currentColor' }).forEach(([k, v]) => r.setAttribute(k, v)); g.append(r); x += S + 12 }
+      else { for (const s of map[ch] || '') { const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', seg[s].map((q) => q.join(',')).join(' ')); p.setAttribute('fill', 'currentColor'); g.append(p) } x += W + 12 }
+      svg.append(g)
+    }
+    svg.setAttribute('viewBox', `0 0 ${x - 12} ${H}`)
+    svg.style.aspectRatio = `${x - 12} / ${H}`
+  }
+  taste.setup('tv-type-scale', (root) => { root.querySelectorAll('svg.seg').forEach((s) => taste7(s, s.dataset.text)) })
+  taste.setup('tv-application', (root) => { root.querySelectorAll('svg.seg').forEach((s) => taste7(s, s.dataset.text)) })
+</script>
+
+</body>
+</html>
