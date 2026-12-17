@@ -349,6 +349,6 @@ node evals/ablation/repair.mjs --client claude --runs 3            # 试跑
 node evals/ablation/repair.mjs --client claude --runs 10 --out <目录>  # 正式，同一目录可追加
 ```
 
-需要已登录的客户端和本机的 Chrome。
+本地跑需要本机能用的客户端和 Chrome。
 
 在 5090 上跑：在 Actions 里手动触发 **Repair ablation**（`.github/workflows/repair-ablation.yml`），或者 `gh workflow run repair-ablation.yml -f runs=3`。它跑在带 `au-5090` 标签的自建 runner 上（可以用 `runner` 参数换别的标签）。用的是 runner 上现成的客户端，不需要额外配置，开跑前只确认它能应答。没有 Chrome 的话会自动装一个 headless 版。汇总表写在这次运行的摘要页里，完整的 `repair.tsv` 和每次运行的日志作为 artifact 上传。同一时间只跑一个，因为每次都要花 agent 的时间，所以只能手动触发。自测（`tests/repair-eval.test.cjs`）用假代理跑真实的量法：照参考修法改的那个记修好，什么都不改的记没修好。
