@@ -228,15 +228,33 @@ const CommandGuide = (() => {
     });
   }
 
+  const copyButton = (text, label, name = "") =>
+    `<button type="button"${name ? ` class="${name}"` : ""} data-copy="${text}" aria-label="${label}">${svg("copy",1.7)}</button>`;
+  const cards = list => list.map(item => `<a href="${item.href}"><b>${item.title}</b><code>${item.invoke}</code></a>`).join("");
+  const questions = [
+    ["技能是什么？", "每个技能处理一类界面问题：先说明什么时候用，再给出改法和检查方式。Agent 遇到对应的问题时读取那一个技能，不读整套资料。"],
+    ["怎么安装？", `Claude Code 里运行页面顶部的两条命令。Codex 和其他 agent 用 Skills CLI 安装，命令见<a href="${project}/blob/main/docs/install.md">安装说明 ↗</a>。`],
+    ["支持哪些 agent？", "Claude Code 通过插件安装。Codex 和其他遵循 Agent Skills 目录约定的 agent 通过 Skills CLI 安装。"],
+    ["怎么更新？", "Claude Code：在终端运行 <code>claude plugin update design-pipeline@design-pipeline</code>。Codex 和其他 agent：重新运行安装命令。"],
+    ["在哪里反馈问题？", `在 <a href="${project}/issues">GitHub Issues ↗</a> 提交，附上你的原话和 agent 的改动。`],
+  ];
+
   function overview(view, rank, esc) {
     const prompts = ["tooltip", "geometry", "sort", "ime-commit"];
+    const sample = Frontend.find("frontend/tooltip");
+    const named = byName.get(sample.command).invoke + " " + sample.prompt;
     view.innerHTML = `<article class="guide-home">
       <header class="intro">
+        <p class="guide-count">${items.length} 个技能</p>
         <h1>前端设计技能</h1>
         <p>描述你遇到的界面问题，看看 Skill 会怎么改，以及为什么这样改。</p>
+        <div class="install">
+          <pre>${install.replace("&#10;", "\n")}</pre>
+          ${copyButton(install, "复制 Claude Code 安装命令", "ab-install")}
+        </div>
         <div class="ab-links">
-          <button type="button" class="ab-install" data-copy="${install}">复制 Claude Code 安装命令</button>
           <a href="#commands">命令索引</a>
+          <a href="${project}">GitHub ↗</a>
           <a href="${project}/blob/main/docs/install.md">Codex 安装 ↗</a>
         </div>
       </header>
@@ -257,13 +275,22 @@ const CommandGuide = (() => {
           }).join("")}
         </div>
       </section>
-      <div class="skill-index">${groups.map((group, i) => `<section class="skill-section">
-        <div><span class="guide-number">${String(i + 1).padStart(2, "0")}</span><h2>${group.label}</h2><p>${group.intro}</p></div>
-        <div class="skill-rows">${groupsOf(group).map(item => `<a href="${item.href}">
-          <b>${item.title}</b>${item.original ? `<span lang="en">${item.original}</span>` : ""}
-          <p>${item.purpose}</p></a>`).join("")}</div>
+      <div class="skill-index">${groups.map(group => `<section class="skill-section">
+        <h2>${group.label}</h2><p>${group.intro}</p>
+        <div class="skill-rows">${cards(groupsOf(group))}</div>
       </section>`).join("")}</div>
-      <a href="#routes" class="more-routes">查看所有项目路线与工作流 →</a>
+      <section class="usage">
+        <h2>用法</h2>
+        <p>像平时一样描述问题，agent 会选出合适的技能。</p>
+        <div class="prompt-box"><b>直接描述</b><div><span>${sample.prompt}</span>${copyButton(esc(sample.prompt), "复制需求")}</div></div>
+        <p>已经知道要用哪个技能时，在 Claude Code 里输入它的命令，后面写需求。</p>
+        <div class="prompt-box"><b>指定技能</b><div><span>${named}</span>${copyButton(esc(named), "复制完整指令")}</div></div>
+      </section>
+      <section class="faq">
+        <h2>常见问题</h2>
+        ${questions.map(([q, answer]) => `<details><summary>${q}</summary><p>${answer}</p></details>`).join("")}
+      </section>
+      <nav class="pager" aria-label="技能翻页"><a href="#routes"><span>其他</span><b>项目路线与工作流</b></a><a href="${items[0].href}"><span>下一个 →</span><b>${items[0].title}</b></a></nav>
     </article>`;
     connectFinder(view, rank, esc);
   }
@@ -305,37 +332,32 @@ const CommandGuide = (() => {
     const related = item.related.split(" ").map(name => byName.get(name));
     view.innerHTML = `<article class="capability">
       <header class="skill-intro">
-        <div class="crumb"><a href="#">技能</a><span>/</span>${item.group}</div>
+        <a class="cm-back" href="#">← 全部技能</a>
+        <p class="guide-count">技能 ${i + 1} / ${items.length} · ${item.group}</p>
         <h1>${item.title}${item.original ? ` <span lang="en">${item.original}</span>` : ""}</h1>
         <p>${item.purpose}</p>
+        <div class="cm-action"><code>${item.invoke}</code>${copyButton(item.invoke, "复制命令")}</div>
       </header>
-      <div class="skill-layout">
-        <div class="skill-content">
-          <section class="skill-when"><h2>什么时候用</h2><p>${item.when}</p></section>
-          <section class="skill-effect">
-            <h2>它改了什么</h2>
-            ${demo ? `<nav class="cm-demos" aria-label="查看对比">${item.demos.map(d =>
-              `<a href="${d.href}"${demo === d ? ' aria-current="page"' : ""}>${d.label}</a>`).join("")}</nav>
-              <div id="frontend"></div>` :
-            `<div class="written-example">
-              <div class="example-quote">${esc(item.requests[0][1])}</div>
-              <div class="cm-pair" aria-label="改动示例"><div><b>A · 改动前</b><p>${before}</p></div><div><b>B · 改动后</b><p>${after}</p></div></div>
-            </div>`}
-            <div class="why"><h3>为什么这样改</h3><p>${demo?.why || why}</p></div>
-          </section>
-          <section class="requests"><h2>可以这样说</h2>
-            ${item.requests.map(([id, query, basis]) =>
-              `<div class="cm-action" data-topic="${esc(id)}"><span><small>${levels.get(basis)}</small>${esc(query)}</span>
-              <button data-copy="${item.invoke} ${esc(query)}" aria-label="复制完整指令">复制指令</button>
-              <button data-copy="${esc(query)}" aria-label="仅复制需求">复制需求</button></div>`).join("")}
-          </section>
-        </div>
-        <aside class="skill-notes">
-          <section><h2>Claude Code 命令</h2><div class="cm-action"><code>${item.invoke}</code><button data-copy="${item.invoke}" aria-label="复制命令">${svg("copy",1.7)}</button></div></section>
-          <section><h2>搭配使用</h2>${related.map(other => `<a href="${other.href}"><b>${other.title}</b><span>${other.purpose}</span></a>`).join("")}</section>
-          <section class="sources"><h2>来源与说明</h2>${sources(item, demo)}</section>
-        </aside>
-      </div>
+      <section class="skill-effect">
+        <h2>它改了什么</h2>
+        ${demo ? `<nav class="cm-demos" aria-label="查看对比">${item.demos.map(d =>
+          `<a href="${d.href}"${demo === d ? ' aria-current="page"' : ""}>${d.label}</a>`).join("")}</nav>
+          <div id="frontend"></div>` :
+        `<div class="written-example">
+          <div class="example-quote">${esc(item.requests[0][1])}</div>
+          <div class="cm-pair" aria-label="改动示例"><div><b>A · 改动前</b><p>${before}</p></div><div><b>B · 改动后</b><p>${after}</p></div></div>
+        </div>`}
+        <div class="why"><h3>为什么这样改</h3><p>${demo?.why || why}</p></div>
+      </section>
+      <section class="skill-when"><h2>什么时候用</h2><p>${item.when}</p></section>
+      <section class="requests"><h2>可以这样说</h2>
+        ${item.requests.map(([id, query, basis]) =>
+          `<div class="cm-action" data-topic="${esc(id)}"><span><small>${levels.get(basis)}</small>${esc(query)}</span>
+          <button data-copy="${item.invoke} ${esc(query)}" aria-label="复制完整指令">复制指令</button>
+          <button data-copy="${esc(query)}" aria-label="仅复制需求">复制需求</button></div>`).join("")}
+      </section>
+      <section><h2>搭配使用</h2><div class="skill-rows">${cards(related)}</div></section>
+      <section class="sources"><h2>来源与说明</h2><div>${sources(item, demo)}</div></section>
       <nav class="pager" aria-label="技能翻页">${entryLink(items[i-1], "← 上一个")}${entryLink(items[i+1], "下一个 →")}</nav>
     </article>`;
     if (demo) Frontend.show(view.querySelector("#frontend"), demo, esc);

@@ -783,6 +783,55 @@ test("inset geometry, reversible copy, dialog controls and drawer filters work i
   ]);
 });
 
+test("the home is a catalog and a skill page leads with its position and command", async (t) => {
+  const page = await openGuide(t, 390);
+  if (!page) return;
+  const built = commands.filter((c) => c.status !== "planned").map((c) => "/design-pipeline:" + c.name);
+  const home = await page.evaluate(() => ({
+    count: document.querySelector(".guide-count").textContent,
+    install: document.querySelector(".install pre").textContent,
+    copied: document.querySelector(".ab-install").dataset.copy,
+    cards: Array.from(document.querySelectorAll(".skill-rows code"), (code) => code.textContent),
+    lefts: Array.from(document.querySelectorAll(".skill-rows a"), (a) => a.getBoundingClientRect().left).slice(0, 2),
+    usage: Array.from(document.querySelectorAll(".usage button"), (button) => button.dataset.copy),
+    questions: document.querySelectorAll(".faq details").length,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  }));
+  assert.equal(home.count, built.length + " 个技能");
+  assert.equal(home.install, home.copied);
+  assert.deepEqual([...home.cards].sort(), [...built].sort());
+  assert.equal(home.lefts[0], home.lefts[1]);
+  assert.equal(home.overflow, false);
+  const [described, named] = home.usage;
+  const routed = routeCommand({ catalog: loadCommandCatalog(), query: named });
+  assert.equal(named, routed.invoke + " " + described);
+  assert.equal(home.questions, 5);
+  await page.click(".faq summary");
+  assert.equal(await page.$eval(".faq details", (details) => details.open), true);
+  await page.click(".guide-home .pager a:last-child");
+  await page.waitForSelector(".capability");
+  const order = await page.evaluate(() => {
+    const parts = [".cm-back", ".guide-count", "h1", ".skill-intro .cm-action", ".skill-effect", ".skill-when", ".requests", ".capability .skill-rows", ".sources", ".capability .pager"];
+    const nodes = parts.map((selector) => document.querySelector(selector));
+    return {
+      missing: parts.filter((_, i) => !nodes[i]),
+      ordered: nodes.every((node, i) => !i || nodes[i - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING),
+      position: document.querySelector(".guide-count").textContent,
+      columns: new Set(Array.from(document.querySelectorAll(".capability > *"), (node) => node.getBoundingClientRect().left)).size,
+    };
+  });
+  assert.deepEqual(order.missing, []);
+  assert.ok(order.ordered);
+  assert.match(order.position, new RegExp("^技能 1 / " + built.length + " · "));
+  assert.equal(order.columns, 1);
+  await page.setViewport({ width: 1280, height: 844 });
+  assert.equal(await page.$eval(".capability", (el) => new Set(Array.from(el.children, (node) => node.getBoundingClientRect().left)).size), 1);
+  await page.click(".cm-back");
+  await page.waitForSelector(".guide-home");
+  const lefts = await page.$$eval(".skill-rows a", (links) => links.slice(0, 2).map((a) => a.getBoundingClientRect().left));
+  assert.ok(lefts[1] > lefts[0]);
+});
+
 test("the guide exposes every installed command, request and linked demo through the same search", async (t) => {
   const page = await openGuide(t);
   if (!page) return;
