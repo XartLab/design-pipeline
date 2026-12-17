@@ -44,13 +44,17 @@ nearest on-scale value where there is one, and the fix.
 }
 ```
 
-Scales are a preset from `references/scales.json` (px presets only) or a list of px values; the
+`tokens` lists token files or folders (a theme folder that maps semantic tokens to primitives counts as one). Scales are a preset from `references/scales.json` (px presets only) or a list of px values; the
 on-scale test and the nearest value come from `tools/scale-model` (`onScale`, `snap`). Two-layer tokens:
 primitives hold raw values with no meaning and live only in the token files; semantic tokens name a role
 (`--content-tertiary`) and point at a primitive per theme. Components use only the semantic ones.
 
+## Suppressing a finding
+
+When the scan is wrong, say why on the line: `{/* design-lint-disable-next-line lint.component-limit -- approve and retry are in exclusive branches */}`, or `design-lint-disable-line <rule> -- <reason>` on the same line. A suppression without a reason after ` -- ` is ignored.
+
 ## Limits
 
 It scans text, not an AST: a limit counts opening tags in one file, not in one rendered view; colours
-built at run time and values from props are not seen. Named CSS colours (`red`, `white`) are not
+built at run time (a template string with `${…}`) and values from props are not seen. Named CSS colours (`red`, `white`) are not
 flagged. Test, spec and story files, `node_modules`, build output and minified files are skipped.

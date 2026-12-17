@@ -8,3 +8,17 @@ export function Bad() {
     </section>
   );
 }
+export function Exclusive({ waiting }) {
+  return waiting ? (
+    <Button variant="primary">Approve</Button>
+  ) : (
+    // design-lint-disable-next-line lint.component-limit -- approve and retry never render together
+    <Button variant="primary">Retry</Button>
+  );
+}
+export function NoReason() {
+  // design-lint-disable-next-line lint.raw-color
+  const c = "#abcdef";
+  const tone = (h) => `hsl(${h}, 50%, 50%)`;
+  return c + tone(1);
+}

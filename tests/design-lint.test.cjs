@@ -39,9 +39,9 @@ test("TSX: style objects, Tailwind arbitrary values, a second primary button thr
     assert.ok(found.includes(expected), `${expected} in ${JSON.stringify(found)}`);
   }
   const limit = out.findings.filter((f) => f.rule === "lint.component-limit");
-  assert.equal(limit.length, 1);
-  assert.equal(limit[0].line, 6);
-  assert.match(limit[0].message, /appears 2 times in this file; at most 1/);
+  assert.equal(limit.length, 2, "Btn on line 6, and Approve on 13 (the Retry branch is suppressed with a reason)");
+  assert.deepEqual(limit.map((f) => f.line), [6, 13]);
+  assert.match(limit[0].message, /appears 4 times in this file; at most 1/);
   assert.deepEqual(out.findings.filter((f) => f.rule === "lint.raw-element").map((f) => `${f.file}:${f.line}`), ["src/Bad.tsx:7"], "a bare <button> outside the Button component's own source");
   const scale = out.findings.find((f) => f.value === "padding: 13px" && f.file === "src/bad.css");
   assert.equal(scale.nearest, 12, "the nearest value on the grid-4 scale");
@@ -70,6 +70,12 @@ test("the CLI exits 2 with findings, 0 when clean, 1 for a bad config, and expla
   assert.equal(told.component, "Button");
   assert.match(told.whenNotToUse, /Link/);
   assert.deepEqual(explain({ root: project }, "Button").limits, [{ where: 'variant="primary"', maxPerFile: 1 }]);
+});
+
+test("a suppression needs a reason; colours built at run time are not literals", () => {
+  const out = lint({ root: project });
+  assert.ok(out.findings.some((f) => f.value === "#abcdef"), "no reason after --, so the suppression is ignored");
+  assert.equal(out.findings.some((f) => f.value.startsWith("hsl(${")), false);
 });
 
 test("comments are blanked without moving lines or columns, and URLs in code keep their slashes", () => {

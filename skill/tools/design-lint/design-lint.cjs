@@ -78,7 +78,7 @@ function loadConfig(root, file) {
   const known = ["tokens", "scales", "primitive", "components", "ignore"];
   for (const key of Object.keys(config)) if (!known.includes(key)) fail(`unknown config key ${key}; known: ${known.join(", ")}`);
   const tokens = (config.tokens || []).map((t) => path.resolve(root, t));
-  for (const t of tokens) if (!fs.existsSync(t)) fail(`token file not found: ${t}`);
+  for (const t of tokens) if (!fs.existsSync(t)) fail(`token file or folder not found: ${t}`);
   const scales = {};
   for (const [name, spec] of Object.entries(config.scales || {})) {
     if (!["spacing", "radius", "fontSize"].includes(name)) fail(`unknown scale ${name}; known: spacing, radius, fontSize`);
@@ -101,7 +101,7 @@ function loadConfig(root, file) {
     components[name] = { names: [name, ...(meta.aliases || [])], limits, replaces, home, whenToUse: meta.whenToUse || null, whenNotToUse: meta.whenNotToUse || null, aliases: meta.aliases || [] };
   }
   const ignore = (config.ignore || []).map((glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*")}$`));
-  return { where, tokens: new Set(tokens), scales, primitive, components, ignore };
+  return { where, tokens, scales, primitive, components, ignore };
 }
 
 function* walk(dir, root, ignore) {
@@ -131,11 +131,28 @@ function checkValue(kind, value, push) {
   }
 }
 
+// `design-lint-disable-next-line <rule> -- <reason>` (or `-line` on the same line) drops that rule there.
+// The reason is required, so a suppression says why the scan is wrong, for example two primary buttons
+// in branches that never render together.
+function suppressions(raw) {
+  const out = new Map();
+  const lines = raw.split("\n");
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(/design-lint-disable(-next)?-line\s+([\w.,\s-]+?)\s+--\s+\S/g)) {
+      const target = m[1] ? i + 2 : i + 1;
+      for (const rule of m[2].split(/[\s,]+/).filter(Boolean)) out.set(`${target} ${rule}`, true);
+    }
+  });
+  return out;
+}
+
 function lintFile(file, rel, config, findings) {
   const raw = fs.readFileSync(file, "utf8");
+  const quiet = suppressions(raw);
+  const before = findings.length;
   const kind = /\.(css|scss|less)$/.test(file) ? "css" : "code";
   const text = stripComments(raw, kind);
-  const isToken = config.tokens.has(file);
+  const isToken = config.tokens.some((t) => file === t || file.startsWith(t + path.sep));
   const add = (rule, index, value, message, nearest) => findings.push({ rule, file: rel, ...lineAt(text, index), value, message, ...(nearest !== undefined ? { nearest } : {}), fix: FIX[rule] });
   const kinds = [
     { name: "spacing", test: SPACING, scale: config.scales.spacing },
@@ -148,7 +165,7 @@ function lintFile(file, rel, config, findings) {
     const regions = kind === "css" ? [{ start: 0, body: text }] : [...text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => ({ start: m.index + 1, body: m[2] }));
     for (const { start, body } of regions) {
       const declarations = kind === "css" ? body.replace(/^\s*--[\w-]+\s*:[^;]*;/gm, (m) => m.replace(/[^\n]/g, " ")) : body;
-      for (const m of declarations.matchAll(COLOR_FN)) if (!/var\(/.test(m[0])) add("lint.raw-color", start + m.index, m[0], `literal colour ${m[0]}`);
+      for (const m of declarations.matchAll(COLOR_FN)) if (!/var\(|\$\{/.test(m[0])) add("lint.raw-color", start + m.index, m[0], `literal colour ${m[0]}`);
       for (const m of declarations.matchAll(HEX)) {
         if (kind === "code" && !(body.trim() === m[0] || /(?:\[|:\s*|\s)$/.test(body.slice(0, m.index)) || /^[;\s\]]/.test(body.slice(m.index + m[0].length) || " "))) continue;
         if (kind === "css" && !/:[^;{}]*$/.test(declarations.slice(0, m.index))) continue;
@@ -156,7 +173,13 @@ function lintFile(file, rel, config, findings) {
       }
     }
     if (config.primitive) {
-      for (const m of text.matchAll(/var\(\s*(--[\w-]+)/g)) if (config.primitive.test(m[1])) add("lint.primitive-token", m.index, m[1], `primitive token ${m[1]} used outside the token files`);
+      // A custom property defined from a primitive (`--card-bg: var(--gray-100)`) is a mapping, not a use.
+      for (const m of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!config.primitive.test(m[1])) continue;
+        const statement = text.slice(Math.max(text.lastIndexOf(";", m.index), text.lastIndexOf("{", m.index), text.lastIndexOf("\n", m.index - 1) - 200) + 1, m.index);
+        if (/(?:^|[\s{;'"])--[\w-]+['"]?\s*:[^;{}]*$/.test(statement)) continue;
+        add("lint.primitive-token", m.index, m[1], `primitive token ${m[1]} used outside the token files`);
+      }
     }
   }
 
@@ -226,6 +249,10 @@ function lintFile(file, rel, config, findings) {
         }
       }
     }
+  }
+  if (quiet.size) {
+    const kept = findings.splice(before).filter((f) => !quiet.has(`${f.line} ${f.rule}`));
+    findings.push(...kept);
   }
 }
 
