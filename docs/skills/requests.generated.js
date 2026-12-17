@@ -1,5 +1,7 @@
-// Generated from command-routes.json by scripts/build-commands.cjs.
+// Generated from commands.json and command-routes.json by scripts/build-commands.cjs.
 const OriginalSkills = "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/";
+const InterfaceSkills = "https://github.com/jakubkrehel/skills/blob/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/";
+const InterfaceOriginals = {"motion":["better-motion"],"break":["break"],"review":["better-interface"],"type":["better-typography"],"color":["better-colors"],"surfaces":["better-ui"],"touch":["better-accessibility"],"prototype":["variant"],"copy":["better-writing"],"states":["state-machine"],"from-design":["build-design"],"layout":["better-layout"],"review-change":["interface-review"],"viewports":["viewport-audit"],"explain":["explain-interface"]};
 const CommandRequests = {
   "directions": [
     [
@@ -41,6 +43,11 @@ const CommandRequests = {
       "这个图标要加动画吗",
       "public",
       "1-should-this-animate-at-all"
+    ],
+    [
+      "better-motion",
+      "图标切换的时长和缩放该取什么值",
+      "bundled"
     ]
   ],
   "template": [
@@ -56,6 +63,11 @@ const CommandRequests = {
       "超长地址会把表格撑爆吗",
       "public",
       "phase-2--build-the-worst-case"
+    ],
+    [
+      "break",
+      "把组件会遇到的每种场景都摆到一页上",
+      "bundled"
     ]
   ],
   "measure": [
@@ -80,6 +92,11 @@ const CommandRequests = {
       "first-read",
       "报价图的网格抢眼，实时线反而看不见",
       "local"
+    ],
+    [
+      "better-interface",
+      "把整个界面按各个方面过一遍并排出优先级",
+      "bundled"
     ]
   ],
   "repair": [
@@ -224,6 +241,11 @@ const CommandRequests = {
       "decimal-alignment",
       "报价的小数点没有对齐",
       "local"
+    ],
+    [
+      "better-typography",
+      "检查正文的换行和标点，还有数字用的字体特性",
+      "bundled"
     ]
   ],
   "color": [
@@ -236,6 +258,11 @@ const CommandRequests = {
       "disabled-state",
       "按钮禁用和启用时看不出区别",
       "local"
+    ],
+    [
+      "better-colors",
+      "生成一套语义色板并给 token 命名",
+      "bundled"
     ]
   ],
   "surfaces": [
@@ -243,6 +270,11 @@ const CommandRequests = {
       "surfaces",
       "弹窗和背景糊在一起",
       "inferred"
+    ],
+    [
+      "better-ui",
+      "嵌套圆角和图标的光学对齐取什么值",
+      "bundled"
     ]
   ],
   "components": [
@@ -344,6 +376,11 @@ const CommandRequests = {
       "neighbor-targets",
       "两个相邻操作很容易误触",
       "local"
+    ],
+    [
+      "better-accessibility",
+      "按 WCAG 检查读屏播报和可访问名称",
+      "bundled"
     ]
   ],
   "mobile": [
@@ -395,6 +432,11 @@ const CommandRequests = {
       "想并排比较两版菜单",
       "public",
       "phase-4--build-the-picker-harness"
+    ],
+    [
+      "variant",
+      "给这个筛选栏做三个变体让我挑",
+      "bundled"
     ]
   ],
   "copy": [
@@ -402,6 +444,11 @@ const CommandRequests = {
       "unslop-writing",
       "确认删除的按钮文字能再直白一点吗",
       "inferred"
+    ],
+    [
+      "better-writing",
+      "把空状态文案写清下一步怎么做",
+      "bundled"
     ]
   ],
   "ship-check": [
@@ -452,6 +499,48 @@ const CommandRequests = {
       "修一下 SwiftUI 列表的状态更新",
       "public",
       "6-concurrency-in-swiftui"
+    ]
+  ],
+  "states": [
+    [
+      "state-machine",
+      "把这张卡片的每个状态都渲染到一页上",
+      "bundled"
+    ]
+  ],
+  "from-design": [
+    [
+      "build-design",
+      "按这张设计稿把定价页做出来",
+      "bundled"
+    ]
+  ],
+  "layout": [
+    [
+      "better-layout",
+      "把设置页里相关的字段分组并排整齐",
+      "bundled"
+    ]
+  ],
+  "review-change": [
+    [
+      "interface-review",
+      "审查这个分支有没有引入界面问题",
+      "bundled"
+    ]
+  ],
+  "viewports": [
+    [
+      "viewport-audit",
+      "把每个页面在各个宽度下都检查一遍",
+      "bundled"
+    ]
+  ],
+  "explain": [
+    [
+      "explain-interface",
+      "这个网站的渐变背景是怎么做出来的",
+      "bundled"
     ]
   ]
 };
