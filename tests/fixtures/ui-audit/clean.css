@@ -100,3 +100,7 @@ th, td { padding: 8px; border-bottom: 1px solid #d4d4d8; font-size: 14px; text-a
 .scroll-arrow { position: absolute; top: 0; bottom: 0; width: 32px; }
 .scroll-arrow.prev { left: 0; }
 .scroll-arrow.next { right: 0; }
+
+/* audit.skeleton-match (declared .feed): the loading skeleton keeps the loaded text's box and only hides its ink. */
+.feed { margin: 0; }
+.feed.is-loading { color: transparent; background: #e4e4e7; }

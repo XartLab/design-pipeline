@@ -12,6 +12,7 @@ const { fail } = require("./contract-utils.cjs");
 const { resolvePuppeteer } = require("./film-capture-core.cjs");
 const { browserIdentity, resolveBrowser } = require("./browser-locate.cjs");
 const { CONTROL_SELECTOR, REDUCED_MOTION_SETTLE_MS, STATE_PSEUDO_CLASSES, auditOptions, auditPage, auditPass, combineStateChecks } = require("./interaction-audit.cjs");
+const { recordKeyboardWalk } = require("./interaction/keyboard-walk.cjs");
 const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction/layout-shift.cjs");
 const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction/stress.cjs");
 const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction/scroll.cjs");
@@ -347,6 +348,7 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       const result = await page.evaluate(auditPage, options, auditPass("audit", { reducedMotion: reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
       assertLocalTarget();
       if (!result.contractErrors.length) result.checks["audit.state-contrast"] = await recordStates(page, options, assertLocalTarget);
+      if (!result.contractErrors.length && options.declare.keyboard) result.checks["audit.keyboard-walk"] = await recordKeyboardWalk(page, options.declare.keyboard, assertLocalTarget);
       // The stress pass runs last on this load: it rewrites the page's text in place, and the next
       // viewport starts from a fresh navigation.
       const reducedMotion = reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations };
