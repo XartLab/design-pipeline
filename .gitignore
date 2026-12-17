@@ -27,6 +27,10 @@ NUL
 !/.gitignore
 !/.github/
 !/.claude-plugin/
+# Owner taste rules travel with the project (change taste-rules); the rest of .design-pipeline/ stays local.
+!/.design-pipeline/
+/.design-pipeline/*
+!/.design-pipeline/taste/
 
 # Local agent installations and generated planning output are not product source.
 # Keep the reviewed official GEPA skill's inert original paths in its source bundle.

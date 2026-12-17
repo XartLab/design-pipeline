@@ -21,6 +21,4 @@ Steps:
 4. Springs: give each motion token a damping ratio and compute its overshoot with `overshoot(zeta)` from `tools/room-model/room-model.cjs` (0.8 gives 1.5%); bounce only where a gesture carries momentum.
 5. Report the measured findings with fixes first, then the judged principles (1:1 tracking, velocity hand-off, rubber banding, hierarchy) with the change each needs. Copy no Apple chrome unless the brief asks for an Apple-native look.
 
-Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command apple [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
-
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

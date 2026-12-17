@@ -30,21 +30,54 @@
 
 ### Requirement: Judged steps apply taste rules before asking the owner
 
-Every generated judged or computed+judged command SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
+Every generated judged or computed+judged command whose stage is make, stress or review SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
 
 #### Scenario: A covered item
 
 - **WHEN** a review finds a solid border on a Card and a matching rule prefers a shadow
 - **THEN** the report SHALL list the item as decided by that rule id and SHALL NOT ask the owner about it
 
+#### Scenario: A think command
+
+- **WHEN** `name-it`, `eng-words` or `spark` is generated
+- **THEN** it SHALL NOT carry the step
+
 ### Requirement: Taste rules stay editable and deletable by the owner
 
-`taste delete` SHALL remove a rule and keep it out until verdicts recorded after the deletion support it, or remove a verdict and every rule it leaves without support; a rule edited by hand SHALL be kept and marked edited, and a broken store SHALL fail closed without being reset.
+`taste delete` SHALL remove a rule and keep it out until verdicts recorded after the deletion support it, or remove a verdict and every rule it leaves without support; a rule edited by hand SHALL be kept, returned as edited, and listed by `taste check` with its diff against the last validated words; a broken store SHALL fail closed without being reset.
 
 #### Scenario: A deleted rule proposed again
 
 - **WHEN** the agent proposes a deleted rule citing only verdicts older than the deletion
 - **THEN** it SHALL be refused
+
+#### Scenario: An owner edit
+
+- **WHEN** the owner rewrites a rule's `because` in `rules.json`
+- **THEN** `taste check` SHALL list the rule with the old and new `because`, and `taste match` SHALL return it with `edited: true`
+
+### Requirement: Taste rules travel with the project and reach DESIGN.md
+
+Every rules write SHALL rewrite only the marked taste block under `## Do's and Don'ts` in the project `DESIGN.md`, creating the section after the official sections when missing and reporting a skip when there is no `DESIGN.md`; it SHALL report when the project's `.gitignore` hides `.design-pipeline/taste/`, with the lines that share it.
+
+#### Scenario: Content outside the block
+
+- **WHEN** a rule is added to a project whose `DESIGN.md` has its own Do's and Don'ts lines
+- **THEN** those lines SHALL be unchanged and the block SHALL follow them
+
+#### Scenario: Ignored folder
+
+- **WHEN** the project's `.gitignore` has `.design-pipeline/`
+- **THEN** `taste check` SHALL report `ignored` with `!.design-pipeline/`, `.design-pipeline/*` and `!.design-pipeline/taste/`
+
+### Requirement: Workflow decisions feed the taste store
+
+An owner record through `decide` SHALL also record taste verdicts with source `decide`: the verdict with its answer, each anti-goal and `--taste` statement as stated, and a `--scope project` answer as stated; a taste store failure SHALL be returned and SHALL NOT block the decision.
+
+#### Scenario: Playback with an anti-goal
+
+- **WHEN** the owner accepts the web playback with one anti-goal
+- **THEN** two verdicts SHALL be recorded: the accept, and a stated reject holding the anti-goal
 
 ### Requirement: Judged reviews can be merged from blind reviewers
 

@@ -23,10 +23,41 @@ time, so recording the same verdict twice returns the first.
 when: { command?, component?, tags? }, prefer, over, because, quote, cites[], count, lastAt, createdAt,
 digest }], deleted: [{ id, at }] }`. The id hashes `when`, `prefer` and `over`, so the same rule
 proposed again merges its cites. `count` and `lastAt` are derived from the cites on every load.
-`digest` hashes the words; a rule whose words no longer match it was edited by hand and is marked
-`edited`.
+`validated` keeps the words (`when`, `prefer`, `over`, `because`, `quote`) as the CLI last validated
+them; a rule whose words differ was edited by hand, is marked `edited`, and `taste check` lists the
+diff field by field.
 
 `.design-pipeline/taste/TASTE.md` is rendered from `rules.json` on every write.
+
+## Travelling with the project
+
+`.design-pipeline/` is ignored by default, but the taste folder is meant to be committed: verdict
+reasons are redacted, and rules lost on a fresh clone would send the owner the same questions again.
+The repository's `.gitignore` re-includes `/.design-pipeline/taste/`. For a project, each write and
+`taste check` run `git check-ignore` on `rules.json` and report `sharing: ignored` with the three lines
+to append (`!.design-pipeline/`, `.design-pipeline/*`, `!.design-pipeline/taste/`); the CLI does not
+edit a project's `.gitignore`.
+
+Each write also renders the rules into the project `DESIGN.md` between `taste-rules:start` and
+`taste-rules:end` markers under `## Do's and Don'ts` (Google DESIGN.md's last official section), as a
+`### Owner taste rules` list. Only the marked block is rewritten. A missing section is inserted before
+Product Context or Source Decisions, else at the end; with no `DESIGN.md` the step is skipped and the
+result says so. `rules.json` stays the source of truth.
+
+## Workflow decisions
+
+After `decide` writes the state, an owner record also goes to the taste store with source `decide`:
+the verdict with its answer (a reject without words is skipped), each anti-goal as a stated reject, each
+`--taste` statement as stated, and a `--scope project` answer as stated. Context: the deliverable as
+command, the stage as tag, `section <id>` as component for a section review. The workflow's own
+`state.rules` are unchanged. A failure in the taste store is returned as `taste.error` and never undoes
+or blocks the decision.
+
+## Which commands carry the step
+
+`build-commands.cjs` adds the Owner taste step to commands whose `kind` is not `computed` and whose
+`stage` is `make`, `stress` or `review`: those judge a surface. `think` and `finish` commands judge
+words, concepts or the session.
 
 ## Distill is the agent's
 

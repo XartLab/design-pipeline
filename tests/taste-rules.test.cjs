@@ -156,8 +156,10 @@ test("validation: a hand edit is kept and marked, a broken cite or file fails cl
   const stored = JSON.parse(fs.readFileSync(file, "utf8"));
   stored.rules[0].because = "the owner rewrote this";
   fs.writeFileSync(file, JSON.stringify(stored));
-  assert.deepEqual(taste.checkStore(root).edited, [stored.rules[0].id]);
-  assert.equal(taste.matchRules(root, { command: "review", component: "Card", tags: "elevation" }).rules[0].edited, true);
+  assert.deepEqual(taste.checkStore(root).edited, [{ id: stored.rules[0].id, diff: [{ field: "because", validated: "a border makes a raised card look flat and heavy", now: "the owner rewrote this" }] }]);
+  const applied = taste.matchRules(root, { command: "review", component: "Card", tags: "elevation" });
+  assert.equal(applied.rules[0].edited, true);
+  assert.match(applied.instruction, /owner-edited rule/);
   stored.rules[1].cites = ["tv-0000000000aa"];
   fs.writeFileSync(file, JSON.stringify(stored));
   assert.throws(() => taste.checkStore(root), (error) => error.code === "TASTE_INVALID" && /do not exist: tv-0000000000aa/.test(error.message));
@@ -182,4 +184,56 @@ test("the CLI records, distills, matches and deletes; a refused proposal exits 2
   assert.equal(JSON.parse(verdict.stdout).verdict.finding, "c-1");
   assert.equal(run("check").status, 0);
   assert.equal(JSON.parse(run("delete", "--id", matched.rules[0].id).stdout).status, "deleted");
+});
+
+const designWith = (body) => `---\nname: Demo\n---\n\n# Demo\n\n## Overview\n\nA demo.\n\n${body}`;
+
+test("rules land in DESIGN.md's Do's and Don'ts between markers, and nothing else changes", (t) => {
+  const root = project(t);
+  const original = designWith("## Do's and Don'ts\n\n- Do keep it calm.\n\n## Product Context\n\nTraders.\n");
+  fs.writeFileSync(path.join(root, "DESIGN.md"), original);
+  const result = taste.applyProposals(root, proposals(), { at });
+  assert.equal(result.design.status, "updated");
+  const text = fs.readFileSync(path.join(root, "DESIGN.md"), "utf8");
+  const block = text.slice(text.indexOf(taste.DESIGN_START), text.indexOf(taste.DESIGN_END) + taste.DESIGN_END.length);
+  assert.ok(block.includes(result.added[0].id) && block.includes(result.added[1].id));
+  assert.equal(text.replace(`${block}\n\n`, ""), original);
+  assert.ok(text.indexOf(taste.DESIGN_END) < text.indexOf("## Product Context"));
+  taste.deleteEntry(root, result.added[0].id, { at });
+  const after = fs.readFileSync(path.join(root, "DESIGN.md"), "utf8");
+  assert.ok(!after.includes(result.added[0].id) && after.includes(result.added[1].id));
+  assert.equal(after.split(taste.DESIGN_START).length, 2, "one block, replaced in place");
+});
+
+test("a DESIGN.md without the section gets it before the local extensions; no DESIGN.md is skipped and said", (t) => {
+  const root = project(t);
+  fs.writeFileSync(path.join(root, "DESIGN.md"), designWith("## Components\n\nButtons.\n\n## Source Decisions\n\nNone.\n"));
+  taste.applyProposals(root, proposals(), { at });
+  const text = fs.readFileSync(path.join(root, "DESIGN.md"), "utf8");
+  assert.ok(text.indexOf("## Components") < text.indexOf("## Do's and Don'ts") && text.indexOf(taste.DESIGN_END) < text.indexOf("## Source Decisions"));
+  const bare = project(t);
+  const result = taste.applyProposals(bare, proposals(), { at });
+  assert.equal(result.design.status, "skipped");
+  assert.match(result.design.reason, /no DESIGN.md/);
+  assert.equal(fs.existsSync(path.join(bare, "DESIGN.md")), false);
+});
+
+test("a .gitignore that hides the taste folder is reported with the lines that share it", (t) => {
+  const root = project(t);
+  if (spawnSync("git", ["init", "-q", root]).status !== 0) return t.skip("git unavailable");
+  fs.writeFileSync(path.join(root, ".gitignore"), ".design-pipeline/\n");
+  assert.equal(taste.checkStore(root).sharing.status, "ignored");
+  assert.deepEqual(taste.checkStore(root).sharing.lines, taste.SHARE_LINES);
+  fs.appendFileSync(path.join(root, ".gitignore"), `${taste.SHARE_LINES.join("\n")}\n`);
+  assert.equal(taste.checkStore(root).sharing.status, "shared");
+});
+
+test("only commands that make, stress or review a surface carry the Owner taste step", () => {
+  const { commands } = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "commands", "commands.json"), "utf8"));
+  const { TASTE_STAGES } = require("../scripts/build-commands.cjs");
+  for (const c of commands.filter((item) => item.status !== "planned")) {
+    const text = fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${c.name}.md`), "utf8");
+    assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_STAGES.has(c.stage), c.name);
+  }
+  for (const name of ["name-it", "eng-words", "spark", "learn", "measure"]) assert.ok(!fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${name}.md`), "utf8").includes("Owner taste:"), name);
 });

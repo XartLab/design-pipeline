@@ -22,6 +22,6 @@ Steps:
 5. Write the summary: what changed and why in plain words, then each measured result copied from a check output (CLS before and after from `verify shift`, interrupt failures from `verify interrupt`, audit counts from `verify interaction`). A claim with no measurement is left out or marked as the author's view.
 6. Hand over the folder and name what was not checked. The owner judges how it looks; nothing here claims Visual Acceptance.
 
-Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command package [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command package [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

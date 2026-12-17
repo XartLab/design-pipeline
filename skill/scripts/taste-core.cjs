@@ -6,6 +6,7 @@
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
+const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { fail, isObject, nonEmpty, sha256 } = require("./contract-utils.cjs");
 const { redactText } = require("./record-feedback.cjs");
@@ -15,7 +16,11 @@ const VERDICTS_SCHEMA = "design-pipeline.taste-verdicts.v1";
 const RULES_SCHEMA = "design-pipeline.taste-rules.v1";
 const PROPOSALS_SCHEMA = "design-pipeline.taste-proposals.v1";
 const VERDICTS = ["accept", "reject"];
-const SOURCES = ["owner", "critique"];
+const SOURCES = ["owner", "critique", "decide"];
+const WORDS = ["when", "prefer", "over", "because", "quote"];
+const DESIGN_START = "<!-- taste-rules:start (generated from .design-pipeline/taste/rules.json; edit there) -->";
+const DESIGN_END = "<!-- taste-rules:end -->";
+const SHARE_LINES = ["!.design-pipeline/", ".design-pipeline/*", "!.design-pipeline/taste/"];
 const DIMENSIONS = ["command", "component", "tags"];
 const VERDICT_ID = /^tv-[a-f0-9]{12}$/;
 const RULE_ID = /^tr-[a-f0-9]{12}$/;
@@ -104,7 +109,7 @@ function validateVerdict(verdict, label) {
   if (verdict.verdict === "reject" && !nonEmpty(verdict.reason)) problems.push(`${label} is a reject without the owner's reason`);
   if (Number.isNaN(new Date(verdict.at).getTime())) problems.push(`${label} at must be a date-time`);
   if (!isObject(verdict.context) || !nonEmpty(verdict.context.command) || !Array.isArray(verdict.context.tags)) problems.push(`${label} context needs command and tags`);
-  if (verdict.source !== undefined && !SOURCES.includes(verdict.source)) problems.push(`${label} source must be owner or critique`);
+  if (verdict.source !== undefined && !SOURCES.includes(verdict.source)) problems.push(`${label} source must be ${SOURCES.join(", ")}`);
   if (verdict.artifact !== undefined && (!isObject(verdict.artifact) || !nonEmpty(verdict.artifact.path) || !/^[a-f0-9]{64}$/.test(verdict.artifact.sha256 || ""))) problems.push(`${label} artifact needs path and sha256`);
   if (verdict.measured !== undefined && !isObject(verdict.measured)) problems.push(`${label} measured must be an object`);
   return problems;
@@ -128,7 +133,7 @@ function recordVerdict(project, options) {
   const reason = redact(options.reason);
   if (verdict === "reject" && !reason) fail("taste", "a reject needs --reason in the owner's words; a rule is never written without the owner's why", { code: "OPTION_REQUIRED" });
   const source = options.source ? squash(options.source) : "owner";
-  if (!SOURCES.includes(source)) fail("taste", "--source must be owner or critique");
+  if (!SOURCES.includes(source)) fail("taste", `--source must be ${SOURCES.join(", ")}`);
   const record = {
     at: now(options.at),
     verdict,
@@ -166,7 +171,14 @@ function contextMatches(when, context) {
 }
 
 const ruleId = (rule) => `tr-${hash12({ when: rule.when, prefer: lower(rule.prefer), over: lower(rule.over) })}`;
-const ruleDigest = (rule) => hash12({ when: rule.when, prefer: rule.prefer, over: rule.over, because: rule.because, quote: rule.quote });
+const words = (rule) => Object.fromEntries(WORDS.map((key) => [key, rule[key]]));
+
+// What changed since the rule was last validated; empty when it was not edited by hand.
+function editDiff(rule) {
+  if (!isObject(rule.validated)) return WORDS.map((field) => ({ field, validated: null, now: rule[field] }));
+  const validated = { ...rule.validated, when: normalizeWhen(rule.validated.when) };
+  return WORDS.filter((field) => JSON.stringify(validated[field]) !== JSON.stringify(rule[field])).map((field) => ({ field, validated: validated[field], now: rule[field] }));
+}
 
 function supportProblems(rule, byId, label) {
   const problems = [];
@@ -212,14 +224,15 @@ function loadRules(project, verdicts = loadVerdicts(project)) {
     problems.push(...shape);
     if (shape.length) continue;
     rule.when = normalizeWhen(rule.when);
-    const edited = rule.digest !== ruleDigest(rule);
+    const diff = editDiff(rule);
+    const edited = diff.length > 0;
     if (edited) {
       const missing = rule.cites.filter((id) => !byId.has(id));
       if (missing.length) problems.push(`${label} cites verdicts that do not exist: ${missing.join(", ")}`);
     } else {
       problems.push(...supportProblems(rule, byId, label));
     }
-    Object.assign(rule, derive(rule, byId), edited ? { edited: true } : {});
+    Object.assign(rule, derive(rule, byId), edited ? { edited: true, diff } : {});
   }
   if (problems.length) fail("taste", `${files(project).rules}: ${problems.join("; ")}. Fix: delete the rule (taste delete --id <rule>) or restore what it cites`, { code: "TASTE_INVALID", problems });
   return { store, byId };
@@ -261,13 +274,61 @@ function renderMarkdown(rules, verdictPath) {
 
 function saveRules(project, store) {
   const { rules: file, markdown, verdicts } = files(project);
-  const rules = store.rules.map(({ edited, ...rule }) => rule);
+  const rules = store.rules.map(({ edited, diff, ...rule }) => rule);
   atomicWrite(file, `${JSON.stringify({ schema: RULES_SCHEMA, rules, deleted: store.deleted }, null, 2)}\n`);
   atomicWrite(markdown, renderMarkdown(store.rules, path.relative(path.dirname(markdown), verdicts)));
+  return { design: writeDesign(project, store.rules), sharing: sharing(project) };
+}
+
+function designBlock(rules) {
+  const lines = [DESIGN_START, "", "### Owner taste rules", ""];
+  if (!rules.length) lines.push("No owner taste rules yet.");
+  for (const rule of rules) lines.push(`- ${ruleText(rule)}. Owner: "${rule.quote}" (${rule.id}; ${rule.count} verdict${rule.count === 1 ? "" : "s"}, last ${String(rule.lastAt).slice(0, 10)}${rule.edited ? "; owner-edited" : ""})`);
+  lines.push("", DESIGN_END);
+  return lines.join("\n");
+}
+
+// Only the marked block in DESIGN.md is ours; a missing section goes after the official ones, before the local extensions.
+function writeDesign(project, rules) {
+  const file = path.join(project, "DESIGN.md");
+  if (!fs.existsSync(file)) return { status: "skipped", reason: "no DESIGN.md in the project; the rules are in .design-pipeline/taste/TASTE.md" };
+  const text = fs.readFileSync(file, "utf8");
+  const block = designBlock(rules);
+  const start = text.indexOf(DESIGN_START);
+  const end = text.indexOf(DESIGN_END);
+  let next;
+  if (start >= 0 && end > start) next = text.slice(0, start) + block + text.slice(end + DESIGN_END.length);
+  else if (!rules.length) return { status: "unchanged", path: file };
+  else {
+    const lines = text.split("\n");
+    const heading = lines.findIndex((line) => /^## Do'?s and Don'?ts\s*$/i.test(line.trim()));
+    if (heading >= 0) {
+      let stop = lines.findIndex((line, index) => index > heading && /^## /.test(line));
+      if (stop < 0) stop = lines.length;
+      while (stop > heading + 1 && !lines[stop - 1].trim()) stop -= 1;
+      lines.splice(stop, 0, "", block);
+    } else {
+      let at = lines.findIndex((line) => /^## (Product Context|Source Decisions)\b/.test(line));
+      if (at < 0) at = lines.length;
+      lines.splice(at, 0, ...(at === lines.length && lines.at(-1) !== "" ? [""] : []), "## Do's and Don'ts", "", block, "");
+    }
+    next = lines.join("\n");
+  }
+  if (next === text) return { status: "unchanged", path: file };
+  atomicWrite(file, next);
+  return { status: "updated", path: file };
+}
+
+// The store should be committed so the rules travel with the project.
+function sharing(project) {
+  const probe = spawnSync("git", ["-C", project, "check-ignore", "-q", path.join(DIR, "rules.json")], { encoding: "utf8" });
+  if (probe.error || probe.status === 128) return { status: "unknown", reason: "not a git repository" };
+  if (probe.status !== 0) return { status: "shared" };
+  return { status: "ignored", fix: `.gitignore hides ${DIR.replaceAll("\\", "/")}/, so the rules do not travel with the project. Append these lines to .gitignore and commit the folder: ${SHARE_LINES.join(" ; ")}`, lines: SHARE_LINES };
 }
 
 function publicRule(rule, extra = {}) {
-  return { id: rule.id, text: ruleText(rule), when: rule.when, prefer: rule.prefer, over: rule.over, because: rule.because, quote: rule.quote, cites: rule.cites, count: rule.count, lastAt: rule.lastAt, ...(rule.edited ? { edited: true } : {}), ...extra };
+  return { id: rule.id, text: ruleText(rule), when: rule.when, prefer: rule.prefer, over: rule.over, because: rule.because, quote: rule.quote, cites: rule.cites, count: rule.count, lastAt: rule.lastAt, ...(rule.edited ? { edited: true, diff: rule.diff } : {}), ...extra };
 }
 
 function distillPacket(project) {
@@ -322,18 +383,17 @@ function applyProposals(project, proposals, options = {}) {
     const existing = store.rules.find((other) => other.id === id);
     if (existing) {
       existing.cites = uniqueSorted([...existing.cites, ...rule.cites]);
-      if (!existing.edited) existing.digest = ruleDigest(existing);
       Object.assign(existing, derive(existing, byId));
       merged.push(publicRule(existing));
       continue;
     }
-    const saved = { id, ...rule, createdAt: at, digest: ruleDigest(rule), ...derive(rule, byId) };
+    const saved = { id, ...rule, createdAt: at, validated: words(rule), ...derive(rule, byId) };
     if (gone) store.deleted = store.deleted.filter((item) => item.id !== id);
     store.rules.push(saved);
     added.push(publicRule(saved));
   }
-  if (added.length || merged.length) saveRules(project, store);
-  return { status: refused.length ? "partial" : "applied", added, merged, refused, path: files(project).rules, markdown: files(project).markdown };
+  const saved = added.length || merged.length ? saveRules(project, store) : {};
+  return { status: refused.length ? "partial" : "applied", added, merged, refused, path: files(project).rules, markdown: files(project).markdown, ...saved };
 }
 
 function matchRules(project, query = {}) {
@@ -361,7 +421,7 @@ function matchRules(project, query = {}) {
     status: rules.length ? "matched" : "none",
     context,
     rules,
-    instruction: "Apply each rule to the judged items it covers (a rule with pending applies only to items whose component or tags match) and report each such item as decided by its rule id. Hand the rest to the owner, and record each answer with `designer-pipeline taste verdict`.",
+    instruction: "Apply each rule to the judged items it covers (a rule with pending applies only to items whose component or tags match) and report each such item as decided by its rule id; for a rule with edited: true say \"owner-edited rule\". Hand the rest to the owner, and record each answer with `designer-pipeline taste verdict`.",
   };
 }
 
@@ -375,8 +435,7 @@ function deleteEntry(project, id, options = {}) {
     if (!rule) fail("taste", `no rule ${value}`, { code: "NOT_FOUND" });
     store.rules = store.rules.filter((item) => item.id !== value);
     store.deleted = [...store.deleted.filter((item) => item.id !== value), { id: value, at }];
-    saveRules(project, store);
-    return { status: "deleted", rule: publicRule(rule) };
+    return { status: "deleted", rule: publicRule(rule), ...saveRules(project, store) };
   }
   if (VERDICT_ID.test(value)) {
     const store = loadVerdicts(project);
@@ -388,7 +447,8 @@ function deleteEntry(project, id, options = {}) {
     rulesStore.deleted = Array.isArray(rulesStore.deleted) ? rulesStore.deleted : [];
     rulesStore.rules = rulesStore.rules.filter((rule) => {
       if (!rule.cites?.includes(value)) return true;
-      const edited = rule.digest !== ruleDigest({ ...rule, when: normalizeWhen(rule.when) });
+      rule.when = normalizeWhen(rule.when);
+      const edited = editDiff(rule).length > 0;
       rule.cites = rule.cites.filter((cite) => cite !== value);
       rule.when = normalizeWhen(rule.when);
       const keep = rule.cites.length > 0 && (edited || !supportProblems(rule, byId, rule.id).length);
@@ -397,8 +457,8 @@ function deleteEntry(project, id, options = {}) {
       return keep;
     });
     atomicWrite(files(project).verdicts, `${JSON.stringify(store, null, 2)}\n`);
-    if (fs.existsSync(files(project).rules)) saveRules(project, rulesStore);
-    return { status: "deleted", verdict: value, droppedRules: dropped };
+    const saved = fs.existsSync(files(project).rules) ? saveRules(project, rulesStore) : {};
+    return { status: "deleted", verdict: value, droppedRules: dropped, ...saved };
   }
   fail("taste", `--id ${JSON.stringify(id)} is neither a rule (tr-…) nor a verdict (tv-…)`, { code: "OPTION_REQUIRED" });
 }
@@ -406,7 +466,7 @@ function deleteEntry(project, id, options = {}) {
 function checkStore(project) {
   const verdicts = loadVerdicts(project);
   const { store } = loadRules(project, verdicts);
-  return { status: "passed", verdicts: verdicts.verdicts.length, rules: store.rules.length, edited: store.rules.filter((rule) => rule.edited).map((rule) => rule.id) };
+  return { status: "passed", verdicts: verdicts.verdicts.length, rules: store.rules.length, edited: store.rules.filter((rule) => rule.edited).map((rule) => ({ id: rule.id, diff: rule.diff })), sharing: sharing(project) };
 }
 
-module.exports = { DIR, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals, checkStore, contextMatches, deleteEntry, distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict, ruleText };
+module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals, checkStore, contextMatches, deleteEntry, distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict, ruleText };

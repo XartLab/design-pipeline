@@ -19,6 +19,4 @@ Steps:
 2. Answer with the term, its one-line meaning in the user's own words, the near-miss from the same group and how to tell them apart, and the Pipeline check column as written: a measured audit code or command, or judged.
 3. If no row fits, say so and give the nearest two terms with the difference; do not coin a term. For an animation effect use `name-it` instead. Close with one sentence the user can paste into a brief or ticket that uses the term.
 
-Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command eng-words [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
-
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

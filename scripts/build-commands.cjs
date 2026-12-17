@@ -14,11 +14,13 @@ const KIND = {
   "computed+judged": "Report measured checks and judgment separately; a passing check is not visual acceptance.",
 };
 
-// Judged items meet the owner's taste rules before the owner (OpenSpec change taste-rules).
+// Judged visual and interaction items meet the owner's taste rules before the owner (OpenSpec change
+// taste-rules): commands that make, stress or review a surface; think and finish commands judge no surface.
+const TASTE_STAGES = new Set(["make", "stress", "review"]);
 function tasteStep(c) {
-  if (c.kind === "computed") return [];
+  if (c.kind === "computed" || !TASTE_STAGES.has(c.stage)) return [];
   return ["Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command " + c.name + " [--component <name>] [--tag <tags>] --json`. " +
-    "Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
+    "Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
 }
 
 function procedure(c) {
@@ -170,4 +172,4 @@ if (require.main === module) {
   process.exitCode = problems.length ? 1 : 0;
 }
 
-module.exports = { build, render };
+module.exports = { TASTE_STAGES, build, render };

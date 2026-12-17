@@ -21,6 +21,4 @@ Steps:
 4. Mark each line as given by the owner, taken from a reference, or your inference. Do not invent users, numbers or competitors; a missing fact stays a question.
 5. Stop and let the owner correct it. Then point to the next command: `/design-pipeline:directions` for the look, or `/design-pipeline:build` for a component. Do not start a build.
 
-Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command product [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>`; hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
-
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

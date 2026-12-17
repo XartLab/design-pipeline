@@ -16,6 +16,21 @@ Store, per project, in `.design-pipeline/taste/`:
 - `rules.json`: the rules, each citing the verdicts it came from, with a count and the last date.
 - `TASTE.md`: the same rules for people, rewritten on every change.
 
+`rules.json` is the source of truth. On every change the rules are also written into the project's
+`DESIGN.md`, under `## Do's and Don'ts`, between the `taste-rules:start` and `taste-rules:end`
+markers; nothing outside the markers is touched. A missing section is created after the official
+sections, before Product Context and Source Decisions. Without a `DESIGN.md` this step is skipped and
+the result says so.
+
+The folder is meant to be committed, so the rules travel with the project. When the project's
+`.gitignore` hides it, the result's `sharing` says so with the lines to append:
+
+```gitignore
+!.design-pipeline/
+.design-pipeline/*
+!.design-pipeline/taste/
+```
+
 ## Verdicts
 
 Record each answer the owner gives on a judged item, accept or reject, right after they give it:
@@ -43,6 +58,11 @@ designer-pipeline taste verdict --project-root <project> --verdict reject \
 
 Reasons are redacted like feedback observations (paths, tokens). Recording the same verdict twice
 returns the first one.
+
+The workflow's `decide` records the owner's answers itself, with source `decide`: the verdict and
+answer, each anti-goal and each `--taste` statement as stated, and a `--scope project` "no" as stated.
+The command is the deliverable (`web`, `ui` ...), the tag is the stage, and a section review names the
+section as the component.
 
 ## Distill
 
@@ -103,6 +123,8 @@ Before handing a command's judged items to the owner:
 designer-pipeline taste match --project-root <project> --command <command> [--component <name>] [--tag a,b] --json
 ```
 
+Commands that make, stress or review a surface carry this step; think and finish commands do not.
+
 - Apply each returned rule to the items it covers. A rule with `pending` names what you still check
   per item (its component or its tags).
 - In the report, mark each item a rule decided as `decided by tr-… (n verdicts, last <date>)` and keep
@@ -119,7 +141,9 @@ No rules file means nothing is decided yet: every judged item goes to the owner.
 - `designer-pipeline taste delete --project-root <project> --id tr-…` removes a rule. It stays out
   until verdicts recorded after the deletion support it again.
 - `--id tv-…` removes a verdict and every rule it leaves without support.
-- The owner may edit a rule's words in `rules.json`. An edited rule is kept, marked `edited`, and
-  must still cite existing verdicts. Agents do not edit `rules.json` by hand.
+- The owner may edit a rule's words in `rules.json`. Each rule keeps the words last validated
+  (`validated`); an edited rule is kept, must still cite existing verdicts, and `taste check` lists it
+  with the diff against those words. `taste match` returns it with `edited: true`: say "owner-edited
+  rule" when you apply it. Agents do not edit `rules.json` by hand.
 - `designer-pipeline taste check --project-root <project>` validates both files. A broken file fails
   closed with the fix; it is never reset.
