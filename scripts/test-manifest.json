@@ -86,6 +86,7 @@
     "arknights-endfield-ui-kit.test.cjs",
     "atomic-age-kit.test.cjs",
     "crisis-command-ui-kit.test.cjs",
+    "monitor-taste-canvas.test.cjs",
     "megastructure-ink-kit.test.cjs",
     "workflow-ui.test.cjs",
     "workflow-ui-delivery-binding.test.cjs",

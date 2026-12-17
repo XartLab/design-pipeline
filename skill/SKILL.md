@@ -70,6 +70,7 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 | UI polish, accessibility, motion principles, shadcn/ui, browser driving | `references/ui-craft-sources.md` | a source only when a rule needs it |
 | Build or review using Emil Kowalski's original skills | `references/emil-skills.md` | `skill --reference emil/<skill-name> --list` then one `--section`, or open the relevant original heading directly |
 | Capture a reference's taste as a canvas, a component or idea canvas, device frames, a product photo or film of software, a UI improvement plan, `DESIGN.md` from a repository or URL | `references/ibelick-skills.md` | the one matching row → its `UPSTREAM-SKILL.md` |
+| Study a visual reference (footage, stills, a site) as a canvas of real code pieces, then carry it into a component library | `references/taste-canvas.md` | `ibelick-skills.md` → `extract-taste` or `refine-taste` |
 | Web treatment, section briefs, review rules W1-W7 | `references/web-direction.md` | `references/workflow-web.md` |
 | Animation decisions | `references/animation-thinking.md` | see [Animation](#animation) |
 | Film direction, storyboards and runtime | `references/product-film-direction.md` | see [Film and edit](#film-and-edit) |
