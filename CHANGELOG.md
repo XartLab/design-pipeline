@@ -11,6 +11,7 @@ All notable changes to Design Pipeline are documented here.
 
 ### Changed
 
+- Commands have one classification (change `command-groups`): `commands.json` carries `group` (the docs page's eight groups) instead of the five-value `stage`, the router reports `group`, and a test keeps the docs page in step. `research` is listed under the first group.
 - Web intake looks before it asks (change `intake-look-before-ask`, part of #66): the opening of a standard or full web intake carries a read-only `first` step (read the conversation, given links and files, README, pages and `DESIGN.md`; change nothing; tell the owner what was seen; ask only the remaining gap), and its first question is now the page's purpose instead of the site the owner liked. Replicate mode keeps its question and gains the same look.
 
 ### Fixed
