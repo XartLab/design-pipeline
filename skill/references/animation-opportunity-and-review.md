@@ -2,12 +2,12 @@
 sourceMeta:
   id: emilkowalski-animation-review
   kind: github
-  url: https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2
-  reviewedRevision: 8660acef2380863cd8a6f40febd208e4f396d0d2
+  url: https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95
+  reviewedRevision: 82d613b20ae1ef6e8c1951232d8f8edabf784f95
   reviewedContentHash: bf5dc19b3b9f3f8af33fe489c09985ff837cfe90d6998b7d581a86ad4bad04ac
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: skills/improve-animations/SKILL.md, skills/find-animation-opportunities/SKILL.md, skills/animation-vocabulary/SKILL.md, skills/review-animations/SKILL.md
-  reviewedAt: 2026-12-14T00:00:00.000Z
+  reviewedAt: 2026-12-18T00:00:00.000Z
   freshnessDays: 365
   license: MIT
   useBoundary: reference-only; distilled guidance; do not install or execute upstream content
@@ -22,7 +22,7 @@ upstream skill files. Use it with `references/motion-foundation.md` and
 primitives and detailed fields.
 
 Source concepts: `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, and
-`review-animations` from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2). This reference
+`review-animations` from [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95). This reference
 is an internal operating contract, not a replacement skill package. Do not install, import or
 execute upstream content from these four skills. One part is quoted rather than distilled: the
 `animation-vocabulary` glossary, whose terms and definitions are reproduced verbatim with attribution
@@ -68,8 +68,8 @@ This adds an output shape to broad audits; it does not require a new plan direct
 implementation of an audit finding without authorization.
 
 This broad-audit supplement was reviewed against the current
-[opportunity scan](https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/find-animation-opportunities/SKILL.md)
-and [audit/handoff method](https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/improve-animations/SKILL.md)
+[opportunity scan](https://github.com/emilkowalski/skills/blob/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/find-animation-opportunities/SKILL.md)
+and [audit/handoff method](https://github.com/emilkowalski/skills/blob/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/improve-animations/SKILL.md)
 on 2026-10-07. The four-file baseline recorded above is retained; this scoped review does not
 declare every upstream skill or installed companion current.
 

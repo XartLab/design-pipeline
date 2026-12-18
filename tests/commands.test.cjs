@@ -84,3 +84,18 @@ test("every skill in the vendored emil-skills bundle is in the parity list", () 
   const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name);
   assert.deepEqual(bundled.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart");
 });
+
+test("every command has a group, and the docs page lists each command in that same group", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "docs", "skills", "commands.js"), "utf8");
+  const listed = new Map();
+  let group = null;
+  for (const m of page.matchAll(/\{ label: "([^"]+)", intro|\{ name: "([a-z-]+)", title/g)) {
+    if (m[1]) group = m[1];
+    else { assert.ok(!listed.has(m[2]), `${m[2]} is listed twice on the docs page`); listed.set(m[2], group); }
+  }
+  for (const c of commands) {
+    assert.ok(c.group, `${c.name} has no group`);
+    assert.equal(listed.get(c.name), c.group, `${c.name}: docs page group differs from commands.json`);
+  }
+  assert.deepEqual([...listed.keys()].filter((name) => !commands.some((c) => c.name === name)), [], "docs page lists a command that does not exist");
+});
