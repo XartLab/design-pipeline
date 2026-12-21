@@ -689,7 +689,7 @@ from a settled start, so runs are repeatable. The probe shape is in
 | Check | Read from Rive | Judged by |
 | --- | --- | --- |
 | Hit areas | `listensToButtonAt` on a grid of cell centres; 4-connected regions mapped through `computeAlignment(fit, alignment, canvas, artboard bounds)` to CSS px, exact to one cell (`resolutionPx`) | `audit.target-size` and `audit.control-gap` with `minTargetPx` / `minControlGapPx` from `AUDIT_DEFAULTS` (or the probe's `thresholds`), edge distance as in the DOM audit |
-| Reversed transition | each named node's `worldTransform()` per frame, a declared local `box` mapped to CSS px, rotation from the matrix; opacity fixed at 1 | `interrupt-core.analyze`, as `verify interrupt` |
+| Reversed transition | each named node's `worldTransform()` per frame, a declared local `box` mapped to CSS px, rotation from the matrix; opacity fixed at 1; reversed once the node that travels furthest is halfway, a turn counted by its arc (`geoStep`) | `interrupt-core.analyze`, as `verify interrupt` |
 | Transition time | the last frame in which a sampled node moved, in ms after the input | `scale-model` `onScale` against `durations` (`{ values }` or a `durationScale` input), tolerance half a frame by default; finding code `audit.scale-adherence` |
 
 Also reported: state machine name and inputs, animation length, fps and loop, and the states
