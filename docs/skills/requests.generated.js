@@ -1,5 +1,5 @@
 // Generated from commands.json and command-routes.json by scripts/build-commands.cjs.
-const OriginalSkills = "https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/";
+const OriginalSkills = "https://github.com/emilkowalski/skills/blob/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/";
 const InterfaceSkills = "https://github.com/jakubkrehel/skills/blob/f8457b0f6c786ae1342d20ecd85ef8e332d652a2/skills/";
 const InterfaceOriginals = {"motion":["better-motion"],"break":["break"],"review":["better-interface"],"type":["better-typography"],"color":["better-colors"],"surfaces":["better-ui"],"touch":["better-accessibility"],"prototype":["variant"],"copy":["better-writing"],"states":["state-machine"],"from-design":["build-design"],"layout":["better-layout"],"review-change":["interface-review"],"viewports":["viewport-audit"],"explain":["explain-interface"]};
 const CommandRequests = {
@@ -424,6 +424,14 @@ const CommandRequests = {
       "做命令面板用什么库合适",
       "public",
       "ui-components--primitives"
+    ]
+  ],
+  "research": [
+    [
+      "ui-research",
+      "做命令面板之前先看看别人怎么做",
+      "public",
+      "2-pick-4-to-6-references"
     ]
   ],
   "prototype": [

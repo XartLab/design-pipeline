@@ -657,7 +657,7 @@ test("routes a sentence to one command of commands.json, planned ones included",
 
 test("a command route asks when two commands tie or none matches, and a longer phrase beats a bare word", () => {
   const catalog = {
-    commands: [{ name: "alpha", summary: "a", stage: "think", kind: "judged" }, { name: "beta", summary: "b", stage: "think", kind: "judged" }],
+    commands: [{ name: "alpha", summary: "a", group: "开始设计前", kind: "judged" }, { name: "beta", summary: "b", group: "开始设计前", kind: "judged" }],
     routes: { alpha: { keywords: ["tune", "tune the panel"] }, beta: { keywords: ["tune", "panel"] } },
   };
   assert.equal(routeCommand({ query: "tune it", catalog }).status, "needs-clarification");
@@ -873,9 +873,9 @@ test("component and choreography routes select original headings without mixing 
     "工具栏上的提示有点慢，能改一下吗？", "the tooltips on our toolbar feel sluggish, can you fix them?",
     "/emil-design-eng the tooltips on our toolbar feel sluggish, can you fix them?", "/design-pipeline:craft 相邻按钮的提示重复等待",
   ]) {
-    const { command, practice, stage } = routeCommand({ query, catalog });
+    const { command, practice, group } = routeCommand({ query, catalog });
     assert.equal(command, "craft", query);
-    assert.equal(stage, "make");
+    assert.equal(group, "构建界面");
     assert.match(read(practice.action), /data-instant/);
     assert.match(read(practice.supplement), /cancelled first hover/);
     assert.match(read(practice.check), /late reopen/);
