@@ -135,6 +135,7 @@
         "references/math-first-rules.md",
         "references/scales.json",
         "tools/room-model/",
+        "tools/rive-scene/",
         "tools/rule-model/",
         "tools/scale-model/",
    "tools/design-lint/"

@@ -1253,3 +1253,14 @@ Resolve translation table of blender2dkits as data: `skill/references/effect-cat
   primitive), `skill/references/visual-kits.json` and `skill/references/visual-library.md` (the five kits and the
   recreation workflow restated), under the same MIT agreement.
 - No Python, node group or other code of the toolkit is bundled or run.
+
+## Rive scene test fixtures and runtime (2026-12-17)
+
+- Test fixtures only (`tests/fixtures/rive/`, not packaged): `switch_event_example.riv` and
+  `rating_animation.riv`, unchanged from `rive-app/rive-wasm` commit
+  `7bf36b7f39c865037487ea53dba7ffe75c48e2ec` (`js/examples/_frameworks/parcel_example_canvas/`),
+  MIT, Copyright (c) 2020-2021 Rive; the licence is beside them and each file's URL and SHA-256
+  are in `tests/fixtures/rive/provenance.csv`.
+- `@rive-app/canvas-advanced` (MIT, Rive) is a devDependency of the maintenance workspace for
+  `tests/rive-scene.test.cjs`; `skill/tools/rive-scene/capture-rive.cjs` loads it from the caller's
+  project and bundles none of it.

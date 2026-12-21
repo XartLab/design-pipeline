@@ -7,6 +7,8 @@
 const JUMP_RATIO = 3;
 const MIN_JUMP_PX = 4;
 const MIN_JUMP_OPACITY = 0.15;
+const RUN_ON_MARGIN = 0.1;
+const RETURN_JUMP = 0.7;
 
 const centre = (s) => ({ x: s.x + s.w / 2, y: s.y + s.h / 2 });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -83,7 +85,31 @@ function analyze({ start, end, frames, reverseAt, times, reference, exit }) {
     const kind = after >= 0.9 && at < 0.85 ? "snapped-to-end" : after <= 0.1 && at > 0.15 ? "snapped-to-start" : "jump";
     findings.push({ code: `interrupt.${kind}`, measured: { px: +jump.toFixed(1), opacity: +jumpFade.toFixed(2), limitPx: +limit.toFixed(1), progressBefore: +at.toFixed(2), progressAfter: +after.toFixed(2) } });
   }
-  if (final > 0.5 && at < 0.9) findings.push({ code: "interrupt.ignored", measured: { progressAtEnd: +final.toFixed(2) } });
+  // Ran on: after the reversal it keeps heading for the end before it turns back.
+  const rest = frames.slice(reverseAt).map(progress);
+  let peak = at, peakAt = -1;
+  for (let k = 0; k < rest.length && rest[k] >= at - RUN_ON_MARGIN / 2; k++) if (rest[k] > peak) { peak = rest[k]; peakAt = k; }
+  const ranOn = peakAt >= 1 && (peak - at > RUN_ON_MARGIN || (peak >= 0.9 && at < 0.85));
+  // A carry that slows and comes back smoothly is a retargeting spring; it fails only when it waited
+  // out the animation at the end or returns in a jump.
+  let held = 0;
+  for (let k = 0; k < rest.length && rest[k] >= at - RUN_ON_MARGIN / 2; k++) held = rest[k] >= 0.98 ? held + 1 : held >= 2 ? held : 0;
+  let returnJump = null;
+  if (ranOn && !jumped) {
+    for (const span of [1, 2]) {
+      for (let k = peakAt; k + span < rest.length && !returnJump; k++) {
+        const a = frames[reverseAt + k], b = frames[reverseAt + k + span];
+        if (rest[k] - rest[k + span] >= RETURN_JUMP && (geoStep(a, b) > MIN_JUMP_PX || Math.abs(a.opacity - b.opacity) > MIN_JUMP_OPACITY)) returnJump = { k, span };
+      }
+      if (returnJump) break;
+    }
+  }
+  const waited = ranOn && held >= 2;
+  if (waited || returnJump || (final > 0.5 && at < 0.9)) findings.push({ code: "interrupt.ignored", measured: { progressBefore: +at.toFixed(2), progressPeak: +peak.toFixed(2), progressAtEnd: +final.toFixed(2), ...(ranOn && times ? { msToTurn: Math.round(times[reverseAt + peakAt] - times[reverseAt - 1]) } : {}) } });
+  if (returnJump) {
+    const { k, span } = returnJump, to = rest[k + span];
+    findings.push({ code: to <= 0.1 ? "interrupt.snapped-to-start" : "interrupt.jump", measured: { progressFrom: +rest[k].toFixed(2), progressTo: +to.toFixed(2), frames: span } });
+  }
   return { status: findings.length ? "failed" : "passed", progressAtInterrupt: +at.toFixed(2), expectedStepPx: +expected.toFixed(2), findings };
 }
 
@@ -91,7 +117,7 @@ const FIX = {
   "interrupt.snapped-to-end": "It finishes the old animation before reversing. Use a CSS transition (or a spring that retargets) instead of keyframes, so the reverse starts from the current value.",
   "interrupt.snapped-to-start": "It jumps back to the start. Animate from the current value: CSS transitions do this; with WAAPI or JS, read the current value before starting the reverse.",
   "interrupt.jump": "It jumps when interrupted. Animate only transform and opacity, and let the reverse start from the current value.",
-  "interrupt.ignored": "The reversal was ignored until the animation finished. Do not block input while animating; retarget instead.",
+  "interrupt.ignored": "The reversal was ignored: it kept running toward the end (and may have jumped back after). Do not block input while animating; retarget from the current value instead.",
 };
 
 function report(results) {
@@ -99,7 +125,7 @@ function report(results) {
   return {
     schema: "design-pipeline.interrupt-report.v1",
     status: failed.length ? "failed" : results.some(r => r.status === "passed") ? "passed" : "unmeasured",
-    thresholds: { ratio: JUMP_RATIO, minPx: MIN_JUMP_PX, minOpacity: MIN_JUMP_OPACITY },
+    thresholds: { ratio: JUMP_RATIO, minPx: MIN_JUMP_PX, minOpacity: MIN_JUMP_OPACITY, runOn: RUN_ON_MARGIN, returnJump: RETURN_JUMP },
     counts: { targets: results.length, passed: results.filter((r) => r.status === "passed").length, failed: failed.length, static: results.filter((r) => r.status === "static").length, unmeasured: results.filter((r) => r.status === "unmeasured").length },
     results: results.map((r) => ({ ...r, findings: (r.findings || []).map((f) => ({ ...f, fix: FIX[f.code] })) })),
   };
