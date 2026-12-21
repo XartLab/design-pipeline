@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor` and `audit.even-inset` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset` and `audit.type-curve` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -358,11 +358,11 @@ Class: Measured.
 
 ## Scales (`tools/scale-model/scale-model.cjs`)
 
-Six pure functions, written from their formulas. Each returns its neutral value (`[]`, the zero
+Nine pure functions, written from their formulas. Each returns its neutral value (`[]`, the zero
 fluid size, or `null` / `{ on: false, nearest: null, deviation: null }` for `snap` / `onScale`) for
 input outside its domain and never throws. Choosing the ratio or the grid for a product is the
 owner's decision and stays "not decided" here: `references/scales.json` lists named presets
-(`grid-4`, `grid-8`, `major-third`, `perfect-fourth`, `duration-3`) that a caller may pass to the
+(`grid-4`, `grid-8`, `major-third`, `perfect-fourth`, `duration-3`, and the tracking curves `inter-dynmetrics` and `cjk-no-tighten`) that a caller may pass to the
 function each names, and no function and no audit applies one unless it is named.
 
 | Function | Input | Answer |
@@ -373,9 +373,13 @@ function each names, and no function and no audit applies one unless it is named
 | `durationScale({ base, ratio, steps, floor, ceiling })` | `base > 0`, `ratio > 1`, whole `steps` (1 to 64), `0 <= floor <= ceiling` (defaults 0 and none) | `base * ratio^n` for n from 0 to `steps - 1`, whole ms, held to `[floor, ceiling]`, ascending and without repeats |
 | `snap(value, scale)` | finite value, non-empty list of finite numbers in any order | the nearest step; the lower step on a tie |
 | `onScale(value, scale, tolerance)` | as `snap`; `tolerance` 0 or more (default 0) | `{ on, nearest, deviation }`: on when `deviation = abs(value - nearest)` is within the tolerance |
+| `tracking(size, { a, b, c, floor })` | `size > 0` px, `b >= 0`, `c < 0`, optional `floor` (em) | letter-spacing in em, `max(floor, a + b * e^(c * size))` to four decimals: never rises as the size grows (the form of rsms's Inter Dynamic Metrics; the numbers are the family's) |
+| `leading(size, { body, display })` | `size > 0`; `body` and `display` as `{ size, ratio }`, `display.size > body.size`, `display.ratio <= body.ratio` | unitless line-height to three decimals: the body ratio up to the body size, the display ratio from the display size, linear between, so it never rises |
+| `elevation({ levels, base, ratio, angle, blurRatio, keyAlpha, ambientAlpha })` | whole `levels` 1 to 12, `base > 0` px, `ratio >= 1` (default 1.5), `angle` degrees (0 right, 90 down; default 90), `blurRatio > 0` (default 2), alphas 0 to 1 (defaults 0.12, 0.08) | one entry per level: height `base * ratio^(n-1)`, a key shadow offset by the height along the angle with blur `blurRatio * height`, an ambient one at half the offset with twice the blur, and the `css` of both; every level falls the same way and none is shallower than the one below |
 
 Class: Property (fast-check properties, plus mutants a property must reject, including a snap that
-rounds up on ties; `tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
+rounds up on ties, a tracking curve that rises and a light that turns with the level;
+`tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
 A scale for a radius is stepped from its outer corner with `nestedRadius` of `room-model`; the scale
 functions do not know about nesting.
 
@@ -395,6 +399,22 @@ measured the check is `not-applicable`; without `declare.scales` it reports `not
 not choose the scale and does not judge whether the scale suits the product.
 
 Fix: use the nearest step, or add the step to the scale and to the tokens together.
+Class: Measured.
+
+## `audit.type-curve`
+
+The measured counterpart of `tracking` and `leading`. Declare `declare.typeCurve` as
+`[{ "selector": "h1, h2, p", "tracking": { "a": -0.0223, "b": 0.185, "c": -0.1745 }, "leading": { "body": { "size": 16, "ratio": 1.5 }, "display": { "size": 64, "ratio": 1.1 } } }]`
+with one or both curves; a curve scale-model cannot compute is rejected before the browser starts.
+For each visible match the audit reads the computed `font-size`, `letter-spacing` (as em of that size;
+`normal` is 0) and `line-height` (as a ratio of that size), and fails a value further from the curve than
+`trackingTolerance` (default 0.005 em) or `leadingTolerance` (default 0.02). `line-height: normal` is
+decided by the font and is `indeterminate`. The page repeats the two formulas because it cannot
+require the module; a browser test sets text from scale-model and expects it to pass. A selector that
+matches nothing fails; without the declaration the check reports `not-declared`. Choosing the curve
+stays the owner's; whether the text reads well stays Visual.
+
+Fix: set `letter-spacing` and `line-height` from the curve at that size, in em and as a ratio.
 Class: Measured.
 
 ## Page style checks
