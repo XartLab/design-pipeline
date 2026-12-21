@@ -2457,6 +2457,60 @@
         }
       ]
     },
+    "research": {
+      "keywords": [
+        "how do the best apps",
+        "how do other apps",
+        "prior art",
+        "research how",
+        "ui research",
+        "reference before",
+        "inspiration before",
+        "competitor patterns",
+        "别人怎么做",
+        "怎么做得好",
+        "调研一下"
+      ],
+      "example": "how do the best apps do a command menu",
+      "practices": [
+        {
+          "id": "ui-research",
+          "basis": "public",
+          "example": "做命令面板之前先看看别人怎么做",
+          "cues": [
+            "别人怎么做",
+            "先调研",
+            "how do the best apps",
+            "prior art"
+          ],
+          "check": "Every finding carries a source and how it was known; delete any value that came only from memory.",
+          "sections": [
+            {
+              "anchor": "2-pick-4-to-6-references",
+              "cues": [
+                [
+                  "别人怎么做",
+                  "命令面板"
+                ],
+                [
+                  "how do the best apps",
+                  "command"
+                ],
+                "prior art"
+              ]
+            },
+            {
+              "anchor": "hard-rules",
+              "cues": [
+                "先调研",
+                "research how",
+                "ui research"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "prototype": {
       "keywords": [
         "prototype",
