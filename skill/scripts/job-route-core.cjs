@@ -384,7 +384,7 @@ function routeCommand(options = {}) {
     ...base,
     status: "ready",
     command: top.name,
-    stage: top.stage,
+    group: top.group,
     kind: top.kind,
     summary: top.summary,
     built: top.status !== "planned",

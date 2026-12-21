@@ -378,6 +378,10 @@ Explain what that command would resolve. Ask only when the missing fact changes 
 
 Try the awkward interaction, such as reopening a nested menu by keyboard, and name any remaining gap.
 
+## ui-research
+
+Every finding carries a source and how it was known; delete any value that came only from memory.
+
 ## prototype
 
 Switch at the same scroll and selection position. State which task is easier and what the other version preserves.

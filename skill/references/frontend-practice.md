@@ -784,6 +784,17 @@ _Public skill_ · 做命令面板用什么库合适
 
 [Focused check](frontend-checks.md#pick-ui-library)
 
+## ui-research
+
+_Public skill_ · 做命令面板之前先看看别人怎么做
+
+[Original skill](../vendor/emil-skills/upstream/skills/ui-research/UPSTREAM-SKILL.md)
+
+- [2-pick-4-to-6-references](../vendor/emil-skills/upstream/skills/ui-research/UPSTREAM-SKILL.md#2-pick-4-to-6-references)
+- [hard-rules](../vendor/emil-skills/upstream/skills/ui-research/UPSTREAM-SKILL.md#hard-rules)
+
+[Focused check](frontend-checks.md#ui-research)
+
 ## prototype
 
 _Public skill_ · 想并排比较两版菜单

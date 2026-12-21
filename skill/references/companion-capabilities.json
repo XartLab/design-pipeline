@@ -669,7 +669,7 @@
         "id": "motion-review-skill-contracts",
         "kind": "installed-skill",
         "url": "https://github.com/emilkowalski/skills",
-        "reviewedRevision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+        "reviewedRevision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
         "reviewedContentHash": "bf5dc19b3b9f3f8af33fe489c09985ff837cfe90d6998b7d581a86ad4bad04ac",
         "contentHashScope": "ordered UTF-8 sourceFiles with path-and-newline separators",
         "sourceFiles": [
@@ -683,7 +683,7 @@
           "motion-review-standards",
           "motion-findings"
         ],
-        "reviewedAt": "2026-12-14T00:00:00.000Z",
+        "reviewedAt": "2026-12-18T00:00:00.000Z",
         "freshnessDays": 30,
         "license": "MIT",
         "useBoundary": "installed companion evidence only; no automatic upstream upgrade"
@@ -792,12 +792,12 @@
       "skill": "design-pipeline",
       "level": "enhancement",
       "sourceId": "emilkowalski/skills",
-      "source": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2",
+      "source": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "sourceMeta": {
         "id": "emilkowalski-animation-review",
         "kind": "github",
-        "url": "https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2",
-        "reviewedRevision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
+        "url": "https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+        "reviewedRevision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
         "reviewedContentHash": "bf5dc19b3b9f3f8af33fe489c09985ff837cfe90d6998b7d581a86ad4bad04ac",
         "contentHashScope": "ordered UTF-8 sourceFiles with path-and-newline separators",
         "sourceFiles": [
@@ -806,7 +806,7 @@
           "skills/animation-vocabulary/SKILL.md",
           "skills/review-animations/SKILL.md"
         ],
-        "reviewedAt": "2026-12-14T00:00:00.000Z",
+        "reviewedAt": "2026-12-18T00:00:00.000Z",
         "freshnessDays": 365,
         "license": "MIT",
         "useBoundary": "reference-only; no upstream install, copy, or execution"
