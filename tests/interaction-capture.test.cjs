@@ -137,6 +137,68 @@ async function capture(dir, doc) {
   return captureInteraction(probeFile, { doc, puppeteerModule: PUPPETEER_MODULE });
 }
 
+test("journey selects an enabled native option and reports unusable targets and values", { skip }, async () => {
+  const temp = process.platform === "win32" && fs.existsSync("D:/tmp") ? "D:/tmp" : os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(temp, "interaction-select-"));
+  try {
+    fs.writeFileSync(path.join(dir, "index.html"), `<!doctype html><main>
+      <select id="color"><option>Red</option><option disabled value=" Blue ">Disabled duplicate</option>
+      <option value=" Blue ">Blue</option><option disabled>Green</option>
+      <optgroup label="Unavailable" disabled><option>Black</option></optgroup></select>
+      <output id="events"></output></main><select id="outside"><option>Red</option></select>
+      <script>for (const type of ['input', 'change']) document.querySelector('main').addEventListener(type, event => {
+        document.querySelector('#events').textContent += event.type + ':' + event.target.selectedOptions[0].text + ';';
+      });</script>`);
+    const probe = { id: "palette", target: "main", steps: [{ id: "choose", timeoutMs: 20,
+      input: { kind: "select", selector: "#color", value: " Blue " },
+      assertions: [{ selector: "#events", kind: "text", equals: "input:Blue;change:Blue;" }] }] };
+    const doc = document_("index.html", probe);
+    const recorded = await capture(dir, doc);
+    assert.equal(recorded.probes[0].steps[0].observations[0].actual, "input:Blue;change:Blue;");
+    for (const [selector, value, expected] of [
+      ["#events", "Red", /step "choose".*must name a <select>/],
+      ["#outside", "Red", /step "choose".*inside main/],
+      ["#color", "Missing", /step "choose".*"Missing".*available values: \["Red"," Blue "\]/],
+      ["#color", "Green", /step "choose".*"Green".*available values: \["Red"," Blue "\]/],
+      ["#color", "Black", /step "choose".*"Black".*available values: \["Red"," Blue "\]/],
+    ]) {
+      probe.steps[0].input = { kind: "select", selector, value };
+      await assert.rejects(capture(dir, doc), expected);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("journey hit tests covered and clipped controls and restores horizontal, window and focus state", { skip }, async () => {
+  const temp = process.platform === "win32" && fs.existsSync("D:/tmp") ? "D:/tmp" : os.tmpdir();
+  const dir = fs.mkdtempSync(path.join(temp, "interaction-reach-"));
+  try {
+    fs.writeFileSync(path.join(dir, "index.html"), `<!doctype html><main>
+      <input id="field"><button id="covered" style="position:absolute;left:220px;top:8px">Covered</button>
+      <div style="position:absolute;left:220px;top:8px;width:100px;height:40px;background:black"></div>
+      <div style="clip-path:inset(0 80% 0 0);width:400px"><button id="clipped" style="margin-left:150px">Clipped</button></div>
+      <div style="height:950px"></div>
+      <div id="scroller" style="width:230px;overflow:auto;scroll-behavior:smooth"><table style="width:680px;table-layout:fixed"><tr><td>Start</td><td>Middle</td><td><button id="last"><span>Last</span></button></td></tr></table></div>
+      <output id="keys"></output><output id="scroll"></output>
+      <script>
+        const field = document.querySelector('#field'), scroller = document.querySelector('#scroller');
+        const keys = document.querySelector('#keys'), scroll = document.querySelector('#scroll');
+        field.addEventListener('keydown', event => { if (event.isTrusted) keys.textContent += event.key; });
+        scroller.scrollTo({left: 17, behavior: 'instant'});
+        function readScroll() { scroll.textContent = window.scrollY + '/' + scroller.scrollLeft; requestAnimationFrame(readScroll); }
+        readScroll();
+      </script></main>`);
+    const doc = document_("index.html", { id: "hit-test", target: "main", steps: [
+      { id: "observe", timeoutMs: 60, input: { kind: "type", selector: "#field", text: "abc" }, assertions: [
+        { selector: "#covered", kind: "reachable", equals: false }, { selector: "#clipped", kind: "reachable", equals: false },
+        { selector: "#last", kind: "reachable", equals: true }, { selector: "#field", kind: "focused", equals: true },
+      ] },
+      { id: "after", timeoutMs: 60, assertions: [{ selector: "#keys", kind: "text", equals: "abc" }, { selector: "#scroll", kind: "text", equals: "0/17" }] },
+    ] });
+    const raw = await capture(dir, doc);
+    assert.deepEqual(raw.probes[0].steps.map(step => step.observations.map(row => row.actual)), [[false, false, true, true], ["abc", "0/17"]]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("a card that follows the pointer records real motion in the canonical sample shape", { skip }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "interaction-live-"));
   let site = null;

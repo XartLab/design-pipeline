@@ -73,6 +73,13 @@ test("a guide is read by its headings: every --reference in a step lists or read
   }
 });
 
+test("every section a step names exists in its guide", () => {
+  const { readSection } = require("../skill/scripts/guide-core.cjs");
+  for (const c of commands) for (const step of c.steps || []) for (const [, reference, section] of step.matchAll(/--reference ([\w/-]+) --section ([\w-]+)/g)) {
+    assert.doesNotThrow(() => assert.ok(readSection(undefined, { reference, section }).markdown), `${c.name}: fix the heading slug, list them with \`designer-pipeline skill --reference ${reference} --list\` (${section})`);
+  }
+});
+
 test("a command whose counterpart is one of Emil Kowalski's public skills names that skill as its taste reference", () => {
   const bundled = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name));
   for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {

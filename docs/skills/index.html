@@ -200,8 +200,13 @@ html:has(.pal[open]){overflow:hidden}
 #manual-copy textarea{display:block;width:100%;padding:12px;margin:14px 0;color:var(--fg);background:var(--bg-2);font:14px/1.65 var(--mono);overflow-wrap:anywhere;border:1px solid var(--line-2);border-radius:8px;resize:vertical}
 #manual-copy button{display:block;margin-left:auto;padding:8px 16px;border-radius:8px;color:var(--bg);background:var(--fg);font-size:14px}
 </style>
-<link rel="stylesheet" href="./frontend.css?v=3">
-<link rel="stylesheet" href="./guide.css?v=3">
+<link rel="stylesheet" href="./frontend.css?v=16">
+<link rel="stylesheet" href="./tips-material.css?v=16">
+<link rel="stylesheet" href="./tips-motion.css?v=16">
+<link rel="stylesheet" href="./tips-parts.css?v=16">
+<link rel="stylesheet" href="./tips-layout.css?v=16">
+<link rel="stylesheet" href="./finds.css?v=16">
+<link rel="stylesheet" href="./guide.css?v=16">
 </head>
 <body>
 <header class="top">
@@ -234,12 +239,21 @@ html:has(.pal[open]){overflow:hidden}
     <button>关闭</button>
   </form>
 </dialog>
-<script src="./studies.js?v=3"></script>
-<script src="./controls.js?v=3"></script>
-<script src="./comparisons.js?v=3"></script>
-<script src="./frontend.js?v=3"></script>
-<script src="./requests.generated.js?v=3"></script>
-<script src="./commands.js?v=3"></script>
+<script src="./studies.js?v=16"></script>
+<script src="./controls.js?v=16"></script>
+<script src="./rules.generated.js?v=16"></script>
+<script src="./tips.js?v=16"></script>
+<script src="./tips-material.js?v=16"></script>
+<script src="./tips-motion.js?v=16"></script>
+<script src="./tips-parts.js?v=16"></script>
+<script src="./tips-layout.js?v=16"></script>
+<script src="./finds.js?v=16"></script>
+<script src="./comparisons.js?v=16"></script>
+<script src="./frontend.js?v=16"></script>
+<script src="./requests.generated.js?v=16"></script>
+<script src="./tips.generated.js?v=16"></script>
+<script src="./tippages.js?v=16"></script>
+<script src="./commands.js?v=16"></script>
 <script>
 const I={
   magnify:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5"/>',
@@ -437,7 +451,7 @@ function renderSide(cur) {
   const nav = (hash, title, active) => `<a href="#${hash}"${active ? ' class="on" aria-current="page"' : ''}>${title}</a>`;
   const routes = cur === "routes" || Object.hasOwn(byId, cur) || cur.startsWith("wf:");
   let h = '<div class="k">开始</div>' + nav("", "技能概览", cur === "home") +
-    nav("commands", "命令索引", cur === "commands") + nav("routes", "项目路线与工作流", cur === "routes");
+    nav("commands", "命令索引", cur === "commands") + nav("tips", "Vibe Design Tips", cur === "tips") + nav("routes", "项目路线与工作流", cur === "routes");
   if (routes) {
     h += '<div class="k">工作流</div>' + Object.entries(WF).map(([key,w]) => nav("flow-" + key, w.name, cur === "wf:" + key)).join("");
     for (const group of GROUPS) h += `<div class="k">${group.name}</div>` +
@@ -506,7 +520,10 @@ function route(event) {
   }
   let cur = "home";
   Frontend.stop();
-  if (CommandGuide.has(h)) {
+  if (TipPages.has(h)) {
+    cur = "tips";
+    TipPages.render(view, h, esc);
+  } else if (CommandGuide.has(h)) {
     cur = h;
     CommandGuide.render(view, h, esc);
   } else if (Object.hasOwn(byId,h)) {

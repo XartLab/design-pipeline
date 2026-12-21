@@ -938,6 +938,106 @@
         "Keep state with its owner and preserve the existing public API where possible. Respect review-only requests.",
         "Use the project's build and a focused test when available. Report which target ran. Leave unavailable toolchain and device checks explicitly unverified."
       ]
+    },
+    {
+      "name": "rank",
+      "group": "任务与层级",
+      "summary": "Put a product screen into each task's state and show what is ranked wrong there, with the change for each.",
+      "output": "A dev-only task switcher on the real screen (Idle and one position per task, Current / Ranked, Squint) and a report: task cards, what is ranked wrong per task with its change, decisions for the owner, and what stands. Nothing in the component changes until the owner says which findings to apply.",
+      "kind": "judged",
+      "hint": "<the screen> [for <task>] [+ apply] | apply all | apply 1, 3 | cards only <the screen>",
+      "steps": [
+        "Read the whole of `<skill-root>/references/task-rank.md` and follow it as written: posture, hard rules, the six phases with their completion criteria, the required output format and the invocation variants. Do not skip a phase because the answer looks obvious from the idle screen.",
+        "Take colours, sizes, weights and component variants from the project's DESIGN.md and component inventory. A missing variant is a finding to report, not something to invent.",
+        "Stop after the report unless the request said `+ apply`. Which ranking is better is the owner's judgment, made by flipping the switcher. Next: `/design-pipeline:walk` proves the behaviour on the applied screen."
+      ],
+      "ablation": "not yet",
+      "counterparts": []
+    },
+    {
+      "name": "structure",
+      "group": "任务与层级",
+      "summary": "Lay out two or three ways to organise the same task, ruling out any that can do the wrong thing.",
+      "output": "Two or three structures for one task with the same data and rules: first action, path to done, likely mistake and recovery for each; which are ruled out and why; a recommendation labelled as prediction or observation.",
+      "kind": "judged",
+      "hint": "<the task, its data and rules>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ui-structure --section structure`. Fix the task, the data, the permissions and the submit rules in writing before drawing anything.",
+        "Give each candidate a different organising principle (act in the row, review exceptions first, select then act). A renamed button or a new palette is the same candidate; replace it.",
+        "For each: first action, path to completion, the likely mistake and how the person recovers. Rule out any that can hit the wrong object, exceed a permission, submit twice, lose input or hide a needed control.",
+        "Compare the rest by recovery, then steps and reading load, then what it costs to build from existing components. Step counts without people trying it are a prediction; say so.",
+        "Stop and let the owner pick. To show them side by side use the direction preview: `designer-pipeline skill --reference direction-preview --section preview-surface`."
+      ],
+      "ablation": "not yet",
+      "counterparts": []
+    },
+    {
+      "name": "decode",
+      "group": "任务与层级",
+      "summary": "Read a reference screen for its decisions (what it ranks, groups and leaves plain), not its look.",
+      "output": "For one reference: its first three reads in order, the number of text levels, what is grouped, where the single accent goes, what is left plain, and the task those choices serve; then the same decisions restated in this project's tokens and components.",
+      "kind": "judged",
+      "hint": "<reference screenshot or URL, and your own task>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ui-structure --section reading-a-reference`. Work from the screenshot itself; open the file or page, do not work from memory of the product.",
+        "Squint: list the first three things still visible when blurred, in order, and count the text levels.",
+        "Remove: for each emphasised element say what breaks if it drops a level. What survives the drop was decoration.",
+        "Name the task: fill a task card for the reference (`designer-pipeline skill --reference ui-structure --section task`). State whether your task is the same; if it is not, say which decisions do not transfer.",
+        "Restate the transferable decisions with this project's tokens and components. Carry no sizes or colours across."
+      ],
+      "ablation": "not yet",
+      "counterparts": []
+    },
+    {
+      "name": "walk",
+      "group": "任务与层级",
+      "summary": "Walk each task on the built screen with real input and prove who was affected, how often, and that nothing was lost.",
+      "output": "Per task: the journey that drives it (kept in the probe file) and its result; each observation sorted as defect (with the step that now catches it), suggestion (before and after at the same state) or unverified; and a plain statement when a task has no defect.",
+      "kind": "computed+judged",
+      "hint": "<the built page and its tasks>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ui-structure --section journey-probe` (how to write and run a journey, with an example) and `designer-pipeline skill --reference ui-structure --section render` (how to sort what you find). Take the task cards from `/design-pipeline:rank`, or write them now: object, check, act, proof for each task.",
+        "Write the probe file: `designer-pipeline verify interaction --page <page.html> --fonts \"<families the page uses>\"` creates `interaction.<page>.json` beside the page with the audit probe and runs it. Add one journey per task to its `probes`, asserting each card's Proof line in the words the screen shows, and what must not change (read-only and unselected rows, typed input after a failure).",
+        "In each journey change one thing mid-task that a label must keep up with: a filter after selecting, a second press, a retry after a failure. Assert `reachable` on the control the person needs next.",
+        "Run `designer-pipeline verify interaction --probe <file>`. A failed step is a defect and the journey that caught it stays in the file. Fix the page, not the assertion. Also press what no journey covers yet and read every result line and log entry as a user would: does it say what happened, to whom, and what failed?",
+        "Look at each state at 1280 and 390 wide and sort what you see into defect, suggestion or unverified. A page with no defect is reported as such; do not pad the list. To change anything hand over to `/design-pipeline:tune`. Read `designer-pipeline skill --reference ui-structure --section feedback-and-motion` when a control animates and `designer-pipeline skill --reference ui-structure --section contextual-actions` when actions follow a selection."
+      ],
+      "ablation": "One blind run per cell, Haiku, 2026-12-14: with and without it both found two planted defects on the members fixture, and it took about twice the tool calls; its gain was the failing journey left in the probe file. Calibrated on that fixture: twelve one-change defects fail at the named step or check; theme swap, equal view toggles, single action and relabel pass. openspec/changes/integrate-ui-hierarchy/design.md",
+      "counterparts": []
+    },
+    {
+      "name": "reflow",
+      "group": "任务与层级",
+      "summary": "Take a wide table or long form to the phone by how its rows are used: keep columns and scroll inside, one card per row, or move to detail.",
+      "output": "Per table or form: how each task uses the rows (compared, handled one at a time, rarely needed), the shape chosen for the phone and why, what survives (labels, sort, filter, selection and its count, row actions, bulk scope), and measured results at the phone and desktop widths and on both sides of each switch.",
+      "kind": "computed+judged",
+      "hint": "<the table or form, and the tasks done on it>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ui-structure --section narrow-screens`. For each task list the columns it compares across rows, the fields it checks before acting, and what it never looks at.",
+        "Choose per task: contained sideways scroll with the first column pinned, a card per row, or a detail view. Never hide a field the task checks to remove overflow.",
+        "Build it and feed it long values: `designer-pipeline verify interaction --page <page.html>` writes the audit probe at 1280 and 390; rerun with `--probe` and `--stress`. Page-level sideways scroll is a defect; a contained region is a choice.",
+        "Prove the contained region can be travelled: a journey step asserting `reachable` on the last column's control, by keyboard and by touch. Sample both sides of each width where the layout switches shape.",
+        "Deliver the decision per task, the measured results, and what could not be verified. For device traps (viewport units, safe areas, input zoom) run `/design-pipeline:mobile`."
+      ],
+      "ablation": "not yet",
+      "counterparts": []
+    },
+    {
+      "name": "tune",
+      "group": "任务与层级",
+      "summary": "Adjust a built screen until it reads right for the task, one cause at a time in a throwaway copy, or leave it as it is.",
+      "output": "For each observation: state and width, the one change tried, before and after captures under the same conditions, kept or discarded with the reason; the list of what was left unchanged because it already read correctly; and anything that needs the owner's eye.",
+      "kind": "computed+judged",
+      "hint": "<the built screen, and what reads wrong (or 'check it')>",
+      "steps": [
+        "Read `designer-pipeline skill --reference ui-structure --section adjust`. Name each observation against its task card with state and width. With no observation, report that the screen stands and stop.",
+        "Capture the baseline at every state and width that shares the element. Use the same fixture data, theme, fonts and motion preference for every later capture.",
+        "Try one cause in a copy or a disposable page, in the order grouping, alignment, spacing, component variant, type, with existing tokens and variants only. For a value found by eye, expose it with `/design-pipeline:lever`. Do not touch defaults, permissions, submit conditions, keyboard order or the meaning of a label.",
+        "Recapture and rerun the journeys and the audit (`designer-pipeline verify interaction --probe <file>`). Keep the change only if the observation is gone and no sharing state regressed at either width; judge by what the task needs (told apart, readable before submit, reachable), never by a number the change set for itself.",
+        "Write kept changes back to the source; discard the rest and record why. Stop when the card reads correctly, when the next step would change structure (`/design-pipeline:structure`), or when it is a matter of taste: show before and after and ask. For blur, depth and staged entrances read `designer-pipeline skill --reference ui-structure --section material-and-pacing`."
+      ],
+      "ablation": "not yet",
+      "counterparts": []
     }
   ],
   "parity": {
