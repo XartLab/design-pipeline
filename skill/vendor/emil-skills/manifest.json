@@ -3,11 +3,11 @@
   "name": "emil-skills",
   "source": {
     "repository": "https://github.com/emilkowalski/skills",
-    "revision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-    "gitTree": "42036c7e3edbe8c870032f6ed8620d21ae56595b",
-    "committedAt": "2026-12-13T13:40:03+01:00",
+    "revision": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "gitTree": "b686c556a7267a4c1ba14cc4e60384814bf5a595",
+    "committedAt": "2026-12-17T16:15:43+01:00",
     "license": "MIT",
-    "reviewedAt": "2026-12-14",
+    "reviewedAt": "2026-12-18",
     "scope": [
       "skills/**",
       "LICENSE",
@@ -26,9 +26,9 @@
   ],
   "snapshot": {
     "root": "upstream",
-    "fileCount": 36,
-    "byteCount": 403722,
-    "treeSha256": "6c43f1f5795e6d808a325e55dc37d054a98e5950f66c083f7c9850932fa7d5d5",
+    "fileCount": 37,
+    "byteCount": 413374,
+    "treeSha256": "1d81693bbc359bf9ca81b2025d7087ea919c9746514f0f26d329749fb785b779",
     "executableFiles": [],
     "objects": [
       {
@@ -48,9 +48,9 @@
       {
         "path": "README.md",
         "mode": "100644",
-        "oid": "dfbbd72936a85c029e9811ada0330a4580bb07d6",
-        "size": 6620,
-        "sha256": "2bc0744cee73dc02b67bb54282c6346bbe8f7dc4a2f7c1359e8ccaf69ae2f919"
+        "oid": "a6d0202d23cc26edf5e3060351196fb0425b141d",
+        "size": 6874,
+        "sha256": "6400a21f8c57b63f7330cd63154ec1edb2a8c95d8012a98c06f2c14a50ec45c4"
       },
       {
         "path": "skills/animate-expo/RECIPES.md",
@@ -104,9 +104,9 @@
       {
         "path": "skills/ask-emil/SKILL.md",
         "mode": "100644",
-        "oid": "14e53f65d74afdeb128509f4abfe23e55d5b780d",
-        "size": 5549,
-        "sha256": "9b81c861dcf724ba7126f5839d2e5bf2034b384a8a81f22a02969b3f75ddc0a4"
+        "oid": "beb829e1022d31769da8e6403958a5e4934fcdcc",
+        "size": 5864,
+        "sha256": "ebdf5e00f2b9f2c22fab4838918479ccda16168f3974c0cf39e1e6f24fb7e062"
       },
       {
         "path": "skills/ask-sonner/API.md",
@@ -125,9 +125,9 @@
       {
         "path": "skills/break-ui/CATALOG.md",
         "mode": "100644",
-        "oid": "40e348ba2c469cb8e36768223e4b1c0dd135e4fd",
-        "size": 8215,
-        "sha256": "80522dcc81039bf317bce5adcb7b499e9d9da3c98952abb4dfb34ba6c1c32360"
+        "oid": "798d277365172c9bef3748337e40ad48e91dfa23",
+        "size": 8274,
+        "sha256": "c1781f8966a05438e8923b589db5818fe78686ac9f6a01cda470466394da17bf"
       },
       {
         "path": "skills/break-ui/SKILL.md",
@@ -195,9 +195,9 @@
       {
         "path": "skills/improve-animations/PLAN-TEMPLATE.md",
         "mode": "100644",
-        "oid": "53fb58d5f17b3a5505a0110942a883db65c87ec3",
-        "size": 2915,
-        "sha256": "e25250c49937e183cca5bc42a057d9f5407a0cacd30d0aad1a4b6d59d7b2a844"
+        "oid": "36f57674f3c3ed615e94150f67e0ab57b6ccf116",
+        "size": 2905,
+        "sha256": "971f98370af32932e93fac489e0b7a504dc7a95b82280c70c8327d7108485fbf"
       },
       {
         "path": "skills/improve-animations/SKILL.md",
@@ -268,6 +268,13 @@
         "oid": "065db58d4331a93c8efe4ea4e9b5f62b599527dc",
         "size": 10347,
         "sha256": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+      },
+      {
+        "path": "skills/ui-research/SKILL.md",
+        "mode": "100644",
+        "oid": "ee9cc4a64f24a5483612857d3a10127826e0987f",
+        "size": 9034,
+        "sha256": "1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89"
       },
       {
         "path": "skills/write-swift/SKILL.md",
@@ -390,6 +397,11 @@
       "name": "review-animations",
       "path": "upstream/skills/review-animations/SKILL.md",
       "description": "Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned."
+    },
+    {
+      "name": "ui-research",
+      "path": "upstream/skills/ui-research/SKILL.md",
+      "description": "Research a UI question before building — open the products, open-source components, and docs that solve it best, measure what they do (states, keyboard, motion, copy), and turn it into one recommendation with exact values for this project. Can deliver the result as a handoff prompt for another agent. Use when the user asks to research a component, pattern, flow, or interaction, asks \"how do the best apps do this?\", wants references, prior art, or inspiration before designing, or asks for UI research to hand off. Not for research unrelated to interfaces. For building several versions to compare use prototype; for naming an effect use animation-vocabulary."
     },
     {
       "name": "write-swift",
