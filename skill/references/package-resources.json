@@ -1427,6 +1427,7 @@
     "scripts/capture-refs.cjs",
     "scripts/block-page-core.cjs",
     "scripts/reference-extract-core.cjs",
+    "scripts/reference-refine-core.cjs",
     "scripts/extract-reference.cjs",
     "scripts/design-system-package-core.cjs",
     "references/design-system-package.md",
