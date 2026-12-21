@@ -40,6 +40,7 @@ const FIX = {
   "shift.image-no-size": "Reserve the image's box: width and height attributes, or aspect-ratio in CSS.",
   "shift.content-above": "Reserve the slot's final size before the content arrives (min-height or a same-size skeleton), or put late content below or over the page instead of above it.",
   "shift.font-swap": "Match the fallback font's metrics (size-adjust, ascent-override on the fallback @font-face), or preload the font, or use font-display: optional.",
+  "shift.font-bytes": "Subset the fonts to the characters the page renders (a Latin subset, or unicode-range per script), serve woff2, and drop the weights and families it does not use.",
   "shift.unknown": "No insertion, image or font explains it; look at the before and after frames.",
 };
 
@@ -72,7 +73,20 @@ function inp(events) {
   return { ms: Math.round(worst.d), element: worst.sel || null, event: worst.name || null, interactions: list.length };
 }
 
-function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null, events = null, maxInp = null, clicked = 0 }) {
+// Transferred font bytes at one width, with each file and the distinct characters the page renders,
+// so a reader can judge subsetting. The budget applies only when maxFontKb is given.
+function fontReport({ files = [], characters = 0 }, maxFontKb = null) {
+  const bytes = files.reduce((sum, file) => sum + file.bytes, 0);
+  const kb = +(bytes / 1024).toFixed(1);
+  const over = maxFontKb !== null && bytes / 1024 > maxFontKb;
+  return {
+    bytes, kb, characters, files: files.map(({ url, bytes: size }) => ({ url, bytes: size })),
+    ...(maxFontKb !== null ? { limitKb: maxFontKb, status: over ? "failed" : "passed" } : {}),
+    ...(over ? { fix: FIX["shift.font-bytes"] } : {}),
+  };
+}
+
+function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null, events = null, maxInp = null, clicked = 0, fonts = null, maxFontKb = null }) {
   const score = cls(shifts);
   // Apply the noise floor to the session. Preserve the small contributions when they add up.
   const over = maxCls === 0 ? score >= 0.001 : score > maxCls;
@@ -85,15 +99,16 @@ function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = nu
   // Event Timing reports only events of 16 ms or more: clicks that all stayed under it leave no entry.
   const responsive = events === null ? null : inp(events) ?? (clicked > 0 ? { ms: null, belowMs: EVENT_THRESHOLD_MS, element: null, event: null, interactions: 0 } : null);
   const sluggish = maxInp !== null && events !== null && responsive !== null && responsive.ms !== null && responsive.ms > maxInp;
-  return { width, cls: +score.toFixed(4), lcp: largest, inp: responsive, transferBytes: Number.isFinite(bytes) ? bytes : null, status: over || slow || sluggish ? "failed" : "passed", lcpOver: maxLcp === null ? null : slow, inpOver: maxInp === null || events === null ? null : sluggish, shifts: list };
+  const font = fonts ? fontReport(fonts, maxFontKb) : null;
+  return { width, cls: +score.toFixed(4), lcp: largest, inp: responsive, transferBytes: Number.isFinite(bytes) ? bytes : null, status: over || slow || sluggish || font?.status === "failed" ? "failed" : "passed", lcpOver: maxLcp === null ? null : slow, inpOver: maxInp === null || events === null ? null : sluggish, shifts: list, ...(font ? { fonts: font } : {}) };
 }
 
-function report(widths, maxCls = MAX_CLS, maxLcp = null, maxInp = null, interacted = false) {
+function report(widths, maxCls = MAX_CLS, maxLcp = null, maxInp = null, interacted = false, maxFontKb = null) {
   const failed = widths.filter((w) => w.status === "failed");
   return {
     schema: "design-pipeline.shift-report.v1",
     status: failed.length ? "failed" : "passed",
-    thresholds: { maxCls, maxLcp, maxInp, sessionGapMs: GAP_MS, sessionWindowMs: WINDOW_MS },
+    thresholds: { maxCls, maxLcp, maxInp, ...(maxFontKb !== null ? { maxFontKb } : {}), sessionGapMs: GAP_MS, sessionWindowMs: WINDOW_MS },
     notMeasured: interacted ? ["INP from the scripted clicks only, on a 4x slowed CPU; field data covers real users"] : ["INP: pass --inp auto or a selector to click the controls and measure it"],
     counts: { widths: widths.length, failed: failed.length, shifts: widths.reduce((n, w) => n + w.shifts.length, 0) },
     widths,

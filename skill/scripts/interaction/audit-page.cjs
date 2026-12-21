@@ -173,6 +173,8 @@ async function auditPage(options, pass) {
     proximity: "Move the label nearer its own control than to any other: make the space between field groups larger than the space between a label and its control (for example 8px inside a group and 24px between groups), or align the labels with subgrid.",
     cursor: "Set the cursor the declaration expects: cursor: pointer on links and submit buttons, the default cursor on controls that open a menu in place.",
     evenInset: "Derive the inline padding from the block padding: padding-inline: calc(var(--py) + (1lh - 1cap) / 2), so the space beside the label equals the space seen above its capitals (boxInsets in math-first-rules.md).",
+    skeletonMatch: "Make the skeleton occupy the loaded content's box: give it the height (min-height, aspect-ratio or the same line count) and the position of the real content, so nothing jumps when the data arrives.",
+    skeletonTransform: "Declare a state that changes layout, not a transform: a transform changes the measured box without changing the layout, so the skeleton cannot be compared by its box.",
     evenInsetUnread: "Declare a box with one line of rendered text, laid out without a transform, whose font the page has loaded; the space above the capitals is read from the font's metrics.",
   };
   const { thresholds, declare } = options;
@@ -194,6 +196,8 @@ async function auditPage(options, pass) {
   declare.alignGroups.forEach((group, index) => { accepts(group.selector, `declare.alignGroups[${index}].selector`); accepts(group.items, `declare.alignGroups[${index}].items`); });
   declare.radiusPairs.forEach((pair, index) => { accepts(pair.outer, `declare.radiusPairs[${index}].outer`); accepts(pair.inner, `declare.radiusPairs[${index}].inner`); });
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
+  declare.skeletons.forEach((entry, index) => accepts(entry.selector, `declare.skeletons[${index}].selector`));
+  if (declare.keyboard?.within) accepts(declare.keyboard.within, "declare.keyboard.within");
   declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
   declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
   for (const key of ["neutralSurfaces", "wrapText", "headings", "touch", "cursors", "evenBoxes", "typeCurve"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
@@ -2101,6 +2105,35 @@ async function auditPage(options, pass) {
   // ---- audit.state-room: a control's box across its declared states. This is the one measurement
   // that changes the page, so it runs after every other check, reads geometry directly (styleOf and
   // rectOf hold the resting values), and puts back every attribute and class it set in a `finally`.
+  // `inStates` is shared with audit.skeleton-match: it applies each state in turn with transitions
+  // off, calls `read(state, at)` once the layout has settled, and puts the element back.
+  const inStates = (el, states, read) => {
+    const touched = [...new Set(states.flatMap((state) => Object.keys(state.attributes)))];
+    if (states.some((state) => state.classes.length)) touched.push("class");
+    const original = new Map([...new Set(touched)].map((name) => [name, el.getAttribute(name)]));
+    const motionOff = document.createElement("style");
+    motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
+    const restore = () => {
+      for (const [name, value] of original) {
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+      }
+    };
+    try {
+      document.head.append(motionOff);
+      for (const [at, state] of states.entries()) {
+        restore();
+        for (const [name, value] of Object.entries(state.attributes)) el.setAttribute(name, value);
+        for (const name of state.classes) el.classList.toggle(name);
+        void el.offsetWidth; // force the reflow the next read depends on
+        read(state, at);
+      }
+    } finally {
+      restore();
+      motionOff.remove();
+      void el.offsetWidth;
+    }
+  };
   const stateRoom = checks["audit.state-room"];
   stateRoom.declared = declare.stateRooms.length > 0;
   if (stateRoom.declared) {
@@ -2115,43 +2148,21 @@ async function auditPage(options, pass) {
       if (!matched.length) { noMatch("audit.state-room", room.selector, "declare.stateRooms selector"); continue; }
       for (const el of matched.filter(visible)) {
         const outcome = { el, notes: [], differences: [], transformed: null };
-        const touched = [...new Set(room.states.flatMap((state) => Object.keys(state.attributes)))];
-        if (room.states.some((state) => state.classes.length)) touched.push("class");
-        const original = new Map([...new Set(touched)].map((name) => [name, el.getAttribute(name)]));
-        const motionOff = document.createElement("style");
-        motionOff.textContent = "*, *::before, *::after { transition: none !important; animation: none !important; }";
-        const restore = () => {
-          for (const [name, value] of original) {
-            if (value === null) el.removeAttribute(name);
-            else el.setAttribute(name, value);
-          }
-        };
-        try {
-          document.head.append(motionOff);
-          const baseline = [];
-          for (const [at, state] of room.states.entries()) {
-            restore();
-            for (const [name, value] of Object.entries(state.attributes)) el.setAttribute(name, value);
-            for (const name of state.classes) el.classList.toggle(name);
-            void el.offsetWidth; // force the reflow the next read depends on
-            const boxes = [readBox(el), ...[...el.children].map(readBox)];
-            const turned = boxes.find((box) => box.transform !== "none");
-            if (turned) outcome.transformed ||= `transform ${turned.transform} in ${state.name}`;
-            if (at === 0) { baseline.push(...boxes); continue; }
-            if (boxes.length !== baseline.length) { outcome.notes.push(`${state.name} has ${boxes.length - 1} direct children, ${room.states[0].name} has ${baseline.length - 1}`); continue; }
-            const parts = [];
-            boxes.forEach((box, index) => {
-              if (Math.abs(box.width - baseline[index].width) > tolerance.roomPx || Math.abs(box.height - baseline[index].height) > tolerance.roomPx) {
-                parts.push(`${index === 0 ? "the element" : `child ${index}`} ${format(baseline[index])} to ${format(box)}`);
-              }
-            });
-            if (parts.length) outcome.differences.push({ state: state.name, base: format(baseline[0]), now: format(boxes[0]), parts });
-          }
-        } finally {
-          restore();
-          motionOff.remove();
-          void el.offsetWidth;
-        }
+        const baseline = [];
+        inStates(el, room.states, (state, at) => {
+          const boxes = [readBox(el), ...[...el.children].map(readBox)];
+          const turned = boxes.find((box) => box.transform !== "none");
+          if (turned) outcome.transformed ||= `transform ${turned.transform} in ${state.name}`;
+          if (at === 0) { baseline.push(...boxes); return; }
+          if (boxes.length !== baseline.length) { outcome.notes.push(`${state.name} has ${boxes.length - 1} direct children, ${room.states[0].name} has ${baseline.length - 1}`); return; }
+          const parts = [];
+          boxes.forEach((box, index) => {
+            if (Math.abs(box.width - baseline[index].width) > tolerance.roomPx || Math.abs(box.height - baseline[index].height) > tolerance.roomPx) {
+              parts.push(`${index === 0 ? "the element" : `child ${index}`} ${format(baseline[index])} to ${format(box)}`);
+            }
+          });
+          if (parts.length) outcome.differences.push({ state: state.name, base: format(baseline[0]), now: format(boxes[0]), parts });
+        });
         // Recorded after the page is back as found: selectorOf reads the id the states may have changed.
         stateRoom.checked += 1;
         const baseName = room.states[0].name;
@@ -2175,6 +2186,55 @@ async function auditPage(options, pass) {
       }
     }
   }
+
+  // ---- audit.skeleton-match: a declared element's box in its loading state against its loaded state.
+  // A skeleton that is not the size of the content it stands for makes the page jump when the data
+  // arrives. The height may differ by max(skeletonPx, skeletonRatio of the loaded height); the top and
+  // left edges must hold within alignmentPx. A transform on the element is indeterminate.
+  const skeletonMatch = checks["audit.skeleton-match"];
+  skeletonMatch.declared = declare.skeletons.length > 0;
+  if (skeletonMatch.declared) {
+    await document.fonts.ready;
+    const readSkeleton = (el) => {
+      const rect = el.getBoundingClientRect();
+      return { top: rect.top + scrollY, left: rect.left + scrollX, width: rect.width, height: rect.height, transform: getComputedStyle(el).transform };
+    };
+    const format = (box) => `${round2(box.width)}x${round2(box.height)} at ${round2(box.left)},${round2(box.top)}`;
+    for (const entry of declare.skeletons) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.skeleton-match", entry.selector, "declare.skeletons selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const boxes = [];
+        inStates(el, entry.states, () => boxes.push(readSkeleton(el)));
+        const [loaded, loading] = boxes;
+        skeletonMatch.checked += 1;
+        if (loaded.transform !== "none" || loading.transform !== "none") {
+          unresolved("audit.skeleton-match", el, {
+            expected: `a box measurable in the loaded and loading states of ${entry.selector}`,
+            actual: `transform ${loading.transform !== "none" ? loading.transform : loaded.transform} in ${loading.transform !== "none" ? "loading" : "loaded"}`,
+            message: "the box cannot be judged: a transform is set, and a transform changes the measured box without changing the layout",
+            fix: FIX.skeletonTransform,
+          });
+          continue;
+        }
+        const allowed = Math.max(tolerance.skeletonPx, tolerance.skeletonRatio * loaded.height);
+        const problems = [];
+        if (Math.abs(loading.height - loaded.height) > allowed) problems.push(`height ${round2(loading.height)}px against ${round2(loaded.height)}px, ${round2(Math.abs(loading.height - loaded.height))}px apart`);
+        if (Math.abs(loading.top - loaded.top) > tolerance.alignmentPx || Math.abs(loading.left - loaded.left) > tolerance.alignmentPx) problems.push(`top-left ${round2(loading.left)},${round2(loading.top)} against ${round2(loaded.left)},${round2(loaded.top)}`);
+        if (!problems.length) continue;
+        failed("audit.skeleton-match", el, {
+          expected: `the loading box within ${round2(allowed)}px of the loaded height (${round2(loaded.height)}px) and ${tolerance.alignmentPx}px of its top-left corner`,
+          actual: `loading ${format(loading)}, loaded ${format(loaded)}: ${problems.join("; ")}`,
+          message: `the loading state is not the size of the loaded state: ${problems.join("; ")}`,
+          fix: FIX.skeletonMatch,
+        });
+      }
+    }
+  }
+
+  // audit.keyboard-walk is measured by the driver with real Tab presses (interaction/keyboard-walk.cjs);
+  // this function only reports whether the probe declared it.
+  checks["audit.keyboard-walk"].declared = declare.keyboard !== null;
 
   // ---- audit.overlay-room: where a declared overlay lands once its trigger is acted on. The second
   // measurement that changes the page, so it runs after audit.state-room, last. The action is sent as

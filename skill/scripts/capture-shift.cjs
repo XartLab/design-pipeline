@@ -21,7 +21,7 @@ const QUIET_MS = 2000;
 const MAX_LOAD_MS = 60000;
 
 function parseArgs(argv) {
-  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS, maxLcp: null, inp: null, maxInp: null };
+  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS, maxLcp: null, inp: null, maxInp: null, maxFontKb: null };
   for (let i = 0; i < argv.length; i += 2) {
     const [k, v] = [argv[i], argv[i + 1]];
     if (!v || v.startsWith("--")) fail(SCOPE, `${k} requires a value`);
@@ -33,6 +33,7 @@ function parseArgs(argv) {
     else if (k === "--max-lcp") out.maxLcp = Number(v);
     else if (k === "--inp") out.inp = v;
     else if (k === "--max-inp") out.maxInp = Number(v);
+    else if (k === "--max-font-kb") out.maxFontKb = Number(v);
     else if (k === "--chrome") out.chrome = v;
     else if (k === "--puppeteer-module") out.puppeteer = v;
     else fail(SCOPE, `unknown option ${k}`);
@@ -44,6 +45,7 @@ function parseArgs(argv) {
   if (out.maxLcp !== null && !(out.maxLcp > 0)) fail(SCOPE, "--max-lcp must be a number of milliseconds above 0");
   if (out.maxInp !== null && !(out.maxInp > 0)) fail(SCOPE, "--max-inp must be a number of milliseconds above 0");
   if (out.maxInp !== null && out.inp === null) fail(SCOPE, "--max-inp needs --inp auto or a selector: INP is measured on the controls it clicks");
+  if (out.maxFontKb !== null && !(out.maxFontKb >= 0)) fail(SCOPE, "--max-font-kb must be a number >= 0");
   return out;
 }
 
@@ -137,17 +139,30 @@ async function interact(page, cdp, selector) {
   return count;
 }
 
+const FONT_MIME = /font|woff|opentype|truetype/i;
+const fontLabel = (url) => (url.startsWith("data:") ? `${url.slice(0, url.indexOf(",") > 0 ? url.indexOf(",") : 32)},...` : url);
+
 async function loadAt(browser, url, width, opts) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: width < 600 ? 844 : 800, deviceScaleFactor: 1, isMobile: width < 600 });
   const cdp = await page.createCDPSession();
   let bytes = 0;
   await cdp.send("Network.enable");
-  cdp.on("Network.loadingFinished", ({ encodedDataLength }) => { if (Number.isFinite(encodedDataLength)) bytes += encodedDataLength; });
-  if (NETWORKS[opts.network]) {
-    await cdp.send("Network.emulateNetworkConditions", NETWORKS[opts.network]);
-    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  }
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  if (NETWORKS[opts.network]) await cdp.send("Network.emulateNetworkConditions", NETWORKS[opts.network]);
+  const fontRequests = new Map();
+  cdp.on("Network.responseReceived", ({ requestId, type, response }) => {
+    if (type === "Font" || FONT_MIME.test(response.mimeType || "")) fontRequests.set(requestId, { url: response.url, bytes: 0 });
+  });
+  cdp.on("Network.dataReceived", ({ requestId, encodedDataLength }) => {
+    const font = fontRequests.get(requestId);
+    if (font) font.received = (font.received || 0) + encodedDataLength;
+  });
+  cdp.on("Network.loadingFinished", ({ requestId, encodedDataLength }) => {
+    if (Number.isFinite(encodedDataLength)) bytes += encodedDataLength;
+    const font = fontRequests.get(requestId);
+    if (font) font.bytes = encodedDataLength || font.received || 0;
+  });
   const frames = [];
   if (opts.frames) {
     cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
@@ -167,11 +182,12 @@ async function loadAt(browser, url, width, opts) {
     const n = await page.evaluate(() => window.__dpShift.shifts.length);
     if (n !== last) { last = n; quietSince = Date.now(); }
   }
-  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts.slice(), paints: window.__dpShift.paints.slice(), origin: performance.timeOrigin }));
+  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts.slice(), paints: window.__dpShift.paints.slice(), origin: performance.timeOrigin, characters: new Set([...document.body.innerText].filter((c) => c.trim())).size }));
   if (opts.inp) {
     data.clicked = await interact(page, cdp, opts.inp);
     data.events = await page.evaluate(() => window.__dpShift.events);
   }
+  data.fonts = [...fontRequests.values()].map(({ url, bytes }) => ({ url: fontLabel(url), bytes }));
   data.loadMs = loaded === null ? null : Math.round(loaded);
   data.bytes = bytes;
   if (opts.frames) await cdp.send("Page.stopScreencast").catch(() => {});
@@ -202,7 +218,7 @@ async function measure(opts) {
   try {
     for (const width of opts.widths) {
       const raw = await loadAt(browser, url, width, opts);
-      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp, events: opts.inp ? raw.events : null, maxInp: opts.maxInp, clicked: raw.clicked ?? 0 }), loadMs: raw.loadMs };
+      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp, events: opts.inp ? raw.events : null, maxInp: opts.maxInp, clicked: raw.clicked ?? 0, fonts: { files: raw.fonts, characters: raw.characters }, maxFontKb: opts.maxFontKb }), loadMs: raw.loadMs };
       if (opts.inp) result.clicked = raw.clicked;
       if (opts.frames) saveFrames(opts.frames, width, result, raw);
       widths.push(result);
@@ -210,7 +226,7 @@ async function measure(opts) {
   } finally {
     await browser.close();
   }
-  return { url, network: opts.network, ...report(widths, opts.maxCls, opts.maxLcp, opts.maxInp, Boolean(opts.inp)) };
+  return { url, network: opts.network, ...report(widths, opts.maxCls, opts.maxLcp, opts.maxInp, Boolean(opts.inp), opts.maxFontKb) };
 }
 
 if (require.main === module) {
