@@ -176,7 +176,7 @@ const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--a
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--max-lcp", "--inp", "--max-inp", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -498,7 +498,7 @@ function publicHelp() {
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
     "    verify interrupt --url <page.html|http url> [--selector <css>] [--size 1280x800] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (each animated trigger run to the end, then reversed halfway; reports jumps (over 3x the frame speed and 4 px), snaps to the end or start, and ignored reversals, each with a fix; exit 2 when one fails or no reversal was measured)",
-    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; exit 2 when CLS is over the limit at any width)",
+    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--max-lcp 2500] [--inp auto|<selector>] [--max-inp 200] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; each width also reports LCP with its element and the bytes transferred; --inp clicks up to 12 controls on a 4x slowed CPU (auto: buttons and disclosures, never links or submit buttons) and reports INP with its element; exit 2 when CLS, or LCP or INP with its --max-* limit, is over at any width)",
     "    verify interaction --page <file.html> [--fonts <family,...>] [--stress]   (no probe file: audits the page at 1280 and 390 wide, with the worst-case content pass under --stress; fonts from --fonts or DESIGN.md)",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
@@ -1558,7 +1558,7 @@ function verifyCommand(parsed, root, action) {
     const url = requireOption(parsed, "--url");
     const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
     const args = ["--url", target];
-    for (const flag of ["--widths", "--network", "--max-cls", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    for (const flag of ["--widths", "--network", "--max-cls", "--max-lcp", "--inp", "--max-inp", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
     if (option(parsed, "--frames")) args.push("--frames", contained(root, option(parsed, "--frames"), "--frames", false));
     const kernel = runKernel("capture-shift.cjs", args, root, { timeout: 300000 });
     if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.widths)) fail("shift capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });

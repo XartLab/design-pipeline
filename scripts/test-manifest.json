@@ -229,6 +229,7 @@
     "product-feedback.test.cjs",
     "rule-model.test.cjs",
     "scale-model.test.cjs",
+    "export-presets.test.cjs",
     "interaction-audit-2.test.cjs",
     "interaction-audit-3.test.cjs",
     "interaction-audit-4.test.cjs",
@@ -240,6 +241,7 @@
     "shift.test.cjs",
     "motion-capture.test.cjs",
     "interaction-page.test.cjs",
-    "skills-guide.test.cjs"
+    "skills-guide.test.cjs",
+    "repair-eval.test.cjs"
   ]
 }
