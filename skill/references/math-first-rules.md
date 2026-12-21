@@ -566,13 +566,19 @@ treeitem) whose computed name is blank. The name is the browser's own (content, 
   link in it) and an element inside a control pass.
 - An element with a control role (the list above without option and treeitem, which may be managed with
   `aria-activedescendant`) that is not native, not focusable and not disabled (`disabled`, or
-  `aria-disabled="true"`). A tab with `tabindex="-1"` is focusable and passes.
+  `aria-disabled="true"`). A tab with `tabindex="-1"` is focusable and passes. An item inside a
+  container that can take focus (natively or with any `tabindex`) and carries `aria-activedescendant`,
+  even empty while no item is active, passes: the container holds focus for it. The attribute on a
+  container that cannot take focus exempts nothing.
 - `aria-expanded`, `aria-pressed`, `aria-checked` or `aria-selected` on a role that does not support it
   (`aria-expanded` on a div or a nav, `aria-pressed` on anything but a button), read from the attribute
   against the role of the node.
 
 A `within` selector that matches nothing fails both. A listener a parent holds for delegation is not
-attributed to the child. Neither check changes the page: the temporary tags are removed.
+attributed to the child. Elements inside a shadow root (open or closed) or an iframe are not tagged, so
+neither check judges them. The read tags every element in scope with a temporary `data-dp-a11y`
+attribute and removes every such attribute afterwards; a page that uses that attribute itself is not
+supported (its own values are taken as tags and removed). Otherwise neither check changes the page.
 
 Fix: use the native element, or give the role, the name and the keyboard handling together.
 Class: Measured.
@@ -589,9 +595,13 @@ Declare `declare.announce` in an audit probe as a list of two kinds of entry:
   when the element has no node in the tree, exposes no such state (`aria-expanded` on a div), shows
   another value, or already shows the declared value in the first state (nothing changed).
 - `{ "message": ".toast", "live": true }`, with `selector` and `states` together when something must be
-  done to show the message. The node, or an ancestor in the tree, must be a live region: role `status`,
-  `alert` or `log`, or a `live` property other than `off`. A message with no tree node fails when it is
-  visible (`aria-hidden`) and is indeterminate when it is hidden at the moment it is read.
+  done to show the message. The nearest node, the message's own or an ancestor in the tree, that sets a
+  politeness decides: its `aria-live` attribute (read from the DOM, since the tree leaves out a region
+  set to `off`), else the tree's `live` property, else its role (`status` and `log` polite, `alert`
+  assertive, `timer` and `marquee` off). The message must be live: that politeness is not `off`, so
+  `role="status" aria-live="off"`, or an `aria-live="off"` container inside a status, fails. A message
+  with no tree node fails when it is visible (`aria-hidden`) and is indeterminate when it is hidden at
+  the moment it is read.
 
 The check cannot tell that a live region was in the page before the message was inserted (browsers
 often ignore a region inserted together with its text), and says nothing of what a reader says aloud.

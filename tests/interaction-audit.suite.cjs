@@ -3282,10 +3282,11 @@ test("role match: an element that acts like a control needs the role of one; a n
     <span id="tab0" tabindex="0">Focusable text</span><div id="ptr" style="cursor:pointer">Pointer only</div>
     <div id="notfocus" role="button">Looks like a button</div><div id="exp" aria-expanded="false">Section</div><nav id="nav" aria-label="Main" aria-expanded="true"><a href="#a">A</a></nav>
     <div id="chk" role="checkbox" aria-checked="false" tabindex="0" aria-label="C"></div><div id="sel" aria-selected="true">Row</div>
+    <div role="menu" aria-label="Unfocusable" aria-activedescendant="lost"><div id="lost" role="menuitem">Lost</div></div>
     <div id="listener">Listener</div><script>document.getElementById("listener").addEventListener("click", () => {});</script>`;
   const bad = await measure(t, "role-bad", [a11yProbe("role", { a11yTree: true })], { html: page("", body) });
   const found = findingsOf(bad, code).map((item) => [item.selector, item.actual]);
-  assert.deepEqual(found.map(([selector]) => selector), ["#click", "#tab0", "#ptr", "#notfocus", "#exp", "#nav", "#sel", "#listener"]);
+  assert.deepEqual(found.map(([selector]) => selector), ["#click", "#tab0", "#ptr", "#notfocus", "#exp", "#nav", "#sel", "#listener", "#lost"], "aria-activedescendant on a container that cannot take focus exempts nothing");
   assert.equal(found[0][1], "a <div> with a click handler and cursor: pointer has the role generic");
   assert.equal(found[1][1], 'a <span> with tabindex="0" has the role generic');
   assert.equal(found[2][1], "a <div> with cursor: pointer has the role generic");
@@ -3294,6 +3295,7 @@ test("role match: an element that acts like a control needs the role of one; a n
   assert.equal(found[5][1], "aria-expanded on a <nav> with the role navigation");
   assert.equal(found[6][1], "aria-selected on a <div> with the role generic");
   assert.equal(found[7][1], "a <div> with a click handler has the role generic", "a listener added by script is found through the protocol");
+  assert.equal(found[8][1], "role=menuitem on a <div> that is not focusable");
   assert.match(findingsOf(bad, code)[0].fix, /^Make the element a native control/);
   assert.match(findingsOf(bad, code)[3].fix, /^Make the element reachable with the keyboard/);
   assert.match(findingsOf(bad, code)[4].fix, /^Put the ARIA state on an element whose role supports it/);
@@ -3307,7 +3309,10 @@ test("role match: an element that acts like a control needs the role of one; a n
     <div role="tablist"><div role="tab" tabindex="0" aria-selected="true">One</div><div role="tab" tabindex="-1" aria-selected="false">Two</div></div>
     <div role="button" aria-disabled="true">Off</div><button type="button" disabled style="cursor:pointer">Off</button>
     <input type="checkbox" aria-label="Opt" aria-checked="false"><div role="switch" tabindex="0" aria-checked="true" aria-label="S"></div>
-    <details><summary>More</summary>text</details>`) });
+    <details><summary>More</summary>text</details>
+    <div role="menu" tabindex="0" aria-label="Edit" aria-activedescendant="copy"><div id="copy" role="menuitem">Copy</div><div role="menuitem">Paste</div><div role="group" aria-label="View"><div role="menuitemcheckbox" aria-checked="false">Wrap</div></div></div>
+    <ul role="menu" tabindex="-1" aria-label="Actions" aria-activedescendant=""><li role="menuitem">Cut</li></ul>
+    <div role="tablist" tabindex="0" aria-label="Panes" aria-activedescendant="pane"><div id="pane" role="tab" aria-selected="true">Pane</div></div>`) });
   assert.deepEqual(findingsOf(good, code), [], JSON.stringify(findingsOf(good, code)));
   assert.equal(statusAt(good, code), "passed");
   assert.ok(treeCheck(good, code).checked >= 8);
@@ -3324,7 +3329,9 @@ test("state announced: the tree shows each declared state change and a message l
     <button id="save" type="button">Save</button>
     <div id="live" role="status"></div><div aria-live="polite" id="wrap"><p id="inside">Updated</p></div>
     <div id="shell">Shell<div id="toast" role="status">Saved</div></div><div id="plain">Plain</div><div id="late" hidden>Late</div>
-    <ul id="host"><li>x</li></ul>`;
+    <ul id="host"><li>x</li></ul>
+    <div id="muted" role="status" aria-live="off">Muted</div><div role="status"><div aria-live="off"><p id="hushed">Hushed</p></div></div>
+    <div aria-live="off"><div aria-live="polite"><p id="spoken">Spoken</p></div></div><div id="urgent" role="alert" aria-live="polite">Urgent</div>`;
   const ok = [
     { selector: "#menu", states: states("aria-expanded", "true"), expect: { expanded: true } },
     { selector: "#toggle", states: states("aria-pressed", "mixed"), expect: { pressed: "mixed" } },
@@ -3335,12 +3342,14 @@ test("state announced: the tree shows each declared state change and a message l
     { message: "#live", live: true },
     { message: "#inside", live: true },
     { selector: "#shell", states: [{ name: "rest" }, { name: "shown", classes: ["open"] }], message: "#toast", live: true },
+    { message: "#spoken", live: true },
+    { message: "#urgent", live: true },
   ];
   const html = page("#toast { display: none } #shell.open #toast { display: block }", body);
   const good = await measure(t, "announce-good", [a11yProbe("announce", { announce: ok })], { html });
   assert.deepEqual(findingsOf(good, code), [], JSON.stringify(findingsOf(good, code)));
   assert.equal(statusAt(good, code), "passed");
-  assert.equal(treeCheck(good, code).checked, 9);
+  assert.equal(treeCheck(good, code).checked, 11);
   assert.equal(treeCheck(good, code).failed, 0);
 
   const bad = [
@@ -3350,6 +3359,8 @@ test("state announced: the tree shows each declared state change and a message l
     { selector: "#load", states: states("aria-busy", "true"), expect: { expanded: true } },
     { selector: "#toggle", states: [{ name: "rest" }, { name: "same", classes: ["y"] }], expect: { pressed: false } },
     { message: "#plain", live: true },
+    { message: "#muted", live: true },
+    { message: "#hushed", live: true },
     { message: "#late", live: true },
     { message: "#nope", live: true },
     { selector: "#nope", states: states("aria-expanded", "true"), expect: { expanded: true } },
@@ -3363,6 +3374,8 @@ test("state announced: the tree shows each declared state change and a message l
     ["#load", "the region node exposes no expanded state"],
     ["#toggle", "pressed=false in both"],
     ["#plain", "the generic node and its ancestors are not live"],
+    ["#muted", "the status node and its ancestors are not live"],
+    ["#hushed", "the paragraph node and its ancestors are not live"],
     ["#nope", "no element matches"],
     ["#nope", "no element matches"],
     ["#late", "the message has no accessibility node"],
@@ -3387,9 +3400,22 @@ test("a11y tree analysis: roles, states and live regions are read from AX nodes,
   assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", parent]])).live, true, "a live ancestor makes the message live");
   assert.equal(readAxNode(node("paragraph", [["live", "off"]])).live, false);
   assert.equal(readAxNode(node("alert")).live, true);
+  assert.equal(readAxNode(node("status", [["live", "off"]])).live, false, "an explicit live value wins over the role");
+  assert.equal(readAxNode(node("status"), new Map(), new Map([["1", "off"]])).live, false, "aria-live=off on a status, which the tree does not report, wins over the role");
+  assert.equal(readAxNode(node("alert"), new Map(), new Map([["1", "polite"]])).live, true);
+  const status = node("status", [["live", "polite"]], { nodeId: "3" });
+  const offWrap = node("generic", [], { nodeId: "2", parentId: "3" });
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", offWrap], ["3", status]]), new Map([["2", "off"]])).live, false, "an off region stops a live ancestor");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", { ...offWrap, properties: [{ name: "live", value: { value: "off" } }] }], ["3", status]])).live, false);
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", offWrap], ["3", status]]), new Map([["2", " "]])).live, true, "an empty aria-live sets nothing");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", { ...offWrap, role: { value: "timer" } }], ["3", status]])).live, false, "a timer is off unless it says otherwise");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", node("generic", [], { nodeId: "2", parentId: "3" })], ["3", node("generic", [], { nodeId: "3" })]]), new Map([["2", "assertive"], ["3", "off"]])).live, true, "a nearer region that is on wins over an off one above it");
   const ax = [{ ...node("button"), backendDOMNodeId: 5 }, { ...node("link"), name: { value: "Home" }, backendDOMNodeId: 6 }, { ...node("button"), backendDOMNodeId: 7, ignored: true }, { ...node("button"), backendDOMNodeId: 99 }];
   const checks = analyzeTree({ axNodes: ax, indexOf: new Map([[5, 0], [6, 1], [7, 2]]), facts: [] });
   assert.deepEqual([checks["audit.accessible-name"].checked, checks["audit.accessible-name"].failedCount], [2, 1], "an ignored node and a node out of scope are not judged");
+  const item = (index, managed) => ({ index, tag: "div", role: "menuitem", tabindex: null, pointer: false, click: false, aria: [], scrollable: false, native: false, insideControl: false, holdsControl: false, disabled: false, managed });
+  const menu = analyzeTree({ axNodes: [{ ...node("menuitem"), name: { value: "Copy" }, backendDOMNodeId: 5 }, { ...node("menuitem"), name: { value: "Paste" }, backendDOMNodeId: 6 }], indexOf: new Map([[5, 0], [6, 1]]), facts: [item(0, true), item(1, false)] });
+  assert.deepEqual(menu["audit.role-match"].failed.map((found) => [found.index, found.actual]), [[1, "role=menuitem on a <div> that is not focusable"]], "an item whose container holds focus with aria-activedescendant need not take focus");
   const puppeteer = require(tools.puppeteerModule);
   const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
   t.after(() => browser.close());

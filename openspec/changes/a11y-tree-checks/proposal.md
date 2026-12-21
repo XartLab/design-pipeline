@@ -25,5 +25,5 @@ driver pattern of `audit.keyboard-walk`. No new gate, receipt schema, command or
 ## Out of scope
 
 What a screen reader says aloud (it differs between readers), the order the tree is read in beyond
-the DOM order, elements inside iframes and closed shadow roots, listeners attached to a parent for
+the DOM order, elements inside iframes and shadow roots (open or closed), listeners attached to a parent for
 delegation, and whether a name is a good one.
