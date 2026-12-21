@@ -39,7 +39,8 @@ const GuideTips = (() => {
       setTimeout(fn, ms = 0, ...args) { timers.set(++ids, { at: now() + Math.max(0, ms), fn: () => fn(...args) }); wake(); return ids; },
       clearTimeout(key) { timers.delete(key); },
       rate: () => rate,
-      set(next) { now(); rate = next; pace(); wake(); },
+      // Pausing also drops the frame already asked for, so nothing draws after the press; wake() asks again on resume.
+      set(next) { now(); rate = next; if (!rate) { cancelAnimationFrame(pump); pump = 0; } pace(); wake(); },
       // A comparison takes the clock when it mounts and gives it back, emptied, when it leaves.
       bind(node, on) {
         card = node;
