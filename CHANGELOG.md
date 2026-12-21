@@ -5,11 +5,14 @@ All notable changes to Design Pipeline are documented here.
 ## [Unreleased]
 ### Added
 
+- `/research`, the counterpart of Emil Kowalski's new `ui-research` (change `emil-ui-research-counterpart`). `emil-skills` moves to `82d613b` (also edits `ask-emil`, `break-ui`, `improve-animations`). `/research` settles one decision from four kinds of reference, labels every finding by how it was known, and ends in one recommendation or a handoff prompt; no new gate or script.
+- Reference refine (change `reference-refine-rounds`, #525): `reference refine --image <reference> --render <screenshot>` records one round of a render against its reference still (pixel-measure deltas against tolerances; stop rules `converged`, `stalled`, `round-limit`; a changed reference marks earlier rounds stale). It is a numeric stop check beside `refine-taste`, not a second canvas.
 - Taste canvas route (change `taste-canvas-route`). `references/taste-canvas.md` records when to use `extract-taste` / `refine-taste` and the three local adaptations: Chinese report, the canvas is a study artifact whose reusable output becomes components in the target library, copyrighted reference frames stay private. `examples/monitor-taste-canvas/` is an original 35-piece canvas (1990s mecha-anime monitor graphics, TV title cards, timers and key-frame shots) with its measured values and URL-only sources.
 - Guide: `references/reference-video-acquisition.md`. Records how to obtain a reference video when `yt-dlp` refuses the page (update yt-dlp, retry with cookies from a closed browser, read the player state in a headless browser and merge the streams with `ffmpeg`), what each step cannot do, and why the package ships no `reference fetch` command. Linked from `reference-spec.md#video-content-and-project-analysis`; no command, gate, schema or dependency changes.
 
 ### Changed
 
+- Commands have one classification (change `command-groups`): `commands.json` carries `group` (the docs page's eight groups) instead of the five-value `stage`, the router reports `group`, and a test keeps the docs page in step. `research` is listed under the first group.
 - Web intake looks before it asks (change `intake-look-before-ask`, part of #66): the opening of a standard or full web intake carries a read-only `first` step (read the conversation, given links and files, README, pages and `DESIGN.md`; change nothing; tell the owner what was seen; ask only the remaining gap), and its first question is now the page's purpose instead of the site the owner liked. Replicate mode keeps its question and gains the same look.
 
 ### Fixed
