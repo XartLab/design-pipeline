@@ -17,12 +17,15 @@ no gate reads it.
 `.design-pipeline/taste/verdicts.json` (`design-pipeline.taste-verdicts.v1`): `{ id: tv-<12 hex>, at,
 verdict, by: owner, source: owner|critique, about, reason, context: { command, component?, tags[] },
 artifact?: { path, sha256 }, measured?, stated?, finding? }`. The id is a hash of the content and the
-time, so recording the same verdict twice returns the first.
+time, so recording the same verdict twice returns the first. The artifact is resolved with the CLI's
+containment (`resolveInside`); a path outside the project is refused.
 
 `.design-pipeline/taste/rules.json` (`design-pipeline.taste-rules.v1`): `{ rules: [{ id: tr-<12 hex>,
 when: { command?, component?, tags? }, prefer, over, because, quote, cites[], count, lastAt, createdAt,
 digest }], deleted: [{ id, at }] }`. The id hashes `when`, `prefer` and `over`, so the same rule
-proposed again merges its cites. `count` and `lastAt` are derived from the cites on every load.
+proposed again merges its cites. Components keep the owner's casing in the stored words but are
+lowercased for the id and the reversal check, as matching compares them, so `card` and `Card` are one
+rule: it merges, its reversal is refused, and a deleted one cannot return under another casing. `count` and `lastAt` are derived from the cites on every load.
 `validated` keeps the words (`when`, `prefer`, `over`, `because`, `quote`) as the CLI last validated
 them; a rule whose words differ was edited by hand, is marked `edited`, and `taste check` lists the
 diff field by field.
@@ -82,7 +85,10 @@ item.
 
 ## Deletion
 
-Deleting a rule records its id and time in `deleted`. Deleting a verdict removes it from every rule's
+Deleting a rule records its id and time in `deleted`. The rule is removed from `rules.json` before the
+remaining rules are validated, so a rule that fails validation (a hand edit citing a missing verdict,
+an empty `when`) can be deleted as the error advises; if another rule is still broken, the deletion is
+kept and the command fails naming that rule. Deleting a verdict removes it from every rule's
 cites and drops a rule left below its support (an edited rule is kept while it cites anything).
 
 ## Multi-model critique
