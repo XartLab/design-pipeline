@@ -935,7 +935,7 @@
     },
     {
       "name": "rank",
-      "stage": "think",
+      "group": "任务与层级",
       "summary": "Put a product screen into each task's state and show what is ranked wrong there, with the change for each.",
       "output": "A dev-only task switcher on the real screen (Idle and one position per task, Current / Ranked, Squint) and a report: task cards, what is ranked wrong per task with its change, decisions for the owner, and what stands. Nothing in the component changes until the owner says which findings to apply.",
       "kind": "judged",
@@ -950,7 +950,7 @@
     },
     {
       "name": "structure",
-      "stage": "think",
+      "group": "任务与层级",
       "summary": "Lay out two or three ways to organise the same task, ruling out any that can do the wrong thing.",
       "output": "Two or three structures for one task with the same data and rules: first action, path to done, likely mistake and recovery for each; which are ruled out and why; a recommendation labelled as prediction or observation.",
       "kind": "judged",
@@ -967,7 +967,7 @@
     },
     {
       "name": "decode",
-      "stage": "think",
+      "group": "任务与层级",
       "summary": "Read a reference screen for its decisions (what it ranks, groups and leaves plain), not its look.",
       "output": "For one reference: its first three reads in order, the number of text levels, what is grouped, where the single accent goes, what is left plain, and the task those choices serve; then the same decisions restated in this project's tokens and components.",
       "kind": "judged",
@@ -984,7 +984,7 @@
     },
     {
       "name": "walk",
-      "stage": "stress",
+      "group": "任务与层级",
       "summary": "Walk each task on the built screen with real input and prove who was affected, how often, and that nothing was lost.",
       "output": "Per task: the journey that drives it (kept in the probe file) and its result; each observation sorted as defect (with the step that now catches it), suggestion (before and after at the same state) or unverified; and a plain statement when a task has no defect.",
       "kind": "computed+judged",
@@ -1001,7 +1001,7 @@
     },
     {
       "name": "reflow",
-      "stage": "make",
+      "group": "任务与层级",
       "summary": "Take a wide table or long form to the phone by how its rows are used: keep columns and scroll inside, one card per row, or move to detail.",
       "output": "Per table or form: how each task uses the rows (compared, handled one at a time, rarely needed), the shape chosen for the phone and why, what survives (labels, sort, filter, selection and its count, row actions, bulk scope), and measured results at the phone and desktop widths and on both sides of each switch.",
       "kind": "computed+judged",
@@ -1018,7 +1018,7 @@
     },
     {
       "name": "tune",
-      "stage": "finish",
+      "group": "任务与层级",
       "summary": "Adjust a built screen until it reads right for the task, one cause at a time in a throwaway copy, or leave it as it is.",
       "output": "For each observation: state and width, the one change tried, before and after captures under the same conditions, kept or discarded with the reason; the list of what was left unchanged because it already read correctly; and anything that needs the owner's eye.",
       "kind": "computed+judged",
