@@ -17,7 +17,12 @@ function project(files) {
   for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(root, "changelog.d", name), text);
   return root;
 }
-const git = (root, ...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: root, encoding: "utf8" });
+// autocrlf=false: with git for Windows' default the checked-out CHANGELOG.md is CRLF, the text edits below miss and a failed commit would go unnoticed
+const git = (root, ...args) => {
+  const run = spawnSync("git", ["-c", "core.autocrlf=false", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: root, encoding: "utf8" });
+  assert.equal(run.status, 0, `git ${args.join(" ")}: ${run.stderr}`);
+  return run;
+};
 
 test("this repository's fragments are all valid and CHANGELOG.md keeps only the stub under Unreleased", () => {
   assert.deepEqual(problems(fragments(repoRoot)), []);
