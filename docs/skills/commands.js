@@ -50,6 +50,26 @@ const CommandGuide = (() => {
       { name: "copy", title: "界面文案", when: "删除操作和取消操作都写着含糊的“确定”。",
         purpose: "让按钮写清动作和对象，说明后果，并让错误提示给出恢复方式。", related: "product toast" },
     ] },
+    { label: "任务与层级", intro: "从用户此刻要做的事出发，决定什么突出、怎么组织、改不改。", entries: [
+      { name: "rank", title: "按任务排主次", when: "同一个成员页，邀请和批量改权限得到的都是同一条建议。",
+        purpose: "为每个任务写清对象、动手前要看清的、提交和事后凭证，再决定什么突出、什么退后。", related: "foundations walk",
+        comparison: ["把邀请按钮加粗。","邀请时突出邮箱、角色和邀请按钮。批量改权限时突出选中数量和目标角色，行内操作退后。","主次跟着任务走，同一个页面换了任务就该换一种排法。"] },
+      { name: "structure", title: "比较任务结构", when: "三个方案只是按钮改了名字，操作顺序完全一样。",
+        purpose: "固定任务、数据和提交规则，换组织方式，先淘汰会改错对象或重复提交的方案。", related: "prototype directions",
+        comparison: ["把提交改名为发送，算作第二个方案。","同样六个文件，比较行内处理、先审异常和勾选后批量提交，切换筛选后各自会提交哪几项。","换了组织方式才算新方案，会做错事的方案再好看也先淘汰。"] },
+      { name: "decode", title: "反推参考界面", when: "照着参考图抄了字号和颜色，放到自己的任务上主次全乱。",
+        purpose: "读出参考先让人看到什么、分了几级、强调色给了谁，再用本项目的变量重述。", related: "borrow words",
+        comparison: ["照着参考把标题改成 28 像素，按钮换成同样的蓝色。","模糊后先看到金额、状态和唯一的实心按钮，文字只分三级。把这三个决定搬到自己的页面。","参考值得带走的是它的取舍，尺寸和颜色属于它自己的任务。"] },
+      { name: "reflow", title: "表格上手机", when: "十列表格在手机上要么挤成一团，要么藏掉了必须看的字段。",
+        purpose: "按行的用法选择保留列并在区域内横滚、一行一卡或进入详情，保住列名、筛选和选中范围。", related: "mobile touch",
+        comparison: ["手机上隐藏后六列，页面不再溢出。","需要跨行比较的价格和状态保留成列并在表格内横滚，逐条处理的审批改成一行一卡并保留字段名。","先看这些行是拿来比较还是逐条处理，再决定它在窄屏上的形状。"] },
+      { name: "walk", title: "走查每个任务", when: "截图看着没问题，重试却把已经成功的成员又提交了一次。",
+        purpose: "用真实输入走完每个任务，核对改了谁、发了几次、输入是否保留、按钮是否点得到。", related: "measure break",
+        comparison: ["打开页面截一张图，看起来没问题。","勾选三人、切换筛选、应用、让其中一人失败再重试，核对记录里每个人只出现一次。","改对了人、只发一次、输入还在，这些要走一遍才看得出来。"] },
+      { name: "tune", title: "局部微调或保持原样", when: "为了显得做了优化，不断加粗、加色、加动画。",
+        purpose: "针对一个具体观察只改一个原因，同条件复测，无效就撤回。已经清楚的页面不动。", related: "lever prototype",
+        comparison: ["标题、按钮和状态各加粗一级。","窄屏上两个同名成员分不清，只把邮箱前缀留全，同数据同宽度复测后保留。其余不动。","每次只为一个看得见的问题改一处，没有问题就不改。"] },
+    ] },
     { label: "动效与手势", intro: "决定哪些元素需要动，如何起步、衔接和停下。", entries: [
       { name: "motion", title: "单个元素的动效", original: "Animate", when: "弹窗出现得很生硬，或者拿不准一个图标是否值得动。",
         purpose: "先判断要不要动，再根据触发位置和使用频率选择起点、曲线与时长。", related: "craft interrupt" },
@@ -152,7 +172,7 @@ const CommandGuide = (() => {
     const source = requests.find(([, , basis]) => basis === "public")?.[0];
     return {
       ...row, group: group.label, requests, source,
-      demos: Frontend.examples.filter(item => item.command === row.name),
+      demos: Frontend.examples.filter(item => item.command === row.name && !TipPages.byId.has(item.id)),
       href: "#skills/" + (source || row.name),
       invoke: "/design-pipeline:" + row.name,
     };
@@ -169,7 +189,7 @@ const CommandGuide = (() => {
       terms: [...exact, item.original || "", item.when, item.purpose, item.group, ...item.requests.map(([, query]) => query)],
     };
   });
-  const levels = new Map([["public", "Emil 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"]]);
+  const levels = new Map([["public", "Emil 公开技能"], ["inferred", "据公开题名推导"], ["local", "项目案例"], ["companion", "Vibe Design Tips"]]);
   const install = "/plugin marketplace add XartLab/design-pipeline&#10;/plugin install design-pipeline@design-pipeline";
   const project = "https://github.com/XartLab/design-pipeline";
   const link = (item, active) => `<a href="${item.href}"${active ? ' class="on" aria-current="page"' : ""}>${item.title}</a>`;
@@ -197,9 +217,16 @@ const CommandGuide = (() => {
       const matches = [];
       for (const row of rank(options, text)) {
         const skill = byHash.get(row.href.slice(1));
+        const demo = Frontend.find(row.href.slice(1));
+        if (!skill) { // a Vibe Design Tip: it has its own page
+          if (seen.has(row.href)) continue;
+          seen.add(row.href);
+          matches.push(`<a href="${row.href}"><span>${esc(demo.prompt)}</span><b>${demo.label} · Tip<i>→</i></b></a>`);
+          if (matches.length === 4) break;
+          continue;
+        }
         if (seen.has(skill.name)) continue;
         seen.add(skill.name);
-        const demo = Frontend.find(row.href.slice(1));
         const href = demo && demo !== skill.demos[0] ? demo.href : skill.href;
         matches.push(`<a href="${href}"><span>${esc(demo?.prompt || skill.purpose)}</span><b>${skill.original || skill.title}<i>→</i></b></a>`);
         if (matches.length === 4) break;
@@ -312,7 +339,7 @@ const CommandGuide = (() => {
       "live-values": "live-prices", "popup-origin": "floating-surfaces", "first-read": "live-prices" }[demo?.id];
     const anchors = {
       tooltip: "tooltips-skip-delay-on-subsequent-hovers", "live-prices": "perceived-performance",
-      geometry: "step-2--pick-the-relationship-for-each-pair", upload: "sequence-when-to-wait",
+      geometry: "step-2--pick-the-relationship-for-each-pair", "storage-scan": "step-2--pick-the-relationship-for-each-pair", upload: "sequence-when-to-wait",
       swipe: "release-phase-rules", "dialog-motion": "5-easing-and-duration--or-a-spring",
       "live-values": "phase-5--fix", "keyboard-occlusion": "3-layout-has-the-wrong-height",
     };
@@ -354,8 +381,9 @@ const CommandGuide = (() => {
       </section>
       <section class="skill-when"><h2>什么时候用</h2><p>${item.when}</p></section>
       <section class="requests"><h2>可以这样说</h2>
-        ${item.requests.map(([id, query, basis]) =>
+        ${item.requests.map(([id, query, basis, tip]) =>
           `<div class="cm-action" data-topic="${esc(id)}"><span><small>${levels.get(basis)}</small>${esc(query)}</span>
+          ${basis === "companion" ? `<a href="#frontend/${esc(tip.replace(/^\d{3}-|^notes\//, ""))}">效果与提示词 →</a>` : ""}
           <button data-copy="${item.invoke} ${esc(query)}" aria-label="复制完整指令">复制指令</button>
           <button data-copy="${esc(query)}" aria-label="仅复制需求">复制需求</button></div>`).join("")}
       </section>
@@ -365,5 +393,5 @@ const CommandGuide = (() => {
     </article>`;
     if (demo) Frontend.show(view.querySelector("#frontend"), demo, esc);
   }
-  return { has: hash => hash === "commands" || byHash.has(hash), search, render, sidebar, overview };
+  return { has: hash => hash === "commands" || byHash.has(hash), search, render, sidebar, overview, skill: name => byName.get(name) };
 })();

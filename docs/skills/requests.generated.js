@@ -21,6 +21,36 @@ const CommandRequests = {
       "effect-budget",
       "给波形加一层辉光，保留细线细节",
       "local"
+    ],
+    [
+      "kubai-ascii-dither",
+      "给登录页背景加像素抖色效果",
+      "companion",
+      "003-ascii-dither"
+    ],
+    [
+      "kubai-shockwave-glow",
+      "唤醒时加一个冲击波光环效果",
+      "companion",
+      "013-shockwave-glow"
+    ],
+    [
+      "kubai-holo-card",
+      "会员卡想做成会倾斜的镭射卡片",
+      "companion",
+      "018-holo-card"
+    ],
+    [
+      "kubai-ring-cards",
+      "做一个带景深的环形卡片轮播",
+      "companion",
+      "021-ring-cards"
+    ],
+    [
+      "kubai-image-loading",
+      "ai 生图等待时加点阵 loading 和出图动画",
+      "companion",
+      "024-image-loading"
     ]
   ],
   "build": [
@@ -41,6 +71,48 @@ const CommandRequests = {
       "这个图标要加动画吗",
       "public",
       "1-should-this-animate-at-all"
+    ],
+    [
+      "kubai-book-cards",
+      "作品集卡片悬停时像书一样翻开",
+      "companion",
+      "006-book-cards"
+    ],
+    [
+      "kubai-easing-curves",
+      "每个交互都用默认 ease，帮我按场景选缓动曲线",
+      "companion",
+      "011-easing-curves"
+    ],
+    [
+      "kubai-card-delete",
+      "删掉卡片时加个燃烧消失的效果",
+      "companion",
+      "014-card-delete"
+    ],
+    [
+      "kubai-scroll-cards",
+      "给首页加滚动卡片",
+      "companion",
+      "019-scroll-cards"
+    ],
+    [
+      "kubai-elastic-entrances",
+      "菜单和浮层的入场动画太生硬，想要弹性入场",
+      "companion",
+      "027-elastic-entrances"
+    ],
+    [
+      "kubai-streaming-text",
+      "ai 回答的流式文字出现得很生硬",
+      "companion",
+      "030-streaming-text"
+    ],
+    [
+      "kubai-popover-origin",
+      "弹出层锚点不对，要从触发处展开",
+      "companion",
+      "notes/popover-origin"
     ]
   ],
   "template": [
@@ -56,6 +128,12 @@ const CommandRequests = {
       "超长地址会把表格撑爆吗",
       "public",
       "phase-2--build-the-worst-case"
+    ],
+    [
+      "kubai-text-overflow",
+      "发票号被省略号截掉后看起来都一样，处理文字溢出",
+      "companion",
+      "029-text-overflow"
     ]
   ],
   "measure": [
@@ -121,6 +199,12 @@ const CommandRequests = {
       "live-values",
       "盘口价格变成三位数时按钮偏了",
       "local"
+    ],
+    [
+      "kubai-layout-shift",
+      "图片加载出来后下面的内容跳动了一下",
+      "companion",
+      "028-layout-shift"
     ]
   ],
   "review-motion": [
@@ -161,6 +245,12 @@ const CommandRequests = {
       "新建工作区的欢迎页里，标题和操作项应该怎样错开出现？",
       "public",
       "overlap-the-stagger"
+    ],
+    [
+      "kubai-ui-continuity",
+      "列表点进详情很突兀，想做界面连续性",
+      "companion",
+      "015-ui-continuity"
     ]
   ],
   "gestures": [
@@ -169,6 +259,12 @@ const CommandRequests = {
       "下拉刷新时拖动不跟手",
       "public",
       "track-phase-rules"
+    ],
+    [
+      "kubai-drag-ripple",
+      "给看板卡片加带避让动效的拖拽排序",
+      "companion",
+      "005-drag-ripple"
     ]
   ],
   "motion-perf": [
@@ -200,6 +296,12 @@ const CommandRequests = {
       "保存和重试的成功提示叠在了一起",
       "public",
       "picking-the-right-call"
+    ],
+    [
+      "kubai-toast-or-notification",
+      "保存成功和订单回报，该用 toast 还是通知",
+      "companion",
+      "016-toast-or-notification"
     ]
   ],
   "foundations": [
@@ -212,6 +314,12 @@ const CommandRequests = {
       "token-drift",
       "排查偏离设计系统的硬编码颜色",
       "local"
+    ],
+    [
+      "kubai-design-system-pass",
+      "做一遍设计系统检查，把间距体系理顺",
+      "companion",
+      "notes/design-system-pass"
     ]
   ],
   "type": [
@@ -224,6 +332,12 @@ const CommandRequests = {
       "decimal-alignment",
       "报价的小数点没有对齐",
       "local"
+    ],
+    [
+      "kubai-type-switches",
+      "按中英文排版的 css 设置把标点挤压处理好",
+      "companion",
+      "007-type-switches"
     ]
   ],
   "color": [
@@ -243,6 +357,24 @@ const CommandRequests = {
       "surfaces",
       "弹窗和背景糊在一起",
       "inferred"
+    ],
+    [
+      "kubai-skeuomorphic-buttons",
+      "把这个下单键做成拟物按钮",
+      "companion",
+      "001-skeuomorphic-buttons"
+    ],
+    [
+      "kubai-continuous-corners",
+      "卡片里套卡片，嵌套圆角看着不协调",
+      "companion",
+      "004-continuous-corners"
+    ],
+    [
+      "kubai-liquid-glass",
+      "给悬浮工具栏做液态玻璃材质",
+      "companion",
+      "010-liquid-glass"
     ]
   ],
   "components": [
@@ -260,6 +392,24 @@ const CommandRequests = {
       "refresh-retry",
       "行情刷新失败后保留旧数据，允许重试",
       "local"
+    ],
+    [
+      "kubai-overlays",
+      "这个确认该用弹窗还是抽屉，帮我做浮层选型",
+      "companion",
+      "009-overlays"
+    ],
+    [
+      "kubai-message-bubbles",
+      "对话面板的消息气泡想要有材质和发送动效",
+      "companion",
+      "012-message-bubbles"
+    ],
+    [
+      "kubai-overlay-avoidance",
+      "下拉菜单在视窗边缘被截掉了，要做浮层避让",
+      "companion",
+      "026-overlay-avoidance"
     ]
   ],
   "words": [
@@ -305,6 +455,30 @@ const CommandRequests = {
       "popup-origin",
       "菜单靠近屏幕边缘时弹出方向不对",
       "local"
+    ],
+    [
+      "kubai-cascade-menu",
+      "级联菜单斜着移过去子菜单就关了",
+      "companion",
+      "002-cascade-menu"
+    ],
+    [
+      "kubai-loading-states",
+      "页面加载状态只有一个转圈，帮我改成骨架屏",
+      "companion",
+      "017-loading-states"
+    ],
+    [
+      "kubai-empty-states",
+      "列表没数据时一片空白，帮我设计空状态",
+      "companion",
+      "022-empty-states"
+    ],
+    [
+      "kubai-hover-timing",
+      "悬停预览弹得太快，帮我调悬停延时",
+      "companion",
+      "025-hover-timing"
     ]
   ],
   "forms": [
@@ -327,6 +501,12 @@ const CommandRequests = {
       "latest-result",
       "搜索框清空了，旧结果又回来了",
       "local"
+    ],
+    [
+      "kubai-choice-controls",
+      "这几个设置项该用开关还是复选框，帮我看选择控件",
+      "companion",
+      "020-choice-controls"
     ]
   ],
   "touch": [
@@ -357,6 +537,12 @@ const CommandRequests = {
       "keyboard-occlusion",
       "手机软键盘挡住提交按钮",
       "local"
+    ],
+    [
+      "kubai-mobile-web",
+      "手机上点按钮会闪一下灰色的点击高亮",
+      "companion",
+      "023-mobile-web"
     ]
   ],
   "perf": [
@@ -460,6 +646,54 @@ const CommandRequests = {
       "修一下 SwiftUI 列表的状态更新",
       "public",
       "6-concurrency-in-swiftui"
+    ]
+  ],
+  "rank": [
+    [
+      "task-rank",
+      "同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排",
+      "local"
+    ]
+  ],
+  "structure": [
+    [
+      "task-structure",
+      "上传队列是行内处理、先审异常还是批量勾选",
+      "local"
+    ],
+    [
+      "kubai-wiki-layout",
+      "文档站想要一个兼顾手机和桌面的 wiki 布局",
+      "companion",
+      "008-wiki-layout"
+    ]
+  ],
+  "decode": [
+    [
+      "reference-decode",
+      "这张参考图为什么看着舒服，帮我反推出来",
+      "local"
+    ]
+  ],
+  "walk": [
+    [
+      "task-walk",
+      "把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人",
+      "local"
+    ]
+  ],
+  "reflow": [
+    [
+      "table-reflow",
+      "这个十列的表格在手机上怎么排，列太多放不下",
+      "local"
+    ]
+  ],
+  "tune": [
+    [
+      "local-tune",
+      "这个页面层级差一点，帮我自动微调，没必要改就别动",
+      "local"
     ]
   ]
 };

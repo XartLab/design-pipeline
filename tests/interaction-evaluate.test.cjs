@@ -309,6 +309,22 @@ function menuCapture() {
   ] }] };
 }
 
+test("reachable false requires a resolved node and a boolean observation in both result paths", () => {
+  const doc = menuDocument(), capture = menuCapture();
+  doc.probes[0].steps[0].assertions[0].kind = "reachable";
+  const observed = capture.probes[0].steps[0].observations[0];
+  observed.kind = "reachable";
+  const result = evaluateProbeFile(doc, capture);
+  const probe = validateProbeFile(doc).probes[0];
+  assert.equal(journeyResultFailure(probe, result.probes[0]), null);
+  result.probes[0].steps[0].assertions[0].actual = "false";
+  assert.match(journeyResultFailure(probe, result.probes[0]), /actual must be true or false/);
+  observed.actual = "false";
+  assert.throws(() => evaluateProbeFile(doc, capture), /actual must be true or false/);
+  Object.assign(observed, { found: false, actual: null });
+  assert.equal(evaluateProbeFile(doc, capture).findings[0].code, "state-target-missing");
+});
+
 test("menu journey verifies real business values without inventing motion frames", () => {
   const doc = menuDocument(), capture = menuCapture();
   const result = evaluateProbeFile(doc, capture);
@@ -321,6 +337,20 @@ test("menu journey verifies real business values without inventing motion frames
   assert.equal(failed.status, "failed");
   assert.equal(failed.probes[0].steps[1].assertions[0].actual, "None");
   assert.equal(failed.findings[0].stepId, "choose");
+});
+
+test("a select journey verifies the captured readout and rejects a result with the wrong value", () => {
+  const doc = menuDocument(), capture = menuCapture();
+  doc.probes[0].steps[1].input = { kind: "select", selector: "#color", value: " Blue " };
+  const probe = validateProbeFile(doc).probes[0];
+  const passed = evaluateProbeFile(doc, capture);
+  assert.equal(passed.status, "passed");
+  assert.equal(journeyResultFailure(probe, passed.probes[0]), null);
+  capture.probes[0].steps[1].observations[0].actual = "None";
+  const failed = evaluateProbeFile(doc, capture);
+  assert.equal(failed.status, "failed");
+  assert.equal(failed.findings[0].stepId, "choose");
+  assert.match(journeyResultFailure(probe, failed.probes[0]), /failed/);
 });
 
 test("journey contracts reject mixed shapes, executable fields and unbounded observations", () => {
