@@ -29,6 +29,7 @@ Steps:
 3. Decide in order: should it move at all (frequency), purpose, properties (transform and opacity first), curve, duration, interruption, exit.
 4. Take curves and durations from the project's motion tokens; never invent a cubic-bezier.
 5. Implement it, then run `/design-pipeline:interrupt` on the page to check it can be interrupted.
+6. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-motion/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## break
 
@@ -42,6 +43,7 @@ Steps:
 2. Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).
 3. For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.
 4. Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered.
+5. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## review
 
@@ -55,6 +57,7 @@ Steps:
 2. Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).
 3. Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.
 4. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+5. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## interrupt
 
@@ -157,6 +160,7 @@ Steps:
 4. Measure on the page: `designer-pipeline verify interaction --page <page.html> --fonts <family,...>` checks the family (`audit.font-family`), its loading (`audit.font-loading`) and the size floor. In the written probe set `thresholds.fontSizes` to the scale and `maxLineCh` and `minLineHeight` to the project's measure and leading, declare `bodyText`, `numbers`, `wrapText`, `headings` and `typeCurve` (the selectors with the tracking and leading curves from the previous step), and run it with `--probe`: off-scale sizes, measure (`audit.line-length`), leading (`audit.line-height`), tracking and leading off the curve (`audit.type-curve`), tabular figures, wrap and last lines become measured.
 5. Render the specimen as one HTML page from the tokens with the product's own copy, run the same probe on it, and report: the specimen, the measured findings with values and fixes, then judged notes (pairing, voice, weight contrast).
 6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+7. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## color
 
@@ -171,6 +175,7 @@ Steps:
 3. Data and status colours are marks: add each as a contrast pair with `min: 3` against its ground. A state or series told apart by hue alone also gets a shape, icon or label (judged). Dark mode is its own theme, measured on its own, never an inversion. Text that sits on a coloured fill and should read as a lighter tint of it (a badge, a chip, a label on a chart band): prefer `mix-blend-mode: plus-lighter` on a light text colour over lowering its opacity. Opacity mixes the text toward the fill and goes muddy; plus-lighter adds the text to the fill, so it behaves like light (Emil Kowalski, 2026-12-15). Measure the result with `audit.text-contrast` on the rendered page, since the blend changes the colour that reaches the eye.
 4. For each failing pair compute the nearest passing colour by moving OKLCH lightness only (hue and chroma kept) and give its ratio. Report the palette table, then the fixes, then the judged notes.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+6. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-colors/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## surfaces
 
@@ -185,6 +190,7 @@ Steps:
 3. Elevation steps from one light: compute them with `tools/scale-model` `elevation({ levels, base, ratio, angle })` (each level base * ratio^(n-1) px high, a key and an ambient shadow falling at one angle, blur growing with height) and write the `css` of each level into the elevation tokens. Then measure: `designer-pipeline composition capture --url <page> --output .design-pipeline/surfaces`, `designer-pipeline reference measure-pixels --path .design-pipeline/surfaces/screenshot.png --region <x,y,w,h>` across each layer edge for the exact fills, and compute the contrast between adjacent layers. In a dark theme each step up must be lighter, separated by fill or a hairline edge rather than a deeper shadow.
 4. Report the layer map, the measured findings with fixes, then judged notes: shadow direction and softness, cards inside cards, borders doubled by shadows.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+6. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-ui/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## components
 
@@ -256,6 +262,7 @@ Steps:
 3. Report one row per item from the audit that measures it: hit area (`audit.target-size`), spacing between targets (`audit.control-gap`), inset from container edges (`audit.control-inset`), hover only for a mouse and tap highlight (`audit.touch-hover`), visible focus and state contrast (`audit.state-contrast`), text contrast (`audit.text-contrast`), reflow at 390 px (`audit.horizontal-overflow`, `audit.viewport-bounds`), text floor (`audit.font-size`), heading order (`audit.heading-levels`), reduced motion (`audit.reduced-motion`). Each row has the measured value, the threshold and the fix.
 4. List what no audit measures and mark it not verified, never passed: accessible names, keyboard order and traps, gestures that need a pointer alternative, screen-reader flow (UC-08 to UC-11 and UC-19 in `designer-pipeline skill --reference ui-craft-sources --section review-checklist`). Re-run after fixing and report the same rows.
 5. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+6. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-accessibility/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## mobile
 
@@ -285,3 +292,4 @@ Steps:
 4. Judge the rest and mark it judgment: read `designer-pipeline skill --reference plain-language --section interface-copy` and put the consequence or action first, keep scope and limits, and check the copy fits the product (`content-specificity`). Names, prices and facts come from `brand-facts` or the owner, never from you.
 5. Write the fix list, hard items (unsupported proof) first. Do not edit terms, disclaimers or consent text; list them for the owner. Re-run steps 1 to 3 after the fixes and report the counts before and after.
 6. Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.
+7. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-writing/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
