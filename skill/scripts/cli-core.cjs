@@ -190,7 +190,7 @@ const KNOWN_OPTIONS = new Set([
   "--target-id", "--section", "--port", "--idle-minutes",
   "--use", "--name", "--license", "--finish",
   "--component", "--code", "--app-version", "--report",
-  "--generator", "--seed", "--reference",
+  "--generator", "--seed", "--reference", "--render", "--max-rounds",
   "--text", "--text-file", "--weight", "--contrast",
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
@@ -1118,6 +1118,40 @@ function referenceExtractCommand(parsed, root) {
       lowConfidence: analysis.lowConfidence,
       creativeAcceptance: "not-assessed",
       next: "Judge the draft against the reference: keep the measured roles that carry the design, drop incidental values, measure the raster-media palette separately, then copy the chosen tokens into DESIGN.md (and design-tokens.md for website cloning) and set palette-evidence.json ready.",
+    },
+    exitCode: 0,
+  };
+}
+
+// `reference refine` (OpenSpec change reference-refine-rounds): one recorded round of a render against its
+// reference still. It measures both with the template bank's pixel measures, lists each delta against its
+// tolerance and says whether to continue; it edits nothing and claims no visual acceptance.
+function referenceRefineCommand(parsed, root) {
+  const refine = require("./reference-refine-core.cjs");
+  const measure = require("../tools/template-bank/reference-measure.cjs");
+  const referenceFile = contained(root, requireOption(parsed, "--image"), "--image");
+  const renderFile = contained(root, requireOption(parsed, "--render"), "--render");
+  const tools = { ffmpeg: option(parsed, "--ffmpeg") || undefined, ffprobe: option(parsed, "--ffprobe") || undefined };
+  const read = (file) => { try { return measure.measurePixels(measure.decode(file, { tools })); } catch (error) { fail("reference refine", error.message, { code: error.code || "REFERENCE_UNREADABLE" }); } };
+  const output = contained(root, option(parsed, "--output") || path.join(".design-pipeline", "refine", refine.slugify(path.basename(referenceFile, path.extname(referenceFile)))), "--output", false);
+  if (fs.existsSync(output) && !fs.statSync(output).isDirectory()) fail("reference refine", "--output must be a directory", { code: "OPTION_INVALID" });
+  const maxRounds = option(parsed, "--max-rounds") === null ? refine.DEFAULT_MAX_ROUNDS : Number(option(parsed, "--max-rounds"));
+  const round = refine.recordRound({ dir: output, referenceFile, renderFile, reference: read(referenceFile), render: read(renderFile), maxRounds });
+  return {
+    result: {
+      status: round.decision.status,
+      reason: round.decision.reason,
+      round: round.entry.round,
+      outside: round.entry.outside,
+      deltas: round.entry.deltas.filter((item) => !item.within),
+      withinTolerance: round.entry.deltas.filter((item) => item.within).map((item) => item.property),
+      staleRounds: round.staleRounds,
+      referenceChanged: round.restarted,
+      record: path.relative(root, path.join(output, refine.FILE)).split(path.sep).join("/"),
+      conformance: round.decision.status === "converged" ? "within tolerance of the measured reference" : "outside tolerance",
+      creativeAcceptance: "not-assessed",
+      visualAcceptance: "not-assessed",
+      next: round.decision.status === "continue" ? "Change the render for the listed deltas, screenshot it again and run reference refine with the new --render." : "Stop here and review the render by eye; the owner records acceptance.",
     },
     exitCode: 0,
   };
@@ -3276,6 +3310,7 @@ const COMMANDS = {
       check: { run: ({ parsed, root, command }) => spatialCommand(parsed, root, command) },
       resolve: { run: ({ parsed, root }) => referenceResolveCommand(parsed, root) },
       extract: { run: ({ parsed, root }) => referenceExtractCommand(parsed, root) },
+      refine: { required: ["--image", "--render"], run: ({ parsed, root }) => referenceRefineCommand(parsed, root) },
       "analyze-video": { required: ["--path", "--output"], run: ({ parsed, root }) => analyzeVideoCommand(parsed, root) },
       "track-video": { required: ["--path", "--output"], run: ({ parsed, root }) => {
         const number = name => option(parsed, name) === null ? {} : { [{ "--start": "startSec", "--end": "endSec", "--min-hold": "minHold" }[name]]: Number(option(parsed, name)) };

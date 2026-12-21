@@ -5,6 +5,8 @@ All notable changes to Design Pipeline are documented here.
 ## [Unreleased]
 ### Added
 
+- Reference refine (change `reference-refine-rounds`, #525): `reference refine --image <reference> --render <screenshot>` records one round of a render against its reference still (pixel-measure deltas against tolerances; stop rules `converged`, `stalled`, `round-limit`; a changed reference marks earlier rounds stale). It is a numeric stop check beside `refine-taste`, not a second canvas.
+- Taste canvas route (change `taste-canvas-route`). `references/taste-canvas.md` records when to use `extract-taste` / `refine-taste` and the three local adaptations: Chinese report, the canvas is a study artifact whose reusable output becomes components in the target library, copyrighted reference frames stay private. `examples/monitor-taste-canvas/` is an original 35-piece canvas (1990s mecha-anime monitor graphics, TV title cards, timers and key-frame shots) with its measured values and URL-only sources.
 - Guide: `references/reference-video-acquisition.md`. Records how to obtain a reference video when `yt-dlp` refuses the page (update yt-dlp, retry with cookies from a closed browser, read the player state in a headless browser and merge the streams with `ffmpeg`), what each step cannot do, and why the package ships no `reference fetch` command. Linked from `reference-spec.md#video-content-and-project-analysis`; no command, gate, schema or dependency changes.
 
 ### Changed
