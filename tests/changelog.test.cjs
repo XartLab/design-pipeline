@@ -70,7 +70,21 @@ test("check fails a pull request that edits CHANGELOG.md without a release and p
 });
 
 test("the CLI previews and exits 2 when a fragment is malformed", () => {
-  const run = spawnSync(process.execPath, [path.join(repoRoot, "scripts/changelog.cjs"), "preview"], { encoding: "utf8" });
-  assert.equal(run.status, 0);
-  assert.match(run.stdout, /^### Added/);
+  // The CLI resolves its project from its own location, so run a copy inside a fixture, not the repository's changelog.d/
+  const root = project({});
+  fs.mkdirSync(path.join(root, "scripts"));
+  fs.copyFileSync(path.join(repoRoot, "scripts/changelog.cjs"), path.join(root, "scripts/changelog.cjs"));
+  const cli = (...args) => {
+    const run = spawnSync(process.execPath, [path.join(root, "scripts/changelog.cjs"), ...args], { encoding: "utf8" });
+    return [run.status, run.stdout];
+  };
+  assert.deepEqual(cli("preview"), [0, "(no fragments)\n"]);
+  fs.writeFileSync(path.join(root, "changelog.d", "changed-c.md"), "- Changed C.\n");
+  fs.writeFileSync(path.join(root, "changelog.d", "added-a.md"), "- Added A.\n");
+  assert.deepEqual(cli("preview"), [0, "### Added\n\n- Added A.\n\n### Changed\n\n- Changed C.\n"]);
+  assert.equal(cli("check")[0], 0);
+  fs.writeFileSync(path.join(root, "changelog.d", "added-bad.md"), "no bullet\n");
+  const [code, out] = cli("check");
+  assert.equal(code, 2);
+  assert.match(out, /^added-bad\.md: the entry is a Markdown list item/);
 });
