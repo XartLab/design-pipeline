@@ -117,6 +117,8 @@ async function auditPage(options, pass) {
     primaryMany: "Keep one primary control in the zone: give the others the secondary or tertiary style, so the one main action is the one the eye finds.",
     primaryNone: "Give the zone its one primary control (the declared selector must match one visible control inside it), or declare the zone that really holds the main action.",
     neutralTint: "Take the hue out of the neutral: set the surface or border to a grey whose OKLCH chroma is at most the declared maximum (equal red, green and blue values give chroma 0), and keep brand colour for the accent.",
+    typeTracking: "Set letter-spacing from the declared tracking curve at this font size (scale-model tracking), in em so it scales with the size.",
+    typeLeading: "Set line-height from the declared leading curve at this font size (scale-model leading), as a unitless ratio.",
     wrapStyle: "Set text-wrap on the declared text to the expected value (text-wrap: balance for headings and short text, text-wrap: pretty for body text).",
     lastLine: "Stop the last line from holding a single orphan: set text-wrap: balance or pretty on the heading, or tie the last words with a non-breaking space, so the last line carries at least the declared number of characters.",
     lastLineUnread: "Declare a heading that has rendered text and is laid out without a transform and in horizontal writing; the last line is read from where the characters sit.",
@@ -194,7 +196,7 @@ async function auditPage(options, pass) {
   declare.stateRooms.forEach((room, index) => accepts(room.selector, `declare.stateRooms[${index}].selector`));
   declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
   declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
-  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch", "cursors", "evenBoxes"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
+  for (const key of ["neutralSurfaces", "wrapText", "headings", "touch", "cursors", "evenBoxes", "typeCurve"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
   declare.hoverLists.forEach((entry, index) => { accepts(entry.list, `declare.hoverLists[${index}].list`); accepts(entry.items, `declare.hoverLists[${index}].items`); });
   declare.boundaries.forEach((entry, index) => { accepts(entry.selector, `declare.boundaries[${index}].selector`); if (entry.within) accepts(entry.within, `declare.boundaries[${index}].within`); });
   declare.fieldGroups.forEach((entry, index) => { for (const key of ["selector", "label", "control"]) accepts(entry[key], `declare.fieldGroups[${index}].${key}`); });
@@ -1746,6 +1748,47 @@ async function auditPage(options, pass) {
           message: `text-wrap is ${actual}, not ${entry.expect}`,
           fix: FIX.wrapStyle,
         });
+      }
+    }
+  }
+
+  // audit.type-curve: each declared element's letter-spacing (em) and line-height (ratio) sit on the
+  // declared curves at its computed font size. The formulas are scale-model's tracking and leading,
+  // written again here because the page cannot require the module; a test compares the two.
+  // letter-spacing "normal" reads as 0 em; line-height "normal" depends on the font and is indeterminate.
+  const typeCurve = checks["audit.type-curve"];
+  typeCurve.declared = declare.typeCurve.length > 0;
+  if (typeCurve.declared) {
+    const round4 = (value) => Math.round(value * 10000) / 10000;
+    const round3 = (value) => Math.round(value * 1000) / 1000;
+    const trackingAt = (size, { a, b, c, floor }) => round4(Math.max(floor ?? -Infinity, a + b * Math.exp(c * size)));
+    const leadingAt = (size, { body, display }) => round3(body.ratio + Math.min(1, Math.max(0, (size - body.size) / (display.size - body.size))) * (display.ratio - body.ratio));
+    for (const entry of declare.typeCurve) {
+      const matched = [...document.querySelectorAll(entry.selector)];
+      if (!matched.length) { noMatch("audit.type-curve", entry.selector, "declare.typeCurve selector"); continue; }
+      for (const el of matched.filter(visible)) {
+        const style = styleOf(el);
+        const size = parseFloat(style.fontSize);
+        if (!(size > 0)) continue;
+        typeCurve.checked += 1;
+        if (entry.tracking) {
+          const expected = trackingAt(size, entry.tracking);
+          const actual = style.letterSpacing === "normal" ? 0 : round4(parseFloat(style.letterSpacing) / size);
+          if (Math.abs(actual - expected) > entry.trackingTolerance + 1e-9) {
+            failed("audit.type-curve", el, { expected: `letter-spacing ${expected}em at ${round2(size)}px (within ${entry.trackingTolerance}em)`, actual: `letter-spacing ${actual}em at ${round2(size)}px`, message: `the tracking at ${round2(size)}px is ${actual}em, off the curve's ${expected}em`, fix: FIX.typeTracking });
+          }
+        }
+        if (entry.leading) {
+          const expected = leadingAt(size, entry.leading);
+          if (style.lineHeight === "normal") {
+            unresolved("audit.type-curve", el, { expected: `line-height ${expected} at ${round2(size)}px`, actual: "not measurable: line-height is normal, which the font decides", message: "the leading cannot be judged: line-height is normal", fix: FIX.typeLeading });
+            continue;
+          }
+          const actual = round3(parseFloat(style.lineHeight) / size);
+          if (Math.abs(actual - expected) > entry.leadingTolerance + 1e-9) {
+            failed("audit.type-curve", el, { expected: `line-height ${expected} at ${round2(size)}px (within ${entry.leadingTolerance})`, actual: `line-height ${actual} at ${round2(size)}px`, message: `the leading at ${round2(size)}px is ${actual}, off the curve's ${expected}`, fix: FIX.typeLeading });
+          }
+        }
       }
     }
   }

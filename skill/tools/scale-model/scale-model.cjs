@@ -89,4 +89,50 @@ function onScale(value, scale, tolerance = 0) {
   return { on: deviation <= tolerance, nearest, deviation };
 }
 
-module.exports = { modularScale, gridScale, fluidScale, durationScale, snap, onScale };
+// Tracking (letter-spacing, em) that tightens as the size grows: a + b * e^(c * size), size in px,
+// with b >= 0 and c < 0 so the curve never rises. The form is rsms's Inter Dynamic Metrics; the three
+// numbers belong to a family and are the caller's. `floor` (em) holds the result up, for scripts that
+// must not tighten (CJK: 0). Four decimals. null outside the domain.
+function tracking(size, input) {
+  const { a, b, c, floor = -Infinity } = given(input);
+  if (!positive(size) || !finite(a) || !finite(b) || b < 0 || !finite(c) || c >= 0 || typeof floor !== "number" || Number.isNaN(floor) || floor === Infinity) return null;
+  const value = Math.max(floor, a + b * Math.exp(c * size));
+  return finite(value) ? rounded(value, 4) : null;
+}
+
+// Line height (unitless ratio) that tightens from the body to the display size: `body` and `display`
+// are { size, ratio } with display.size > body.size and display.ratio <= body.ratio. Linear in size
+// between them, held at each end outside. Three decimals. null outside the domain.
+function leading(size, input) {
+  const { body, display } = given(input);
+  const point = (p) => p !== null && typeof p === "object" && positive(p.size) && positive(p.ratio);
+  if (!positive(size) || !point(body) || !point(display) || display.size <= body.size || display.ratio > body.ratio) return null;
+  const t = Math.min(1, Math.max(0, (size - body.size) / (display.size - body.size)));
+  return rounded(body.ratio + t * (display.ratio - body.ratio), 3);
+}
+
+// Elevation steps from one light: level n (1..levels) sits base * ratio^(n-1) px above the page.
+// The shadow falls at `angle` degrees (0 = right, 90 = down, CSS axes) for every level. Two layers per
+// level: a key shadow offset by the height with blur = blurRatio * height, and an ambient one offset by
+// half the height with twice that blur. Alphas are the caller's and the same at every level.
+// Two decimals. [] outside the domain.
+function elevation(input) {
+  const { levels, base, ratio = 1.5, angle = 90, blurRatio = 2, keyAlpha = 0.12, ambientAlpha = 0.08 } = given(input);
+  const alpha = (value) => finite(value) && value >= 0 && value <= 1;
+  if (!Number.isInteger(levels) || levels < 1 || levels > 12 || !positive(base) || !finite(ratio) || ratio < 1 || !finite(angle) || !positive(blurRatio) || !alpha(keyAlpha) || !alpha(ambientAlpha)) return [];
+  const radians = (angle * Math.PI) / 180;
+  const dx = Math.cos(radians), dy = Math.sin(radians);
+  const layer = (offset, blur, a) => ({ x: rounded(dx * offset, 2), y: rounded(dy * offset, 2), blur: rounded(blur, 2), alpha: a });
+  const out = [];
+  for (let n = 1; n <= levels; n += 1) {
+    const height = base * ratio ** (n - 1);
+    if (!finite(height) || height > 1e6) return [];
+    const key = layer(height, blurRatio * height, keyAlpha);
+    const ambient = layer(height / 2, 2 * blurRatio * height, ambientAlpha);
+    const css = [key, ambient].map((l) => `${l.x}px ${l.y}px ${l.blur}px rgb(0 0 0 / ${l.alpha})`).join(", ");
+    out.push({ level: n, height: rounded(height, 2), key, ambient, css });
+  }
+  return out;
+}
+
+module.exports = { modularScale, gridScale, fluidScale, durationScale, snap, onScale, tracking, leading, elevation };

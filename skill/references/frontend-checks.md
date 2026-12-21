@@ -140,7 +140,7 @@ Compare one affected and one unaffected consumer in each theme. Check the resolv
 
 ## typography
 
-Check the longest label, a mixed-script line and a fallback font at narrow width. Preserve readability and the intended grouping.
+Check the longest label, a mixed-script line and a fallback font at narrow width. Declare `typeCurve` so `audit.type-curve` measures tracking and leading at each element's size; Chinese and Japanese never tighten below 0.
 
 ## decimal-alignment
 
@@ -164,7 +164,7 @@ Measure contrast for each text and surface pair the palette creates, in both the
 
 ## surfaces
 
-Check the quietest and busiest backgrounds. Remove a redundant shadow if the boundary and nesting remain just as clear.
+Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear.
 
 ## better-ui
 
@@ -304,11 +304,11 @@ Read each changed string in its place. Confirm it names the action and the next 
 
 ## prep-for-prod
 
-Use the project build and an actual narrow screen or viewport. Record the blocked step and any untested path separately.
+Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500 --inp auto --max-inp 200` for CLS, LCP and INP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately.
 
 ## package-my-work
 
-Compare the opening frame and input timing. Remove real identifiers and avoid implying a gain from different playback speeds.
+Compare the opening frame and input timing, then export with `tools/export-presets` for the destination; it fails a file whose size, rate or encoding differs. Remove real identifiers and avoid implying a gain from different playback speeds.
 
 ## product-thinking
 

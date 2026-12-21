@@ -1,0 +1,34 @@
+{
+  "command": "polish",
+  "targets": [
+    "audit.state-room"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "probe": {
+    "thresholds": {
+      "fonts": [
+        "Inter"
+      ]
+    },
+    "declare": {
+      "stateRooms": [
+        {
+          "selector": ".save",
+          "states": [
+            {
+              "name": "rest"
+            },
+            {
+              "name": "busy",
+              "classes": [
+                "is-busy"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

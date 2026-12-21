@@ -21,7 +21,7 @@ const QUIET_MS = 2000;
 const MAX_LOAD_MS = 60000;
 
 function parseArgs(argv) {
-  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS };
+  const out = { widths: [390, 1280], network: "slow-4g", maxCls: MAX_CLS, maxLcp: null, inp: null, maxInp: null };
   for (let i = 0; i < argv.length; i += 2) {
     const [k, v] = [argv[i], argv[i + 1]];
     if (!v || v.startsWith("--")) fail(SCOPE, `${k} requires a value`);
@@ -30,6 +30,9 @@ function parseArgs(argv) {
     else if (k === "--network") out.network = v;
     else if (k === "--frames") out.frames = v;
     else if (k === "--max-cls") out.maxCls = Number(v);
+    else if (k === "--max-lcp") out.maxLcp = Number(v);
+    else if (k === "--inp") out.inp = v;
+    else if (k === "--max-inp") out.maxInp = Number(v);
     else if (k === "--chrome") out.chrome = v;
     else if (k === "--puppeteer-module") out.puppeteer = v;
     else fail(SCOPE, `unknown option ${k}`);
@@ -38,13 +41,16 @@ function parseArgs(argv) {
   if (!(out.network in NETWORKS)) fail(SCOPE, `--network must be one of ${Object.keys(NETWORKS).join(", ")}`);
   if (!out.widths.length || out.widths.some((w) => !Number.isInteger(w) || w < 200)) fail(SCOPE, "--widths takes comma-separated pixel widths, e.g. 390,1280");
   if (!(out.maxCls >= 0)) fail(SCOPE, "--max-cls must be a number >= 0");
+  if (out.maxLcp !== null && !(out.maxLcp > 0)) fail(SCOPE, "--max-lcp must be a number of milliseconds above 0");
+  if (out.maxInp !== null && !(out.maxInp > 0)) fail(SCOPE, "--max-inp must be a number of milliseconds above 0");
+  if (out.maxInp !== null && out.inp === null) fail(SCOPE, "--max-inp needs --inp auto or a selector: INP is measured on the controls it clicks");
   return out;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const RECORDER = () => {
-  const s = (window.__dpShift = { shifts: [], inserted: [], images: [], fonts: [] });
+  const s = (window.__dpShift = { shifts: [], inserted: [], images: [], fonts: [], paints: [], events: [] });
   const sel = (n) => {
     if (!n || n.nodeType !== 1) return n && n.parentElement ? sel(n.parentElement) : null;
     const parts = [];
@@ -90,14 +96,55 @@ const RECORDER = () => {
       });
     }
   }).observe({ type: "layout-shift", buffered: true });
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) s.paints.push({ t: e.renderTime || e.loadTime || e.startTime, size: e.size, sel: sel(e.element) });
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  } catch {}
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (e.interactionId) s.events.push({ id: e.interactionId, d: e.duration, name: e.name, sel: sel(e.target) });
+    }).observe({ type: "event", durationThreshold: 16, buffered: true });
+  } catch {}
 };
+
+// Controls the INP pass clicks: `auto` takes buttons and disclosure controls, never links, submit
+// buttons or disabled controls, so a scripted click cannot navigate or send a form.
+const AUTO_INP = "button:not([type=submit]):not(:disabled), [role=button], [aria-expanded], summary, input[type=checkbox], input[type=radio]";
+const MAX_CLICKS = 12;
+async function interact(page, cdp, selector) {
+  const count = await page.evaluate((sel, max) => {
+    const seen = [...document.querySelectorAll(sel)].filter((el) => {
+      if (el.closest("a[href]") || (el.form && el.type === "submit")) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+    }).slice(0, max);
+    seen.forEach((el, i) => el.setAttribute("data-dp-inp", String(i)));
+    return seen.length;
+  }, selector === "auto" ? AUTO_INP : selector, MAX_CLICKS);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  for (let i = 0; i < count; i += 1) {
+    const handle = await page.$(`[data-dp-inp="${i}"]`);
+    if (!handle) continue;
+    await handle.scrollIntoView().catch(() => {});
+    await handle.click().catch(() => {});
+    await sleep(400);
+    await page.keyboard.press("Escape").catch(() => {});
+    await sleep(150);
+  }
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await sleep(300);
+  return count;
+}
 
 async function loadAt(browser, url, width, opts) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: width < 600 ? 844 : 800, deviceScaleFactor: 1, isMobile: width < 600 });
   const cdp = await page.createCDPSession();
+  let bytes = 0;
+  await cdp.send("Network.enable");
+  cdp.on("Network.loadingFinished", ({ encodedDataLength }) => { if (Number.isFinite(encodedDataLength)) bytes += encodedDataLength; });
   if (NETWORKS[opts.network]) {
-    await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", NETWORKS[opts.network]);
     await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   }
@@ -120,8 +167,13 @@ async function loadAt(browser, url, width, opts) {
     const n = await page.evaluate(() => window.__dpShift.shifts.length);
     if (n !== last) { last = n; quietSince = Date.now(); }
   }
-  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts, origin: performance.timeOrigin }));
+  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts.slice(), paints: window.__dpShift.paints.slice(), origin: performance.timeOrigin }));
+  if (opts.inp) {
+    data.clicked = await interact(page, cdp, opts.inp);
+    data.events = await page.evaluate(() => window.__dpShift.events);
+  }
   data.loadMs = loaded === null ? null : Math.round(loaded);
+  data.bytes = bytes;
   if (opts.frames) await cdp.send("Page.stopScreencast").catch(() => {});
   await page.close();
   return { ...data, frames };
@@ -150,14 +202,15 @@ async function measure(opts) {
   try {
     for (const width of opts.widths) {
       const raw = await loadAt(browser, url, width, opts);
-      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls }), loadMs: raw.loadMs };
+      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp, events: opts.inp ? raw.events : null, maxInp: opts.maxInp, clicked: raw.clicked ?? 0 }), loadMs: raw.loadMs };
+      if (opts.inp) result.clicked = raw.clicked;
       if (opts.frames) saveFrames(opts.frames, width, result, raw);
       widths.push(result);
     }
   } finally {
     await browser.close();
   }
-  return { url, network: opts.network, ...report(widths, opts.maxCls) };
+  return { url, network: opts.network, ...report(widths, opts.maxCls, opts.maxLcp, opts.maxInp, Boolean(opts.inp)) };
 }
 
 if (require.main === module) {
