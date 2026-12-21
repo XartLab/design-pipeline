@@ -241,7 +241,7 @@ function loadCommandCatalog(dir = commandsDir) {
     if (!Array.isArray(route.practices) || !route.practices.length) invalid(`command route ${name} practices are invalid`);
     for (const item of route.practices) {
       if (!isObject(item) || !phrase(item.id) || !/^[a-z]+(-[a-z]+)*$/.test(item.id) || ids.has(item.id)
-        || !["public", "inferred", "local", "companion"].includes(item.basis) || !phrase(item.check)
+        || !["public", "bundled", "inferred", "local", "companion"].includes(item.basis) || !phrase(item.check)
         || (item.basis === "companion") !== (item.tip !== undefined)
         || (item.basis === "companion" && !companionTip(item))
         || (item.basis !== "public" && !phrase(item.action)) || !cues(item.cues)

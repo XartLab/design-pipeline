@@ -92,6 +92,25 @@ test("every skill in the vendored emil-skills bundle is in the parity list", () 
   assert.deepEqual(bundled.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart");
 });
 
+const interfaceSkills = fs.readdirSync(path.join(__dirname, "../skill/vendor/interface-discipline/upstream/skills"));
+
+test("every skill in the interface-discipline bundle is in the parity list; add a counterpart command or a parity.elsewhere reason", () => {
+  assert.deepEqual(interfaceSkills.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart in commands.json");
+  for (const [skill, reason] of Object.entries(parity.elsewhere)) {
+    assert.ok(parity.skills.includes(skill) && reason.length > 40, `${skill} needs a reason`);
+    assert.ok(!commands.some((c) => (c.counterparts || []).includes(skill)), `${skill} has both a command and a reason`);
+  }
+});
+
+test("a command whose counterpart is a bundled interface skill names that original in its steps", () => {
+  const bundled = new Set(interfaceSkills);
+  for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {
+    const file = `vendor/interface-discipline/upstream/skills/${skill}/UPSTREAM-SKILL.md`;
+    assert.ok(fs.existsSync(path.join(__dirname, "../skill", file)), file);
+    assert.ok(c.steps.some((step) => step.includes(file)), `${c.name} does not read ${skill}`);
+  }
+});
+
 test("every command has a group, and the docs page lists each command in that same group", () => {
   const page = fs.readFileSync(path.join(__dirname, "..", "docs", "skills", "commands.js"), "utf8");
   const listed = new Map();

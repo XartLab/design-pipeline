@@ -308,6 +308,18 @@
           ]
         },
         {
+          "id": "better-motion",
+          "basis": "bundled",
+          "example": "图标切换的时长和缩放该取什么值",
+          "cues": [
+            "图标切换",
+            "icon swap",
+            "exact values"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-motion/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Play the change at normal and reduced speed, interrupt it once and check the reduced-motion result."
+        },
+        {
           "id": "kubai-book-cards",
           "basis": "companion",
           "tip": "006-book-cards",
@@ -478,6 +490,17 @@
           ]
         },
         {
+          "id": "break",
+          "basis": "bundled",
+          "example": "把组件会遇到的每种场景都摆到一页上",
+          "cues": [
+            "每种场景",
+            "every scenario"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Look at every scenario on the temporary page once. Report each that clips, overlaps or loses an action, then remove the page."
+        },
+        {
           "id": "kubai-text-overflow",
           "basis": "companion",
           "tip": "029-text-overflow",
@@ -608,6 +631,19 @@
           "action": "Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.",
           "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.",
           "local": "live-prices"
+        },
+        {
+          "id": "better-interface",
+          "basis": "bundled",
+          "example": "把整个界面按各个方面过一遍并排出优先级",
+          "cues": [
+            "整个界面",
+            "各个方面",
+            "whole interface",
+            "ranked report"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Each finding names its domain, its severity and the element that shows it. Say which domains were not covered."
         }
       ]
     },
@@ -1612,6 +1648,19 @@
           "check": "Compare a sign change, a new digit and the longest localized value. Check decimal positions and confirm no precision was lost."
         },
         {
+          "id": "better-typography",
+          "basis": "bundled",
+          "example": "检查正文的换行和标点，还有数字用的字体特性",
+          "cues": [
+            "换行和标点",
+            "字体特性",
+            "font features",
+            "opentype"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Reflow the text at the narrowest width and with the longest string. Report wraps, truncation and punctuation that still read wrongly."
+        },
+        {
           "id": "kubai-type-switches",
           "basis": "companion",
           "tip": "007-type-switches",
@@ -1701,6 +1750,18 @@
           ],
           "action": "Make availability clear in the actual control state. Pair the disabled treatment with a nearby reason when the user can resolve it.",
           "check": "Try pointer and keyboard activation while unavailable, then meet the requirement. Confirm the visual change and the ability to act agree in both states."
+        },
+        {
+          "id": "better-colors",
+          "basis": "bundled",
+          "example": "生成一套语义色板并给 token 命名",
+          "cues": [
+            "语义色板",
+            "semantic palette",
+            "name the tokens"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-colors/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Measure contrast for each text and surface pair the palette creates, in both themes, and report the pairs that fail."
         }
       ]
     },
@@ -1735,6 +1796,17 @@
           ],
           "action": "Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.",
           "check": "Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear."
+        },
+        {
+          "id": "better-ui",
+          "basis": "bundled",
+          "example": "图标的光学对齐和线条粗细取什么值",
+          "cues": [
+            "光学对齐",
+            "optical alignment"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-ui/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Compare the nested corners and icon positions at 2x zoom against the values chosen. Report any that still look off-centre."
         },
         {
           "id": "kubai-skeuomorphic-buttons",
@@ -2620,6 +2692,18 @@
           ],
           "action": "Enlarge the interactive area within its own row or add space between adjacent actions. Keep any invisible extension clear of the neighbor.",
           "check": "Hit-test each center and both sides of the shared edge at the narrow width. Confirm the wrong action never fires."
+        },
+        {
+          "id": "better-accessibility",
+          "basis": "bundled",
+          "example": "按 WCAG 检查读屏播报和可访问名称",
+          "cues": [
+            "wcag",
+            "可访问名称",
+            "accessible name"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-accessibility/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Walk the flow with the keyboard and read the accessibility tree. Report each control without a name, role or announced state."
         }
       ]
     },
@@ -2970,6 +3054,17 @@
               ]
             }
           ]
+        },
+        {
+          "id": "variant",
+          "basis": "bundled",
+          "example": "给这个筛选栏做三个变体让我挑",
+          "cues": [
+            "变体",
+            "three variants"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/variant/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Confirm the variants differ on a named axis, each clears the same floor, and the picker switches them in the real page."
         }
       ]
     },
@@ -3010,6 +3105,19 @@
           ],
           "action": "Use the user's object and the actual outcome in the action label. For a destructive action say what disappears and whether recovery exists.",
           "check": "Read the button out of context and compare it with the handler and recovery path. Remove any promise the product cannot keep."
+        },
+        {
+          "id": "better-writing",
+          "basis": "bundled",
+          "example": "把空状态文案写清下一步怎么做",
+          "cues": [
+            "空状态文案",
+            "下一步怎么做",
+            "empty state copy",
+            "product voice"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-writing/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Read each changed string in its place. Confirm it names the action and the next step in the product's voice."
         }
       ]
     },
@@ -3248,6 +3356,180 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "states": {
+      "keywords": [
+        "every state",
+        "all states",
+        "state switcher",
+        "each state",
+        "每个状态",
+        "所有状态",
+        "状态切换器"
+      ],
+      "example": "render every state of the upload card on one page",
+      "practices": [
+        {
+          "id": "state-machine",
+          "basis": "bundled",
+          "example": "把这张卡片的每个状态都渲染到一页上",
+          "cues": [
+            "每个状态",
+            "所有状态",
+            "every state",
+            "all states"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/state-machine/UPSTREAM-SKILL.md` and follow its numbered steps for the one component named.",
+          "check": "Flip through every state on the page and confirm each renders with its mock data. Name any state in the code that the page does not show."
+        }
+      ]
+    },
+    "from-design": {
+      "keywords": [
+        "figma file",
+        "figma link",
+        "from figma",
+        "design image",
+        "match the design",
+        "设计稿",
+        "figma"
+      ],
+      "example": "build this screen from the figma file",
+      "practices": [
+        {
+          "id": "build-design",
+          "basis": "bundled",
+          "example": "按这张设计稿把定价页做出来",
+          "cues": [
+            "设计稿",
+            "figma",
+            "match the design"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/build-design/UPSTREAM-SKILL.md`. Read values from the design source and map them to existing tokens and components before writing code.",
+          "check": "Place the build beside the design at the design's size. List every difference as a deviation with its value in both."
+        }
+      ]
+    },
+    "layout": {
+      "keywords": [
+        "group related",
+        "line up the",
+        "reading order",
+        "right-to-left",
+        "rtl",
+        "translated text",
+        "字段分组",
+        "排整齐",
+        "阅读顺序",
+        "从右到左"
+      ],
+      "example": "group related fields in the settings form and line up the labels",
+      "practices": [
+        {
+          "id": "better-layout",
+          "basis": "bundled",
+          "example": "把设置页里相关的字段分组并排整齐",
+          "cues": [
+            "字段分组",
+            "排整齐",
+            "阅读顺序",
+            "从右到左",
+            "group related",
+            "line up the",
+            "reading order"
+          ],
+          "action": "Open the matching heading in `<skill-root>/vendor/interface-discipline/upstream/skills/better-layout/UPSTREAM-SKILL.md`. Group with space before adding lines and align to shared edges, in the project's spacing tokens.",
+          "check": "Resize to the narrowest supported width, lengthen the labels and mirror the direction. Report any clip, overlap or group that reads wrongly."
+        }
+      ]
+    },
+    "review-change": {
+      "keywords": [
+        "review this branch",
+        "review this pr",
+        "review the diff",
+        "review my changes",
+        "uncommitted changes",
+        "这个分支",
+        "这次改动",
+        "这个 pr"
+      ],
+      "example": "review this branch for interface regressions",
+      "practices": [
+        {
+          "id": "interface-review",
+          "basis": "bundled",
+          "example": "审查这个分支有没有引入界面问题",
+          "cues": [
+            "这个分支",
+            "这次改动",
+            "这个 pr",
+            "review this branch",
+            "review the diff",
+            "uncommitted changes"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/interface-review/UPSTREAM-SKILL.md`. Resolve the scope of the change and the surfaces it reaches before reading any rule.",
+          "check": "Each finding names its surface and whether the change introduced it, regressed it or found it already there. The working tree is unchanged."
+        }
+      ]
+    },
+    "viewports": {
+      "keywords": [
+        "every width",
+        "every viewport",
+        "viewport audit",
+        "every breakpoint",
+        "all breakpoints",
+        "各个宽度",
+        "每个宽度",
+        "逐个宽度"
+      ],
+      "example": "audit the app at every width from phone to desktop",
+      "practices": [
+        {
+          "id": "viewport-audit",
+          "basis": "bundled",
+          "example": "把每个页面在各个宽度下都检查一遍",
+          "cues": [
+            "各个宽度",
+            "每个宽度",
+            "逐个宽度",
+            "every width",
+            "every viewport",
+            "viewport audit"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/viewport-audit/UPSTREAM-SKILL.md`. Take the widths from the project's breakpoints and look at each width where the sweep fails or the layout changes.",
+          "check": "Re-run the same route at the same width after the fix and compare the two captures. Report widths that were not reached."
+        }
+      ]
+    },
+    "explain": {
+      "keywords": [
+        "how was this built",
+        "how is this built",
+        "how did they build",
+        "how was it built",
+        "怎么做出来的",
+        "是怎么实现的",
+        "怎么做的"
+      ],
+      "example": "how was this built? explain the gradient on their homepage",
+      "practices": [
+        {
+          "id": "explain-interface",
+          "basis": "bundled",
+          "example": "这个网站的渐变背景是怎么做出来的",
+          "cues": [
+            "怎么做出来的",
+            "是怎么实现的",
+            "怎么做的",
+            "how was this built",
+            "how did they build"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/explain-interface/UPSTREAM-SKILL.md`. Read the live page or the image and separate what you measured from what you inferred.",
+          "check": "Every claim carries measured, derived or inferred. The answer ends with the part that transfers, and gives no verdict."
         }
       ]
     },

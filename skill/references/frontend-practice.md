@@ -2,7 +2,7 @@
 
 <!-- Generated from command-routes.json by scripts/build-commands.cjs. -->
 
-Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Inferred topics use public course titles and our own guidance. Companion entries hand over to one whole tip of the installed kubai-design-tips skill. Keep project conventions and the user’s scope. Read the linked check only if needed.
+Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Bundled entries name the original file to open. Inferred topics use public course titles and our own guidance. Companion entries hand over to one whole tip of the installed kubai-design-tips skill. Keep project conventions and the user’s scope. Read the linked check only if needed.
 
 ## compare-directions
 
@@ -98,6 +98,14 @@ _Public skill_ · 这个图标要加动画吗
 
 [Focused check](frontend-checks.md#animate)
 
+## better-motion
+
+_Bundled skill_ · 图标切换的时长和缩放该取什么值
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-motion/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-motion)
+
 ## kubai-book-cards
 
 _Vibe Design Tips, installed companion_ · 作品集卡片悬停时像书一样翻开
@@ -172,6 +180,14 @@ _Public skill_ · 超长地址会把表格撑爆吗
 
 [Focused check](frontend-checks.md#break-ui)
 
+## break
+
+_Bundled skill_ · 把组件会遇到的每种场景都摆到一页上
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#break)
+
 ## kubai-text-overflow
 
 _Vibe Design Tips, installed companion_ · 发票号被省略号截掉后看起来都一样，处理文字溢出
@@ -213,6 +229,14 @@ Identify the intended first read and its strongest competitor. Reduce just the c
 [Local judgment](design-engineering.md#live-prices)
 
 [Focused check](frontend-checks.md#first-read)
+
+## better-interface
+
+_Bundled skill_ · 把整个界面按各个方面过一遍并排出优先级
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-interface)
 
 ## repair-frontend
 
@@ -449,6 +473,14 @@ Use the real script and values. In comparable numeric columns align the decimal 
 
 [Focused check](frontend-checks.md#decimal-alignment)
 
+## better-typography
+
+_Bundled skill_ · 检查正文的换行和标点，还有数字用的字体特性
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-typography)
+
 ## kubai-type-switches
 
 _Vibe Design Tips, installed companion_ · 按中英文排版的 css 设置把标点挤压处理好
@@ -473,6 +505,14 @@ Make availability clear in the actual control state. Pair the disabled treatment
 
 [Focused check](frontend-checks.md#disabled-state)
 
+## better-colors
+
+_Bundled skill_ · 生成一套语义色板并给 token 命名
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-colors/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-colors)
+
 ## surfaces
 
 _Inferred from a public title_ · 弹窗和背景糊在一起
@@ -480,6 +520,14 @@ _Inferred from a public title_ · 弹窗和背景糊在一起
 Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.
 
 [Focused check](frontend-checks.md#surfaces)
+
+## better-ui
+
+_Bundled skill_ · 图标的光学对齐和线条粗细取什么值
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-ui/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-ui)
 
 ## kubai-skeuomorphic-buttons
 
@@ -719,6 +767,14 @@ Enlarge the interactive area within its own row or add space between adjacent ac
 
 [Focused check](frontend-checks.md#neighbor-targets)
 
+## better-accessibility
+
+_Bundled skill_ · 按 WCAG 检查读屏播报和可访问名称
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-accessibility/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-accessibility)
+
 ## mobile-native
 
 _Public skill_ · 手机网页底部超出了安全区
@@ -805,6 +861,14 @@ _Public skill_ · 想并排比较两版菜单
 
 [Focused check](frontend-checks.md#prototype)
 
+## variant
+
+_Bundled skill_ · 给这个筛选栏做三个变体让我挑
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/variant/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#variant)
+
 ## unslop-writing
 
 _Inferred from a public title_ · 确认删除的按钮文字能再直白一点吗
@@ -812,6 +876,14 @@ _Inferred from a public title_ · 确认删除的按钮文字能再直白一点�
 Use the user's object and the actual outcome in the action label. For a destructive action say what disappears and whether recovery exists.
 
 [Focused check](frontend-checks.md#unslop-writing)
+
+## better-writing
+
+_Bundled skill_ · 把空状态文案写清下一步怎么做
+
+Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-writing/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.
+
+[Focused check](frontend-checks.md#better-writing)
 
 ## prep-for-prod
 
@@ -871,6 +943,54 @@ _Public skill_ · 修一下 SwiftUI 列表的状态更新
 - [5-structured-concurrency](../vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md#5-structured-concurrency)
 
 [Focused check](frontend-checks.md#write-swift)
+
+## state-machine
+
+_Bundled skill_ · 把这张卡片的每个状态都渲染到一页上
+
+Open `<skill-root>/vendor/interface-discipline/upstream/skills/state-machine/UPSTREAM-SKILL.md` and follow its numbered steps for the one component named.
+
+[Focused check](frontend-checks.md#state-machine)
+
+## build-design
+
+_Bundled skill_ · 按这张设计稿把定价页做出来
+
+Open `<skill-root>/vendor/interface-discipline/upstream/skills/build-design/UPSTREAM-SKILL.md`. Read values from the design source and map them to existing tokens and components before writing code.
+
+[Focused check](frontend-checks.md#build-design)
+
+## better-layout
+
+_Bundled skill_ · 把设置页里相关的字段分组并排整齐
+
+Open the matching heading in `<skill-root>/vendor/interface-discipline/upstream/skills/better-layout/UPSTREAM-SKILL.md`. Group with space before adding lines and align to shared edges, in the project's spacing tokens.
+
+[Focused check](frontend-checks.md#better-layout)
+
+## interface-review
+
+_Bundled skill_ · 审查这个分支有没有引入界面问题
+
+Open `<skill-root>/vendor/interface-discipline/upstream/skills/interface-review/UPSTREAM-SKILL.md`. Resolve the scope of the change and the surfaces it reaches before reading any rule.
+
+[Focused check](frontend-checks.md#interface-review)
+
+## viewport-audit
+
+_Bundled skill_ · 把每个页面在各个宽度下都检查一遍
+
+Open `<skill-root>/vendor/interface-discipline/upstream/skills/viewport-audit/UPSTREAM-SKILL.md`. Take the widths from the project's breakpoints and look at each width where the sweep fails or the layout changes.
+
+[Focused check](frontend-checks.md#viewport-audit)
+
+## explain-interface
+
+_Bundled skill_ · 这个网站的渐变背景是怎么做出来的
+
+Open `<skill-root>/vendor/interface-discipline/upstream/skills/explain-interface/UPSTREAM-SKILL.md`. Read the live page or the image and separate what you measured from what you inferred.
+
+[Focused check](frontend-checks.md#explain-interface)
 
 ## task-rank
 

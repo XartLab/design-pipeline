@@ -733,6 +733,7 @@ test("a named skill selects its own topic with provenance and one matching guide
   const catalog = loadCommandCatalog();
   const { parity } = require("../skill/commands/commands.json");
   const publicSkills = new Set(require("../skill/vendor/emil-skills/manifest.json").skills.map(item => item.name));
+  const bundledSkills = new Set(fs.readdirSync(path.join(repoRoot, "skill/vendor/interface-discipline/upstream/skills")));
   const guide = fs.readFileSync(path.join(repoRoot, "skill/references/frontend-practice.md"), "utf8");
   const ids = new Set();
   for (const command of catalog.commands) {
@@ -741,7 +742,8 @@ test("a named skill selects its own topic with provenance and one matching guide
     for (const { id, basis, example, action, check } of practices) {
       assert.ok(!ids.has(id), id);
       ids.add(id);
-      assert.equal(basis, id.startsWith("kubai-") ? "companion" : publicSkills.has(id) ? "public" : parity.skills.includes(id) ? "inferred" : "local", id);
+      assert.equal(basis, id.startsWith("kubai-") ? "companion" : publicSkills.has(id) ? "public" : bundledSkills.has(id) ? "bundled" : parity.skills.includes(id) ? "inferred" : "local", id);
+      if (basis === "bundled") assert.ok(action.includes("vendor/interface-discipline/upstream/skills/" + id + "/UPSTREAM-SKILL.md"), id);
       const result = routeCommand({ catalog, query: id });
       assert.equal(result.command, command.name, id);
       assert.equal(result.built, true, id);
@@ -764,7 +766,7 @@ test("a named skill selects its own topic with provenance and one matching guide
       assert.ok(readSection(undefined, { reference: "frontend-checks", section: id }).markdown.includes(check));
     }
   }
-  assert.deepEqual(parity.skills.filter(name => !ids.has(name)), []);
+  assert.deepEqual(parity.skills.filter(name => !ids.has(name) && !parity.elsewhere[name]), []);
   assert.equal(routeCommand({ catalog, query: "/emil:interrupt-ui review this design" }).command, "interrupt");
   assert.equal(routeCommand({ catalog, query: "/writing-skills make a rule for my input" }).practice.id, "writing-skills");
 });

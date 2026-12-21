@@ -46,6 +46,10 @@ Select different rows by click and Enter. Check the field value and selection st
 
 Repeat at normal speed and with reduced motion. The end state and access to the next action must agree.
 
+## better-motion
+
+Play the change at normal and reduced speed, interrupt it once and check the reduced-motion result.
+
 ## kubai-book-cards
 
 Hover in and out quickly across several cards. Each opens and closes without a jump, and with reduced motion they do not fan.
@@ -82,6 +86,10 @@ Render at the target size. Try the longest real title and inspect line breaks, c
 
 At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content.
 
+## break
+
+Look at every scenario on the temporary page once. Report each that clips, overlaps or loses an action, then remove the page.
+
 ## kubai-text-overflow
 
 Narrow each screen with the longest real data. Similar items can still be told apart, no number is cut, and every cut text can be read in full.
@@ -101,6 +109,10 @@ Hide the brand name. Check whether the real task is still recognizable and wheth
 ## first-read
 
 Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.
+
+## better-interface
+
+Each finding names its domain, its severity and the element that shows it. Say which domains were not covered.
 
 ## repair-frontend
 
@@ -206,6 +218,10 @@ Check the longest label, a mixed-script line and a fallback font at narrow width
 
 Compare a sign change, a new digit and the longest localized value. Check decimal positions and confirm no precision was lost.
 
+## better-typography
+
+Reflow the text at the narrowest width and with the longest string. Report wraps, truncation and punctuation that still read wrongly.
+
 ## kubai-type-switches
 
 Read a real mixed paragraph, a table of figures and a long translated label. Wrapping, figures and punctuation follow the rules in both languages.
@@ -218,9 +234,17 @@ Remove hue mentally or in a preview. Distinguish the two states and check contra
 
 Try pointer and keyboard activation while unavailable, then meet the requirement. Confirm the visual change and the ability to act agree in both states.
 
+## better-colors
+
+Measure contrast for each text and surface pair the palette creates, in both themes, and report the pairs that fail.
+
 ## surfaces
 
 Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear.
+
+## better-ui
+
+Compare the nested corners and icon positions at 2x zoom against the values chosen. Report any that still look off-centre.
 
 ## kubai-skeuomorphic-buttons
 
@@ -350,6 +374,10 @@ Open by keyboard and dismiss with Escape. Repeat after removing the opener. Chec
 
 Hit-test each center and both sides of the shared edge at the narrow width. Confirm the wrong action never fires.
 
+## better-accessibility
+
+Walk the flow with the keyboard and read the accessibility tree. Report each control without a name, role or announced state.
+
 ## mobile-native
 
 Try rotation, collapsed browser chrome and a focused input. Check that the final action stays reachable.
@@ -386,9 +414,17 @@ Every finding carries a source and how it was known; delete any value that came 
 
 Switch at the same scroll and selection position. State which task is easier and what the other version preserves.
 
+## variant
+
+Confirm the variants differ on a named axis, each clears the same floor, and the picker switches them in the real page.
+
 ## unslop-writing
 
 Read the button out of context and compare it with the handler and recovery path. Remove any promise the product cannot keep.
+
+## better-writing
+
+Read each changed string in its place. Confirm it names the action and the next step in the product's voice.
 
 ## prep-for-prod
 
@@ -417,6 +453,30 @@ Test it on the current task and name a case where it fails. Distinguish a source
 ## write-swift
 
 Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view.
+
+## state-machine
+
+Flip through every state on the page and confirm each renders with its mock data. Name any state in the code that the page does not show.
+
+## build-design
+
+Place the build beside the design at the design's size. List every difference as a deviation with its value in both.
+
+## better-layout
+
+Resize to the narrowest supported width, lengthen the labels and mirror the direction. Report any clip, overlap or group that reads wrongly.
+
+## interface-review
+
+Each finding names its surface and whether the change introduced it, regressed it or found it already there. The working tree is unchanged.
+
+## viewport-audit
+
+Re-run the same route at the same width after the fix and compare the two captures. Report widths that were not reached.
+
+## explain-interface
+
+Every claim carries measured, derived or inferred. The answer ends with the part that transfers, and gives no verdict.
 
 ## task-rank
 
