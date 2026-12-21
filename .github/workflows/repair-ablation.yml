@@ -1,0 +1,98 @@
+name: Repair ablation
+
+# Runs the runner's own agent client on the repair cases (evals/ablation/repair.mjs) on the 5090.
+# Manual only: every run spends agent time.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case and variant (3 for a pilot, 10 for a decision)
+        default: "3"
+      cases:
+        description: Comma-separated case names; empty runs all
+        default: ""
+      variants:
+        description: Variants to compare
+        default: bare,full
+      client:
+        description: Agent client (claude, codex, omp)
+        default: claude
+      runner:
+        description: Self-hosted runner label
+        default: au-5090
+
+concurrency:
+  group: repair-ablation
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
+    timeout-minutes: 600
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Result and work directories
+        run: |
+          echo "OUT=$RUNNER_TEMP/repair-out" >> "$GITHUB_ENV"
+          echo "WORK=$RUNNER_TEMP/repair-work" >> "$GITHUB_ENV"
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install locked workspace dependencies
+        run: npm ci
+
+      - name: Browser for the measurement
+        run: |
+          if [ -n "${PUPPETEER_EXECUTABLE_PATH:-}" ] && [ -x "$PUPPETEER_EXECUTABLE_PATH" ]; then exit 0; fi
+          for c in google-chrome google-chrome-stable chromium chromium-browser; do
+            if command -v "$c" >/dev/null; then echo "PUPPETEER_EXECUTABLE_PATH=$(command -v "$c")" >> "$GITHUB_ENV"; exit 0; fi
+          done
+          path=$(npx --no-install @puppeteer/browsers install chrome-headless-shell@stable --path "$RUNNER_TOOL_CACHE/dp-chrome" | tail -1 | awk '{print $2}')
+          test -x "$path"
+          echo "PUPPETEER_EXECUTABLE_PATH=$path" >> "$GITHUB_ENV"
+
+      - name: Agent client answers
+        run: |
+          client="${{ inputs.client }}"
+          command -v "$client" >/dev/null || { echo "::error::$client is not installed for the runner user"; exit 1; }
+          if [ "$client" = claude ]; then
+            timeout 120 claude -p "Reply with the single word OK." --max-turns 1 | grep -q OK \
+              || { echo "::error::claude on this runner did not answer"; exit 1; }
+          fi
+
+      - name: Run the repair cases
+        run: |
+          args=(--client "${{ inputs.client }}" --runs "${{ inputs.runs }}" --variants "${{ inputs.variants }}" --out "$OUT" --work-root "$WORK")
+          if [ -n "${{ inputs.cases }}" ]; then args+=(--cases "${{ inputs.cases }}"); fi
+          node evals/ablation/repair.mjs "${args[@]}"
+
+      - name: Summary
+        if: always()
+        run: |
+          test -f "$OUT/repair.tsv" || { echo "No results." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+            const { summary } = await import(process.cwd() + "/evals/ablation/repair.mjs");
+            const rows = summary(readFileSync(process.env.OUT + "/repair.tsv", "utf8")).split("\n").map((l) => l.split("\t"));
+            const md = ["## Repair ablation", "", "| " + rows[0].join(" | ") + " |", "|" + rows[0].map(() => " --- ").join("|") + "|", ...rows.slice(1).map((r) => "| " + r.join(" | ") + " |"), "", "Decision rule: evals/ablation/README.md (修复组)."];
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n");
+          '
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repair-ablation-${{ github.run_id }}
+          path: ${{ env.OUT }}
+          if-no-files-found: ignore
+
+      - name: Clean the work directory
+        if: always()
+        run: rm -rf "$WORK"

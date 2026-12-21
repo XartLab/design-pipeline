@@ -239,6 +239,7 @@
     "shift.test.cjs",
     "motion-capture.test.cjs",
     "interaction-page.test.cjs",
-    "skills-guide.test.cjs"
+    "skills-guide.test.cjs",
+    "repair-eval.test.cjs"
   ]
 }
