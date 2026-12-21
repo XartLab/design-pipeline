@@ -386,7 +386,7 @@ const Comparisons = (() => {
     const readings = [...root.querySelectorAll(".ab-reading")];
     const trigger = root.querySelector(".ab-trigger"),
       live = root.querySelector(".ab-live");
-    const on = (target, type, fn) => target.addEventListener(type, fn, { signal: abort.signal });
+    const on = (target, type, fn, capture = false) => target.addEventListener(type, fn, { signal: abort.signal, capture });
     const extra = (text) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -519,7 +519,28 @@ const Comparisons = (() => {
     }
     const observer = new ResizeObserver(resize);
     stages.forEach((stage) => observer.observe(stage));
+    // Every comparison plays by itself: the loop presses the main button while the card is on
+    // screen and nobody is using it, and stands back for a few seconds after any input. It counts the
+    // comparison clock's time, so a paused comparison is left alone and a slowed one gets its full run.
+    const card = root.querySelector(".ab-card");
+    let seen = true, quietUntil = 0, own = false;
+    const busy = () => { if (!own) quietUntil = performance.now() + 6000; };
+    for (const type of ["pointerdown", "pointermove", "keydown", "input", "wheel", "click"]) on(card, type, busy);
+    const watch = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
+    watch.observe(card);
+    const clock = GuideTips.clock, every = GuideTips.period.get(id) || 4200;
+    let pressed = clock.performance.now();
+    on(trigger, "click", () => { pressed = clock.performance.now(); });
+    const loop = setInterval(() => {
+      if (!seen || document.hidden || !clock.rate() || trigger.disabled || performance.now() < quietUntil) return;
+      if (clock.performance.now() - pressed < every) return;
+      own = true;
+      trigger.click();
+      own = false;
+    }, 200);
     return () => {
+      clearInterval(loop);
+      watch.disconnect();
       abort.abort();
       cancelTasks();
       dispose?.();
