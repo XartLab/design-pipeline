@@ -51,3 +51,8 @@ NUL
 
 # Pinned npm package outputs the answer-me-with-html manifest lists; the global dist/ rule must not drop them.
 !/skill/vendor/answer-me-with-html/dependencies/**/dist/
+
+# The full text of the installed Vibe Design Tips stays local (scripts/build-tip-pages.cjs).
+docs/skills/tip-prompts.local.js
+docs/skills/tip-demos.local/
+docs/skills/tip-demos.local.js

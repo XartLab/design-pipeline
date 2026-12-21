@@ -14,6 +14,11 @@ The package SHALL ship `skill/tools/rive-scene/capture-rive.cjs`, which loads a 
 - **WHEN** a probe names an input, its forward and reverse values and a node
 - **THEN** the node's frames from a full run and a run reversed halfway SHALL be judged by `interrupt-core.analyze`.
 
+#### Scenario: A node turns in place
+
+- **WHEN** the node that travels furthest turns 180 degrees in place, so its box at the end equals its box at the start
+- **THEN** its travel and its halfway point SHALL be measured with `interrupt-core`'s `geoStep`, and the run SHALL be reversed near the middle of the turn, not after two frames.
+
 #### Scenario: The runtime is missing
 
 - **WHEN** `@rive-app/canvas-advanced` cannot be resolved
@@ -23,6 +28,11 @@ The package SHALL ship `skill/tools/rive-scene/capture-rive.cjs`, which loads a 
 
 - **WHEN** a probe names a node or input the scene lacks
 - **THEN** the tool SHALL fail naming it.
+
+#### Scenario: The frame rate or hit-test step is not positive
+
+- **WHEN** a probe's `fps` or `targets.step` is zero, negative, not a number or null
+- **THEN** the tool SHALL fail naming the field instead of falling back to its default.
 
 ### Requirement: The readable and unreadable runtime surface is recorded
 

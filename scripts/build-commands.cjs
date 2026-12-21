@@ -7,6 +7,7 @@ const path = require("node:path");
 
 const { routeCommand } = require("../skill/scripts/job-route-core.cjs");
 const { source } = require("../skill/vendor/emil-skills/manifest.json");
+const interfaces = path.join(__dirname, "..", "skill", "vendor", "interface-discipline");
 const dir = path.join(__dirname, "..", "skill", "commands");
 const KIND = {
   computed: "Computed job: every result is measured; report the numbers.",
@@ -15,10 +16,16 @@ const KIND = {
 };
 
 // Judged visual and interaction items meet the owner's taste rules before the owner (OpenSpec change
-// taste-rules): commands that make, stress or review a surface; think and finish commands judge no surface.
-const TASTE_STAGES = new Set(["make", "stress", "review"]);
+// taste-rules): commands that make, stress or review a surface; commands that only think, explain or finish judge no surface.
+// An explicit list, since commands are grouped for the docs page by topic and a group does not say what a command does to a surface.
+const TASTE_COMMANDS = new Set([
+  "build", "motion", "template", "quiet", "choreograph", "gestures", "native-motion", "toast", "type", "color", "surfaces", "components",
+  "craft", "polish", "forms", "prototype", "package", "lever", "swift", "states", "from-design", "layout",
+  "break", "measure", "interrupt", "shift", "motion-perf", "touch", "mobile", "perf", "ship-check", "viewports",
+  "review", "repair", "review-motion", "find-motion", "improve-motion", "lapse", "copy", "review-change",
+]);
 function tasteStep(c) {
-  if (c.kind === "computed" || !TASTE_STAGES.has(c.stage)) return [];
+  if (c.kind === "computed" || !TASTE_COMMANDS.has(c.name)) return [];
   return ["Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command " + c.name + " [--component <name>] [--tag <tags>] --json`. " +
     "Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
 }
@@ -79,11 +86,11 @@ function render(c, route) {
 }
 
 function renderPractice(routes) {
-  const labels = { public: "Public skill", inferred: "Inferred from a public title", local: "Local case" };
+  const labels = { public: "Public skill", bundled: "Bundled skill", inferred: "Inferred from a public title", local: "Local case", companion: "Vibe Design Tips, installed companion" };
   const lines = [
     "# Frontend capabilities", "",
     "<!-- Generated from command-routes.json by scripts/build-commands.cjs. -->", "",
-    "Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Inferred topics use public course titles and our own guidance. Keep project conventions and the user’s scope. Read the linked check only if needed.", "",
+    "Open one matching heading. Public entries lead to the bundled original, with separate Design Pipeline additions where relevant. Bundled entries name the original file to open. Inferred topics use public course titles and our own guidance. Companion entries hand over to one whole tip of the installed kubai-design-tips skill. Keep project conventions and the user’s scope. Read the linked check only if needed.", "",
   ];
   for (const { practices } of Object.values(routes)) {
     for (const item of practices) {
@@ -143,13 +150,32 @@ function build(check) {
         if (practice?.id !== id || !anchor) throw new Error("No original heading for " + id + " example");
         row.push(anchor);
       }
+      if (basis === "companion") row.push(routes[c.name].practices.find(item => item.id === id).tip);
       return row;
     }),
   ]));
+  const bundle = JSON.parse(fs.readFileSync(path.join(interfaces, "manifest.json"), "utf8")).source;
+  const bundled = new Set(fs.readdirSync(path.join(interfaces, "upstream", "skills")));
+  const counterparts = Object.fromEntries(commands.filter(c => c.status !== "planned")
+    .map(c => [c.name, (c.counterparts || []).filter(name => bundled.has(name))]).filter(([, names]) => names.length));
   want.set("../../docs/skills/requests.generated.js",
-    "// Generated from command-routes.json by scripts/build-commands.cjs.\n" +
+    "// Generated from commands.json and command-routes.json by scripts/build-commands.cjs.\n" +
     "const OriginalSkills = " + JSON.stringify(source.repository + "/blob/" + source.revision + "/skills/") + ";\n" +
+    "const InterfaceSkills = " + JSON.stringify(bundle.repository + "/blob/" + bundle.revision + "/skills/") + ";\n" +
+    "const InterfaceOriginals = " + JSON.stringify(counterparts) + ";\n" +
     "const CommandRequests = " + JSON.stringify(examples, null, 2) + ";\n");
+  // The guide's comparisons call the same rule functions the audits use, so the browser gets the two
+  // modules as they are, wrapped to resolve the one require between them.
+  const rules = ["room-model", "rule-model"].map((name) => {
+    const body = fs.readFileSync(path.join(dir, "../tools", name, name + ".cjs"), "utf8").replace(/\r\n/g, "\n");
+    return `  load(${JSON.stringify(name)}, function (module, exports, require) {\n${body}\n  });\n`;
+  });
+  want.set("../../docs/skills/rules.generated.js",
+    "// Generated from skill/tools/room-model and skill/tools/rule-model by scripts/build-commands.cjs.\n" +
+    "const GuideRules = (() => {\n  const modules = {};\n" +
+    "  const load = (name, body) => {\n    const module = { exports: {} };\n" +
+    "    body(module, module.exports, (id) => modules[/([a-z-]+)\\.cjs$/.exec(id)[1]]);\n    modules[name] = module.exports;\n  };\n" +
+    rules.join("") + "  return { ...modules[\"room-model\"], ...modules[\"rule-model\"] };\n})();\n");
   const problems = [];
   for (const [file, text] of want) {
     const target = path.join(dir, file);
@@ -172,4 +198,4 @@ if (require.main === module) {
   process.exitCode = problems.length ? 1 : 0;
 }
 
-module.exports = { TASTE_STAGES, build, render };
+module.exports = { TASTE_COMMANDS, build, render };

@@ -40,7 +40,7 @@
 
 ### Requirement: Judged steps apply taste rules before asking the owner
 
-Every generated judged or computed+judged command whose stage is make, stress or review SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
+Every generated judged or computed+judged command that makes, stresses or reviews a surface (the explicit `TASTE_COMMANDS` list in `scripts/build-commands.cjs`) SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
 
 #### Scenario: A covered item
 

@@ -44,6 +44,9 @@ function readProbe(file) {
   if (!isObject(c) || !(c.width > 0) || !(c.height > 0)) fail(SCOPE, "probe.canvas { width, height } in CSS px is required");
   if (probe.fit !== undefined && !FITS.includes(probe.fit)) fail(SCOPE, `probe.fit must be one of ${FITS.join(", ")}`);
   if (probe.alignment !== undefined && !ALIGNMENTS.includes(probe.alignment)) fail(SCOPE, `probe.alignment must be one of ${ALIGNMENTS.join(", ")}`);
+  const positive = (v) => Number.isFinite(v) && v > 0;
+  if (probe.fps !== undefined && !positive(probe.fps)) fail(SCOPE, `probe.fps must be a positive number of frames a second, got ${JSON.stringify(probe.fps)}; omit it for 60`);
+  if (isObject(probe.targets) && probe.targets.step !== undefined && !positive(probe.targets.step)) fail(SCOPE, `probe.targets.step must be a positive number of artboard units, got ${JSON.stringify(probe.targets.step)}; omit it for half a CSS px`);
   for (const [i, t] of (probe.transitions || []).entries()) {
     if (!isObject(t) || typeof t.input !== "string" || t.to === undefined || t.back === undefined) fail(SCOPE, `transitions[${i}] needs input, to and back`);
     const bad = Object.keys(t).filter((k) => !TRANSITION_KEYS.includes(k));
@@ -172,10 +175,7 @@ async function measure(opts) {
     const forward = full.frames.slice(0, fullEnd + 1);
     const exit = full.frames.slice(full.backAt);
     const fullRun = [...forward, ...exit];
-    // Interrupted: reverse once the node that travels furthest is halfway.
-    const span = (p, q) => Math.max(Math.hypot(p.x - q.x, p.y - q.y), Math.abs(p.w - q.w), Math.abs(p.h - q.h));
-    const lead = forward[0].map((s, i) => ({ i, d: span(s, forward.at(-1)[i]) })).sort((a, b) => b.d - a.d)[0];
-    const cut = run(t, (frames) => frames.length > 2 && span(frames.at(-1)[lead.i], forward[0][lead.i]) >= lead.d / 2);
+    const cut = run(t, core.halfway(forward));
     const nodes = t.nodes.map((n, i) => ({ node: typeof n === "string" ? n : n.name, ...core.checkInterrupt({ full: fullRun, fullEnd, cut: cut.frames, reverseAt: cut.backAt, frameMs }, i) }));
     const interrupt = { status: core.status(nodes.filter((n) => n.status !== "one-way" && n.status !== "static")), reversedAtMs: Math.round(cut.backAt * frameMs), nodes };
     const duration = core.checkDuration(durationMs, t.durations, frameMs);

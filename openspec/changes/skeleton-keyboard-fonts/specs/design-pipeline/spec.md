@@ -14,6 +14,11 @@ The interaction audit SHALL offer `audit.skeleton-match` and `audit.keyboard-wal
 - **WHEN** a visible interactive element in the declared scope never receives focus in a walk of real Tab presses
 - **THEN** `audit.keyboard-walk` SHALL fail naming its selector, unless the walk stopped at its 80-press cap, when it SHALL list the element as not measured.
 
+#### Scenario: Stops the browser decides outside the scope or inside a frame
+
+- **WHEN** a radio group's checked member lies outside the declared scope, or Tab moves through several controls inside an iframe
+- **THEN** `audit.keyboard-walk` SHALL NOT require the group's unchecked members in the scope to receive focus, and SHALL count the iframe as one stop and go on to the controls after it.
+
 #### Scenario: Focus that cannot be seen, followed or left
 
 - **WHEN** a stop's style does not change on focus, a stop sits earlier in reading order than the one before it, or Tab leaves focus on one element or cycles among several

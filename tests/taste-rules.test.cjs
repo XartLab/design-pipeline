@@ -271,10 +271,10 @@ test("a .gitignore that hides the taste folder is reported with the lines that s
 
 test("only commands that make, stress or review a surface carry the Owner taste step", () => {
   const { commands } = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "commands", "commands.json"), "utf8"));
-  const { TASTE_STAGES } = require("../scripts/build-commands.cjs");
+  const { TASTE_COMMANDS } = require("../scripts/build-commands.cjs");
   for (const c of commands.filter((item) => item.status !== "planned")) {
     const text = fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${c.name}.md`), "utf8");
-    assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_STAGES.has(c.stage), c.name);
+    assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_COMMANDS.has(c.name), c.name);
   }
   for (const name of ["name-it", "eng-words", "spark", "learn", "measure"]) assert.ok(!fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${name}.md`), "utf8").includes("Owner taste:"), name);
 });

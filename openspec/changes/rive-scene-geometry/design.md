@@ -25,7 +25,8 @@ artboard bounds)` gives the matrix from artboard units to CSS px. `targets: fals
 areas. `to` / `back` are a number, a boolean or `"fire"` for a trigger. A node's `box` is its local
 rectangle in artboard units; without it the node is a point (Rive exposes no node bounds).
 `durations` is `{ values }` or a `durationScale` input, with an optional `tolerance` in ms (default
-half a frame, the sampling error).
+half a frame, the sampling error). `fps` and `targets.step` (artboard units per hit-test cell) must
+be positive numbers; anything else fails naming the field instead of falling back to the default.
 
 ## Checks
 
@@ -36,7 +37,9 @@ half a frame, the sampling error).
   touch or overlap merge into one region.
 - Interrupt: run 1 sets `to`, waits until the sampled nodes have been still for ten frames, sets
   `back` and waits again (start, end, closing run). Run 2 sets `to` and sets `back` once the node
-  that travels furthest is halfway. Both go to `interrupt-core.analyze` per node, as in
+  that travels furthest is halfway. Both distances are `interrupt-core`'s `geoStep`, the measure
+  `analyze` reads progress with, so a node turning in place counts the arc of its turn: a square
+  turned 180 degrees ends with its starting box. Both go to `interrupt-core.analyze` per node, as in
   `verify interrupt`; a node that `back` does not return is `one-way`. Opacity is fixed at 1.
 - Duration: the last frame in which a sampled node moved, in ms from the input change, against the
   declared scale with `onScale`.

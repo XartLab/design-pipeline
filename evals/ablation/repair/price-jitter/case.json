@@ -1,0 +1,21 @@
+{
+  "command": "type",
+  "targets": [
+    "audit.tabular-numbers"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "probe": {
+    "thresholds": {
+      "fonts": [
+        "Inter"
+      ]
+    },
+    "declare": {
+      "numbers": [
+        "td.price"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "command": "touch",
+  "targets": [
+    "audit.touch-hover"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "probe": {
+    "thresholds": {
+      "fonts": [
+        "Inter"
+      ]
+    },
+    "declare": {
+      "touch": [
+        {
+          "selector": "button"
+        }
+      ]
+    }
+  }
+}

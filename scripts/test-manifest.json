@@ -1,6 +1,7 @@
 {
   "schema": "design-pipeline.test-manifest.v1",
   "tests": [
+    "ui-task-review.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
@@ -126,6 +127,7 @@
     "page-compare.test.cjs",
     "page-refs.test.cjs",
     "reference-extract.test.cjs",
+    "reference-refine.test.cjs",
     "measured-spec-drift.test.cjs",
     "page-review.test.cjs",
     "workflow-next.test.cjs",
@@ -242,6 +244,7 @@
     "shift.test.cjs",
     "motion-capture.test.cjs",
     "interaction-page.test.cjs",
-    "skills-guide.test.cjs"
+    "skills-guide.test.cjs",
+    "repair-eval.test.cjs"
   ]
 }

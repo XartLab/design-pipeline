@@ -13,6 +13,10 @@ const { snap, onScale, gridScale, modularScale } = require("../scale-model/scale
 
 const SCHEMA = "design-pipeline.design-lint.v1";
 const SOURCE = /\.(css|scss|less|js|jsx|ts|tsx|mjs|cjs|vue|svelte|html|astro)$/;
+const MARKUP = /\.(html|vue|svelte|astro)$/;
+// CSS inside markup: <style> blocks and plain style="…" attributes (not :style / v-bind:style bindings, which are code).
+const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gid;
+const STYLE_ATTR = /(?<![\w:.@-])style\s*=\s*(["'])([\s\S]*?)\1/gd;
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", "coverage", ".next", ".turbo", ".cache", "vendor", "storybook-static"]);
 const MAX_FILE_BYTES = 1_000_000;
 const ROOT_PX = 16;
@@ -93,7 +97,13 @@ function loadConfig(root, file) {
     if (!/^[A-Z][\w.]*$/.test(name)) fail(`component ${name} must be a capitalised name`);
     const limits = (meta.limits || []).map((limit) => {
       if (!Number.isInteger(limit.maxPerFile) || limit.maxPerFile < 0) fail(`${name}: limits need a whole maxPerFile`);
-      return { where: typeof limit.where === "string" ? limit.where : "", maxPerFile: limit.maxPerFile };
+      if (limit.where === undefined || limit.where === "") return { where: "", maxPerFile: limit.maxPerFile, match: null };
+      // `where` names an attribute and its literal value; any literal spelling of that value matches.
+      const parsed = typeof limit.where === "string" && /^\s*([A-Za-z_][\w.:-]*)\s*=\s*(["'])([^"'`]*)\2\s*$/.exec(limit.where);
+      if (!parsed) fail(`${name}: a limit's where is an attribute and its value, such as variant="primary"`);
+      const [attr, value] = [parsed[1], parsed[3]].map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const literal = `(?:"${value}"|'${value}'|\\{\\s*(?:"${value}"|'${value}'|\`${value}\`)\\s*\\}|${value}(?=[\\s/>]))`;
+      return { where: limit.where, maxPerFile: limit.maxPerFile, match: new RegExp(`(?<![\\w:.@-])${attr}\\s*=\\s*${literal}`) };
     });
     const replaces = meta.replaces || [];
     if (!Array.isArray(replaces) || !replaces.every((tag) => /^[a-z][a-z0-9-]*$/.test(tag))) fail(`${name}: replaces is a list of lowercase HTML tag names`);
@@ -152,6 +162,16 @@ function lintFile(file, rel, config, findings) {
   const before = findings.length;
   const kind = /\.(css|scss|less)$/.test(file) ? "css" : "code";
   const text = stripComments(raw, kind);
+  // CSS regions get the CSS checks; code text gets the code checks, with the CSS regions blanked out.
+  let styles = [], code = kind === "code" ? text : null;
+  if (kind === "css") styles = [{ start: 0, body: text }];
+  else if (MARKUP.test(file)) {
+    const blocks = [...text.matchAll(STYLE_BLOCK)].map((m) => ({ start: m.indices[1][0], body: m[1] }));
+    const inBlock = (i) => blocks.some((b) => i >= b.start && i < b.start + b.body.length);
+    const attrs = [...text.matchAll(STYLE_ATTR)].filter((m) => !inBlock(m.index)).map((m) => ({ start: m.indices[2][0], body: m[2] }));
+    styles = [...blocks, ...attrs];
+    for (const { start, body } of styles) code = code.slice(0, start) + body.replace(/[^\n]/g, " ") + code.slice(start + body.length);
+  }
   const isToken = config.tokens.some((t) => file === t || file.startsWith(t + path.sep));
   const add = (rule, index, value, message, nearest) => findings.push({ rule, file: rel, ...lineAt(text, index), value, message, ...(nearest !== undefined ? { nearest } : {}), fix: FIX[rule] });
   const kinds = [
@@ -162,13 +182,16 @@ function lintFile(file, rel, config, findings) {
 
   if (!isToken) {
     // Colours: everything in CSS; in code only inside string literals and template text.
-    const regions = kind === "css" ? [{ start: 0, body: text }] : [...text.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => ({ start: m.index + 1, body: m[2] }));
-    for (const { start, body } of regions) {
-      const declarations = kind === "css" ? body.replace(/^\s*--[\w-]+\s*:[^;]*;/gm, (m) => m.replace(/[^\n]/g, " ")) : body;
+    const regions = [
+      ...styles.map((r) => ({ ...r, css: true })),
+      ...(code === null ? [] : [...code.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => ({ start: m.index + 1, body: m[2], css: false }))),
+    ];
+    for (const { start, body, css } of regions) {
+      const declarations = css ? body.replace(/^\s*--[\w-]+\s*:[^;]*;/gm, (m) => m.replace(/[^\n]/g, " ")) : body;
       for (const m of declarations.matchAll(COLOR_FN)) if (!/var\(|\$\{/.test(m[0])) add("lint.raw-color", start + m.index, m[0], `literal colour ${m[0]}`);
       for (const m of declarations.matchAll(HEX)) {
-        if (kind === "code" && !(body.trim() === m[0] || /(?:\[|:\s*|\s)$/.test(body.slice(0, m.index)) || /^[;\s\]]/.test(body.slice(m.index + m[0].length) || " "))) continue;
-        if (kind === "css" && !/:[^;{}]*$/.test(declarations.slice(0, m.index))) continue;
+        if (!css && !(body.trim() === m[0] || /(?:\[|:\s*|\s)$/.test(body.slice(0, m.index)) || /^[;\s\]]/.test(body.slice(m.index + m[0].length) || " "))) continue;
+        if (css && !/:[^;{}]*$/.test(declarations.slice(0, m.index))) continue;
         add("lint.raw-color", start + m.index, m[0], `literal colour ${m[0]}`);
       }
     }
@@ -184,13 +207,14 @@ function lintFile(file, rel, config, findings) {
   }
 
   if (kinds.length && !isToken) {
-    if (kind === "css") {
-      for (const m of text.matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+    for (const { start, body } of styles) {
+      for (const m of body.matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
         const k = kinds.find((x) => x.test.test(m[1]));
-        if (k) checkValue(k, m[2], (part, message, nearest) => add("lint.off-scale", m.index, `${m[1]}: ${part}`, message, nearest));
+        if (k) checkValue(k, m[2], (part, message, nearest) => add("lint.off-scale", start + m.index, `${m[1]}: ${part}`, message, nearest));
       }
-    } else {
-      for (const m of text.matchAll(/\b([a-z][a-zA-Z]*)\s*:\s*(?:(-?\d*\.?\d+)\b(?![\w%.])|(["'`])([^"'`\n]*)\3)/g)) {
+    }
+    if (code !== null) {
+      for (const m of code.matchAll(/\b([a-z][a-zA-Z]*)\s*:\s*(?:(-?\d*\.?\d+)\b(?![\w%.])|(["'`])([^"'`\n]*)\3)/g)) {
         const k = kinds.find((x) => x.test.test(CAMEL(m[1])));
         if (!k) continue;
         const value = m[2] !== undefined ? `${m[2]}px` : m[4];
@@ -243,7 +267,7 @@ function lintFile(file, rel, config, findings) {
       }
       tags.sort((a, b) => a.index - b.index);
       for (const limit of meta.limits) {
-        const hits = tags.filter((t) => !limit.where || t.tag.includes(limit.where));
+        const hits = tags.filter((t) => !limit.match || limit.match.test(t.tag));
         for (const extra of hits.slice(limit.maxPerFile)) {
           add("lint.component-limit", extra.index, extra.tag.replace(/\s+/g, " ").slice(0, 120), `${name}${limit.where ? ` with ${limit.where}` : ""} appears ${hits.length} times in this file; at most ${limit.maxPerFile}`);
         }
@@ -290,7 +314,7 @@ function explain({ root, config: configFile }, name) {
   const hit = Object.entries(config.components).find(([key, meta]) => key === name || meta.aliases.includes(name));
   if (!hit) fail(`no component ${name} in the config; known: ${Object.keys(config.components).join(", ") || "none"}`);
   const [key, meta] = hit;
-  return { schema: SCHEMA, component: key, aliases: meta.aliases, replaces: meta.replaces, whenToUse: meta.whenToUse, whenNotToUse: meta.whenNotToUse, limits: meta.limits };
+  return { schema: SCHEMA, component: key, aliases: meta.aliases, replaces: meta.replaces, whenToUse: meta.whenToUse, whenNotToUse: meta.whenNotToUse, limits: meta.limits.map(({ where, maxPerFile }) => ({ where, maxPerFile })) };
 }
 
 function parseArgs(argv) {

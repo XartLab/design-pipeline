@@ -9,10 +9,20 @@
 - **WHEN** a file renders `<Button variant="primary">` and `<Btn variant="primary">`, Btn is an alias of Button, and Button allows one primary per file
 - **THEN** the second SHALL be reported as `lint.component-limit`
 
+#### Scenario: The primary variant written another way
+
+- **WHEN** a limit's `where` is `variant="primary"` and a file writes `<Button variant={'primary'}>` and `<Button variant = "primary">`
+- **THEN** both SHALL count toward the limit, because `where` matches the attribute's literal value, not the source text
+
 #### Scenario: A one-off value
 
 - **WHEN** a style sets `padding: 13px` and the spacing scale is `grid-4`
 - **THEN** it SHALL be reported as `lint.off-scale` with nearest 12
+
+#### Scenario: CSS inside markup
+
+- **WHEN** a Vue, Svelte, Astro or HTML file sets `color: #ff0000; padding: 13px` in a `<style>` block or a `style="…"` attribute
+- **THEN** both SHALL be reported, as they are in a `.css` file
 
 #### Scenario: Comments and tokens
 
