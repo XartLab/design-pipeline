@@ -6,11 +6,13 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { spawnSync } = require("node:child_process");
+const { pathToFileURL } = require("node:url");
 
 const repoRoot = path.resolve(__dirname, "..");
 const runner = path.join(repoRoot, "evals/ablation/repair.mjs");
 const fake = path.join(__dirname, "helpers/fake-repair-agent.cjs");
-const load = () => import(runner);
+// import() takes a URL: a bare Windows path (D:...) is read as the scheme "d:" and refused
+const load = () => import(pathToFileURL(runner).href);
 
 const browser = (() => {
   try {
