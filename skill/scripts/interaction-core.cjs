@@ -41,7 +41,8 @@ const MAX_LISTED_URLS = 20;
 // A recording shorter than this cannot carry a pre/input/post story at all: the harness failed.
 const MIN_SAMPLES = 5;
 const JOURNEY_KEYS = ["Escape", "Enter", "ArrowDown", "ArrowUp", "Tab"];
-const ASSERTION_KINDS = ["visible", "text", "attribute", "focused"];
+const BOOLEAN_ASSERTIONS = ["visible", "focused", "reachable"];
+const ASSERTION_KINDS = [...BOOLEAN_ASSERTIONS, "text", "attribute"];
 const MAX_JOURNEY_ROWS = 16;
 const DEFAULT_STEP_MS = 1000;
 const MAX_JOURNEY_MS = 15000;
@@ -151,11 +152,16 @@ function validateExpect(expectation, label) {
 }
 
 function validateJourneyInput(input, label) {
-  assertKeys(input, ["kind"], ["kind", "selector", "key"], label, SCOPE);
-  assertEnum(input.kind, ["click", "key"], `${label}.kind`, SCOPE);
-  if (input.kind === "click") {
-    assertKeys(input, ["kind", "selector"], ["kind", "selector"], label, SCOPE);
+  assertKeys(input, ["kind"], ["kind", "selector", "key", "text", "value"], label, SCOPE);
+  assertEnum(input.kind, ["click", "key", "type", "select"], `${label}.kind`, SCOPE);
+  if (input.kind !== "key") {
+    const field = { type: "text", select: "value" }[input.kind];
+    const keys = field ? ["kind", "selector", field] : ["kind", "selector"];
+    assertKeys(input, keys, keys, label, SCOPE);
     assertString(input.selector, `${label}.selector`, SCOPE);
+    if (field && (typeof input[field] !== "string" || !input[field].length || [...input[field]].length > 200)) {
+      fail(SCOPE, `${label}.${field} must be a literal string of 1..200 characters`);
+    }
   } else {
     assertKeys(input, ["kind", "key"], ["kind", "key"], label, SCOPE);
     assertEnum(input.key, JOURNEY_KEYS, `${label}.key`, SCOPE);
@@ -172,7 +178,7 @@ function validateAssertion(assertion, label) {
     if (assertion.equals !== null && typeof assertion.equals !== "string") fail(SCOPE, `${label}.equals must be a literal string or null`);
   } else {
     assertKeys(assertion, ["selector", "kind", "equals"], ["selector", "kind", "equals"], label, SCOPE);
-    if (["visible", "focused"].includes(assertion.kind)) boolean(assertion.equals, `${label}.equals`);
+    if (BOOLEAN_ASSERTIONS.includes(assertion.kind)) boolean(assertion.equals, `${label}.equals`);
     else if (typeof assertion.equals !== "string") fail(SCOPE, `${label}.equals must be a literal string`);
   }
 }
@@ -502,7 +508,7 @@ function compareObservation(assertion, observation, label) {
     if (observation.actual !== null) fail(SCOPE, `${label}.actual must be null for an unresolved element`);
     return false;
   }
-  if (["visible", "focused"].includes(assertion.kind)) boolean(observation.actual, `${label}.actual`);
+  if (BOOLEAN_ASSERTIONS.includes(assertion.kind)) boolean(observation.actual, `${label}.actual`);
   else if (assertion.kind === "text" && typeof observation.actual !== "string" || assertion.kind === "attribute" && observation.actual !== null && typeof observation.actual !== "string") fail(SCOPE, `${label}.actual has an invalid literal type`);
   return observation.actual === assertion.equals;
 }
