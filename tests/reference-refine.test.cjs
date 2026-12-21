@@ -100,3 +100,18 @@ test("reference refine records a round from two stills and claims no acceptance"
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the default output cannot leave the project through a symlinked .design-pipeline", { skip: ffmpeg.status !== 0 && "ffmpeg is not installed" }, (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "refine-link-"));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "refine-outside-"));
+  try {
+    try { fs.symlinkSync(outside, path.join(dir, ".design-pipeline"), "junction"); } catch { return t.skip("symlinks are not available"); }
+    assert.equal(spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=white:s=160x90", "-frames:v", "1", path.join(dir, "ref.png")], { encoding: "utf8" }).status, 0);
+    const child = spawnSync(process.execPath, [cli, "reference", "refine", "--image", "ref.png", "--render", "ref.png", "--root", dir, "--json"], { encoding: "utf8" });
+    assert.notEqual(child.status, 0);
+    assert.deepEqual(fs.readdirSync(outside), [], "nothing was written outside the root");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});

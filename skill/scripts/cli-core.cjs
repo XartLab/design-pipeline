@@ -1133,7 +1133,7 @@ function referenceRefineCommand(parsed, root) {
   const renderFile = contained(root, requireOption(parsed, "--render"), "--render");
   const tools = { ffmpeg: option(parsed, "--ffmpeg") || undefined, ffprobe: option(parsed, "--ffprobe") || undefined };
   const read = (file) => { try { return measure.measurePixels(measure.decode(file, { tools })); } catch (error) { fail("reference refine", error.message, { code: error.code || "REFERENCE_UNREADABLE" }); } };
-  const output = option(parsed, "--output") ? contained(root, option(parsed, "--output"), "--output", false) : path.join(root, ".design-pipeline", "refine", refine.slugify(path.basename(referenceFile, path.extname(referenceFile))));
+  const output = contained(root, option(parsed, "--output") || path.join(".design-pipeline", "refine", refine.slugify(path.basename(referenceFile, path.extname(referenceFile)))), "--output", false);
   if (fs.existsSync(output) && !fs.statSync(output).isDirectory()) fail("reference refine", "--output must be a directory", { code: "OPTION_INVALID" });
   const maxRounds = option(parsed, "--max-rounds") === null ? refine.DEFAULT_MAX_ROUNDS : Number(option(parsed, "--max-rounds"));
   const round = refine.recordRound({ dir: output, referenceFile, renderFile, reference: read(referenceFile), render: read(renderFile), maxRounds });
