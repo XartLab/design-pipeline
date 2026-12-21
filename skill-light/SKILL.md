@@ -39,6 +39,7 @@ For toolbar hints (工具栏提示慢), read [the original tooltip decision](ven
 | Break a component with worst-case data | `vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` |
 | Several versions of one piece to flip between | `vendor/emil-skills/upstream/skills/prototype/UPSTREAM-SKILL.md` |
 | Which library for a toast, drawer, command menu, chart, drag and drop | `vendor/emil-skills/upstream/skills/pick-ui-library/UPSTREAM-SKILL.md` |
+| Research how the best products solve a UI problem before building | `vendor/emil-skills/upstream/skills/ui-research/UPSTREAM-SKILL.md` |
 | Turn this session's design corrections into lasting rules | `vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md` |
 | Launch video and stills of the real UI on a tilted plane | `vendor/ui-perspective-shots/upstream/skills/ui-perspective-shots/UPSTREAM-SKILL.md` |
 

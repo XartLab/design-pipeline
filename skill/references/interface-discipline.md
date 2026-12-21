@@ -63,6 +63,24 @@ pipeline; it does not paraphrase or weaken individual checks.
 - **Stage 6 — Gate Review:** run the selected domain checks against the actual UI. For changed UI,
   include `interface-review` scope and status classification in the final QA evidence.
 
+## Commands For Each Bundled Skill
+
+`commands/commands.json` accounts for every skill in this snapshot: each is the counterpart of one
+command, whose steps name the bundled original, or has a recorded reason in `parity.elsewhere`.
+`tests/commands.test.cjs` fails when upstream adds a skill that the list does not name.
+
+| Bundled skill | Command |
+| --- | --- |
+| `better-typography`, `better-colors`, `better-writing`, `better-motion` | `type`, `color`, `copy`, `motion` |
+| `better-ui`, `better-accessibility`, `better-interface` | `surfaces`, `touch`, `review` |
+| `break`, `variant` | `break`, `prototype` |
+| `state-machine`, `viewport-audit`, `better-layout` | `states`, `viewports`, `layout` |
+| `interface-review`, `build-design`, `explain-interface` | `review-change`, `from-design`, `explain` |
+| `afk`, `upskill` | None. They describe unattended and cross-session work of the host agent, not a design step. |
+
+`viewports` saves its screenshots under the project's ignored `.design-pipeline/` directory
+instead of the desktop the original names.
+
 ## Maintaining The Snapshot
 
 When updating this source, pin one upstream revision, mirror `LICENSE`, `README.md`, and every

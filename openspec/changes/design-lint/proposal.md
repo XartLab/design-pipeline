@@ -4,7 +4,7 @@ Emil Kowalski 在 11 月 20 日、23 日、25 日的帖子和 AI for UI 课程�
 
 ## What Changes
 
-- 新增 `skill/tools/design-lint`：零依赖的源码 linter，五条规则：`lint.raw-color`、`lint.off-scale`、`lint.primitive-token`、`lint.raw-element`、`lint.component-limit`。配置写在项目的 `design-lint.json`，`--explain <组件>` 打印组件的元数据。
+- 新增 `skill/tools/design-lint`：零依赖的源码 linter，五条规则：`lint.raw-color`、`lint.off-scale`、`lint.primitive-token`、`lint.raw-element`、`lint.component-limit`。配置写在项目的 `design-lint.json`，`--explain <组件>` 打印组件的元数据。HTML、Vue、Svelte、Astro 里的 `<style>` 块和 `style="…"` 属性按 CSS 检查；组件上限的 `where` 是 `属性="值"`，按属性的字面值匹配。
 - 命令 `components`、`foundations`、`repair` 接上它。
 
 ## Capabilities
