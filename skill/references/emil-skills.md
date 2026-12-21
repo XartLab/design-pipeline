@@ -6,7 +6,7 @@ bundle, with his two cheatsheets. Start with the original decision for the task.
 The [local additions](design-engineering.md) and [focused checks](frontend-checks.md) are independent.
 Open only the relevant heading. The [full procedures](frontend-procedures.md) are for explicit audits and broader deliverables.
 
-- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2), MIT, `Copyright (c) 2026 Emil Kowalski`.
+- Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95), MIT, `Copyright (c) 2026 Emil Kowalski`.
 - Integrity: `vendor/emil-skills/manifest.json` lists every file with its size, Git blob id and
   SHA-256, and `sources.lock.json` pins the revision; `npm run sources:update` follows upstream.
 - Cheatsheets: `vendor/emil-skills/upstream/ui-cheatsheet.md` (interface details: problem, fix) and
@@ -47,6 +47,7 @@ Dispositions:
 | `prototype` | Several versions of one piece behind a picker; the taste reference for `/prototype`. | `vendor/emil-skills/upstream/skills/prototype/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `remove-animations` | Motion an interface does not need; the taste reference for `/quiet`. | `vendor/emil-skills/upstream/skills/remove-animations/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
 | `review-animations` | A strict review of motion code; the taste reference for `/review-motion`. | `vendor/emil-skills/upstream/skills/review-animations/UPSTREAM-SKILL.md` | The page or source the command is working on. | `guided` |
+| `ui-research` | Researching how the best products solve a UI problem before building; the taste reference for `/research`. | `vendor/emil-skills/upstream/skills/ui-research/UPSTREAM-SKILL.md` | The component, pattern or flow and what it has to settle. | `guided` |
 | `write-swift` | An existing native component or concurrency issue for `/swift`. | `vendor/emil-skills/upstream/skills/write-swift/UPSTREAM-SKILL.md` | Swift source and target settings. | `guided` |
 
 ## Precedence

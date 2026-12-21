@@ -519,7 +519,9 @@ whole page. The audit presses Tab from the top of the document, up to 80 stops, 
 element after each press. The elements that must receive focus are the visible ones in scope that
 Tab can reach: `a[href]`, `button`, `input` (not hidden), `select`, `textarea`, `summary` (the first of
 its `details`), `[contenteditable]` and `[tabindex]` of 0 or more, minus disabled, inert and `tabindex="-1"`
-elements, the unchecked radios of a group, and everything outside an open modal dialog while it is open.
+elements, the radios of a group other than its Tab stop (the checked one, or the first when none is,
+chosen across the whole group before the scope applies, so a group whose checked radio lies outside the
+region has no stop inside it), and everything outside an open modal dialog while it is open.
 It reports four things, each with the selector:
 
 - Unreachable: an element in scope that never received focus. A walk that stopped at 80 presses lists
@@ -538,7 +540,8 @@ It reports four things, each with the selector:
 
 The walk ends when focus returns to the document or wraps to the first stop. Focus and scroll are put
 back. A region selector that matches nothing fails. It cannot read elements inside iframes or a closed
-shadow root, and it does not judge whether the order is the best one: only that it follows the layout.
+shadow root: Tab moving through an iframe's controls is one stop on the iframe, and the walk goes on past
+it. It does not judge whether the order is the best one: only that it follows the layout.
 
 Fix: use native controls, keep the DOM in reading order (not CSS `order` or positive `tabindex`), and
 give every focusable element a `:focus-visible` indicator.

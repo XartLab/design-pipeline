@@ -48,6 +48,74 @@ test("TSX: style objects, Tailwind arbitrary values, a second primary button thr
   assert.ok(out.findings.every((f) => f.fix && f.line > 0 && f.column > 0));
 });
 
+const scratch = (config, files, check) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "design-lint-case-"));
+  try {
+    fs.writeFileSync(path.join(dir, "design-lint.json"), JSON.stringify(config));
+    for (const [name, body] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), body);
+    }
+    return check(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test("HTML, Vue, Svelte and Astro: <style> blocks and style attributes are checked as CSS, :style bindings as code", () => {
+  const body = [
+    '<div class="card" style="color:#00ff00;padding:13px">x</div>',
+    "<div :style=\"{ margin: '6px' }\">y</div>",
+    "<style scoped>",
+    ".card { color: #ff0000; padding: 13px; }",
+    "</style>",
+    "",
+  ].join("\n");
+  const names = ["src/Card.vue", "src/page.html", "src/Card.svelte", "src/Card.astro"];
+  scratch({ scales: { spacing: "grid-4" } }, Object.fromEntries(names.map((n) => [n, body])), (dir) => {
+    const out = lint({ root: dir });
+    for (const name of names) {
+      assert.deepEqual(rows(out, name).sort(), [
+        "1 lint.off-scale padding: 13px",
+        "1 lint.raw-color #00ff00",
+        "2 lint.off-scale margin: 6px",
+        "4 lint.off-scale padding: 13px",
+        "4 lint.raw-color #ff0000",
+      ], name);
+    }
+  });
+});
+
+test("a component limit's where matches the attribute's literal value in any spelling, not the source text", () => {
+  const config = { components: { Button: { limits: [{ where: 'variant="primary"', maxPerFile: 1 }] } } };
+  const tsx = [
+    "export const A = () => (",
+    "  <>",
+    "    <Button variant={'primary'}>One</Button>",
+    '    <Button variant = "primary">Two</Button>',
+    "    <Button variant='primary'>Three</Button>",
+    '    <Button variant={ "primary" }>Four</Button>',
+    "    <Button variant={`primary`}>Five</Button>",
+    '    <Button variant="secondary">Six</Button>',
+    '    <Button data-variant="primary">Seven</Button>',
+    "    <Button variant={primary}>Eight</Button>",
+    "  </>",
+    ");",
+    "",
+  ].join("\n");
+  const svelte = "<Button variant=primary>One</Button>\n<Button variant=primary>Two</Button>\n<Button :variant=\"primary\">Three</Button>\n";
+  scratch(config, { "src/A.tsx": tsx, "src/B.svelte": svelte }, (dir) => {
+    const out = lint({ root: dir });
+    const limit = (file) => out.findings.filter((f) => f.file === file && f.rule === "lint.component-limit");
+    assert.deepEqual(limit("src/A.tsx").map((f) => f.line), [4, 5, 6, 7]);
+    assert.match(limit("src/A.tsx")[0].message, /appears 5 times in this file; at most 1/);
+    assert.deepEqual(limit("src/B.svelte").map((f) => f.line), [2], "unquoted values count; a bound :variant is an expression");
+  });
+  scratch({ components: { Button: { limits: [{ where: "primary", maxPerFile: 1 }] } } }, {}, (dir) => {
+    assert.throws(() => lint({ root: dir }), /Button: a limit's where is an attribute and its value, such as variant="primary"/);
+  });
+});
+
 test("the CLI exits 2 with findings, 0 when clean, 1 for a bad config, and explains a component by an alias", () => {
   const run = (args) => spawnSync(process.execPath, [tool, ...args], { encoding: "utf8" });
   const dirty = run(["--root", project]);
