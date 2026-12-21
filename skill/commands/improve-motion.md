@@ -21,4 +21,6 @@ Steps:
 4. Compare each duration and curve with the project's motion tokens (`MOTION.md`, `designer-pipeline skill --reference motion-foundation --list`); a value that is on no token is a finding with the nearest token named.
 5. Order the plan as `designer-pipeline skill --reference animation-opportunity-and-review --section 8-what-each-review-item-is-read-by` says: broken first, then measured violations, then budget and curve mismatches, then judged simplifications (run `/design-pipeline:quiet` for those). Each item carries target, measured value, token, allowed change and the check that confirms it. Measured and judged items stay in separate columns.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command improve-motion [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

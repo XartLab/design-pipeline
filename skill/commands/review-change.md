@@ -20,4 +20,6 @@ Steps:
 3. Mark every finding Introduced, Regression or Pre-existing, and hold the change to its stated intent.
 4. Never mutate the working tree. Hand severity, consolidation and the verdict to `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command review-change [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

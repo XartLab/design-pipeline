@@ -56,6 +56,7 @@ const { evaluateFilmRuns } = require("./film-eval-core.cjs");
 const { checkFilmProject, scaffoldFilm } = require("./film-project-core.cjs");
 const { runPreview, scaffoldWeb } = require("./web-project-core.cjs");
 const tunables = require("./tunables-core.cjs");
+const taste = require("./taste-core.cjs");
 const { prepareFilmMethods } = require("../tools/film-methods/prepare.cjs");
 const { templates: filmTemplates } = require("../tools/prompt-motion/library.cjs");
 const templateBank = require("../tools/template-bank/bank.cjs");
@@ -171,8 +172,8 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands"]);
-const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated"]);
+const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
@@ -195,6 +196,7 @@ const KNOWN_OPTIONS = new Set([
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
   "--lint", "--lint-map",
+  "--command", "--about", "--finding",
 ]);
 function parseArgs(argv) {
   const positionals = [];
@@ -544,6 +546,10 @@ function publicHelp() {
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
     "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
+    "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--component <name>] [--tag a,b] [--artifact <file>] [--measured name=value ...] [--finding <critique finding id>] [--source owner|critique] [--stated]   (records one owner verdict in .design-pipeline/taste/verdicts.json; a reject needs --reason; --stated when the owner said it as a rule)",
+    "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated; quote from a cited reason; no reversal of a rule; no deleted rule without newer verdicts) and writes rules.json and TASTE.md; exit 2 when one is refused)",
+    "  taste match --project-root <dir> --command <command> [--component <name>] [--tag a,b]   (the rules that decide judged items of this command, with their ids and cited verdicts)",
+    "  taste delete --project-root <dir> --id <tr-...|tv-...> | taste check --project-root <dir>   (delete a rule, or a verdict and any rule left without support; check validates both files)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
     "  tunables list|check|sync --project-root <dir>   (list: params with defaults and values; check: tunables.json is sound, tunables.js is current and first in index.html, every param is read by the project, every tunable() id is declared; sync: rewrite tunables.js from the effective values; exit 2 on findings)",
     "  tunables set --project-root <dir> --param <id>=<value> [--param ...] | tunables reset --project-root <dir> --param <id> [--param ...] | --all   (validates against the param, writes values and re-syncs; nothing else changes)",
@@ -3177,6 +3183,24 @@ function sourceAddCommand() {
   fail("cli", "source add is intentionally deferred; record an attributed source-evidence artifact instead", { code: "COMMAND_DEFERRED" });
 }
 
+// taste: the owner's verdicts and the rules distilled from them (OpenSpec change taste-rules).
+function tasteCommand(parsed, root, action) {
+  const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
+  const at = option(parsed, "--timestamp") || undefined;
+  if (action === "verdict") {
+    return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, at }), exitCode: 0 };
+  }
+  if (action === "distill") {
+    const input = option(parsed, "--input");
+    if (!input) return { result: taste.distillPacket(project), exitCode: 0 };
+    const result = taste.applyProposals(project, readJson(contained(root, input, "--input"), "taste"), { at });
+    return { result, exitCode: result.refused.length ? 2 : 0 };
+  }
+  if (action === "match") return { result: taste.matchRules(project, { command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag") }), exitCode: 0 };
+  if (action === "delete") return { result: taste.deleteEntry(project, requireOption(parsed, "--id"), { at }), exitCode: 0 };
+  return { result: taste.checkStore(project), exitCode: 0 };
+}
+
 // tunables: the editable surface of a film or a page. Everything but `panel` is synchronous; the
 // panel returns `serve`, which the entry script awaits so the server can outlive `execute`.
 function tunablesCommand(parsed, root, action) {
@@ -3324,6 +3348,9 @@ const COMMANDS = {
     },
   },
   project: { actions: { inspect: { run: ({ parsed, root }) => projectInspectCommand(parsed, root) } } },
+  taste: {
+    actions: Object.fromEntries(["verdict", "distill", "match", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
+  },
   tunables: {
     actions: Object.fromEntries(["init", "list", "check", "sync", "set", "reset", "probe", "panel"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tunablesCommand(parsed, root, action) }])),
   },

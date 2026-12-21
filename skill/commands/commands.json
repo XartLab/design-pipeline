@@ -151,6 +151,7 @@
       "steps": [
         "Read `designer-pipeline skill --reference anti-slop-review --section boundary`; run the mechanical lint the review names when a page or URL is available.",
         "Sort findings into hard (accessibility, interaction, responsive, motion safety), contextual (needs a product reason) and preference (advisory).",
+        "For a judged review the owner or the request asks to be thorough about, run the multi-model critique in `designer-pipeline skill --reference anti-slop-review --section multi-model-critique`: the same reviewer prompt through at least two independent reviewers, each blind to the others, merged into Agreed, Contradictions and One reviewer. Contradictions go to the owner side by side, never averaged.",
         "Answer with one Before / After / Why table, hard first. Do not edit until the user picks rows.",
         "Taste reference: judge the judged items against Emil Kowalski's own `<skill-root>/vendor/emil-skills/upstream/ui-cheatsheet.md` (row in `designer-pipeline skill --reference emil-skills --list`). A measured result wins; where his reference disagrees with it, report both and label the judgment `after emil-skills`.",
         "Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it."
@@ -181,16 +182,16 @@
       "name": "learn",
       "group": "打磨已有产品",
       "summary": "Turn a design correction into a test, local rule or focused skill draft.",
-      "output": "One proposed test or rule per recurring problem, or a focused skill draft when requested. Save only authorized changes.",
+      "output": "Owner verdicts recorded in the project's taste store and rules distilled from them, each citing the verdicts it came from; a proposed test or a focused skill draft where a check or a skill fits better.",
       "kind": "judged",
       "hint": "",
       "steps": [
         "Use the passage relevant to this request in `<skill-root>/vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md` before choosing an approach. Apply it within the project's constraints. Distinguish design judgment from measured behavior.",
-        "Start with the specific example the user named. When asked to learn from the session, collect the user's corrections, edits, repeated requests and reverts within this task.",
-        "Keep only those a fresh agent would repeat elsewhere in this project.",
-        "For each, propose a check first (lint rule, token restriction, test); otherwise one sentence with its reason, written where the project keeps its rules.",
+        "Record each correction or answer the owner gave as a verdict, in their words: `designer-pipeline taste verdict` with the command, component, tags, artifact and measured values (`designer-pipeline skill --reference taste-rules --section verdicts`). When asked to learn from the session, collect the owner's corrections, edits, repeated requests and reverts within this task first.",
+        "Distill: run `designer-pipeline taste distill --project-root <project> --json`, propose rules by `designer-pipeline skill --reference taste-rules --section distill` (two consistent verdicts or one the owner stated, the owner's words as the quote, the narrowest context), and apply the proposals file. Never invent a reason; a verdict without one makes no rule.",
+        "Where a violation can be found by matching code, propose a check first (lint rule, token restriction, test) beside the rule.",
         "For a requested skill draft, state the trigger, decision, reason, exception and one check. Try it against one matching request and a nearby non-match. Keep it local unless the user requests broader installation.",
-        "Keep inferred reasons explicit. Propose the draft and write only what the user authorized."
+        "Report each new rule with its id and cited verdicts; the owner deletes what they disagree with (`taste delete`)."
       ],
       "ablation": "not yet",
       "counterparts": [

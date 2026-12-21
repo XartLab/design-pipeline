@@ -2304,6 +2304,17 @@ test("anti-goals named with the confirmed playback or a skip become project rule
   assert.deepEqual(readState(quick).rules, [{ text: "No carousel anywhere on the page", from: "anti-goal 1", scope: "project" }]);
 });
 
+test("the owner's decide answers are recorded as taste verdicts with source decide (OpenSpec change taste-rules)", t => {
+  const root = webProject(t);
+  decideCli(root, "--stage", "intake", "--verdict", "accept", "--answer", PLAYBACK, "--anti-goal", "Never look like a delivery app");
+  const { verdicts } = JSON.parse(fs.readFileSync(path.join(root, ".design-pipeline", "taste", "verdicts.json"), "utf8"));
+  assert.deepEqual(verdicts.map(v => [v.source, v.verdict, v.context.command, v.context.tags, Boolean(v.stated)]), [
+    ["decide", "accept", "web", ["intake"], false],
+    ["decide", "reject", "web", ["intake"], true],
+  ]);
+  assert.equal(verdicts[1].reason, "Never look like a delivery app");
+});
+
 // The intake commands next returns carry the repeatable --anti-goal, so an agent that runs a command
 // as returned keeps every anti-goal. The command is split into arguments (no shell), its placeholders
 // filled, and run with the real CLI.

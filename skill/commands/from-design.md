@@ -19,4 +19,6 @@ Steps:
 2. Compare the result against the design side by side. Values come from the design, not from taste.
 3. Report each deviation and stop. A change the design does not show is the user's call.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command from-design [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

@@ -1,0 +1,50 @@
+{
+  "schema": "design-pipeline.taste-verdicts.v1",
+  "verdicts": [
+    {
+      "id": "tv-000000000001",
+      "at": "2026-12-01T09:00:00.000Z",
+      "verdict": "reject",
+      "by": "owner",
+      "source": "owner",
+      "about": "1px solid border around the pricing card",
+      "reason": "the border makes the card look flat and heavy, use a soft shadow",
+      "context": { "command": "review", "component": "Card", "tags": ["elevation"] },
+      "artifact": { "path": "src/PricingCard.css", "sha256": "1111111111111111111111111111111111111111111111111111111111111111" },
+      "measured": { "borderWidth": 1, "shadowOpacity": 0 }
+    },
+    {
+      "id": "tv-000000000002",
+      "at": "2026-12-04T09:00:00.000Z",
+      "verdict": "accept",
+      "by": "owner",
+      "source": "critique",
+      "about": "settings card uses shadow-raised instead of a border",
+      "reason": "yes, the shadow reads lighter",
+      "finding": "c-3",
+      "context": { "command": "review", "component": "Card", "tags": ["elevation", "settings"] }
+    },
+    {
+      "id": "tv-000000000003",
+      "at": "2026-12-05T09:00:00.000Z",
+      "verdict": "reject",
+      "by": "owner",
+      "source": "owner",
+      "about": "dropdown opens in 400ms",
+      "reason": "too slow for something opened all day",
+      "context": { "command": "polish", "component": "Dropdown", "tags": ["motion"] },
+      "measured": { "durationMs": 400 }
+    },
+    {
+      "id": "tv-000000000004",
+      "at": "2026-12-06T09:00:00.000Z",
+      "verdict": "reject",
+      "by": "owner",
+      "source": "owner",
+      "stated": true,
+      "about": "price changes flash green and red",
+      "reason": "from now on never celebrate price moves, no flashing",
+      "context": { "command": "polish", "component": "PriceCell", "tags": ["motion", "trading"] }
+    }
+  ]
+}

@@ -19,4 +19,6 @@ Steps:
 2. Confirm in the browser that every state renders before handing over. Name any state found in the code that the page cannot reach, and why.
 3. Leave the page up while the user works on the visuals and re-check every state after each change. Remove it in one step, only when the user says so.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command states [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.
