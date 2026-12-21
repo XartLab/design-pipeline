@@ -23,6 +23,9 @@ nearest on-scale value where there is one, and the fix.
 | `lint.raw-element` | A bare HTML tag where the design system has a component (`<button>` when there is a Button), outside that component's own source | `components.<Name>.replaces` |
 | `lint.component-limit` | A component used more often in one file than its limit (a second primary button), aliases included | `components.<Name>.limits` |
 
+In HTML, Vue, Svelte and Astro files, `<style>` blocks and `style="…"` attributes get the CSS checks; `:style` and
+`v-bind:style` bindings, `<script>` and the rest of the markup get the code checks.
+
 ## `design-lint.json`
 
 ```json
@@ -48,6 +51,11 @@ nearest on-scale value where there is one, and the fix.
 on-scale test and the nearest value come from `tools/scale-model` (`onScale`, `snap`). Two-layer tokens:
 primitives hold raw values with no meaning and live only in the token files; semantic tokens name a role
 (`--content-tertiary`) and point at a primitive per theme. Components use only the semantic ones.
+
+A limit's `where` is an attribute and its literal value, `name="value"`; without `where` the limit counts every use.
+It matches that value however it is written: `variant="primary"`, `variant='primary'`, `variant = "primary"`,
+`variant={'primary'}`, ``variant={`primary`}`` and unquoted `variant=primary`. A value computed at run time
+(`variant={kind}`, Vue `:variant="kind"`) is not seen. Any other `where` is a config error.
 
 ## Suppressing a finding
 
