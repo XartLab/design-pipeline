@@ -44,10 +44,10 @@ Computed job: every result is measured; report the numbers.
 Steps:
 
 1. Use the passage relevant to this request in `<skill-root>/vendor/emil-skills/upstream/skills/break-ui/UPSTREAM-SKILL.md` before choosing an approach. Apply it within the project's constraints. Distinguish design judgment from measured behavior.
-2. Choose the scenarios before rendering: walk `<skill-root>/vendor/interface-discipline/upstream/skills/break/scenarios.md` and keep only the axes whose cue matches what the component accepts (a fixed label never gets the long-text axis, a text input never gets item quantity). Write the kept scenarios one line each and the dropped axes with one reason, so a wrong inference is cheap to catch.
+2. Choose the scenarios before rendering: walk `<skill-root>/vendor/interface-discipline/upstream/skills/break/scenarios.md` and keep only the axes whose cue matches what the component accepts (a fixed label never gets the long-text axis, a text input never gets item quantity). Write the kept scenarios one line each and the dropped axes with one reason, so a wrong inference is cheap to catch. This decides which axes count; the next steps supply the content, and a finding on a dropped axis is left out of the fix list.
 3. Run `designer-pipeline verify interaction --page <page.html> --stress`. After the normal audit it lengthens prose and labels 2.5x, turns every fourth cell or list item into one unbroken word and numbers into 9,999,999, then reads only what that newly breaks (overflow, clipping, truncation with no way back).
 4. For worst cases the stress pass cannot produce (empty lists, missing fields, one-letter names, non-Latin text), pick them from `designer-pipeline skill --reference worst-case-content --list`, render them as a fixture page and run the same command on it.
-5. Report a fix list: scenario, what broke (measured), the fix. A scenario without evidence is not covered.
+5. Report a fix list: scenario, what broke (measured), the fix, and the owner of the break (`better-typography`, `better-layout`, `better-writing`). A scenario without evidence is not covered.
 6. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
 
 ## review

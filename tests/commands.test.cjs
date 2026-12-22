@@ -125,3 +125,15 @@ test("every command has a group, and the docs page lists each command in that sa
   }
   assert.deepEqual([...listed.keys()].filter((name) => !commands.some((c) => c.name === name)), [], "docs page lists a command that does not exist");
 });
+
+test("break chooses its scenarios before the stress run, and prototype states one axis rule per kind of version", () => {
+  const steps = (name) => commands.find((c) => c.name === name).steps;
+  const at = (list, text) => list.findIndex((step) => step.includes(text));
+  const stress = steps("break");
+  assert.ok(at(stress, "skills/break/scenarios.md") >= 0);
+  assert.ok(at(stress, "skills/break/scenarios.md") < at(stress, "--stress"), "scenarios are chosen before rendering");
+  const axes = steps("prototype")[at(steps("prototype"), "--section versions")];
+  assert.match(axes, /Versions of one component take one primary axis/);
+  assert.match(axes, /whole screen differ on at least two real axes/);
+  assert.match(axes, /its version count and axis count are for whole-direction previews/);
+});

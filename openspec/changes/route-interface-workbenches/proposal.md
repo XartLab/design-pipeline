@@ -14,7 +14,7 @@ command` (#526). Two steps still fall short of the bundled originals:
 
 - `skill/commands/commands.json`: a scenario-selection step in `/break` before the stress run, and
   the axis rule of `/prototype` split into one component (one primary axis) and a whole screen (two
-  axes). Generated command files rebuilt.
+  axes), over the shared `better-interface` floor. Generated command files rebuilt.
 
 No vendored byte, manifest, lock entry, gate, receipt schema, CLI command or flag changes.
 
