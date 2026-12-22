@@ -1,0 +1,15 @@
+{
+  "tokens": ["src/tokens.css"],
+  "scales": { "spacing": "grid-4", "radius": [0, 4, 8, 12, 16, 9999], "fontSize": [12, 14, 16, 20, 24, 32] },
+  "primitive": "^--(gray|blue)-\\d+$",
+  "components": {
+    "Button": {
+      "whenToUse": "An action on this page.",
+      "whenNotToUse": "Going to another page: use Link.",
+      "aliases": ["Btn"],
+      "replaces": ["button"],
+      "source": "src/ui",
+      "limits": [{ "where": "variant=\"primary\"", "maxPerFile": 1 }]
+    }
+  }
+}

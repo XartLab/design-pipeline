@@ -56,6 +56,7 @@ const { evaluateFilmRuns } = require("./film-eval-core.cjs");
 const { checkFilmProject, scaffoldFilm } = require("./film-project-core.cjs");
 const { runPreview, scaffoldWeb } = require("./web-project-core.cjs");
 const tunables = require("./tunables-core.cjs");
+const taste = require("./taste-core.cjs");
 const { prepareFilmMethods } = require("../tools/film-methods/prepare.cjs");
 const { templates: filmTemplates } = require("../tools/prompt-motion/library.cjs");
 const templateBank = require("../tools/template-bank/bank.cjs");
@@ -171,12 +172,12 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands"]);
-const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated"]);
+const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
-  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--expected-sha256", "--failpoint",
+  "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--max-lcp", "--max-font-kb", "--inp", "--max-inp", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
   "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
@@ -195,6 +196,7 @@ const KNOWN_OPTIONS = new Set([
   "--tool", "--prompt", "--landmarks", "--layer", "--subject",
   "--decision", "--port",
   "--lint", "--lint-map",
+  "--command", "--about", "--finding",
 ]);
 function parseArgs(argv) {
   const positionals = [];
@@ -498,7 +500,7 @@ function publicHelp() {
     "    verify film-timeline --storyboard <storyboard.json> --timeline <timeline.json>",
     "    verify film-render --storyboard <storyboard.json> --video <out.mp4> [--output <evidence-dir>]",
     "    verify interrupt --url <page.html|http url> [--selector <css>] [--size 1280x800] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (each animated trigger run to the end, then reversed halfway; reports jumps (over 3x the frame speed and 4 px), snaps to the end or start, and ignored reversals, each with a fix; exit 2 when one fails or no reversal was measured)",
-    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; exit 2 when CLS is over the limit at any width)",
+    "    verify shift --url <page.html|http url> [--widths 390,1280] [--network slow-4g|none] [--max-cls 0.1] [--max-lcp 2500] [--max-font-kb 100] [--inp auto|<selector>] [--max-inp 200] [--frames <dir>] [--output <report.json>] [--chrome <exe>] [--puppeteer-module <path>]   (loads the page throttled at each width and records every layout shift with its cause: content inserted above, an image without reserved size, a font swap; --frames saves the screen before and after each shift; each width also reports LCP with its element, the bytes transferred, the transferred font bytes per file and the distinct characters rendered; --inp clicks up to 12 controls on a 4x slowed CPU (auto: buttons and disclosures, never links or submit buttons) and reports INP with its element; exit 2 when CLS, or LCP, INP or font bytes with its --max-* limit, is over at any width)",
     "    verify interaction --page <file.html> [--fonts <family,...>] [--stress]   (no probe file: audits the page at 1280 and 390 wide, with the worst-case content pass under --stress; fonts from --fonts or DESIGN.md)",
     "    verify interaction --probe <interaction.json> [--output <evidence-dir>] [--chrome <exe>] [--puppeteer-module <path>] [--project-root <dir>]   (motion, journey, audit and scroll probes; records the project's interaction gate)",
     "  audio master --input <audio> --output <wav> [--target web|podcast|broadcast] [--fade-out <sec>]",
@@ -544,6 +546,10 @@ function publicHelp() {
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
     "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
+    "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--component <name>] [--tag a,b] [--artifact <file>] [--measured name=value ...] [--finding <critique finding id>] [--source owner|critique] [--stated]   (records one owner verdict in .design-pipeline/taste/verdicts.json; a reject needs --reason; --stated when the owner said it as a rule)",
+    "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated; quote from a cited reason; no reversal of a rule; no deleted rule without newer verdicts) and writes rules.json and TASTE.md; exit 2 when one is refused)",
+    "  taste match --project-root <dir> --command <command> [--component <name>] [--tag a,b]   (the rules that decide judged items of this command, with their ids and cited verdicts)",
+    "  taste delete --project-root <dir> --id <tr-...|tv-...> | taste check --project-root <dir>   (delete a rule, or a verdict and any rule left without support; check validates both files)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
     "  tunables list|check|sync --project-root <dir>   (list: params with defaults and values; check: tunables.json is sound, tunables.js is current and first in index.html, every param is read by the project, every tunable() id is declared; sync: rewrite tunables.js from the effective values; exit 2 on findings)",
     "  tunables set --project-root <dir> --param <id>=<value> [--param ...] | tunables reset --project-root <dir> --param <id> [--param ...] | --all   (validates against the param, writes values and re-syncs; nothing else changes)",
@@ -1558,7 +1564,7 @@ function verifyCommand(parsed, root, action) {
     const url = requireOption(parsed, "--url");
     const target = /^https?:\/\//i.test(url) ? url : contained(root, url, "--url");
     const args = ["--url", target];
-    for (const flag of ["--widths", "--network", "--max-cls", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
+    for (const flag of ["--widths", "--network", "--max-cls", "--max-lcp", "--max-font-kb", "--inp", "--max-inp", "--chrome", "--puppeteer-module"]) if (option(parsed, flag)) args.push(flag, option(parsed, flag));
     if (option(parsed, "--frames")) args.push("--frames", contained(root, option(parsed, "--frames"), "--frames", false));
     const kernel = runKernel("capture-shift.cjs", args, root, { timeout: 300000 });
     if (kernel.exitCode !== 0 || !Array.isArray(kernel.value?.widths)) fail("shift capture", "capture kernel returned no report", { code: "KERNEL_FAILED" });
@@ -3177,6 +3183,24 @@ function sourceAddCommand() {
   fail("cli", "source add is intentionally deferred; record an attributed source-evidence artifact instead", { code: "COMMAND_DEFERRED" });
 }
 
+// taste: the owner's verdicts and the rules distilled from them (OpenSpec change taste-rules).
+function tasteCommand(parsed, root, action) {
+  const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
+  const at = option(parsed, "--timestamp") || undefined;
+  if (action === "verdict") {
+    return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, at }), exitCode: 0 };
+  }
+  if (action === "distill") {
+    const input = option(parsed, "--input");
+    if (!input) return { result: taste.distillPacket(project), exitCode: 0 };
+    const result = taste.applyProposals(project, readJson(contained(root, input, "--input"), "taste"), { at });
+    return { result, exitCode: result.refused.length ? 2 : 0 };
+  }
+  if (action === "match") return { result: taste.matchRules(project, { command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag") }), exitCode: 0 };
+  if (action === "delete") return { result: taste.deleteEntry(project, requireOption(parsed, "--id"), { at }), exitCode: 0 };
+  return { result: taste.checkStore(project), exitCode: 0 };
+}
+
 // tunables: the editable surface of a film or a page. Everything but `panel` is synchronous; the
 // panel returns `serve`, which the entry script awaits so the server can outlive `execute`.
 function tunablesCommand(parsed, root, action) {
@@ -3324,6 +3348,9 @@ const COMMANDS = {
     },
   },
   project: { actions: { inspect: { run: ({ parsed, root }) => projectInspectCommand(parsed, root) } } },
+  taste: {
+    actions: Object.fromEntries(["verdict", "distill", "match", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
+  },
   tunables: {
     actions: Object.fromEntries(["init", "list", "check", "sync", "set", "reset", "probe", "panel"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tunablesCommand(parsed, root, action) }])),
   },

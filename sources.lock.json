@@ -1130,6 +1130,20 @@
       "committedAt": "2026-12-09T18:58:37-08:00"
     },
     {
+      "id": "rive-canvas-advanced",
+      "kind": "npm",
+      "package": "@rive-app/canvas-advanced",
+      "version": "2.60.0",
+      "reviewedAt": "2026-12-17",
+      "note": "Maintenance devDependency for tests/rive-scene.test.cjs; skill/tools/rive-scene/capture-rive.cjs loads the caller's own copy.",
+      "sites": [
+        {
+          "file": "package.json",
+          "json": "devDependencies.@rive-app/canvas-advanced"
+        }
+      ]
+    },
+    {
       "id": "shadcn",
       "kind": "vendored",
       "repo": "https://github.com/shadcn-ui/ui",

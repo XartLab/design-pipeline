@@ -21,4 +21,6 @@ Steps:
 4. Run `designer-pipeline tunables panel --project-root <dir>` in the background and give the user its local URL; only Save writes the files. The owner finds the value by eye, which is judgment; the panel previews and does not render or accept.
 5. After Save, run `tunables list`, report each chosen value against its default, and write the chosen values into the project's tokens (`DESIGN.md` or `MOTION.md`) so the number lives in one place. Keep `tunables.json` only if the owner wants the panel kept.
 
+Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command lever [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

@@ -1,6 +1,7 @@
 {
   "schema": "design-pipeline.test-manifest.v1",
   "tests": [
+    "ui-task-review.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
@@ -151,6 +152,7 @@
     "plain-language.test.cjs",
     "publication-bridge.test.cjs",
     "record-feedback.test.cjs",
+    "taste-rules.test.cjs",
     "reference-evidence.test.cjs",
     "source-governance.test.cjs",
     "reconstruction.test.cjs",
@@ -228,6 +230,9 @@
     "product-feedback.test.cjs",
     "rule-model.test.cjs",
     "scale-model.test.cjs",
+    "export-presets.test.cjs",
+    "design-lint.test.cjs",
+    "rive-scene.test.cjs",
     "interaction-audit-2.test.cjs",
     "interaction-audit-3.test.cjs",
     "interaction-audit-4.test.cjs",
@@ -239,6 +244,7 @@
     "shift.test.cjs",
     "motion-capture.test.cjs",
     "interaction-page.test.cjs",
-    "skills-guide.test.cjs"
+    "skills-guide.test.cjs",
+    "repair-eval.test.cjs"
   ]
 }

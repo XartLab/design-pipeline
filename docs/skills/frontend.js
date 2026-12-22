@@ -30,6 +30,7 @@ const Frontend = (() => {
     ["keyboard-occlusion","键盘避让","mobile","键盘弹出后仍能提交","按手机可见高度安排底栏，让输入框和保存按钮一起露出来。","固定底栏被软键盘遮住。","操作跟随可见区域，输入后可以直接保存。","切换模拟键盘","软键盘 手机 挡住 移动端 安全区","软键盘改变了用户真正能看到的区域。让操作跟着可见范围移动，才能边看输入边完成提交。"],
     ["toast","通知更新","toast","一次操作只更新一条通知","让上传进度和完成提示共用一条通知，避免重复堆叠。","每个阶段都留下一条通知。","同一条通知就地更新，保留最终结果。","模拟上传","Sonner 上传 消息堆叠 成功提示","一次上传是同一件事。更新原来的通知可以保住状态的连续性，也能避免成功和失败同时出现。"],
     ["key-repeat","方向键导航","quiet","去掉动画，让高亮跟上方向键","连续按方向键切换行情时，去掉动画，让选中行立即跟上按键。","选中的行已经变了，高亮还停在上一行。","按键与高亮同步，快速反向也能跟上。","连按三次 ↓","方向键 高亮 键盘 连按 延迟 减少动效 remove-animations","键盘导航靠高亮确认当前选择。连按时哪怕只落后一行，回车就可能选错对象。"],
+    ...GuideTips.rows,
   ];
   const animated = new Set(["tooltip", "geometry", "upload", "popup-origin", "interrupt", "stagger", "dialog-motion"]);
   const examples = rows.map(([id, label, command, title, prompt, before, after, action, keywords, why]) => ({
@@ -48,7 +49,7 @@ const Frontend = (() => {
   }
   function show(root, item, esc) {
     stop();
-    const motion = animated.has(item.id);
+    const motion = animated.has(item.id) || GuideTips.period.has(item.id);
     root.innerHTML = `
       <section class="ab-card" data-example="${item.id}" aria-labelledby="ab-title">
         <h3 id="ab-title" class="visually-hidden">${item.title}</h3>
