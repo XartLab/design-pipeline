@@ -218,6 +218,7 @@
     "template-lattice-dossier.test.cjs",
     "template-atomic-age.test.cjs",
     "template-crisis-command.test.cjs",
+    "template-monitor-graphics.test.cjs",
     "template-frontier-survey.test.cjs",
     "ablation-eval.test.cjs",
     "template-bank-browser.test.cjs",

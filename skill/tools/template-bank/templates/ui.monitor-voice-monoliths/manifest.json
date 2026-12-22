@@ -1,0 +1,129 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "ui",
+  "canvas": {
+    "width": 1680,
+    "height": 1020
+  },
+  "sizes": [
+    "1680x1020",
+    "840x510",
+    "1920x1080",
+    "2240x1360"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1,
+    3.2
+  ],
+  "minSize": "540x340",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "ui.monitor-voice-monoliths",
+  "style": "monitor-graphics",
+  "title": "Voice-only monoliths: dark red slabs standing in the dark, each with a red rim and glow, a large seat number at the top, VOICE ONLY above the foot and a squeezed kanji caption",
+  "use": "A council, a remote panel or participants present by voice only.",
+  "slots": {
+    "number_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "09",
+        "03",
+        "07",
+        "11",
+        "05"
+      ],
+      "maxChars": 3,
+      "note": "seat number; number_1 is 03 (indexed by n modulo 5)"
+    },
+    "voice_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "VOICE ONLY"
+      ],
+      "maxChars": 12,
+      "note": "line above the foot"
+    },
+    "caption_{n}": {
+      "kind": "text",
+      "font": "head",
+      "default": [
+        "音声のみ"
+      ],
+      "maxChars": 4,
+      "note": "kanji caption, squeezed to 0.62"
+    }
+  },
+  "params": {
+    "count": {
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "class": "proportion",
+      "note": "number of monoliths in the row"
+    },
+    "glow": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "the red glow around each slab (22-unit blur in the piece)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Sizes follow the 560 x 340 piece by height, shrunk when the row would not fit the width: slab 120 x 270, 26 apart, centred; rim 2 units #A30606 on #0A0000.",
+    "Number 64 units caps at wdth 62; voice line 18 units tracked 0.04 em; kanji caption 22 units squeezed to 0.62 at the foot, all 10 units in from the left of the slab."
+  ],
+  "decoration": [
+    "The glow is decoration."
+  ],
+  "parts": {
+    "monoliths": "count",
+    "seat numbers": "number_{n}",
+    "voice line": "voice_{n}",
+    "kanji caption": "caption_{n}",
+    "rim glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "council": {
+      "count": 3
+    },
+    "single": {
+      "count": 1
+    },
+    "full": {
+      "count": 5
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) voice-only; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/voice-only"
+    ],
+    "measured": [
+      "voice-only piece (560 x 340): slabs 120 x 270 #0A0000, 2 px #A30606 rim, 22 px outer and 30 px inner glow; ink #E0302A; number 64 px, VOICE ONLY 18 px in two lines, caption 22 px Mincho at 0.62"
+    ],
+    "summary": "Voice-only monoliths (monitor-graphics); see spec.md"
+  }
+}

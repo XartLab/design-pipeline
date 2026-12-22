@@ -32,7 +32,7 @@ python3 -m http.server 8831
 
 ## 后续
 
-可复用的部分已做成组件，在 XartLab/KatanaUI 的 PR #493（`src/motion/instrument/`）。这里的画布只是研究记录。
+可复用的部分已做成组件：XartLab/KatanaUI 的 PR #493（`src/motion/instrument/`），以及本仓库素材库（template bank）的样式 `monitor-graphics` 和它的 16 个屏幕组件（`template list --style monitor-graphics`）。这里的画布只是研究记录。
 
 ## 来源（只列链接，均未拷贝）
 

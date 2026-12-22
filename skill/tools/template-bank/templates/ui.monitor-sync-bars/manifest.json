@@ -1,0 +1,119 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "ui",
+  "canvas": {
+    "width": 1680,
+    "height": 1260
+  },
+  "sizes": [
+    "1680x1260",
+    "840x630",
+    "1920x1080",
+    "2240x1680"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1,
+    2
+  ],
+  "minSize": "560x420",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "ui.monitor-sync-bars",
+  "style": "monitor-graphics",
+  "title": "Sync bars: columns of slanted mint bars stacking upward in steps over thin orange circuit lines, two back columns dimmer and higher, with small boxed SYNC tags",
+  "use": "A sync, link or charge state that builds up; the one mint element of its screen.",
+  "slots": {
+    "tag_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "SYNC"
+      ],
+      "maxChars": 6,
+      "note": "tag word; one per tag"
+    }
+  },
+  "params": {
+    "lit": {
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "class": "rhythm",
+      "note": "share of the bars drawn in stacking order: the key frame (two bars per 83 ms frame)"
+    },
+    "tags": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the four boxed SYNC tags"
+    },
+    "circuit": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the orange circuit lines under the bars"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.7,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "mint glow on the bars (2.5-unit blur)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "The 560 x 420 piece is scaled to fit and centred.",
+    "A bar is a parallelogram 62 wide (52 behind), rising 40 over its width, 14 thick, 27 apart; three front columns of 14 from x 30, 110, 190; two back columns of 8, 110 higher, at 0.55 opacity."
+  ],
+  "decoration": [
+    "Circuit lines and the glow are decoration."
+  ],
+  "parts": {
+    "bars": "lit",
+    "sync tags": "tag_{n}",
+    "tags shown": "tags",
+    "circuit lines": "circuit",
+    "glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "empty": {
+      "lit": 0
+    },
+    "building": {
+      "lit": 0.4
+    },
+    "full": {
+      "lit": 1
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) sync; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/sync"
+    ],
+    "measured": [
+      "sync piece (560 x 420): bars #31F7A8 with a 2.5 px glow, two per 83 ms frame, a 16-frame hold when full; circuit lines #6F390D 2 px; SYNC tags 15 px caps in a 1.5 px box"
+    ],
+    "summary": "Sync bars (monitor-graphics); see spec.md"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "ui",
+  "canvas": {
+    "width": 1680,
+    "height": 1260
+  },
+  "sizes": [
+    "1680x1260",
+    "1120x840",
+    "1920x1080",
+    "2240x1680"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1,
+    1.8
+  ],
+  "minSize": "560x420",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "ui.monitor-decision-board",
+  "style": "monitor-graphics",
+  "title": "Decision board: three angular panels voting inside an orange frame, blue to approve and red to reject, the item in squeezed Mincho with its number and quorum, and a boxed verdict",
+  "use": "A three-way vote, review or consensus state; the rejecting panel blinks.",
+  "slots": {
+    "item_cjk": {
+      "kind": "text",
+      "font": "head",
+      "default": "案件",
+      "maxChars": 4,
+      "title": true,
+      "note": "item kanji, squeezed to 0.62"
+    },
+    "item_line": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "ITEM: 0412",
+      "maxChars": 14,
+      "note": "item number"
+    },
+    "quorum": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "QUORUM: 2 OF 3",
+      "maxChars": 16,
+      "note": "quorum line"
+    },
+    "unit_a": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "UNIT·A1",
+      "maxChars": 8,
+      "note": "lower-left panel"
+    },
+    "unit_b": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "UNIT·B2",
+      "maxChars": 8,
+      "note": "top panel"
+    },
+    "unit_c": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "UNIT·C3",
+      "maxChars": 8,
+      "note": "lower-right panel"
+    },
+    "verdict": {
+      "kind": "text",
+      "font": "head",
+      "default": "審議中",
+      "maxChars": 4,
+      "note": "verdict kanji in the amber box"
+    }
+  },
+  "params": {
+    "vote_a": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "reject"
+      ],
+      "default": "approve",
+      "class": "decoration",
+      "note": "approve: blue panel; reject: red panel"
+    },
+    "vote_b": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "reject"
+      ],
+      "default": "approve",
+      "class": "decoration",
+      "note": "approve: blue panel; reject: red panel"
+    },
+    "vote_c": {
+      "type": "enum",
+      "values": [
+        "approve",
+        "reject"
+      ],
+      "default": "reject",
+      "class": "decoration",
+      "note": "approve: blue panel; reject: red panel"
+    },
+    "scale": {
+      "type": "number",
+      "default": 1,
+      "min": 0.84,
+      "max": 1,
+      "class": "proportion",
+      "note": "share of the fitted piece size the board takes (centred)"
+    },
+    "flash": {
+      "type": "boolean",
+      "default": false,
+      "class": "rhythm",
+      "note": "the rejecting panels in their blink colour #A30606 (a 1.2 s cycle, hard cut), label turned light"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "The 560 x 420 piece is scaled to fit and centred; frame 3 units, 8 in from the edge.",
+    "Panel B a hexagon 150 x 150 at the top centre; A and C pentagons 230 x 200 below it, cut 70 units at their inner top corners; links 5 units.",
+    "Item kanji 44 units squeezed to 0.62; its caps 15 units at wdth 62; unit labels 30 units; verdict 44-unit Mincho in a 130 x 52 amber box."
+  ],
+  "decoration": [
+    "Panel colours carry the vote; nothing else is decoration."
+  ],
+  "parts": {
+    "panel A": "vote_a",
+    "panel B": "vote_b",
+    "panel C": "vote_c",
+    "panel labels": "unit_a",
+    "panel B label": "unit_b",
+    "panel C label": "unit_c",
+    "item kanji": "item_cjk",
+    "item line": "item_line",
+    "quorum": "quorum",
+    "verdict": "verdict",
+    "blink": "flash",
+    "board size": "scale",
+    "frame": "fixed:the measured 3-unit board frame",
+    "ground": "ground"
+  },
+  "states": {
+    "deliberating": {
+      "vote_a": "approve",
+      "vote_b": "approve",
+      "vote_c": "reject",
+      "flash": false
+    },
+    "flash": {
+      "vote_a": "approve",
+      "vote_b": "approve",
+      "vote_c": "reject",
+      "flash": true
+    },
+    "unanimous": {
+      "vote_a": "approve",
+      "vote_b": "approve",
+      "vote_c": "approve"
+    },
+    "rejected": {
+      "vote_a": "reject",
+      "vote_b": "approve",
+      "vote_c": "reject",
+      "flash": false
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) board; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/board"
+    ],
+    "measured": [
+      "board piece (560 x 420): approve #5699D1, reject #E0302A, blink #A30606 at a 1.2 s cycle with steps(1); frame and labels #D65C16; verdict #F2A21E",
+      "TV still: three panels, two approving and one rejecting, verdict pending"
+    ],
+    "summary": "Decision board (monitor-graphics); see spec.md"
+  }
+}
