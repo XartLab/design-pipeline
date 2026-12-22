@@ -235,7 +235,7 @@ test("review checklist ids run UC-01 upward without a gap, and every row states 
   assert.ok(start > 0 && end > start, "the guide has a review checklist before Precedence");
   const isRow = line => /^\| UC-/.test(line);
   const rows = lines.slice(start, end).filter(isRow).map(line => line.replace(/^\| /, "").replace(/ \|$/, "").split(" | "));
-  assert.ok(rows.length >= 63, "UC-01 to UC-63");
+  assert.ok(rows.length >= 62, "UC-01 to UC-62");
   assert.deepEqual(rows.map(row => row[0]), rows.map((row, index) => `UC-${String(index + 1).padStart(2, "0")}`));
   // The checklist is the one place a UC id is defined.
   assert.equal(lines.filter(isRow).length, rows.length);

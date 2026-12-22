@@ -7,6 +7,6 @@
 
 ## 2. Rules
 
-- [x] 2.1 `ui-craft-sources.md`: `UC-59` to `UC-63` and key `DF`.
+- [x] 2.1 `ui-craft-sources.md`: `UC-59` to `UC-62`, `UC-05` and key `DF`.
 - [x] 2.2 `qa-checklist.md`: the rows named.
 - [x] 2.3 `tests/ui-craft-sources.test.cjs`: the key and row count.

@@ -50,7 +50,7 @@
 
 ### 对照仓库的缺口
 
-- 订正：布局位移（`verify shift`，CLS）、等宽数字、嵌套圆角、间距和字号刻度、tooltip 预热、键盘与焦点要求仓库里**早已有**。真正缺的已落成检查表行 UC-59 至 UC-63（弹层原点、骨架屏按实测尺寸、菜单宽度、通知合并、网格层），见 `skill/references/ui-craft-sources.md`。
+- 订正：布局位移（`verify shift`，CLS）、等宽数字、嵌套圆角、间距和字号刻度、tooltip 预热、键盘与焦点要求、弹层原点（UC-05）仓库里**早已有**。真正缺的已落成检查表行 UC-59 至 UC-62（骨架屏按实测尺寸、菜单宽度、通知合并、网格层），见 `skill/references/ui-craft-sources.md`。
 - 未采纳：颜色令牌不超过 5 个（是 Emil 的个人启发式，项目调色已由 DESIGN.md 决定）。
 - `learn-taste`（纠正 → 带理由规则）与现有 taste 工作对应，待比对。
 - 修剪 skill：与 `evals/ablation` 的消融思路相同，可做成定期“这条规则还有用吗”的跑法。
@@ -99,7 +99,7 @@
 
 ## 七、已落进项目的部分
 
-检查表行 UC-59 至 UC-63（变更 `design-feed-craft-rows`），来源键 `DF`。
+检查表行 UC-59 至 UC-62，以及 UC-05 的出处和测量指引（变更 `design-feed-craft-rows`），来源键 `DF`。
 
 ## 八、后续
 
