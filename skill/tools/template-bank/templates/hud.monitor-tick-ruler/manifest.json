@@ -38,7 +38,7 @@
       ],
       "default": "top",
       "class": "decoration",
-      "note": "edge of a field the ruler sits on; ticks and numerals hang into the field"
+      "note": "edge of a field the ruler sits on; ticks and numerals hang into the field; on a canvas taller than wide, top means left and bottom means right"
     },
     "scale": {
       "type": "enum",

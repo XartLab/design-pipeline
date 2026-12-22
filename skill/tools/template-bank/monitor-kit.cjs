@@ -137,7 +137,7 @@ function ruler(d, o) {
     if (tick.label && o.numerals !== false) {
       const cap = R.font * 0.72 * u;
       const edge = lineAt(R.line + R.offset + R.major + R.gap);
-      if (o.vertical) labels.push(outline(tick.label, sign > 0 ? edge : edge, p - cap / 2, cap, fill, sign > 0 ? "start" : "end"));
+      if (o.vertical) labels.push(outline(tick.label, edge, Math.min(Math.max(p - cap / 2, o.start), o.start + o.length - cap), cap, fill, sign > 0 ? "start" : "end"));
       else {
         const half = faces.set(LATIN, tick.label, 0, 0, cap, { fill }).visibleWidth / 2;
         const px = Math.min(Math.max(p, o.start + half), o.start + o.length - half);

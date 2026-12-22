@@ -8,7 +8,6 @@ const mon = require("../../monitor-kit.cjs");
 
 module.exports = function layout(d) {
   const { W, H, p } = d;
-  const s = H / 160;
   const f = mon.f1;
   if (p.ground !== "none") d.rect(0, 0, W, H, p.ground);
   const bh = p.band * H;
@@ -17,6 +16,9 @@ module.exports = function layout(d) {
   const id = `mon-band-${d.m.id.replace(/[^a-z0-9]+/gi, "-")}`;
   d.def(`<pattern id="${id}" width="${f(pitch)}" height="${f(pitch)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${f(pitch)}" height="${f(pitch)}" fill="${d.pal.ground}"/><rect width="${f(pitch / 2)}" height="${f(pitch)}" fill="${d.pal[p.on ? "red" : "red_ground"]}"/></pattern>`);
   d.raw(`<rect x="0" y="${f(by)}" width="${f(W)}" height="${f(bh)}" fill="url(#${id})" data-role="${p.on ? "red" : "red_ground"}" data-part="stripes"/>`);
+  // The plate shrinks as one piece when the words would push it past the canvas.
+  const natural = [...d.value("word_cjk").text].length * 44 * 0.62 + mon.inkWidth(d.value("word").text, 34 * 0.72, 0.62, 0.04) + 50;
+  const s = Math.min(H / 160, (W * 0.96) / natural);
   const size = 44 * s;
   const kw = [...d.value("word_cjk").text].length * size * 0.62;
   const cap = 34 * 0.72 * s;

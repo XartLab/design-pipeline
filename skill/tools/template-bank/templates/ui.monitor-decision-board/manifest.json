@@ -112,7 +112,7 @@
     "scale": {
       "type": "number",
       "default": 1,
-      "min": 0.7,
+      "min": 0.84,
       "max": 1,
       "class": "proportion",
       "note": "share of the fitted piece size the board takes (centred)"

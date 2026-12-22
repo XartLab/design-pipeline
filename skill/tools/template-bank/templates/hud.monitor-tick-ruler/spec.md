@@ -23,7 +23,7 @@
 ## 部件
 | 部件 | 参数 |
 |---|---|
-| edge | `edge` |
+| edge（画布高大于宽时，top 当 left、bottom 当 right） | `edge` |
 | weight | `scale` |
 | range | `from` |
 | end | `to` |

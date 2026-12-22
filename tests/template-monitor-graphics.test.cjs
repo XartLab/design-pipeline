@@ -89,3 +89,36 @@ test("no component names a work, and each one's sources point at the canvas piec
     assert.ok(manifest.provenance.sampleIds.every((s) => s.startsWith("monitor-taste-canvas/")), `${id} cites canvas pieces`);
   }
 });
+
+// Bounds of each outlined numeral: its paths use absolute M, L, Q and C commands only.
+function outlineBoxes(group) {
+  return [...group.matchAll(/<path d="([^"]+)"/g)].map(([, d]) => {
+    assert.match(d, /^[MLQCZ\d.\s-]+$/);
+    const n = d.match(/-?[\d.]+/g).map(Number);
+    const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  });
+}
+
+test("a vertical ruler keeps every numeral on the canvas, also when edge is left at its default", () => {
+  const run = (edge, state, params) => {
+    const { svg } = bank.render("hud.monitor-tick-ruler", { size: "120x1080", state, params: { ...params, ...(edge ? { edge } : {}) } });
+    const group = svg.slice(svg.indexOf('data-part="ruler-numerals"'));
+    const boxes = outlineBoxes(group);
+    assert.ok(boxes.length > 1);
+    for (const [x0, y0, x1, y1] of boxes) assert.ok(x0 >= -0.6 && y0 >= -0.6 && x1 <= 120.6 && y1 <= 1080.6, `${edge || "default"} ${state}: ${[x0, y0, x1, y1]}`);
+  };
+  for (const edge of [null, "left", "right"]) for (const state of ["regular", "large"]) { run(edge, state, {}); run(edge, state, { from: -500, to: 500, step: 50, label: 1 }); }
+});
+
+test("the smallest declared size and the parameter ends stay readable, and a full band plate stays on the canvas", () => {
+  for (const id of ["ui.monitor-label", "ui.monitor-decision-board", "card.monitor-stamp-plate", "texture.monitor-channel-traces"]) {
+    const m = bank.loadManifest(id);
+    const ends = Object.entries(m.params).filter(([k]) => ["size", "scale", "cursor"].includes(k)).map(([k, p]) => ({ [k]: p.min }));
+    for (const size of [...m.sizes, m.minSize]) for (const state of [null, ...Object.keys(m.states || {})]) for (const params of [{}, ...ends]) {
+      assert.equal(bank.check(bank.render(id, { size, state, params }).svg).status, "passed", `${id} ${size} ${state} ${JSON.stringify(params)}`);
+    }
+  }
+  const full = bank.render("banner.monitor-emergency-band", { size: "960x480", set: { word: "W".repeat(14), word_cjk: "緊急事態" } });
+  assert.equal(bank.check(full.svg).status, "passed");
+});

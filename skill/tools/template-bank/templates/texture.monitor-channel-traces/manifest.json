@@ -17,7 +17,7 @@
     0.6,
     3
   ],
-  "minSize": "480x320",
+  "minSize": "540x360",
   "accent": {
     "roles": [],
     "maxShare": 0
@@ -54,7 +54,7 @@
     "cursor": {
       "type": "number",
       "default": 0.28,
-      "min": 0.12,
+      "min": 0.13,
       "max": 0.8,
       "class": "proportion",
       "note": "height of the red cursor line (share of the height)"

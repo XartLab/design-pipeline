@@ -63,7 +63,7 @@
     "size": {
       "type": "number",
       "default": 0.38,
-      "min": 0.2,
+      "min": 0.24,
       "max": 0.5,
       "class": "proportion",
       "note": "kanji size / height; the caps are 0.32 of it"

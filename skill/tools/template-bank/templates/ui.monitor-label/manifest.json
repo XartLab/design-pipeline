@@ -95,7 +95,7 @@
     "size": {
       "type": "number",
       "default": 0.32,
-      "min": 0.16,
+      "min": 0.26,
       "max": 0.4,
       "class": "proportion",
       "note": "label em / min(height, width / 3) (the caps line; captions are 0.31 of it, sub-lines 0.44)"
