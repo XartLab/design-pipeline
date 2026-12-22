@@ -62,8 +62,11 @@ const AUDIT_CODES = Object.freeze([
   "audit.label-proximity",
   "audit.cursor",
   "audit.even-inset",
+  "audit.type-curve",
   "audit.view-transition-names",
   "audit.error-reference",
+  "audit.skeleton-match",
+  "audit.keyboard-walk",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -96,6 +99,9 @@ const DECLARATIONS = Object.freeze({
   "audit.label-proximity": "declare.fieldGroups",
   "audit.cursor": "declare.cursors",
   "audit.even-inset": "declare.evenBoxes",
+  "audit.type-curve": "declare.typeCurve",
+  "audit.skeleton-match": "declare.skeletons",
+  "audit.keyboard-walk": "declare.keyboard",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -116,17 +122,18 @@ const AUDIT_DEFAULTS = Object.freeze({
   minLineHeight: 1.3,
   fonts: Object.freeze([]),
   fontSizes: Object.freeze([]),
-  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 }),
+  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05 }),
 });
 
 const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress", "layoutShift"];
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes", "typeCurve", "skeletons", "keyboard"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
+const MAX_SKELETONS = 20;
 const MAX_OVERLAYS = 20;
 const MAX_OVERLAY_STICKY = 4;
 const OVERLAY_ACTIONS = ["hover", "focus", "click"];
@@ -150,6 +157,8 @@ const MAX_SCALE_VALUES = 64;
 const SCALE_PROPERTIES = ["font-size", "gap", "padding", "border-radius", "transition-duration"];
 const MAX_STYLE_ENTRIES = 20;
 const WRAP_EXPECTS = ["balance", "pretty"];
+// audit.type-curve: how far the computed value may sit from the curve (em of tracking, ratio of leading).
+const TYPE_CURVE_TOLERANCE = Object.freeze({ trackingEm: 0.005, leading: 0.02 });
 const TAP_HIGHLIGHT_EXPECTS = ["none"];
 const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
@@ -197,6 +206,9 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.label-proximity": "Declare the form's field groups in declare.fieldGroups as {\"selector\", \"label\", \"control\"}: each label must sit nearer its own control than any other.",
   "audit.cursor": "Declare the cursor each kind of control shows in declare.cursors as {\"selector\", \"expect\"}, for example links and submit buttons pointer, menu buttons default.",
   "audit.even-inset": "Declare the boxes whose label must show the same space above as beside it (buttons, badges, menu items) in declare.evenBoxes as {\"selector\"}.",
+  "audit.type-curve": "Declare the text whose letter-spacing and line-height follow the size in declare.typeCurve as {\"selector\", \"tracking\": {a, b, c, floor?}, \"leading\": {body: {size, ratio}, display: {size, ratio}}} (one or both curves, from tools/scale-model).",
+  "audit.skeleton-match": "Declare the elements that show a skeleton while data loads in declare.skeletons as {\"selector\", \"loading\": {\"classes\", \"attributes\"}}; loaded, with the same keys, is optional and sets the loaded state when the page rests in another.",
+  "audit.keyboard-walk": "Declare that every control must be reachable with Tab in declare.keyboard as {\"within\": selector} for one region, or true for the whole page.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -332,6 +344,8 @@ function validateAuditProbe(probe, context = {}) {
         });
       }
       if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
+      if (Object.hasOwn(declare, "skeletons")) validateSkeletons(declare.skeletons, error, selector, unknown);
+      if (Object.hasOwn(declare, "keyboard")) validateKeyboard(declare.keyboard, error, selector, unknown);
       if (Object.hasOwn(declare, "metadata")) {
         if (!isObject(declare.metadata)) error(".declare.metadata", "must be { \"shareable\": true }");
         else {
@@ -355,6 +369,7 @@ function validateAuditProbe(probe, context = {}) {
       if (Object.hasOwn(declare, "metamorphic")) validateMetamorphic(declare.metamorphic, error, selector, unknown);
       if (Object.hasOwn(declare, "scrollers")) validateScrollers(declare.scrollers, error, selector, unknown);
       validateStyleChecks(declare, error, selector, unknown);
+      if (Object.hasOwn(declare, "typeCurve")) validateTypeCurve(declare.typeCurve, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
   // The long-content stress pass (interaction/stress.cjs): evidence for long-content and overflow.
@@ -384,16 +399,49 @@ function validateStateRooms(rooms, error, selector, unknown) {
       else if (names.has(state.name)) error(`${where}.name`, `repeats the state name ${state.name}`);
       else names.add(state.name);
       if (at === 0 && (Object.hasOwn(state, "attributes") || Object.hasOwn(state, "classes"))) error(where, "is the baseline and sets nothing: move attributes and classes to a later state");
-      if (Object.hasOwn(state, "attributes")) {
-        if (!isObject(state.attributes)) error(`${where}.attributes`, "must be an object of attribute names to string values");
-        else for (const [name, value] of Object.entries(state.attributes)) {
-          if (!ATTRIBUTE_NAME.test(name)) error(`${where}.attributes.${name}`, "is not an attribute name");
-          else if (typeof value !== "string") error(`${where}.attributes.${name}`, "must be a string (write \"true\", not true)");
-        }
-      }
-      if (Object.hasOwn(state, "classes") && (!Array.isArray(state.classes) || !state.classes.every((name) => nonEmpty(name) && !/\s/.test(name)))) error(`${where}.classes`, "must be a list of class names without spaces");
+      validateStateChange(state, where, error);
     });
   });
+}
+
+// The attributes and classes a state sets, as declare.stateRooms and declare.skeletons write them.
+function validateStateChange(state, where, error) {
+  if (Object.hasOwn(state, "attributes")) {
+    if (!isObject(state.attributes)) error(`${where}.attributes`, "must be an object of attribute names to string values");
+    else for (const [name, value] of Object.entries(state.attributes)) {
+      if (!ATTRIBUTE_NAME.test(name)) error(`${where}.attributes.${name}`, "is not an attribute name");
+      else if (typeof value !== "string") error(`${where}.attributes.${name}`, "must be a string (write \"true\", not true)");
+    }
+  }
+  if (Object.hasOwn(state, "classes") && (!Array.isArray(state.classes) || !state.classes.every((name) => nonEmpty(name) && !/\s/.test(name)))) error(`${where}.classes`, "must be a list of class names without spaces");
+}
+
+// declare.skeletons: { selector, loading, loaded } entries; loading must set something, or nothing is compared.
+function validateSkeletons(skeletons, error, selector, unknown) {
+  if (!Array.isArray(skeletons) || !skeletons.length || skeletons.length > MAX_SKELETONS) return error(".declare.skeletons", `must be a list of 1 to ${MAX_SKELETONS} { "selector", "loading" }`);
+  skeletons.forEach((entry, index) => {
+    const path = `.declare.skeletons[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"selector\", \"loading\": { \"classes\", \"attributes\" } }");
+    for (const key of ["selector", "loading"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    unknown(entry, ["selector", "loading", "loaded"], path);
+    if (Object.hasOwn(entry, "selector")) selector(entry.selector, `${path}.selector`);
+    for (const key of ["loading", "loaded"]) {
+      if (!Object.hasOwn(entry, key)) continue;
+      const where = `${path}.${key}`;
+      if (!isObject(entry[key])) { error(where, "must be { \"classes\", \"attributes\" }"); continue; }
+      unknown(entry[key], ["attributes", "classes"], where);
+      validateStateChange(entry[key], where, error);
+    }
+    if (isObject(entry.loading) && !(Object.keys(entry.loading.attributes || {}).length || (entry.loading.classes || []).length)) error(`${path}.loading`, "sets nothing: give the classes or attributes that put the element in its loading state");
+  });
+}
+
+// declare.keyboard: true for the whole page, or { within } for one region.
+function validateKeyboard(keyboard, error, selector, unknown) {
+  if (keyboard === true) return;
+  if (!isObject(keyboard)) return error(".declare.keyboard", "must be true or { \"within\": selector }");
+  unknown(keyboard, ["within"], ".declare.keyboard");
+  if (Object.hasOwn(keyboard, "within")) selector(keyboard.within, ".declare.keyboard.within");
 }
 
 // declare.overlays: { trigger, overlay, action, sticky } entries; sticky lists the fixed bars the overlay must clear.
@@ -532,11 +580,50 @@ function validateStyleChecks(declare, error, selector, unknown) {
   }
 }
 
+// declare.typeCurve: 1 to MAX_STYLE_ENTRIES entries, each a selector and one or both curves, in the
+// domain of scale-model's tracking (b >= 0, c < 0) and leading (a larger, tighter display). The domain
+// is written here so the audit runs without the scale-model tool; a test holds the two equal.
+const finiteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+function trackingCurveValid(curve) {
+  if (!isObject(curve)) return false;
+  const { a, b, c, floor } = curve;
+  return finiteNumber(a) && finiteNumber(b) && b >= 0 && finiteNumber(c) && c < 0 && (floor === undefined || floor === null || (typeof floor === "number" && !Number.isNaN(floor) && floor !== Infinity));
+}
+function leadingCurveValid(curve) {
+  const point = (p) => isObject(p) && finiteNumber(p.size) && p.size > 0 && finiteNumber(p.ratio) && p.ratio > 0;
+  return isObject(curve) && point(curve.body) && point(curve.display) && curve.display.size > curve.body.size && curve.display.ratio <= curve.body.ratio;
+}
+function validateTypeCurve(entries, error, selector, unknown) {
+  const shape = '{ "selector", "tracking"?, "leading"?, "trackingTolerance"?, "leadingTolerance"? }';
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_STYLE_ENTRIES) return error(".declare.typeCurve", `must be a list of 1 to ${MAX_STYLE_ENTRIES} ${shape}`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.typeCurve[${index}]`;
+    if (!isObject(entry)) return error(path, `must be ${shape}`);
+    unknown(entry, ["selector", "tracking", "leading", "trackingTolerance", "leadingTolerance"], path);
+    if (!Object.hasOwn(entry, "selector")) error(path, "is missing selector");
+    else selector(entry.selector, `${path}.selector`);
+    if (!Object.hasOwn(entry, "tracking") && !Object.hasOwn(entry, "leading")) error(path, "needs tracking, leading or both");
+    if (Object.hasOwn(entry, "tracking")) {
+      if (isObject(entry.tracking)) unknown(entry.tracking, ["a", "b", "c", "floor"], `${path}.tracking`);
+      if (!trackingCurveValid(entry.tracking)) error(`${path}.tracking`, "must be {a, b, c, floor?} with b >= 0 and c < 0 (scale-model tracking)");
+    }
+    if (Object.hasOwn(entry, "leading")) {
+      if (isObject(entry.leading)) unknown(entry.leading, ["body", "display"], `${path}.leading`);
+      if (!leadingCurveValid(entry.leading)) error(`${path}.leading`, "must be {body: {size, ratio}, display: {size, ratio}} with a larger display size and a ratio no larger than the body's (scale-model leading)");
+    }
+    for (const key of ["trackingTolerance", "leadingTolerance"]) {
+      if (Object.hasOwn(entry, key) && (typeof entry[key] !== "number" || !Number.isFinite(entry[key]) || entry[key] < 0)) error(`${path}.${key}`, "must be a number of 0 or more");
+    }
+  });
+}
+
 // The probe's own viewports, or the probe file's single viewport.
 function auditViewports(probe, fileViewport) {
   const list = Array.isArray(probe?.viewports) && probe.viewports.length ? probe.viewports : [fileViewport];
   return list.map(({ width, height }) => ({ width, height }));
 }
+
+const stateChange = (state) => ({ attributes: { ...state?.attributes }, classes: [...(state?.classes || [])] });
 
 // Plain JSON for page.evaluate: defaults applied, every list present, nothing the page must guess.
 function auditOptions(probe) {
@@ -574,6 +661,16 @@ function auditOptions(probe) {
       fieldGroups: (Array.isArray(declare.fieldGroups) ? declare.fieldGroups : []).map(({ selector, label, control }) => ({ selector, label, control })),
       cursors: (Array.isArray(declare.cursors) ? declare.cursors : []).map(({ selector, expect }) => ({ selector, expect })),
       evenBoxes: (Array.isArray(declare.evenBoxes) ? declare.evenBoxes : []).map(({ selector }) => ({ selector })),
+      typeCurve: (Array.isArray(declare.typeCurve) ? declare.typeCurve : []).map(({ selector, tracking, leading, trackingTolerance, leadingTolerance }) => ({
+        selector, tracking: tracking ? { a: tracking.a, b: tracking.b, c: tracking.c, floor: tracking.floor ?? null } : null,
+        leading: leading ? { body: { size: leading.body.size, ratio: leading.body.ratio }, display: { size: leading.display.size, ratio: leading.display.ratio } } : null,
+        trackingTolerance: trackingTolerance ?? TYPE_CURVE_TOLERANCE.trackingEm, leadingTolerance: leadingTolerance ?? TYPE_CURVE_TOLERANCE.leading,
+      })),
+      skeletons: (Array.isArray(declare.skeletons) ? declare.skeletons : []).map(({ selector, loading, loaded }) => ({
+        selector,
+        states: [{ name: "loaded", ...stateChange(loaded) }, { name: "loading", ...stateChange(loading) }],
+      })),
+      keyboard: declare.keyboard === true ? { within: null } : isObject(declare.keyboard) ? { within: declare.keyboard.within ?? null } : null,
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,
       stateRooms: (Array.isArray(declare.stateRooms) ? declare.stateRooms : []).map(({ selector, states }) => ({
         selector,
@@ -715,4 +812,4 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
   return { status, coverage, findings, contractErrors };
 }
 
-module.exports = { AUDIT_CODES, OPTIONAL_CODES, AUDIT_DEFAULTS, EXTERNAL_FIX, CONTROL_SELECTOR, STATE_PSEUDO_CLASSES, REDUCED_MOTION_SETTLE_MS, STILL_MOVING, MOTION_PROPERTIES, validateAuditProbe, auditOptions, auditViewports, auditPass, auditPage, bindable, combineStateChecks, summarizeAudit };
+module.exports = { AUDIT_CODES, OPTIONAL_CODES, AUDIT_DEFAULTS, TYPE_CURVE_TOLERANCE, trackingCurveValid, leadingCurveValid, EXTERNAL_FIX, CONTROL_SELECTOR, STATE_PSEUDO_CLASSES, REDUCED_MOTION_SETTLE_MS, STILL_MOVING, MOTION_PROPERTIES, validateAuditProbe, auditOptions, auditViewports, auditPass, auditPage, bindable, combineStateChecks, summarizeAudit };

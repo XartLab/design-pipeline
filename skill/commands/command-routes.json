@@ -112,6 +112,74 @@
           ],
           "action": "Choose one effect that explains the signal. Composite a separate glow behind sharp source geometry and keep a plain rendering path.",
           "check": "Toggle the effect with identical data. Check adjacent peaks, text legibility, frame cost and the fallback with effects disabled."
+        },
+        {
+          "id": "kubai-ascii-dither",
+          "basis": "companion",
+          "tip": "003-ascii-dither",
+          "example": "给登录页背景加像素抖色效果",
+          "cues": [
+            "ascii 字符画",
+            "像素抖色",
+            "ascii dither",
+            "dither effect"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/003-ascii-dither.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/003-ascii-dither/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Change each slider through its range on a light and a dark image. The picture stays readable and the frame rate holds on a phone."
+        },
+        {
+          "id": "kubai-shockwave-glow",
+          "basis": "companion",
+          "tip": "013-shockwave-glow",
+          "example": "唤醒时加一个冲击波光环效果",
+          "cues": [
+            "冲击波",
+            "冲击波光环",
+            "shockwave glow"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/013-shockwave-glow.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/013-shockwave-glow/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Trigger it over light and dark content at 60 and 30 frames per second. It reads as one expanding wave and leaves nothing behind."
+        },
+        {
+          "id": "kubai-holo-card",
+          "basis": "companion",
+          "tip": "018-holo-card",
+          "example": "会员卡想做成会倾斜的镭射卡片",
+          "cues": [
+            "镭射卡片",
+            "闪卡",
+            "holo card"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/018-holo-card.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/018-holo-card/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Tilt with the pointer and on a phone, then flip. The sheen follows the angle, text stays readable, and reduced motion shows a still card."
+        },
+        {
+          "id": "kubai-ring-cards",
+          "basis": "companion",
+          "tip": "021-ring-cards",
+          "example": "做一个带景深的环形卡片轮播",
+          "cues": [
+            "环形卡片",
+            "景深卡片",
+            "流体渐变",
+            "ring cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/021-ring-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/021-ring-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Drag and let go, then use the keyboard. The front card is sharp, the rest fall back in depth, and it settles on a card."
+        },
+        {
+          "id": "kubai-image-loading",
+          "basis": "companion",
+          "tip": "024-image-loading",
+          "example": "ai 生图等待时加点阵 loading 和出图动画",
+          "cues": [
+            "生图加载",
+            "点阵 loading",
+            "出图动画",
+            "image loading animation"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/024-image-loading.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/024-image-loading/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Generate fast, slow and failing. The waiting pattern holds the final size, the image arrives through it, and a failure leaves a clear state."
         }
       ]
     },
@@ -238,6 +306,116 @@
               ]
             }
           ]
+        },
+        {
+          "id": "better-motion",
+          "basis": "bundled",
+          "example": "图标切换的时长和缩放该取什么值",
+          "cues": [
+            "图标切换",
+            "icon swap",
+            "exact values"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-motion/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Play the change at normal and reduced speed, interrupt it once and check the reduced-motion result."
+        },
+        {
+          "id": "kubai-book-cards",
+          "basis": "companion",
+          "tip": "006-book-cards",
+          "example": "作品集卡片悬停时像书一样翻开",
+          "cues": [
+            "书本卡片",
+            "像书一样翻开",
+            "book cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/006-book-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/006-book-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Hover in and out quickly across several cards. Each opens and closes without a jump, and with reduced motion they do not fan."
+        },
+        {
+          "id": "kubai-easing-curves",
+          "basis": "companion",
+          "tip": "011-easing-curves",
+          "example": "每个交互都用默认 ease，帮我按场景选缓动曲线",
+          "cues": [
+            "缓动曲线",
+            "easing curves",
+            "easing curve"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/011-easing-curves.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/011-easing-curves/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Play each kind of motion at normal and slow speed: entrances decelerate, exits leave promptly, and nothing uses the default ease by accident."
+        },
+        {
+          "id": "kubai-card-delete",
+          "basis": "companion",
+          "tip": "014-card-delete",
+          "example": "删掉卡片时加个燃烧消失的效果",
+          "cues": [
+            "撕贴纸",
+            "燃烧消失",
+            "删除卡片的消失效果",
+            "card delete effect"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/014-card-delete.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/014-card-delete/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Delete the first, a middle and the last card, and two in quick succession. The rest close up smoothly and focus lands on a neighbour."
+        },
+        {
+          "id": "kubai-scroll-cards",
+          "basis": "companion",
+          "tip": "019-scroll-cards",
+          "example": "给首页加滚动卡片",
+          "cues": [
+            "滚动卡片",
+            "层叠卡片",
+            "横向展廊",
+            "封面轮播",
+            "scroll cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/019-scroll-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/019-scroll-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Scroll through with a wheel, a trackpad and touch, forwards and back. The cards follow the scroll position exactly and the page never traps the scroll."
+        },
+        {
+          "id": "kubai-elastic-entrances",
+          "basis": "companion",
+          "tip": "027-elastic-entrances",
+          "example": "菜单和浮层的入场动画太生硬，想要弹性入场",
+          "cues": [
+            "弹性入场",
+            "入场动画",
+            "弹簧动画",
+            "错开动画",
+            "elastic entrances"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/027-elastic-entrances.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/027-elastic-entrances/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open and close each surface quickly, several times. It enters from its trigger with a small settle, exits faster than it enters, and can be interrupted."
+        },
+        {
+          "id": "kubai-streaming-text",
+          "basis": "companion",
+          "tip": "030-streaming-text",
+          "example": "ai 回答的流式文字出现得很生硬",
+          "cues": [
+            "流式输出",
+            "流式文字",
+            "打字机效果",
+            "逐字出现",
+            "streaming text"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/030-streaming-text.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/030-streaming-text/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Stream a short, a long and an interrupted answer. Text appears evenly, the page follows without jumping, and stopping leaves a clean end."
+        },
+        {
+          "id": "kubai-popover-origin",
+          "basis": "companion",
+          "tip": "notes/popover-origin",
+          "example": "弹出层锚点不对，要从触发处展开",
+          "cues": [
+            "弹出层锚点",
+            "下拉菜单锚点",
+            "从触发处展开"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/notes/popover-origin.md` and follow it whole: its questions, its report and its own check list. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open each popover from triggers at different corners. It grows from the trigger's side, not from its own centre."
         }
       ]
     },
@@ -310,6 +488,33 @@
               ]
             }
           ]
+        },
+        {
+          "id": "break",
+          "basis": "bundled",
+          "example": "把组件会遇到的每种场景都摆到一页上",
+          "cues": [
+            "每种场景",
+            "every scenario"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Look at every scenario on the temporary page once. Report each that clips, overlaps or loses an action, then remove the page."
+        },
+        {
+          "id": "kubai-text-overflow",
+          "basis": "companion",
+          "tip": "029-text-overflow",
+          "example": "发票号被省略号截掉后看起来都一样，处理文字溢出",
+          "cues": [
+            "文字截断",
+            "文字溢出",
+            "中间截断",
+            "渐隐遮罩",
+            "内容放不下",
+            "text overflow"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/029-text-overflow.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/029-text-overflow/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Narrow each screen with the longest real data. Similar items can still be told apart, no number is cut, and every cut text can be read in full."
         }
       ]
     },
@@ -426,6 +631,19 @@
           "action": "Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.",
           "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.",
           "local": "live-prices"
+        },
+        {
+          "id": "better-interface",
+          "basis": "bundled",
+          "example": "把整个界面按各个方面过一遍并排出优先级",
+          "cues": [
+            "整个界面",
+            "各个方面",
+            "whole interface",
+            "ranked report"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Each finding names its domain, its severity and the element that shows it. Say which domains were not covered."
         }
       ]
     },
@@ -696,6 +914,20 @@
           "action": "Reserve the formatted value range next to a fixed action. Tabular figures alone cannot absorb another integer digit or sign.",
           "check": "Swap 99.99, 100.00 and a signed extreme while the pointer stays still. Compare the adjacent button bounds and hit-test the original point.",
           "local": "live-prices"
+        },
+        {
+          "id": "kubai-layout-shift",
+          "basis": "companion",
+          "tip": "028-layout-shift",
+          "example": "图片加载出来后下面的内容跳动了一下",
+          "cues": [
+            "界面跳动",
+            "内容跳动",
+            "加载跳动",
+            "布局抖动"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/028-layout-shift.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/028-layout-shift/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Reload on a slow connection and watch each region. Nothing that was already on screen moves when later content arrives."
         }
       ]
     },
@@ -1000,6 +1232,19 @@
               ]
             }
           ]
+        },
+        {
+          "id": "kubai-ui-continuity",
+          "basis": "companion",
+          "tip": "015-ui-continuity",
+          "example": "列表点进详情很突兀，想做界面连续性",
+          "cues": [
+            "界面连续性",
+            "共享元素转场",
+            "ui continuity"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/015-ui-continuity.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/015-ui-continuity/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open and close the detail from several rows, and interrupt it midway. The shared element travels both ways along the same path."
         }
       ]
     },
@@ -1048,6 +1293,20 @@
               ]
             }
           ]
+        },
+        {
+          "id": "kubai-drag-ripple",
+          "basis": "companion",
+          "tip": "005-drag-ripple",
+          "example": "给看板卡片加带避让动效的拖拽排序",
+          "cues": [
+            "拖拽排序",
+            "避让动效",
+            "drag to reorder",
+            "drag ripple"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/005-drag-ripple.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/005-drag-ripple/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Drag an item across the list fast and slow, drop it, and cancel with Escape. Neighbours make room before the drop and the order is right after it."
         }
       ]
     },
@@ -1245,6 +1504,19 @@
               ]
             }
           ]
+        },
+        {
+          "id": "kubai-toast-or-notification",
+          "basis": "companion",
+          "tip": "016-toast-or-notification",
+          "example": "保存成功和订单回报，该用 toast 还是通知",
+          "cues": [
+            "toast 还是通知",
+            "toast 与通知",
+            "toast or notification"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/016-toast-or-notification.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/016-toast-or-notification/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "List every message by what triggered it. Results of the person's own action are toasts, events from elsewhere are notifications, and each can be found again if it matters."
         }
       ]
     },
@@ -1296,6 +1568,19 @@
           ],
           "action": "Trace the offending computed value to its semantic token and theme. Replace the local override at the smallest shared owner.",
           "check": "Compare one affected and one unaffected consumer in each theme. Check the resolved values before expanding the token scale."
+        },
+        {
+          "id": "kubai-design-system-pass",
+          "basis": "companion",
+          "tip": "notes/design-system-pass",
+          "example": "做一遍设计系统检查，把间距体系理顺",
+          "cues": [
+            "设计系统检查",
+            "design system pass",
+            "间距体系"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/notes/design-system-pass.md` and follow it whole: its questions, its report and its own check list. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Compare three screens before and after. Spacing, type and colour come from one scale, and copy says only what the screen needs."
         }
       ]
     },
@@ -1329,8 +1614,8 @@
             "font size",
             "font weights"
           ],
-          "action": "Set the reading size and measure with real content in the target script. Separate heading from body with one strong cue before adding another size.",
-          "check": "Check the longest label, a mixed-script line and a fallback font at narrow width. Preserve readability and the intended grouping."
+          "action": "Set the reading size and measure with real content in the target script. Take letter-spacing and line-height from the size with scale-model `tracking` and `leading` instead of choosing them per style; headings `text-wrap: balance`, paragraphs `pretty`.",
+          "check": "Check the longest label, a mixed-script line and a fallback font at narrow width. Declare `typeCurve` so `audit.type-curve` measures tracking and leading at each element's size; Chinese and Japanese never tighten below 0."
         },
         {
           "id": "decimal-alignment",
@@ -1361,6 +1646,32 @@
           ],
           "action": "Use the real script and values. In comparable numeric columns align the decimal anchors, keep units separate and use tabular figures where the font supports them.",
           "check": "Compare a sign change, a new digit and the longest localized value. Check decimal positions and confirm no precision was lost."
+        },
+        {
+          "id": "better-typography",
+          "basis": "bundled",
+          "example": "检查正文的换行和标点，还有数字用的字体特性",
+          "cues": [
+            "换行和标点",
+            "字体特性",
+            "font features",
+            "opentype"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Reflow the text at the narrowest width and with the longest string. Report wraps, truncation and punctuation that still read wrongly."
+        },
+        {
+          "id": "kubai-type-switches",
+          "basis": "companion",
+          "tip": "007-type-switches",
+          "example": "按中英文排版的 css 设置把标点挤压处理好",
+          "cues": [
+            "中英文排版",
+            "标点挤压",
+            "cjk and english typography"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/007-type-switches.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/007-type-switches/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Read a real mixed paragraph, a table of figures and a long translated label. Wrapping, figures and punctuation follow the rules in both languages."
         }
       ]
     },
@@ -1439,6 +1750,18 @@
           ],
           "action": "Make availability clear in the actual control state. Pair the disabled treatment with a nearby reason when the user can resolve it.",
           "check": "Try pointer and keyboard activation while unavailable, then meet the requirement. Confirm the visual change and the ability to act agree in both states."
+        },
+        {
+          "id": "better-colors",
+          "basis": "bundled",
+          "example": "生成一套语义色板并给 token 命名",
+          "cues": [
+            "语义色板",
+            "semantic palette",
+            "name the tokens"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-colors/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Measure contrast for each text and surface pair the palette creates, in both themes, and report the pairs that fail."
         }
       ]
     },
@@ -1471,8 +1794,58 @@
             "nested corners",
             "flat shadows"
           ],
-          "action": "Use one edge cue to separate a surface from its surroundings. For an inset child derive its corner from the outer curve and inset.",
-          "check": "Check the quietest and busiest backgrounds. Remove a redundant shadow if the boundary and nesting remain just as clear."
+          "action": "Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.",
+          "check": "Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear."
+        },
+        {
+          "id": "better-ui",
+          "basis": "bundled",
+          "example": "图标的光学对齐和线条粗细取什么值",
+          "cues": [
+            "光学对齐",
+            "optical alignment"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-ui/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Compare the nested corners and icon positions at 2x zoom against the values chosen. Report any that still look off-centre."
+        },
+        {
+          "id": "kubai-skeuomorphic-buttons",
+          "basis": "companion",
+          "tip": "001-skeuomorphic-buttons",
+          "example": "把这个下单键做成拟物按钮",
+          "cues": [
+            "拟物按钮",
+            "skeuomorphic button"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/001-skeuomorphic-buttons.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/001-skeuomorphic-buttons/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Hover, press and disable the button on its real background. One primary per region, and the press reads from depth and light, not from colour alone."
+        },
+        {
+          "id": "kubai-continuous-corners",
+          "basis": "companion",
+          "tip": "004-continuous-corners",
+          "example": "卡片里套卡片，嵌套圆角看着不协调",
+          "cues": [
+            "连续曲率圆角",
+            "嵌套圆角",
+            "递进式圆角",
+            "continuous corners",
+            "nested radius"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/004-continuous-corners.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/004-continuous-corners/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Measure one nested pair: inner radius equals outer radius minus the gap, never below the floor, and siblings share one value."
+        },
+        {
+          "id": "kubai-liquid-glass",
+          "basis": "companion",
+          "tip": "010-liquid-glass",
+          "example": "给悬浮工具栏做液态玻璃材质",
+          "cues": [
+            "液态玻璃",
+            "liquid glass"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/010-liquid-glass.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/010-liquid-glass/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Put the surface over a light, a dark and a busy background. Text stays readable on all three and the edge highlight follows the shape."
         }
       ]
     },
@@ -1601,6 +1974,46 @@
           ],
           "action": "Keep the last successful result and the current filter while refreshing. Distinguish stale data from the first load and an empty match. Offer a retry that repeats the failed intent.",
           "check": "Fail a refresh with a filter active, retry, then return an empty result. Check what remains visible, whether the filter survives and whether clearing it restores the full list."
+        },
+        {
+          "id": "kubai-overlays",
+          "basis": "companion",
+          "tip": "009-overlays",
+          "example": "这个确认该用弹窗还是抽屉，帮我做浮层选型",
+          "cues": [
+            "浮层组件的选择",
+            "浮层选型",
+            "tooltip popover drawer dialog",
+            "which overlay"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/009-overlays.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/009-overlays/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "List each overlay with what triggers it and how much it interrupts. Each uses the least interrupting kind that still does the job."
+        },
+        {
+          "id": "kubai-message-bubbles",
+          "basis": "companion",
+          "tip": "012-message-bubbles",
+          "example": "对话面板的消息气泡想要有材质和发送动效",
+          "cues": [
+            "消息气泡",
+            "message bubbles"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/012-message-bubbles.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/012-message-bubbles/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Send, receive, show thinking and delete a message. Each has its motion, neighbours close the gap, and long text keeps the bubble shape."
+        },
+        {
+          "id": "kubai-overlay-avoidance",
+          "basis": "companion",
+          "tip": "026-overlay-avoidance",
+          "example": "下拉菜单在视窗边缘被截掉了，要做浮层避让",
+          "cues": [
+            "浮层避让",
+            "弹窗避让",
+            "视窗边缘",
+            "overlay avoidance"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/026-overlay-avoidance.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/026-overlay-avoidance/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open each overlay with its trigger at all four edges and in a short window. It flips or shifts to stay in view and scrolls inside when it cannot fit."
         }
       ]
     },
@@ -1932,6 +2345,63 @@
           "action": "Use the placement resolved after collision handling to anchor the reveal at the edge facing the trigger.",
           "check": "Open near opposite viewport edges. When placement flips, verify the attached edge stays still and the first option remains reachable.",
           "local": "floating-surfaces"
+        },
+        {
+          "id": "kubai-cascade-menu",
+          "basis": "companion",
+          "tip": "002-cascade-menu",
+          "example": "级联菜单斜着移过去子菜单就关了",
+          "cues": [
+            "级联菜单",
+            "安全三角区",
+            "cascade menu",
+            "safe triangle"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/002-cascade-menu.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/002-cascade-menu/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Move diagonally from a parent item into its submenu at normal and slow speed. The submenu stays open, and a deliberate move to the next parent still switches."
+        },
+        {
+          "id": "kubai-loading-states",
+          "basis": "companion",
+          "tip": "017-loading-states",
+          "example": "页面加载状态只有一个转圈，帮我改成骨架屏",
+          "cues": [
+            "加载状态",
+            "骨架屏",
+            "loading states",
+            "skeleton screen"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/017-loading-states.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/017-loading-states/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Load each view fast, slow and failing. Fast loads show no flash, slow ones show the right pattern, and the content arrives without a jump."
+        },
+        {
+          "id": "kubai-empty-states",
+          "basis": "companion",
+          "tip": "022-empty-states",
+          "example": "列表没数据时一片空白，帮我设计空状态",
+          "cues": [
+            "空状态",
+            "空白页",
+            "缺省页",
+            "empty states"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/022-empty-states.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/022-empty-states/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Show each view with no data, with a search that finds nothing and with an error. Each says why it is empty and offers the next step."
+        },
+        {
+          "id": "kubai-hover-timing",
+          "basis": "companion",
+          "tip": "025-hover-timing",
+          "example": "悬停预览弹得太快，帮我调悬停延时",
+          "cues": [
+            "悬停延时",
+            "悬停预览",
+            "提示延迟",
+            "hover 延迟",
+            "hover timing"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/025-hover-timing.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/025-hover-timing/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Sweep the pointer across a row of triggers, then rest on one, then move to the next. Passing over opens nothing, resting opens after the wait, and the next opens at once."
         }
       ]
     },
@@ -2102,6 +2572,20 @@
           ],
           "action": "Tie each result, error and pending flag to the current query. Ignore completion of superseded work, including after clearing the field.",
           "check": "Start A then B, finish B first, then resolve or reject A. The visible results and pending state still belong to B."
+        },
+        {
+          "id": "kubai-choice-controls",
+          "basis": "companion",
+          "tip": "020-choice-controls",
+          "example": "这几个设置项该用开关还是复选框，帮我看选择控件",
+          "cues": [
+            "选择控件",
+            "开关还是复选框",
+            "choice controls",
+            "switch or checkbox"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/020-choice-controls.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/020-choice-controls/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "For each control say when the choice takes effect and how many options it has. The control matches, and each works by keyboard."
         }
       ]
     },
@@ -2208,6 +2692,18 @@
           ],
           "action": "Enlarge the interactive area within its own row or add space between adjacent actions. Keep any invisible extension clear of the neighbor.",
           "check": "Hit-test each center and both sides of the shared edge at the narrow width. Confirm the wrong action never fires."
+        },
+        {
+          "id": "better-accessibility",
+          "basis": "bundled",
+          "example": "按 WCAG 检查读屏播报和可访问名称",
+          "cues": [
+            "wcag",
+            "可访问名称",
+            "accessible name"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-accessibility/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Walk the flow with the keyboard and read the accessibility tree. Report each control without a name, role or announced state."
         }
       ]
     },
@@ -2305,6 +2801,20 @@
           ],
           "action": "Keep the focused field and its next action inside the visible viewport. Let the content scroll before pinning another footer.",
           "check": "On a phone, focus the last field, type, dismiss and reopen the keyboard. Check reachability and restored scroll position."
+        },
+        {
+          "id": "kubai-mobile-web",
+          "basis": "companion",
+          "tip": "023-mobile-web",
+          "example": "手机上点按钮会闪一下灰色的点击高亮",
+          "cues": [
+            "让网页在手机上更好用",
+            "点击高亮",
+            "底部 tab",
+            "mobile web pages"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/023-mobile-web.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/023-mobile-web/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "On a real phone: tap, scroll to both ends, rotate and open the keyboard. No tap flash, nothing under the system bars, and no zoom on focus."
         }
       ]
     },
@@ -2544,6 +3054,17 @@
               ]
             }
           ]
+        },
+        {
+          "id": "variant",
+          "basis": "bundled",
+          "example": "给这个筛选栏做三个变体让我挑",
+          "cues": [
+            "变体",
+            "three variants"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/variant/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Confirm the variants differ on a named axis, each clears the same floor, and the picker switches them in the real page."
         }
       ]
     },
@@ -2584,6 +3105,19 @@
           ],
           "action": "Use the user's object and the actual outcome in the action label. For a destructive action say what disappears and whether recovery exists.",
           "check": "Read the button out of context and compare it with the handler and recovery path. Remove any promise the product cannot keep."
+        },
+        {
+          "id": "better-writing",
+          "basis": "bundled",
+          "example": "把空状态文案写清下一步怎么做",
+          "cues": [
+            "空状态文案",
+            "下一步怎么做",
+            "empty state copy",
+            "product voice"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-writing/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Read each changed string in its place. Confirm it names the action and the next step in the product's voice."
         }
       ]
     },
@@ -2614,7 +3148,7 @@
             "before shipping"
           ],
           "action": "Take the critical path with production content, including its failure and recovery. Fix an unreachable action before cosmetic issues.",
-          "check": "Use the project build and an actual narrow screen or viewport. Record the blocked step and any untested path separately."
+          "check": "Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500 --inp auto --max-inp 200` for CLS, LCP and INP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately."
         }
       ]
     },
@@ -2647,7 +3181,7 @@
             "show the changes"
           ],
           "action": "Use the same data, viewport, zoom and action on both sides of the change. Start where the difference becomes meaningful.",
-          "check": "Compare the opening frame and input timing. Remove real identifiers and avoid implying a gain from different playback speeds."
+          "check": "Compare the opening frame and input timing, then export with `tools/export-presets` for the destination; it fails a file whose size, rate or encoding differs. Remove real identifiers and avoid implying a gain from different playback speeds."
         }
       ]
     },
@@ -2822,6 +3356,404 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    "states": {
+      "keywords": [
+        "every state",
+        "all states",
+        "state switcher",
+        "each state",
+        "每个状态",
+        "所有状态",
+        "状态切换器"
+      ],
+      "example": "render every state of the upload card on one page",
+      "practices": [
+        {
+          "id": "state-machine",
+          "basis": "bundled",
+          "example": "把这张卡片的每个状态都渲染到一页上",
+          "cues": [
+            "每个状态",
+            "所有状态",
+            "every state",
+            "all states"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/state-machine/UPSTREAM-SKILL.md` and follow its numbered steps for the one component named.",
+          "check": "Flip through every state on the page and confirm each renders with its mock data. Name any state in the code that the page does not show."
+        }
+      ]
+    },
+    "from-design": {
+      "keywords": [
+        "figma file",
+        "figma link",
+        "from figma",
+        "design image",
+        "match the design",
+        "设计稿",
+        "figma"
+      ],
+      "example": "build this screen from the figma file",
+      "practices": [
+        {
+          "id": "build-design",
+          "basis": "bundled",
+          "example": "按这张设计稿把定价页做出来",
+          "cues": [
+            "设计稿",
+            "figma",
+            "match the design"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/build-design/UPSTREAM-SKILL.md`. Read values from the design source and map them to existing tokens and components before writing code.",
+          "check": "Place the build beside the design at the design's size. List every difference as a deviation with its value in both."
+        }
+      ]
+    },
+    "layout": {
+      "keywords": [
+        "group related",
+        "line up the",
+        "reading order",
+        "right-to-left",
+        "rtl",
+        "translated text",
+        "字段分组",
+        "排整齐",
+        "阅读顺序",
+        "从右到左"
+      ],
+      "example": "group related fields in the settings form and line up the labels",
+      "practices": [
+        {
+          "id": "better-layout",
+          "basis": "bundled",
+          "example": "把设置页里相关的字段分组并排整齐",
+          "cues": [
+            "字段分组",
+            "排整齐",
+            "阅读顺序",
+            "从右到左",
+            "group related",
+            "line up the",
+            "reading order"
+          ],
+          "action": "Open the matching heading in `<skill-root>/vendor/interface-discipline/upstream/skills/better-layout/UPSTREAM-SKILL.md`. Group with space before adding lines and align to shared edges, in the project's spacing tokens.",
+          "check": "Resize to the narrowest supported width, lengthen the labels and mirror the direction. Report any clip, overlap or group that reads wrongly."
+        }
+      ]
+    },
+    "review-change": {
+      "keywords": [
+        "review this branch",
+        "review this pr",
+        "review the diff",
+        "review my changes",
+        "uncommitted changes",
+        "这个分支",
+        "这次改动",
+        "这个 pr"
+      ],
+      "example": "review this branch for interface regressions",
+      "practices": [
+        {
+          "id": "interface-review",
+          "basis": "bundled",
+          "example": "审查这个分支有没有引入界面问题",
+          "cues": [
+            "这个分支",
+            "这次改动",
+            "这个 pr",
+            "review this branch",
+            "review the diff",
+            "uncommitted changes"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/interface-review/UPSTREAM-SKILL.md`. Resolve the scope of the change and the surfaces it reaches before reading any rule.",
+          "check": "Each finding names its surface and whether the change introduced it, regressed it or found it already there. The working tree is unchanged."
+        }
+      ]
+    },
+    "viewports": {
+      "keywords": [
+        "every width",
+        "every viewport",
+        "viewport audit",
+        "every breakpoint",
+        "all breakpoints",
+        "各个宽度",
+        "每个宽度",
+        "逐个宽度"
+      ],
+      "example": "audit the app at every width from phone to desktop",
+      "practices": [
+        {
+          "id": "viewport-audit",
+          "basis": "bundled",
+          "example": "把每个页面在各个宽度下都检查一遍",
+          "cues": [
+            "各个宽度",
+            "每个宽度",
+            "逐个宽度",
+            "every width",
+            "every viewport",
+            "viewport audit"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/viewport-audit/UPSTREAM-SKILL.md`. Take the widths from the project's breakpoints and look at each width where the sweep fails or the layout changes.",
+          "check": "Re-run the same route at the same width after the fix and compare the two captures. Report widths that were not reached."
+        }
+      ]
+    },
+    "explain": {
+      "keywords": [
+        "how was this built",
+        "how is this built",
+        "how did they build",
+        "how was it built",
+        "怎么做出来的",
+        "是怎么实现的",
+        "怎么做的"
+      ],
+      "example": "how was this built? explain the gradient on their homepage",
+      "practices": [
+        {
+          "id": "explain-interface",
+          "basis": "bundled",
+          "example": "这个网站的渐变背景是怎么做出来的",
+          "cues": [
+            "怎么做出来的",
+            "是怎么实现的",
+            "怎么做的",
+            "how was this built",
+            "how did they build"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/explain-interface/UPSTREAM-SKILL.md`. Read the live page or the image and separate what you measured from what you inferred.",
+          "check": "Every claim carries measured, derived or inferred. The answer ends with the part that transfers, and gives no verdict."
+        }
+      ]
+    },
+    "rank": {
+      "keywords": [
+        "task card",
+        "rank this screen",
+        "information hierarchy",
+        "信息层级",
+        "任务卡",
+        "组件层级"
+      ],
+      "example": "rank this screen for the invite task, the information hierarchy feels flat",
+      "practices": [
+        {
+          "id": "task-rank",
+          "basis": "local",
+          "example": "同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排",
+          "cues": [
+            "信息层级",
+            "任务卡",
+            [
+              "同一个页面",
+              "不同任务"
+            ],
+            "task card",
+            [
+              "same screen",
+              "different task"
+            ],
+            [
+              "该突出",
+              "不一样"
+            ],
+            "主次怎么排"
+          ],
+          "action": "Write object, check, act and proof for the task. Group those, give the commit control the one accent, and let controls of other tasks recede.",
+          "check": "Switch to the screen's other task and confirm the ranking moves. Confirm two same-name rows can still be told apart."
+        }
+      ]
+    },
+    "structure": {
+      "keywords": [
+        "task structure",
+        "organise this flow",
+        "organize this flow",
+        "ways to structure",
+        "任务结构",
+        "结构方案"
+      ],
+      "example": "show me ways to structure this upload flow, same files and rules",
+      "practices": [
+        {
+          "id": "task-structure",
+          "basis": "local",
+          "example": "上传队列是行内处理、先审异常还是批量勾选",
+          "cues": [
+            "任务结构",
+            "结构方案",
+            [
+              "行内",
+              "批量"
+            ],
+            "task structure",
+            [
+              "inline",
+              "bulk",
+              "review first"
+            ]
+          ],
+          "action": "Hold the task, data and submit rules fixed. Vary the organising principle and rule out any version that can act on the wrong object or submit twice.",
+          "check": "Change a filter mid-task and state exactly which items the action will apply to in each version."
+        },
+        {
+          "id": "kubai-wiki-layout",
+          "basis": "companion",
+          "tip": "008-wiki-layout",
+          "example": "文档站想要一个兼顾手机和桌面的 wiki 布局",
+          "cues": [
+            "wiki 布局",
+            "帮助中心布局",
+            "wiki layout"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/008-wiki-layout.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/008-wiki-layout/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Scroll a long article on desktop and on a phone. The contents stay reachable, the current chapter is marked, and the end of the page leads somewhere."
+        }
+      ]
+    },
+    "decode": {
+      "keywords": [
+        "decode this reference",
+        "why does this screen work",
+        "reverse engineer this design",
+        "反推",
+        "拆解参考"
+      ],
+      "example": "decode this reference screenshot, why does this screen work",
+      "practices": [
+        {
+          "id": "reference-decode",
+          "basis": "local",
+          "example": "这张参考图为什么看着舒服，帮我反推出来",
+          "cues": [
+            "反推",
+            "拆解参考",
+            [
+              "参考图",
+              "为什么"
+            ],
+            "decode this reference",
+            [
+              "reference",
+              "why",
+              "works"
+            ]
+          ],
+          "action": "Blur the reference and list its first three reads. Name the task they serve and restate grouping, levels and the single accent in the project's own tokens.",
+          "check": "Drop each emphasised element one level and say what breaks. Carry over no sizes or colours."
+        }
+      ]
+    },
+    "walk": {
+      "keywords": [
+        "walk the task",
+        "task walkthrough",
+        "walk each task",
+        "任务走查",
+        "走一遍任务"
+      ],
+      "example": "walk the task on this page: invite, bulk role change and retry",
+      "practices": [
+        {
+          "id": "task-walk",
+          "basis": "local",
+          "example": "把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人",
+          "cues": [
+            "任务走查",
+            "走一遍任务",
+            [
+              "改错",
+              "对象"
+            ],
+            "task walkthrough",
+            [
+              "wrong",
+              "member",
+              "changed"
+            ]
+          ],
+          "action": "Drive the task with real input and assert the visible result: who was affected, how many, and that a retry sends only what failed.",
+          "check": "Re-run after a filter change and after a failure. Confirm scope matches its label and the needed control is reachable."
+        }
+      ]
+    },
+    "reflow": {
+      "keywords": [
+        "table on mobile",
+        "table on a phone",
+        "reflow this table",
+        "wide table",
+        "表格适配手机",
+        "复杂表单适配",
+        "表格转手机"
+      ],
+      "example": "this wide table has to work on a phone, reflow this table",
+      "practices": [
+        {
+          "id": "table-reflow",
+          "basis": "local",
+          "example": "这个十列的表格在手机上怎么排，列太多放不下",
+          "cues": [
+            "表格适配手机",
+            "表格转手机",
+            [
+              "表格",
+              "手机",
+              "放不下"
+            ],
+            [
+              "列太多",
+              "手机"
+            ],
+            "table on mobile",
+            [
+              "wide table",
+              "phone"
+            ]
+          ],
+          "action": "Keep the columns people compare across rows and scroll them inside the table's own region. Turn rows handled one at a time into cards that keep every label.",
+          "check": "Reach the last column by keyboard and by touch. Confirm sort, filter, the selection count and row actions survive at 390."
+        }
+      ]
+    },
+    "tune": {
+      "keywords": [
+        "fine tune this screen",
+        "tune the hierarchy",
+        "nudge until it reads",
+        "自动微调",
+        "层级微调",
+        "微调层级"
+      ],
+      "example": "fine tune this screen, the hierarchy is close but not right",
+      "practices": [
+        {
+          "id": "local-tune",
+          "basis": "local",
+          "example": "这个页面层级差一点，帮我自动微调，没必要改就别动",
+          "cues": [
+            "自动微调",
+            "层级微调",
+            "微调层级",
+            [
+              "差一点",
+              "微调"
+            ],
+            "fine tune this screen",
+            [
+              "tune",
+              "hierarchy"
+            ]
+          ],
+          "action": "Name one observation against the task. Try one cause in a copy with existing tokens, and compare under the same data, state and width.",
+          "check": "Keep it only if the observation is gone and every state sharing the element holds at both widths. Otherwise discard it and say the screen stands."
         }
       ]
     }
