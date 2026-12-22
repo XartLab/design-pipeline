@@ -26,20 +26,6 @@ notice, and integrity test.
 The bundled source is authoritative for the detailed rules. This document wires it into the
 pipeline; it does not paraphrase or weaken individual checks.
 
-## Workbench Skills
-
-The snapshot also holds the suite's user-invoked workbenches. They are methods, not extra gates;
-the pipeline commands below carry them, and none of their scripts is run.
-
-| Skill | Bundled source | Command and what it takes |
-| --- | --- | --- |
-| Stress one component | `upstream/skills/break/` | `/break`: the scenario axes in `scenarios.md`, kept only where the component's cue matches, dropped axes named. |
-| Product states | `upstream/skills/state-machine/UPSTREAM-SKILL.md` | `/components`: states from the code's own branches, fed at its data seam; unreachable design states listed as missing. |
-| Variants | `upstream/skills/variant/UPSTREAM-SKILL.md` | `/prototype`: one primary axis per round, every version over the same `better-interface` floor. |
-| Every width | `upstream/skills/viewport-audit/UPSTREAM-SKILL.md` | `/measure`: breakpoints ±1px and layout-change widths, Broken versus Awkward, repair by constraint only. |
-| Change review | `upstream/skills/interface-review/` | `/review` on a diff (see step 4 below). |
-| Build from a design file, explain a built page, unattended runs, session mining | `build-design`, `explain-interface`, `afk`, `upskill` | Not routed: the pipeline's own build route, reference analysis and the owner's factory cover them. |
-
 ## Operating Protocol
 
 1. For product UI, flows, design-system work, reviews, or user-visible UI changes, start with
@@ -76,6 +62,24 @@ the pipeline commands below carry them, and none of their scripts is run.
   tasks; preserve semantic HTML, keyboard behavior, motion preferences, and established tokens.
 - **Stage 6 — Gate Review:** run the selected domain checks against the actual UI. For changed UI,
   include `interface-review` scope and status classification in the final QA evidence.
+
+## Commands For Each Bundled Skill
+
+`commands/commands.json` accounts for every skill in this snapshot: each is the counterpart of one
+command, whose steps name the bundled original, or has a recorded reason in `parity.elsewhere`.
+`tests/commands.test.cjs` fails when upstream adds a skill that the list does not name.
+
+| Bundled skill | Command |
+| --- | --- |
+| `better-typography`, `better-colors`, `better-writing`, `better-motion` | `type`, `color`, `copy`, `motion` |
+| `better-ui`, `better-accessibility`, `better-interface` | `surfaces`, `touch`, `review` |
+| `break`, `variant` | `break`, `prototype` |
+| `state-machine`, `viewport-audit`, `better-layout` | `states`, `viewports`, `layout` |
+| `interface-review`, `build-design`, `explain-interface` | `review-change`, `from-design`, `explain` |
+| `afk`, `upskill` | None. They describe unattended and cross-session work of the host agent, not a design step. |
+
+`viewports` saves its screenshots under the project's ignored `.design-pipeline/` directory
+instead of the desktop the original names.
 
 ## Maintaining The Snapshot
 

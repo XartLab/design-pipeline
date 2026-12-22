@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor` and `audit.even-inset` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match`, `audit.keyboard-walk`, `audit.accessible-name`, `audit.role-match` and `audit.state-announced`; and the web font bytes of `verify shift` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -358,11 +358,11 @@ Class: Measured.
 
 ## Scales (`tools/scale-model/scale-model.cjs`)
 
-Six pure functions, written from their formulas. Each returns its neutral value (`[]`, the zero
+Nine pure functions, written from their formulas. Each returns its neutral value (`[]`, the zero
 fluid size, or `null` / `{ on: false, nearest: null, deviation: null }` for `snap` / `onScale`) for
 input outside its domain and never throws. Choosing the ratio or the grid for a product is the
 owner's decision and stays "not decided" here: `references/scales.json` lists named presets
-(`grid-4`, `grid-8`, `major-third`, `perfect-fourth`, `duration-3`) that a caller may pass to the
+(`grid-4`, `grid-8`, `major-third`, `perfect-fourth`, `duration-3`, and the tracking curves `inter-dynmetrics` and `cjk-no-tighten`) that a caller may pass to the
 function each names, and no function and no audit applies one unless it is named.
 
 | Function | Input | Answer |
@@ -373,9 +373,13 @@ function each names, and no function and no audit applies one unless it is named
 | `durationScale({ base, ratio, steps, floor, ceiling })` | `base > 0`, `ratio > 1`, whole `steps` (1 to 64), `0 <= floor <= ceiling` (defaults 0 and none) | `base * ratio^n` for n from 0 to `steps - 1`, whole ms, held to `[floor, ceiling]`, ascending and without repeats |
 | `snap(value, scale)` | finite value, non-empty list of finite numbers in any order | the nearest step; the lower step on a tie |
 | `onScale(value, scale, tolerance)` | as `snap`; `tolerance` 0 or more (default 0) | `{ on, nearest, deviation }`: on when `deviation = abs(value - nearest)` is within the tolerance |
+| `tracking(size, { a, b, c, floor })` | `size > 0` px, `b >= 0`, `c < 0`, optional `floor` (em) | letter-spacing in em, `max(floor, a + b * e^(c * size))` to four decimals: never rises as the size grows (the form of rsms's Inter Dynamic Metrics; the numbers are the family's) |
+| `leading(size, { body, display })` | `size > 0`; `body` and `display` as `{ size, ratio }`, `display.size > body.size`, `display.ratio <= body.ratio` | unitless line-height to three decimals: the body ratio up to the body size, the display ratio from the display size, linear between, so it never rises |
+| `elevation({ levels, base, ratio, angle, blurRatio, keyAlpha, ambientAlpha })` | whole `levels` 1 to 12, `base > 0` px, `ratio >= 1` (default 1.5), `angle` degrees (0 right, 90 down; default 90), `blurRatio > 0` (default 2), alphas 0 to 1 (defaults 0.12, 0.08) | one entry per level: height `base * ratio^(n-1)`, a key shadow offset by the height along the angle with blur `blurRatio * height`, an ambient one at half the offset with twice the blur, and the `css` of both; every level falls the same way and none is shallower than the one below |
 
 Class: Property (fast-check properties, plus mutants a property must reject, including a snap that
-rounds up on ties; `tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
+rounds up on ties, a tracking curve that rises and a light that turns with the level;
+`tests/scale-model.test.cjs`). Whether the chosen scale looks right is Visual.
 A scale for a radius is stepped from its outer corner with `nestedRadius` of `room-model`; the scale
 functions do not know about nesting.
 
@@ -395,6 +399,22 @@ measured the check is `not-applicable`; without `declare.scales` it reports `not
 not choose the scale and does not judge whether the scale suits the product.
 
 Fix: use the nearest step, or add the step to the scale and to the tokens together.
+Class: Measured.
+
+## `audit.type-curve`
+
+The measured counterpart of `tracking` and `leading`. Declare `declare.typeCurve` as
+`[{ "selector": "h1, h2, p", "tracking": { "a": -0.0223, "b": 0.185, "c": -0.1745 }, "leading": { "body": { "size": 16, "ratio": 1.5 }, "display": { "size": 64, "ratio": 1.1 } } }]`
+with one or both curves; a curve scale-model cannot compute is rejected before the browser starts.
+For each visible match the audit reads the computed `font-size`, `letter-spacing` (as em of that size;
+`normal` is 0) and `line-height` (as a ratio of that size), and fails a value further from the curve than
+`trackingTolerance` (default 0.005 em) or `leadingTolerance` (default 0.02). `line-height: normal` is
+decided by the font and is `indeterminate`. The page repeats the two formulas because it cannot
+require the module; a browser test sets text from scale-model and expects it to pass. A selector that
+matches nothing fails; without the declaration the check reports `not-declared`. Choosing the curve
+stays the owner's; whether the text reads well stays Visual.
+
+Fix: set `letter-spacing` and `line-height` from the curve at that size, in em and as a ratio.
 Class: Measured.
 
 ## Page style checks
@@ -471,6 +491,141 @@ aligns the items' rendered text instead of their boxes (H-22: a breadcrumb's hov
 with a negative margin keeps its text on the heading's edge).
 
 Class: Measured (Component Conformance). Whether the result looks right is Visual.
+
+## `audit.skeleton-match`
+
+The measured counterpart of `reserve` for loading states. Declare `declare.skeletons` in an audit
+probe as `[{ "selector": ".card", "loading": { "classes": ["is-loading"] } }]`; `loading` sets
+`attributes` (string values) and toggles `classes` exactly as a `declare.stateRooms` state does (one
+shared function applies them), and must set something. `loaded` takes the same keys and is optional:
+declare it when the page rests in its loading state, and the audit puts the element in `loaded` first.
+For each matched visible element the audit renders the loaded state and then the loading state
+(transitions off, forced reflow, after `document.fonts.ready`), reads the border box in each, and
+restores the page. It fails when the loading height differs from the loaded height by more than
+`max(4 px, 5% of the loaded height)`, or when the top or left edge moves by more than 1 px; the
+finding names both boxes. An element whose computed `transform` is not `none` is indeterminate. A
+selector that matches nothing fails. It compares the box of the element itself, not the layout of
+its children, and it does not judge how the skeleton looks. Layout Shift (CLS) sees the jump only
+when the data arrives, and only on a load that waits for it.
+
+Fix: give the skeleton the loaded content's box: the same height (`min-height`, `aspect-ratio` or the
+same number of lines) and the same position, so nothing moves when the data arrives.
+Class: Measured.
+
+## `audit.keyboard-walk`
+
+Declare `declare.keyboard` in an audit probe as `{ "within": "main" }` for one region, or `true` for the
+whole page. The audit presses Tab from the top of the document, up to 80 stops, and reads the focused
+element after each press. The elements that must receive focus are the visible ones in scope that
+Tab can reach: `a[href]`, `button`, `input` (not hidden), `select`, `textarea`, `summary` (the first of
+its `details`), `[contenteditable]` and `[tabindex]` of 0 or more, minus disabled, inert and `tabindex="-1"`
+elements, the radios of a group other than its Tab stop (the checked one, or the first when none is,
+chosen across the whole group before the scope applies, so a group whose checked radio lies outside the
+region has no stop inside it), and everything outside an open modal dialog while it is open.
+It reports four things, each with the selector:
+
+- Unreachable: an element in scope that never received focus. A walk that stopped at 80 presses lists
+  what it did not reach as not measured, not as failed.
+- Invisible focus: the focused element's own style does not change (outline, ring, border, background,
+  text colour or decoration) against its resting style. An element under 2px wide or high, or fully
+  transparent, is listed as not measured: its label or a neighbour may draw the indicator. The contrast of
+  the ring is `audit.state-contrast`.
+- Out of order: consecutive stops in scope where the next one sits in an earlier row, or earlier along
+  the inline direction in the same row (later in a right-to-left row). Boxes share a row when they
+  overlap vertically by at least half the shorter one; the inline order has 4 px of slack. Positions are
+  read at rest before the walk, so a scrolling row does not reorder itself. Two columns in DOM order
+  right then left read as one out-of-order pair.
+- Trap: Tab leaves focus on the same element, or cycles among elements without reaching the document or
+  the first stop again. What lies behind a trap is listed as not measured.
+
+The walk ends when focus returns to the document or wraps to the first stop. Focus and scroll are put
+back. A region selector that matches nothing fails. It cannot read elements inside iframes or a closed
+shadow root: Tab moving through an iframe's controls is one stop on the iframe, and the walk goes on past
+it. It does not judge whether the order is the best one: only that it follows the layout.
+
+Fix: use native controls, keep the DOM in reading order (not CSS `order` or positive `tabindex`), and
+give every focusable element a `:focus-visible` indicator.
+Class: Measured.
+
+## `audit.accessible-name`, `audit.role-match`
+
+Declare `declare.a11yTree` in an audit probe as `{ "within": "main" }` for one region, or `true` for the
+whole page. Both checks read what a screen reader gets: Chrome's accessibility tree over the DevTools
+protocol (`Accessibility.getFullAXTree`), with the click listeners of `DOMDebugger.getEventListeners`
+and the DOM facts the tree lacks (own pointer cursor, `tabindex`, ARIA state attributes). Nodes the tree
+ignores (hidden, `aria-hidden`, presentational) are not judged: a screen reader does not reach them.
+
+`audit.accessible-name` fails every node with a control role (button, link, checkbox, radio, switch, tab,
+menuitem, menuitemcheckbox, menuitemradio, textbox, searchbox, combobox, slider, spinbutton, option,
+treeitem) whose computed name is blank. The name is the browser's own (content, `aria-label`,
+`aria-labelledby`, a `<label>`, `alt`, `title`, a placeholder); the check does not judge whether it is a good one.
+
+`audit.role-match` fails three things, each with the role the tree reports:
+
+- A generic or `none` element that is not a native control (and not inside one) with a click listener
+  (`click`, `mousedown`, `mouseup`, `pointerdown`, `pointerup`, or an `onclick` attribute), `tabindex` of
+  0 or more, or its own `cursor: pointer` (not inherited from its parent). A scroll container with
+  `tabindex` (the keyboard scrolls it), an element that holds a real control (a clickable card with a
+  link in it) and an element inside a control pass.
+- An element with a control role (the list above without option and treeitem, which may be managed with
+  `aria-activedescendant`) that is not native, not focusable and not disabled (`disabled`, or
+  `aria-disabled="true"`). A tab with `tabindex="-1"` is focusable and passes. An item inside a
+  container that can take focus (natively or with any `tabindex`) and carries `aria-activedescendant`,
+  even empty while no item is active, passes: the container holds focus for it. The attribute on a
+  container that cannot take focus exempts nothing.
+- `aria-expanded`, `aria-pressed`, `aria-checked` or `aria-selected` on a role that does not support it
+  (`aria-expanded` on a div or a nav, `aria-pressed` on anything but a button), read from the attribute
+  against the role of the node.
+
+A `within` selector that matches nothing fails both. A listener a parent holds for delegation is not
+attributed to the child. Elements inside a shadow root (open or closed) or an iframe are not tagged, so
+neither check judges them. The read tags every element in scope with a temporary `data-dp-a11y`
+attribute and removes every such attribute afterwards; a page that uses that attribute itself is not
+supported (its own values are taken as tags and removed). Otherwise neither check changes the page.
+
+Fix: use the native element, or give the role, the name and the keyboard handling together.
+Class: Measured.
+
+## `audit.state-announced`
+
+Declare `declare.announce` in an audit probe as a list of two kinds of entry:
+
+- `{ "selector": ".menu-button", "states": [{ "name": "closed" }, { "name": "open", "attributes": { "aria-expanded": "true" } }], "expect": { "expanded": true } }`.
+  `states` are those of `declare.stateRooms` (one shared function applies them: the first is the
+  baseline and sets nothing, attributes are set and classes toggled, transitions off, the page put back).
+  The tree is read in every state. `expect` takes `expanded`, `selected`, `busy`, `disabled` (true or
+  false) and `checked`, `pressed` (true, false or `"mixed"`), and applies to the last state. It fails
+  when the element has no node in the tree, exposes no such state (`aria-expanded` on a div), shows
+  another value, or already shows the declared value in the first state (nothing changed).
+- `{ "message": ".toast", "live": true }`, with `selector` and `states` together when something must be
+  done to show the message. The nearest node, the message's own or an ancestor in the tree, that sets a
+  politeness decides: its `aria-live` attribute (read from the DOM, since the tree leaves out a region
+  set to `off`), else the tree's `live` property, else its role (`status` and `log` polite, `alert`
+  assertive, `timer` and `marquee` off). The message must be live: that politeness is not `off`, so
+  `role="status" aria-live="off"`, or an `aria-live="off"` container inside a status, fails. A message
+  with no tree node fails when it is visible (`aria-hidden`) and is indeterminate when it is hidden at
+  the moment it is read.
+
+The check cannot tell that a live region was in the page before the message was inserted (browsers
+often ignore a region inserted together with its text), and says nothing of what a reader says aloud.
+It reads the tree through the driver of `verify interaction`; a bare in-page call is indeterminate.
+
+Fix: set the state on the element that has the role, and put messages in a region that exists first.
+Class: Measured.
+
+## Font bytes in `verify shift`
+
+`verify shift` sums the transferred bytes of the font responses (resource type Font or a font MIME type)
+at each width from the Network events of the load, lists each font file with its bytes, and counts the
+distinct characters the page renders (non-space characters of `document.body.innerText`). A reader reads
+the two together: a 120 KB file for 40 characters is not subset. The cache is off, so the bytes are the
+cost of a first visit. `--max-font-kb <n>` fails a width whose font bytes exceed `n` KB (1024 bytes);
+without it the bytes are reported and never fail. A font drawn by a later script, after the page has
+been still for 2 s, is not counted.
+
+Fix: subset to the characters the page renders (a Latin subset, or `unicode-range` per script), serve
+woff2, and drop the weights and families the page does not use.
+Class: Measured.
 
 ## Path continuity (`stepContinuity`, `endShift`, `retraces`, `easesOut`)
 
@@ -590,3 +745,28 @@ Not decided, so not implemented (and so not defaulted): any theme, density or la
 string; a tolerance other than the 0.5 px room slack; relations across viewports (viewport widening needs
 two passes of the driver and is a later change); a `text-fits` sibling in another parent (declare the
 parent's elements as the selector); and the metrics beyond height, gap and padding.
+
+## Rive scenes (`tools/rive-scene`)
+
+A component drawn by Rive into a canvas has no DOM, so `verify interaction` cannot see it.
+`tools/rive-scene/capture-rive.cjs --probe <probe.json>` reads the numbers from the Rive runtime
+instead and judges them with the existing rules. It loads the project's `@rive-app/canvas-advanced`
+(or `--rive-module <dir>`) in Node, draws nothing, and steps the state machine at `1 / fps` seconds
+from a settled start, so runs are repeatable. The probe shape is in
+`openspec/changes/rive-scene-geometry/design.md`.
+
+| Check | Read from Rive | Judged by |
+| --- | --- | --- |
+| Hit areas | `listensToButtonAt` on a grid of cell centres; 4-connected regions mapped through `computeAlignment(fit, alignment, canvas, artboard bounds)` to CSS px, exact to one cell (`resolutionPx`) | `audit.target-size` and `audit.control-gap` with `minTargetPx` / `minControlGapPx` from `AUDIT_DEFAULTS` (or the probe's `thresholds`), edge distance as in the DOM audit |
+| Reversed transition | each named node's `worldTransform()` per frame, a declared local `box` mapped to CSS px, rotation from the matrix; opacity fixed at 1; reversed once the node that travels furthest is halfway, a turn counted by its arc (`geoStep`) | `interrupt-core.analyze`, as `verify interrupt` |
+| Transition time | the last frame in which a sampled node moved, in ms after the input | `scale-model` `onScale` against `durations` (`{ values }` or a `durationScale` input), tolerance half a frame by default; finding code `audit.scale-adherence` |
+
+Also reported: state machine name and inputs, animation length, fps and loop, and the states
+entered over time. Not readable from Rive 2.60.0, so never claimed: node or shape bounds (declare a
+`box`, or a node is a point), opacity, colour and paint, the list of node names (name them in the
+probe), which listener owns a region (touching listeners merge), hover-only listener areas, and a
+transition's own duration. A reversal that runs on to the end and then jumps back fails as
+`interrupt.ignored` plus `interrupt.snapped-to-start`, as in the DOM, even when the closing
+animation itself jumps (the Rive switch example does this); a momentum carry that returns smoothly
+passes. Class: Measured. Whether the scene looks right stays
+Visual.

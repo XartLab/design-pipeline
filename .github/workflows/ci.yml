@@ -24,6 +24,9 @@ jobs:
       - name: Behavior changes carry an OpenSpec record
         run: node scripts/check-change-record.cjs --base "origin/${{ github.base_ref }}"
 
+      - name: Changelog entries are fragments
+        run: node scripts/changelog.cjs check --base "origin/${{ github.base_ref }}"
+
   windows-path-regressions:
     runs-on: windows-latest
     timeout-minutes: 30

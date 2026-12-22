@@ -59,6 +59,26 @@ const fromCss = (css, width) => {
   return Math.min(Number(high), Math.max(Number(low), Number(intercept) + (Number(slope) * width) / 100));
 };
 
+const curve = fc.record({
+  a: fc.double({ min: -0.05, max: 0.02, noNaN: true }),
+  b: fc.double({ min: 0, max: 0.3, noNaN: true }),
+  c: fc.double({ min: -0.4, max: -0.01, noNaN: true }),
+});
+const typeSize = fc.double({ min: 6, max: 160, noNaN: true });
+const leadingArgs = fc.record({
+  bodySize: fc.integer({ min: 10, max: 24 }),
+  span: fc.integer({ min: 4, max: 120 }),
+  bodyRatio: fc.double({ min: 1.2, max: 2, noNaN: true }),
+  drop: fc.double({ min: 0, max: 0.6, noNaN: true }),
+}).map(({ bodySize, span, bodyRatio, drop }) => ({ body: { size: bodySize, ratio: bodyRatio }, display: { size: bodySize + span, ratio: Math.max(0.8, bodyRatio - drop) } }));
+const elevationArgs = fc.record({
+  levels: fc.integer({ min: 1, max: 8 }),
+  base: fc.double({ min: 0.5, max: 8, noNaN: true }),
+  ratio: fc.double({ min: 1, max: 2, noNaN: true }),
+  angle: fc.integer({ min: 0, max: 359 }),
+  blurRatio: fc.double({ min: 0.5, max: 4, noNaN: true }),
+});
+
 // ---------- properties ----------
 
 const properties = {
@@ -257,6 +277,107 @@ const properties = {
       assertProperty(fc.property(garbage, garbage, garbage, (value, scale, tolerance) => { f(value, scale, tolerance); }));
     },
   },
+  tracking: {
+    "is a + b * e^(c * size) to four decimals"(f) {
+      assertProperty(fc.property(typeSize, curve, (size, args) => near(f(size, args), rounded(args.a + args.b * Math.exp(args.c * size), 4), 1e-9)));
+    },
+    "never rises as the size grows"(f) {
+      assertProperty(fc.property(typeSize, typeSize, curve, (x, y, args) => {
+        const [small, large] = x <= y ? [x, y] : [y, x];
+        assert.ok(f(large, args) <= f(small, args) + 1e-9, `${f(small, args)} at ${small} vs ${f(large, args)} at ${large}`);
+      }));
+    },
+    "never falls below the floor and meets the curve above it"(f) {
+      assertProperty(fc.property(typeSize, curve, fc.double({ min: -0.03, max: 0.03, noNaN: true }), (size, args, floor) => {
+        const value = f(size, { ...args, floor });
+        assert.ok(value >= rounded(floor, 4) - 1e-9, `${value} below ${floor}`);
+        near(value, rounded(Math.max(floor, args.a + args.b * Math.exp(args.c * size)), 4), 1e-9);
+      }));
+    },
+    "returns null for a size or curve outside the domain"(f) {
+      const ok = { a: -0.02, b: 0.18, c: -0.17 };
+      for (const [size, bad] of [[0, {}], [-1, {}], [NaN, {}], [16, { c: 0 }], [16, { c: 0.1 }], [16, { b: -0.1 }], [16, { a: NaN }], [16, { floor: NaN }], [16, { floor: Infinity }], ["16", {}]]) {
+        assert.equal(f(size, { ...ok, ...bad }), null, JSON.stringify([size, bad]));
+      }
+      for (const input of [undefined, null, {}, 3, "x"]) assert.equal(f(16, input), null, String(input));
+      assertProperty(fc.property(garbage, garbage, (size, input) => { f(size, input); }));
+    },
+  },
+  leading: {
+    "is the body ratio at or below the body size and the display ratio at or above the display size"(f) {
+      assertProperty(fc.property(leadingArgs, fc.integer({ min: 0, max: 40 }), (args, past) => {
+        near(f(Math.max(1, args.body.size - past), args), rounded(args.body.ratio, 3), 1e-9, "body");
+        near(f(args.display.size + past, args), rounded(args.display.ratio, 3), 1e-9, "display");
+      }));
+    },
+    "is linear in size between the two points"(f) {
+      assertProperty(fc.property(leadingArgs, fc.double({ min: 0, max: 1, noNaN: true }), (args, t) => {
+        const size = args.body.size + t * (args.display.size - args.body.size);
+        near(f(size, args), rounded(args.body.ratio + t * (args.display.ratio - args.body.ratio), 3), 1e-9);
+      }));
+    },
+    "never rises as the size grows"(f) {
+      assertProperty(fc.property(leadingArgs, typeSize, typeSize, (args, x, y) => {
+        const [small, large] = x <= y ? [x, y] : [y, x];
+        assert.ok(f(large, args) <= f(small, args) + 1e-9);
+      }));
+    },
+    "returns null when the display is not larger and tighter than the body"(f) {
+      const body = { size: 16, ratio: 1.5 };
+      for (const display of [{ size: 16, ratio: 1.1 }, { size: 12, ratio: 1.1 }, { size: 64, ratio: 1.6 }, { size: 64, ratio: 0 }, { size: NaN, ratio: 1.1 }, null]) {
+        assert.equal(f(32, { body, display }), null, JSON.stringify(display));
+      }
+      assert.equal(f(0, { body, display: { size: 64, ratio: 1.1 } }), null);
+      for (const input of [undefined, null, {}, 3]) assert.equal(f(16, input), null, String(input));
+      assertProperty(fc.property(garbage, garbage, (size, input) => { f(size, input); }));
+    },
+  },
+  elevation: {
+    "has one entry per level, numbered from 1"(f) {
+      assertProperty(fc.property(elevationArgs, (args) => assert.deepEqual(f(args).map((step) => step.level), Array.from({ length: args.levels }, (_, i) => i + 1))));
+    },
+    "each height is base * ratio^(n - 1) and never falls as the level rises"(f) {
+      assertProperty(fc.property(elevationArgs, (args) => {
+        const steps = f(args);
+        steps.forEach((step, i) => {
+          near(step.height, rounded(args.base * args.ratio ** i, 2), 1e-9);
+          if (i) assert.ok(step.height >= steps[i - 1].height && step.key.blur >= steps[i - 1].key.blur && step.ambient.blur >= steps[i - 1].ambient.blur);
+        });
+      }));
+    },
+    "every level falls in the one direction of the light"(f) {
+      assertProperty(fc.property(elevationArgs, (args) => {
+        const r = (args.angle * Math.PI) / 180;
+        for (const step of f(args)) {
+          near(step.key.x, rounded(Math.cos(r) * args.base * args.ratio ** (step.level - 1), 2), 1e-9, "key x");
+          near(step.key.y, rounded(Math.sin(r) * args.base * args.ratio ** (step.level - 1), 2), 1e-9, "key y");
+          near(step.ambient.x, rounded((Math.cos(r) * args.base * args.ratio ** (step.level - 1)) / 2, 2), 1e-9, "ambient x");
+        }
+      }));
+    },
+    "the key blur is blurRatio * height and the ambient blur twice it"(f) {
+      assertProperty(fc.property(elevationArgs, (args) => {
+        for (const step of f(args)) {
+          const height = args.base * args.ratio ** (step.level - 1);
+          near(step.key.blur, rounded(args.blurRatio * height, 2), 1e-9);
+          near(step.ambient.blur, rounded(2 * args.blurRatio * height, 2), 1e-9);
+        }
+      }));
+    },
+    "the css writes the key then the ambient layer with their values"(f) {
+      assertProperty(fc.property(elevationArgs, (args) => {
+        for (const step of f(args)) assert.equal(step.css, [step.key, step.ambient].map((l) => `${l.x}px ${l.y}px ${l.blur}px rgb(0 0 0 / ${l.alpha})`).join(", "));
+      }));
+    },
+    "returns [] for levels, heights or alphas outside the domain"(f) {
+      const ok = { levels: 3, base: 2 };
+      for (const bad of [{ levels: 0 }, { levels: 13 }, { levels: 1.5 }, { base: 0 }, { base: -1 }, { ratio: 0.9 }, { ratio: NaN }, { angle: NaN }, { blurRatio: 0 }, { keyAlpha: 1.2 }, { ambientAlpha: -0.1 }, { levels: 12, base: 1e300, ratio: 10 }]) {
+        assert.deepEqual(f({ ...ok, ...bad }), [], JSON.stringify(bad));
+      }
+      for (const input of [undefined, null, {}, 3, "x"]) assert.deepEqual(f(input), [], String(input));
+      assertProperty(fc.property(garbage, (input) => { f(input); }));
+    },
+  },
 };
 
 // ---------- mutants ----------
@@ -341,6 +462,32 @@ const mutants = {
     "domain: a negative tolerance is accepted": (value, scale, tolerance) => (Number.isFinite(tolerance) && tolerance < 0 && real.snap(value, scale) !== null ? { on: false, nearest: real.snap(value, scale), deviation: Math.abs(value - real.snap(value, scale)) } : real.onScale(value, scale, tolerance)),
     "domain: an empty scale is on": (value, scale, tolerance) => (Array.isArray(scale) && !scale.length ? { on: true, nearest: value, deviation: 0 } : real.onScale(value, scale, tolerance)),
   },
+  tracking: {
+    "the curve rises": (size, args) => { const v = real.tracking(size, args); return v === null ? v : real.tracking(Math.max(1e-3, 200 - size), args); },
+    "the floor is ignored": (size, args) => real.tracking(size, args && typeof args === "object" ? { ...args, floor: undefined } : args),
+    "the floor is a ceiling": (size, args) => { const v = real.tracking(size, args && typeof args === "object" ? { ...args, floor: undefined } : args); return v === null || !(args && Number.isFinite(args.floor)) ? real.tracking(size, args) : Math.min(v, args.floor); },
+    "two decimals": (size, args) => { const v = real.tracking(size, args); return v === null ? v : Math.round(v * 100) / 100; },
+    "domain: a rising curve is accepted": (size, args) => (args && args.c >= 0 && size > 0 && Number.isFinite(args.a) && args.b >= 0 ? args.a + args.b * Math.exp(args.c * size) : real.tracking(size, args)),
+    "domain: a size of zero is accepted": (size, args) => (size === 0 && args && Number.isFinite(args.a) && args.b >= 0 && args.c < 0 ? args.a + args.b : real.tracking(size, args)),
+  },
+  leading: {
+    "no hold below the body size": (size, args) => { const v = real.leading(size, args); if (v === null || size >= args.body.size) return v; const t = (size - args.body.size) / (args.display.size - args.body.size); return rounded(args.body.ratio + t * (args.display.ratio - args.body.ratio), 3); },
+    "no hold above the display size": (size, args) => { const v = real.leading(size, args); if (v === null || size <= args.display.size) return v; const t = (size - args.body.size) / (args.display.size - args.body.size); return rounded(args.body.ratio + t * (args.display.ratio - args.body.ratio), 3); },
+    "the curve is mirrored": (size, args) => { const v = real.leading(size, args); return v === null ? v : rounded(args.body.ratio + args.display.ratio - v, 3); },
+    "the answer is in px": (size, args) => { const v = real.leading(size, args); return v === null ? v : rounded(v * size, 3); },
+    "domain: a looser display is accepted": (size, args) => (args && args.body && args.display && args.display.ratio > args.body.ratio && args.display.size > args.body.size && size > 0 ? args.body.ratio : real.leading(size, args)),
+    "domain: an equal size is accepted": (size, args) => (args && args.body && args.display && args.display.size === args.body.size && size > 0 && args.body.ratio > 0 ? args.body.ratio : real.leading(size, args)),
+  },
+  elevation: {
+    "one level too few": (args) => real.elevation(args).slice(0, -1),
+    "the direction turns with the level": (args) => real.elevation(args).map((step) => (step.level > 1 ? { ...step, key: { ...step.key, x: step.key.x + step.level } } : step)),
+    "the blur stays at the first level's": (args) => { const steps = real.elevation(args); return steps.map((step) => ({ ...step, key: { ...step.key, blur: steps[0].key.blur } })); },
+    "the ambient blur equals the key blur": (args) => real.elevation(args).map((step) => ({ ...step, ambient: { ...step.ambient, blur: step.key.blur } })),
+    "the levels run from high to low": (args) => { const steps = real.elevation(args); return steps.map((step, i) => ({ ...steps[steps.length - 1 - i], level: step.level })); },
+    "the css drops the ambient layer": (args) => real.elevation(args).map((step) => ({ ...step, css: step.css.split(", ")[0] })),
+    "domain: a falling ratio is accepted": (args) => (args && typeof args === "object" && args.ratio > 0 && args.ratio < 1 && Number.isInteger(args.levels) && args.levels >= 1 && args.base > 0 ? real.elevation({ ...args, ratio: 1 / args.ratio }) : real.elevation(args)),
+    "domain: zero levels gives a level": (args) => (args && args.levels === 0 && args.base > 0 ? real.elevation({ ...args, levels: 1 }) : real.elevation(args)),
+  },
 };
 
 // ---------- tests ----------
@@ -368,8 +515,8 @@ for (const [name, versions] of Object.entries(mutants)) {
   });
 }
 
-test("the module exports the six functions and nothing else", () => {
-  assert.deepEqual(Object.keys(real).sort(), ["durationScale", "fluidScale", "gridScale", "modularScale", "onScale", "snap"]);
+test("the module exports the nine functions and nothing else", () => {
+  assert.deepEqual(Object.keys(real).sort(), ["durationScale", "elevation", "fluidScale", "gridScale", "leading", "modularScale", "onScale", "snap", "tracking"]);
 });
 
 test("a mutant listing and a property list exist for every function", () => {
@@ -394,7 +541,7 @@ test("the module reads no file and requires nothing: presets are options the cal
   const code = source.replace(/^\s*\/\/.*$/gm, "");
   assert.equal(/require\(|scales\.json|readFile/.test(code), false);
   for (const name of Object.keys(real)) for (const input of [undefined, {}]) {
-    const result = name === "snap" || name === "onScale" ? real[name](4, undefined) : real[name](input);
+    const result = ["snap", "onScale", "tracking", "leading"].includes(name) ? real[name](4, undefined) : real[name](input);
     assert.ok(result === null || (Array.isArray(result) && !result.length) || result.css === "" || result.nearest === null, `${name} applies nothing when nothing is named`);
   }
 });
@@ -402,15 +549,32 @@ test("the module reads no file and requires nothing: presets are options the cal
 test("every preset in references/scales.json builds a usable scale with the function it names", () => {
   const file = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/scales.json"), "utf8"));
   assert.deepEqual(Object.keys(file).sort(), ["note", "presets"], "no schema id, no default key");
-  assert.deepEqual(Object.keys(file.presets).sort(), ["duration-3", "grid-4", "grid-8", "major-third", "perfect-fourth"]);
+  assert.deepEqual(Object.keys(file.presets).sort(), ["cjk-no-tighten", "duration-3", "grid-4", "grid-8", "inter-dynmetrics", "major-third", "perfect-fourth"]);
   for (const [name, preset] of Object.entries(file.presets)) {
     assert.deepEqual(Object.keys(preset).sort(), ["arguments", "function", "valuesIn"], name);
+    if (preset.function === "tracking") {
+      const sizes = [12, 16, 24, 48, 96].map((size) => real.tracking(size, preset.arguments));
+      assert.ok(sizes.every(Number.isFinite) && sizes.every((value, i) => !i || value <= sizes[i - 1]), `${name}: ${JSON.stringify(sizes)}`);
+      continue;
+    }
     assert.ok(["gridScale", "modularScale", "durationScale"].includes(preset.function), name);
     const scale = real[preset.function](preset.arguments);
     assert.ok(scale.length >= 3 && strictlyAscending(scale), `${name}: ${JSON.stringify(scale)}`);
   }
   assert.deepEqual(real.gridScale(file.presets["grid-4"].arguments).slice(0, 4), [4, 8, 12, 16]);
   assert.deepEqual(real.durationScale(file.presets["duration-3"].arguments), [100, 200, 400]);
+  assert.equal(real.tracking(16, file.presets["inter-dynmetrics"].arguments), -0.011, "Inter at 16 px");
+  assert.equal(real.tracking(16, file.presets["cjk-no-tighten"].arguments), 0, "CJK never tightens");
+});
+
+test("the audit's type-curve validation accepts exactly the curves tracking and leading compute", () => {
+  const { trackingCurveValid, leadingCurveValid } = require("../skill/scripts/interaction-audit.cjs");
+  assertProperty(fc.property(fc.record({ a: fc.double(), b: fc.double(), c: fc.double(), floor: fc.option(fc.double(), { nil: undefined }) }), (curve) => {
+    assert.equal(trackingCurveValid(curve), real.tracking(16, curve) !== null || (Number.isFinite(curve.a) && curve.b >= 0 && curve.c < 0 && Number.isFinite(curve.b) && Number.isFinite(curve.c) && curve.floor !== Infinity && !Number.isNaN(curve.floor)), JSON.stringify(curve));
+  }));
+  assertProperty(fc.property(fc.record({ body: fc.record({ size: fc.double({ min: -10, max: 100 }), ratio: fc.double({ min: -1, max: 3 }) }), display: fc.record({ size: fc.double({ min: -10, max: 100 }), ratio: fc.double({ min: -1, max: 3 }) }) }), (curve) => {
+    assert.equal(leadingCurveValid(curve), real.leading(16, curve) !== null, JSON.stringify(curve));
+  }));
 });
 
 test.after(() => {
