@@ -3249,6 +3249,24 @@ test("keyboard walk: a long page stops at 80 presses and lists what it did not r
   assert.match(check.notMeasured[0].actual, /^not reached in 80 Tab presses/);
 });
 
+test("keyboard walk: Tab moving through the controls of an iframe is one stop on it, and a radio group's stop is chosen across the group before the scope applies", { skip: tools.skip }, async (t) => {
+  const code = "audit.keyboard-walk";
+  const framed = await measure(t, "keyboard-iframe", [keyboardProbe("iframe", true)], { html: keyboardPage("", `
+    <a href="#first" id="first">First</a>
+    <iframe title="Frame" srcdoc="<button>One</button><button>Two</button><button>Three</button>"></iframe>
+    <button type="button" id="after">After</button>`) });
+  assert.deepEqual(findingsOf(framed, code), [], JSON.stringify(findingsOf(framed, code)));
+  const frameCheck = framed.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.deepEqual([frameCheck.status, frameCheck.checked, frameCheck.notMeasured], ["passed", 2, undefined], "the controls after the iframe are reached and judged");
+
+  const radios = await measure(t, "keyboard-radio-scope", [keyboardProbe("radio-scope", { within: "#part" })], { html: keyboardPage("", `
+    <form><input type="radio" name="r" aria-label="Outside" checked>
+    <div id="part"><input type="radio" name="r" aria-label="In one"><input type="radio" name="r" aria-label="In two"><button type="button" id="act">Act</button></div></form>`) });
+  assert.deepEqual(findingsOf(radios, code), [], JSON.stringify(findingsOf(radios, code)));
+  const radioCheck = radios.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.deepEqual([radioCheck.status, radioCheck.checked], ["passed", 1], "Tab stops on the checked radio outside the region and skips its unchecked members inside it");
+});
+
 const a11yProbe = (id, declare) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] }, declare });
 const treeCheck = (result, code) => result.probes[0].coverage[0].checks.find((check) => check.code === code);
 

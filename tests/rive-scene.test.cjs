@@ -75,6 +75,28 @@ test("checkInterrupt hands interrupt-core the reversed run, and spots a one-way 
   assert.equal(oneWay.status, "one-way");
 });
 
+test("a node that turns in place leads the reversal and is reversed halfway through its turn", () => {
+  const view = { xx: 1, xy: 0, yx: 0, yy: 1, tx: 0, ty: 0 };
+  const box = [-10, -10, 10, 10];
+  const turn = (deg) => { const r = (deg * Math.PI) / 180; return core.nodeSample({ xx: Math.cos(r), xy: Math.sin(r), yx: -Math.sin(r), yy: Math.cos(r), tx: 100, ty: 100 }, view, box); };
+  const slide = (x) => core.nodeSample({ xx: 1, xy: 0, yx: 0, yy: 1, tx: x, ty: 0 }, view, box);
+  const reversedAtDeg = (forward) => { const reverse = core.halfway(forward); return forward.findIndex((_, k) => reverse(forward.slice(0, k + 1))) * 10; };
+  const spin = Array.from({ length: 19 }, (_, k) => [turn(k * 10)]);
+  const round = (s) => [s.x, s.y, s.w, s.h].map((v) => Math.round(v * 1e6) / 1e6);
+  assert.deepEqual(round(spin.at(-1)[0]), round(spin[0][0]), "a square's box is the same at 0 and 180 degrees");
+  const alone = reversedAtDeg(spin);
+  assert.ok(alone >= 60 && alone <= 120, `reversed at ${alone} of 180 degrees`);
+  // A second node slides 4px in the first frames: the 180 degree turn travels further, so it leads.
+  const withSlide = reversedAtDeg(Array.from({ length: 19 }, (_, k) => [turn(k * 10), slide(Math.min(k, 4))]));
+  assert.ok(withSlide >= 60 && withSlide <= 120, `reversed at ${withSlide} of 180 degrees`);
+});
+
+test("a probe's fps and targets.step must be positive numbers", async () => {
+  const canvas = { width: 600, height: 500 };
+  for (const fps of [0, -30, "60", null]) await assert.rejects(run({ file: "switch_event_example.riv", canvas, targets: false, fps }), /probe\.fps must be a positive number/, `fps ${JSON.stringify(fps)}`);
+  for (const step of [0, -1, "1", null]) await assert.rejects(run({ file: "switch_event_example.riv", canvas, targets: { step } }), /probe\.targets\.step must be a positive number/, `step ${JSON.stringify(step)}`);
+});
+
 test("rating scene: five star hit areas, sized and spaced in canvas px through the layout", live, async () => {
   const at = async (width) => run({ file: "rating_animation.riv", canvas: { width, height: width } });
   const big = await at(250);

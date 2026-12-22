@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行情</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Inter"; src: url("Inter-var.woff") format("woff"); font-weight: 100 900; }
+html { background: #fff; color: #18181b; font: 16px/1.5 Inter, sans-serif; }
+body { margin: 0; padding: 24px; }
+table { border-collapse: collapse; } td, th { padding: 6px 12px; text-align: right; } th { font-weight: 600; color: #52525b; }
+</style>
+</head>
+<body>
+<table>
+<thead><tr><th>代码</th><th>价格</th><th>涨跌</th></tr></thead>
+<tbody>
+<tr><td>600519</td><td class="price">1711.10</td><td class="price">+1.11</td></tr>
+<tr><td>000001</td><td class="price">11.17</td><td class="price">-0.71</td></tr>
+<tr><td>300750</td><td class="price">181.11</td><td class="price">+7.18</td></tr>
+</tbody>
+</table>
+<script>
+const cells = document.querySelectorAll("td.price");
+setInterval(() => { for (const c of cells) { const v = parseFloat(c.textContent); c.textContent = (v + (Math.random() - 0.5) * 0.2).toFixed(2); } }, 800);
+</script>
+</body>
+</html>

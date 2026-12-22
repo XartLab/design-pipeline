@@ -177,6 +177,16 @@ merged dark surfaces it lists. A challenge or block page (`REFERENCE_BLOCKED`), 
 (`REFERENCE_HTTP_STATUS`) or a page that renders nothing (`REFERENCE_EMPTY`) exits 1; use a
 screenshot as an image reference instead.
 
+To check a render against a still reference with numbers, run `reference refine --image <reference> --render <screenshot>`.
+It is a stop check beside `refine-taste` ([ibelick-skills.md](ibelick-skills.md)), which steers the
+versions; it edits nothing. Each run is one recorded round in `.design-pipeline/refine/<slug>/rounds.json`:
+the deltas outside tolerance (ground lightness and chroma, accent and neutral share, hue spread,
+visual-weight offset, symmetry, whitespace, and each reference colour with 5% or more of the picture
+against the nearest render colour), each with its measured values and what to change. It stops as
+`converged`, `stalled` (two rounds without improvement) or `round-limit` (`--max-rounds`, default 8);
+a changed reference file marks earlier rounds stale and restarts the count. The tolerances are starting
+values, and `converged` means within tolerance of the measured reference, never visual acceptance.
+
 For a local video run `reference analyze-video --path <contained-video> --output <new-dir>`.
 Inspect ordered timed windows, record named target/property/state observations and uncertainties,
 and bind `videoAnalysis` in the existing reference carrier. A note alone does not finish temporal

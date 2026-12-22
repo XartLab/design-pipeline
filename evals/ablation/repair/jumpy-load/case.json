@@ -1,0 +1,12 @@
+{
+  "command": "perf",
+  "targets": [
+    "shift.cls"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "shift": {
+    "maxCls": 0.001
+  }
+}

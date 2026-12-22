@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Inter"; src: url("Inter-var.woff") format("woff"); font-weight: 100 900; }
+html { background: #fff; color: #18181b; font: 16px/1.5 Inter, sans-serif; }
+body { margin: 0; padding: 24px; }
+.notice { padding: 12px 16px; background: #fef3c7; border-radius: 8px; margin-bottom: 16px; } h1 { font-size: 28px; margin: 0 0 12px; } .slot { }
+</style>
+</head>
+<body>
+<div class="slot" id="slot"></div>
+<h1>今日策略</h1>
+<p>三条策略在运行，一条暂停。</p>
+<p><a href="#detail">查看详情</a></p>
+<script>setTimeout(() => { const n = document.createElement("div"); n.className = "notice"; n.textContent = "系统将于今晚 23:00 维护"; document.getElementById("slot").append(n); }, 800);</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members · Studio workspace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="members.css">
+  <script src="members.js" defer></script>
+</head>
+<body>
+  <header class="masthead"><div class="shell">Studio workspace <span> / Settings</span></div></header>
+  <main id="access" class="shell">
+    <h1>Members</h1>
+    <p>Manage workspace access and outstanding invitations.</p>
+    <section class="panel" aria-labelledby="invite-title">
+      <h2 id="invite-title">Invite a member</h2>
+      <form id="invite" class="toolbar">
+        <label class="email-field">Email address<input id="email" type="email" required placeholder="name@example.com"></label>
+        <label>Role<select id="invite-role"><option>Viewer</option><option>Editor</option></select></label>
+        <button id="send" data-primary type="submit">Invite</button>
+        <button id="clear-invite" type="reset">Clear</button>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="directory-title">
+      <div class="toolbar directory-header">
+        <h2 id="directory-title">Directory</h2>
+        <button id="pending-only" type="button" aria-pressed="false">Pending only<span aria-hidden="true" hidden> ✓</span></button>
+      </div>
+      <table>
+        <colgroup><col class="selection-column"><col><col class="role-column"><col class="status-column"></colgroup>
+        <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Status</th></tr></thead>
+        <tbody id="members"></tbody>
+      </table>
+      <div id="bulk" class="toolbar" hidden>
+        <p><span id="selection">0 selected</span> · Target role <span id="target-role">Editor</span></p>
+        <label>New role<select id="bulk-role"><option>Editor</option><option>Viewer</option></select></label>
+        <button id="apply" type="button">Apply changes</button>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="activity-title">
+      <h2 id="activity-title">Recent activity</h2>
+      <p id="status" role="status">No changes yet.</p>
+      <button id="retry" type="button" hidden></button>
+      <ol id="activity"></ol>
+    </section>
+  </main>
+</body>
+</html>
