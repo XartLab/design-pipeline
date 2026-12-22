@@ -215,6 +215,12 @@ function loadCommandCatalog(dir = commandsDir) {
   const cues = (items) => Array.isArray(items) && items.every((cue) =>
     phrase(cue) || (Array.isArray(cue) && cue.length >= 2 && cue.every(phrase)));
   const anchor = (value) => typeof value === "string" && /^[a-z0-9]+(?:-+[a-z0-9]+)*$/.test(value);
+  // A companion practice hands over to one whole tip of the installed kubai-design-tips skill.
+  // Its action must name that file, so the tip is read in full and never retold here.
+  function companionTip(item) {
+    return typeof item.tip === "string" && /^(?:\d{3}-[a-z]+(?:-[a-z]+)*|notes\/[a-z]+(?:-[a-z]+)*)$/.test(item.tip)
+      && phrase(item.action) && item.action.includes("kubai-design-tips/" + (item.tip.startsWith("notes/") ? "" : "tips/") + item.tip + ".md`");
+  }
   function validSections(item) {
     if (item.sections === undefined) return true;
     if (item.basis !== "public" || !Array.isArray(item.sections) || !item.sections.length) return false;
@@ -235,7 +241,9 @@ function loadCommandCatalog(dir = commandsDir) {
     if (!Array.isArray(route.practices) || !route.practices.length) invalid(`command route ${name} practices are invalid`);
     for (const item of route.practices) {
       if (!isObject(item) || !phrase(item.id) || !/^[a-z]+(-[a-z]+)*$/.test(item.id) || ids.has(item.id)
-        || !["public", "inferred", "local"].includes(item.basis) || !phrase(item.check)
+        || !["public", "bundled", "inferred", "local", "companion"].includes(item.basis) || !phrase(item.check)
+        || (item.basis === "companion") !== (item.tip !== undefined)
+        || (item.basis === "companion" && !companionTip(item))
         || (item.basis !== "public" && !phrase(item.action)) || !cues(item.cues)
         || (item.local !== undefined && !anchor(item.local))
         || !validSections(item)) {
@@ -376,7 +384,7 @@ function routeCommand(options = {}) {
     ...base,
     status: "ready",
     command: top.name,
-    stage: top.stage,
+    group: top.group,
     kind: top.kind,
     summary: top.summary,
     built: top.status !== "planned",

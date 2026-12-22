@@ -130,6 +130,76 @@ Anti-slop is not a ban on richness. Run both checks:
   (ground or structure change per section) in `references/web-direction.md` complement
   `template-pattern-density`; they are Visual Acceptance guidance, not a gate.
 
+## Multi-model critique
+
+A judged review from one model carries that model's blind spots. Run the same review through at
+least two independent reviewers and merge what they say, so agreement is evidence and a lone finding
+is labelled as one. It runs when the owner or the command asks for a review of judged items; it does
+not replace measured checks, which run first and are reported as measured.
+
+### Reviewers
+
+Use whatever is available, in this order of independence:
+
+1. Different models (for example Claude and GPT or Gemini through their CLIs or APIs).
+2. The same model in fresh subagents that start without your context.
+3. Two fresh subagents of the same model with the order of the inputs swapped.
+
+Each reviewer gets only the review prompt below, the artifact (screenshot, page URL, file or diff),
+the project's `DESIGN.md` and the measured results. Never the producer's reasoning, the other
+reviewers' output, or which build you prefer. Record each reviewer's model and how it was run.
+
+Before you run them, apply the project's taste rules (`taste-rules` section `using-rules-in-a-judged-step`)
+to know what is already decided; do not tell the reviewers, so they stay blind, and drop their findings
+on items a rule decided when you merge, citing the rule.
+
+### Reviewer prompt
+
+```text
+Review this {artifact kind} for {purpose}. You see: {artifact}, the project's DESIGN.md, and these
+measured results: {measured}. Measured values are facts; do not re-judge them.
+
+List every problem a careful designer would raise, one per line, as JSON:
+{"id": "r{n}", "where": "<element, selector or region>", "problem": "<what is wrong, concretely>",
+ "evidence": "<what you saw: value, position, comparison>", "fix": "<the change, with a value>",
+ "severity": "hard|contextual|preference"}
+hard = accessibility, interaction, responsive, motion safety; contextual = needs a product reason;
+preference = advisory. Say "none" for a category with nothing. Do not praise. Do not hedge. If you
+cannot see something, list it under "unseen" instead of guessing.
+```
+
+Fill the braces; keep the rest identical for every reviewer.
+
+### Merge rules
+
+Merge by the element and the problem, not by the wording:
+
+- **Agreed**: two or more reviewers raise the same problem on the same element. Report it once, with
+  every reviewer's id, the most concrete fix, and the highest severity any of them gave.
+- **One reviewer**: only one raises it. Report it labelled `one reviewer (<model>)`. Never drop it for
+  being alone, never promote it to agreed.
+- **Contradiction**: reviewers want opposite changes on the same element (larger vs smaller, add vs
+  remove), or one calls hard what another calls fine. Report both sides side by side, labelled
+  `contradiction`. Do not average, do not pick; this goes to the owner.
+- **Unseen**: anything a reviewer could not see is listed so the owner knows the coverage.
+- A finding that a measured result contradicts is dropped, citing the measurement.
+
+The report keeps four lists in this order: Agreed, Contradictions, One reviewer, Decided by a taste
+rule, plus the reviewers and how they ran. Give each finding a stable id (`c-1`, `c-2` ...).
+
+### Findings become verdicts
+
+When the owner accepts or rejects a finding, record it:
+
+```bash
+designer-pipeline taste verdict --project-root <project> --verdict accept|reject --source critique \
+  --finding c-3 --about "<the finding>" --reason "<the owner's words>" --command review [--component <name>] [--tag ...]
+```
+
+A contradiction the owner settles is the most useful verdict: record it with both sides in `--about`.
+Distilling later (`taste-rules` section `distill`) turns repeated answers into rules, so the next
+critique has fewer items for the owner.
+
 ## Pipeline use
 
 ### Stage 2

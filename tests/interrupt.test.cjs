@@ -69,6 +69,44 @@ test("a reversal that is ignored until the end is reported", () => {
   assert.ok(r.findings.some((f) => f.code === "interrupt.ignored"));
 });
 
+test("running on to the end after the reversal, then jumping back in one frame, fails even when the closing run itself jumps", () => {
+  const p = (x) => ({ x, y: 0, w: 40, h: 40, opacity: 1 });
+  const forward = ramp(0, 151, 24).map(p);
+  const runOn = ramp(forward[11].x, 151, 8).slice(1).map(p);
+  const frames = [...forward.slice(0, 12), ...runOn, p(151), p(0), p(0), p(0)];
+  const exit = [p(151), p(0), p(0)];
+  const times = frames.map((_, i) => i * 16.7);
+  const reference = forward.map((s, i) => ({ t: i * 16.7, s }));
+  const r = analyze({ start: p(0), end: p(151), frames, reverseAt: 12, times, reference, exit });
+  assert.equal(r.status, "failed");
+  const codes = r.findings.map((f) => f.code);
+  assert.ok(codes.includes("interrupt.ignored"), codes.join());
+  assert.ok(codes.includes("interrupt.snapped-to-start"), codes.join());
+  assert.equal(r.findings.find((f) => f.code === "interrupt.ignored").measured.progressPeak, 1);
+  assert.equal(r.findings.find((f) => f.code === "interrupt.snapped-to-start").measured.frames, 1);
+});
+
+test("an underdamped spring that carries on past the reversal, slows and returns smoothly passes", () => {
+  const p = (x) => ({ x, y: 0, w: 40, h: 40, opacity: 1 });
+  const forward = ramp(0, 100, 11).slice(0, 6).map(p);
+  const carry = [58, 65, 70, 72].map(p);
+  const back = [70, 63, 54, 44, 34, 24, 15, 8, 3, 0].map(p);
+  const frames = [...forward, ...carry, ...back];
+  const times = frames.map((_, i) => i * 16.7);
+  const reference = ramp(0, 100, 11).map((x, i) => ({ t: i * 16.7, s: p(x) }));
+  const r = analyze({ start: p(0), end: p(100), frames, reverseAt: 6, times, reference, exit: ramp(100, 0, 11).map(p) });
+  assert.equal(r.progressAtInterrupt, 0.5);
+  assert.equal(r.status, "passed", JSON.stringify(r.findings));
+});
+
+test("a retarget that carries on a little before turning back still passes", () => {
+  const forward = ramp(0, 50, 12).map((x) => ({ x, y: 0, w: 40, h: 40, opacity: 1 }));
+  const carry = [53, 54, 54].map((x) => ({ x, y: 0, w: 40, h: 40, opacity: 1 }));
+  const back = ramp(52, 0, 12).map((x) => ({ x, y: 0, w: 40, h: 40, opacity: 1 }));
+  const r = analyze({ start: forward[0], end: { ...forward[0], x: 100 }, frames: [...forward, ...carry, ...back], reverseAt: 12 });
+  assert.equal(r.status, "passed", JSON.stringify(r.findings));
+});
+
 test("small jumps under 4 px are not reported, and an element that does not move is static", () => {
   const forward = ramp(120, 119, 12).map((y) => box(y, 1));
   const back = [box(116, 1), ...ramp(116, 120, 5).map((y) => box(y, 1))];

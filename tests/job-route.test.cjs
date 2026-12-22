@@ -657,7 +657,7 @@ test("routes a sentence to one command of commands.json, planned ones included",
 
 test("a command route asks when two commands tie or none matches, and a longer phrase beats a bare word", () => {
   const catalog = {
-    commands: [{ name: "alpha", summary: "a", stage: "think", kind: "judged" }, { name: "beta", summary: "b", stage: "think", kind: "judged" }],
+    commands: [{ name: "alpha", summary: "a", group: "开始设计前", kind: "judged" }, { name: "beta", summary: "b", group: "开始设计前", kind: "judged" }],
     routes: { alpha: { keywords: ["tune", "tune the panel"] }, beta: { keywords: ["tune", "panel"] } },
   };
   assert.equal(routeCommand({ query: "tune it", catalog }).status, "needs-clarification");
@@ -733,15 +733,17 @@ test("a named skill selects its own topic with provenance and one matching guide
   const catalog = loadCommandCatalog();
   const { parity } = require("../skill/commands/commands.json");
   const publicSkills = new Set(require("../skill/vendor/emil-skills/manifest.json").skills.map(item => item.name));
+  const bundledSkills = new Set(fs.readdirSync(path.join(repoRoot, "skill/vendor/interface-discipline/upstream/skills")));
   const guide = fs.readFileSync(path.join(repoRoot, "skill/references/frontend-practice.md"), "utf8");
   const ids = new Set();
   for (const command of catalog.commands) {
     const practices = catalog.routes[command.name].practices || [];
-    assert.deepEqual(practices.filter(item => item.basis !== "local").map(item => item.id).sort(), [...command.counterparts].sort(), command.name);
+    assert.deepEqual(practices.filter(item => !["local", "companion"].includes(item.basis)).map(item => item.id).sort(), [...command.counterparts].sort(), command.name);
     for (const { id, basis, example, action, check } of practices) {
       assert.ok(!ids.has(id), id);
       ids.add(id);
-      assert.equal(basis, publicSkills.has(id) ? "public" : parity.skills.includes(id) ? "inferred" : "local", id);
+      assert.equal(basis, id.startsWith("kubai-") ? "companion" : publicSkills.has(id) ? "public" : bundledSkills.has(id) ? "bundled" : parity.skills.includes(id) ? "inferred" : "local", id);
+      if (basis === "bundled") assert.ok(action.includes("vendor/interface-discipline/upstream/skills/" + id + "/UPSTREAM-SKILL.md"), id);
       const result = routeCommand({ catalog, query: id });
       assert.equal(result.command, command.name, id);
       assert.equal(result.built, true, id);
@@ -764,9 +766,26 @@ test("a named skill selects its own topic with provenance and one matching guide
       assert.ok(readSection(undefined, { reference: "frontend-checks", section: id }).markdown.includes(check));
     }
   }
-  assert.deepEqual(parity.skills.filter(name => !ids.has(name)), []);
+  assert.deepEqual(parity.skills.filter(name => !ids.has(name) && !parity.elsewhere[name]), []);
   assert.equal(routeCommand({ catalog, query: "/emil:interrupt-ui review this design" }).command, "interrupt");
   assert.equal(routeCommand({ catalog, query: "/writing-skills make a rule for my input" }).practice.id, "writing-skills");
+});
+
+test("a companion practice hands over to one whole installed tip", (t) => {
+  const catalog = loadCommandCatalog();
+  const tips = Object.values(catalog.routes).flatMap(route => route.practices || []).filter(item => item.basis === "companion");
+  assert.equal(tips.length, 32);
+  for (const { id, tip, action } of tips) {
+    const file = "kubai-design-tips/" + (tip.startsWith("notes/") ? "" : "tips/") + tip + ".md";
+    assert.ok(action.startsWith("Read all of `~/.vibedesign-skills/skills/" + file + "` and follow it whole"), id);
+    assert.equal(action.includes("Demo: https://vibedesign.tips/" + tip + "/"), !tip.startsWith("notes/"), id);
+  }
+  // Where the companion is installed, every tip named here must exist in it.
+  const root = path.join(require("node:os").homedir(), ".vibedesign-skills", "skills", "kubai-design-tips");
+  if (!fs.existsSync(root)) return t.diagnostic("kubai-design-tips is not installed; tip files not checked");
+  for (const { id, tip } of tips) {
+    assert.ok(fs.existsSync(path.join(root, tip.startsWith("notes/") ? "" : "tips", tip + ".md")), id + ": " + tip + " is not in the installed skill; update the tip name in command-routes.json");
+  }
 });
 
 test("every practice cue reaches its topic and a separate occurrence of a shorter word still counts", () => {
@@ -871,9 +890,9 @@ test("component and choreography routes select original headings without mixing 
     "工具栏上的提示有点慢，能改一下吗？", "the tooltips on our toolbar feel sluggish, can you fix them?",
     "/emil-design-eng the tooltips on our toolbar feel sluggish, can you fix them?", "/design-pipeline:craft 相邻按钮的提示重复等待",
   ]) {
-    const { command, practice, stage } = routeCommand({ query, catalog });
+    const { command, practice, group } = routeCommand({ query, catalog });
     assert.equal(command, "craft", query);
-    assert.equal(stage, "make");
+    assert.equal(group, "构建界面");
     assert.match(read(practice.action), /data-instant/);
     assert.match(read(practice.supplement), /cancelled first hover/);
     assert.match(read(practice.check), /late reopen/);

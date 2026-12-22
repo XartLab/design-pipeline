@@ -109,6 +109,15 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
 .pair { display: flex; flex-direction: column; gap: 20px; margin: 0 0 4px; }
 /* audit.even-inset (declared .chip): equal padding leaves more space above the capitals than beside them. */
 .chip { display: inline-block; padding: 8px; background: #f4f4f5; }
+/* audit.skeleton-match (declared .feed): the loading skeleton is a thin bar, so the content jumps when the data arrives.
+   audit.keyboard-walk (declared for the page): .bare above has no focus ring, a row-reverse row shows the second
+   link first, and a button hands focus to the next one so it is never a stop. */
+.feed.is-loading { height: 8px; overflow: hidden; background: #e4e4e7; }
+.flip { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 16px; margin: 0 0 16px; }
+/* audit.role-match (declared for the page): a div with a click handler and a pointer cursor, and a span with a tabindex, both with no role.
+   audit.accessible-name: the icon-only .fb button above has no name. audit.state-announced: .tab has no role to expose a selected state,
+   and .toast is a plain element, not a live region. */
+.fake { cursor: pointer; margin: 0 0 16px; }
 /* audit.view-transition-names: two visible elements share one transition name. */
 .card { view-transition-name: card; }
 </style>
@@ -152,6 +161,12 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <div class="row-wrap"><div class="row"><a href="#r1">Row item one</a><a href="#r2">Row item two</a><a href="#r3">Row item three</a><a href="#r4">Row item four</a><a href="#r5">Row item five</a><a href="#r6">Row item six</a></div><span class="arrow" aria-hidden="true"></span></div>
   <form class="pairs"><div class="pair"><label for="v1">Name</label><input id="v1"></div><div class="pair"><label for="v2">Email</label><input id="v2"></div></form>
   <p><span class="chip">Chip</span></p>
+  <p class="feed">Latest results arrive here.</p>
+  <div class="flip"><a href="#f1">First link</a><a href="#f2">Second link</a></div>
+  <div class="fake" onclick="void 0">Open the menu</div>
+  <p><span tabindex="0">Focusable text</span></p>
+  <div class="toast">Saved</div>
+  <p><button type="button" class="skipped-stop" onfocus="document.getElementById('after-skip').focus()">Hands focus on</button> <button type="button" id="after-skip">Receives it</button></p>
 </main>
 <div id="tip" hidden>Opens past the right edge of the window</div>
 <script>document.querySelector(".toolbar button").addEventListener("click", () => { document.getElementById("tip").hidden = false; });</script>

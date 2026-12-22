@@ -1,5 +1,8 @@
 # Visual Direction Preview Contract
 
+For UI candidates, apply [structure exploration](ui-structure.md#structure). Show how the
+user completes the same task in each preview and include the tradeoff in the selection rationale.
+
 Use this contract before selecting a visual direction for an open whole-surface design or visual
 redesign. The preview makes competing layouts visible; it is not a substitute for the selected
 change `design.md` or production implementation.
