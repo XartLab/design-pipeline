@@ -13,6 +13,10 @@
   declared. Page-side functions blur, set the sequential-focus starting point to the document start
   (a removed sentinel node), list the targets with their resting boxes and styles, and read each stop.
   Stops are capped at 80; a walk that hits the cap lists what it did not reach as not measured.
+- Targets: a radio group's Tab stop (its checked radio, or the first when none is checked) is chosen
+  among the group's members across the whole document, and only then are the targets cut to the
+  declared scope. Choosing inside the scope first would take an unchecked in-scope radio as the stop
+  when the checked one lies outside, and fail it although the browser correctly skips it.
 - Focus visibility is a change of the stop's own computed style (outline, ring, border, background,
   text colour or decoration) against its resting style. The contrast of a ring stays in
   `audit.state-contrast`, whose measurement is internal to the forced-state pass and is not
@@ -22,7 +26,9 @@
   (reversed for right-to-left). Positions are those of the resting page, so a scrolling row does not
   reorder itself while it scrolls.
 - Trap: Tab leaving focus on the same element, or a cycle that does not include the first stop.
-  Returning to the document or to the first stop ends the walk.
+  Returning to the document or to the first stop ends the walk. An iframe is the exception: while Tab
+  moves through its controls the page's active element stays the iframe, so consecutive reads of the
+  same iframe are one stop and the walk goes on, neither a trap nor a cycle.
 - After the walk, focus emulation is turned off again and the page is brought to the front: Tab past
   the last element hands focus to the browser, and a page without focus never runs the focus
   handlers the next load's checks depend on (found as `audit.focus-obscured` failing at the second

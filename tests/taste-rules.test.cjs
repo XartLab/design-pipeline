@@ -50,6 +50,15 @@ test("a verdict is refused without its command, its subject, or a reject's reaso
   assert.equal(fs.existsSync(path.join(root, taste.DIR, "verdicts.json")), false);
 });
 
+test("a verdict's artifact must be a file inside the project", (t) => {
+  const root = project(t, { withFixture: false });
+  const outside = `${root}-outside.css`;
+  fs.writeFileSync(outside, ".card{}");
+  t.after(() => fs.rmSync(outside, { force: true }));
+  for (const artifact of [outside, path.relative(root, outside)]) assert.throws(() => taste.recordVerdict(root, { verdict: "accept", about: "x", command: "review", artifact, at }), /--artifact .+ must stay inside/);
+  assert.equal(fs.existsSync(path.join(root, taste.DIR, "verdicts.json")), false);
+});
+
 test("distill input lists open verdicts by context with the proposal contract", (t) => {
   const root = project(t);
   const packet = taste.distillPacket(root);
@@ -94,6 +103,21 @@ test("distill refuses cites outside the rule's context, unknown verdicts and rev
   assert.match(result.refused[1].problems.join(), /do not exist: tv-0000000000ff/);
   assert.match(result.refused[2].problems.join(), /reverses tr-/);
   assert.throws(() => taste.applyProposals(root, { rules: [] }), /proposals file/);
+});
+
+test("a component's casing does not change a rule's identity: no second copy, no reversal, no return after deletion", (t) => {
+  const root = project(t);
+  const [card] = taste.applyProposals(root, proposals(), { at }).added;
+  const [proposal] = proposals().rules;
+  const lowered = { ...proposal, when: { ...proposal.when, component: "card" } };
+  const apply = (rules) => taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules }, { at });
+  const same = apply([lowered]);
+  assert.deepEqual([same.added.length, same.merged.map((rule) => rule.id)], [0, [card.id]]);
+  assert.match(apply([{ ...lowered, prefer: proposal.over, over: proposal.prefer }]).refused[0].problems.join(), new RegExp(`reverses ${card.id}`));
+  taste.deleteEntry(root, card.id, { at: "2026-12-11T00:00:00.000Z" });
+  const back = apply([lowered]);
+  assert.equal(back.added.length, 0);
+  assert.match(back.refused[0].problems.join(), new RegExp(`is ${card.id}, which the owner deleted`));
 });
 
 test("a repeated proposal merges its cites into the existing rule", (t) => {
@@ -170,6 +194,23 @@ test("validation: a hand edit is kept and marked, a broken cite or file fails cl
   assert.throws(() => taste.checkStore(root), /too broad/);
 });
 
+test("a rule that fails validation can be deleted, as the error advises", (t) => {
+  const root = project(t);
+  const [card, trading] = taste.applyProposals(root, proposals(), { at }).added;
+  const file = path.join(root, taste.DIR, "rules.json");
+  const stored = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const rule of stored.rules) rule.cites = [...rule.cites, "tv-0000000000aa"];
+  fs.writeFileSync(file, JSON.stringify(stored));
+  assert.throws(() => taste.checkStore(root), /do not exist: tv-0000000000aa.*Fix: delete the rule/);
+  assert.throws(() => taste.deleteEntry(root, card.id, { at }), (error) => error.code === "TASTE_INVALID" && error.message.includes(`rule ${trading.id} cites verdicts that do not exist`) && !error.message.includes(card.id));
+  assert.deepEqual(read(root, "rules.json").rules.map((rule) => rule.id), [trading.id], "the named rule is gone even while another one is broken");
+  const deleted = taste.deleteEntry(root, trading.id, { at });
+  assert.equal(deleted.rule.id, trading.id);
+  assert.deepEqual(read(root, "rules.json").deleted.map((item) => item.id), [card.id, trading.id]);
+  assert.equal(taste.checkStore(root).rules, 0);
+  assert.match(fs.readFileSync(path.join(root, taste.DIR, "TASTE.md"), "utf8"), /No rules yet/);
+});
+
 test("the CLI records, distills, matches and deletes; a refused proposal exits 2", (t) => {
   const root = project(t);
   const run = (...args) => spawnSync(process.execPath, [cli, "taste", ...args, "--project-root", root, "--root", root, "--json"], { encoding: "utf8", env: { ...process.env, DESIGN_PIPELINE_NOW: at } });
@@ -230,10 +271,10 @@ test("a .gitignore that hides the taste folder is reported with the lines that s
 
 test("only commands that make, stress or review a surface carry the Owner taste step", () => {
   const { commands } = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "skill", "commands", "commands.json"), "utf8"));
-  const { TASTE_STAGES } = require("../scripts/build-commands.cjs");
+  const { TASTE_COMMANDS } = require("../scripts/build-commands.cjs");
   for (const c of commands.filter((item) => item.status !== "planned")) {
     const text = fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${c.name}.md`), "utf8");
-    assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_STAGES.has(c.stage), c.name);
+    assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_COMMANDS.has(c.name), c.name);
   }
   for (const name of ["name-it", "eng-words", "spark", "learn", "measure"]) assert.ok(!fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${name}.md`), "utf8").includes("Owner taste:"), name);
 });

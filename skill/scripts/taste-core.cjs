@@ -8,7 +8,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
-const { fail, isObject, nonEmpty, sha256 } = require("./contract-utils.cjs");
+const { fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
 const { redactText } = require("./record-feedback.cjs");
 
 const DIR = path.join(".design-pipeline", "taste");
@@ -146,7 +146,7 @@ function recordVerdict(project, options) {
     ...(options.finding ? { finding: squash(options.finding) } : {}),
   };
   if (options.artifact) {
-    const file = path.resolve(project, options.artifact);
+    const file = resolveInside(project, String(options.artifact), `--artifact ${options.artifact}`, { scope: "taste" });
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) fail("taste", `--artifact ${options.artifact} is not a file in the project`, { code: "INPUT_MISSING" });
     record.artifact = { path: path.relative(project, file).replaceAll("\\", "/"), sha256: sha256(fs.readFileSync(file)) };
   }
@@ -170,7 +170,9 @@ function contextMatches(when, context) {
   return true;
 }
 
-const ruleId = (rule) => `tr-${hash12({ when: rule.when, prefer: lower(rule.prefer), over: lower(rule.over) })}`;
+// A rule's identity ignores component casing, as matching does; the stored words keep the owner's casing.
+const identityWhen = (when) => (when.component ? { ...when, component: uniqueSorted(when.component.map(lower)) } : when);
+const ruleId = (rule) => `tr-${hash12({ when: identityWhen(rule.when), prefer: lower(rule.prefer), over: lower(rule.over) })}`;
 const words = (rule) => Object.fromEntries(WORDS.map((key) => [key, rule[key]]));
 
 // What changed since the rule was last validated; empty when it was not edited by hand.
@@ -372,7 +374,7 @@ function applyProposals(project, proposals, options = {}) {
     const rule = { when: normalizeWhen(raw.when), prefer: squash(raw.prefer), over: squash(raw.over), because: squash(raw.because), quote: squash(raw.quote), cites: uniqueSorted(raw.cites) };
     problems.push(...supportProblems(rule, byId, label));
     const id = ruleId(rule);
-    const conflict = store.rules.find((other) => JSON.stringify(other.when) === JSON.stringify(rule.when) && lower(other.prefer) === lower(rule.over) && lower(other.over) === lower(rule.prefer));
+    const conflict = store.rules.find((other) => JSON.stringify(identityWhen(other.when)) === JSON.stringify(identityWhen(rule.when)) && lower(other.prefer) === lower(rule.over) && lower(other.over) === lower(rule.prefer));
     if (conflict) problems.push(`${label} reverses ${conflict.id}; show both to the owner and record their answer as a verdict instead`);
     const gone = store.deleted.find((item) => item.id === id);
     if (gone) {
@@ -429,13 +431,17 @@ function deleteEntry(project, id, options = {}) {
   const value = squash(id);
   const at = now(options.at);
   if (RULE_ID.test(value)) {
+    // The rule is removed before the rest is validated: deleting is the advised way out of a rule that fails validation.
     const verdicts = loadVerdicts(project);
-    const { store } = loadRules(project, verdicts);
-    const rule = store.rules.find((item) => item.id === value);
+    const raw = readStore(files(project).rules, RULES_SCHEMA, "rules");
+    const rule = raw.rules.find((item) => item?.id === value);
     if (!rule) fail("taste", `no rule ${value}`, { code: "NOT_FOUND" });
-    store.rules = store.rules.filter((item) => item.id !== value);
-    store.deleted = [...store.deleted.filter((item) => item.id !== value), { id: value, at }];
-    return { status: "deleted", rule: publicRule(rule), ...saveRules(project, store) };
+    raw.rules = raw.rules.filter((item) => item?.id !== value);
+    raw.deleted = [...(Array.isArray(raw.deleted) ? raw.deleted : []).filter((item) => item?.id !== value), { id: value, at }];
+    atomicWrite(files(project).rules, `${JSON.stringify(raw, null, 2)}\n`);
+    const { store, byId } = loadRules(project, verdicts);
+    const removed = shapeProblems(rule, value).length ? rule : publicRule({ ...rule, when: normalizeWhen(rule.when), ...derive(rule, byId) });
+    return { status: "deleted", rule: removed, ...saveRules(project, store) };
   }
   if (VERDICT_ID.test(value)) {
     const store = loadVerdicts(project);

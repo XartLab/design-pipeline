@@ -4,7 +4,7 @@
 // thresholds and judges from the existing DOM checks. No runtime, no browser.
 
 const { AUDIT_DEFAULTS } = require("../../scripts/interaction-audit.cjs");
-const { analyze } = require("../../scripts/interrupt-core.cjs");
+const { analyze, geoStep } = require("../../scripts/interrupt-core.cjs");
 const { durationScale, onScale } = require("../scale-model/scale-model.cjs");
 
 const EPSILON = 0.01;
@@ -119,6 +119,14 @@ function checkDuration(ms, scale, frameMs) {
   return { status: r.on ? "passed" : "failed", ms: round2(ms), values, tolerance: round2(tolerance), nearest: r.nearest, deviation: round2(r.deviation), findings: r.on ? [] : [{ code: "audit.scale-adherence", expected: `a step of [${values.join(", ")}] ms within ${round2(tolerance)}ms`, actual: `${round2(ms)}ms, nearest ${r.nearest}ms` }] };
 }
 
+// When to reverse the interrupted run: once the node that travels furthest in the forward run
+// (frames: [[sample per node]], settled start to settled end) is halfway, both measured with
+// interrupt-core's geoStep so a turn counts by its arc, as analyze counts progress.
+function halfway(forward) {
+  const lead = forward[0].map((s, i) => ({ i, d: geoStep(s, forward.at(-1)[i]) })).sort((a, b) => b.d - a.d)[0];
+  return (frames) => frames.length > 2 && geoStep(forward[0][lead.i], frames.at(-1)[lead.i]) >= lead.d / 2;
+}
+
 // Interruptibility of one node across a forward run (full: settled start ... settled end ... back
 // to rest) and a run reversed at cut.reverseAt. times in ms from the input change.
 function checkInterrupt({ full, fullEnd, cut, reverseAt, frameMs }, node) {
@@ -137,4 +145,4 @@ function status(parts) {
   return "unmeasured";
 }
 
-module.exports = { apply, multiply, mapRect, regions, regionRect, edgeDistance, thresholdsOf, checkTargets, nodeSample, lastMove, checkDuration, checkInterrupt, status };
+module.exports = { apply, multiply, mapRect, regions, regionRect, edgeDistance, thresholdsOf, checkTargets, nodeSample, lastMove, halfway, checkDuration, checkInterrupt, status };

@@ -12,7 +12,7 @@ The interaction audit SHALL offer `audit.accessible-name`, `audit.role-match` an
 #### Scenario: An element that acts like a control
 
 - **WHEN** a generic element outside a native control has a click handler, a tabindex of 0 or more or its own pointer cursor, or an element with a control role cannot take focus, or an ARIA state sits on a role that does not expose it
-- **THEN** `audit.role-match` SHALL fail with the role the tree reports, and a scroll container, a wrapper of a real control and a disabled element SHALL pass.
+- **THEN** `audit.role-match` SHALL fail with the role the tree reports, and a scroll container, a wrapper of a real control, a disabled element and an item inside a focusable container that carries `aria-activedescendant` SHALL pass.
 
 ### Requirement: State changes and messages reach the accessibility tree
 
@@ -25,5 +25,5 @@ The interaction audit SHALL offer `audit.accessible-name`, `audit.role-match` an
 
 #### Scenario: A message nobody hears
 
-- **WHEN** a declared message, after the declared states, has no live region on or above its node
+- **WHEN** a declared message, after the declared states, has no live region on or above its node, or the nearest politeness set on or above it (an explicit `aria-live`, else the role's default) is off
 - **THEN** the check SHALL fail; a message with no node SHALL fail when it is visible and be indeterminate when it is hidden.

@@ -22,7 +22,8 @@ const STATE_ROLES = Object.freeze({
   "aria-checked": ["checkbox", "menuitemcheckbox", "menuitemradio", "option", "radio", "switch", "treeitem"],
   "aria-selected": ["gridcell", "option", "row", "tab", "columnheader", "rowheader", "cell"],
 });
-const LIVE_ROLES = new Set(["status", "alert", "log"]);
+// The politeness a role implies when aria-live is absent, as Chrome reads it.
+const ROLE_LIVE = new Map([["alert", "assertive"], ["log", "polite"], ["status", "polite"], ["timer", "off"], ["marquee", "off"]]);
 const STATE_NAMES = ["expanded", "checked", "pressed", "selected", "busy", "disabled"];
 const CLICK_EVENTS = new Set(["click", "mousedown", "mouseup", "pointerdown", "pointerup"]);
 const FIX = Object.freeze({
@@ -57,6 +58,9 @@ function readFacts(clicks) {
   const NATIVE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), label';
   const CONTROL = `${NATIVE}, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="slider"], [role="combobox"], [role="textbox"]`;
   const ARIA = ["aria-expanded", "aria-pressed", "aria-checked", "aria-selected"];
+  // Containers that take focus and name the active item with aria-activedescendant (present, even
+  // empty while no item is active): the items inside them need no focus of their own.
+  const managers = [...document.querySelectorAll("[aria-activedescendant]")].filter((owner) => owner.tabIndex >= 0 || owner.hasAttribute("tabindex"));
   const facts = [];
   els.forEach((el, index) => {
     if (!el.isConnected) return;
@@ -74,6 +78,7 @@ function readFacts(clicks) {
       index, tag: el.localName, role, tabindex, pointer, click, aria, scrollable,
       native: el.matches(NATIVE), insideControl: Boolean(closest), holdsControl: Boolean(el.querySelector(CONTROL)),
       disabled: el.matches(":disabled") || el.getAttribute("aria-disabled") === "true",
+      managed: managers.some((owner) => owner !== el && owner.contains(el)),
     });
   });
   return facts;
@@ -109,18 +114,25 @@ function stateValue(value) {
 }
 
 // Pure: the role, name, focusability, states and live-region membership of one AXNode, with the
-// ancestors (a map from node id to node) the live region may come from.
-function readAxNode(node, byId = new Map()) {
+// ancestors (a map from node id to node) the live region may come from and the aria-live attribute
+// of their elements (a map from node id to value): the tree reports only regions that are on, so an
+// explicit off is read from the DOM.
+function readAxNode(node, byId = new Map(), liveAttributes = new Map()) {
   const props = new Map((node.properties || []).map((property) => [property.name, property.value?.value]));
   const states = {};
   for (const name of STATE_NAMES) states[name] = stateValue(props.get(name));
   for (const name of ["busy", "disabled"]) if (states[name] === undefined) states[name] = "false";
-  const liveOf = (own) => {
-    const live = own.properties?.find((property) => property.name === "live")?.value?.value;
-    return (live && live !== "off") || LIVE_ROLES.has(own.role?.value);
+  // The nearest node that sets a politeness decides, off included: its aria-live, else the tree's
+  // live property, else the default of its role.
+  const politeness = (own) => {
+    const attribute = liveAttributes.get(own.nodeId)?.trim().toLowerCase();
+    if (attribute) return attribute;
+    const property = own.properties?.find((item) => item.name === "live")?.value?.value;
+    return property ? String(property).toLowerCase() : ROLE_LIVE.get(own.role?.value);
   };
-  let live = Boolean(liveOf(node));
-  for (let parent = byId.get(node.parentId); !live && parent; parent = byId.get(parent.parentId)) live = Boolean(liveOf(parent));
+  let status;
+  for (let at = node; status === undefined && at; at = byId.get(at.parentId)) status = politeness(at);
+  const live = status !== undefined && status !== "off";
   return {
     role: node.role?.value ?? null, name: String(node.name?.value ?? ""), ignored: node.ignored === true,
     focusable: props.get("focusable") === true, states, live,
@@ -135,7 +147,15 @@ async function readMarked(session, marker, relatives) {
   if (!nodeId) return null;
   const { nodes } = await session.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: relatives });
   if (!nodes?.length) return null;
-  return readAxNode(nodes[0], new Map(nodes.map((node) => [node.nodeId, node])));
+  const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+  const liveAttributes = new Map();
+  for (let at = nodes[0]; at; at = byId.get(at.parentId)) {
+    if (at.backendDOMNodeId === undefined) continue;
+    const { node } = await session.send("DOM.describeNode", { backendNodeId: at.backendDOMNodeId });
+    const attributes = node.attributes || [];
+    for (let i = 0; i < attributes.length; i += 2) if (attributes[i] === "aria-live") liveAttributes.set(at.nodeId, attributes[i + 1]);
+  }
+  return readAxNode(nodes[0], byId, liveAttributes);
 }
 
 const readers = new WeakMap();
@@ -191,7 +211,7 @@ function analyzeTree({ axNodes, indexOf, facts }) {
       if (fact.pointer && !fact.holdsControl) how.push("cursor: pointer");
       if (how.length) record(roleCheck, "audit.role-match", index, { expected: "a role that says what the element does (button, link, checkbox...)", actual: `a <${fact.tag}> with ${how.join(" and ")} has the role ${read.role}`, message: `the ${fact.tag} behaves like a control but a screen reader gets a ${read.role} element`, fix: FIX.generic });
     }
-    if (WIDGET_ROLES.has(read.role) && !fact.native && !read.focusable && !fact.disabled && read.states.disabled !== "true") {
+    if (WIDGET_ROLES.has(read.role) && !fact.native && !read.focusable && !fact.disabled && !fact.managed && read.states.disabled !== "true") {
       record(roleCheck, "audit.role-match", index, { expected: `the ${read.role} can take keyboard focus`, actual: `role=${read.role} on a <${fact.tag}> that is not focusable`, message: `the element says it is a ${read.role} but the keyboard cannot reach it`, fix: FIX.focus });
     }
     for (const name of fact.aria) {

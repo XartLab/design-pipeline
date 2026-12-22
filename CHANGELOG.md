@@ -1,7 +1,5 @@
 # Changelog
-
 All notable changes to Design Pipeline are documented here.
-
 ## [Unreleased]
 
 Entries live in `changelog.d/` until a release folds them in (`node scripts/changelog.cjs preview`).

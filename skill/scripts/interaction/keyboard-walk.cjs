@@ -72,11 +72,12 @@ function prepareWalk(within, interactive) {
   const modal = document.querySelector("dialog[open]:modal");
   const radios = new Map();
   const tabbable = [];
+  // The whole document is listed so a radio group's Tab stop is chosen among all its members; the
+  // scope applies after that.
   for (const el of document.querySelectorAll(interactive)) {
     // Chrome reports tabIndex -1 for an editing host without a tabindex, which Tab still reaches.
     const stop = !el.hasAttribute("tabindex") && el.isContentEditable ? 0 : el.tabIndex;
     if (stop < 0 || el.matches(":disabled") || el.closest("[inert]")) continue;
-    if (!roots.some((root) => root.contains(el))) continue;
     if (modal && !modal.contains(el)) continue;
     if (!el.checkVisibility({ checkVisibilityCSS: true })) continue;
     if (el.localName === "summary" && !(el.parentElement?.localName === "details" && el.parentElement.querySelector(":scope > summary") === el)) continue;
@@ -94,7 +95,8 @@ function prepareWalk(within, interactive) {
     for (const radio of members) if (radio !== chosen) skipped.add(radio);
   }
   const hidden = (el, box) => box.width < 2 || box.height < 2 || parseFloat(getComputedStyle(el).opacity) === 0;
-  const targets = tabbable.filter((el) => !skipped.has(el)).map((el, index) => {
+  state.targets = tabbable.filter((el) => !skipped.has(el) && roots.some((root) => root.contains(el)));
+  const targets = state.targets.map((el, index) => {
     const box = el.getBoundingClientRect();
     state.rest.set(el, look(el));
     return {
@@ -102,7 +104,6 @@ function prepareWalk(within, interactive) {
       box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height },
     };
   });
-  state.targets = tabbable.filter((el) => !skipped.has(el));
   return { noScope: false, targets };
 }
 
@@ -225,7 +226,9 @@ async function recordKeyboardWalk(page, keyboard, assertLocalTarget) {
       assertLocalTarget();
       if (stop.kind === "document") { ended = "document"; break; }
       const last = stops.at(-1);
-      if (last && last.key === stop.key && stop.tag !== "iframe") {
+      if (last && last.key === stop.key) {
+        // Focus moving through an iframe's controls leaves the iframe active in this document: one stop.
+        if (stop.tag === "iframe") continue;
         ended = "trap";
         trap = { selector: stop.selector, actual: `Tab pressed on ${stop.selector} leaves focus on it` };
         break;

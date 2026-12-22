@@ -19,6 +19,7 @@ Design and film workflow (UI, motion web, product films, PV/MAD edits) shipped a
 
 - Changelog entries go in `changelog.d/<section>-<slug>.md`, one file per change, never in `CHANGELOG.md` directly (CI checks it; `changelog.d/README.md` has the format). A release folds them in with `node scripts/changelog.cjs release --version <x.y.z>`.
 - Put maintained guides in `docs/`, historical drafts in `docs/archive/`, change records in `openspec/changes/<change-id>/`, local captures and scratch output in ignored `.design-pipeline/`. Shared dotpaths need an explicit `.gitignore` exception.
+- Research and distillation work ends in the repository: write the findings under `docs/research/`, link them from `docs/README.md`, open or update the tracking issue, and push the branch. Findings left only in a chat, a scratch directory or a local machine are lost.
 
 ## Repository documents
 

@@ -1,0 +1,1 @@
+- `/research`, the counterpart of Emil Kowalski's new `ui-research` (change `emil-ui-research-counterpart`). `emil-skills` moves to `82d613b` (also edits `ask-emil`, `break-ui`, `improve-animations`). `/research` settles one decision from four kinds of reference, labels every finding by how it was known, and ends in one recommendation or a handoff prompt; no new gate or script.

@@ -2,7 +2,7 @@
 
 ### Requirement: Owner verdicts are recorded with their context
 
-`designer-pipeline taste verdict` SHALL record one owner verdict (accept or reject) in the project's `.design-pipeline/taste/verdicts.json` with what it was about, the owner's redacted reason, the command, optional component and tags, the artifact path and SHA-256 and the measured values given, and SHALL refuse a reject without a reason or a verdict without a command.
+`designer-pipeline taste verdict` SHALL record one owner verdict (accept or reject) in the project's `.design-pipeline/taste/verdicts.json` with what it was about, the owner's redacted reason, the command, optional component and tags, the artifact path and SHA-256 and the measured values given, and SHALL refuse a reject without a reason, a verdict without a command, or an artifact outside the project.
 
 #### Scenario: A reject with its measurements
 
@@ -14,9 +14,14 @@
 - **WHEN** a reject is recorded without `--reason`
 - **THEN** it SHALL be refused and nothing SHALL be written
 
+#### Scenario: An artifact outside the project
+
+- **WHEN** `--artifact` names a file outside the project root, by an absolute path or through `..`
+- **THEN** the verdict SHALL be refused and nothing SHALL be written
+
 ### Requirement: Taste rules are distilled from verdicts and never invented
 
-`taste distill --input` SHALL store a proposed rule only when it cites at least two verdicts inside its `when`, or one stated by the owner as a rule, its quote appears in a cited verdict's reason, its `when` is not empty, and it does not reverse an existing rule; each stored rule SHALL carry its cites, count and last date, and refused proposals SHALL be listed with exit 2.
+`taste distill --input` SHALL store a proposed rule only when it cites at least two verdicts inside its `when`, or one stated by the owner as a rule, its quote appears in a cited verdict's reason, its `when` is not empty, and it does not reverse an existing rule; component names SHALL be compared case-insensitively for a rule's identity and for reversals, as matching compares them; each stored rule SHALL carry its cites, count and last date, and refused proposals SHALL be listed with exit 2.
 
 #### Scenario: One unstated verdict
 
@@ -28,9 +33,14 @@
 - **WHEN** a proposal's quote appears in none of its cited verdicts' reasons
 - **THEN** it SHALL be refused
 
+#### Scenario: A component in another casing
+
+- **WHEN** a rule exists for component `Card` and a proposal names `card` with the same alternatives, the reversed alternatives, or after the owner deleted the rule
+- **THEN** the first SHALL merge into the existing rule, the reversal SHALL be refused, and the deleted rule SHALL stay out until newer verdicts support it
+
 ### Requirement: Judged steps apply taste rules before asking the owner
 
-Every generated judged or computed+judged command whose stage is make, stress or review SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
+Every generated judged or computed+judged command that makes, stresses or reviews a surface (the explicit `TASTE_COMMANDS` list in `scripts/build-commands.cjs`) SHALL run `taste match` for its command before handing judged items to the owner, mark each item a rule decides with the rule id, hand only the rest to the owner, and record the owner's answers as verdicts.
 
 #### Scenario: A covered item
 
@@ -44,7 +54,7 @@ Every generated judged or computed+judged command whose stage is make, stress or
 
 ### Requirement: Taste rules stay editable and deletable by the owner
 
-`taste delete` SHALL remove a rule and keep it out until verdicts recorded after the deletion support it, or remove a verdict and every rule it leaves without support; a rule edited by hand SHALL be kept, returned as edited, and listed by `taste check` with its diff against the last validated words; a broken store SHALL fail closed without being reset.
+`taste delete` SHALL remove a rule and keep it out until verdicts recorded after the deletion support it, or remove a verdict and every rule it leaves without support; a rule edited by hand SHALL be kept, returned as edited, and listed by `taste check` with its diff against the last validated words; a broken store SHALL fail closed without being reset, and a rule that fails validation SHALL still be deletable by its id.
 
 #### Scenario: A deleted rule proposed again
 
@@ -55,6 +65,11 @@ Every generated judged or computed+judged command whose stage is make, stress or
 
 - **WHEN** the owner rewrites a rule's `because` in `rules.json`
 - **THEN** `taste check` SHALL list the rule with the old and new `because`, and `taste match` SHALL return it with `edited: true`
+
+#### Scenario: Deleting a broken rule
+
+- **WHEN** a hand-edited rule cites a verdict that does not exist and the owner runs `taste delete --id` for it
+- **THEN** the rule SHALL be removed and recorded as deleted, and `taste check` SHALL pass when no other rule is broken
 
 ### Requirement: Taste rules travel with the project and reach DESIGN.md
 

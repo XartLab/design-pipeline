@@ -9,3 +9,4 @@
 - [x] 3.2 `math-first-rules.md`, `ui-craft-sources.md`, `workflow-web.md`, CHANGELOG.
 - [x] 4.1 Focused tests (interaction-audit parts 1 to 6, shift, commands, job-route, ablation-eval), `openspec validate skeleton-keyboard-fonts --strict`, `npm run change-record:check`.
 - [x] 4.2 Measured: the two checks and the font bytes. Judged: implicit state machines. Visual: not verified.
+- [x] 5.1 Review on #542: consecutive stops on one iframe are one stop, not a trap or wrap; a radio group's stop is chosen across the whole group before the scope applies. Browser test for both.

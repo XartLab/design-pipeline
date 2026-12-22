@@ -49,7 +49,8 @@ designer-pipeline taste verdict --project-root <project> --verdict reject \
   why, and if they will not say, do not record it.
 - `--command` is the command whose judged step produced the item (`review`, `polish`, `type` ...).
   Add `--component` and `--tag` (comma-separated, such as `elevation,motion`) when they apply.
-- `--artifact` stores the file's path and SHA-256 at the time of the verdict; `--measured name=value`
+- `--artifact` stores the path and SHA-256 of a file inside the project at the time of the verdict
+  (a path outside the project is refused); `--measured name=value`
   stores the measured values the owner saw, so a later rule can name a number.
 - `--stated` when the owner said it as a rule ("from now on", "always", "never"). One stated verdict
   is enough for a rule; otherwise a rule needs two.
@@ -110,7 +111,8 @@ designer-pipeline taste distill --project-root <project> --input proposals.json 
 The CLI refuses a proposal with fewer than two cited verdicts (unless one is stated), a cite outside
 its `when` or unknown, a `quote` that is not in a cited reason, a reversal of an existing rule, or a
 rule the owner deleted unless newer verdicts support it. A proposal that matches an existing rule
-merges its cites. It exits 2 when any proposal is refused; fix or drop those and rerun.
+merges its cites; component names compare case-insensitively here, so `card` is the same rule as
+`Card`. It exits 2 when any proposal is refused; fix or drop those and rerun.
 
 Then tell the owner, in one short list, each new rule with its id and the verdicts it came from. They
 delete what they disagree with; you do not wait for approval.
@@ -139,7 +141,8 @@ No rules file means nothing is decided yet: every judged item goes to the owner.
 ## Editing and deleting
 
 - `designer-pipeline taste delete --project-root <project> --id tr-…` removes a rule. It stays out
-  until verdicts recorded after the deletion support it again.
+  until verdicts recorded after the deletion support it again. A rule that fails validation can be
+  deleted the same way.
 - `--id tv-…` removes a verdict and every rule it leaves without support.
 - The owner may edit a rule's words in `rules.json`. Each rule keeps the words last validated
   (`validated`); an edited rule is kept, must still cite existing verdicts, and `taste check` lists it
