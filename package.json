@@ -35,7 +35,8 @@
     "sources:import:direction-library": "node scripts/import-design-direction-library.cjs",
     "sources:import:brand-design-systems": "node scripts/import-brand-design-systems.cjs",
     "sources:import:answer-html": "node scripts/import-answer-me-with-html.cjs",
-    "answer-html:build": "node scripts/build-answer-me-with-html-runtime.cjs"
+    "answer-html:build": "node scripts/build-answer-me-with-html-runtime.cjs",
+    "changelog:check": "node scripts/changelog.cjs check"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.0",

@@ -114,6 +114,10 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
    link first, and a button hands focus to the next one so it is never a stop. */
 .feed.is-loading { height: 8px; overflow: hidden; background: #e4e4e7; }
 .flip { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 16px; margin: 0 0 16px; }
+/* audit.role-match (declared for the page): a div with a click handler and a pointer cursor, and a span with a tabindex, both with no role.
+   audit.accessible-name: the icon-only .fb button above has no name. audit.state-announced: .tab has no role to expose a selected state,
+   and .toast is a plain element, not a live region. */
+.fake { cursor: pointer; margin: 0 0 16px; }
 /* audit.view-transition-names: two visible elements share one transition name. */
 .card { view-transition-name: card; }
 </style>
@@ -159,6 +163,9 @@ button { min-height: 32px; padding: 0 12px; border: 0; background: #1d4ed8; colo
   <p><span class="chip">Chip</span></p>
   <p class="feed">Latest results arrive here.</p>
   <div class="flip"><a href="#f1">First link</a><a href="#f2">Second link</a></div>
+  <div class="fake" onclick="void 0">Open the menu</div>
+  <p><span tabindex="0">Focusable text</span></p>
+  <div class="toast">Saved</div>
   <p><button type="button" class="skipped-stop" onfocus="document.getElementById('after-skip').focus()">Hands focus on</button> <button type="button" id="after-skip">Receives it</button></p>
 </main>
 <div id="tip" hidden>Opens past the right edge of the window</div>

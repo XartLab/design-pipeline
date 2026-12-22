@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match` and `audit.keyboard-walk`; and the web font bytes of `verify shift` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match`, `audit.keyboard-walk`, `audit.accessible-name`, `audit.role-match` and `audit.state-announced`; and the web font bytes of `verify shift` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -545,6 +545,72 @@ it. It does not judge whether the order is the best one: only that it follows th
 
 Fix: use native controls, keep the DOM in reading order (not CSS `order` or positive `tabindex`), and
 give every focusable element a `:focus-visible` indicator.
+Class: Measured.
+
+## `audit.accessible-name`, `audit.role-match`
+
+Declare `declare.a11yTree` in an audit probe as `{ "within": "main" }` for one region, or `true` for the
+whole page. Both checks read what a screen reader gets: Chrome's accessibility tree over the DevTools
+protocol (`Accessibility.getFullAXTree`), with the click listeners of `DOMDebugger.getEventListeners`
+and the DOM facts the tree lacks (own pointer cursor, `tabindex`, ARIA state attributes). Nodes the tree
+ignores (hidden, `aria-hidden`, presentational) are not judged: a screen reader does not reach them.
+
+`audit.accessible-name` fails every node with a control role (button, link, checkbox, radio, switch, tab,
+menuitem, menuitemcheckbox, menuitemradio, textbox, searchbox, combobox, slider, spinbutton, option,
+treeitem) whose computed name is blank. The name is the browser's own (content, `aria-label`,
+`aria-labelledby`, a `<label>`, `alt`, `title`, a placeholder); the check does not judge whether it is a good one.
+
+`audit.role-match` fails three things, each with the role the tree reports:
+
+- A generic or `none` element that is not a native control (and not inside one) with a click listener
+  (`click`, `mousedown`, `mouseup`, `pointerdown`, `pointerup`, or an `onclick` attribute), `tabindex` of
+  0 or more, or its own `cursor: pointer` (not inherited from its parent). A scroll container with
+  `tabindex` (the keyboard scrolls it), an element that holds a real control (a clickable card with a
+  link in it) and an element inside a control pass.
+- An element with a control role (the list above without option and treeitem, which may be managed with
+  `aria-activedescendant`) that is not native, not focusable and not disabled (`disabled`, or
+  `aria-disabled="true"`). A tab with `tabindex="-1"` is focusable and passes. An item inside a
+  container that can take focus (natively or with any `tabindex`) and carries `aria-activedescendant`,
+  even empty while no item is active, passes: the container holds focus for it. The attribute on a
+  container that cannot take focus exempts nothing.
+- `aria-expanded`, `aria-pressed`, `aria-checked` or `aria-selected` on a role that does not support it
+  (`aria-expanded` on a div or a nav, `aria-pressed` on anything but a button), read from the attribute
+  against the role of the node.
+
+A `within` selector that matches nothing fails both. A listener a parent holds for delegation is not
+attributed to the child. Elements inside a shadow root (open or closed) or an iframe are not tagged, so
+neither check judges them. The read tags every element in scope with a temporary `data-dp-a11y`
+attribute and removes every such attribute afterwards; a page that uses that attribute itself is not
+supported (its own values are taken as tags and removed). Otherwise neither check changes the page.
+
+Fix: use the native element, or give the role, the name and the keyboard handling together.
+Class: Measured.
+
+## `audit.state-announced`
+
+Declare `declare.announce` in an audit probe as a list of two kinds of entry:
+
+- `{ "selector": ".menu-button", "states": [{ "name": "closed" }, { "name": "open", "attributes": { "aria-expanded": "true" } }], "expect": { "expanded": true } }`.
+  `states` are those of `declare.stateRooms` (one shared function applies them: the first is the
+  baseline and sets nothing, attributes are set and classes toggled, transitions off, the page put back).
+  The tree is read in every state. `expect` takes `expanded`, `selected`, `busy`, `disabled` (true or
+  false) and `checked`, `pressed` (true, false or `"mixed"`), and applies to the last state. It fails
+  when the element has no node in the tree, exposes no such state (`aria-expanded` on a div), shows
+  another value, or already shows the declared value in the first state (nothing changed).
+- `{ "message": ".toast", "live": true }`, with `selector` and `states` together when something must be
+  done to show the message. The nearest node, the message's own or an ancestor in the tree, that sets a
+  politeness decides: its `aria-live` attribute (read from the DOM, since the tree leaves out a region
+  set to `off`), else the tree's `live` property, else its role (`status` and `log` polite, `alert`
+  assertive, `timer` and `marquee` off). The message must be live: that politeness is not `off`, so
+  `role="status" aria-live="off"`, or an `aria-live="off"` container inside a status, fails. A message
+  with no tree node fails when it is visible (`aria-hidden`) and is indeterminate when it is hidden at
+  the moment it is read.
+
+The check cannot tell that a live region was in the page before the message was inserted (browsers
+often ignore a region inserted together with its text), and says nothing of what a reader says aloud.
+It reads the tree through the driver of `verify interaction`; a bare in-page call is indeterminate.
+
+Fix: set the state on the element that has the role, and put messages in a region that exists first.
 Class: Measured.
 
 ## Font bytes in `verify shift`

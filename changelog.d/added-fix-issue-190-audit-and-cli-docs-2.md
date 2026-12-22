@@ -1,0 +1,1 @@
+- The maintained CLI reference gives every top-level `designer-pipeline` command one usage line (change `fix-issue-190-audit-and-cli-docs`, #190): `plan`, `resume`, `explain-block`, `package`, `patterns`, `ui-ir`, `design-code-map`, `art-motion`, `diligence` and `style-signals` now appear in `skill/references/pipeline-reference.md`.

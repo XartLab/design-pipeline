@@ -67,6 +67,9 @@ const AUDIT_CODES = Object.freeze([
   "audit.error-reference",
   "audit.skeleton-match",
   "audit.keyboard-walk",
+  "audit.accessible-name",
+  "audit.role-match",
+  "audit.state-announced",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -102,6 +105,9 @@ const DECLARATIONS = Object.freeze({
   "audit.type-curve": "declare.typeCurve",
   "audit.skeleton-match": "declare.skeletons",
   "audit.keyboard-walk": "declare.keyboard",
+  "audit.accessible-name": "declare.a11yTree",
+  "audit.role-match": "declare.a11yTree",
+  "audit.state-announced": "declare.announce",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -129,11 +135,14 @@ const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress"
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes", "typeCurve", "skeletons", "keyboard"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes", "typeCurve", "skeletons", "keyboard", "a11yTree", "announce"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
 const MAX_SKELETONS = 20;
+const MAX_ANNOUNCE = 20;
+const ANNOUNCE_STATES = ["expanded", "checked", "pressed", "selected", "busy", "disabled"];
+const ANNOUNCE_TRISTATES = ["checked", "pressed"];
 const MAX_OVERLAYS = 20;
 const MAX_OVERLAY_STICKY = 4;
 const OVERLAY_ACTIONS = ["hover", "focus", "click"];
@@ -209,6 +218,9 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.type-curve": "Declare the text whose letter-spacing and line-height follow the size in declare.typeCurve as {\"selector\", \"tracking\": {a, b, c, floor?}, \"leading\": {body: {size, ratio}, display: {size, ratio}}} (one or both curves, from tools/scale-model).",
   "audit.skeleton-match": "Declare the elements that show a skeleton while data loads in declare.skeletons as {\"selector\", \"loading\": {\"classes\", \"attributes\"}}; loaded, with the same keys, is optional and sets the loaded state when the page rests in another.",
   "audit.keyboard-walk": "Declare that every control must be reachable with Tab in declare.keyboard as {\"within\": selector} for one region, or true for the whole page.",
+  "audit.accessible-name": "Declare that every control a screen reader reaches must have a name in declare.a11yTree as {\"within\": selector} for one region, or true for the whole page.",
+  "audit.role-match": "Declare that every element that behaves like a control must have the role of one in declare.a11yTree as {\"within\": selector} for one region, or true for the whole page.",
+  "audit.state-announced": "Declare the state changes a screen reader must hear in declare.announce as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}], \"expect\": {\"expanded\": true}} (expanded, checked, pressed, selected, busy or disabled), or a message as {\"message\": selector, \"live\": true} with the selector and states that show it, optional.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -346,6 +358,8 @@ function validateAuditProbe(probe, context = {}) {
       if (Object.hasOwn(declare, "stateRooms")) validateStateRooms(declare.stateRooms, error, selector, unknown);
       if (Object.hasOwn(declare, "skeletons")) validateSkeletons(declare.skeletons, error, selector, unknown);
       if (Object.hasOwn(declare, "keyboard")) validateKeyboard(declare.keyboard, error, selector, unknown);
+      if (Object.hasOwn(declare, "a11yTree")) validateA11yTree(declare.a11yTree, error, selector, unknown);
+      if (Object.hasOwn(declare, "announce")) validateAnnounce(declare.announce, error, selector, unknown);
       if (Object.hasOwn(declare, "metadata")) {
         if (!isObject(declare.metadata)) error(".declare.metadata", "must be { \"shareable\": true }");
         else {
@@ -388,19 +402,23 @@ function validateStateRooms(rooms, error, selector, unknown) {
     for (const key of ["selector", "states"]) if (!Object.hasOwn(room, key)) error(path, `is missing ${key}`);
     unknown(room, ["selector", "states"], path);
     if (Object.hasOwn(room, "selector")) selector(room.selector, `${path}.selector`);
-    if (!Object.hasOwn(room, "states")) return;
-    if (!Array.isArray(room.states) || room.states.length < MIN_ROOM_STATES || room.states.length > MAX_ROOM_STATES) return error(`${path}.states`, `must list ${MIN_ROOM_STATES} to ${MAX_ROOM_STATES} states`);
-    const names = new Set();
-    room.states.forEach((state, at) => {
-      const where = `${path}.states[${at}]`;
-      if (!isObject(state)) return error(where, "must be { \"name\", \"attributes\", \"classes\" }");
-      unknown(state, ["name", "attributes", "classes"], where);
-      if (!nonEmpty(state.name)) error(`${where}.name`, "must be a non-empty string");
-      else if (names.has(state.name)) error(`${where}.name`, `repeats the state name ${state.name}`);
-      else names.add(state.name);
-      if (at === 0 && (Object.hasOwn(state, "attributes") || Object.hasOwn(state, "classes"))) error(where, "is the baseline and sets nothing: move attributes and classes to a later state");
-      validateStateChange(state, where, error);
-    });
+    if (Object.hasOwn(room, "states")) validateRoomStates(room.states, `${path}.states`, error, unknown);
+  });
+}
+
+// The 2 to 8 named states of a declaration; the first is the baseline and sets nothing.
+function validateRoomStates(states, path, error, unknown) {
+  if (!Array.isArray(states) || states.length < MIN_ROOM_STATES || states.length > MAX_ROOM_STATES) return error(path, `must list ${MIN_ROOM_STATES} to ${MAX_ROOM_STATES} states`);
+  const names = new Set();
+  states.forEach((state, at) => {
+    const where = `${path}[${at}]`;
+    if (!isObject(state)) return error(where, "must be { \"name\", \"attributes\", \"classes\" }");
+    unknown(state, ["name", "attributes", "classes"], where);
+    if (!nonEmpty(state.name)) error(`${where}.name`, "must be a non-empty string");
+    else if (names.has(state.name)) error(`${where}.name`, `repeats the state name ${state.name}`);
+    else names.add(state.name);
+    if (at === 0 && (Object.hasOwn(state, "attributes") || Object.hasOwn(state, "classes"))) error(where, "is the baseline and sets nothing: move attributes and classes to a later state");
+    validateStateChange(state, where, error);
   });
 }
 
@@ -442,6 +460,45 @@ function validateKeyboard(keyboard, error, selector, unknown) {
   if (!isObject(keyboard)) return error(".declare.keyboard", "must be true or { \"within\": selector }");
   unknown(keyboard, ["within"], ".declare.keyboard");
   if (Object.hasOwn(keyboard, "within")) selector(keyboard.within, ".declare.keyboard.within");
+}
+
+// declare.a11yTree: true for the whole page, or { within } for one region.
+function validateA11yTree(tree, error, selector, unknown) {
+  if (tree === true) return;
+  if (!isObject(tree)) return error(".declare.a11yTree", "must be true or { \"within\": selector }");
+  unknown(tree, ["within"], ".declare.a11yTree");
+  if (Object.hasOwn(tree, "within")) selector(tree.within, ".declare.a11yTree.within");
+}
+
+// declare.announce: { selector, states, expect } entries (the states the accessibility tree must show
+// after the change) or { message, live: true } entries (a message that must land in a live region),
+// which take selector and states together when something must be done to show the message.
+function validateAnnounce(entries, error, selector, unknown) {
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_ANNOUNCE) return error(".declare.announce", `must be a list of 1 to ${MAX_ANNOUNCE} { "selector", "states", "expect" } or { "message", "live" }`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.announce[${index}]`;
+    if (!isObject(entry)) return error(path, "must be { \"selector\", \"states\", \"expect\" } or { \"message\", \"live\": true }");
+    unknown(entry, ["selector", "states", "expect", "message", "live"], path);
+    const state = Object.hasOwn(entry, "expect");
+    if (state === Object.hasOwn(entry, "message")) return error(path, "needs expect (with selector and states) or message (with live), and not both");
+    if (Object.hasOwn(entry, "selector")) selector(entry.selector, `${path}.selector`);
+    if (Object.hasOwn(entry, "states")) validateRoomStates(entry.states, `${path}.states`, error, unknown);
+    if (state) {
+      for (const key of ["selector", "states"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+      if (Object.hasOwn(entry, "live")) error(`${path}.live`, "belongs to a message entry");
+      if (!isObject(entry.expect) || !Object.keys(entry.expect).length) return error(`${path}.expect`, `must be an object of one or more of ${ANNOUNCE_STATES.join(", ")}`);
+      unknown(entry.expect, ANNOUNCE_STATES, `${path}.expect`);
+      for (const [name, value] of Object.entries(entry.expect)) {
+        if (!ANNOUNCE_STATES.includes(name)) continue;
+        const allowed = ANNOUNCE_TRISTATES.includes(name) ? "true, false or \"mixed\"" : "true or false";
+        if (typeof value !== "boolean" && !(ANNOUNCE_TRISTATES.includes(name) && value === "mixed")) error(`${path}.expect.${name}`, `must be ${allowed}`);
+      }
+    } else {
+      selector(entry.message, `${path}.message`);
+      if (entry.live !== true) error(`${path}.live`, "must be true: the message must land in a live region");
+      if (Object.hasOwn(entry, "selector") !== Object.hasOwn(entry, "states")) error(path, "needs selector and states together: the element to change and the states that show the message");
+    }
+  });
 }
 
 // declare.overlays: { trigger, overlay, action, sticky } entries; sticky lists the fixed bars the overlay must clear.
@@ -669,6 +726,11 @@ function auditOptions(probe) {
       skeletons: (Array.isArray(declare.skeletons) ? declare.skeletons : []).map(({ selector, loading, loaded }) => ({
         selector,
         states: [{ name: "loaded", ...stateChange(loaded) }, { name: "loading", ...stateChange(loading) }],
+      })),
+      a11yTree: declare.a11yTree === true ? { within: null } : isObject(declare.a11yTree) ? { within: declare.a11yTree.within ?? null } : null,
+      announce: (Array.isArray(declare.announce) ? declare.announce : []).map(({ selector, states, expect, message }) => ({
+        selector: selector ?? null, message: message ?? null, expect: expect ? { ...expect } : null,
+        states: (states || []).map(({ name, attributes, classes }) => ({ name, attributes: { ...attributes }, classes: [...(classes || [])] })),
       })),
       keyboard: declare.keyboard === true ? { within: null } : isObject(declare.keyboard) ? { within: declare.keyboard.within ?? null } : null,
       feedbackEntry: isObject(declare.feedbackEntry) ? { selector: declare.feedbackEntry.selector, panel: declare.feedbackEntry.panel ?? null } : null,

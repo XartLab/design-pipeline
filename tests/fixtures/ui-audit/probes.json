@@ -53,7 +53,12 @@
       "evenBoxes": [{ "selector": ".badge" }],
       "typeCurve": [{ "selector": ".nav a", "tracking": { "a": 0, "b": 0, "c": -0.1, "floor": 0 }, "leading": { "body": { "size": 16, "ratio": 1.5 }, "display": { "size": 48, "ratio": 1.1 } } }],
       "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }],
-      "keyboard": true
+      "keyboard": true,
+      "a11yTree": true,
+      "announce": [
+        { "selector": ".toolbar .secondary", "states": [{ "name": "closed" }, { "name": "open", "attributes": { "aria-expanded": "true" } }], "expect": { "expanded": true } },
+        { "message": ".offscreen", "live": true }
+      ]
     }
   },
   "violating": {
@@ -120,7 +125,12 @@
       "evenBoxes": [{ "selector": ".chip" }],
       "typeCurve": [{ "selector": ".off-scale", "leading": { "body": { "size": 16, "ratio": 1.2 }, "display": { "size": 48, "ratio": 1.1 } } }],
       "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }, { "selector": ".no-such-skeleton", "loading": { "classes": ["is-loading"] } }],
-      "keyboard": true
+      "keyboard": true,
+      "a11yTree": true,
+      "announce": [
+        { "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }], "expect": { "selected": true } },
+        { "message": ".toast", "live": true }
+      ]
     }
   },
   "undeclared": {
