@@ -1,0 +1,24 @@
+{
+  "command": "type",
+  "targets": [
+    "audit.last-line"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "probe": {
+    "thresholds": {
+      "fonts": [
+        "Inter"
+      ]
+    },
+    "declare": {
+      "headings": [
+        {
+          "selector": "h1",
+          "minLastLineChars": 2
+        }
+      ]
+    }
+  }
+}
