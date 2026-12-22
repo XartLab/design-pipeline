@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { test } = require("node:test");
 const { pathToFileURL } = require("node:url");
@@ -24,10 +25,16 @@ async function openGuide(t, width = 1280) {
   const browser = await puppeteer.launch({ executablePath, args, headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
+  // The machine's own animation setting must not decide the result.
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // Files kept only on this machine (*.local.*) stay out, so the run matches a fresh checkout.
+  await page.setRequestInterception(true);
   page.on("request", (request) => {
     if (/^https?:/.test(request.url())) errors.push("unexpected network request " + request.url());
+    if (/\.local[./]/.test(request.url())) request.abort();
+    else request.continue();
   });
   t.after(() => assert.deepEqual(errors, []));
   await page.setViewport({ width, height: 844 });
@@ -114,7 +121,7 @@ test("frontend examples link to built commands and show paired UI at phone and d
       );
     }
   }
-  assert.equal(all.size, 28);
+  assert.equal(all.size, 29);
   assert.equal(sources.size, originals.length);
   await page.setViewport({ width: 1280, height: 820 });
   await page.click("#theme");
@@ -783,6 +790,55 @@ test("inset geometry, reversible copy, dialog controls and drawer filters work i
   ]);
 });
 
+test("the home is a catalog and a skill page leads with its position and command", async (t) => {
+  const page = await openGuide(t, 390);
+  if (!page) return;
+  const built = commands.filter((c) => c.status !== "planned").map((c) => "/design-pipeline:" + c.name);
+  const home = await page.evaluate(() => ({
+    count: document.querySelector(".guide-count").textContent,
+    install: document.querySelector(".install pre").textContent,
+    copied: document.querySelector(".ab-install").dataset.copy,
+    cards: Array.from(document.querySelectorAll(".skill-rows code"), (code) => code.textContent),
+    lefts: Array.from(document.querySelectorAll(".skill-rows a"), (a) => a.getBoundingClientRect().left).slice(0, 2),
+    usage: Array.from(document.querySelectorAll(".usage button"), (button) => button.dataset.copy),
+    questions: document.querySelectorAll(".faq details").length,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  }));
+  assert.equal(home.count, built.length + " 个技能");
+  assert.equal(home.install, home.copied);
+  assert.deepEqual([...home.cards].sort(), [...built].sort());
+  assert.equal(home.lefts[0], home.lefts[1]);
+  assert.equal(home.overflow, false);
+  const [described, named] = home.usage;
+  const routed = routeCommand({ catalog: loadCommandCatalog(), query: named });
+  assert.equal(named, routed.invoke + " " + described);
+  assert.equal(home.questions, 5);
+  await page.click(".faq summary");
+  assert.equal(await page.$eval(".faq details", (details) => details.open), true);
+  await page.click(".guide-home .pager a:last-child");
+  await page.waitForSelector(".capability");
+  const order = await page.evaluate(() => {
+    const parts = [".cm-back", ".guide-count", "h1", ".skill-intro .cm-action", ".skill-effect", ".skill-when", ".requests", ".capability .skill-rows", ".sources", ".capability .pager"];
+    const nodes = parts.map((selector) => document.querySelector(selector));
+    return {
+      missing: parts.filter((_, i) => !nodes[i]),
+      ordered: nodes.every((node, i) => !i || nodes[i - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING),
+      position: document.querySelector(".guide-count").textContent,
+      columns: new Set(Array.from(document.querySelectorAll(".capability > *"), (node) => node.getBoundingClientRect().left)).size,
+    };
+  });
+  assert.deepEqual(order.missing, []);
+  assert.ok(order.ordered);
+  assert.match(order.position, new RegExp("^技能 1 / " + built.length + " · "));
+  assert.equal(order.columns, 1);
+  await page.setViewport({ width: 1280, height: 844 });
+  assert.equal(await page.$eval(".capability", (el) => new Set(Array.from(el.children, (node) => node.getBoundingClientRect().left)).size), 1);
+  await page.click(".cm-back");
+  await page.waitForSelector(".guide-home");
+  const lefts = await page.$$eval(".skill-rows a", (links) => links.slice(0, 2).map((a) => a.getBoundingClientRect().left));
+  assert.ok(lefts[1] > lefts[0]);
+});
+
 test("the guide exposes every installed command, request and linked demo through the same search", async (t) => {
   const page = await openGuide(t);
   if (!page) return;
@@ -826,7 +882,7 @@ test("the guide exposes every installed command, request and linked demo through
       seen.add(demo);
     }
   }
-  assert.equal(seen.size, 28);
+  assert.equal(seen.size, 29);
   await page.click("#openpal");
   const lookups = names.flatMap((name) => {
     const invoke = "/design-pipeline:" + name;
@@ -860,4 +916,161 @@ test("the guide exposes every installed command, request and linked demo through
   await page.keyboard.press("Enter");
   await page.waitForSelector('[data-topic="focus-return"]');
   assert.equal(page.url(), guide + "#commands/touch");
+});
+
+test("every Vibe Design Tip has a page with its comparison, its prompt and a request that routes to it", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  const catalog = loadCommandCatalog();
+  const companions = Object.values(catalog.routes).flatMap((route) => route.practices.filter((item) => item.basis === "companion"));
+  await page.evaluate(() => { location.hash = "#tips"; });
+  await page.waitForSelector(".tip-grid");
+  const links = await page.$$eval(".tip-grid a", (nodes) => nodes.map((a) => a.hash.slice("#frontend/".length)));
+  assert.deepEqual([...links].sort(), companions.map((item) => item.id.slice("kubai-".length)).sort());
+  assert.equal(await page.$$eval(".tip-grid em", (nodes) => nodes.length), 0, "a tip has no comparison yet");
+  // The index is laid out like a skill page and filters by category in place.
+  assert.deepEqual(
+    await page.evaluate(() => [".skill-intro .crumb a", ".skill-layout > .skill-content .tip-filter", ".skill-notes .cm-action [data-copy]", ".skill-notes section:nth-of-type(2) a[href^='#skills/']", ".skill-notes .sources a"].filter((selector) => !document.querySelector(selector))),
+    [], "the tips index is missing parts of the skill page template");
+  const groups = await page.$$eval("[data-category]", (sections) => sections.map((section) => [section.dataset.category, section.querySelectorAll(".tip-grid a").length]));
+  assert.equal(await page.$$eval(".tip-filter button", (buttons) => buttons.length), groups.length + 1);
+  for (const [key, count] of groups) {
+    await page.click(`.tip-filter [data-filter="${key}"]`);
+    assert.deepEqual(await page.evaluate(() => [[...document.querySelectorAll("[data-category]:not([hidden])")].map((section) => section.dataset.category).join(), document.querySelectorAll("[data-category]:not([hidden]) .tip-grid a").length, document.querySelector(".tip-filter [aria-pressed=true]").dataset.filter]), [key, count, key]);
+  }
+  await page.click('.tip-filter [data-filter="all"]');
+  assert.equal(await page.$$eval("[data-category]:not([hidden]) .tip-grid a", (nodes) => nodes.length), links.length);
+  for (const id of links) {
+    await go(page, id);
+    const practice = companions.find((item) => item.id === "kubai-" + id);
+    const [invoke, request, title, outline] = await page.evaluate(() => [
+      document.querySelector(".ab-request code").textContent,
+      document.querySelector(".ab-request button").dataset.copy,
+      document.querySelector("#ab-title").textContent,
+      document.querySelectorAll(".tip-outline li, .tip-prompt-text").length,
+    ]);
+    assert.ok(outline, id + " shows neither its prompt nor its headings");
+    // A tip page is laid out like a skill page: the same sections and the same notes column.
+    const [template, skill] = await page.evaluate(() => [
+      [".skill-layout > .skill-content > .skill-when p", ".skill-effect > #frontend", ".tip-prompt details:not([open])", ".requests .cm-action [data-copy]", ".skill-notes .cm-action code", ".skill-notes .sources a"].filter((selector) => !document.querySelector(selector)),
+      document.querySelector(".skill-notes section:nth-of-type(2) a")?.hash,
+    ]);
+    assert.deepEqual(template, [], id + " is missing parts of the skill page template");
+    assert.match(skill, /^#skills\//, id + " does not link the skill that owns its command");
+    for (const query of [request, title, request.slice(invoke.length).trim()]) {
+      const routed = routeCommand({ catalog, query });
+      assert.equal(routed.invoke, invoke, query);
+      assert.equal(routed.practice?.id, practice.id, query);
+    }
+    assert.equal(await page.$$eval(".ab-stage", (stages) => stages.filter((s) => s.childElementCount).length), 2, id);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, id);
+    assert.equal(
+      await page.$$eval(".ab-half", (halves) =>
+        halves.every((half) => {
+          const rect = (selector) => half.querySelector(selector).getBoundingClientRect();
+          const preview = rect(".ab-stage > :first-child");
+          return preview.top >= rect(".ab-label").bottom && preview.bottom <= rect(".ab-caption").top;
+        })
+      ),
+      true,
+      `${id} must leave its labels and captions clear`
+    );
+  }
+});
+
+test("every tip comparison plays by itself under one bar: replay, pause and slow", async (t) => {
+  const page = await openGuide(t);
+  if (!page) return;
+  const wall = () => page.$eval(".ab-half:last-child .tip-wall", (node) => node.dataset.wall);
+  const clock = () => page.evaluate(() => GuideTips.clock.performance.now());
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  // The next variant comes with each replay; press until B's reading names the one wanted.
+  const until = async (pattern, named) => {
+    const reads = (source, yes) => page.waitForFunction((source, yes) => new RegExp(source).test(document.querySelectorAll(".ab-reading")[1].textContent) === yes, { timeout: 8000 }, source, yes);
+    for (let n = 0; n < 8 && !pattern.test((await readings(page))[1]); n++) {
+      await trigger(page);
+      // Some readings name the variant only once the run is under way.
+      if (named) await reads(named.source, false).catch(() => {}).then(() => reads(named.source, true));
+    }
+    assert.match((await readings(page))[1], pattern);
+  };
+
+  // The bar is the same on every one: no sliders, no selects, no switch of its own.
+  for (const id of await page.evaluate(() => GuideTips.rows.map((row) => row[0]))) {
+    await go(page, id);
+    assert.deepEqual(await page.$$eval(".ab-controls > :not(.ab-live)", (nodes) => nodes.map((node) => node.tagName + " " + node.textContent)),
+      ["BUTTON 重播", "BUTTON 暂停", "BUTTON 0.25× 慢放"], `${id}: a tip comparison's bar is 重播, 暂停, 0.25× 慢放; a parameter belongs in the comparison, not in the bar`);
+  }
+
+  await go(page, "liquid-glass");
+  assert.equal(await wall(), "0");
+  await page.waitForFunction(() => document.querySelector(".ab-half:last-child .tip-wall").dataset.wall === "1", { timeout: 6000 });
+
+  // 暂停 holds the clock, so nothing replays and nothing moves; 重播 starts it again.
+  await page.click(".ab-pause");
+  assert.equal(await page.$eval(".ab-pause", (button) => button.textContent), "继续");
+  const [held, at] = [await wall(), await clock()];
+  await sleep(3600);
+  assert.equal(await wall(), held, "nothing may move by itself while paused");
+  assert.equal(await clock(), at, "the comparison clock must stand still while paused");
+  await trigger(page);
+  assert.equal(await page.$eval(".ab-pause", (button) => button.textContent), "暂停");
+  assert.notEqual(await wall(), held);
+
+  // 0.25× 慢放 runs the clock at a quarter of real time and holds the card's animations to it.
+  await go(page, "elastic-entrances");
+  await page.click(".ab-slow");
+  assert.equal(await page.$eval(".ab-slow", (button) => button.getAttribute("aria-pressed") + " " + button.textContent), "true 1× 正常");
+  const ratio = await page.evaluate(async () => {
+    const start = [GuideTips.clock.performance.now(), performance.now()];
+    await new Promise((done) => setTimeout(done, 800));
+    return (GuideTips.clock.performance.now() - start[0]) / (performance.now() - start[1]);
+  });
+  assert.ok(Math.abs(ratio - 0.25) < 0.02, "clock ratio " + ratio);
+  await trigger(page);
+  await page.waitForFunction(() => document.querySelector(".ab-card").getAnimations({ subtree: true }).length > 0, { timeout: 4000 });
+  await sleep(60);
+  assert.deepEqual(await page.$eval(".ab-card", (card) => [...new Set(card.getAnimations({ subtree: true }).map((a) => a.playbackRate))]), [0.25]);
+
+  // A variant is no longer picked from a menu: replays walk through them.
+  await go(page, "shockwave-glow");
+  await until(/霜$/);
+  await page.waitForFunction(() => document.querySelectorAll(".tip-halo")[1].style.background.includes("radial-gradient"));
+  assert.equal(await page.$eval(".tip-halo", (halo) => halo.style.background), "");
+  await page.click(".ab-pause");
+  const frozen = await page.$$eval(".tip-halo", (halos) => halos[1].style.background);
+  await sleep(1500);
+  assert.equal(await page.$$eval(".tip-halo", (halos) => halos[1].style.background), frozen, "the halo must hold while paused");
+  await page.click(".ab-pause");
+  await page.waitForFunction(
+    () => document.querySelectorAll(".tip-halo")[1].style.background === "" && !document.querySelector(".tip-wave [style*=translate]"),
+    { timeout: 5000 }
+  );
+
+  await go(page, "streaming-text");
+  await until(/^解码/, /，积压/);
+  await page.waitForFunction(
+    () => {
+      const [raw, paced] = [...document.querySelectorAll(".tip-answer")].map((node) => node.textContent);
+      return raw.length > 90 && raw === paced && !document.querySelector(".tip-answer [data-s], .tip-answer [class]");
+    },
+    { timeout: 15000 }
+  );
+  assert.deepEqual(await readings(page), ["已写完", "已写完"]);
+});
+
+test("tip comparisons decide with the tool's own rule functions", async (t) => {
+  const page = await openGuide(t);
+  const rules = { ...require("../skill/tools/room-model/room-model.cjs"), ...require("../skill/tools/rule-model/rule-model.cjs") };
+  assert.deepEqual(await page.evaluate(() => Object.keys(GuideRules).sort()), Object.keys(rules).sort());
+  const calls = [["stagger", [2, { kind: "book", intensity: 42, pages: 4 }]], ["neighbourShift", [1, 3, 5, 12]], ["hoverIntent", [{ type: "delay", size: "card" }]],
+    ["chooseOverlay", [{ about: "action", reversible: false, scope: "item", anchored: true }]], ["chooseWait", [{ shape: "content", durationMs: 900, layoutKnown: true }]],
+    ["placeOverlay", [{ x: 300, y: 380, width: 24, height: 24 }, { width: 160, height: 300 }, { width: 400, height: 420 }, { stickyTop: 40, stickyBottom: 44 }]]];
+  for (const [name, args] of calls) assert.deepEqual(await page.evaluate((name, args) => GuideRules[name](...args), name, args), rules[name](...args), name);
+  // A rule the tool already has is called, never written out again beside it.
+  for (const file of ["tips-material.js", "tips-motion.js", "tips-parts.js", "tips-layout.js"]) {
+    const source = fs.readFileSync(path.join(__dirname, "../docs/skills", file), "utf8");
+    assert.doesNotMatch(source, /0\.7 \*\* |inTriangle|28 \* \(open/, `${file} writes out a rule that GuideRules has: call GuideRules instead`);
+    assert.match(source, /GuideRules\./, `${file} calls no rule function`);
+  }
 });

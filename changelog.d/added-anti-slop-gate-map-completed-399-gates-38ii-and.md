@@ -1,0 +1,1 @@
+- Anti-slop gate map completed (#399): gates `38ii` and `38iii` are advisory preferences and base `49` is contextual, so motion-recipe specimens now produce evaluator reports instead of `LINT_GATE_UNMAPPED`; focused tests pin each map entry and retain the fail-closed regression.

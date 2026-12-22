@@ -108,10 +108,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 44 codes, twenty-six optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 44);
+test("the audit contract has 50 codes, thirty-two optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 50);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.view-transition-names", "audit.error-reference"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.view-transition-names", "audit.error-reference", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -120,12 +120,12 @@ test("the audit contract has 44 codes, twenty-six optional checks and the docume
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, contrastMax, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 3, 80, 1.3]);
   assert.equal(contrastMax, null, "the contrast cap is the owner's number and has no default");
   assert.deepEqual([...fontSizes], []);
-  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5 });
+  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05 });
   assert.deepEqual(Object.keys(audit.STATE_PSEUDO_CLASSES), ["hover", "focus-visible"], ":active is not measured");
   assert.equal(audit.REDUCED_MOTION_SETTLE_MS, 1000);
   assert.equal(audit.STILL_MOVING.settleMs, 1000);
@@ -158,7 +158,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [], skeletons: [], keyboard: null, a11yTree: null, announce: [], typeCurve: [] });
   assert.equal(options.thresholds.contrastMax, null, "no cap unless the probe sets one");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { boundaries: [{ selector: ".check" }], scrollers: [{ container: ".tabs", items: "a", fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] } }).declare, { ...options.declare, stacks: [], boundaries: [{ selector: ".check", within: null }], scrollers: [{ container: ".tabs", items: "a", covers: [], fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] }, "optional keys become null or empty, and an alignment group measures boxes unless it says text");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
@@ -257,6 +257,30 @@ test("malformed audit probes are rejected before any browser starts; motion and 
     ["a field group without a control", (probe) => { probe.declare.fieldGroups = [{ selector: ".field", label: "label" }]; }, /declare\.fieldGroups\[0\] is missing control/],
     ["a cursor that is not a keyword", (probe) => { probe.declare.cursors = [{ selector: "a", expect: "hand" }]; }, /declare\.cursors\[0\]\.expect must be one of auto, default, pointer/],
     ["even boxes that is empty", (probe) => { probe.declare.evenBoxes = []; }, /declare\.evenBoxes must be a list of 1 to 20/],
+    ["a type curve with neither curve", (probe) => { probe.declare.typeCurve = [{ selector: "p" }]; }, /declare\.typeCurve\[0\] needs tracking, leading or both/],
+    ["a rising tracking curve", (probe) => { probe.declare.typeCurve = [{ selector: "p", tracking: { a: 0, b: 0.1, c: 0.1 } }]; }, /declare\.typeCurve\[0\]\.tracking must be/],
+    ["a looser display leading", (probe) => { probe.declare.typeCurve = [{ selector: "p", leading: { body: { size: 16, ratio: 1.4 }, display: { size: 48, ratio: 1.6 } } }]; }, /declare\.typeCurve\[0\]\.leading must be/],
+    ["empty skeletons", (probe) => { probe.declare.skeletons = []; }, /declare\.skeletons must be a list of 1 to 20/],
+    ["a skeleton without loading", (probe) => { probe.declare.skeletons = [{ selector: ".card" }]; }, /declare\.skeletons\[0\] is missing loading/],
+    ["a loading state that sets nothing", (probe) => { probe.declare.skeletons = [{ selector: ".card", loading: {} }]; }, /declare\.skeletons\[0\]\.loading sets nothing/],
+    ["a skeleton class with a space", (probe) => { probe.declare.skeletons = [{ selector: ".card", loading: { classes: ["is loading"] } }]; }, /declare\.skeletons\[0\]\.loading\.classes must be a list of class names without spaces/],
+    ["a skeleton attribute that is not a string", (probe) => { probe.declare.skeletons = [{ selector: ".card", loading: { attributes: { "aria-busy": true } } }]; }, /declare\.skeletons\[0\]\.loading\.attributes\.aria-busy must be a string/],
+    ["keyboard that is false", (probe) => { probe.declare.keyboard = false; }, /declare\.keyboard must be true or \{ "within": selector \}/],
+    ["keyboard with an empty within", (probe) => { probe.declare.keyboard = { within: " " }; }, /declare\.keyboard\.within must be a non-empty selector/],
+    ["keyboard with an unknown key", (probe) => { probe.declare.keyboard = { inside: "main" }; }, /declare\.keyboard has unsupported properties: inside/],
+    ["a11yTree that is false", (probe) => { probe.declare.a11yTree = false; }, /declare\.a11yTree must be true or \{ "within": selector \}/],
+    ["a11yTree with an empty within", (probe) => { probe.declare.a11yTree = { within: " " }; }, /declare\.a11yTree\.within must be a non-empty selector/],
+    ["a11yTree with an unknown key", (probe) => { probe.declare.a11yTree = { inside: "main" }; }, /declare\.a11yTree has unsupported properties: inside/],
+    ["announce that is not a list", (probe) => { probe.declare.announce = { selector: ".t" }; }, /declare\.announce must be a list of 1 to 20/],
+    ["an announce entry with neither expect nor message", (probe) => { probe.declare.announce = [{ selector: ".t", states: [{ name: "a" }, { name: "b", classes: ["on"] }] }]; }, /declare\.announce\[0\] needs expect \(with selector and states\) or message \(with live\), and not both/],
+    ["an announce entry with expect and message", (probe) => { probe.declare.announce = [{ message: ".t", live: true, expect: { expanded: true } }]; }, /declare\.announce\[0\] needs expect .* and not both/],
+    ["an expectation without states", (probe) => { probe.declare.announce = [{ selector: ".t", expect: { expanded: true } }]; }, /declare\.announce\[0\] is missing states/],
+    ["an expectation of an unknown state", (probe) => { probe.declare.announce = [{ selector: ".t", states: [{ name: "a" }, { name: "b", classes: ["on"] }], expect: { open: true } }]; }, /declare\.announce\[0\]\.expect has unsupported properties: open/],
+    ["an expectation that is not a boolean", (probe) => { probe.declare.announce = [{ selector: ".t", states: [{ name: "a" }, { name: "b", classes: ["on"] }], expect: { expanded: "yes" } }]; }, /declare\.announce\[0\]\.expect\.expanded must be true or false/],
+    ["mixed on a state without one", (probe) => { probe.declare.announce = [{ selector: ".t", states: [{ name: "a" }, { name: "b", classes: ["on"] }], expect: { expanded: "mixed" } }]; }, /declare\.announce\[0\]\.expect\.expanded must be true or false/],
+    ["an announce baseline that sets something", (probe) => { probe.declare.announce = [{ selector: ".t", states: [{ name: "a", classes: ["on"] }, { name: "b" }], expect: { checked: true } }]; }, /declare\.announce\[0\]\.states\[0\] is the baseline and sets nothing/],
+    ["a message that is not live", (probe) => { probe.declare.announce = [{ message: ".toast", live: false }]; }, /declare\.announce\[0\]\.live must be true/],
+    ["a message with a selector and no states", (probe) => { probe.declare.announce = [{ message: ".toast", live: true, selector: "button" }]; }, /declare\.announce\[0\] needs selector and states together/],
     ["a scroller with nothing to stay clear of", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a" }]; }, /declare\.scrollers\[0\] needs covers, fadePx or both/],
     ["a scroller with a fade of 0", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", fadePx: 0 }]; }, /declare\.scrollers\[0\]\.fadePx must be the width of the fade/],
     ["a scroller with seven covers", (probe) => { probe.declare.scrollers = [{ container: ".tabs", items: "a", covers: Array.from({ length: 7 }, (_, at) => `.c${at}`) }]; }, /declare\.scrollers\[0\]\.covers must be a list of 1 to 6 selectors/],
@@ -422,7 +446,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 44 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 50 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -498,7 +522,7 @@ test("every audit code fires on the violating page at both viewports", { skip: t
   assert.match(external[0].fix, /^Copy every listed resource into the project/);
 });
 
-test("an undeclared page passes with its twenty-six optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
+test("an undeclared page passes with its twenty-nine optional checks reported as not-declared, never passed", { skip: tools.skip }, async (t) => {
   const result = await measure(t, "undeclared", [PROBES.undeclared]);
   const row = result.probes[0];
   assert.equal(row.status, "passed", JSON.stringify(row.findings, null, 2));
@@ -2928,6 +2952,24 @@ test("Haz's measured rules: each violation fails by its measurement, each fix pa
   assert.equal(evenItems[3][1], "not measurable: the box has no rendered text");
 });
 
+test("type curve: tracking and leading off the declared curves fail at the element's size, on-curve text passes, normal leading is indeterminate", { skip: tools.skip }, async (t) => {
+  const scaleModel = require("../skill/tools/scale-model/scale-model.cjs");
+  const curve = { a: -0.0223, b: 0.185, c: -0.1745 };
+  const lead = { body: { size: 16, ratio: 1.5 }, display: { size: 64, ratio: 1.1 } };
+  const on = (size) => `font-size:${size}px;letter-spacing:${scaleModel.tracking(size, curve)}em;line-height:${scaleModel.leading(size, lead)}`;
+  const html = hazPage("", `<p id="body" style="${on(16)}">Body copy on the curve</p><h2 id="mid" style="${on(40)}">A mid heading</h2><h1 id="loose" style="font-size:56px;letter-spacing:0;line-height:1.5">Loose display</h1><p id="normal" style="font-size:16px;letter-spacing:${scaleModel.tracking(16, curve)}em;line-height:normal">Normal leading</p>`);
+  const probe = hazProbe({ typeCurve: [{ selector: "#body, #mid, #loose, #normal", tracking: curve, leading: lead }] });
+  const { outcome, unchanged } = await readOnce(t, html, probe);
+  assert.equal(unchanged, true);
+  const check = outcome.checks["audit.type-curve"];
+  assert.equal(check.checked, 4);
+  assert.deepEqual(check.failed.map((item) => [item.selector, item.actual]), [
+    ["#loose", "letter-spacing 0em at 56px"],
+    ["#loose", "line-height 1.5 at 56px"],
+  ], "the page's arithmetic agrees with scale-model on the curve and fails text set off it");
+  assert.deepEqual(check.indeterminate.map((item) => [item.selector, item.actual]), [["#normal", "not measurable: line-height is normal, which the font decides"]]);
+});
+
 test("contrast cap and text alignment: text above thresholds.contrastMax fails, and alignment can be read from the text", { skip: tools.skip }, async (t) => {
   const html = hazPage(`
 .dark { background: #000; padding: 8px; }
@@ -3090,4 +3132,362 @@ test("clipped paint does not obscure adjacent text while the visible part still 
     <section><div class="window"><div class="paint"></div></div><span id="clear">Clear text</span></section>
     <section><div class="window"><div class="paint"></div></div><span id="covered">Overlapping text</span></section>`) });
   assert.deepEqual(findingsOf(result, "audit.text-contrast").map(item => item.selector), ["#covered"]);
+});
+
+const skeletonRows = hazPage(`
+.s { margin: 0 0 8px; padding: 0; font: inherit; }
+.tall { height: 48px; }
+.tall.is-loading { height: 8px; }
+.same { height: 48px; }
+.same.is-loading { background: #e4e4e7; color: transparent; }
+.near { height: 48px; }
+.near.is-loading { height: 45px; }
+.big { height: 200px; }
+.big.is-loading { height: 191px; }
+.bigger { height: 200px; }
+.bigger.is-loading { height: 180px; }
+.jump { height: 48px; }
+.jump.is-loading { margin-top: 20px; }
+.attr { height: 48px; }
+.attr[data-state="loading"] { height: 24px; }
+.turned { height: 48px; }
+.turned.is-loading { transform: scale(0.5); }
+.rest-loading { height: 8px; }
+.rest-loading.is-ready { height: 48px; }
+`, `
+<div class="s tall" id="tall">Rows</div><div class="s same" id="same">Rows</div><div class="s near" id="near">Rows</div>
+<div class="s big" id="big">Rows</div><div class="s bigger" id="bigger">Rows</div><div class="s jump" id="jump">Rows</div>
+<div class="s attr" id="attr">Rows</div><div class="s turned" id="turned">Rows</div><div class="s rest-loading" id="rest-loading">Rows</div>
+`);
+
+test("skeleton match: a loading box that differs in height or moves fails by both boxes, a matching one passes and the page is put back", { skip: tools.skip }, async (t) => {
+  const loading = (selector) => ({ selector, loading: { classes: ["is-loading"] } });
+  const probe = hazProbe({
+    skeletons: [loading("#tall"), loading("#same"), loading("#near"), loading("#big"), loading("#bigger"), loading("#jump"), { selector: "#attr", loading: { attributes: { "data-state": "loading" } } }, loading("#turned"), loading("#nope"), { selector: "#rest-loading", loaded: { classes: ["is-ready"] }, loading: { attributes: { "data-loading": "" } } }],
+  });
+  const { outcome, unchanged } = await readOnce(t, skeletonRows, probe);
+  assert.equal(unchanged, true, "every class and attribute the check set is put back");
+  const check = outcome.checks["audit.skeleton-match"];
+  assert.equal(check.checked, 9, "nine elements are rendered; the selector that matches nothing is a failure, not a count");
+  const found = check.failed.map((item) => [item.selector, item.actual]);
+  assert.deepEqual(found.map(([selector]) => selector), ["#tall", "#bigger", "#jump", "#attr", "#nope", "#rest-loading"]);
+  assert.match(found[0][1], /^loading \d+(\.\d+)?x8 at [\d.]+,[\d.]+, loaded \d+(\.\d+)?x48 at [\d.]+,[\d.]+: height 8px against 48px, 40px apart$/);
+  assert.equal(check.failed[0].expected, "the loading box within 4px of the loaded height (48px) and 1px of its top-left corner");
+  assert.match(found[1][1], /height 180px against 200px, 20px apart/, "5% of 200px is 10px: 9px passes, 20px fails");
+  assert.match(found[2][1], /: top-left [\d.]+,[\d.]+ against [\d.]+,[\d.]+$/, "a box that moves down fails");
+  assert.match(found[3][1], /height 24px against 48px/, "an attribute state works like a class state");
+  assert.equal(found[4][1], "no element matches");
+  assert.ok(check.failed.every((item) => /^(Make the skeleton occupy the loaded content's box|Correct the selector)/.test(item.fix)));
+  assert.match(found[5][1], /^loading [\d.]+x8 at .*, loaded [\d.]+x48 at /, "a page that rests in its loading state declares the loaded state");
+  assert.deepEqual(check.indeterminate.map((item) => item.selector), ["#turned"]);
+  assert.match(check.indeterminate[0].actual, /^transform matrix\(.*\) in loading$/);
+  assert.equal(check.failedCount, 6);
+});
+
+test("skeleton match: with a loaded state declared, the two declared states are compared; a clean skeleton passes", { skip: tools.skip }, async (t) => {
+  const probe = hazProbe({ skeletons: [{ selector: "#same", loading: { classes: ["is-loading"] } }, { selector: "#near", loading: { classes: ["is-loading"] } }, { selector: "#big", loading: { classes: ["is-loading"] } }] });
+  const { outcome } = await readOnce(t, skeletonRows, probe);
+  const check = outcome.checks["audit.skeleton-match"];
+  assert.deepEqual([check.checked, check.failedCount, check.indeterminateCount], [3, 0, 0], "3px of 48px and 9px of 200px are inside max(4px, 5%)");
+  const absent = await readOnce(t, skeletonRows, hazProbe({}));
+  assert.equal(absent.outcome.checks["audit.skeleton-match"].declared, false);
+});
+
+const keyboardProbe = (id, keyboard) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] }, declare: { keyboard } });
+const keyboardPage = (style, body) => page(`a, button { font: inherit; } a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; } ${style}`, body);
+
+test("keyboard walk: every control is reached in reading order with a visible indicator, and a keyboard trap, a hidden ring, a reordered row and an unreachable control each fail", { skip: tools.skip }, async (t) => {
+  const code = "audit.keyboard-walk";
+  const good = await measure(t, "keyboard-good", [keyboardProbe("good", true)], { html: keyboardPage(".row { display: flex; gap: 16px } a[tabindex='-1'] { color: #555 }", `
+    <nav class="row"><a href="#a">One</a><a href="#b">Two</a><a href="#c">Three</a></nav>
+    <p><button type="button">Act</button> <button type="button" disabled>Off</button> <a href="#skip" tabindex="-1">Not a stop</a></p>
+    <details><summary>More</summary><a href="#in">Inside</a></details>
+    <form><input aria-label="Name"><input type="radio" name="r" aria-label="R1"><input type="radio" name="r" aria-label="R2" checked><select aria-label="S"><option>x</option></select><textarea aria-label="T"></textarea></form>
+    <div id="editable" contenteditable="true">Edit</div><span tabindex="0" id="custom">Custom</span>`) });
+  assert.deepEqual(findingsOf(good, code), [], JSON.stringify(findingsOf(good, code)));
+  const entry = good.probes[0].coverage[0].checks.find((check) => check.code === code);
+  assert.equal(entry.status, "passed");
+  assert.equal(entry.checked, 11, "three links, a button, a summary, a field, the checked radio of its group, a select, a textarea, an editable block and a custom stop; a disabled button, tabindex -1, and the link inside a closed details are not stops");
+
+  const hidden = await measure(t, "keyboard-hidden", [keyboardProbe("hidden", { within: "main" })], { html: keyboardPage("#bare:focus-visible, .x:focus-visible { outline: none }", `
+    <a href="#outside" class="x">Outside the scope</a>
+    <main><button type="button" id="bare">No ring</button><button type="button" id="ring">Ring</button></main>`) });
+  assert.deepEqual(findingsOf(hidden, code).map((item) => [item.selector, item.actual]), [["#bare", "its style does not change when it receives focus"]], "only the declared region is judged");
+
+  const order = await measure(t, "keyboard-order", [keyboardProbe("order", true)], { html: keyboardPage(".flip { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 16px }", `
+    <a href="#top">Top</a><div class="flip"><a href="#f1" id="f1">First in markup</a><a href="#f2" id="f2">Second in markup</a></div>`) });
+  const out = findingsOf(order, code);
+  assert.deepEqual(out.map((item) => [item.selector, item.related]), [["#f2", "#f1"]], "the row-reverse row shows the second link first: focus moves from the right link to the left one");
+  assert.match(out[0].actual, /^#f2 \([\d.]+,[\d.]+\) receives focus after #f1 \([\d.]+,[\d.]+\) but sits before it in its row$/);
+  assert.match(out[0].fix, /^Make the DOM order match the reading order/);
+
+  const stuck = await measure(t, "keyboard-stuck", [keyboardProbe("stuck", true)], { html: keyboardPage("", `<a href="#first">First</a><input id="stuck" aria-label="Stuck" onkeydown="if (event.key === 'Tab') event.preventDefault()"><a href="#after">After</a>`) });
+  const trap = findingsOf(stuck, code);
+  assert.deepEqual(trap.map((item) => [item.selector, item.actual]), [["#stuck", "Tab pressed on #stuck leaves focus on it"]]);
+  const check = stuck.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.deepEqual(check.notMeasured.map((item) => item.selector), ["body > a:nth-of-type(2)"], "what lies behind the trap is listed, not failed");
+
+  const cycle = await measure(t, "keyboard-cycle", [keyboardProbe("cycle", true)], { html: keyboardPage("", `<a href="#first">First</a><button id="a" type="button">A</button><button id="b" type="button" onkeydown="if (event.key === 'Tab') { event.preventDefault(); document.getElementById('a').focus(); }">B</button><a href="#after">After</a>`) });
+  assert.deepEqual(findingsOf(cycle, code).map((item) => [item.selector, item.actual]), [["#a", "Tab cycles among 2 elements (#a, #b) and never leaves them"]]);
+
+  const skipped = await measure(t, "keyboard-skipped", [keyboardProbe("skipped", true)], { html: keyboardPage("", `<button id="redirect" type="button" onfocus="document.getElementById('next').focus()">Redirects</button><button id="next" type="button">Next</button>`) });
+  assert.deepEqual(findingsOf(skipped, code).map((item) => [item.selector, item.actual]), [["#redirect", "never received focus in 1 Tab press"]]);
+
+  const missing = await measure(t, "keyboard-missing", [keyboardProbe("missing", { within: "#nope" })], { html: keyboardPage("", "<button>x</button>") });
+  assert.deepEqual(findingsOf(missing, code).map((item) => [item.selector, item.actual]), [["#nope", "no element matches"]]);
+  for (const result of [hidden, order, stuck, cycle, skipped, missing]) assert.equal(statusAt(result, code), "failed");
+});
+
+test("keyboard walk: a long page stops at 80 presses and lists what it did not reach; focus, scroll and the document are put back", { skip: tools.skip }, async (t) => {
+  const code = "audit.keyboard-walk";
+  const links = Array.from({ length: 90 }, (_, at) => `<a href="#l${at}" id="l${at}">Link ${at}</a>`).join("<br>");
+  const long = await measure(t, "keyboard-long", [keyboardProbe("long", true)], { html: keyboardPage("", links) });
+  assert.deepEqual(findingsOf(long, code), []);
+  const check = long.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.equal(check.status, "passed");
+  assert.equal(check.notMeasured.length, 10);
+  assert.match(check.notMeasured[0].actual, /^not reached in 80 Tab presses/);
+});
+
+test("keyboard walk: Tab moving through the controls of an iframe is one stop on it, and a radio group's stop is chosen across the group before the scope applies", { skip: tools.skip }, async (t) => {
+  const code = "audit.keyboard-walk";
+  const framed = await measure(t, "keyboard-iframe", [keyboardProbe("iframe", true)], { html: keyboardPage("", `
+    <a href="#first" id="first">First</a>
+    <iframe title="Frame" srcdoc="<button>One</button><button>Two</button><button>Three</button>"></iframe>
+    <button type="button" id="after">After</button>`) });
+  assert.deepEqual(findingsOf(framed, code), [], JSON.stringify(findingsOf(framed, code)));
+  const frameCheck = framed.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.deepEqual([frameCheck.status, frameCheck.checked, frameCheck.notMeasured], ["passed", 2, undefined], "the controls after the iframe are reached and judged");
+
+  const radios = await measure(t, "keyboard-radio-scope", [keyboardProbe("radio-scope", { within: "#part" })], { html: keyboardPage("", `
+    <form><input type="radio" name="r" aria-label="Outside" checked>
+    <div id="part"><input type="radio" name="r" aria-label="In one"><input type="radio" name="r" aria-label="In two"><button type="button" id="act">Act</button></div></form>`) });
+  assert.deepEqual(findingsOf(radios, code), [], JSON.stringify(findingsOf(radios, code)));
+  const radioCheck = radios.probes[0].coverage[0].checks.find((item) => item.code === code);
+  assert.deepEqual([radioCheck.status, radioCheck.checked], ["passed", 1], "Tab stops on the checked radio outside the region and skips its unchecked members inside it");
+});
+
+const a11yProbe = (id, declare) => ({ id, kind: "audit", viewports: [{ width: 1280, height: 800 }], thresholds: { fonts: ["sans-serif"] }, declare });
+const treeCheck = (result, code) => result.probes[0].coverage[0].checks.find((check) => check.code === code);
+
+test("accessible name: a control a screen reader reaches needs a name; text, aria-label, a label and a title pass, and an empty one fails in its declared scope", { skip: tools.skip }, async (t) => {
+  const code = "audit.accessible-name";
+  const body = `<nav><button id="icon" type="button"><svg width="16" height="16"></svg></button><a id="bare" href="#x"></a></nav>
+    <main><button id="text" type="button">Save</button><button id="aria" type="button" aria-label="Close"></button><a href="#y" aria-labelledby="cap">&#9733;</a><span id="cap" hidden>Favourite</span>
+    <label>Email <input id="field"></label><input id="orphan"><input type="checkbox" id="box"><div role="switch" aria-checked="false" id="sw" tabindex="0"></div><button id="hid" aria-hidden="true"></button></main>`;
+  const whole = await measure(t, "name-page", [a11yProbe("name", { a11yTree: true })], { html: page("", body) });
+  assert.deepEqual(findingsOf(whole, code).map((item) => item.selector), ["#icon", "#bare", "#orphan", "#box", "#sw"]);
+  assert.equal(findingsOf(whole, code)[0].actual, "the button has an empty accessible name");
+  assert.match(findingsOf(whole, code)[0].fix, /^Give the control an accessible name/);
+  assert.equal(treeCheck(whole, code).checked, 9, "the aria-hidden button is not in the tree");
+  assert.equal(statusAt(whole, code), "failed");
+  const within = await measure(t, "name-within", [a11yProbe("name", { a11yTree: { within: "main" } })], { html: page("", body) });
+  assert.deepEqual(findingsOf(within, code).map((item) => item.selector), ["#orphan", "#box", "#sw"], "the navigation is outside the declared region");
+  const fixed = await measure(t, "name-fixed", [a11yProbe("name", { a11yTree: true })], { html: page("", `<button type="button" aria-label="Close"></button><a href="#a">Home</a><input aria-label="Name"><div role="tab" tabindex="0" aria-selected="true">One</div>`) });
+  assert.deepEqual(findingsOf(fixed, code), []);
+  assert.equal(statusAt(fixed, code), "passed");
+  const missing = await measure(t, "name-missing", [a11yProbe("name", { a11yTree: { within: "#nope" } })], { html: page("", "<button>x</button>") });
+  assert.deepEqual(findingsOf(missing, code).map((item) => [item.selector, item.actual]), [["#nope", "no element matches"]]);
+  assert.deepEqual(findingsOf(missing, "audit.role-match").map((item) => item.selector), ["#nope"]);
+  const absent = await measure(t, "name-absent", [a11yProbe("name", { stateRooms: [{ selector: "button", states: [{ name: "a" }, { name: "b", classes: ["on"] }] }] })], { html: page("", '<button type="button"></button>') });
+  assert.equal(statusAt(absent, code), "not-declared");
+  assert.deepEqual([statusAt(absent, "audit.role-match"), statusAt(absent, "audit.state-announced")], ["not-declared", "not-declared"]);
+});
+
+test("role match: an element that acts like a control needs the role of one; a native control, a labelled scroller, a wrapped card and a managed widget pass", { skip: tools.skip }, async (t) => {
+  const code = "audit.role-match";
+  const body = `<div id="click" style="cursor:pointer" onclick="void 0">Open</div>
+    <span id="tab0" tabindex="0">Focusable text</span><div id="ptr" style="cursor:pointer">Pointer only</div>
+    <div id="notfocus" role="button">Looks like a button</div><div id="exp" aria-expanded="false">Section</div><nav id="nav" aria-label="Main" aria-expanded="true"><a href="#a">A</a></nav>
+    <div id="chk" role="checkbox" aria-checked="false" tabindex="0" aria-label="C"></div><div id="sel" aria-selected="true">Row</div>
+    <div role="menu" aria-label="Unfocusable" aria-activedescendant="lost"><div id="lost" role="menuitem">Lost</div></div>
+    <div id="listener">Listener</div><script>document.getElementById("listener").addEventListener("click", () => {});</script>`;
+  const bad = await measure(t, "role-bad", [a11yProbe("role", { a11yTree: true })], { html: page("", body) });
+  const found = findingsOf(bad, code).map((item) => [item.selector, item.actual]);
+  assert.deepEqual(found.map(([selector]) => selector), ["#click", "#tab0", "#ptr", "#notfocus", "#exp", "#nav", "#sel", "#listener", "#lost"], "aria-activedescendant on a container that cannot take focus exempts nothing");
+  assert.equal(found[0][1], "a <div> with a click handler and cursor: pointer has the role generic");
+  assert.equal(found[1][1], 'a <span> with tabindex="0" has the role generic');
+  assert.equal(found[2][1], "a <div> with cursor: pointer has the role generic");
+  assert.equal(found[3][1], "role=button on a <div> that is not focusable");
+  assert.equal(found[4][1], "aria-expanded on a <div> with the role generic");
+  assert.equal(found[5][1], "aria-expanded on a <nav> with the role navigation");
+  assert.equal(found[6][1], "aria-selected on a <div> with the role generic");
+  assert.equal(found[7][1], "a <div> with a click handler has the role generic", "a listener added by script is found through the protocol");
+  assert.equal(found[8][1], "role=menuitem on a <div> that is not focusable");
+  assert.match(findingsOf(bad, code)[0].fix, /^Make the element a native control/);
+  assert.match(findingsOf(bad, code)[3].fix, /^Make the element reachable with the keyboard/);
+  assert.match(findingsOf(bad, code)[4].fix, /^Put the ARIA state on an element whose role supports it/);
+  assert.equal(statusAt(bad, code), "failed");
+
+  const good = await measure(t, "role-good", [a11yProbe("role", { a11yTree: true })], { html: page(".scroll { height: 40px; overflow: auto } .card { cursor: pointer }", `
+    <button type="button" aria-expanded="false" aria-controls="p">Details</button><div id="p" hidden>x</div>
+    <a href="#a" style="cursor:pointer"><span style="cursor:pointer">Link text</span></a>
+    <div class="scroll" tabindex="0" aria-label="Log"><p>1</p><p>2</p><p>3</p><p>4</p><p>5</p></div>
+    <div class="card" onclick="void 0"><a href="#c">Open the card</a></div>
+    <div role="tablist"><div role="tab" tabindex="0" aria-selected="true">One</div><div role="tab" tabindex="-1" aria-selected="false">Two</div></div>
+    <div role="button" aria-disabled="true">Off</div><button type="button" disabled style="cursor:pointer">Off</button>
+    <input type="checkbox" aria-label="Opt" aria-checked="false"><div role="switch" tabindex="0" aria-checked="true" aria-label="S"></div>
+    <details><summary>More</summary>text</details>
+    <div role="menu" tabindex="0" aria-label="Edit" aria-activedescendant="copy"><div id="copy" role="menuitem">Copy</div><div role="menuitem">Paste</div><div role="group" aria-label="View"><div role="menuitemcheckbox" aria-checked="false">Wrap</div></div></div>
+    <ul role="menu" tabindex="-1" aria-label="Actions" aria-activedescendant=""><li role="menuitem">Cut</li></ul>
+    <div role="tablist" tabindex="0" aria-label="Panes" aria-activedescendant="pane"><div id="pane" role="tab" aria-selected="true">Pane</div></div>`) });
+  assert.deepEqual(findingsOf(good, code), [], JSON.stringify(findingsOf(good, code)));
+  assert.equal(statusAt(good, code), "passed");
+  assert.ok(treeCheck(good, code).checked >= 8);
+});
+
+test("state announced: the tree shows each declared state change and a message lands in a live region; a missing state, a wrong state and a plain message fail", { skip: tools.skip }, async (t) => {
+  const code = "audit.state-announced";
+  const states = (attribute, value) => [{ name: "rest" }, { name: "changed", attributes: { [attribute]: value } }];
+  const body = `<button id="menu" type="button" aria-expanded="false">Menu</button>
+    <button id="toggle" type="button" aria-pressed="false">Mute</button>
+    <div id="box" role="checkbox" tabindex="0" aria-checked="false" aria-label="Agree">Agree</div>
+    <div role="tablist"><div id="tab" role="tab" tabindex="0" aria-selected="false">One</div></div>
+    <section id="load" role="region" aria-label="Feed">Feed</section>
+    <button id="save" type="button">Save</button>
+    <div id="live" role="status"></div><div aria-live="polite" id="wrap"><p id="inside">Updated</p></div>
+    <div id="shell">Shell<div id="toast" role="status">Saved</div></div><div id="plain">Plain</div><div id="late" hidden>Late</div>
+    <ul id="host"><li>x</li></ul>
+    <div id="muted" role="status" aria-live="off">Muted</div><div role="status"><div aria-live="off"><p id="hushed">Hushed</p></div></div>
+    <div aria-live="off"><div aria-live="polite"><p id="spoken">Spoken</p></div></div><div id="urgent" role="alert" aria-live="polite">Urgent</div>`;
+  const ok = [
+    { selector: "#menu", states: states("aria-expanded", "true"), expect: { expanded: true } },
+    { selector: "#toggle", states: states("aria-pressed", "mixed"), expect: { pressed: "mixed" } },
+    { selector: "#box", states: states("aria-checked", "true"), expect: { checked: true } },
+    { selector: "#tab", states: states("aria-selected", "true"), expect: { selected: true } },
+    { selector: "#load", states: states("aria-busy", "true"), expect: { busy: true } },
+    { selector: "#save", states: states("disabled", ""), expect: { disabled: true } },
+    { message: "#live", live: true },
+    { message: "#inside", live: true },
+    { selector: "#shell", states: [{ name: "rest" }, { name: "shown", classes: ["open"] }], message: "#toast", live: true },
+    { message: "#spoken", live: true },
+    { message: "#urgent", live: true },
+  ];
+  const html = page("#toast { display: none } #shell.open #toast { display: block }", body);
+  const good = await measure(t, "announce-good", [a11yProbe("announce", { announce: ok })], { html });
+  assert.deepEqual(findingsOf(good, code), [], JSON.stringify(findingsOf(good, code)));
+  assert.equal(statusAt(good, code), "passed");
+  assert.equal(treeCheck(good, code).checked, 11);
+  assert.equal(treeCheck(good, code).failed, 0);
+
+  const bad = [
+    { selector: "#menu", states: states("aria-expanded", "false"), expect: { expanded: true } },
+    { selector: "#menu", states: states("aria-pressed", "true"), expect: { expanded: true } },
+    { selector: "#plain", states: states("aria-expanded", "true"), expect: { expanded: true } },
+    { selector: "#load", states: states("aria-busy", "true"), expect: { expanded: true } },
+    { selector: "#toggle", states: [{ name: "rest" }, { name: "same", classes: ["y"] }], expect: { pressed: false } },
+    { message: "#plain", live: true },
+    { message: "#muted", live: true },
+    { message: "#hushed", live: true },
+    { message: "#late", live: true },
+    { message: "#nope", live: true },
+    { selector: "#nope", states: states("aria-expanded", "true"), expect: { expanded: true } },
+  ];
+  const result = await measure(t, "announce-bad", [a11yProbe("announce", { announce: bad })], { html });
+  const found = findingsOf(result, code).map((item) => [item.selector, item.actual]);
+  assert.deepEqual(found, [
+    ["#menu", "expanded=false in changed (expanded=false in rest)"],
+    ["#menu", "expanded=false in changed (expanded=false in rest)"],
+    ["#plain", "the generic node exposes no expanded state"],
+    ["#load", "the region node exposes no expanded state"],
+    ["#toggle", "pressed=false in both"],
+    ["#plain", "the generic node and its ancestors are not live"],
+    ["#muted", "the status node and its ancestors are not live"],
+    ["#hushed", "the paragraph node and its ancestors are not live"],
+    ["#nope", "no element matches"],
+    ["#nope", "no element matches"],
+    ["#late", "the message has no accessibility node"],
+  ]);
+  assert.equal(statusAt(result, code), "failed");
+  const items = findingsOf(result, code);
+  assert.match(items.find((item) => item.selector === "#plain" && /live/.test(item.actual)).fix, /^Put the message in a live region that exists before the message appears/);
+  assert.match(items.find((item) => /exposes no expanded/.test(item.actual)).fix, /^Give the element a role that exposes the state/);
+  assert.match(items.find((item) => /already false/.test(item.message)).fix, /^Declare the state change the page really makes/);
+  const hidden = treeCheck(result, code);
+  assert.equal(hidden.indeterminate, 1, "a hidden message with no states to show it cannot be judged");
+});
+
+test("a11y tree analysis: roles, states and live regions are read from AX nodes, and a bare in-page call reports it cannot read the tree", { skip: tools.skip }, async (t) => {
+  const { readAxNode, analyzeTree } = require("../skill/scripts/interaction/a11y-tree.cjs");
+  const node = (role, properties = [], extra = {}) => ({ nodeId: "1", ignored: false, role: { value: role }, name: { value: "" }, properties: properties.map(([name, value]) => ({ name, value: { value } })), ...extra });
+  const read = readAxNode(node("button", [["expanded", false], ["pressed", "mixed"], ["disabled", true], ["busy", 1], ["focusable", true]]));
+  assert.deepEqual(read.states, { expanded: "false", checked: undefined, pressed: "mixed", selected: undefined, busy: "true", disabled: "true" });
+  assert.equal(read.focusable, true);
+  assert.equal(readAxNode(node("generic")).states.busy, "false", "busy and disabled are false when absent");
+  const parent = node("generic", [["live", "polite"]], { nodeId: "2" });
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", parent]])).live, true, "a live ancestor makes the message live");
+  assert.equal(readAxNode(node("paragraph", [["live", "off"]])).live, false);
+  assert.equal(readAxNode(node("alert")).live, true);
+  assert.equal(readAxNode(node("status", [["live", "off"]])).live, false, "an explicit live value wins over the role");
+  assert.equal(readAxNode(node("status"), new Map(), new Map([["1", "off"]])).live, false, "aria-live=off on a status, which the tree does not report, wins over the role");
+  assert.equal(readAxNode(node("alert"), new Map(), new Map([["1", "polite"]])).live, true);
+  const status = node("status", [["live", "polite"]], { nodeId: "3" });
+  const offWrap = node("generic", [], { nodeId: "2", parentId: "3" });
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", offWrap], ["3", status]]), new Map([["2", "off"]])).live, false, "an off region stops a live ancestor");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", { ...offWrap, properties: [{ name: "live", value: { value: "off" } }] }], ["3", status]])).live, false);
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", offWrap], ["3", status]]), new Map([["2", " "]])).live, true, "an empty aria-live sets nothing");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", { ...offWrap, role: { value: "timer" } }], ["3", status]])).live, false, "a timer is off unless it says otherwise");
+  assert.equal(readAxNode(node("paragraph", [], { parentId: "2" }), new Map([["2", node("generic", [], { nodeId: "2", parentId: "3" })], ["3", node("generic", [], { nodeId: "3" })]]), new Map([["2", "assertive"], ["3", "off"]])).live, true, "a nearer region that is on wins over an off one above it");
+  const ax = [{ ...node("button"), backendDOMNodeId: 5 }, { ...node("link"), name: { value: "Home" }, backendDOMNodeId: 6 }, { ...node("button"), backendDOMNodeId: 7, ignored: true }, { ...node("button"), backendDOMNodeId: 99 }];
+  const checks = analyzeTree({ axNodes: ax, indexOf: new Map([[5, 0], [6, 1], [7, 2]]), facts: [] });
+  assert.deepEqual([checks["audit.accessible-name"].checked, checks["audit.accessible-name"].failedCount], [2, 1], "an ignored node and a node out of scope are not judged");
+  const item = (index, managed) => ({ index, tag: "div", role: "menuitem", tabindex: null, pointer: false, click: false, aria: [], scrollable: false, native: false, insideControl: false, holdsControl: false, disabled: false, managed });
+  const menu = analyzeTree({ axNodes: [{ ...node("menuitem"), name: { value: "Copy" }, backendDOMNodeId: 5 }, { ...node("menuitem"), name: { value: "Paste" }, backendDOMNodeId: 6 }], indexOf: new Map([[5, 0], [6, 1]]), facts: [item(0, true), item(1, false)] });
+  assert.deepEqual(menu["audit.role-match"].failed.map((found) => [found.index, found.actual]), [[1, "role=menuitem on a <div> that is not focusable"]], "an item whose container holds focus with aria-activedescendant need not take focus");
+  const puppeteer = require(tools.puppeteerModule);
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  await view.setViewport({ width: 1280, height: 800 });
+  const { auditPage } = audit;
+  const options = audit.auditOptions(a11yProbe("bare", { announce: [{ message: "#live", live: true }] }));
+  await view.setContent(page("", '<div id="live" role="status">Hi</div>'));
+  const reduced = await view.evaluate(auditPage, options, audit.auditPass("reduced-motion"));
+  const outcome = await view.evaluate(auditPage, options, audit.auditPass("audit", { reducedMotion: { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+  const check = outcome.checks["audit.state-announced"];
+  assert.deepEqual([check.checked, check.indeterminateCount, check.failedCount], [1, 1, 0]);
+  assert.match(check.indeterminate[0].fix, /^Run the audit through verify interaction/);
+
+  const html = page("", '<button id="menu" type="button" aria-expanded="false" class="a">Menu</button><div id="live" role="status">Hi</div>');
+  const probe = a11yProbe("canned", { announce: [{ selector: "#menu", states: [{ name: "rest" }, { name: "open", attributes: { "aria-expanded": "true", "data-x": "1" }, classes: ["b"] }], expect: { expanded: true } }, { message: "#live", live: true }] });
+  const seen = [];
+  await view.exposeFunction("__dpAxRead", async (marker, relatives) => {
+    const { ignored, states, live } = await view.evaluate((id) => {
+      const el = document.querySelector(`[data-dp-ax="${id}"]`);
+      return { ignored: !el, states: { expanded: el?.getAttribute("aria-expanded") }, live: el?.getAttribute("role") === "status" };
+    }, marker);
+    seen.push([marker, relatives]);
+    return { role: "button", name: "", ignored, focusable: true, states: { ...states, checked: undefined, pressed: undefined, selected: undefined, busy: "false", disabled: "false" }, live };
+  });
+  await view.setContent(html);
+  const before = await view.evaluate(() => document.documentElement.outerHTML);
+  const options2 = audit.auditOptions(probe);
+  const reduced2 = await view.evaluate(auditPage, options2, audit.auditPass("reduced-motion"));
+  const second = await view.evaluate(auditPage, options2, audit.auditPass("audit", { reducedMotion: { hidden: reduced2.hidden, moving: reduced2.moving, animations: reduced2.animations } }));
+  assert.equal(await view.evaluate(() => document.documentElement.outerHTML), before, "every attribute and class the check set, and the marker, are put back");
+  const announced = second.checks["audit.state-announced"];
+  assert.deepEqual([announced.checked, announced.failedCount, announced.indeterminateCount], [2, 0, 0]);
+  assert.deepEqual(seen, [["0", false], ["1", false], ["2", true]], "each state is read through the marker; a message also asks for its ancestors");
+});
+
+test("keyboard walk analysis: reading order is rows top to bottom, start to end, with a tolerance; an end-to-start row is right to left", () => {
+  const { analyzeWalk, readsBefore } = require("../skill/scripts/interaction/keyboard-walk.cjs");
+  const box = (left, top, width = 80, height = 24) => ({ left, top, right: left + width, bottom: top + height, width, height });
+  const target = (index, left, top, rtl = false) => ({ index, selector: `#t${index}`, rtl, hidden: false, box: box(left, top) });
+  assert.equal(readsBefore(target(0, 100, 10), target(1, 20, 12)), true, "same row band, further along the start side");
+  assert.equal(readsBefore(target(0, 100, 10), target(1, 99, 12)), false, "4px of slack along the row");
+  assert.equal(readsBefore(target(0, 100, 10), target(1, 300, 14)), false, "a few px of vertical offset is the same row");
+  assert.equal(readsBefore(target(0, 100, 100), target(1, 300, 40)), true, "an earlier row band");
+  assert.equal(readsBefore(target(0, 300, 10, true), target(1, 100, 10, true)), false, "a right-to-left row moves toward the start side, which is on the right");
+  assert.equal(readsBefore(target(0, 100, 10, true), target(1, 300, 10, true)), true);
+  const targets = [target(0, 0, 0), target(1, 100, 0), target(2, 200, 0)];
+  const stop = (index) => ({ kind: "element", index, selector: `#t${index}`, key: `#t${index}`, tag: "a", indicator: "outline" });
+  const ok = analyzeWalk({ targets, stops: [stop(0), stop(1), stop(2)], ended: "document" });
+  assert.deepEqual([ok.checked, ok.failedCount, ok.notMeasured.length], [3, 0, 0]);
+  const missed = analyzeWalk({ targets, stops: [stop(0), stop(2)], ended: "wrap" });
+  assert.deepEqual(missed.failed.map((item) => item.selector), ["#t1"]);
+  const limited = analyzeWalk({ targets, stops: [stop(0)], ended: "limit" });
+  assert.deepEqual([limited.failedCount, limited.notMeasured.length], [0, 2]);
+  const bare = analyzeWalk({ targets: [{ ...target(0, 0, 0), hidden: true }], stops: [{ ...stop(0), indicator: null }], ended: "document" });
+  assert.deepEqual([bare.failedCount, bare.notMeasured.length], [0, 1], "an element too small to draw a ring is not failed");
 });

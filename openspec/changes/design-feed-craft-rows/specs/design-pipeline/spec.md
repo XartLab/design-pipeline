@@ -2,9 +2,9 @@
 
 ### Requirement: Rules from the followed designers are held as review rows
 
-The UI craft checklist SHALL hold the rules of the followed designers that are not already measured
-or listed: overlay origin, skeleton fidelity, menu width, notification grouping and the base grid
-layer. Each row SHALL name the designer it restates, and the QA checklist SHALL name each row.
+The UI craft checklist SHALL hold these rules of the followed designers: overlay origin, skeleton
+fidelity, menu width, notification grouping and the base grid layer. A row whose rule an audit can
+measure on a declared element SHALL name that audit. Each row SHALL name the designer it restates, and the QA checklist SHALL name each row.
 
 #### Scenario: A row is added without a QA entry
 

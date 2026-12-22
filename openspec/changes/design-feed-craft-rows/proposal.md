@@ -4,9 +4,9 @@
 
 The owner follows ten designers (Emil Kowalski, Kevin, Marvin Schwaibold and others). Reading their
 timelines (docs/research/design-feed-sources.md) showed that most rules are already held: layout
-shift (`verify shift`), tabular numbers, nested radius, tooltip warm-up. Five stay unheld and can be
-checked on a page or reviewed from a screenshot: overlay origin, skeleton fidelity, menu width,
-notification grouping and the base grid layer.
+shift (`verify shift`), tabular numbers, nested radius, tooltip warm-up. Five have no review
+row yet: overlay origin, skeleton fidelity, menu width, notification grouping and the base grid
+layer. Audits measure the first two only on elements the project declares, so their rows name them.
 
 ## What changes
 

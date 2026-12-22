@@ -201,6 +201,16 @@ names the pipeline route for each former method.
 | `to-prd` | `mattpocock/skills` | Convert intent into PRD artifacts |
 | `to-issues` | `mattpocock/skills` | Convert intent into issue artifacts |
 
+## Vibe Design Tips
+
+| Skill | Source | Pipeline role |
+| --- | --- | --- |
+| `kubai-design-tips` | `kubai087/vibedesign-skills` | Whole tips for materials, effects, motion and component rules, each with a live demo |
+
+The command router names one tip file per matching request (`basis: companion` in
+`commands/command-routes.json`). Read that file whole and follow it; do not retell it. When it is
+absent, offer the install line from `companion-capabilities.json`.
+
 ## Feedback And Contribution Set
 
 | Skill | Source | Pipeline role |

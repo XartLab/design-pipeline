@@ -1,0 +1,1 @@
+- Vendored sources `emilkowalski-skills` (15 web skills and two cheatsheets of `emilkowalski/skills`) and `ui-perspective-shots` (`pritamux/ui-perspective-shots`); `emil-design-eng` and the adapted emil motion references follow upstream at `f2a50de0`. `scripts/package.cjs` takes `--manifest` to build another package from shared vendor bundles.

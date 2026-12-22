@@ -1,0 +1,37 @@
+{
+  "schema": "design-pipeline.taste-proposals.v1",
+  "rules": [
+    {
+      "when": { "command": "review", "component": "Card", "tags": ["elevation"] },
+      "prefer": "a soft shadow (shadow-raised)",
+      "over": "a 1px solid border",
+      "because": "a border makes a raised card look flat and heavy",
+      "quote": "the border makes the card look flat and heavy",
+      "cites": ["tv-000000000001", "tv-000000000002"]
+    },
+    {
+      "when": { "command": "polish", "component": "Dropdown", "tags": ["motion"] },
+      "prefer": "opening in 200ms or less",
+      "over": "400ms",
+      "because": "it is opened all day",
+      "quote": "opened all day",
+      "cites": ["tv-000000000003"]
+    },
+    {
+      "when": { "command": "polish", "tags": ["trading"] },
+      "prefer": "a steady price cell",
+      "over": "green and red flashes on price moves",
+      "because": "price moves are never celebrated",
+      "quote": "never celebrate price moves",
+      "cites": ["tv-000000000004"]
+    },
+    {
+      "when": { "command": "review", "component": "Card" },
+      "prefer": "a border",
+      "over": "a shadow",
+      "because": "inferred: borders are crisper",
+      "quote": "borders are crisper",
+      "cites": ["tv-000000000001", "tv-000000000002"]
+    }
+  ]
+}

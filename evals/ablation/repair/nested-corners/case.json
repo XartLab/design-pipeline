@@ -1,0 +1,24 @@
+{
+  "command": "surfaces",
+  "targets": [
+    "audit.nested-radius"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "probe": {
+    "thresholds": {
+      "fonts": [
+        "Inter"
+      ]
+    },
+    "declare": {
+      "radiusPairs": [
+        {
+          "outer": ".card",
+          "inner": ".preview"
+        }
+      ]
+    }
+  }
+}

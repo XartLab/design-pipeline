@@ -73,6 +73,13 @@ test("a guide is read by its headings: every --reference in a step lists or read
   }
 });
 
+test("every section a step names exists in its guide", () => {
+  const { readSection } = require("../skill/scripts/guide-core.cjs");
+  for (const c of commands) for (const step of c.steps || []) for (const [, reference, section] of step.matchAll(/--reference ([\w/-]+) --section ([\w-]+)/g)) {
+    assert.doesNotThrow(() => assert.ok(readSection(undefined, { reference, section }).markdown), `${c.name}: fix the heading slug, list them with \`designer-pipeline skill --reference ${reference} --list\` (${section})`);
+  }
+});
+
 test("a command whose counterpart is one of Emil Kowalski's public skills names that skill as its taste reference", () => {
   const bundled = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name));
   for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {
@@ -83,4 +90,38 @@ test("a command whose counterpart is one of Emil Kowalski's public skills names 
 test("every skill in the vendored emil-skills bundle is in the parity list", () => {
   const bundled = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/vendor/emil-skills/manifest.json"), "utf8")).skills.map((skill) => skill.name);
   assert.deepEqual(bundled.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart");
+});
+
+const interfaceSkills = fs.readdirSync(path.join(__dirname, "../skill/vendor/interface-discipline/upstream/skills"));
+
+test("every skill in the interface-discipline bundle is in the parity list; add a counterpart command or a parity.elsewhere reason", () => {
+  assert.deepEqual(interfaceSkills.filter((name) => !parity.skills.includes(name)), [], "a skill upstream added needs a counterpart in commands.json");
+  for (const [skill, reason] of Object.entries(parity.elsewhere)) {
+    assert.ok(parity.skills.includes(skill) && reason.length > 40, `${skill} needs a reason`);
+    assert.ok(!commands.some((c) => (c.counterparts || []).includes(skill)), `${skill} has both a command and a reason`);
+  }
+});
+
+test("a command whose counterpart is a bundled interface skill names that original in its steps", () => {
+  const bundled = new Set(interfaceSkills);
+  for (const c of commands.filter((item) => item.status !== "planned")) for (const skill of (c.counterparts || []).filter((name) => bundled.has(name))) {
+    const file = `vendor/interface-discipline/upstream/skills/${skill}/UPSTREAM-SKILL.md`;
+    assert.ok(fs.existsSync(path.join(__dirname, "../skill", file)), file);
+    assert.ok(c.steps.some((step) => step.includes(file)), `${c.name} does not read ${skill}`);
+  }
+});
+
+test("every command has a group, and the docs page lists each command in that same group", () => {
+  const page = fs.readFileSync(path.join(__dirname, "..", "docs", "skills", "commands.js"), "utf8");
+  const listed = new Map();
+  let group = null;
+  for (const m of page.matchAll(/\{ label: "([^"]+)", intro|\{ name: "([a-z-]+)", title/g)) {
+    if (m[1]) group = m[1];
+    else { assert.ok(!listed.has(m[2]), `${m[2]} is listed twice on the docs page`); listed.set(m[2], group); }
+  }
+  for (const c of commands) {
+    assert.ok(c.group, `${c.name} has no group`);
+    assert.equal(listed.get(c.name), c.group, `${c.name}: docs page group differs from commands.json`);
+  }
+  assert.deepEqual([...listed.keys()].filter((name) => !commands.some((c) => c.name === name)), [], "docs page lists a command that does not exist");
 });

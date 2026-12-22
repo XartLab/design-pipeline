@@ -13,6 +13,10 @@ navigation.
 - asset treatment and visual fidelity invariants derived from `reference.md`.
 - for web pages, section-brief ground, density and dominant element as Layout grid, Color token and Component inventory rows (`references/web-direction.md`, Section briefs).
 
+For product screens, record one [task card](ui-structure.md#task) per task and the
+[hierarchy decisions](ui-structure.md#hierarchy) that follow from it in the existing design.md
+before Spec Reconciliation. Carry them into first-render review.
+
 ## Does Not Own
 
 - projection, camera rig, clipping planes, camera constraints, orbit/pan/dolly behavior;
