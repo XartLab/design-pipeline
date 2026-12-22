@@ -1,0 +1,1 @@
+- Commands have one classification (change `command-groups`): `commands.json` carries `group` (the docs page's eight groups) instead of the five-value `stage`, the router reports `group`, and a test keeps the docs page in step. `research` is listed under the first group.

@@ -2,6 +2,7 @@
   "schema": "design-pipeline.test-manifest.v1",
   "tests": [
     "ui-task-review.test.cjs",
+    "changelog.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",
