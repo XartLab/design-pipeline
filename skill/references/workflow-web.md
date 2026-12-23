@@ -104,10 +104,15 @@ project's files (README, existing pages, `DESIGN.md`, brand assets; in an existi
 `project inspect`), and never ask the owner for something you can look up.
 
 At `standard` and `full`, `next` returns an ask with no question list, options or recommended
-answer. Its `question` is the opening: the skip line ("If you'd rather skip these questions, say
-so: I'll tell you what I assumed, then show you options.") followed by one open question ("What site have you seen recently that felt the
-way this page should, and what about it?"; in replicate mode, "What must stay exactly as it is in
-the page you want reproduced?"). Send it as its own message, as it is. Then:
+answer. Its `first` is the look: read the conversation, any link or file the owner gave and the
+project's README, pages and `DESIGN.md` (read-only; change no file, approve no design), tell the
+owner in one or two lines what you saw, and when that already answers the question ask the one
+remaining gap instead. Its `question` is the opening: the skip line ("If you'd rather skip these
+questions, say so: I'll tell you what I assumed, then show you options.") followed by one open
+question ("What is this page for, and what should a visitor do when they arrive?"; in replicate
+mode, "What must stay exactly as it is in the page you want reproduced?"). Send it as its own
+message, as it is, after the look. A site the owner saw and liked is a later follow-up, once the
+page is described. Then:
 
 - Ask one open question per message, with no list of example answers unless the owner is stuck.
 - Anchor on real specifics (a site they saw, the moment a visitor arrives). Ask what would make
@@ -172,6 +177,16 @@ merged dark surfaces it lists. A challenge or block page (`REFERENCE_BLOCKED`), 
 (`REFERENCE_HTTP_STATUS`) or a page that renders nothing (`REFERENCE_EMPTY`) exits 1; use a
 screenshot as an image reference instead.
 
+To check a render against a still reference with numbers, run `reference refine --image <reference> --render <screenshot>`.
+It is a stop check beside `refine-taste` ([ibelick-skills.md](ibelick-skills.md)), which steers the
+versions; it edits nothing. Each run is one recorded round in `.design-pipeline/refine/<slug>/rounds.json`:
+the deltas outside tolerance (ground lightness and chroma, accent and neutral share, hue spread,
+visual-weight offset, symmetry, whitespace, and each reference colour with 5% or more of the picture
+against the nearest render colour), each with its measured values and what to change. It stops as
+`converged`, `stalled` (two rounds without improvement) or `round-limit` (`--max-rounds`, default 8);
+a changed reference file marks earlier rounds stale and restarts the count. The tolerances are starting
+values, and `converged` means within tolerance of the measured reference, never visual acceptance.
+
 For a local video run `reference analyze-video --path <contained-video> --output <new-dir>`.
 Inspect ordered timed windows, record named target/property/state observations and uncertainties,
 and bind `videoAnalysis` in the existing reference carrier. A note alone does not finish temporal
@@ -183,7 +198,7 @@ Watch 1-3 moving web references at full speed and write `reference.md`: observed
 easing, structure, and what to transfer. In `replicate` mode the reference is the thing being
 reproduced and cannot be skipped. Otherwise the user may decline references
 (`decide --stage reference --answer none`).
-
+For a recorded video interface in replicate mode, follow [Recorded interface references](recording-to-site.md): preserve observed behavior as real controls, record every behavior in `reference.md`, and cover each id in the existing `component-state-matrix.json` before delivery.
 Use `reference-spec.md` for observed regions, invariants and unknowns; for reconstruction read
 `reconstruction-spec.md` and applicable `3d-spec.md`. Record animation observations against timed
 frames when supplied, and mark missing timestamps or uncertain motion. `reference.md` records
@@ -196,28 +211,52 @@ Replicate mode only (`ui` and `web`). The reference is extracted before anything
 
 1. Register the reference as evidence: `reference-evidence.json` (v2, `intent.role: primary-target`),
    as the [reference](#reference) step and `feature-routes.md` describe.
-2. Write a draft `DESIGN.md` and `MOTION.md` from it, and at `standard` and `full` the
-   design-system package (`design-system-package.md`), compiled with `design-system compile` so
-   the owner can see the previews. `DESIGN.md` Source Decisions lists what is borrowed (adopted:
-   structure, layout rhythm, type scale, colour, motion parameters) and what is not (rejected: the
-   reference's content, copy, brand marks and logos).
-3. `next` runs the existing checks itself: the reference check (its approval, a complete video
-   analysis; a pending graybox or geometry stage is the build's work), `foundation check` for
+2. Measure the reference. For a live page, run `reference extract`, the only source of
+   `palette-evidence.json`. Then run the packaged extract-taste `measure.mjs site <page url> <tmp>`.
+   Its digest and captures add letter spacing, radii, shadows, gradients, transitions and keyframes,
+   the first screen's actions at rest and hovered, and desktop and phone screenshots. It writes no
+   evidence file. For an image, run `measure.mjs image <file> <tmp>` for the palette shares and a
+   labelled pixel grid, and `measure.mjs pick` for exact colours. The `next` instruction names
+   `measure.mjs` by its absolute path. For a video, record `footage` in `reference-evidence.json`
+   before you measure (`reference-spec.md#measured-footage`): `sourceFps`, the `nominalFps` of the
+   `analyze-video` report, and `ranges`, the designed shots you will measure (interface screens,
+   title cards, graphics, type) as `{startSec, endSec, reason}` with a one-line reason each. When
+   the whole video is designed footage, give one range over it and say why in `wholeSourceReason`.
+   Extract only those ranges at `sourceFps` and measure the stills as images.
+3. Write a draft `DESIGN.md` and `MOTION.md` from those measurements, not by eye, and at `standard`
+   and `full` the design-system package (`design-system-package.md`), compiled with
+   `design-system compile` so the owner can see the previews. `DESIGN.md` Source Decisions lists
+   what is borrowed (adopted: structure, layout rhythm, type scale, colour, motion parameters) and
+   what is not (rejected: the reference's content, copy, brand marks and logos).
+4. `next` runs the existing checks itself: the reference check (its approval, a complete video
+   analysis, a valid `footage`; a pending graybox or geometry stage is the build's work), that a
+   video reference has `footage` (`reference-footage-missing`), `foundation check` for
    `DESIGN.md` and `MOTION.md`, the design-system package at `standard` and `full`, and that Source
    Decisions names what is not borrowed. While any fails it returns a `run` with `findings`, each
    with its fix. For a live-page reference, run `scripts/init-website-clone.cjs`
    (`website-cloning.md`) to write `website-cloning.json` with the protected invariants and allowed
    differences; the probe and delivery then consult its evaluator verdict.
-4. When the checks pass, `next` asks the owner to confirm the extraction: it shows `DESIGN.md`,
-   `MOTION.md`, `reference.md` and the compiled design-system previews and cover, a `tokens`
-   summary, and `borrowed` (Source Decisions). Record their words with `decide --stage extract
-   --by owner --verdict accept --answer "<the owner's words>"`, or their "no" with `--verdict
-   reject` (it becomes a rule and the extraction is revised).
+5. When the checks pass, `next` asks the owner to confirm the extraction: it shows `DESIGN.md`,
+   `MOTION.md`, `reference.md`, each taste canvas, and the compiled design-system previews and
+   cover, a `tokens` summary, `borrowed` (Source Decisions) and, for a video reference,
+   `footage`: read out which stretches were measured and why. Record their words with
+   `decide --stage extract --by owner --verdict accept --answer "<the owner's words>"`, or their
+   "no" with `--verdict reject` (it becomes a rule and the extraction is revised).
 
-The confirmation stores the hashes of `DESIGN.md`, `MOTION.md`, `reference.md` and
-`reference-evidence.json`. Editing any of them reopens it (the ask says what changed); the
-description approval, the probe pass and the delivery bind the same files, so a re-confirmed
-extraction asks for them again. Final acceptance stays with the owner.
+A taste canvas is optional at every tier. Build one when the task is to make something else in the
+reference's style rather than reproduce the page, or when the owner wants to see the reference's
+elements rebuilt. Follow the packaged extract-taste `UPSTREAM-SKILL.md`: write
+`taste/<slug>/index.html` beside an unchanged copy of its `canvas/canvas.js`, and run
+`measure.mjs check taste/<slug>/index.html <tmp>` from the project root until it exits 0. `next`
+does not run that check. For each canvas it reports `taste-canvas-script-edited` when `canvas.js` is
+missing or differs from the packaged one, and `taste-canvas-template` when `index.html` is the
+packaged example unchanged.
+
+The confirmation stores the hashes of `DESIGN.md`, `MOTION.md`, `reference.md`,
+`reference-evidence.json` and each `taste/<slug>/index.html`. Editing any of them, or adding or
+removing a canvas, reopens it (the ask says what changed); the description approval, the probe pass
+and the delivery bind the same files, so a re-confirmed extraction asks for them again. Final
+acceptance stays with the owner.
 
 ## concepts
 
@@ -422,6 +461,11 @@ At `quick` build the whole page in one pass: `index.html` from the decisions you
 in replicate mode from the reference and its invariants. At the `full` tier, open an OpenSpec
 change under `openspec/changes/<id>/` first and build inside it.
 
+In replicate mode with a taste canvas, the build step names it. Build with it as the "Building with a
+taste" section of the packaged extract-taste `UPSTREAM-SKILL.md` says: read its `:root` values and
+header rules first, reuse the pieces' CSS, hold every Rule and Avoid line, and bring in none of the
+reference's names, words or pictures.
+
 When the component decision has settled a frontend stack (`frontend-stack resolve-stack` wrote a
 decision), `web scaffold --output <dir> --decision <decision.json>` writes a pinned Vite project for it
 (`package.json`, `index.html` with a `data-section` shell, a `src/` entry and style, an empty
@@ -484,7 +528,7 @@ When the project already carries runtime-review inputs ([runtime-review.md](runt
 Feedback the owner leaves on its runtime-review page can be recorded with `runtime-review record`
 and cited on the rejection with `--evidence runtime-review/feedback/<hash>.json` (repeatable, with
 or without `--answer`). Each cited file must be contained in the project and valid against the
-`Record` definition of `references/runtime-review.schema.json`, checked with runtime-review's own
+`Record` definition of `references/schemas/runtime-review.schema.json`, checked with runtime-review's own
 validator; otherwise the record is refused (`CONTRACT_INVALID`) with that validator's message.
 Each Feedback becomes a rule `<objectId>: <actual> Expected: <expected>`. The workflow
 checks only the record's shape; `runtime-review check` stays the authority on its bundle lineage.
@@ -693,11 +737,11 @@ editor. Expose what the owner decides by looking, not layout structure.
 
 ## probe
 
-In replicate mode the probe pass also binds `reference.md` and `reference-evidence.json`, and a
-`website-cloning.json` in the project (or in its change directory) must report `complete`: `next`
-returns the evaluator command (`scripts/evaluate-website-clone.cjs`, which checks protected
-invariants, allowed differences and the declared interaction environment) until it does, at the
-probe and again at delivery.
+In replicate mode the probe pass also binds `reference.md`, `reference-evidence.json` and each
+`taste/<slug>/index.html`, and a `website-cloning.json` in the project (or in its change directory)
+must report `complete`: `next` returns the evaluator command (`scripts/evaluate-website-clone.cjs`,
+which checks protected invariants, allowed differences and the declared interaction environment)
+until it does, at the probe and again at delivery.
 
 If `interaction.json` is missing, write it, schema `design-pipeline.interaction-probe.v1`: one probe
 per key interaction (a section with no driver has none, but the page keeps at least one; see
@@ -741,8 +785,11 @@ after a fresh load, the fonts and two frames, against the codes in
 `prefers-reduced-motion: reduce`; both loads are read a second after load and compared
 (`audit.reduced-motion`). The same reading judges what the page animates
 (`audit.motion-properties`): `transition: all`, a transition or animation of a layout property, a
-blur animated without end, and an infinite animation running off screen. After the resting audit it
-forces `:hover` and `:focus-visible` on every control (`audit.state-contrast`). It needs the bindable local page: `url` names the project's
+blur animated without end, and an infinite animation running off screen, and it reads the computed
+`view-transition-name` of every visible element (`audit.view-transition-names`): two visible
+elements may not share one name. After the resting audit it
+forces `:hover` and `:focus-visible` on controls (`audit.state-contrast`). While a native modal is open,
+it forces these states only on the active dialog's controls. It needs the bindable local page: `url` names the project's
 local `index.html`, and every asset the page loads (stylesheets, scripts, fonts, images, data) is a
 file inside the project. An `http(s)` page or a page outside the project is a contract error before
 the browser starts.
@@ -756,7 +803,10 @@ the browser starts.
 - `declare`: selectors for what the markup means, so the delivered page carries no audit
   attributes: `numbers` (changing or compared values; numeric table cells are found without it),
   `stacks`, `controlContainers`, `alignGroups` (`edge` is `start`, `center` or `end`),
-  `radiusPairs` (`outer`, `inner`), `contentBoxes` and `bodyText` (running text: article
+  `radiusPairs` (`outer`, `inner`, and `own`: the inner surface's own radius in px, needed once the inset is past half the outer radius), `stateRooms` (`selector` and two to eight named `states`, each setting
+  `attributes` and toggling `classes`; the first state is the baseline and sets nothing; at most 20),
+  `feedbackEntry` (`selector` of the entry a person uses to report a problem, optional `panel` of the form it opens),
+  `contentBoxes` and `bodyText` (running text: article
   paragraphs, descriptions, long list items; not labels, captions or table cells). A declared
   selector that matches nothing fails, so a typo cannot pass.
 - `stress` (optional): `{}` or `{ "textScale": 2.5, "scope": [".orders"] }`. After the normal audit
@@ -770,16 +820,30 @@ the browser starts.
   gains `stress` with its status, counts, `reverted`, the `skipped` blind spots and the states it is evidence for (`long-content`,
   `overflow`); see `worst-case-content.md#measured-evidence-the-stress-pass`. A `scope` selector the
   page rejects or does not match exits 1.
+- `layoutShift` (optional): `{}` or `{ "settleMs": 3000, "holdMs": 500 }`. After the other passes,
+  the page is loaded once more at each viewport with the cache off and every image, font, media and
+  fetch request held `holdMs` (0 to 5000, default 500) before it is answered, as a slow connection
+  would deliver it late; a local page is read from disk, so network throttling would not slow it.
+  A layout-shift observer installed before any page script records each shift with the elements
+  that moved, and the page settles `settleMs` (above 0, at most 10000, default 3000). The viewport
+  fails when the largest session window (Chrome's score) is above 0.1, or when a control moved
+  4px or more at all; each element is one `audit.layout-shift` finding (`"pass": "layout-shift"`)
+  with its selector, how far and how often it moved, a likely cause (`unsized-media`, `late-insert`,
+  `pushed`, `text-resize`, `resized`) and a fix. Selectors never carry page text. Shifts within
+  500ms of input are listed under `afterInput` and are not findings. Each viewport's `coverage` entry gains
+  `layoutShift` with the score, counts, `held` requests and `blind`: what this cannot see
+  (same-origin frames are read, selectors prefixed `iframe N:`; cross-origin frame content, movement by `transform`, off-screen elements, growth that moves
+  nothing). A pass says the measured window held; it does not say the load feels good.
 
 No probe field can skip a subtree, suppress a finding or waive a result; any other field is
 rejected before the browser starts. Unresolved results are fixed in the page, not in the probe.
 
 Each check reports, per viewport, `passed`, `failed`, `not-declared`, `not-applicable` (nothing
 visible in scope) or `indeterminate`, with a `checked` count; nothing checked is never `passed`.
-Eight optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
+Nineteen optional checks measure only what is declared: `audit.tabular-numbers` (`numbers`, or the
 page's numeric table cells), `audit.content-overflow` (`contentBoxes`), `audit.control-inset`
 (`controlContainers`), `audit.layout-gap` (`stacks`), `audit.layout-alignment` (`alignGroups`),
-`audit.nested-radius` (`radiusPairs`), and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
+`audit.nested-radius` (`radiusPairs`), `audit.state-room` (`stateRooms`: applies each state to the element and fails when its box or a direct child's box changes by more than 0.5px; a transform makes it indeterminate; see [math-first-rules.md](math-first-rules.md)), `audit.feedback-entry` (`feedbackEntry`: the entry is visible, inside the viewport, uncovered at its centre and named, and its panel, when present, requires at most one control; nothing is clicked; see [feedback-loop.md](feedback-loop.md)), `audit.overlay-room` (`overlays`: performs the declared hover, focus or click as events, then fails when the overlay lies outside the viewport or overlaps a declared sticky bar by more than 0.5px; a transform makes it indeterminate; the page is put back; see [math-first-rules.md](math-first-rules.md)), `audit.scale-adherence` (`scales`: fails each computed `font-size`, `gap`, `padding`, `border-radius` or `transition-duration` value that is off the declared scale by more than 0.5px (1ms), naming the nearest step; reads style only and assumes no scale; see [math-first-rules.md](math-first-rules.md)), `audit.primary-count` (`primaryZones`: fails a visible zone with no primary control or with more than one), `audit.neutral-gray` (`neutralSurfaces`: fails a background or drawn border colour whose OKLCH chroma exceeds the `maxChroma` the probe declares), `audit.text-wrap` (`wrapText`: fails a computed `text-wrap` that is not the declared `balance` or `pretty`), `audit.last-line` (`headings`: fails a heading whose last rendered line holds fewer than the declared `minLastLineChars` characters; a transform makes it indeterminate), `audit.touch-hover` (`touch`: fails a `:hover` rule outside `@media (hover: hover)` read from the style sheets, and with `expectTapHighlight: "none"` a tap highlight that is not transparent); these five read style and geometry only and leave the page unchanged, and the numbers they compare with come from the probe, not from a default (see [math-first-rules.md](math-first-rules.md)); `audit.transition-continuity` (`transitions`: performs the declared click, hover or focus as events, pauses and seeks the animations it starts to 21 evenly spaced moments and reads the declared boxes, never waiting on the clock; fails a change with no animation, a moving box animated by opacity alone, a neighbour that steps more than the probe's `maxStepPx`, and, when asked, a wrong end shift, an origin away from its anchor, an entrance that does not ease out, a way back that does not retrace, and a jump when reversed half way; motion written by script per frame is indeterminate; the page is put back; see [math-first-rules.md](math-first-rules.md)); `audit.metamorphic` (`metamorphic`: compares the page with itself under a change the probe declares, with motion off and the page put back: `theme-invariant` fails a box that moves by more than 0.5px when a root attribute changes, `idempotent` a box that reads differently twice with nothing done, `text-fits` a match that leaves its container or overlaps a sibling for one of the probe's own strings, `density-ordered` a height, gap or padding that falls as the density gets roomier; the values and strings come from the probe and the check invents none; see [math-first-rules.md](math-first-rules.md)); `audit.page-metadata` (always: one non-blank title, no duplicate description, canonical or robots, plain-text description, parseable JSON-LD, an icon link; reads attributes, fetches nothing), `audit.share-card` (`declare.metadata`: `{"shareable": true}` requires description, absolute canonical, Open Graph and Twitter card fields, `og:url` equal to the canonical and an apple-touch-icon), `audit.dead-zone` (`hoverLists`: every point between a list's items hits an item), `audit.boundary-contrast` (`boundaries`: a control's border, else its fill, at least `contrastBoundary` against its surface, and with `within` off that container's inline edges), `audit.focus-obscured` (`scrollers`: each focused item of a scrolling row clear of the declared covers and fade; focus and scroll are put back), `audit.label-proximity` (`fieldGroups`: each label nearer its own control than any other), `audit.cursor` (`cursors`: the computed cursor is the declared one) and `audit.even-inset` (`evenBoxes`: the space beside the text, or before a leading icon, equals the space above the capitals, or above the icon); `audit.skeleton-match` (`skeletons`: a loading state's box keeps the loaded height within max(4px, 5%) and its corner within 1px); `audit.keyboard-walk` (`keyboard`: real Tab presses reach every interactive element in scope, each stop shows focus, the order follows reading order, and focus is not trapped); `audit.accessible-name` and `audit.role-match` (`a11yTree`: from Chrome's accessibility tree, every control has a name, and an element that acts like a control has the role of one); `audit.state-announced` (`announce`: each declared state change shows in the tree and a message lands in a live region); see [math-first-rules.md](math-first-rules.md); and `audit.line-length` and `audit.line-height` (`bodyText`). Without their declaration they report `not-declared` in the
 coverage with a hint naming what to declare: it is never counted as passed and does not fail the
 audit. Once declared, an optional check is judged like the others. `indeterminate` means the page
 could not be measured, for example text over a gradient, image, translucent layer, filter, blend
@@ -841,7 +905,9 @@ Final acceptance of the whole checked page, after each section was reviewed in t
 record it only with `--by owner`, and never route it to an art director.
 
 Before showing the page, walk the `UC-` items of `ui-craft-sources.md#review-checklist` that apply
-to what changed (motion feel and timing, focus, semantics, forms, copy, states). Record each result
+to what changed (motion feel and timing, focus, semantics, forms, copy, states, View Transitions,
+presence and exit, pseudo-elements, container-size motion, the Laws of UX, typography features,
+morphing icons, predictive prefetching and visual depth). Record each result
 by its id in `qa.md` as Component Conformance evidence, never as Visual Acceptance; record a rule
 that conflicts with the project's precedence as not applicable. The measured audit already covered
 the codes in `ui-craft-sources.md#measured-audit`. Name in `qa.md` the surfaces left unmeasured by

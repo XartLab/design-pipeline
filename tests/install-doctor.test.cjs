@@ -1,7 +1,5 @@
 "use strict";
 
-// GNU tar reads a drive letter as a remote host; --force-local keeps Windows paths local.
-const tarLocal = process.platform === "win32" ? ["--force-local"] : [];
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -29,18 +27,18 @@ const everythingFound = {
   probeTool: () => "7.0",
 };
 
-test("marketplace.json lists the Release archive as one valid plugin entry", () => {
+test("marketplace.json lists the full and the light Release archives as valid plugin entries", () => {
   const marketplace = JSON.parse(fs.readFileSync(path.join(repoRoot, ".claude-plugin/marketplace.json"), "utf8"));
   const identifier = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
   assert.match(marketplace.name, identifier);
   assert.ok(marketplace.owner?.name);
-  assert.equal(marketplace.plugins.length, 1);
-  const [entry] = marketplace.plugins;
-  assert.match(entry.name, identifier);
-  assert.equal(entry.name, "design-pipeline");
-  assert.equal(entry.source.source, "archive");
-  assert.equal(entry.source.url, "https://github.com/XartLab/design-pipeline/releases/latest/download/design-pipeline-skill.zip");
-  assert.equal(entry.version, undefined, "the version comes from the package's plugin.json");
+  assert.deepEqual(marketplace.plugins.map(entry => entry.name), ["design-pipeline", "design-pipeline-light"]);
+  for (const entry of marketplace.plugins) {
+    assert.match(entry.name, identifier);
+    assert.equal(entry.source.source, "archive");
+    assert.equal(entry.source.url, `https://github.com/XartLab/design-pipeline/releases/latest/download/${entry.name}-skill.zip`);
+    assert.equal(entry.version, undefined, "the version comes from the package's plugin.json");
+  }
   assert.equal(JSON.stringify(marketplace).includes(".."), false);
 });
 
@@ -55,7 +53,7 @@ test("the package archive root is a valid Claude Code plugin root", () => {
     assert.equal(packed.status, 0, packed.stderr || packed.stdout);
     const extracted = path.join(out, "extracted");
     fs.mkdirSync(extracted);
-    const untar = spawnSync("tar", [...tarLocal, "-xzf", "dist/design-pipeline-skill.tgz", "-C", "extracted"], { encoding: "utf8", cwd: out });
+    const untar = spawnSync("tar", ["-xzf", "dist/design-pipeline-skill.tgz", "-C", "extracted"], { encoding: "utf8", cwd: out });
     assert.equal(untar.status, 0, untar.stderr);
 
     const pluginRoot = path.join(extracted, "design-pipeline");
@@ -87,7 +85,7 @@ test("the package archive root is a valid Claude Code plugin root", () => {
 test("SKILL.md declares compatibility within the Agent Skills limit", () => {
   const text = fs.readFileSync(path.join(repoRoot, "skill/SKILL.md"), "utf8");
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1];
-  const compatibility = frontmatter.match(/^compatibility:[ \t]*(\S.*)$/m)?.[1];
+  const compatibility = frontmatter.match(/^  compatibility:[ \t]*"([^"\r\n]+)"$/m)?.[1];
   assert.ok(compatibility && compatibility.length <= 500);
   assert.match(compatibility, /Node\.js 22\.12\+/);
   for (const tool of ["browser", "ffmpeg", "Blender", "network"]) assert.match(compatibility, new RegExp(tool));
@@ -253,4 +251,24 @@ test("a required failure with no single command prints an instruction, never a r
   const text = renderDoctor(doctor, environment);
   assert.match(text, /do: {2}Install Node\.js 22\.12/);
   assert.doesNotMatch(text, /run: install Node/);
+});
+
+test("installed skills include host metadata and all schema IDs resolve uniquely", () => {
+  for (const root of ["skill", "skill-light"]) {
+    const dir = path.join(repoRoot, root);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "references/package-resources.json"), "utf8"));
+    assert.ok(manifest.required.includes("agents/openai.yaml"));
+    assert.match(fs.readFileSync(path.join(dir, "agents/openai.yaml"), "utf8"), /^  short_description: ".+"$/m);
+    if (root === "skill-light") continue;
+    const ids = new Set();
+    const schemas = fs.readdirSync(path.join(dir, "references/schemas")).filter(file => file.endsWith(".schema.json"));
+    assert.ok(schemas.length);
+    for (const file of schemas) {
+      const relative = "references/schemas/" + file;
+      assert.ok(manifest.required.includes(relative), relative);
+      const { $id } = JSON.parse(fs.readFileSync(path.join(dir, relative), "utf8"));
+      assert.ok($id && !ids.has($id), relative);
+      ids.add($id);
+    }
+  }
 });

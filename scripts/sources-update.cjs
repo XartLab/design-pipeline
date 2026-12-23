@@ -2,6 +2,7 @@
 "use strict";
 
 // npm run sources:update [-- --only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD]
+//   [--license-reviewed <id>[,<id>]]  a person read the license change of these sources; let them move
 //
 // Moves every upstream in sources.lock.json to its latest state: Git sources to the remote HEAD,
 // npm runtimes to the latest release (and, when the entry names a repository, that release's tag).
@@ -32,7 +33,7 @@ const LICENSE_PATH = /(^|\/)(licen[cs]e|copying|notice)(\.[^/]*)?$/i;
 const COMPANION = "skill/references/companion-capabilities.json";
 
 function parseArgs(argv) {
-  const options = { only: null, dryRun: false, reimport: false, today: null, root: repoRoot(), npm: true };
+  const options = { only: null, dryRun: false, reimport: false, today: null, root: repoRoot(), npm: true, licenseReviewed: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     const value = () => {
@@ -41,6 +42,7 @@ function parseArgs(argv) {
       return next;
     };
     if (token === "--only") options.only = value().split(",").map((item) => item.trim()).filter(Boolean);
+    else if (token === "--license-reviewed") options.licenseReviewed = value().split(",").map((item) => item.trim()).filter(Boolean);
     else if (token === "--dry-run") options.dryRun = true;
     else if (token === "--reimport") options.reimport = true;
     else if (token === "--no-npm-install") options.npm = false;
@@ -94,6 +96,28 @@ function latestReleaseTag(repository, template) {
   if (!versions.length) fail(`${repository} has no tag matching ${template}`);
   const key = (version) => version.split(".").map(Number);
   return versions.sort((left, right) => { const a = key(left); const b = key(right); return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }).at(-1);
+}
+
+function publicationInfo(spec) {
+  const result = npm(["view", spec, "repository.url", "gitHead", "--json"]);
+  if (result.status !== 0) fail("npm view " + spec + ": " + String(result.stderr).trim());
+  const data = JSON.parse(result.stdout);
+  return Array.isArray(data) && data.length === 1 ? data[0] : data;
+}
+
+function releaseRevision(entry, version, head = lsRemote, publication = publicationInfo) {
+  const ref = "refs/tags/" + releaseTag(entry.tag, version);
+  try {
+    return head(entry.repo, ref);
+  } catch (error) {
+    // Some npm releases precede their tag. Require independent agreement from Git.
+    if (entry.kind !== "npm" || error.message !== entry.repo + " has no " + ref) throw error;
+    const data = publication(entry.package + "@" + version);
+    const repo = repoKey(String(data?.["repository.url"]).replace(/^git[+]/, ""));
+    if (!repo || repo !== repoKey(entry.repo) || !/^[a-f0-9]{40}$/.test(data.gitHead || "") ||
+        head(entry.repo, "HEAD") !== data.gitHead) throw error;
+    return data.gitHead;
+  }
 }
 
 function latestRelease(entry) {
@@ -215,7 +239,16 @@ function adaptedHash(dir, revision, text) {
   if (scope === "ordered UTF-8 sourceFiles with path-and-newline separators") {
     const files = (frontmatterField(text, "sourceFiles") || "").split(",").map((file) => file.trim()).filter(Boolean);
     if (!files.length) fail("sourceFiles is empty");
-    const parts = files.map((file) => {
+    // Only an explicit trailing slash means a directory. Extensionless source files such as
+    // LICENSE remain single blobs rather than being expanded as tree paths.
+    const paths = files.flatMap((file) => {
+      if (!file.endsWith("/")) return [file];
+      const directory = file.slice(0, -1);
+      const listed = safeGit(dir, ["ls-tree", "-r", "--name-only", revision, "--", directory]).split("\n").filter(Boolean);
+      if (!listed.length) fail(`upstream no longer provides ${directory}`);
+      return listed.sort();
+    });
+    const parts = paths.map((file) => {
       const content = blobText(dir, revision, file);
       if (content === null) fail(`upstream no longer provides ${file}`);
       return `${file}\n${content}\n`;
@@ -279,7 +312,7 @@ function rootLicenses(dir, revision) {
 function rootLicenseProblems(dir, from, to) {
   const before = rootLicenses(dir, from);
   const after = rootLicenses(dir, to);
-  if (!before) return [`the locked revision ${from.slice(0, 12)} is no longer fetchable, so its root license files cannot be compared with ${to.slice(0, 12)}`];
+  if (!before) return [`the locked revision ${from.slice(0, 12)} is no longer fetchable, so its root license files cannot be compared with ${to.slice(0, 12)}; review the license before bumping`];
   const names = [...new Set([...before.keys(), ...after.keys()])].sort();
   const changed = names.filter((name) => before.get(name) !== after.get(name)).map((name) => (!before.has(name) ? `${name} added` : !after.has(name) ? `${name} removed` : `${name} changed`));
   return changed.length ? [`root license files differ between ${from.slice(0, 12)} and ${to.slice(0, 12)} (${changed.join(", ")}); review the license before bumping`] : [];
@@ -346,8 +379,12 @@ function citedRemovals(root, bundle, files, removed, ignoreResources) {
   const lost = [];
   for (const stored of removed) {
     const parts = stored.split("/");
-    const needles = [`vendor/${bundle}/upstream/${stored}`, ...(parts.length >= 2 ? [parts.slice(-2).join("/")] : [])];
-    const citing = texts.filter(([, text]) => needles.some((needle) => text.includes(needle))).map(([file]) => file);
+    const full = `vendor/${bundle}/upstream/${stored}`;
+    const short = parts.length >= 2 ? parts.slice(-2).join("/") : null;
+    // Another bundle's manifest inventories its own files: a shared tail such as agents/openai.yaml
+    // there is not a citation of this bundle, so only the full path counts in those files.
+    const inventory = (file) => /^skill\/vendor\/[^/]+\/manifest\.json$/.test(file);
+    const citing = texts.filter(([file, text]) => text.includes(full) || (short && !inventory(file) && text.includes(short))).map(([file]) => file);
     if (citing.length) lost.push(`vendor/${bundle}/upstream/${stored} (cited by ${citing.join(", ")})`);
   }
   return lost;
@@ -390,12 +427,15 @@ function update(options) {
   const today = options.today;
   const report = { bumped: [], current: [], held: [], failed: [], removed: [], npm: [] };
   let selected = lock.sources;
+  const unreviewed = options.licenseReviewed.filter((id) => !lock.sources.some((entry) => entry.id === id));
+  if (unreviewed.length) fail(`unknown source id for --license-reviewed: ${unreviewed.join(", ")}`);
   if (options.only) {
     const unknown = options.only.filter((id) => !lock.sources.some((entry) => entry.id === id));
     if (unknown.length) fail(`unknown source id: ${unknown.join(", ")}`);
     const chosen = lock.sources.filter((entry) => options.only.includes(entry.id));
-    // Entries that share a repository or a bundle move together.
-    selected = lock.sources.filter((entry) => chosen.some((item) => (repoKey(item.repo) && repoKey(item.repo) === repoKey(entry.repo)) || (item.bundle && item.bundle === entry.bundle)));
+    // Entries that share a repository or a bundle move together; an entry with neither (an npm
+    // package without a repository) still selects itself.
+    selected = lock.sources.filter((entry) => chosen.some((item) => item === entry || (repoKey(item.repo) && repoKey(item.repo) === repoKey(entry.repo)) || (item.bundle && item.bundle === entry.bundle)));
   }
 
   // Resolve targets per repository (and per npm package).
@@ -421,7 +461,7 @@ function update(options) {
       try {
         if (npmEntry) {
           version = latestRelease(npmEntry);
-          if (npmEntry.repo) target = lsRemote(npmEntry.repo, `refs/tags/${releaseTag(npmEntry.tag, version)}`);
+          if (npmEntry.repo) target = releaseRevision(npmEntry, version);
         } else target = lsRemote(group.entries[0].repo, "HEAD");
       } catch (error) {
         for (const entry of group.entries) report.failed.push({ id: entry.id, reason: error.message });
@@ -448,7 +488,7 @@ function update(options) {
         if (target) {
           const repoPins = pins.filter((pin) => pin.repo === group.key);
           const oldRevisions = [...new Set([current, ...repoPins.map((pin) => pin.revision)])];
-          const checkout = group.entries.some((entry) => BUNDLE_KINDS.has(entry.kind)) ? target : null;
+          const checkout = group.entries.some((entry) => BUNDLE_KINDS.has(entry.kind) || entry.importer) ? target : null;
           const fetched = fetchRepository(group.entries[0].repo, path.join(tempRoot, group.key.replace("/", "__")), [target, ...oldRevisions.filter((revision) => revision.length === 40)], checkout);
           // Newer Git prints a UTC commit time as ...Z; the lock keeps one spelling (+00:00) on every machine.
           const committedAt = safeGit(fetched.dir, ["show", "-s", "--format=%cI", target]).replace(/Z$/, "+00:00");
@@ -465,7 +505,11 @@ function update(options) {
           }
           problems.push(...rootLicenseProblems(fetched.dir, current, target));
           problems.push(...companionProblems(root, fetched.dir, target, [...new Set(group.entries.flatMap((entry) => entry.profiles || []))]));
-          if (problems.length) fail([...new Set(problems)].join("; "));
+          // A person who read the license change names the source with --license-reviewed; only the
+          // license findings are waived, every other problem still stops it.
+          const reviewed = group.entries.some((entry) => options.licenseReviewed.includes(entry.id));
+          const remaining = reviewed ? problems.filter((problem) => !problem.endsWith("review the license before bumping")) : problems;
+          if (remaining.length) fail([...new Set(remaining)].join("; "));
           for (const revision of oldRevisions) groupReplacements.set(revision, revision.length === 40 ? target : target.slice(0, revision.length));
           for (const entry of group.entries) updates.set(entry.id, { revision: target, committedAt, reviewedAt: today, ...(version ? { version } : {}) });
 
@@ -491,12 +535,40 @@ function update(options) {
       }
     }
 
+    // Adapted references with generated data: the importer reads the checkout at the new revision and
+    // rewrites its outputs; a failure, or an output that still pins another revision of the same
+    // repository, restores them and keeps the source at its locked revision. They run before the
+    // bundles so that a bundle of the same repository that fails afterwards restores them too.
+    for (const group of groups.values()) {
+      if (group.failed || !group.updates || !group.fetched || !group.target) continue;
+      for (const entry of group.entries.filter((item) => item.kind === "adapted-reference" && item.importer)) {
+        const saved = new Map(entry.outputs.map((file) => [file, fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file)) : null]));
+        group.adaptedSaved = new Map([...(group.adaptedSaved || []), ...saved]);
+        try {
+          const [script, ...template] = entry.importer;
+          const args = template.map((part) => part.replaceAll("{source}", group.fetched.dir));
+          const child = spawnSync(process.execPath, [path.join(root, script), ...args, "--reviewed-at", today], { cwd: root, encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+          if (child.status !== 0) fail(`${script} failed: ${String(child.stderr || child.stdout).trim().split("\n").slice(-3).join(" ")}`);
+          const missing = entry.outputs.filter((file) => !fs.existsSync(path.join(root, file)));
+          const stale = collectPins(root, entry.outputs.filter((file) => !missing.includes(file))).filter((pin) => pin.repo === group.key && !group.target.startsWith(pin.revision));
+          if (missing.length || stale.length) fail(`${script} output disagrees with the lock: ${[...missing.map((file) => `${file} was not written`), ...stale.map((pin) => `${pin.file}: ${pin.via} pins ${pin.revision.slice(0, 12)}, not ${group.target.slice(0, 12)}`)].join("; ")}`);
+          report.bumped.push({ source: entry.id, importer: child.stdout.trim() });
+        } catch (error) {
+          restore(root, group.adaptedSaved);
+          group.failed = true;
+          for (const item of group.entries) report.failed.push({ id: item.id, reason: error.message });
+          break;
+        }
+      }
+    }
+
     // Re-import every bundle whose repositories all moved cleanly.
     const bundles = [...new Set(selected.filter((entry) => BUNDLE_KINDS.has(entry.kind) && !entry.held).map((entry) => entry.bundle))];
     for (const bundle of bundles) {
       const members = bundleEntries(lock, bundle);
       const memberGroups = members.map((entry) => groups.get(repoKey(entry.repo))).filter(Boolean);
-      if (memberGroups.some((group) => group.failed) || !memberGroups.some((group) => group.updates)) continue;
+      const changedMember = memberGroups.find((group) => group.updates);
+      if (!changedMember || memberGroups.some((group) => group.failed)) continue;
       const vendorDir = path.join(root, "skill", "vendor", bundle);
       const backup = path.join(tempRoot, `backup-${bundle}`);
       const beforeManifest = manifestFor(root, members[0]);
@@ -532,11 +604,11 @@ function update(options) {
         const before = manifestIdentities(beforeManifest);
         for (const [trail, value] of manifestIdentities(afterManifest)) {
           const old = before.get(trail);
-          if (old && old !== value) groups.get(repoKey(members[0].repo)).replacements.set(old, value);
+          if (old && old !== value) changedMember.replacements.set(old, value);
         }
         for (const entry of members) {
-          if (entry.excludedFromBundle) continue;
-          const hashes = { treeSha256: afterManifest.snapshot.treeSha256, ...(afterManifest.fetched ? { fetchedTreeSha256: afterManifest.fetched.treeSha256 } : {}) };
+          if (entry.excludedFromBundle && !afterManifest.packs?.some(pack => repoKey(pack.repository) === repoKey(entry.repo) && pack.revision === groups.get(repoKey(entry.repo))?.target)) continue;
+          const hashes = { ...(entry.excludedFromBundle ? { excludedFromBundle: undefined } : {}), treeSha256: afterManifest.snapshot.treeSha256, ...(afterManifest.fetched ? { fetchedTreeSha256: afterManifest.fetched.treeSha256 } : {}) };
           const group = groups.get(repoKey(entry.repo));
           if (group?.updates?.has(entry.id)) Object.assign(group.updates.get(entry.id), hashes);
           else lockUpdates.set(entry.id, { ...(lockUpdates.get(entry.id) || {}), ...hashes });
@@ -550,6 +622,10 @@ function update(options) {
         }
         for (const entry of members) {
           const group = groups.get(repoKey(entry.repo));
+          if (group?.adaptedSaved) {
+            restore(root, group.adaptedSaved);
+            report.bumped = report.bumped.filter((item) => !group.entries.some((member) => member.id === item.source));
+          }
           if (group) group.failed = true;
           report.failed.push({ id: entry.id, reason: error.message });
         }
@@ -701,7 +777,7 @@ if (require.main === module) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.help) {
-      process.stdout.write("Usage: node scripts/sources-update.cjs [--only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD] [--no-npm-install]\n");
+      process.stdout.write("Usage: node scripts/sources-update.cjs [--only <id>[,<id>]] [--dry-run] [--reimport] [--today YYYY-MM-DD] [--no-npm-install] [--license-reviewed <id>[,<id>]]\n");
     } else {
       const report = update(options);
       process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
@@ -715,4 +791,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { adaptedHash, companionProblems, hexReplacer, latestRelease, lsRemote, manifestIdentities, update };
+module.exports = { adaptedHash, companionProblems, hexReplacer, latestRelease, lsRemote, releaseRevision, manifestIdentities, update };

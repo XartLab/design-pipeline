@@ -12,8 +12,11 @@ const { fail } = require("./contract-utils.cjs");
 const { resolvePuppeteer } = require("./film-capture-core.cjs");
 const { browserIdentity, resolveBrowser } = require("./browser-locate.cjs");
 const { CONTROL_SELECTOR, REDUCED_MOTION_SETTLE_MS, STATE_PSEUDO_CLASSES, auditOptions, auditPage, auditPass, combineStateChecks } = require("./interaction-audit.cjs");
-const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction-stress.cjs");
-const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction-scroll.cjs");
+const { recordKeyboardWalk } = require("./interaction/keyboard-walk.cjs");
+const { recordA11yTree, bindAxReader } = require("./interaction/a11y-tree.cjs");
+const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction/layout-shift.cjs");
+const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction/stress.cjs");
+const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction/scroll.cjs");
 const { decodePng } = require("./png-core.cjs");
 
 const SCOPE = "interaction capture";
@@ -156,6 +159,26 @@ function observeJourney(wrapperSelector, assertions) {
   const wrappers = document.querySelectorAll(wrapperSelector);
   if (wrappers.length !== 1) return { wrapperFound: false, observations: [] };
   const wrapper = wrappers[0];
+  function reachable(element) {
+    const origin = [window.scrollX, window.scrollY];
+    const ancestors = [];
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      ancestors.push([node, node.scrollLeft, node.scrollTop]);
+    }
+    try {
+      element.scrollIntoView({ behavior: "instant", block: "center", inline: "center" });
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+      return element.contains(hit);
+    } finally {
+      for (const [node, left, top] of ancestors) {
+        if (node.scrollLeft !== left || node.scrollTop !== top) node.scrollTo({ left, top, behavior: "instant" });
+      }
+      if (window.scrollX !== origin[0] || window.scrollY !== origin[1]) {
+        window.scrollTo({ left: origin[0], top: origin[1], behavior: "instant" });
+      }
+    }
+  }
   const observations = assertions.map(assertion => {
     const matches = document.querySelectorAll(assertion.selector);
     const element = matches.length === 1 && wrapper.contains(matches[0]) ? matches[0] : null;
@@ -171,6 +194,7 @@ function observeJourney(wrapperSelector, assertions) {
         const style = getComputedStyle(current);
         if (style.display === "none" || ["hidden", "collapse"].includes(style.visibility) || Number(style.opacity) === 0) actual = false;
       }
+      if (actual && assertion.kind === "reachable") actual = reachable(element);
     }
     return { ...identity, found: true, actual };
   });
@@ -181,18 +205,41 @@ async function recordJourney(page, probe, recordedRequests, mark, assertLocalTar
   const steps = [];
   for (const step of probe.steps) {
     assertLocalTarget();
-    if (step.input?.kind === "click") {
-      const contained = await page.evaluate((wrapperSelector, selector) => {
+    if (step.input && step.input.kind !== "key") {
+      const { kind, selector, value } = step.input;
+      const error = await page.evaluate((wrapperSelector, selector, kind, value) => {
         const wrappers = document.querySelectorAll(wrapperSelector), elements = document.querySelectorAll(selector);
-        return wrappers.length === 1 && elements.length === 1 && wrappers[0].contains(elements[0]);
-      }, probe.target, step.input.selector);
+        const element = elements[0];
+        if (wrappers.length !== 1 || elements.length !== 1 || !wrappers[0].contains(element)) {
+          return `must name one element inside ${wrapperSelector}`;
+        }
+        if (kind !== "select") return null;
+        if (!(element instanceof HTMLSelectElement)) return "must name a <select> element";
+        const options = [...element.options].filter(option => !option.matches(":disabled"));
+        const chosen = options.find(option => option.value === value);
+        if (!chosen || element.matches(":disabled")) {
+          const available = element.matches(":disabled") ? [] : options.map(option => option.value);
+          return `cannot select ${JSON.stringify(value)}; available values: ${JSON.stringify(available)}`;
+        }
+        element.selectedIndex = chosen.index;
+        element.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+        return null;
+      }, probe.target, selector, kind, value);
       assertLocalTarget();
-      if (!contained) fail(SCOPE, `probe "${probe.id}" step "${step.id}": click selector ${step.input.selector} must name one element inside ${probe.target}`);
-      await page.click(step.input.selector);
+      if (error) fail(SCOPE, `probe "${probe.id}" step "${step.id}": ${kind} selector ${selector} ${error}`);
+      if (step.input.kind === "click") await page.click(step.input.selector);
+      else if (kind === "type") {
+        await page.focus(step.input.selector);
+        assertLocalTarget();
+        await page.keyboard.type(step.input.text);
+      }
     } else if (step.input?.kind === "key") await page.keyboard.press(step.input.key);
     assertLocalTarget();
     const startedAt = Date.now();
     await sleep(step.timeoutMs);
+    // A timer may fire a millisecond before the wall clock agrees; the window is measured on the wall clock.
+    while (Date.now() - startedAt < step.timeoutMs) await sleep(1);
     assertLocalTarget();
     const observed = await page.evaluate(observeJourney, probe.target, step.assertions);
     assertLocalTarget();
@@ -226,6 +273,50 @@ async function recordStress(page, options, stressing, reducedMotion, assertLocal
   return { applied, result, truncation, reverted };
 }
 
+// The cold-load layout-shift pass: a fresh navigation with the cache off, an observer installed before
+// any page script, and every image, font, media and fetch request held `holdMs` before it is
+// answered (a local page is read from disk, so network throttling would not slow it). The page
+// settles for `settleMs` after the load, then the buffered entries are read. Interception, cache
+// setting and observer are all undone, so the next load is the one the other passes measure.
+async function recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) {
+  const held = { count: 0 };
+  const hold = (request) => {
+    if (request.isInterceptResolutionHandled()) return;
+    if (!HELD_TYPES.includes(request.resourceType()) || shifting.holdMs === 0) { request.continue(); return; }
+    held.count += 1;
+    setTimeout(() => { if (!request.isInterceptResolutionHandled()) request.continue().catch(() => {}); }, shifting.holdMs);
+  };
+  const observer = await page.evaluateOnNewDocument(observeLayoutShifts);
+  await page.setCacheEnabled(false);
+  await page.setRequestInterception(true);
+  page.on("request", hold);
+  try {
+    await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+    assertLocalTarget();
+    await page.evaluate(() => document.fonts.ready);
+    await sleep(shifting.settleMs);
+    const recorded = await page.evaluate(collectLayoutShifts);
+    assertLocalTarget();
+    // The observer is installed in every frame the page loads, so a same-origin frame keeps its own
+    // buffer: read each readable one and name its selectors by frame. A frame that cannot be read is
+    // already counted by the main frame's collector as cross-origin content, which stays blind.
+    const frames = page.frames().filter((frame) => frame !== page.mainFrame());
+    for (const [index, frame] of frames.entries()) {
+      let framed = null;
+      try { framed = await frame.evaluate(collectLayoutShifts); } catch { framed = null; }
+      if (!framed?.installed) continue;
+      for (const entry of framed.entries) recorded.entries.push({ ...entry, sources: entry.sources.map((source) => ({ ...source, selector: `iframe ${index + 1}: ${source.selector}` })) });
+      recorded.unsupported ||= framed.unsupported;
+    }
+    return { ...recorded, settleMs: shifting.settleMs, holdMs: shifting.holdMs, held: held.count };
+  } finally {
+    page.off("request", hold);
+    await page.setRequestInterception(false).catch(() => {});
+    await page.setCacheEnabled(true).catch(() => {});
+    if (observer?.identifier) await page.removeScriptToEvaluateOnNewDocument(observer.identifier).catch(() => {});
+  }
+}
+
 // Runs in the page between state passes: every finite animation or transition the forced state
 // started jumps to its end, so a state is measured as it rests rather than halfway there.
 async function finishTransitions() {
@@ -236,7 +327,7 @@ async function finishTransitions() {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
-// :hover and :focus-visible forced on every control through the DevTools protocol (a real
+// :hover and :focus-visible forced on controls through the DevTools protocol (a real
 // pointer or Tab reaches one element at a time), after the resting styles were read. Each state is
 // cleared before the next, and the sum of the state checks is the row's audit.state-contrast.
 async function recordStates(page, options, assertLocalTarget) {
@@ -245,10 +336,13 @@ async function recordStates(page, options, assertLocalTarget) {
     await session.send("DOM.enable");
     await session.send("CSS.enable");
     const { root } = await session.send("DOM.getDocument", { depth: 0 });
-    const { nodeIds } = await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: CONTROL_SELECTOR });
-    const force = (classes) => Promise.all(nodeIds.map((nodeId) => session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [...classes] })));
     const rest = await page.evaluate(auditPage, options, auditPass("rest"));
     assertLocalTarget();
+    // Forcing a blocked control can change the open dialog through :has() even when
+    // the control itself is excluded from measurements. Reuse the active controls.
+    const selector = rest.modal ? Object.keys(rest.controls).join(",") : CONTROL_SELECTOR;
+    const { nodeIds } = selector ? await session.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector }) : { nodeIds: [] };
+    const force = (classes) => Promise.all(nodeIds.map((nodeId) => session.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [...classes] })));
     const parts = [];
     for (const [state, classes] of Object.entries(STATE_PSEUDO_CLASSES)) {
       await force(classes);
@@ -274,6 +368,7 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
   const mark = recordedRequests.length;
   const options = auditOptions(probe);
   const stressing = stressOptions(probe);
+  const shifting = layoutShiftOptions(probe);
   const viewports = [];
   try {
     for (const viewport of probe.viewports) {
@@ -295,14 +390,25 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       // stand at the same point in both and only the preference differs.
       await sleep(REDUCED_MOTION_SETTLE_MS);
       assertLocalTarget();
-      const result = await page.evaluate(auditPage, options, auditPass("audit", { reducedMotion: reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+      // The state-announced check reads the accessibility tree from the page through a protocol reader.
+      const axReader = options.declare.announce.length ? await bindAxReader(page) : null;
+      let result;
+      try {
+        result = await page.evaluate(auditPage, options, auditPass("audit", { reducedMotion: reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations } }));
+      } finally {
+        await axReader?.close();
+      }
       assertLocalTarget();
       if (!result.contractErrors.length) result.checks["audit.state-contrast"] = await recordStates(page, options, assertLocalTarget);
+      if (!result.contractErrors.length && options.declare.keyboard) result.checks["audit.keyboard-walk"] = await recordKeyboardWalk(page, options.declare.keyboard, assertLocalTarget);
+      if (!result.contractErrors.length && options.declare.a11yTree) Object.assign(result.checks, await recordA11yTree(page, options.declare.a11yTree, assertLocalTarget));
       // The stress pass runs last on this load: it rewrites the page's text in place, and the next
       // viewport starts from a fresh navigation.
       const reducedMotion = reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations };
       const stress = stressing && !result.contractErrors?.length ? await recordStress(page, options, stressing, reducedMotion, assertLocalTarget) : null;
-      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), requests: recordedRequests.slice(viewportMark) });
+      // The layout-shift pass loads the page again, so it runs after everything that reads the loaded one.
+      const layoutShift = shifting && !result.contractErrors?.length ? await recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) : null;
+      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
     }
   } finally {
     await page.emulateMediaFeatures();

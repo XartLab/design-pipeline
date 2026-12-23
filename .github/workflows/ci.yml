@@ -11,6 +11,22 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  change-record:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Behavior changes carry an OpenSpec record
+        run: node scripts/check-change-record.cjs --base "origin/${{ github.base_ref }}"
+
+      - name: Changelog entries are fragments
+        run: node scripts/changelog.cjs check --base "origin/${{ github.base_ref }}"
+
   windows-path-regressions:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -55,7 +71,7 @@ jobs:
 
   qa-and-package:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -78,12 +94,12 @@ jobs:
       - name: Prepare font-subset test runtime
         run: |
           python3 -m venv "$RUNNER_TEMP/design-pipeline-fonttools"
-          "$RUNNER_TEMP/design-pipeline-fonttools/bin/python" -m pip install fonttools==4.66.1
+          "$RUNNER_TEMP/design-pipeline-fonttools/bin/python" -m pip install fonttools==4.69.1
           echo "FONTTOOLS_PYTHON=$RUNNER_TEMP/design-pipeline-fonttools/bin/python" >> "$GITHUB_ENV"
 
       - name: Prepare browser runtimes
         run: |
-          npm exec -- playwright install-deps chromium
+          npm exec --workspace tools/browser-automation -- playwright install-deps chromium
           npm run browser:install
 
       - name: Allow Chrome's sandbox

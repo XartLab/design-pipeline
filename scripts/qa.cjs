@@ -70,6 +70,8 @@ const statusBefore = statusBytes();
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-hermetic-qa-"));
 const isolatedHome = path.join(tempRoot, "home");
 fs.mkdirSync(isolatedHome, { recursive: true });
+// Windows Chrome can stall on startup when the temporary USERPROFILE lacks AppData/Local.
+if (process.platform === "win32") fs.mkdirSync(path.join(isolatedHome, "AppData", "Local"), { recursive: true });
 // Tests create scratch directories under os.tmpdir(); point it inside tempRoot so the finally
 // block removes them. Without this every QA run left thousands of directories (and a 0.33 GB
 // install copy) in the system temp folder.
@@ -135,14 +137,25 @@ try {
   const skillText = fs.readFileSync(path.join(repoRoot, "skill/SKILL.md"), "utf8");
   const frontmatter = skillText.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   report(Boolean(frontmatter && /^name:\s*design-pipeline\s*$/m.test(frontmatter[1]) && /^description:\s*\S+/m.test(frontmatter[1])), "skill frontmatter");
-  const compatibility = frontmatter?.[1].match(/^compatibility:[ \t]*(\S.*)$/m)?.[1];
+  const compatibility = frontmatter?.[1].match(/^  compatibility:[ \t]*"([^"\r\n]+)"$/m)?.[1];
   report(Boolean(compatibility) && compatibility.length <= 500, "skill frontmatter declares compatibility (500 characters at most)");
 
   const testManifest = readJson(path.join(repoRoot, "scripts/test-manifest.json"));
   report(testManifest.schema === "design-pipeline.test-manifest.v1" && Array.isArray(testManifest.tests), "test manifest schema");
   const discoveredTests = fs.readdirSync(path.join(repoRoot, "tests")).filter((name) => name.endsWith(".test.cjs")).sort();
   const declaredTests = [...testManifest.tests].sort();
-  report(JSON.stringify(discoveredTests) === JSON.stringify(declaredTests), "test manifest covers every tests/*.test.cjs");
+  const unlistedTests = discoveredTests.filter((name) => !declaredTests.includes(name));
+  const staleTests = declaredTests.filter((name) => !discoveredTests.includes(name));
+  report(unlistedTests.length === 0 && staleTests.length === 0, `test manifest covers every tests/*.test.cjs${unlistedTests.length ? `: add ${unlistedTests.join(", ")} to scripts/test-manifest.json` : ""}${staleTests.length ? `: remove ${staleTests.join(", ")} from scripts/test-manifest.json` : ""}`);
+
+  // The maintenance Node minimum lives in package.json "engines" only; maintainer documents that
+  // restate it must agree (user-runtime minimums under skill/ and docs/install.md are a separate contract).
+  const enginesMin = /(\d+\.\d+)/.exec(readJson(path.join(repoRoot, "package.json")).engines?.node || "")?.[1];
+  const nodeDrift = ["AGENTS.md", ".github/CONTRIBUTING.md", "openspec/config.yaml"].filter((file) => {
+    const text = fs.existsSync(path.join(repoRoot, file)) ? fs.readFileSync(path.join(repoRoot, file), "utf8") : "";
+    return [...text.matchAll(/Node(?:\.js)?\s+(\d+\.\d+)\+?/g)].some((m) => m[1] !== enginesMin && /maintenance|workspace|requires/i.test(text.slice(Math.max(0, m.index - 80), m.index + 40)));
+  });
+  report(Boolean(enginesMin) && nodeDrift.length === 0, `maintainer documents agree with package.json engines.node ${enginesMin}${nodeDrift.length ? `: fix the Node minimum in ${nodeDrift.join(", ")} or delete it (package.json is the source)` : ""}`);
 
   const resources = readJson(path.join(repoRoot, "skill/references/package-resources.json"));
   report(resources.schema === "design-pipeline.package-resources.v1" && resources.packageRoot === "skill" && Array.isArray(resources.required) && Array.isArray(resources.generated), "package resource manifest schema");

@@ -18,7 +18,9 @@ const {
   ROUTE_SCHEMA,
   buildJobPlan,
   classifyDeliverableForm,
+  loadCommandCatalog,
   loadJobRegistry,
+  routeCommand,
   routeJob,
   validateJobPlan,
   validateJobRegistry,
@@ -62,9 +64,9 @@ test("packages the job registry, schemas, and dispatcher core", () => {
   for (const resource of [
     "scripts/job-route-core.cjs",
     "references/job-registry.json",
-    "references/job-registry.schema.json",
-    "references/job-route.schema.json",
-    "references/job-plan.schema.json",
+    "references/schemas/job-registry.schema.json",
+    "references/schemas/job-route.schema.json",
+    "references/schemas/job-plan.schema.json",
   ]) assert.ok(packageResources.required.includes(resource), resource);
 });
 
@@ -548,7 +550,7 @@ test("a persisted film route hands off to the film workflow, not a toolchain req
       const { handoff } = routed.output;
       assert.equal(handoff.command, "next");
       assert.equal(handoff.requestPath, undefined);
-      assert.match(handoff.note, /defaults to standard/);
+      assert.match(handoff.note, /a film with a bound plan is standard/);
       assert.deepEqual(handoff.argv.slice(2), ["next", "--root", root, "--project-root", root, "--deliverable", "film", "--job-plan", "job-plan.json"]);
       const child = spawnSync(handoff.argv[0], handoff.argv.slice(1), { cwd: root, encoding: "utf8", windowsHide: true });
       assert.equal(child.status, 0, child.stdout || child.stderr);
@@ -637,4 +639,299 @@ test("route handoff keeps choices and request separate from any legal plan outpu
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("routes a sentence to one command of commands.json, planned ones included", () => {
+  const catalog = loadCommandCatalog();
+  assert.ok(catalog.commands.length >= 40);
+  for (const command of catalog.commands) {
+    const route = catalog.routes[command.name];
+    const result = routeCommand({ query: route.example, catalog });
+    assert.equal(result.status, "ready", `${command.name}: ${JSON.stringify(result.candidates)}`);
+    assert.equal(result.command, command.name, `${command.name} example routed to ${result.command}`);
+    assert.equal(result.invoke, `/design-pipeline:${command.name}`);
+    assert.equal(result.built, command.status !== "planned");
+  }
+  assert.deepEqual(Object.keys(catalog.routes).sort(), catalog.commands.map((command) => command.name).sort());
+});
+
+test("a command route asks when two commands tie or none matches, and a longer phrase beats a bare word", () => {
+  const catalog = {
+    commands: [{ name: "alpha", summary: "a", group: "开始设计前", kind: "judged" }, { name: "beta", summary: "b", group: "开始设计前", kind: "judged" }],
+    routes: { alpha: { keywords: ["tune", "tune the panel"] }, beta: { keywords: ["tune", "panel"] } },
+  };
+  assert.equal(routeCommand({ query: "tune it", catalog }).status, "needs-clarification");
+  assert.deepEqual(routeCommand({ query: "tune it", catalog }).candidates.map((c) => c.command), ["alpha", "beta"]);
+  assert.equal(routeCommand({ query: "tune the panel", catalog }).command, "alpha");
+  const none = routeCommand({ query: "xyz", catalog });
+  assert.equal(none.status, "needs-clarification");
+  assert.deepEqual(none.candidates, []);
+  assert.equal(routeCommand({ query: "retuned", catalog }).status, "needs-clarification");
+  assert.throws(() => routeCommand({ query: " ", catalog }));
+});
+
+test("route --commands names the command through the CLI without writing a plan", () => {
+  const result = run(["route", "--query", "my animation drops frames and is janky", "--commands"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.output.command, "motion-perf");
+  assert.equal(result.output.handoff, undefined);
+  const unclear = run(["route", "--query", "make this better", "--commands"]);
+  assert.equal(unclear.status, 2);
+  assert.equal(unclear.output.status, "needs-clarification");
+  assert.equal(unclear.output.practice, undefined);
+});
+
+test("every command round-trips its invocation and explicit requests keep their scope", () => {
+  const catalog = loadCommandCatalog();
+  for (const command of catalog.commands) {
+    const invoke = "/design-pipeline:" + command.name;
+    const plain = routeCommand({ query: invoke, catalog });
+    assert.ok(plain.practice?.action && plain.practice?.check, invoke);
+    for (const query of [invoke, invoke + " 颜色方向、表单和输入法", "  " + invoke.toUpperCase() + "\nreview this design"]) {
+      const result = routeCommand({ query, catalog });
+      assert.equal(result.invoke, invoke, query);
+      assert.equal(result.command, command.name, query);
+      assert.deepEqual(result.candidates.map(item => item.command), [command.name]);
+      assert.equal(result.candidates[0].matchedKeywords[0], invoke);
+    }
+  }
+  const byName = query => routeCommand({ query, catalog });
+  const fromGuide = run(["route", "--commands", "--query", "/design-pipeline:color 给涨跌色加上方向箭头"]);
+  assert.equal(fromGuide.status, 0);
+  assert.equal(fromGuide.output.command, "color");
+  assert.equal(fromGuide.output.practice.id, "color");
+  assert.equal(byName("/design-pipeline:forms 连按两次下单").practice.id, "submit-once");
+  assert.equal(byName("/design-pipeline:forms /ime-commit edit this field").practice.id, "ime-commit");
+  assert.equal(byName("/design-pipeline:forms 输入法和重复提交").practice, undefined);
+  assert.equal(byName("/design-pipeline:components /emil:interrupt-ui").practice.id, "component-design");
+  for (const name of ["", "unknown", "colorful", "forms/other", "constructor"]) {
+    const result = byName("/design-pipeline:" + name + " fix layout shift and input field");
+    assert.equal(result.status, "needs-clarification", name);
+    assert.deepEqual(result.candidates, []);
+    assert.equal(result.practice, undefined);
+  }
+});
+
+test("component requests distinguish caller selection, sorting and refresh recovery", () => {
+  const catalog = loadCommandCatalog();
+  for (const [query, command, practice] of [
+    ["点选盘口把价格回填到订单", "build", "selection-binding"],
+    ["让这个表格按更新时间排序", "components", "table-sort"],
+    ["Retry a refresh without losing the current filter", "components", "refresh-retry"],
+    ["一次点击后提交失败", "forms", "forms-and-inputs"],
+    ["给已有按钮加个状态", "components", "component-design"],
+  ]) {
+    const result = routeCommand({ query, catalog });
+    assert.deepEqual([result.command, result.practice?.id], [command, practice], query);
+  }
+  for (const query of ["恢复备份，原地恢复", "帮我写一条通知"]) {
+    assert.equal(routeCommand({ query, catalog }).status, "needs-clarification", query);
+  }
+});
+
+test("a named skill selects its own topic with provenance and one matching guide section", () => {
+  const catalog = loadCommandCatalog();
+  const { parity } = require("../skill/commands/commands.json");
+  const publicSkills = new Set(require("../skill/vendor/emil-skills/manifest.json").skills.map(item => item.name));
+  const bundledSkills = new Set(fs.readdirSync(path.join(repoRoot, "skill/vendor/interface-discipline/upstream/skills")));
+  const guide = fs.readFileSync(path.join(repoRoot, "skill/references/frontend-practice.md"), "utf8");
+  const ids = new Set();
+  for (const command of catalog.commands) {
+    const practices = catalog.routes[command.name].practices || [];
+    assert.deepEqual(practices.filter(item => !["local", "companion"].includes(item.basis)).map(item => item.id).sort(), [...command.counterparts].sort(), command.name);
+    for (const { id, basis, example, action, check } of practices) {
+      assert.ok(!ids.has(id), id);
+      ids.add(id);
+      assert.equal(basis, id.startsWith("kubai-") ? "companion" : publicSkills.has(id) ? "public" : bundledSkills.has(id) ? "bundled" : parity.skills.includes(id) ? "inferred" : "local", id);
+      if (basis === "bundled") assert.ok(action.includes("vendor/interface-discipline/upstream/skills/" + id + "/UPSTREAM-SKILL.md"), id);
+      const result = routeCommand({ catalog, query: id });
+      assert.equal(result.command, command.name, id);
+      assert.equal(result.built, true, id);
+      assert.equal(result.practice.id, id);
+      assert.equal(result.practice.basis, basis);
+      assert.equal(result.practice.action, basis === "public" ? "designer-pipeline skill --reference emil/" + id + " --list" : action, id);
+      assert.equal(result.practice.check, "designer-pipeline skill --reference frontend-checks --section " + id, id);
+      assert.ok(JSON.stringify(result.practice).length <= 500, id);
+      const section = guide.split(`\n## ${id}\n`)[1]?.split("\n## ")[0];
+      assert.match(example, /[\u3400-\u9fff]/, id);
+      const selection = routeCommand({ catalog, query: example }).practice;
+      assert.equal(selection?.id, id, example);
+      if (basis === "public") {
+        assert.ok(selection.action.startsWith("designer-pipeline skill --reference emil/" + id + " --section "), example);
+      }
+      assert.ok(section?.includes(example) && section.includes("frontend-checks.md#" + id), id);
+      assert.ok(section.includes(basis === "public" ? "skills/" + id + "/UPSTREAM-SKILL.md" : action), id);
+      assert.ok(!section.includes(check), id);
+      const { readSection } = require("../skill/scripts/guide-core.cjs");
+      assert.ok(readSection(undefined, { reference: "frontend-checks", section: id }).markdown.includes(check));
+    }
+  }
+  assert.deepEqual(parity.skills.filter(name => !ids.has(name) && !parity.elsewhere[name]), []);
+  assert.equal(routeCommand({ catalog, query: "/emil:interrupt-ui review this design" }).command, "interrupt");
+  assert.equal(routeCommand({ catalog, query: "/writing-skills make a rule for my input" }).practice.id, "writing-skills");
+});
+
+test("a companion practice hands over to one whole installed tip", (t) => {
+  const catalog = loadCommandCatalog();
+  const tips = Object.values(catalog.routes).flatMap(route => route.practices || []).filter(item => item.basis === "companion");
+  assert.equal(tips.length, 32);
+  for (const { id, tip, action } of tips) {
+    const file = "kubai-design-tips/" + (tip.startsWith("notes/") ? "" : "tips/") + tip + ".md";
+    assert.ok(action.startsWith("Read all of `~/.vibedesign-skills/skills/" + file + "` and follow it whole"), id);
+    assert.equal(action.includes("Demo: https://vibedesign.tips/" + tip + "/"), !tip.startsWith("notes/"), id);
+  }
+  // Where the companion is installed, every tip named here must exist in it.
+  const root = path.join(require("node:os").homedir(), ".vibedesign-skills", "skills", "kubai-design-tips");
+  if (!fs.existsSync(root)) return t.diagnostic("kubai-design-tips is not installed; tip files not checked");
+  for (const { id, tip } of tips) {
+    assert.ok(fs.existsSync(path.join(root, tip.startsWith("notes/") ? "" : "tips", tip + ".md")), id + ": " + tip + " is not in the installed skill; update the tip name in command-routes.json");
+  }
+});
+
+test("every practice cue reaches its topic and a separate occurrence of a shorter word still counts", () => {
+  const catalog = loadCommandCatalog();
+  for (const { practices = [] } of Object.values(catalog.routes)) {
+    for (const { id, cues, sections = [] } of practices) {
+      for (const cue of [...cues, ...sections.flatMap(s => s.cues)]) {
+        const query = Array.isArray(cue) ? cue.join(" ") : cue;
+        assert.equal(routeCommand({ catalog, query }).practice?.id, id, query);
+      }
+    }
+  }
+  assert.equal(routeCommand({ catalog, query: "弹出方向" }).practice.id, "popup-origin");
+  assert.equal(routeCommand({ catalog, query: "给首页做三个设计方向" }).command, "directions");
+  for (const query of ["价格列表补上方向键导航", "用方向键浏览报价，焦点看不见了"]) {
+    assert.equal(routeCommand({ catalog, query }).practice.id, "touch-and-accessibility", query);
+  }
+  for (const query of ["方向键切换时高亮跟不上", "去掉方向键切换时的动画", "连按方向键时高亮慢半拍"]) {
+    assert.equal(routeCommand({ catalog, query }).practice.id, "remove-animations", query);
+  }
+  assert.equal(routeCommand({ catalog, query: "弹出方向和设计方向" }).status, "needs-clarification");
+  assert.equal(routeCommand({ catalog, query: "搜索时用户清空了输入框，旧结果又回来了" }).practice.id, "latest-result");
+  assert.equal(routeCommand({ catalog, query: "这个输入框在输入法选字时就发送了" }).practice.id, "ime-commit");
+});
+
+test("malformed and duplicate practices fail during catalog loading", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "practice-catalog-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const item = { id: "form", basis: "local", cues: ["error"], action: "Keep draft", check: "Retry" };
+  fs.writeFileSync(path.join(dir, "commands.json"), JSON.stringify({ commands: [{ name: "test" }] }));
+  const part = { anchor: "button", cues: ["press"] };
+  for (const bad of [
+    [item, item], [{ ...item, basis: "unverified" }], [{ ...item, cues: [["submit", ""]] }], [{ ...item, check: "" }],
+    [{ ...item, sections: [part] }], [{ ...item, basis: "public", sections: [part, part] }],
+    [{ ...item, basis: "public", sections: [{ ...part, local: "button" }] }],
+    [{ ...item, basis: "public", sections: [{ ...part, anchor: "../private" }] }],
+  ]) {
+    fs.writeFileSync(path.join(dir, "command-routes.json"), JSON.stringify({
+      schema: "design-pipeline.command-routes.v1", routes: { test: { keywords: ["test"], practices: bad } },
+    }));
+    assert.throws(() => loadCommandCatalog(dir), /invalid or duplicate practice/);
+  }
+});
+
+test("ordinary symptoms route to a single edit and its nearest regression, including shared commands", () => {
+  const catalog = loadCommandCatalog();
+  const cases = [
+    ["关闭弹窗后焦点丢了", "touch", "focus-return"],
+    ["旁边的操作总是误触", "touch", "neighbor-targets"],
+    ["输入法选字也发出去了", "forms", "ime-commit"],
+    ["提交失败以后不能丢掉草稿", "forms", "forms-and-inputs"],
+    ["快速搜索时旧结果覆盖新结果", "forms", "latest-result"],
+    ["Double click on place order sends two requests", "forms", "submit-once"],
+    ["买卖金额小数点没对齐", "type", "decimal-alignment"],
+    ["盘口从 99.99 跳到 100.00，按钮被挤走", "shift", "live-values"],
+    ["关到一半按第二次没用", "interrupt", "interrupt-ui"],
+    ["这个弹层感觉像从按钮展开的", "polish", "popup-origin"],
+    ["The menu flickers on hover", "polish", "hover-stability"],
+    ["按下保存后没有反馈", "polish", "interaction-details"],
+    ["手机软键盘遮住底部按钮", "mobile", "keyboard-occlusion"],
+    ["键盘弹出后仍能提交", "mobile", "keyboard-occlusion"],
+    ["键盘把保存按钮挡住了", "mobile", "keyboard-occlusion"],
+    ["支持键盘提交表单", "forms", "forms-and-inputs"],
+    ["用键盘操作底部保存按钮", "touch", "touch-and-accessibility"],
+    ["用键盘操作弹出菜单", "touch", "touch-and-accessibility"],
+    ["调整底栏的输入框", "forms", "forms-and-inputs"],
+    ["输入法确认后用键盘提交", "forms", "ime-commit"],
+    ["像模板一样的卡片", "review", "unslop-design"],
+    ["The grid fights for attention", "review", "first-read"],
+    ["帮我评审界面", "review", "ui-review"],
+    ["界面里有好几种硬编码颜色", "foundations", "token-drift"],
+    ["禁用和启用完全看不出区别", "color", "disabled-state"],
+    ["这种布局叫什么", "words", "design-vocabulary"],
+    ["给已有按钮加个状态", "components", "component-design"],
+    ["Turn this into a skill", "learn", "writing-skills"],
+    ["记住这个偏好", "learn", "learn-taste"],
+  ];
+  for (const [query, command, id] of cases) {
+    const result = routeCommand({ query, catalog });
+    assert.equal(result.command, command, query);
+    assert.equal(result.practice?.id, id, query);
+    assert.ok(result.candidates.every(item => !("practice" in item)), query);
+  }
+  for (const query of ["帮我看看", "formidable", "a drawer", "输入法和误触", "这个接口怎么写", "旧数据覆盖了备份"]) {
+    const result = routeCommand({ query, catalog });
+    assert.equal(result.status, "needs-clarification", query);
+    assert.equal(result.practice, undefined, query);
+  }
+  const tie = routeCommand({ query: "输入法和重复提交", catalog });
+  assert.equal(tie.command, "forms");
+  assert.equal(tie.practice, undefined);
+});
+
+test("component and choreography routes select original headings without mixing in checks", () => {
+  const { readSection } = require("../skill/scripts/guide-core.cjs");
+  const catalog = loadCommandCatalog();
+  const read = pointer => {
+    const [, reference, section] = pointer.match(/^designer-pipeline skill --reference ([\w/-]+) --section ([\w-]+)$/);
+    return readSection(undefined, { reference, section }).markdown;
+  };
+  for (const query of [
+    "工具栏上的提示有点慢，能改一下吗？", "the tooltips on our toolbar feel sluggish, can you fix them?",
+    "/emil-design-eng the tooltips on our toolbar feel sluggish, can you fix them?", "/design-pipeline:craft 相邻按钮的提示重复等待",
+  ]) {
+    const { command, practice, group } = routeCommand({ query, catalog });
+    assert.equal(command, "craft", query);
+    assert.equal(group, "构建界面");
+    assert.match(read(practice.action), /data-instant/);
+    assert.match(read(practice.supplement), /cancelled first hover/);
+    assert.match(read(practice.check), /late reopen/);
+    assert.doesNotMatch(JSON.stringify(practice), /press again|audit|late reopen/);
+  }
+  for (const command of catalog.commands) {
+    for (const item of catalog.routes[command.name].practices) {
+      for (const part of item.sections || []) {
+        for (const cue of part.cues) {
+          const phrase = Array.isArray(cue) ? cue.join(" ") : cue;
+          const { practice } = routeCommand({ query: "/" + item.id + " " + phrase, catalog });
+          assert.ok(practice.action.endsWith("--section " + part.anchor), phrase);
+          assert.ok(read(practice.action).length > 40);
+          if (part.local) assert.ok(read(practice.supplement).length > 50);
+          assert.ok(read(practice.check).length > 40);
+        }
+      }
+    }
+  }
+  const tied = routeCommand({ query: "/emil-design-eng tooltip and button press", catalog });
+  assert.match(tied.practice.action, /buttons-must-feel-responsive/);
+  const mixed = routeCommand({ query: "/emil-design-eng price flash and button press", catalog });
+  assert.match(mixed.practice.action, /--list$/);
+  assert.equal(mixed.practice.supplement, undefined);
+});
+
+test("the CLI can retrieve a single practice without unrelated examples or project files", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "practice-only-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const result = run(["route", "--commands", "--query", "please prevent duplicate submission"], root);
+  assert.equal(result.status, 0);
+  assert.equal(result.output.practice.id, "submit-once");
+  const section = run(["skill", "--reference", "frontend-practice", "--section", result.output.practice.id], root);
+  assert.equal(section.status, 0, section.stderr);
+  assert.ok(JSON.stringify(section.output).includes("frontend-checks.md#submit-once"));
+  const check = run(result.output.practice.check.split(" ").slice(1), root);
+  assert.equal(check.status, 0, check.stderr);
+  assert.ok(check.output.markdown.length > 25);
+  assert.ok(!JSON.stringify(section.output).includes(check.output.markdown));
+  assert.doesNotMatch(JSON.stringify(section.output), /ime-commit|latest-result|writing-skills/);
+  assert.deepEqual(fs.readdirSync(root), []);
 });

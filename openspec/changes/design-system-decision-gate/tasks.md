@@ -2,7 +2,7 @@
 
 ## 1. The receipt and its validator
 
-- [x] 1.1 Extend the v1 receipt with `changeId`, `authorization` and `compared` in `design-system-decision-core.cjs` and in `skill/references/design-system-decision.schema.json`.
+- [x] 1.1 Extend the v1 receipt with `changeId`, `authorization` and `compared` in `design-system-decision-core.cjs` and in `skill/references/schemas/design-system-decision.schema.json`.
 - [x] 1.2 Record the compared candidates while `decideDesignSystem` evaluates the catalog, and skip the catalog comparison for an explicit owner scratch choice.
 - [x] 1.3 Add `validateDesignSystemDecision`: the receipt shape, the authorization, the searched capabilities, the compared candidates and the inconclusive marker.
 
@@ -34,3 +34,5 @@ too.
   (receipt changed after `concepts`, receipt removed after `work`).
 - [x] 4.4 Re-check a bound receipt after the change leaves the governed phases, and invalidate the
   foundations, evidence, control results and visual-task progress recorded under a replaced decision.
+- [x] 4.5 Reopen the owner-facing stages recorded under a replaced decision, through the same hold a
+  tier raise uses.

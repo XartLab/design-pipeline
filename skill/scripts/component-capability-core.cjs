@@ -14,7 +14,7 @@ const VERIFICATION_SCHEMA = "design-pipeline.component-verification.v1";
 const INVENTORY_SCHEMA = "design-pipeline.component-inventory.v1";
 const BINDING_PLAN_SCHEMA = "design-pipeline.component-binding-plan.v1";
 const BINDING_DECISION_SCHEMA = "design-pipeline.component-binding-decision.v1";
-const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid"]);
+const FRAMEWORKS = new Set(["agnostic", "react", "vue", "nuxt", "svelte", "solid", "nsh"]);
 
 function invalid(message) { fail("component capability", message); }
 function strings(value, label, options = {}) {
@@ -121,7 +121,10 @@ function probeComponentProviders(projectRoot, providerRegistry, capabilityRegist
   validateProviderRegistry(providerRegistry, capabilityRegistry);
   if (!FRAMEWORKS.has(framework)) invalid(`unsupported framework ${framework}`);
   const project = projectPackages(projectRoot);
-  const providers = providerRegistry.providers.filter((provider) => provider.frameworks.includes("agnostic") || framework === "agnostic" || provider.frameworks.includes(framework)).map((provider) => {
+  const providers = providerRegistry.providers.filter((provider) => {
+    if (framework === "nsh" || provider.frameworks.includes("nsh")) return provider.frameworks.includes(framework);
+    return provider.frameworks.includes("agnostic") || framework === "agnostic" || provider.frameworks.includes(framework);
+  }).map((provider) => {
     const packages = providerPackages(provider, framework);
     const installedPackages = packages.filter((name) => project.names.has(name));
     const projectOwned = provider.mode === "project-owned";
@@ -221,17 +224,73 @@ function verifyComponentReceipt(resolution, receipt) {
   return sortValue({ schema: VERIFICATION_SCHEMA, status: missing.length || failed.length ? "blocked" : "verified", resolutionHash: resolution.resolutionHash, passed, failed, missing, evidence: passed.flatMap((id) => checks.get(id).evidence) });
 }
 
+// Filename evidence only. No project imports, code reads, provider probes or writes.
+function locateComponents(projectRoot, query) {
+  const key = value => value.toLowerCase().replace(/[\s_-]+/gu, "");
+  if (typeof query !== "string" || !/^[\p{L}\p{N}_ -]+$/u.test(query) || !key(query)) {
+    invalid("use one component name, for example OrderBook");
+  }
+  const wanted = key(query);
+  const root = path.resolve(projectRoot);
+  const roots = ["components", "ui", "src", "app", "blocks", "packages", "apps", "lib"];
+  const ignored = new Set(["node_modules", "dist", "build", "target", "vendor", "coverage", "generated", "fixtures", "examples", "gallery", "storybook-static"]);
+  const queue = [root];
+  const candidates = [];
+  let truncated = false;
+  for (let i = 0; i < queue.length; i++) {
+    const dir = queue[i];
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    const related = [];
+    const matches = [];
+    for (const entry of entries) {
+      const name = entry.name;
+      if (name.startsWith(".") || ignored.has(name)) continue;
+      if (entry.isDirectory()) {
+        if (dir === root && !roots.includes(name)) continue;
+        if (queue.length < 2000) queue.push(path.join(dir, name));
+        else truncated = true;
+        continue;
+      }
+      if (!entry.isFile() || !/\.(?:[jt]sx?|vue|svelte|rs|swift)$/i.test(name) || /\.d\.ts$/i.test(name)) continue;
+      const stem = name.slice(0, name.lastIndexOf("."));
+      const file = path.relative(root, path.join(dir, name)).split(path.sep).join("/");
+      const index = stem === "index" && key(path.basename(dir)) === wanted;
+      if (key(stem) === wanted || index) {
+        if (!/(^|\/)(__tests__|tests?|stories|__mocks__)\//.test(file)) matches.push({file, index});
+      } else if (key(stem.split(".")[0].replace(/[-_]model$/i, "")) === wanted &&
+                 /(?:[-_]model|\.(?:test|spec|stories|module))\b/.test(stem)) related.push(file);
+    }
+    if (matches.length && related.length > 5) truncated = true;
+    const nearby = related.sort().slice(0, 5);
+    for (const match of matches) candidates.push({ ...match, related: nearby });
+  }
+  candidates.sort((a, b) => Number(a.index) - Number(b.index) || a.file.localeCompare(b.file));
+  return {
+    status: candidates.length ? "candidates" : "no-match",
+    candidates: candidates.slice(0, 5).map(({ file, related }) => ({ file, related })),
+    truncated: truncated || candidates.length > 5,
+    next: candidates.length ? "Check the public API and one caller before extending." :
+      "Check exports, aliases and composition before creating a component."
+  };
+}
+
 function inventoryProjectComponents(projectRoot, framework) {
   if (!FRAMEWORKS.has(framework)) invalid(`unsupported framework ${framework}`);
   const root = path.resolve(projectRoot);
-  const extensionMap = { vue: [".vue"], nuxt: [".vue"], react: [".jsx", ".tsx"], svelte: [".svelte"], solid: [".jsx", ".tsx"], agnostic: [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"] };
+  const extensionMap = { nsh: [".tsx", ".rs"], vue: [".vue"], nuxt: [".vue"], react: [".jsx", ".tsx"], svelte: [".svelte"], solid: [".jsx", ".tsx"], agnostic: [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"] };
   const roots = [path.join(root, "src", "components"), path.join(root, "components")].filter((entry) => fs.existsSync(entry));
+  if (framework === "nsh") {
+    for (const dir of ["ui", "src/ui"]) {
+      const candidate = path.join(root, dir);
+      if (fs.lstatSync(candidate, { throwIfNoEntry: false })?.isDirectory()) roots.push(candidate);
+    }
+  }
   const files = [];
   function walk(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const target = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(target);
-      else if (extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
+      else if ((framework !== "nsh" || entry.isFile()) && extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
     }
   }
   for (const directory of roots) walk(directory);
@@ -275,7 +334,7 @@ function decideComponentBindings(plan, inventory) {
   const decisions = plan.bindings.map((binding) => {
     const reusable = inventory.components.find((component) => component.capabilities.includes(binding.capability));
     if (reusable) return { capability: binding.capability, action: "reuse", component: reusable.id, provider: "project" };
-    if (binding.provider === "project-dom") return { capability: binding.capability, action: "custom", component: null, provider: binding.provider };
+    if (binding.provider === "project-dom" || binding.provider === "project-nsh") return { capability: binding.capability, action: "custom", component: null, provider: binding.provider };
     return { capability: binding.capability, action: binding.adoptionRequired ? "adopt" : "substitute", component: null, provider: binding.provider };
   });
   return sortValue({ schema: BINDING_DECISION_SCHEMA, status: "ready", bindingPlanHash: plan.bindingPlanHash, decisions, constraints: ["reuse requires explicit project capability declarations", "adopt never installs a package"] });
@@ -296,6 +355,7 @@ module.exports = {
   decideComponentBindings,
   decomposeComponentBrief,
   inventoryProjectComponents,
+  locateComponents,
   probeComponentProviders,
   resolveComponentCapabilities,
   validateCapabilityRegistry,

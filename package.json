@@ -2,7 +2,7 @@
   "name": "design-pipeline-maintenance",
   "private": true,
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.20.0"
   },
   "workspaces": [
     "evals/cases",
@@ -12,6 +12,7 @@
     "test": "node scripts/qa.cjs && npm run test:browser",
     "test:browser": "npm test --workspace tools/browser-automation",
     "deps:check": "npm outdated --workspaces --include-workspace-root",
+    "change-record:check": "node scripts/check-change-record.cjs --base origin/main",
     "specs:check": "openspec validate --all --strict",
     "capabilities:check": "node skill/scripts/audit-capabilities.cjs --json",
     "sources:check": "node scripts/sources-check.cjs",
@@ -21,7 +22,7 @@
     "sources:import:designmd": "node scripts/import-design-md.cjs",
     "sources:import:goodcss": "node scripts/import-good-css.cjs",
     "art-motion:build": "node scripts/build-art-motion-runtime.cjs",
-    "test:art-motion": "uv run --with fonttools==4.66.1 node --test tests/art-motion-runtime.test.cjs tests/art-motion-scroll.test.cjs tests/art-motion-assets-audio.test.cjs tests/art-motion-tools.test.cjs tests/art-motion-voice.test.cjs",
+    "test:art-motion": "uv run --with fonttools==4.69.1 node --test tests/art-motion-runtime.test.cjs tests/art-motion-scroll.test.cjs tests/art-motion-assets-audio.test.cjs tests/art-motion-tools.test.cjs tests/art-motion-voice.test.cjs",
     "browser:install": "npm run install-browser --workspace tools/browser-automation && hyperframes browser ensure",
     "package:skill": "node scripts/package.cjs",
     "install:skill": "node scripts/install-local.cjs",
@@ -29,14 +30,23 @@
     "sources:import:film": "node scripts/import-film-sources.cjs",
     "templates:discover": "node scripts/refresh-prompt-motion-index.cjs",
     "sources:import:gepa": "node scripts/import-gepa.cjs",
+    "sources:import:hallmark-sloplint": "node scripts/import-hallmark-sloplint.cjs",
     "sources:import:ui-craft": "node scripts/import-ui-craft-sources.cjs",
     "sources:import:direction-library": "node scripts/import-design-direction-library.cjs",
     "sources:import:brand-design-systems": "node scripts/import-brand-design-systems.cjs",
     "sources:import:answer-html": "node scripts/import-answer-me-with-html.cjs",
-    "answer-html:build": "node scripts/build-answer-me-with-html-runtime.cjs"
+    "answer-html:build": "node scripts/build-answer-me-with-html-runtime.cjs",
+    "changelog:check": "node scripts/changelog.cjs check"
   },
   "devDependencies": {
     "@babel/parser": "^8.1.0",
-    "@fission-ai/openspec": "1.16.0"
+    "@fission-ai/openspec": "2.4.1",
+    "@rive-app/canvas-advanced": "2.60.0",
+    "fast-check": "^4.11.0"
+  },
+  "overrides": {
+    "skills": {
+      "tar": "8.1.8"
+    }
   }
 }

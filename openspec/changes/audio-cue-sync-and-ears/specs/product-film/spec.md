@@ -1,7 +1,12 @@
 ## MODIFIED Requirements
 
 ### Requirement: audio delivery gate
-The pipeline SHALL fail a scored film without audio, loudness off target, true peak above -1 dBTP, flat-top clipping, late music entry, non-commercial assets in a commercial film, and an impact cue with no onset within 100 ms. It SHALL warn on unplanned silence, a loud last frame, early exit, unrecorded licenses, an unsounded accent or downbeat, a hit cue off its frame, and onsets dense enough that chance explains the matches. Every finding SHALL carry a fix; the result SHALL NOT report creative acceptance.
+The pipeline SHALL fail a scored film without audio, loudness off target, true peak above -1 dBTP, flat-top clipping, late music entry, non-commercial assets in a commercial film, and an impact cue with no onset within 100 ms. It SHALL warn on unplanned silence, a loud last frame, early exit, unrecorded licenses, an unsounded accent or downbeat, a hit cue off its frame, and onsets dense enough that chance explains the matches.
+
+#### Scenario: Audio findings carry a fix
+- **WHEN** the audio delivery gate reports any failure or warning
+- **THEN** each finding SHALL carry a fix
+- **AND** the result SHALL NOT report creative acceptance
 
 #### Scenario: Scored film violates delivery constraints
 - **WHEN** a scored film has no audio, loudness outside its selected target, true peak above -1 dBTP, flat-top clipping, music that becomes audible only after the entry cue, or non-commercial assets in a commercial film

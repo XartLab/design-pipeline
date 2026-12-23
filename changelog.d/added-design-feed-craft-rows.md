@@ -1,0 +1,1 @@
+- Review rows `UC-59` to `UC-62` from the followed designers' public posts (change `design-feed-craft-rows`): skeleton fidelity, menu width, notification grouping and the base grid layer, with the new source key `DF`. `UC-05` and `UC-59` name the audits that measure a declared overlay origin or skeleton. Review records only; no audit code.

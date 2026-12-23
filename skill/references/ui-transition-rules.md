@@ -174,27 +174,56 @@ UC ids (do not duplicate a shared finding). Use Introduced/Regression/Pre-existi
 unexercised case. A not-applicable result needs a surface or precedence reason. These are manual
 Component Conformance observations, not measured `audit.*` checks, new gate receipts or Visual
 Acceptance. Existing `verify interaction` evidence and the owner's actual review still apply.
+The one optional measured aid is `audit.transition-continuity`, listed under
+[Measured parts](#measured-parts); it covers a few of the observations above on a declared change and
+replaces none of them.
+
+## Measured parts
+
+`audit.transition-continuity` (declared in a probe as `declare.transitions`; see
+[math-first-rules.md](math-first-rules.md#audittransition-continuity)) pauses the animations a declared
+click, hover or focus starts, seeks them to 21 evenly spaced moments and reads the declared boxes. It is
+optional, has no default number and adds no gate, receipt or schema. It reads only the following; the
+matrix above stays required for the rest.
+
+| Rule | Measured when declared | Not measured |
+| --- | --- | --- |
+| TR-01 | The declared change starts an animation ("no transition" otherwise); a changing box is not animated by opacity alone | Whether the change should move at all; a static choice is not declared |
+| TR-03 | A neighbour never steps more than `maxStepPx` between moments; neighbours end `endShiftPx` away and unclipped; the origin is within `originMaxPx` of its anchor | Resize, scroll and stale bounds; text squashing; a proxy landing at old coordinates |
+| TR-05 | Entering curves ease out when `requireEaseOut` | Duration, delay, stagger and the total budget |
+| TR-06 | Reversing half way does not jump any declared box by more than `maxStepPx` | A timer that hides a reopened surface; queued obsolete work |
+| UC-03 | `retrace` compares the way back with the entrance mirrored, only when the owner asks | |
+| TR-02, TR-04, TR-07, TR-08, TR-09, TR-10 | | Identity, coordination ownership, direction, focus and semantics, reduced motion (`audit.reduced-motion` reads part), cleanup and performance |
+
+Motion a script writes per frame has no animation to seek and is `indeterminate`. Whether the motion
+feels continuous is Visual Acceptance and reads "not verified".
+
+Where the check and these rules differ, the rules govern, and the owner declares only what applies:
+UC-03 has exits ease out, a mirrored way back eases in, so a UC-03 exit does not retrace and `retrace`
+is declared only when the project chooses mirrored motion; UC-25 context menus have no entrance and
+UC-01 and TR-01 allow a static change, so neither is declared, because a declared change with no
+animation fails; UC-05 centres modals, so `anchor` is declared for trigger-anchored surfaces only.
 
 ## Provenance and license
 
 Reviewed public written sources on 2026-10-14 at commit
-[`e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0`](https://github.com/Jakubantalik/transitions.dev/tree/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0).
+[`f76168ee34e4a12b9d88a099c22bfe15aec5c18c`](https://github.com/Jakubantalik/transitions.dev/tree/f76168ee34e4a12b9d88a099c22bfe15aec5c18c).
 The table lists every upstream file consulted. No live animation was watched, no recipe executed,
 no paid content accessed and no claim made that the whole library was audited. Source descriptions
 are evidence of written methods, not measured feel, browser support or performance.
 
 | Id | Pinned path | Observed method, not an adopted implementation |
 | --- | --- | --- |
-| S0 | [LICENSE](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/LICENSE) | Custom transitions/skills license, tooling-only MIT, separate paid/template conditions and reserved website/branding. |
-| S1 | [transitions-dev/SKILL.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/SKILL.md), [transitions-polish/SKILL.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-polish/SKILL.md) | Surface/action selection and semantic timing/easing refinement; these are inputs to our method, not installed agents or project token defaults. |
-| S2 | [02-number-pop-in.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/02-number-pop-in.md) | Changed digits can move while a common leading portion stays still; direction is configurable. The source does not establish our numeric-sign convention. |
-| S3 | [01-card-resize.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/01-card-resize.md) | Container size changes represent compact/expanded states; not evidence of a general shared-element implementation. |
-| S4 | [04-text-states-swap.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/04-text-states-swap.md) | Status replacement explicitly coordinates outgoing text, content change and incoming text. Its timers/reflow are not our required mechanism. |
-| S5 | [06-modal.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/06-modal.md) | Center-origin overlay, distinct open/close states and exit cleanup; not a complete accessibility contract. |
-| S6 | [08-page-side-by-side.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/08-page-side-by-side.md) | Two related screens have opposing spatial states; a no-slide first-paint option exists. |
-| S7 | [32-banner-stacking.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/32-banner-stacking.md) | Arrivals, surviving depths and departures coordinate; hover spread accounts for pointer geometry. Generic reorder/keyboard/notice policy is our extension. |
-| S8 | [34-text-swap-soft.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/34-text-swap-soft.md) | Neutral in-place replacement distinguishes unit/period/value updates from status steps; aligns text, coordinates width and clears pending replacement work. No guarantee of fully continuous interruption is inferred. |
-| S9 | [26-spinning-counter.md](https://github.com/Jakubantalik/transitions.dev/blob/e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0/skills/transitions-dev/26-spinning-counter.md) | Conspicuous numeric event is distinguished from quiet update. The recipe describes JS-built reels but later claims pure-CSS orchestration; implementation requirements are unverified and not adopted. |
+| S0 | [LICENSE](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/LICENSE) | Custom transitions/skills license, tooling-only MIT, separate paid/template conditions and reserved website/branding. |
+| S1 | [transitions-dev/SKILL.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/SKILL.md), [transitions-polish/SKILL.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-polish/SKILL.md) | Surface/action selection and semantic timing/easing refinement; these are inputs to our method, not installed agents or project token defaults. |
+| S2 | [02-number-pop-in.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/02-number-pop-in.md) | Changed digits can move while a common leading portion stays still; direction is configurable. The source does not establish our numeric-sign convention. |
+| S3 | [01-card-resize.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/01-card-resize.md) | Container size changes represent compact/expanded states; not evidence of a general shared-element implementation. |
+| S4 | [04-text-states-swap.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/04-text-states-swap.md) | Status replacement explicitly coordinates outgoing text, content change and incoming text. Its timers/reflow are not our required mechanism. |
+| S5 | [06-modal.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/06-modal.md) | Center-origin overlay, distinct open/close states and exit cleanup; not a complete accessibility contract. |
+| S6 | [08-page-side-by-side.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/08-page-side-by-side.md) | Two related screens have opposing spatial states; a no-slide first-paint option exists. |
+| S7 | [32-banner-stacking.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/32-banner-stacking.md) | Arrivals, surviving depths and departures coordinate; hover spread accounts for pointer geometry. Generic reorder/keyboard/notice policy is our extension. |
+| S8 | [34-text-swap-soft.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/34-text-swap-soft.md) | Neutral in-place replacement distinguishes unit/period/value updates from status steps; aligns text, coordinates width and clears pending replacement work. No guarantee of fully continuous interruption is inferred. |
+| S9 | [26-spinning-counter.md](https://github.com/Jakubantalik/transitions.dev/blob/f76168ee34e4a12b9d88a099c22bfe15aec5c18c/skills/transitions-dev/26-spinning-counter.md) | Conspicuous numeric event is distinguished from quiet update. The recipe describes JS-built reels but later claims pure-CSS orchestration; implementation requirements are unverified and not adopted. |
 
 TR rules and review cases are project-authored applications/extensions of the existing UC and motion
 contracts. In particular, stable keys/shared-element identity, comparable numeric direction,

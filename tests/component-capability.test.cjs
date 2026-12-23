@@ -156,3 +156,28 @@ test("decisions distinguish reuse, adopt, and custom per capability", () => {
   assert.equal(decision.decisions.find(({ capability }) => capability === "overlay.dialog").action, "reuse");
   assert.ok(decision.decisions.some(({ action }) => action === "custom"));
 });
+
+test("component locate narrows a workspace by name without reading code or initializing state", t => {
+  const root = project();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = "packages/react/src/blocks/order-book";
+  for (const file of [
+    dir + "/order-book.tsx", dir + "/order-book-model.ts", dir + "/order-book-model.test.ts",
+    dir + "/order-book.stories.tsx", dir + "/order-book.test.tsx", dir + "/order-book-extra.tsx",
+    "packages/react/node_modules/order-book.tsx", "packages/react/src/__tests__/OrderBook.tsx",
+    "components/OrderBook/index.ts", "src/ui/Price.tsx"
+  ]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), {recursive:true});
+    fs.writeFileSync(path.join(root, file), "throw new Error('unrelated private source')");
+  }
+  const lookup = name => execute(["component", "locate", "--root", root, "--query", name, "--json"]).output;
+  const result = lookup("OrderBook");
+  assert.equal(result.status, "candidates");
+  assert.deepEqual(result.candidates.map(c => c.file), [dir + "/order-book.tsx", "components/OrderBook/index.ts"]);
+  assert.ok(result.candidates[0].related.includes(dir + "/order-book-model.test.ts"));
+  assert.equal(JSON.stringify(result).includes("private source"), false);
+  assert.deepEqual(lookup("order_book").candidates, result.candidates);
+  assert.equal(lookup("Missing").status, "no-match");
+  assert.equal(lookup("../outside").ok, false);
+  assert.equal(fs.existsSync(path.join(root, ".design-pipeline")), false);
+});

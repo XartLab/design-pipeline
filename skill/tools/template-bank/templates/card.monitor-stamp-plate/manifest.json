@@ -1,0 +1,132 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "card",
+  "canvas": {
+    "width": 960,
+    "height": 480
+  },
+  "sizes": [
+    "960x480",
+    "480x240",
+    "1920x960",
+    "1280x480"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1.5,
+    4
+  ],
+  "minSize": "360x170",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "card.monitor-stamp-plate",
+  "style": "monitor-graphics",
+  "title": "Stamp plate: heavy kanji squeezed to 0.62 over condensed caps in a thin ruled frame, amber with a red hazard-stripe tag or red without it",
+  "use": "A zone, circuit or status name on a monitor; amber for a place, red for a limit or warning.",
+  "slots": {
+    "stamp": {
+      "kind": "text",
+      "font": "head",
+      "default": "外周",
+      "maxChars": 4,
+      "title": true,
+      "note": "kanji, squeezed to 0.62"
+    },
+    "latin": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "OUTER RING",
+      "maxChars": 18,
+      "note": "caps under the kanji"
+    }
+  },
+  "params": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        "amber",
+        "red"
+      ],
+      "default": "amber",
+      "class": "decoration",
+      "note": "ink of the plate: amber (lit) or red (danger)"
+    },
+    "hazard": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the red hazard-stripe tag at the upper right (-45 degrees, 9-unit stripes)"
+    },
+    "size": {
+      "type": "number",
+      "default": 0.38,
+      "min": 0.24,
+      "max": 0.5,
+      "class": "proportion",
+      "note": "kanji size / height; the caps are 0.32 of it"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "halo on the frame"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Frame 1.5 units (height / 170), padding 12; kanji squeezed to 0.62 at 1.0 line; caps 0.32 of the kanji at wdth 62, under it.",
+    "Hazard tag 0.72 x 1.1 of the kanji size, 8 units in from the upper-right corner."
+  ],
+  "decoration": [
+    "The halo is decoration."
+  ],
+  "parts": {
+    "kanji": "stamp",
+    "caps": "latin",
+    "ink": "tone",
+    "hazard tag": "hazard",
+    "size": "size",
+    "halo": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "amber": {
+      "tone": "amber",
+      "hazard": true
+    },
+    "red": {
+      "tone": "red",
+      "hazard": false
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) stamp, tv-type-scale, countdown; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/stamp",
+      "monitor-taste-canvas/tv-type-scale",
+      "monitor-taste-canvas/countdown"
+    ],
+    "measured": [
+      "stamp piece (560 x 170): kanji 64 px Mincho 800 at scaleX 0.62, caps 20 px wdth 62, frame 1.5 px, padding 10 / 12 px; hazard 46 x 70 px, stripes -45 degrees 9 px #E0302A",
+      "amber #F2A21E with a #D06912 halo; red #E0302A with #8A1208"
+    ],
+    "summary": "Stamp plate (monitor-graphics); see spec.md"
+  }
+}

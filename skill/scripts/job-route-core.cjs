@@ -22,6 +22,8 @@ const KERNEL_STEPS = Object.freeze([
   { command: "toolchain", action: "resolve" },
 ]);
 const defaultRegistry = path.resolve(__dirname, "../references/job-registry.json");
+const COMMAND_ROUTE_SCHEMA = "design-pipeline.command-route.v1";
+const commandsDir = path.resolve(__dirname, "../commands");
 
 function invalid(message) {
   fail("job-route", message);
@@ -194,6 +196,207 @@ function routeJob(options = {}) {
   return readyResult(query, { job: defaultJob, score: 0, matchedKeywords: [], priority: defaultJob.priority }, registrySha, "low");
 }
 
+function loadCommandCatalog(dir = commandsDir) {
+  let commands;
+  let routes;
+  try {
+    commands = JSON.parse(fs.readFileSync(path.join(dir, "commands.json"), "utf8")).commands;
+    routes = JSON.parse(fs.readFileSync(path.join(dir, "command-routes.json"), "utf8"));
+  } catch (error) {
+    invalid(`cannot read command catalog: ${error.message}`);
+  }
+  if (!Array.isArray(commands) || !isObject(routes) || routes.schema !== "design-pipeline.command-routes.v1" || !isObject(routes.routes)) {
+    invalid("unsupported command routes schema");
+  }
+  const missing = commands.filter((command) => !routes.routes[command.name]).map((command) => command.name);
+  if (missing.length) invalid(`commands without routing keywords: ${missing.join(", ")}`);
+  const ids = new Set();
+  const phrase = (value) => typeof value === "string" && value.trim().length > 0;
+  const cues = (items) => Array.isArray(items) && items.every((cue) =>
+    phrase(cue) || (Array.isArray(cue) && cue.length >= 2 && cue.every(phrase)));
+  const anchor = (value) => typeof value === "string" && /^[a-z0-9]+(?:-+[a-z0-9]+)*$/.test(value);
+  // A companion practice hands over to one whole tip of the installed kubai-design-tips skill.
+  // Its action must name that file, so the tip is read in full and never retold here.
+  function companionTip(item) {
+    return typeof item.tip === "string" && /^(?:\d{3}-[a-z]+(?:-[a-z]+)*|notes\/[a-z]+(?:-[a-z]+)*)$/.test(item.tip)
+      && phrase(item.action) && item.action.includes("kubai-design-tips/" + (item.tip.startsWith("notes/") ? "" : "tips/") + item.tip + ".md`");
+  }
+  function validSections(item) {
+    if (item.sections === undefined) return true;
+    if (item.basis !== "public" || !Array.isArray(item.sections) || !item.sections.length) return false;
+    const headings = new Set();
+    for (const part of item.sections) {
+      if (!isObject(part) || !anchor(part.anchor) || headings.has(part.anchor)) return false;
+      if (!cues(part.cues) || !part.cues.length) return false;
+      if (part.local !== undefined && (!anchor(part.local) || !phrase(part.check))) return false;
+      headings.add(part.anchor);
+    }
+    return true;
+  }
+  for (const [name, route] of Object.entries(routes.routes)) {
+    if (!Array.isArray(route.keywords) || !route.keywords.length || !route.keywords.every(phrase)) {
+      invalid(`command route ${name} keywords are invalid`);
+    }
+    if (route.practices === undefined) continue;
+    if (!Array.isArray(route.practices) || !route.practices.length) invalid(`command route ${name} practices are invalid`);
+    for (const item of route.practices) {
+      if (!isObject(item) || !phrase(item.id) || !/^[a-z]+(-[a-z]+)*$/.test(item.id) || ids.has(item.id)
+        || !["public", "bundled", "inferred", "local", "companion"].includes(item.basis) || !phrase(item.check)
+        || (item.basis === "companion") !== (item.tip !== undefined)
+        || (item.basis === "companion" && !companionTip(item))
+        || (item.basis !== "public" && !phrase(item.action)) || !cues(item.cues)
+        || (item.local !== undefined && !anchor(item.local))
+        || !validSections(item)) {
+        invalid(`command route ${name} has an invalid or duplicate practice`);
+      }
+      ids.add(item.id);
+    }
+  }
+  // A package can omit its design guidance during ablation while keeping commands usable.
+  const hasGuidance = fs.existsSync(path.resolve(dir, "../references/frontend-practice.md"));
+  return { commands, routes: routes.routes, hasGuidance };
+}
+
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
+function keywordWeight(keyword) {
+  return CJK.test(keyword) ? 2 : keyword.trim().split(/\s+/).length;
+}
+
+function keywordMatches(text, keyword) {
+  const folded = fold(keyword.trim());
+  if (CJK.test(folded)) return text.includes(folded);
+  const escaped = folded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(text);
+}
+
+// 方向 inside 弹出方向 is only a fragment. A separate 方向 elsewhere is still a candidate.
+function wholePhrases(text, hits) {
+  if (hits.length < 2) return hits;
+  const phrases = hits.flatMap(hit => hit.matchedKeywords);
+  return hits.filter(({ matchedKeywords }) => {
+    const [word] = matchedKeywords;
+    if (matchedKeywords.length !== 1 || !CJK.test(word)) return true;
+    return !phrases.some(longer => longer !== word && longer.includes(word) && !text.replaceAll(longer, " ").includes(word));
+  });
+}
+
+// Arrays join independent clues in either order, e.g. a drawer and a lost focus target.
+// Count only the strongest cue per topic so paraphrases cannot inflate its score.
+function bestCue(text, cues) {
+  let score = 0;
+  let terms = [];
+  for (const cue of cues) {
+    const parts = Array.isArray(cue) ? cue : [cue];
+    if (!parts.every((part) => keywordMatches(text, part))) continue;
+    const weight = parts.reduce((sum, part) => sum + keywordWeight(part), 0);
+    if (weight > score) { score = weight; terms = parts; }
+  }
+  return { score, terms };
+}
+
+// A named invocation fixes the skill, but its arguments still select a chapter.
+// With equal evidence for different chapters, offer the original index.
+function selectSection(item, text) {
+  const choices = (item.sections || []).map(s => ({ ...s, ...bestCue(text, s.cues) }))
+    .filter(s => s.score).sort((a, b) => b.score - a.score);
+  return choices[0]?.score > (choices[1]?.score || 0) ? choices[0] : undefined;
+}
+
+function describePractice(item, text) {
+  const { id, basis } = item;
+  const section = selectSection(item, text);
+  const local = section?.local || item.local;
+  const read = (reference, anchor) => "designer-pipeline skill --reference " + reference +
+    (anchor ? " --section " + anchor : " --list");
+  return {
+    id, basis,
+    action: basis === "public" ? read("emil/" + id, section?.anchor) : item.action,
+    ...(local ? { supplement: read("design-engineering", local) } : {}),
+    check: read("frontend-checks", section?.local || id),
+  };
+}
+
+function matchPractice(text, practices = []) {
+  const hits = [];
+  for (const item of practices) {
+    const { score, terms } = bestCue(text, item.sections
+      ? item.cues.concat(item.sections.flatMap(section => section.cues))
+      : item.cues);
+    if (score) hits.push({ practice: item, matchedKeywords: terms, score });
+  }
+  if (!hits.length) return { practice: practices[0], words: [], score: 0 };
+  // The first topic covers the command generally. A specific failure such as an
+  // old response winning over a new one matters more than the word "input".
+  const specific = hits.filter(hit => hit.practice !== practices[0]);
+  const choices = specific.length ? wholePhrases(text, specific) : hits;
+  const score = Math.max(...choices.map(hit => hit.score));
+  const best = choices.filter(hit => hit.score === score);
+  return { practice: best.length === 1 ? best[0].practice : undefined, words: best.flatMap(hit => hit.matchedKeywords), score };
+}
+
+function scoreCommand(command, route, text, named) {
+  const explicit = route.practices?.find((item) => item.id === named);
+  if (explicit) return { command, matchedKeywords: [named], score: 1, practice: explicit, explicit: true };
+  const matchedKeywords = route.keywords.filter((keyword) => keywordMatches(text, keyword));
+  const basic = matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0);
+  const { practice, words, score } = matchPractice(text, route.practices);
+  return { command, matchedKeywords: [...new Set([...matchedKeywords, ...words])], score: basic + score, practice };
+}
+
+// Exact names and explicit slash invocations take priority. Otherwise tied commands still ask.
+function routeCommand(options = {}) {
+  const query = options.query;
+  if (typeof query !== "string" || !query.trim()) invalid("query is required");
+  const { commands, routes, hasGuidance = true } = options.catalog || loadCommandCatalog(options.dir);
+  // An invocation returned by this router or copied from the guide already selects
+  // its command. Only the arguments can select a more specific topic within it.
+  const input = fold(query.trim());
+  const invocation = input.match(/^\/design-pipeline:(\S*)/);
+  const text = invocation ? input.slice(invocation[0].length).trimStart() : input;
+  const named = text.match(/^\/(?:emil:)?([a-z-]+)(?:\s|$)/)?.[1] || text;
+  const eligible = invocation ? commands.filter((command) => command.name === invocation[1]) : commands;
+  const scored = eligible.map((command) => scoreCommand(command, routes[command.name], text, named));
+  if (invocation && scored.length) {
+    scored[0].explicit = true;
+    scored[0].score += 1;
+    scored[0].matchedKeywords.unshift(invocation[0]);
+  }
+  const explicit = scored.find((hit) => hit.explicit);
+  const hits = (explicit ? [explicit] : wholePhrases(text, scored.filter((hit) => hit.score > 0)))
+    .sort((a, b) => b.score - a.score || a.command.name.localeCompare(b.command.name));
+  const candidates = hits.slice(0, 4).map((hit) => ({ command: hit.command.name, score: hit.score, matchedKeywords: hit.matchedKeywords, summary: hit.command.summary }));
+  const base = { schema: COMMAND_ROUTE_SCHEMA, query, candidates };
+  if (!hits.length || (hits[1] && hits[1].score === hits[0].score)) {
+    return sortValue({
+      ...base,
+      status: "needs-clarification",
+      command: null,
+      ambiguous: true,
+      instruction: invocation ? "Unknown design-pipeline command. Check its name before choosing a command." : hits.length
+        ? "Ask one question that tells the top candidates apart, using their summaries. Do not run any of them yet."
+        : "No command matches. Ask what the user wants to end up with (a look, a motion, a check, a fix); for a whole page, product or film run `route --query` without --commands.",
+    });
+  }
+  const top = hits[0].command;
+  const detail = hasGuidance ? hits[0].practice : undefined;
+  return sortValue({
+    ...base,
+    status: "ready",
+    command: top.name,
+    group: top.group,
+    kind: top.kind,
+    summary: top.summary,
+    built: top.status !== "planned",
+    invoke: `/design-pipeline:${top.name}`,
+    ...(detail && top.status !== "planned" ? { practice: describePractice(detail, text) } : {}),
+    ambiguous: false,
+    instruction: top.status === "planned"
+      ? "This command is planned. Offer the closest built command."
+      : "For a recommendation, name the command and why it fits, then stop. For a requested change, apply the matching guidance in the project. Load the relevant check when verifying.",
+  });
+}
+
 function planBody(route) {
   if (!isObject(route) || route.schema !== ROUTE_SCHEMA) invalid("unsupported job route schema");
   if (route.status !== "ready") invalid("only a ready route can be written as a job plan");
@@ -268,7 +471,10 @@ module.exports = {
   classifyDeliverableForm,
   bindJobPlan,
   buildJobPlan,
+  COMMAND_ROUTE_SCHEMA,
+  loadCommandCatalog,
   loadJobRegistry,
+  routeCommand,
   routeJob,
   validateJobPlan,
   validateJobRegistry,

@@ -1,0 +1,191 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "ui",
+  "canvas": {
+    "width": 720,
+    "height": 240
+  },
+  "sizes": [
+    "720x240",
+    "1440x480",
+    "480x240",
+    "960x240"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1.5,
+    8
+  ],
+  "minSize": "480x180",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "ui.monitor-label",
+  "style": "monitor-graphics",
+  "title": "Monitor label: a condensed caps line in a 2.5-unit box with a faint halo, as a title with a sub-line, a counter with a caption, a mint status word, or a red alert (outlined or filled)",
+  "use": "Naming a panel, a running figure, a status or an alert on an instrument screen.",
+  "slots": {
+    "title": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "COOLANT LOOP",
+      "maxChars": 20,
+      "note": "label caps"
+    },
+    "sub": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "Phase 2 · Relay to Ring C",
+      "maxChars": 32,
+      "note": "sub-line under the title"
+    },
+    "caption": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "TIME REMAINING TO PURGE",
+      "maxChars": 28,
+      "note": "caption over the counter"
+    },
+    "value": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "118,406.20",
+      "maxChars": 14,
+      "note": "the counter: digits , . : -"
+    },
+    "status_caption": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "STATUS",
+      "maxChars": 16,
+      "note": "caption over the status word"
+    },
+    "status": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "NOMINAL",
+      "maxChars": 14,
+      "note": "the status word"
+    },
+    "alert": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "PRESSURE HIGH",
+      "maxChars": 18,
+      "note": "the alert"
+    }
+  },
+  "params": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "title",
+        "counter",
+        "status",
+        "alert",
+        "alert-filled",
+        "off"
+      ],
+      "default": "title",
+      "class": "decoration",
+      "note": "which label; off is the dark frame of the alert blink"
+    },
+    "size": {
+      "type": "number",
+      "default": 0.32,
+      "min": 0.26,
+      "max": 0.4,
+      "class": "proportion",
+      "note": "label em / min(height, width / 3) (the caps line; captions are 0.31 of it, sub-lines 0.44)"
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "left",
+        "right"
+      ],
+      "default": "left",
+      "class": "decoration",
+      "note": "box against the left or the right edge (0.1 H margin)"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "halo on the box (6-unit blur)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "Box rule 2.5 units, padding 0.3 em sideways, 0.12 em above; the caps line at 1.0 line height, tracking -0.01 em.",
+    "Caption 0.31 em, tracked +0.04 em, above the figure; sub-line 0.44 em under the title.",
+    "One kind per label; alerts blink one frame on (alert), one off (alert-off) for 18 frames of a 30-frame cycle."
+  ],
+  "decoration": [
+    "The halo is decoration (a blur of the box rule, never over 0.15 em)."
+  ],
+  "parts": {
+    "title line": "title",
+    "sub-line": "sub",
+    "counter caption": "caption",
+    "counter figure": "value",
+    "status caption": "status_caption",
+    "status word": "status",
+    "alert": "alert",
+    "kind": "kind",
+    "size": "size",
+    "side": "align",
+    "halo": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "title": {
+      "kind": "title"
+    },
+    "counter": {
+      "kind": "counter"
+    },
+    "status": {
+      "kind": "status"
+    },
+    "alert": {
+      "kind": "alert"
+    },
+    "alert-filled": {
+      "kind": "alert-filled"
+    },
+    "alert-off": {
+      "kind": "off"
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) labels, signature, blink; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/labels",
+      "monitor-taste-canvas/signature",
+      "monitor-taste-canvas/blink"
+    ],
+    "measured": [
+      "label piece (560 x 250): title 32 px caps in a 2.5 px box, padding 3 / 10 / 1 px, sub-line 14 px; counter caption 10 px tracked 0.04 em over a 32 px figure; status in mint #31F7A8; alert filled #C10F10 with black type",
+      "signature piece: labels 34 px at 1.0 line, halo 0.12 em #A44C14, box shadow 6 px",
+      "blink piece: alerts 1 frame on, 1 off at 24 fps, 18 of every 30 frames"
+    ],
+    "summary": "Monitor label (monitor-graphics); see spec.md"
+  }
+}

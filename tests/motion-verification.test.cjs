@@ -93,7 +93,7 @@ test("temporal boundaries and placeholder declarations are checked", () => {
 });
 
 test("published schema declares every receipt field and structured scenarios", () => {
-  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/motion-verification.schema.json"), "utf8"));
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../skill/references/schemas/motion-verification.schema.json"), "utf8"));
   assert.deepEqual([...schema.required].sort(), Object.keys(receipt()).sort());
   assert.deepEqual(Object.keys(schema.properties).sort(), Object.keys(receipt({ lifecycle: [] })).sort());
   assert.equal(schema.properties.frameCadenceMs.exclusiveMinimum, 0);

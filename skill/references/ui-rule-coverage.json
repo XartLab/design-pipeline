@@ -15,6 +15,2291 @@
   },
   "sources": [
     {
+      "id": "ibelick-ui-skills-rules",
+      "repo": "https://github.com/ibelick/skills",
+      "revision": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
+      "license": "MIT",
+      "record": "references/ibelick-ui-skills.md",
+      "files": [
+        {
+          "key": "baseline-ui",
+          "path": "skills/baseline-ui/SKILL.md",
+          "extract": "bullets",
+          "from": "## Stack",
+          "to": null
+        },
+        {
+          "key": "fixing-metadata",
+          "path": "skills/fixing-metadata/SKILL.md",
+          "extract": "bullets",
+          "from": "## quick reference",
+          "to": "## review guidance"
+        },
+        {
+          "key": "fixing-motion-performance",
+          "path": "skills/fixing-motion-performance/SKILL.md",
+          "extract": "bullets",
+          "from": "## quick reference",
+          "to": "## common fixes"
+        }
+      ],
+      "rules": [
+        {
+          "id": "baseline-ui/stack/01",
+          "rule": "MUST use Tailwind CSS defaults unless custom values already exist or are explicitly requested",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/stack/02",
+          "rule": "MUST use `motion/react` (formerly `framer-motion`) when JavaScript animation is required",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/stack/03",
+          "rule": "SHOULD use `tw-animate-css` for entrance and micro-animations in Tailwind CSS",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/stack/04",
+          "rule": "MUST use `cn` utility (`clsx` + `tailwind-merge`) for class logic",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/components/01",
+          "rule": "MUST use accessible component primitives for anything with keyboard or focus behavior (`Base UI`, `React Aria`, `Radix`)",
+          "status": "uc",
+          "targets": [
+            "UC-37",
+            "UC-09"
+          ]
+        },
+        {
+          "id": "baseline-ui/components/02",
+          "rule": "MUST use the project’s existing component primitives first",
+          "status": "uc",
+          "targets": [
+            "UC-37"
+          ]
+        },
+        {
+          "id": "baseline-ui/components/03",
+          "rule": "NEVER mix primitive systems within the same interaction surface",
+          "status": "uc",
+          "targets": [
+            "UC-37"
+          ]
+        },
+        {
+          "id": "baseline-ui/components/04",
+          "rule": "SHOULD prefer [`Base UI`](https://base-ui.com/react/components) for new primitives if compatible with the stack",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/components/05",
+          "rule": "MUST add an `aria-label` to icon-only buttons",
+          "status": "uc",
+          "targets": [
+            "UC-11"
+          ],
+          "issue": 354
+        },
+        {
+          "id": "baseline-ui/components/06",
+          "rule": "NEVER rebuild keyboard or focus behavior by hand unless explicitly requested",
+          "status": "uc",
+          "targets": [
+            "UC-37"
+          ]
+        },
+        {
+          "id": "baseline-ui/interaction/01",
+          "rule": "MUST use an `AlertDialog` for destructive or irreversible actions",
+          "status": "uc",
+          "targets": [
+            "UC-16"
+          ],
+          "note": "UC-16 asks for a confirmation, an undo or a distinct look; the AlertDialog component is a stack choice."
+        },
+        {
+          "id": "baseline-ui/interaction/02",
+          "rule": "SHOULD use structural skeletons for loading states",
+          "status": "local",
+          "targets": [
+            "references/interface-defaults.md#waiting"
+          ]
+        },
+        {
+          "id": "baseline-ui/interaction/03",
+          "rule": "NEVER use `h-screen`, use `h-dvh`",
+          "status": "local",
+          "targets": [
+            "references/mobile-web.md#1-viewport-units"
+          ]
+        },
+        {
+          "id": "baseline-ui/interaction/04",
+          "rule": "MUST respect `safe-area-inset` for fixed elements",
+          "status": "local",
+          "targets": [
+            "references/mobile-web.md#6-safe-area-insets"
+          ]
+        },
+        {
+          "id": "baseline-ui/interaction/05",
+          "rule": "MUST show errors next to where the action happens",
+          "status": "uc",
+          "targets": [
+            "UC-16",
+            "UC-12"
+          ]
+        },
+        {
+          "id": "baseline-ui/interaction/06",
+          "rule": "NEVER block paste in `input` or `textarea` elements",
+          "status": "uc",
+          "targets": [
+            "UC-12"
+          ],
+          "issue": 354
+        },
+        {
+          "id": "baseline-ui/animation/01",
+          "rule": "NEVER add animation unless it is explicitly requested",
+          "status": "uc",
+          "targets": [
+            "UC-01"
+          ],
+          "partial": true,
+          "note": "The local rule admits motion that names one purpose; it does not wait for an explicit request."
+        },
+        {
+          "id": "baseline-ui/animation/02",
+          "rule": "MUST animate only compositor props (`transform`, `opacity`)",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/03",
+          "rule": "NEVER animate layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`)",
+          "status": "audit",
+          "targets": [
+            "audit.motion-properties",
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/04",
+          "rule": "SHOULD avoid animating paint properties (`background`, `color`) except for small, local UI (text, icons)",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/05",
+          "rule": "SHOULD use `ease-out` on entrance",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/06",
+          "rule": "NEVER exceed `200ms` for interaction feedback",
+          "status": "uc",
+          "targets": [
+            "UC-03",
+            "references/ui-craft-sources.md#precedence"
+          ],
+          "partial": true,
+          "note": "The local budget is under 300ms for user-initiated motion, with press feedback at 100-160ms; 200ms is not the limit."
+        },
+        {
+          "id": "baseline-ui/animation/07",
+          "rule": "MUST pause looping animations when off-screen",
+          "status": "audit",
+          "targets": [
+            "audit.motion-properties",
+            "UC-43"
+          ],
+          "partial": true,
+          "note": "Measured for a loop whose element is outside the viewport when the page is read; a loop that scrolls out of view later is reviewed under UC-43."
+        },
+        {
+          "id": "baseline-ui/animation/08",
+          "rule": "SHOULD respect `prefers-reduced-motion`",
+          "status": "audit",
+          "targets": [
+            "audit.reduced-motion",
+            "UC-06"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/09",
+          "rule": "NEVER introduce custom easing curves unless explicitly requested",
+          "status": "local",
+          "targets": [
+            "references/ui-craft-sources.md#precedence"
+          ]
+        },
+        {
+          "id": "baseline-ui/animation/10",
+          "rule": "SHOULD avoid animating large images or full-screen surfaces",
+          "status": "uc",
+          "targets": [
+            "UC-43"
+          ]
+        },
+        {
+          "id": "baseline-ui/typography/01",
+          "rule": "MUST use `text-balance` for headings and `text-pretty` for body/paragraphs",
+          "status": "local",
+          "targets": [
+            "vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md#wrap-deliberately"
+          ]
+        },
+        {
+          "id": "baseline-ui/typography/02",
+          "rule": "MUST use `tabular-nums` for data",
+          "status": "audit",
+          "targets": [
+            "audit.tabular-numbers"
+          ]
+        },
+        {
+          "id": "baseline-ui/typography/03",
+          "rule": "SHOULD use `truncate` or `line-clamp` for dense UI",
+          "status": "uc",
+          "targets": [
+            "UC-23",
+            "vendor/good-css/upstream/PRACTICES.md#long-text-that-wraps-truncates-or-clamps"
+          ]
+        },
+        {
+          "id": "baseline-ui/typography/04",
+          "rule": "NEVER modify `letter-spacing` (`tracking-*`) unless explicitly requested",
+          "status": "not-adopted",
+          "reason": "Tracking follows size in the bundled typography rules (headings at 24px and up tighten, small uppercase labels open, body stays at 0), and CJK body text keeps 0 (vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md#letter-spacing-by-size, references/cjk-typography.md)."
+        },
+        {
+          "id": "baseline-ui/layout/01",
+          "rule": "MUST use a fixed `z-index` scale (no arbitrary `z-*`)",
+          "status": "uc",
+          "targets": [
+            "UC-29"
+          ]
+        },
+        {
+          "id": "baseline-ui/layout/02",
+          "rule": "SHOULD use `size-*` for square elements instead of `w-*` + `h-*`",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/performance/01",
+          "rule": "NEVER animate large `blur()` or `backdrop-filter` surfaces",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
+            "references/animation-opportunity-and-review.md#rules"
+          ]
+        },
+        {
+          "id": "baseline-ui/performance/02",
+          "rule": "NEVER apply `will-change` outside an active animation",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#will-change"
+          ]
+        },
+        {
+          "id": "baseline-ui/performance/03",
+          "rule": "NEVER use `useEffect` for anything that can be expressed as render logic",
+          "status": "uc",
+          "targets": [
+            "UC-37"
+          ]
+        },
+        {
+          "id": "baseline-ui/design/01",
+          "rule": "NEVER use gradients unless explicitly requested",
+          "status": "local",
+          "targets": [
+            "references/impeccable-contract.md#defaults-to-challenge"
+          ],
+          "partial": true,
+          "note": "Gradient text and decorative gradients are anti-default signals that a confirmed brief can earn, not a ban."
+        },
+        {
+          "id": "baseline-ui/design/02",
+          "rule": "NEVER use purple or multicolor gradients",
+          "status": "local",
+          "targets": [
+            "references/stages.md#stage-5-implementation"
+          ]
+        },
+        {
+          "id": "baseline-ui/design/03",
+          "rule": "NEVER use glow effects as primary affordances",
+          "status": "local",
+          "targets": [
+            "references/impeccable-contract.md#defaults-to-challenge"
+          ],
+          "partial": true,
+          "note": "Neon glow is an anti-default signal; the affordance wording is not stated."
+        },
+        {
+          "id": "baseline-ui/design/04",
+          "rule": "SHOULD use Tailwind CSS default shadow scale unless explicitly requested",
+          "status": "not-adopted",
+          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
+        },
+        {
+          "id": "baseline-ui/design/05",
+          "rule": "MUST give empty states one clear next action",
+          "status": "uc",
+          "targets": [
+            "UC-18"
+          ]
+        },
+        {
+          "id": "baseline-ui/design/06",
+          "rule": "SHOULD limit accent color usage to one per view",
+          "status": "uc",
+          "targets": [
+            "UC-38"
+          ]
+        },
+        {
+          "id": "baseline-ui/design/07",
+          "rule": "SHOULD use existing theme or Tailwind CSS color tokens before introducing new ones",
+          "status": "local",
+          "targets": [
+            "references/interface-discipline.md#pipeline-stage-integration"
+          ]
+        },
+        {
+          "id": "fixing-metadata/correctness-and-duplication/01",
+          "rule": "define metadata in one place per page, avoid competing systems",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/correctness-and-duplication/02",
+          "rule": "do not emit duplicate title, description, canonical, or robots tags",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Measured for title, description, canonical and robots; a framework's second source of the same tag shows as the duplicate."
+        },
+        {
+          "id": "fixing-metadata/correctness-and-duplication/03",
+          "rule": "metadata must be deterministic, no random or unstable values",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/correctness-and-duplication/04",
+          "rule": "escape and sanitize any user-generated or dynamic strings",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "The page is read as rendered: markup left in a description is measured, escaping in the source is reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/correctness-and-duplication/05",
+          "rule": "every page must have safe defaults for title and description",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "A missing or blank title fails; a default description is reviewed, and required only on a page declared shareable (audit.share-card)."
+        },
+        {
+          "id": "fixing-metadata/title-and-description/01",
+          "rule": "every page must have a title",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ]
+        },
+        {
+          "id": "fixing-metadata/title-and-description/02",
+          "rule": "use a consistent title format across the site",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/title-and-description/03",
+          "rule": "keep titles short and readable, avoid stuffing",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/title-and-description/04",
+          "rule": "shareable or searchable pages should have a meta description",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured on a page that declares `declare.metadata.shareable`; whether a page is searchable is the owner's call."
+        },
+        {
+          "id": "fixing-metadata/title-and-description/05",
+          "rule": "descriptions must be plain text, no markdown or quote spam",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Markup characters are measured; markdown syntax and quote spam are reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/canonical-and-indexing/01",
+          "rule": "canonical must point to the preferred URL for the page",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "audit.share-card",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "Measured: one canonical with a URL, and an absolute one on a shared page; that it is the preferred URL is reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/canonical-and-indexing/02",
+          "rule": "use noindex only for private, duplicate, or non-public pages",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/canonical-and-indexing/03",
+          "rule": "robots meta must match actual access intent",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/canonical-and-indexing/04",
+          "rule": "previews or staging pages should be noindex by default when possible",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/canonical-and-indexing/05",
+          "rule": "paginated pages must have correct canonical behavior",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/social-cards/01",
+          "rule": "shareable pages must set Open Graph title, description, and image",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
+        },
+        {
+          "id": "fixing-metadata/social-cards/02",
+          "rule": "Open Graph and Twitter images must use absolute URLs",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
+        },
+        {
+          "id": "fixing-metadata/social-cards/03",
+          "rule": "prefer correct image dimensions and stable aspect ratios",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/social-cards/04",
+          "rule": "og:url must match the canonical URL",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ]
+        },
+        {
+          "id": "fixing-metadata/social-cards/05",
+          "rule": "use a sensible og:type, usually website or article",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured that og:type is present; that it fits the page is reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/social-cards/06",
+          "rule": "set twitter:card appropriately, summary_large_image by default",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured that twitter:card is present; the card type is reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/icons-and-manifest/01",
+          "rule": "include at least one favicon that works across browsers",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata"
+          ],
+          "partial": true,
+          "note": "Measured that an icon link with an href exists; that the file loads in every browser is not fetched."
+        },
+        {
+          "id": "fixing-metadata/icons-and-manifest/02",
+          "rule": "include apple-touch-icon when relevant",
+          "status": "audit",
+          "targets": [
+            "audit.share-card"
+          ],
+          "partial": true,
+          "note": "Measured on a page that declares `declare.metadata.shareable`."
+        },
+        {
+          "id": "fixing-metadata/icons-and-manifest/03",
+          "rule": "manifest must be valid and referenced when used",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/icons-and-manifest/04",
+          "rule": "set theme-color intentionally to avoid mismatched UI chrome",
+          "status": "local",
+          "targets": [
+            "references/mobile-web.md#10-status-bar-and-verification",
+            "references/interface-defaults.md#surfaces"
+          ]
+        },
+        {
+          "id": "fixing-metadata/icons-and-manifest/05",
+          "rule": "icon paths should be stable and cacheable",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/structured-data/01",
+          "rule": "do not add JSON-LD unless it clearly maps to real page content",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/structured-data/02",
+          "rule": "JSON-LD must be valid and reflect what is actually rendered",
+          "status": "audit",
+          "targets": [
+            "audit.page-metadata",
+            "UC-45"
+          ],
+          "partial": true,
+          "note": "Syntax is measured; that it reflects what is rendered is reviewed under UC-45."
+        },
+        {
+          "id": "fixing-metadata/structured-data/03",
+          "rule": "do not invent ratings, reviews, prices, or organization details",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/structured-data/04",
+          "rule": "prefer one structured data block per page unless required",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/locale-and-alternates/01",
+          "rule": "set the html lang attribute correctly",
+          "status": "uc",
+          "targets": [
+            "UC-11"
+          ]
+        },
+        {
+          "id": "fixing-metadata/locale-and-alternates/02",
+          "rule": "set og:locale when localization exists",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/locale-and-alternates/03",
+          "rule": "add hreflang alternates only when pages truly exist",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/locale-and-alternates/04",
+          "rule": "localized pages must canonicalize correctly per locale",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-metadata/tool-boundaries/01",
+          "rule": "prefer minimal changes, do not refactor unrelated code",
+          "status": "local",
+          "targets": [
+            "references/impeccable-contract.md#authority-and-intent"
+          ]
+        },
+        {
+          "id": "fixing-metadata/tool-boundaries/02",
+          "rule": "do not migrate frameworks or SEO libraries unless requested",
+          "status": "local",
+          "targets": [
+            "references/stages.md#stage-5-implementation"
+          ],
+          "partial": true,
+          "note": "Stage 5 forbids adding a design dependency the user did not ask for; metadata libraries are not named."
+        },
+        {
+          "id": "fixing-metadata/tool-boundaries/03",
+          "rule": "follow the project's existing metadata pattern (Next.js metadata API, react-helmet, manual head, etc.)",
+          "status": "uc",
+          "targets": [
+            "UC-45"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/never-patterns/01",
+          "rule": "do not interleave layout reads and writes in the same frame",
+          "status": "uc",
+          "targets": [
+            "UC-31",
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/never-patterns/02",
+          "rule": "do not animate layout continuously on large or meaningful surfaces",
+          "status": "audit",
+          "targets": [
+            "audit.motion-properties",
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ],
+          "partial": true,
+          "note": "The audit fails any animated layout property; it does not weigh the size or meaning of the surface."
+        },
+        {
+          "id": "fixing-motion-performance/never-patterns/03",
+          "rule": "do not drive animation from scrollTop, scrollY, or scroll events",
+          "status": "uc",
+          "targets": [
+            "UC-42"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/never-patterns/04",
+          "rule": "no requestAnimationFrame loops without a stop condition",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/never-patterns/05",
+          "rule": "do not mix multiple animation systems that each measure or mutate layout",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#4-routing-boundaries"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/choose-the-mechanism/01",
+          "rule": "default to transform and opacity for motion",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#property-tiers",
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/choose-the-mechanism/02",
+          "rule": "use JS-driven animation only when interaction requires it",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-animations-beat-js-under-load"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/choose-the-mechanism/03",
+          "rule": "paint or layout animation is acceptable only on small, isolated surfaces",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ],
+          "partial": true,
+          "note": "The local rule asks for a stated performance reason for layout, filter or mask work, not a size limit."
+        },
+        {
+          "id": "fixing-motion-performance/choose-the-mechanism/04",
+          "rule": "one-shot effects are acceptable more often than continuous motion",
+          "status": "uc",
+          "targets": [
+            "UC-43"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/choose-the-mechanism/05",
+          "rule": "prefer downgrading technique over removing motion entirely",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/measurement/01",
+          "rule": "measure once, then animate via transform or opacity",
+          "status": "local",
+          "targets": [
+            "references/interface-defaults.md#motion-details-not-in-the-motion-rules",
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ],
+          "partial": true,
+          "note": "Measuring an inner element to animate a container and stale measured widths are covered; measure-once is not stated as a rule."
+        },
+        {
+          "id": "fixing-motion-performance/measurement/02",
+          "rule": "batch all DOM reads before writes",
+          "status": "uc",
+          "targets": [
+            "UC-31"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/measurement/03",
+          "rule": "do not read layout repeatedly during an animation",
+          "status": "uc",
+          "targets": [
+            "UC-31",
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/measurement/04",
+          "rule": "prefer FLIP-style transitions for layout-like effects",
+          "status": "uc",
+          "targets": [
+            "UC-44"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/measurement/05",
+          "rule": "prefer approaches that batch measurement and writes",
+          "status": "uc",
+          "targets": [
+            "UC-31"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/scroll/01",
+          "rule": "prefer Scroll or View Timelines for scroll-linked motion when available",
+          "status": "uc",
+          "targets": [
+            "UC-42"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/scroll/02",
+          "rule": "use IntersectionObserver for visibility and pausing",
+          "status": "uc",
+          "targets": [
+            "UC-42"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/scroll/03",
+          "rule": "do not poll scroll position for animation",
+          "status": "uc",
+          "targets": [
+            "UC-42"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/scroll/04",
+          "rule": "pause or stop animations when off-screen",
+          "status": "audit",
+          "targets": [
+            "audit.motion-properties",
+            "UC-43"
+          ],
+          "partial": true,
+          "note": "Measured for a loop whose element is outside the viewport when the page is read; a loop that scrolls out of view later is reviewed under UC-43."
+        },
+        {
+          "id": "fixing-motion-performance/scroll/05",
+          "rule": "scroll-linked motion must not trigger continuous layout or paint on large surfaces",
+          "status": "uc",
+          "targets": [
+            "UC-42"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/paint/01",
+          "rule": "paint-triggering animation is allowed only on small, isolated elements",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ],
+          "partial": true,
+          "note": "The local rule asks for a stated performance reason for paint-tier work, not a size limit."
+        },
+        {
+          "id": "fixing-motion-performance/paint/02",
+          "rule": "do not animate paint-heavy properties on large containers",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
+            "references/animation-opportunity-and-review.md#property-tiers"
+          ],
+          "partial": true,
+          "note": "The local rule asks for a stated performance reason for paint-tier work, not a size limit."
+        },
+        {
+          "id": "fixing-motion-performance/paint/03",
+          "rule": "do not animate CSS variables for transform, opacity, or position",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/paint/04",
+          "rule": "do not animate inherited CSS variables",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules",
+            "vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-variables-are-inheritable"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/paint/05",
+          "rule": "scope animated CSS variables locally and avoid inheritance",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules",
+            "vendor/good-css/upstream/PRACTICES.md#transition-a-custom-property-with-property"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/layers/01",
+          "rule": "compositor motion requires layer promotion, never assume it",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#will-change"
+          ],
+          "partial": true,
+          "note": "The local text says browsers promote an element that animates transform or opacity, and asks for an observed shift or a measured drop before a hint is added."
+        },
+        {
+          "id": "fixing-motion-performance/layers/02",
+          "rule": "use will-change temporarily and surgically",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#will-change"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/layers/03",
+          "rule": "avoid many or large promoted layers",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#will-change"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/layers/04",
+          "rule": "validate layer behavior with tooling when performance matters",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#measuring"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/blur-and-filters/01",
+          "rule": "keep blur animation small (<=8px)",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules"
+          ],
+          "partial": true,
+          "note": "The local limit is 2 to 5px to soften a crossfade and under 20px, not 8px."
+        },
+        {
+          "id": "fixing-motion-performance/blur-and-filters/02",
+          "rule": "use blur only for short, one-time effects",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#rules",
+            "references/interface-defaults.md#motion-details-not-in-the-motion-rules"
+          ],
+          "partial": true,
+          "note": "Blur is described only for crossfades and exits; one-time use is not stated as a rule."
+        },
+        {
+          "id": "fixing-motion-performance/blur-and-filters/03",
+          "rule": "never animate blur continuously",
+          "status": "audit",
+          "targets": [
+            "audit.motion-properties"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/blur-and-filters/04",
+          "rule": "never animate blur on large surfaces",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
+            "references/animation-opportunity-and-review.md#will-change"
+          ],
+          "partial": true,
+          "note": "Expensive blur that breaks the target budget fails, and a large blurred layer is kept small; no surface size is named."
+        },
+        {
+          "id": "fixing-motion-performance/blur-and-filters/05",
+          "rule": "prefer opacity and translate before blur",
+          "status": "local",
+          "targets": [
+            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/view-transitions/01",
+          "rule": "use view transitions only for navigation-level changes",
+          "status": "local",
+          "targets": [
+            "references/capability-routing.md#runtime-animation-decision"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/view-transitions/02",
+          "rule": "avoid view transitions for interaction-heavy UI",
+          "status": "local",
+          "targets": [
+            "references/capability-routing.md#runtime-animation-decision"
+          ],
+          "partial": true,
+          "note": "View Transitions are routed to navigation continuity and rejected as a general animation engine; interaction-heavy UI is not named."
+        },
+        {
+          "id": "fixing-motion-performance/view-transitions/03",
+          "rule": "avoid view transitions when interruption or cancellation is required",
+          "status": "uc",
+          "targets": [
+            "UC-44"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/view-transitions/04",
+          "rule": "treat size changes as potentially layout-triggering",
+          "status": "uc",
+          "targets": [
+            "UC-44"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/tool-boundaries/01",
+          "rule": "do not migrate or rewrite animation libraries unless explicitly requested",
+          "status": "local",
+          "targets": [
+            "references/animation-opportunity-and-review.md#4-routing-boundaries",
+            "references/stages.md#stage-5-implementation"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/tool-boundaries/02",
+          "rule": "apply these rules within the existing animation system",
+          "status": "local",
+          "targets": [
+            "references/ui-craft-sources.md#precedence"
+          ]
+        },
+        {
+          "id": "fixing-motion-performance/tool-boundaries/03",
+          "rule": "never partially migrate APIs or mix styles within the same component",
+          "status": "uc",
+          "targets": [
+            "UC-44"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "userinterface-wiki",
+      "repo": "https://github.com/raphaelsalaja/userinterface-wiki",
+      "revision": "256a954080c8bcf1b1ceb1e2a4079d1f24cf593a",
+      "license": "MIT",
+      "record": "references/userinterface-wiki-rules.md",
+      "files": [
+        {
+          "key": "rules",
+          "path": "skills/rules",
+          "skillPath": "skills/SKILL.md",
+          "extract": "rule-files"
+        }
+      ],
+      "rules": [
+        {
+          "id": "rules/a11y-reduced-motion-check",
+          "rule": "`a11y-reduced-motion-check` - Respect prefers-reduced-motion for sound",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/a11y-toggle-setting",
+          "rule": "`a11y-toggle-setting` - Provide toggle to disable sounds",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/a11y-visual-equivalent",
+          "rule": "`a11y-visual-equivalent` - Every sound must have a visual equivalent",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/a11y-volume-control",
+          "rule": "`a11y-volume-control` - Allow independent volume adjustment",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/appropriate-confirmations-only",
+          "rule": "`appropriate-confirmations-only` - Sound for payments, uploads, submissions",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/appropriate-errors-warnings",
+          "rule": "`appropriate-errors-warnings` - Sound for errors that can't be overlooked",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/appropriate-no-decorative",
+          "rule": "`appropriate-no-decorative` - No sound on hover or decorative moments",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/appropriate-no-high-frequency",
+          "rule": "`appropriate-no-high-frequency` - No sound on typing or keyboard nav",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/appropriate-no-punishing",
+          "rule": "`appropriate-no-punishing` - Inform, don't punish with harsh sounds",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/impl-default-subtle",
+          "rule": "`impl-default-subtle` - Default volume subtle (0.3), not loud",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/impl-preload-audio",
+          "rule": "`impl-preload-audio` - Preload audio files to avoid delay",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/impl-reset-current-time",
+          "rule": "`impl-reset-current-time` - Reset currentTime before replay",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/weight-duration-matches-action",
+          "rule": "`weight-duration-matches-action` - Sound duration matches action duration",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/weight-match-action",
+          "rule": "`weight-match-action` - Sound weight matches action importance",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/context-cleanup-nodes",
+          "rule": "`context-cleanup-nodes` - Disconnect audio nodes after playback",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/context-resume-suspended",
+          "rule": "`context-resume-suspended` - Resume suspended AudioContext before playing",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/context-reuse-single",
+          "rule": "`context-reuse-single` - Reuse single AudioContext, don't create per sound",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/envelope-exponential-decay",
+          "rule": "`envelope-exponential-decay` - Exponential ramps for natural decay",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/envelope-no-zero-target",
+          "rule": "`envelope-no-zero-target` - Exponential ramps target 0.001, not 0",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/envelope-set-initial-value",
+          "rule": "`envelope-set-initial-value` - Set initial value before ramping",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/design-filter-for-character",
+          "rule": "`design-filter-for-character` - Bandpass filter to shape percussive sounds",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/design-noise-for-percussion",
+          "rule": "`design-noise-for-percussion` - Filtered noise for clicks/taps",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/design-oscillator-for-tonal",
+          "rule": "`design-oscillator-for-tonal` - Oscillators with pitch sweep for tonal sounds",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/param-click-duration",
+          "rule": "`param-click-duration` - Click sounds: 5-15ms duration",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/param-filter-frequency-range",
+          "rule": "`param-filter-frequency-range` - Click filter: 3000-6000Hz",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/param-q-value-range",
+          "rule": "`param-q-value-range` - Filter Q: 2-5 for focused but natural",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/param-reasonable-gain",
+          "rule": "`param-reasonable-gain` - Gain under 1.0 to prevent clipping",
+          "status": "pending",
+          "issue": 360,
+          "targets": []
+        },
+        {
+          "id": "rules/timing-under-300ms",
+          "rule": "`timing-under-300ms` - User animations must complete within 300ms",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ],
+          "partial": true,
+          "note": "the local budget caps user-initiated motion at 300ms and allows a stated reason for longer modal motion"
+        },
+        {
+          "id": "rules/timing-consistent",
+          "rule": "`timing-consistent` - Similar elements use identical timing values",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/timing-no-entrance-context-menu",
+          "rule": "`timing-no-entrance-context-menu` - Context menus: no entrance animation, exit only",
+          "status": "duplicate",
+          "duplicateOf": "rules/none-context-menu-entrance"
+        },
+        {
+          "id": "rules/easing-for-state-change",
+          "rule": "`easing-for-state-change` - System state changes use easing curves",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/easing-entrance-ease-out",
+          "rule": "`easing-entrance-ease-out` - Entrances use ease-out",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/easing-exit-ease-in",
+          "rule": "`easing-exit-ease-in` - Exits use ease-in",
+          "status": "not-adopted",
+          "reason": "The local rule uses the project exit token and, without one, ease-out, never ease-in: references/ui-craft-sources.md#precedence."
+        },
+        {
+          "id": "rules/easing-transition-ease-in-out",
+          "rule": "`easing-transition-ease-in-out` - View transitions use ease-in-out",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/easing-linear-only-progress",
+          "rule": "`easing-linear-only-progress` - Linear only for progress/time representation",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/easing-natural-decay",
+          "rule": "`easing-natural-decay` - Use exponential ramps for natural decay, not linear",
+          "status": "uc",
+          "targets": [
+            "UC-26"
+          ]
+        },
+        {
+          "id": "rules/easing-no-linear-motion",
+          "rule": "`easing-no-linear-motion` - Linear easing only for progress indicators",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/physics-active-state",
+          "rule": "`physics-active-state` - Interactive elements need :active scale transform",
+          "status": "uc",
+          "targets": [
+            "UC-27"
+          ],
+          "partial": true,
+          "note": "press scale is optional in the local rule and stays within 0.95-0.98 when it is used"
+        },
+        {
+          "id": "rules/physics-subtle-deformation",
+          "rule": "`physics-subtle-deformation` - Squash/stretch in 0.95-1.05 range",
+          "status": "uc",
+          "targets": [
+            "UC-27"
+          ]
+        },
+        {
+          "id": "rules/physics-spring-for-overshoot",
+          "rule": "`physics-spring-for-overshoot` - Springs for overshoot-and-settle, not easing",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/physics-no-excessive-stagger",
+          "rule": "`physics-no-excessive-stagger` - Stagger delays under 50ms per item",
+          "status": "not-adopted",
+          "reason": "The local stagger budget is the project token, 30-80ms per item by default, not a fixed 50ms cap: references/ui-craft-sources.md#precedence."
+        },
+        {
+          "id": "rules/staging-one-focal-point",
+          "rule": "`staging-one-focal-point` - One prominent animation at a time",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/staging-dim-background",
+          "rule": "`staging-dim-background` - Dim modal/dialog backgrounds",
+          "status": "uc",
+          "targets": [
+            "UC-28"
+          ]
+        },
+        {
+          "id": "rules/staging-z-index-hierarchy",
+          "rule": "`staging-z-index-hierarchy` - Animated elements respect z-index layers",
+          "status": "uc",
+          "targets": [
+            "UC-29"
+          ]
+        },
+        {
+          "id": "rules/spring-for-gestures",
+          "rule": "`spring-for-gestures` - Gesture-driven motion (drag, flick) must use springs",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/spring-for-interruptible",
+          "rule": "`spring-for-interruptible` - Interruptible motion must use springs",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/spring-preserves-velocity",
+          "rule": "`spring-preserves-velocity` - Springs preserve input energy on release",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/spring-params-balanced",
+          "rule": "`spring-params-balanced` - Avoid excessive oscillation in spring params",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/duration-press-hover",
+          "rule": "`duration-press-hover` - Press/hover: 120-180ms",
+          "status": "not-adopted",
+          "reason": "Press and hover feedback runs 100-160ms in this project, not the upstream 120-180ms band: references/animation-opportunity-and-review.md."
+        },
+        {
+          "id": "rules/duration-small-state",
+          "rule": "`duration-small-state` - Small state changes: 180-260ms",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ],
+          "partial": true,
+          "note": "small state changes follow the project duration budget instead of a fixed 180-260ms band"
+        },
+        {
+          "id": "rules/duration-max-300ms",
+          "rule": "`duration-max-300ms` - User-initiated max 300ms",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/duration-shorten-before-curve",
+          "rule": "`duration-shorten-before-curve` - Fix slow feel with shorter duration, not curve",
+          "status": "uc",
+          "targets": [
+            "UC-03"
+          ]
+        },
+        {
+          "id": "rules/none-high-frequency",
+          "rule": "`none-high-frequency` - No animation for high-frequency interactions",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/none-keyboard-navigation",
+          "rule": "`none-keyboard-navigation` - Keyboard navigation instant, no animation",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#animation-principles-and-timing"
+          ]
+        },
+        {
+          "id": "rules/none-context-menu-entrance",
+          "rule": "`none-context-menu-entrance` - Context menus: no entrance, exit only",
+          "status": "uc",
+          "targets": [
+            "UC-25"
+          ]
+        },
+        {
+          "id": "rules/exit-requires-wrapper",
+          "rule": "`exit-requires-wrapper` - Conditional motion elements need AnimatePresence wrapper",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/exit-prop-required",
+          "rule": "`exit-prop-required` - Elements in AnimatePresence need exit prop",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/exit-key-required",
+          "rule": "`exit-key-required` - Dynamic lists need unique keys, not index",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/presence-hook-in-child",
+          "rule": "`presence-hook-in-child` - useIsPresent in child, not parent",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/presence-safe-to-remove",
+          "rule": "`presence-safe-to-remove` - Call safeToRemove after async cleanup",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/presence-disable-interactions",
+          "rule": "`presence-disable-interactions` - Disable interactions on exiting elements",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/mode-wait-doubles-duration",
+          "rule": "`mode-wait-doubles-duration` - Mode \"wait\" doubles duration; halve timing",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/mode-sync-layout-conflict",
+          "rule": "`mode-sync-layout-conflict` - Mode \"sync\" causes layout conflicts",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/mode-pop-layout-for-lists",
+          "rule": "`mode-pop-layout-for-lists` - Use popLayout for list reordering",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/nested-propagate-required",
+          "rule": "`nested-propagate-required` - Nested AnimatePresence needs propagate prop",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/nested-consistent-timing",
+          "rule": "`nested-consistent-timing` - Coordinate parent-child exit durations",
+          "status": "uc",
+          "targets": [
+            "UC-47"
+          ]
+        },
+        {
+          "id": "rules/exit-matches-initial",
+          "rule": "`exit-matches-initial` - Exit mirrors initial for symmetry",
+          "status": "not-adopted",
+          "reason": "The project's exit treatment is softer than the entrance, with a small offset; a literal reversal does not override that motion decision: references/ui-craft-sources.md#precedence."
+        },
+        {
+          "id": "rules/pseudo-content-required",
+          "rule": "`pseudo-content-required` - ::before/::after need content property",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/pseudo-over-dom-node",
+          "rule": "`pseudo-over-dom-node` - Pseudo-elements over extra DOM nodes for decoration",
+          "status": "uc",
+          "targets": [
+            "UC-55"
+          ]
+        },
+        {
+          "id": "rules/pseudo-position-relative-parent",
+          "rule": "`pseudo-position-relative-parent` - Parent needs position: relative",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/pseudo-z-index-layering",
+          "rule": "`pseudo-z-index-layering` - Z-index for correct pseudo-element layering",
+          "status": "uc",
+          "targets": [
+            "UC-54"
+          ]
+        },
+        {
+          "id": "rules/pseudo-hit-target-expansion",
+          "rule": "`pseudo-hit-target-expansion` - Negative inset for larger hit targets",
+          "status": "audit",
+          "targets": [
+            "audit.target-size"
+          ]
+        },
+        {
+          "id": "rules/pseudo-marker-styling",
+          "rule": "`pseudo-marker-styling` - Use ::marker for custom list bullet styles",
+          "status": "uc",
+          "targets": [
+            "UC-53"
+          ]
+        },
+        {
+          "id": "rules/pseudo-first-line-styling",
+          "rule": "`pseudo-first-line-styling` - Use ::first-line for typographic treatments",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/transition-name-required",
+          "rule": "`transition-name-required` - View transitions need view-transition-name",
+          "status": "uc",
+          "targets": [
+            "UC-46"
+          ]
+        },
+        {
+          "id": "rules/transition-name-unique",
+          "rule": "`transition-name-unique` - Each transition name unique during transition",
+          "status": "audit",
+          "targets": [
+            "audit.view-transition-names"
+          ]
+        },
+        {
+          "id": "rules/transition-name-cleanup",
+          "rule": "`transition-name-cleanup` - Remove transition name after completion",
+          "status": "uc",
+          "targets": [
+            "UC-46"
+          ]
+        },
+        {
+          "id": "rules/transition-over-js-library",
+          "rule": "`transition-over-js-library` - Prefer View Transitions API over JS libraries",
+          "status": "uc",
+          "targets": [
+            "UC-46"
+          ]
+        },
+        {
+          "id": "rules/transition-style-pseudo-elements",
+          "rule": "`transition-style-pseudo-elements` - Style ::view-transition-group for custom animations",
+          "status": "uc",
+          "targets": [
+            "UC-46"
+          ]
+        },
+        {
+          "id": "rules/native-backdrop-styling",
+          "rule": "`native-backdrop-styling` - Use ::backdrop for dialog backgrounds",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/native-placeholder-styling",
+          "rule": "`native-placeholder-styling` - Use ::placeholder for input styling",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/native-selection-styling",
+          "rule": "`native-selection-styling` - Use ::selection for text selection styling",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#pseudo-elements-native-styling-and-view-transitions"
+          ]
+        },
+        {
+          "id": "rules/morphing-three-lines",
+          "rule": "`morphing-three-lines` - Every icon uses exactly 3 SVG lines",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-use-collapsed",
+          "rule": "`morphing-use-collapsed` - Unused lines use collapsed constant",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-consistent-viewbox",
+          "rule": "`morphing-consistent-viewbox` - All icons share same viewBox (14x14)",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-group-variants",
+          "rule": "`morphing-group-variants` - Rotational variants share group and base lines",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-spring-rotation",
+          "rule": "`morphing-spring-rotation` - Spring physics for grouped icon rotation",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-reduced-motion",
+          "rule": "`morphing-reduced-motion` - Respect prefers-reduced-motion",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-jump-non-grouped",
+          "rule": "`morphing-jump-non-grouped` - Instant rotation jump between non-grouped icons",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-strokelinecap-round",
+          "rule": "`morphing-strokelinecap-round` - Round stroke line caps",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/morphing-aria-hidden",
+          "rule": "`morphing-aria-hidden` - Icon SVGs are aria-hidden",
+          "status": "uc",
+          "targets": [
+            "UC-56"
+          ]
+        },
+        {
+          "id": "rules/container-two-div-pattern",
+          "rule": "`container-two-div-pattern` - Outer animated div, inner measured div; never same element",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-guard-initial-zero",
+          "rule": "`container-guard-initial-zero` - Guard bounds === 0 on initial render, fall back to \"auto\"",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-use-resize-observer",
+          "rule": "`container-use-resize-observer` - Use ResizeObserver for measurement, not getBoundingClientRect",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-overflow-hidden",
+          "rule": "`container-overflow-hidden` - Set overflow: hidden on animated container during transitions",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-no-excessive-use",
+          "rule": "`container-no-excessive-use` - Use sparingly: buttons, accordions, interactive elements",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-callback-ref",
+          "rule": "`container-callback-ref` - Use callback ref (not useRef) for measurement hooks",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/container-transition-delay",
+          "rule": "`container-transition-delay` - Add small delay for natural catching-up feel",
+          "status": "uc",
+          "targets": [
+            "UC-48"
+          ]
+        },
+        {
+          "id": "rules/ux-fitts-hit-area",
+          "rule": "`ux-fitts-hit-area` - Expand hit areas with invisible padding or pseudo-elements",
+          "status": "audit",
+          "targets": [
+            "audit.target-size"
+          ]
+        },
+        {
+          "id": "rules/ux-fitts-target-size",
+          "rule": "`ux-fitts-target-size` - Size interactive targets for easy clicking (min 32px)",
+          "status": "not-adopted",
+          "reason": "The measured target floor in this project is 24x24px, and 40px desktop or 44px touch are advice a dense product may waive, not a 32px minimum: references/ui-craft-sources.md#precedence."
+        },
+        {
+          "id": "rules/ux-hicks-minimize-choices",
+          "rule": "`ux-hicks-minimize-choices` - Minimize choices to reduce decision time",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-millers-chunking",
+          "rule": "`ux-millers-chunking` - Chunk data into groups of 5-9 for scannability",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-doherty-under-400ms",
+          "rule": "`ux-doherty-under-400ms` - Respond within 400ms to feel instant",
+          "status": "local",
+          "targets": [
+            "references/interface-defaults.md#waiting"
+          ]
+        },
+        {
+          "id": "rules/ux-doherty-perceived-speed",
+          "rule": "`ux-doherty-perceived-speed` - Fake speed with skeletons, optimistic UI, progress indicators",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-postels-accept-messy-input",
+          "rule": "`ux-postels-accept-messy-input` - Accept messy input, output clean data",
+          "status": "local",
+          "targets": [
+            "references/interface-defaults.md#forms-and-feedback"
+          ]
+        },
+        {
+          "id": "rules/ux-progressive-disclosure",
+          "rule": "`ux-progressive-disclosure` - Show what matters now, reveal complexity later",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-jakobs-familiar-patterns",
+          "rule": "`ux-jakobs-familiar-patterns` - Use familiar UI patterns users know from other sites",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-aesthetic-usability",
+          "rule": "`ux-aesthetic-usability` - Visual polish increases perceived usability",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-proximity-grouping",
+          "rule": "`ux-proximity-grouping` - Group related elements spatially with tighter spacing",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-similarity-consistency",
+          "rule": "`ux-similarity-consistency` - Similar elements should look alike",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-common-region-boundaries",
+          "rule": "`ux-common-region-boundaries` - Use boundaries to group related content",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-von-restorff-emphasis",
+          "rule": "`ux-von-restorff-emphasis` - Make important elements visually distinct",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-serial-position",
+          "rule": "`ux-serial-position` - Place key items first or last in sequences",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-peak-end-finish-strong",
+          "rule": "`ux-peak-end-finish-strong` - End experiences with clear success states",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-teslers-complexity",
+          "rule": "`ux-teslers-complexity` - Move complexity to the system, not the user",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-goal-gradient-progress",
+          "rule": "`ux-goal-gradient-progress` - Show progress toward completion",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-zeigarnik-show-incomplete",
+          "rule": "`ux-zeigarnik-show-incomplete` - Show incomplete state to drive completion",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-pragnanz-simplify",
+          "rule": "`ux-pragnanz-simplify` - Simplify complex visuals into clear forms",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-pareto-prioritize-features",
+          "rule": "`ux-pareto-prioritize-features` - Prioritize the critical 20% of features",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-cognitive-load-reduce",
+          "rule": "`ux-cognitive-load-reduce` - Minimize extraneous cognitive load",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/ux-uniform-connectedness",
+          "rule": "`ux-uniform-connectedness` - Visually connect related elements with lines or frames",
+          "status": "uc",
+          "targets": [
+            "UC-49",
+            "references/userinterface-wiki-rules.md#laws-of-ux-in-interface-review"
+          ]
+        },
+        {
+          "id": "rules/prefetch-trajectory-over-hover",
+          "rule": "`prefetch-trajectory-over-hover` - Trajectory prediction over hover; reclaims 100-200ms",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/prefetch-not-everything",
+          "rule": "`prefetch-not-everything` - Prefetch by intent, not viewport; avoid wasted bandwidth",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/prefetch-hit-slop",
+          "rule": "`prefetch-hit-slop` - Use hitSlop to trigger predictions earlier",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/prefetch-touch-fallback",
+          "rule": "`prefetch-touch-fallback` - Fall back gracefully on touch devices (no cursor)",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/prefetch-keyboard-tab",
+          "rule": "`prefetch-keyboard-tab` - Prefetch on keyboard navigation when focus approaches",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/prefetch-use-selectively",
+          "rule": "`prefetch-use-selectively` - Use predictive prefetching where latency is noticeable",
+          "status": "uc",
+          "targets": [
+            "UC-57"
+          ]
+        },
+        {
+          "id": "rules/type-tabular-nums-for-data",
+          "rule": "`type-tabular-nums-for-data` - Tabular numbers for columns, dashboards, pricing",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-oldstyle-nums-for-prose",
+          "rule": "`type-oldstyle-nums-for-prose` - Oldstyle numbers blend into body text",
+          "status": "uc",
+          "targets": [
+            "UC-50"
+          ]
+        },
+        {
+          "id": "rules/type-slashed-zero",
+          "rule": "`type-slashed-zero` - Slashed zero in code-adjacent UIs",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-opentype-contextual-alternates",
+          "rule": "`type-opentype-contextual-alternates` - Keep calt enabled for contextual glyph adjustment",
+          "status": "uc",
+          "targets": [
+            "UC-51"
+          ]
+        },
+        {
+          "id": "rules/type-disambiguation-stylistic-set",
+          "rule": "`type-disambiguation-stylistic-set` - Enable ss02 to distinguish I/l/1 and 0/O",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-optical-sizing-auto",
+          "rule": "`type-optical-sizing-auto` - Leave font-optical-sizing auto for size-adaptive glyphs",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-antialiased-on-retina",
+          "rule": "`type-antialiased-on-retina` - Antialiased font smoothing on retina displays",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-text-wrap-balance-headings",
+          "rule": "`type-text-wrap-balance-headings` - text-wrap: balance on headings for even lines",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-underline-offset",
+          "rule": "`type-underline-offset` - Offset underlines below descenders",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-no-font-synthesis",
+          "rule": "`type-no-font-synthesis` - Disable font-synthesis to prevent faux bold/italic",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-font-display-swap",
+          "rule": "`type-font-display-swap` - Use font-display: swap to avoid invisible text during load",
+          "status": "uc",
+          "targets": [
+            "UC-41"
+          ]
+        },
+        {
+          "id": "rules/type-variable-weight-continuous",
+          "rule": "`type-variable-weight-continuous` - Use continuous weight values (100-900) with variable fonts",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-text-wrap-pretty",
+          "rule": "`type-text-wrap-pretty` - text-wrap: pretty for body text to reduce orphans",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-justify-with-hyphens",
+          "rule": "`type-justify-with-hyphens` - Pair text-align: justify with hyphens: auto",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-letter-spacing-uppercase",
+          "rule": "`type-letter-spacing-uppercase` - Add letter-spacing to uppercase and small-caps text",
+          "status": "local",
+          "targets": [
+            "references/userinterface-wiki-rules.md#typography-and-visual-treatment"
+          ]
+        },
+        {
+          "id": "rules/type-proper-fractions",
+          "rule": "`type-proper-fractions` - Use diagonal-fractions for proper typographic fractions",
+          "status": "uc",
+          "targets": [
+            "UC-52"
+          ]
+        },
+        {
+          "id": "rules/visual-concentric-radius",
+          "rule": "`visual-concentric-radius` - Inner radius = outer radius minus padding for nested elements",
+          "status": "audit",
+          "targets": [
+            "audit.nested-radius"
+          ]
+        },
+        {
+          "id": "rules/visual-layered-shadows",
+          "rule": "`visual-layered-shadows` - Layer multiple shadows for realistic depth",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-shadow-direction",
+          "rule": "`visual-shadow-direction` - All shadows share same offset direction (single light source)",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-no-pure-black-shadow",
+          "rule": "`visual-no-pure-black-shadow` - Use neutral colors, not pure black, for shadows",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-shadow-matches-elevation",
+          "rule": "`visual-shadow-matches-elevation` - Shadow size indicates elevation in consistent scale",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-animate-shadow-pseudo",
+          "rule": "`visual-animate-shadow-pseudo` - Animate shadow via pseudo-element opacity for performance",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-consistent-spacing-scale",
+          "rule": "`visual-consistent-spacing-scale` - Use a consistent spacing scale, not arbitrary values",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-border-alpha-colors",
+          "rule": "`visual-border-alpha-colors` - Semi-transparent borders adapt to any background",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ]
+        },
+        {
+          "id": "rules/visual-button-shadow-anatomy",
+          "rule": "`visual-button-shadow-anatomy` - Six-layer shadow anatomy for polished buttons",
+          "status": "uc",
+          "targets": [
+            "UC-58"
+          ],
+          "partial": true,
+          "note": "the six-layer button anatomy is an optional authored style here, not a default for every button"
+        }
+      ]
+    },
+    {
       "id": "web-interface-guidelines",
       "repo": "https://github.com/vercel-labs/web-interface-guidelines",
       "revision": "434b7f91364665f2f733b310ec54809bf8f37937",
@@ -181,7 +2466,7 @@
           "status": "uc",
           "targets": [
             "UC-08",
-            "vendor/interface-discipline/upstream/skills/better-accessibility/focus-and-keyboard.md#focus-not-obscured"
+            "vendor/interface-discipline/upstream/skills/better-layout/spacing-and-adaptivity.md#content-bleeds-controls-float"
           ]
         },
         {
@@ -906,977 +3191,6 @@
           "status": "uc",
           "targets": [
             "UC-31"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "ibelick-ui-skills-rules",
-      "repo": "https://github.com/ibelick/ui-skills",
-      "revision": "73fb128d046d1f0d74c2909cd26eb616e3415567",
-      "license": "MIT",
-      "record": "references/ibelick-ui-skills.md",
-      "files": [
-        {
-          "key": "baseline-ui",
-          "path": "skills/baseline-ui/SKILL.md",
-          "extract": "bullets",
-          "from": "## Stack",
-          "to": null
-        },
-        {
-          "key": "fixing-metadata",
-          "path": "skills/fixing-metadata/SKILL.md",
-          "extract": "bullets",
-          "from": "## quick reference",
-          "to": "## review guidance"
-        },
-        {
-          "key": "fixing-motion-performance",
-          "path": "skills/fixing-motion-performance/SKILL.md",
-          "extract": "bullets",
-          "from": "## quick reference",
-          "to": "## common fixes"
-        }
-      ],
-      "rules": [
-        {
-          "id": "baseline-ui/stack/01",
-          "rule": "MUST use Tailwind CSS defaults unless custom values already exist or are explicitly requested",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/stack/02",
-          "rule": "MUST use `motion/react` (formerly `framer-motion`) when JavaScript animation is required",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/stack/03",
-          "rule": "SHOULD use `tw-animate-css` for entrance and micro-animations in Tailwind CSS",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/stack/04",
-          "rule": "MUST use `cn` utility (`clsx` + `tailwind-merge`) for class logic",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/components/01",
-          "rule": "MUST use accessible component primitives for anything with keyboard or focus behavior (`Base UI`, `React Aria`, `Radix`)",
-          "status": "uc",
-          "targets": [
-            "UC-37",
-            "UC-09"
-          ]
-        },
-        {
-          "id": "baseline-ui/components/02",
-          "rule": "MUST use the project’s existing component primitives first",
-          "status": "uc",
-          "targets": [
-            "UC-37"
-          ]
-        },
-        {
-          "id": "baseline-ui/components/03",
-          "rule": "NEVER mix primitive systems within the same interaction surface",
-          "status": "uc",
-          "targets": [
-            "UC-37"
-          ]
-        },
-        {
-          "id": "baseline-ui/components/04",
-          "rule": "SHOULD prefer [`Base UI`](https://base-ui.com/react/components) for new primitives if compatible with the stack",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/components/05",
-          "rule": "MUST add an `aria-label` to icon-only buttons",
-          "status": "uc",
-          "targets": [
-            "UC-11"
-          ],
-          "issue": 354
-        },
-        {
-          "id": "baseline-ui/components/06",
-          "rule": "NEVER rebuild keyboard or focus behavior by hand unless explicitly requested",
-          "status": "uc",
-          "targets": [
-            "UC-37"
-          ]
-        },
-        {
-          "id": "baseline-ui/interaction/01",
-          "rule": "MUST use an `AlertDialog` for destructive or irreversible actions",
-          "status": "uc",
-          "targets": [
-            "UC-16"
-          ],
-          "note": "UC-16 asks for a confirmation, an undo or a distinct look; the AlertDialog component is a stack choice."
-        },
-        {
-          "id": "baseline-ui/interaction/02",
-          "rule": "SHOULD use structural skeletons for loading states",
-          "status": "local",
-          "targets": [
-            "references/interface-defaults.md#waiting"
-          ]
-        },
-        {
-          "id": "baseline-ui/interaction/03",
-          "rule": "NEVER use `h-screen`, use `h-dvh`",
-          "status": "local",
-          "targets": [
-            "references/mobile-web.md#1-viewport-units"
-          ]
-        },
-        {
-          "id": "baseline-ui/interaction/04",
-          "rule": "MUST respect `safe-area-inset` for fixed elements",
-          "status": "local",
-          "targets": [
-            "references/mobile-web.md#6-safe-area-insets"
-          ]
-        },
-        {
-          "id": "baseline-ui/interaction/05",
-          "rule": "MUST show errors next to where the action happens",
-          "status": "uc",
-          "targets": [
-            "UC-16",
-            "UC-12"
-          ]
-        },
-        {
-          "id": "baseline-ui/interaction/06",
-          "rule": "NEVER block paste in `input` or `textarea` elements",
-          "status": "uc",
-          "targets": [
-            "UC-12"
-          ],
-          "issue": 354
-        },
-        {
-          "id": "baseline-ui/animation/01",
-          "rule": "NEVER add animation unless it is explicitly requested",
-          "status": "uc",
-          "targets": [
-            "UC-01"
-          ],
-          "partial": true,
-          "note": "The local rule admits motion that names one purpose; it does not wait for an explicit request."
-        },
-        {
-          "id": "baseline-ui/animation/02",
-          "rule": "MUST animate only compositor props (`transform`, `opacity`)",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/03",
-          "rule": "NEVER animate layout properties (`width`, `height`, `top`, `left`, `margin`, `padding`)",
-          "status": "audit",
-          "targets": [
-            "audit.motion-properties",
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/04",
-          "rule": "SHOULD avoid animating paint properties (`background`, `color`) except for small, local UI (text, icons)",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/05",
-          "rule": "SHOULD use `ease-out` on entrance",
-          "status": "uc",
-          "targets": [
-            "UC-03"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/06",
-          "rule": "NEVER exceed `200ms` for interaction feedback",
-          "status": "uc",
-          "targets": [
-            "UC-03",
-            "references/ui-craft-sources.md#precedence"
-          ],
-          "partial": true,
-          "note": "The local budget is under 300ms for user-initiated motion, with press feedback at 100-160ms; 200ms is not the limit."
-        },
-        {
-          "id": "baseline-ui/animation/07",
-          "rule": "MUST pause looping animations when off-screen",
-          "status": "audit",
-          "targets": [
-            "audit.motion-properties",
-            "UC-43"
-          ],
-          "partial": true,
-          "note": "Measured for a loop whose element is outside the viewport when the page is read; a loop that scrolls out of view later is reviewed under UC-43."
-        },
-        {
-          "id": "baseline-ui/animation/08",
-          "rule": "SHOULD respect `prefers-reduced-motion`",
-          "status": "audit",
-          "targets": [
-            "audit.reduced-motion",
-            "UC-06"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/09",
-          "rule": "NEVER introduce custom easing curves unless explicitly requested",
-          "status": "local",
-          "targets": [
-            "references/ui-craft-sources.md#precedence"
-          ]
-        },
-        {
-          "id": "baseline-ui/animation/10",
-          "rule": "SHOULD avoid animating large images or full-screen surfaces",
-          "status": "uc",
-          "targets": [
-            "UC-43"
-          ]
-        },
-        {
-          "id": "baseline-ui/typography/01",
-          "rule": "MUST use `text-balance` for headings and `text-pretty` for body/paragraphs",
-          "status": "local",
-          "targets": [
-            "vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md#wrap-deliberately"
-          ]
-        },
-        {
-          "id": "baseline-ui/typography/02",
-          "rule": "MUST use `tabular-nums` for data",
-          "status": "audit",
-          "targets": [
-            "audit.tabular-numbers"
-          ]
-        },
-        {
-          "id": "baseline-ui/typography/03",
-          "rule": "SHOULD use `truncate` or `line-clamp` for dense UI",
-          "status": "uc",
-          "targets": [
-            "UC-23",
-            "vendor/good-css/upstream/PRACTICES.md#long-text-that-wraps-truncates-or-clamps"
-          ]
-        },
-        {
-          "id": "baseline-ui/typography/04",
-          "rule": "NEVER modify `letter-spacing` (`tracking-*`) unless explicitly requested",
-          "status": "not-adopted",
-          "reason": "Tracking follows size in the bundled typography rules (headings at 24px and up tighten, small uppercase labels open, body stays at 0), and CJK body text keeps 0 (vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md#letter-spacing-by-size, references/cjk-typography.md)."
-        },
-        {
-          "id": "baseline-ui/layout/01",
-          "rule": "MUST use a fixed `z-index` scale (no arbitrary `z-*`)",
-          "status": "uc",
-          "targets": [
-            "UC-29"
-          ]
-        },
-        {
-          "id": "baseline-ui/layout/02",
-          "rule": "SHOULD use `size-*` for square elements instead of `w-*` + `h-*`",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/performance/01",
-          "rule": "NEVER animate large `blur()` or `backdrop-filter` surfaces",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
-            "references/animation-opportunity-and-review.md#rules"
-          ]
-        },
-        {
-          "id": "baseline-ui/performance/02",
-          "rule": "NEVER apply `will-change` outside an active animation",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#will-change"
-          ]
-        },
-        {
-          "id": "baseline-ui/performance/03",
-          "rule": "NEVER use `useEffect` for anything that can be expressed as render logic",
-          "status": "uc",
-          "targets": [
-            "UC-37"
-          ]
-        },
-        {
-          "id": "baseline-ui/design/01",
-          "rule": "NEVER use gradients unless explicitly requested",
-          "status": "local",
-          "targets": [
-            "references/impeccable-contract.md#defaults-to-challenge"
-          ],
-          "partial": true,
-          "note": "Gradient text and decorative gradients are anti-default signals that a confirmed brief can earn, not a ban."
-        },
-        {
-          "id": "baseline-ui/design/02",
-          "rule": "NEVER use purple or multicolor gradients",
-          "status": "local",
-          "targets": [
-            "references/stages.md#stage-5-implementation"
-          ]
-        },
-        {
-          "id": "baseline-ui/design/03",
-          "rule": "NEVER use glow effects as primary affordances",
-          "status": "local",
-          "targets": [
-            "references/impeccable-contract.md#defaults-to-challenge"
-          ],
-          "partial": true,
-          "note": "Neon glow is an anti-default signal; the affordance wording is not stated."
-        },
-        {
-          "id": "baseline-ui/design/04",
-          "rule": "SHOULD use Tailwind CSS default shadow scale unless explicitly requested",
-          "status": "not-adopted",
-          "reason": "Stack prescription. The pipeline expresses craft details in the project's existing styling system and adds a design dependency only when the user asks or the repository already uses it (references/ui-craft-sources.md#stage-integration, references/stages.md#stage-5-implementation)."
-        },
-        {
-          "id": "baseline-ui/design/05",
-          "rule": "MUST give empty states one clear next action",
-          "status": "uc",
-          "targets": [
-            "UC-18"
-          ]
-        },
-        {
-          "id": "baseline-ui/design/06",
-          "rule": "SHOULD limit accent color usage to one per view",
-          "status": "uc",
-          "targets": [
-            "UC-38"
-          ]
-        },
-        {
-          "id": "baseline-ui/design/07",
-          "rule": "SHOULD use existing theme or Tailwind CSS color tokens before introducing new ones",
-          "status": "local",
-          "targets": [
-            "references/interface-discipline.md#pipeline-stage-integration"
-          ]
-        },
-        {
-          "id": "fixing-metadata/correctness-and-duplication/01",
-          "rule": "define metadata in one place per page, avoid competing systems",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/correctness-and-duplication/02",
-          "rule": "do not emit duplicate title, description, canonical, or robots tags",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/correctness-and-duplication/03",
-          "rule": "metadata must be deterministic, no random or unstable values",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/correctness-and-duplication/04",
-          "rule": "escape and sanitize any user-generated or dynamic strings",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/correctness-and-duplication/05",
-          "rule": "every page must have safe defaults for title and description",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/title-and-description/01",
-          "rule": "every page must have a title",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/title-and-description/02",
-          "rule": "use a consistent title format across the site",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/title-and-description/03",
-          "rule": "keep titles short and readable, avoid stuffing",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/title-and-description/04",
-          "rule": "shareable or searchable pages should have a meta description",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/title-and-description/05",
-          "rule": "descriptions must be plain text, no markdown or quote spam",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/canonical-and-indexing/01",
-          "rule": "canonical must point to the preferred URL for the page",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/canonical-and-indexing/02",
-          "rule": "use noindex only for private, duplicate, or non-public pages",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/canonical-and-indexing/03",
-          "rule": "robots meta must match actual access intent",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/canonical-and-indexing/04",
-          "rule": "previews or staging pages should be noindex by default when possible",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/canonical-and-indexing/05",
-          "rule": "paginated pages must have correct canonical behavior",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/01",
-          "rule": "shareable pages must set Open Graph title, description, and image",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/02",
-          "rule": "Open Graph and Twitter images must use absolute URLs",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/03",
-          "rule": "prefer correct image dimensions and stable aspect ratios",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/04",
-          "rule": "og:url must match the canonical URL",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/05",
-          "rule": "use a sensible og:type, usually website or article",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/social-cards/06",
-          "rule": "set twitter:card appropriately, summary_large_image by default",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/icons-and-manifest/01",
-          "rule": "include at least one favicon that works across browsers",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/icons-and-manifest/02",
-          "rule": "include apple-touch-icon when relevant",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/icons-and-manifest/03",
-          "rule": "manifest must be valid and referenced when used",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/icons-and-manifest/04",
-          "rule": "set theme-color intentionally to avoid mismatched UI chrome",
-          "status": "local",
-          "targets": [
-            "references/mobile-web.md#10-status-bar-and-verification",
-            "references/interface-defaults.md#surfaces"
-          ]
-        },
-        {
-          "id": "fixing-metadata/icons-and-manifest/05",
-          "rule": "icon paths should be stable and cacheable",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/structured-data/01",
-          "rule": "do not add JSON-LD unless it clearly maps to real page content",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/structured-data/02",
-          "rule": "JSON-LD must be valid and reflect what is actually rendered",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/structured-data/03",
-          "rule": "do not invent ratings, reviews, prices, or organization details",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/structured-data/04",
-          "rule": "prefer one structured data block per page unless required",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/locale-and-alternates/01",
-          "rule": "set the html lang attribute correctly",
-          "status": "uc",
-          "targets": [
-            "UC-11"
-          ]
-        },
-        {
-          "id": "fixing-metadata/locale-and-alternates/02",
-          "rule": "set og:locale when localization exists",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/locale-and-alternates/03",
-          "rule": "add hreflang alternates only when pages truly exist",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/locale-and-alternates/04",
-          "rule": "localized pages must canonicalize correctly per locale",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-metadata/tool-boundaries/01",
-          "rule": "prefer minimal changes, do not refactor unrelated code",
-          "status": "local",
-          "targets": [
-            "references/impeccable-contract.md#authority-and-intent"
-          ]
-        },
-        {
-          "id": "fixing-metadata/tool-boundaries/02",
-          "rule": "do not migrate frameworks or SEO libraries unless requested",
-          "status": "local",
-          "targets": [
-            "references/stages.md#stage-5-implementation"
-          ],
-          "partial": true,
-          "note": "Stage 5 forbids adding a design dependency the user did not ask for; metadata libraries are not named."
-        },
-        {
-          "id": "fixing-metadata/tool-boundaries/03",
-          "rule": "follow the project's existing metadata pattern (Next.js metadata API, react-helmet, manual head, etc.)",
-          "status": "pending",
-          "issue": 353
-        },
-        {
-          "id": "fixing-motion-performance/never-patterns/01",
-          "rule": "do not interleave layout reads and writes in the same frame",
-          "status": "uc",
-          "targets": [
-            "UC-31",
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/never-patterns/02",
-          "rule": "do not animate layout continuously on large or meaningful surfaces",
-          "status": "audit",
-          "targets": [
-            "audit.motion-properties",
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ],
-          "partial": true,
-          "note": "The audit fails any animated layout property; it does not weigh the size or meaning of the surface."
-        },
-        {
-          "id": "fixing-motion-performance/never-patterns/03",
-          "rule": "do not drive animation from scrollTop, scrollY, or scroll events",
-          "status": "uc",
-          "targets": [
-            "UC-42"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/never-patterns/04",
-          "rule": "no requestAnimationFrame loops without a stop condition",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/never-patterns/05",
-          "rule": "do not mix multiple animation systems that each measure or mutate layout",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#4-routing-boundaries"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/choose-the-mechanism/01",
-          "rule": "default to transform and opacity for motion",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#property-tiers",
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/choose-the-mechanism/02",
-          "rule": "use JS-driven animation only when interaction requires it",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-animations-beat-js-under-load"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/choose-the-mechanism/03",
-          "rule": "paint or layout animation is acceptable only on small, isolated surfaces",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ],
-          "partial": true,
-          "note": "The local rule asks for a stated performance reason for layout, filter or mask work, not a size limit."
-        },
-        {
-          "id": "fixing-motion-performance/choose-the-mechanism/04",
-          "rule": "one-shot effects are acceptable more often than continuous motion",
-          "status": "uc",
-          "targets": [
-            "UC-43"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/choose-the-mechanism/05",
-          "rule": "prefer downgrading technique over removing motion entirely",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/measurement/01",
-          "rule": "measure once, then animate via transform or opacity",
-          "status": "local",
-          "targets": [
-            "references/interface-defaults.md#motion-details-not-in-the-motion-rules",
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ],
-          "partial": true,
-          "note": "Measuring an inner element to animate a container and stale measured widths are covered; measure-once is not stated as a rule."
-        },
-        {
-          "id": "fixing-motion-performance/measurement/02",
-          "rule": "batch all DOM reads before writes",
-          "status": "uc",
-          "targets": [
-            "UC-31"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/measurement/03",
-          "rule": "do not read layout repeatedly during an animation",
-          "status": "uc",
-          "targets": [
-            "UC-31",
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/measurement/04",
-          "rule": "prefer FLIP-style transitions for layout-like effects",
-          "status": "uc",
-          "targets": [
-            "UC-44"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/measurement/05",
-          "rule": "prefer approaches that batch measurement and writes",
-          "status": "uc",
-          "targets": [
-            "UC-31"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/scroll/01",
-          "rule": "prefer Scroll or View Timelines for scroll-linked motion when available",
-          "status": "uc",
-          "targets": [
-            "UC-42"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/scroll/02",
-          "rule": "use IntersectionObserver for visibility and pausing",
-          "status": "uc",
-          "targets": [
-            "UC-42"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/scroll/03",
-          "rule": "do not poll scroll position for animation",
-          "status": "uc",
-          "targets": [
-            "UC-42"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/scroll/04",
-          "rule": "pause or stop animations when off-screen",
-          "status": "audit",
-          "targets": [
-            "audit.motion-properties",
-            "UC-43"
-          ],
-          "partial": true,
-          "note": "Measured for a loop whose element is outside the viewport when the page is read; a loop that scrolls out of view later is reviewed under UC-43."
-        },
-        {
-          "id": "fixing-motion-performance/scroll/05",
-          "rule": "scroll-linked motion must not trigger continuous layout or paint on large surfaces",
-          "status": "uc",
-          "targets": [
-            "UC-42"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/paint/01",
-          "rule": "paint-triggering animation is allowed only on small, isolated elements",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ],
-          "partial": true,
-          "note": "The local rule asks for a stated performance reason for paint-tier work, not a size limit."
-        },
-        {
-          "id": "fixing-motion-performance/paint/02",
-          "rule": "do not animate paint-heavy properties on large containers",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
-            "references/animation-opportunity-and-review.md#property-tiers"
-          ],
-          "partial": true,
-          "note": "The local rule asks for a stated performance reason for paint-tier work, not a size limit."
-        },
-        {
-          "id": "fixing-motion-performance/paint/03",
-          "rule": "do not animate CSS variables for transform, opacity, or position",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/paint/04",
-          "rule": "do not animate inherited CSS variables",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules",
-            "vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#css-variables-are-inheritable"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/paint/05",
-          "rule": "scope animated CSS variables locally and avoid inheritance",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules",
-            "vendor/good-css/upstream/PRACTICES.md#transition-a-custom-property-with-property"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/layers/01",
-          "rule": "compositor motion requires layer promotion, never assume it",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#will-change"
-          ],
-          "partial": true,
-          "note": "The local text says browsers promote an element that animates transform or opacity, and asks for an observed shift or a measured drop before a hint is added."
-        },
-        {
-          "id": "fixing-motion-performance/layers/02",
-          "rule": "use will-change temporarily and surgically",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#will-change"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/layers/03",
-          "rule": "avoid many or large promoted layers",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#will-change"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/layers/04",
-          "rule": "validate layer behavior with tooling when performance matters",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#measuring"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/blur-and-filters/01",
-          "rule": "keep blur animation small (<=8px)",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules"
-          ],
-          "partial": true,
-          "note": "The local limit is 2 to 5px to soften a crossfade and under 20px, not 8px."
-        },
-        {
-          "id": "fixing-motion-performance/blur-and-filters/02",
-          "rule": "use blur only for short, one-time effects",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#rules",
-            "references/interface-defaults.md#motion-details-not-in-the-motion-rules"
-          ],
-          "partial": true,
-          "note": "Blur is described only for crossfades and exits; one-time use is not stated as a rule."
-        },
-        {
-          "id": "fixing-motion-performance/blur-and-filters/03",
-          "rule": "never animate blur continuously",
-          "status": "audit",
-          "targets": [
-            "audit.motion-properties"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/blur-and-filters/04",
-          "rule": "never animate blur on large surfaces",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources",
-            "references/animation-opportunity-and-review.md#will-change"
-          ],
-          "partial": true,
-          "note": "Expensive blur that breaks the target budget fails, and a large blurred layer is kept small; no surface size is named."
-        },
-        {
-          "id": "fixing-motion-performance/blur-and-filters/05",
-          "rule": "prefer opacity and translate before blur",
-          "status": "local",
-          "targets": [
-            "references/ui-transition-rules.md#tr-10--motion-owns-and-releases-its-resources"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/view-transitions/01",
-          "rule": "use view transitions only for navigation-level changes",
-          "status": "local",
-          "targets": [
-            "references/capability-routing.md#runtime-animation-decision"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/view-transitions/02",
-          "rule": "avoid view transitions for interaction-heavy UI",
-          "status": "local",
-          "targets": [
-            "references/capability-routing.md#runtime-animation-decision"
-          ],
-          "partial": true,
-          "note": "View Transitions are routed to navigation continuity and rejected as a general animation engine; interaction-heavy UI is not named."
-        },
-        {
-          "id": "fixing-motion-performance/view-transitions/03",
-          "rule": "avoid view transitions when interruption or cancellation is required",
-          "status": "uc",
-          "targets": [
-            "UC-44"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/view-transitions/04",
-          "rule": "treat size changes as potentially layout-triggering",
-          "status": "uc",
-          "targets": [
-            "UC-44"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/tool-boundaries/01",
-          "rule": "do not migrate or rewrite animation libraries unless explicitly requested",
-          "status": "local",
-          "targets": [
-            "references/animation-opportunity-and-review.md#4-routing-boundaries",
-            "references/stages.md#stage-5-implementation"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/tool-boundaries/02",
-          "rule": "apply these rules within the existing animation system",
-          "status": "local",
-          "targets": [
-            "references/ui-craft-sources.md#precedence"
-          ]
-        },
-        {
-          "id": "fixing-motion-performance/tool-boundaries/03",
-          "rule": "never partially migrate APIs or mix styles within the same component",
-          "status": "uc",
-          "targets": [
-            "UC-44"
           ]
         }
       ]

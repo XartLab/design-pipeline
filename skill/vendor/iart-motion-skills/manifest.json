@@ -2,35 +2,30 @@
   "schema": "design-pipeline.iart-motion-skills-source.v1",
   "index": {
     "repository": "https://github.com/iart-ai/motion-skills",
-    "revision": "238dfc55aac123d4649be39adfe58c43193ca349",
+    "revision": "eaa73411fc299ef205c89ada88f0d74f018378d1",
     "license": "MIT",
-    "reviewedAt": "2026-11-04"
+    "reviewedAt": "2026-12-13"
   },
-  "excluded": [
-    {
-      "id": "generative-illustration-skills",
-      "reason": "reviewed revision has no LICENSE file"
-    }
-  ],
+  "excluded": [],
   "packs": [
     {
       "id": "motion-skills",
       "repository": "https://github.com/iart-ai/motion-skills",
-      "revision": "238dfc55aac123d4649be39adfe58c43193ca349",
-      "gitTree": "0a4f498f554dd88330eab1ecb5605b66704e13e0",
-      "committedAt": "2026-10-25T22:18:32+08:00",
+      "revision": "eaa73411fc299ef205c89ada88f0d74f018378d1",
+      "gitTree": "eaa4cacc74d5bd20fc0c8100afed8bbbb66db44b",
+      "committedAt": "2026-12-08T20:18:38-04:00",
       "license": "MIT",
       "family": "index",
       "activationDefault": "reference",
-      "skillCount": 0,
-      "fileCount": 9
+      "skillCount": 10,
+      "fileCount": 124
     },
     {
       "id": "web-animation-skills",
       "repository": "https://github.com/iart-ai/web-animation-skills",
-      "revision": "b6dba3eb759726845a44163ff0bad70dd9e7fbb6",
-      "gitTree": "b3716d4c1f9da41c60f17c8018f5f9ff41baf284",
-      "committedAt": "2026-06-22T21:24:23+08:00",
+      "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+      "gitTree": "eea97c98d6dffcba1c78d871fbd645a2491980ad",
+      "committedAt": "2026-12-08T12:08:48-04:00",
       "license": "MIT",
       "family": "web-motion",
       "activationDefault": "automatic",
@@ -40,9 +35,9 @@
     {
       "id": "webgl-animation-skills",
       "repository": "https://github.com/iart-ai/webgl-animation-skills",
-      "revision": "50697d659fbf70152f48f9f8aadf1efe78bbdde1",
-      "gitTree": "be55aec884d7c76562ddaf59ee368c48c70acd84",
-      "committedAt": "2026-06-22T21:24:25+08:00",
+      "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+      "gitTree": "99ec40db8c0ac5e90a77c82cdf048ff2f83c64de",
+      "committedAt": "2026-12-08T12:08:39-04:00",
       "license": "MIT",
       "family": "webgl",
       "activationDefault": "automatic",
@@ -52,9 +47,9 @@
     {
       "id": "motion-design-skills",
       "repository": "https://github.com/iart-ai/motion-design-skills",
-      "revision": "3c129f769d90a1328c209c386492333c9ac62312",
-      "gitTree": "82fc32426d562a5adddf503e2a58bdd8d11288a5",
-      "committedAt": "2026-06-22T21:24:16+08:00",
+      "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+      "gitTree": "a352c977f9efde4fb4e590894b44c483ad762620",
+      "committedAt": "2026-12-08T12:11:09-04:00",
       "license": "MIT",
       "family": "motion-design",
       "activationDefault": "automatic",
@@ -64,9 +59,9 @@
     {
       "id": "kinetic-typography-skills",
       "repository": "https://github.com/iart-ai/kinetic-typography-skills",
-      "revision": "fccc94bd325d824235ee9e715e65abde57b6513a",
-      "gitTree": "6fb27cc6ff3df15e127b9c69e01a1dd9f7dea159",
-      "committedAt": "2026-06-22T21:24:10+08:00",
+      "revision": "d87bc83a5f143e6277738d6745b238aae408751d",
+      "gitTree": "2f46242f4a9a526d36d87a930286f83515560459",
+      "committedAt": "2026-12-08T12:09:36-04:00",
       "license": "MIT",
       "family": "web-motion",
       "activationDefault": "automatic",
@@ -76,9 +71,9 @@
     {
       "id": "data-animation-skills",
       "repository": "https://github.com/iart-ai/data-animation-skills",
-      "revision": "8ce2709c3992490251e8a991535b1945f01c6865",
-      "gitTree": "c29a617cb7b2b152a16337b1c9f892fb713e5db5",
-      "committedAt": "2026-06-22T21:24:02+08:00",
+      "revision": "49b0d47ab08621292daaf61ef4074f8532b5535f",
+      "gitTree": "8986118ae16ab1a07989e2d99f74f0b8bdc1e165",
+      "committedAt": "2026-12-08T12:10:57-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -88,9 +83,9 @@
     {
       "id": "tiktok-video-skills",
       "repository": "https://github.com/iart-ai/tiktok-video-skills",
-      "revision": "2a775336b5a638cbf8a61dbd785f9a1b649be016",
-      "gitTree": "61aae28da0a8adaaff22ad0bef62f3c2c5de6e05",
-      "committedAt": "2026-06-22T21:24:22+08:00",
+      "revision": "51e1a78c4b9dd268fd2415e83a6db6d1892807e5",
+      "gitTree": "4d1cfdf07ea1cad5896724b87fac9323d2b8956b",
+      "committedAt": "2026-12-08T12:10:30-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -100,9 +95,9 @@
     {
       "id": "text-message-video-skills",
       "repository": "https://github.com/iart-ai/text-message-video-skills",
-      "revision": "3a800e1e9b9635fa196a07b0143c80f7e9648558",
-      "gitTree": "da64f7b71887bfe3c88ac36f95444dc331d9e800",
-      "committedAt": "2026-06-22T21:24:20+08:00",
+      "revision": "f19d6d8d0ed470e5e8a32764389f0784563fa319",
+      "gitTree": "b5b62be922275cc68bbe608ccc1f09a622461685",
+      "committedAt": "2026-12-08T12:09:06-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -112,9 +107,9 @@
     {
       "id": "youtube-video-skills",
       "repository": "https://github.com/iart-ai/youtube-video-skills",
-      "revision": "f3df381d65abe5078f5ed410bbc3ed72e7cb92bd",
-      "gitTree": "d20eeb9c6022206b94073b98cb7799ee90ea7918",
-      "committedAt": "2026-06-22T21:24:27+08:00",
+      "revision": "56115b5b31972e8cd63d9682ec90d7e06d991b86",
+      "gitTree": "4a458df1196d6898dbd2bc49d86e0f11014e0de8",
+      "committedAt": "2026-12-08T12:08:31-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -124,9 +119,9 @@
     {
       "id": "ecommerce-video-skills",
       "repository": "https://github.com/iart-ai/ecommerce-video-skills",
-      "revision": "2bd0dd19c9b2df5230f5d8f7453861b9681e49b4",
-      "gitTree": "4964058fd2886d1d3529ba5cb9b8123dadfa3cef",
-      "committedAt": "2026-06-22T21:24:04+08:00",
+      "revision": "18bdc66e5bceb440dfeb48a933de5bce1bb33312",
+      "gitTree": "10527f06e449ccc124cda42fa94222bb28fad0f0",
+      "committedAt": "2026-12-08T12:09:55-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -136,9 +131,9 @@
     {
       "id": "ad-video-skills",
       "repository": "https://github.com/iart-ai/ad-video-skills",
-      "revision": "0de0f2a1c1f42a98103fc0ec436509276428372c",
-      "gitTree": "553d0cb2bc1132ab389c46713ecb2fac3e8a5b90",
-      "committedAt": "2026-06-22T21:23:58+08:00",
+      "revision": "b4375b43d573c0a93257bcfbcdd907ce7d83be1d",
+      "gitTree": "0109732666196667d7f498cb8aeaccda7d59d5b9",
+      "committedAt": "2026-12-08T12:10:04-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -148,21 +143,21 @@
     {
       "id": "explainer-video-skills",
       "repository": "https://github.com/iart-ai/explainer-video-skills",
-      "revision": "3e2d411b725d9a72939cf8e5eb81579e751373e7",
-      "gitTree": "4bd354428641721d0dc5ad27d074895752323ec0",
-      "committedAt": "2026-06-22T21:24:06+08:00",
+      "revision": "9daaea4699611882d85b250ac75a9ae28ffc399e",
+      "gitTree": "690a330c0e767fe68d287d2b142a8a6d09385206",
+      "committedAt": "2026-12-08T12:11:18-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
-      "skillCount": 5,
-      "fileCount": 28
+      "skillCount": 6,
+      "fileCount": 29
     },
     {
       "id": "map-animation-skills",
       "repository": "https://github.com/iart-ai/map-animation-skills",
-      "revision": "390ca98bbcf2ea88a430a69c0dcbf423e43d075d",
-      "gitTree": "4f6d546945e8c53be9a0904ab35270994a299b3c",
-      "committedAt": "2026-06-22T21:24:14+08:00",
+      "revision": "b612231d0c3b084dca47cc244c6802728d68d4c1",
+      "gitTree": "dc6a1447fb57ec059c3b24af89fab83cb37c19bd",
+      "committedAt": "2026-12-08T12:09:15-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
@@ -172,9 +167,9 @@
     {
       "id": "freelance-motion-skills",
       "repository": "https://github.com/iart-ai/freelance-motion-skills",
-      "revision": "d85c2b484693d0387333c778d9c95230fa1856ce",
-      "gitTree": "ca87cc8f6a7d8db8d29b2bbd9d315f674b9da6c7",
-      "committedAt": "2026-06-22T21:24:08+08:00",
+      "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+      "gitTree": "d090115673b1498b48190d0063b0a8de7a9809df",
+      "committedAt": "2026-12-08T12:09:46-04:00",
       "license": "MIT",
       "family": "ops",
       "activationDefault": "explicit",
@@ -184,21 +179,33 @@
     {
       "id": "manim-skills",
       "repository": "https://github.com/iart-ai/manim-skills",
-      "revision": "a15833c44de5108a3ee68f178a1fca126aa7c6d8",
-      "gitTree": "91c6408abe2eff68733d3ec365e32a72f83f5317",
-      "committedAt": "2026-06-22T21:24:12+08:00",
+      "revision": "94205f2533c999da05ea5061ca1eb14ad7e89179",
+      "gitTree": "e154575b9b5ac423cdaf446db975af5928192d9e",
+      "committedAt": "2026-12-08T12:09:25-04:00",
       "license": "MIT",
       "family": "motion-graphics",
       "activationDefault": "explicit",
       "skillCount": 1,
       "fileCount": 15
+    },
+    {
+      "id": "generative-illustration-skills",
+      "repository": "https://github.com/iart-ai/generative-illustration-skills",
+      "revision": "0663e9c405ebb3d9f06bdfbe212ab977a096ddd5",
+      "gitTree": "969b2574275c4f8ac657e10b4ad162e769b4f544",
+      "committedAt": "2026-12-08T12:10:22-04:00",
+      "license": "MIT",
+      "family": "motion-graphics",
+      "activationDefault": "explicit",
+      "skillCount": 1,
+      "fileCount": 10
     }
   ],
   "snapshot": {
     "root": "upstream",
-    "fileCount": 342,
-    "byteCount": 69878141,
-    "treeSha256": "2e4158ca0e38077098956c16eece1f3ea180f6f528b35b1a7d3cef83bf58904f",
+    "fileCount": 468,
+    "byteCount": 71459987,
+    "treeSha256": "23c6fd9b0c06f21803d5a6443b8146b4f343cbfbf20b1f825f0d4f1547a58fb7",
     "executableFiles": [
       "ad-video-skills/scripts/contact-sheet.sh",
       "ad-video-skills/scripts/probe-mp4.sh",
@@ -227,6 +234,32 @@
       "motion-design-skills/scripts/contact-sheet.sh",
       "motion-design-skills/scripts/probe-mp4.sh",
       "motion-design-skills/scripts/seek-shot.sh",
+      "motion-skills/packages/iart-local/bin/iart-image",
+      "motion-skills/packages/iart-local/bin/iart-render",
+      "motion-skills/packages/iart-local/bin/iart-save",
+      "motion-skills/packages/iart-local/bin/iart-tts",
+      "motion-skills/packages/iart-local/bin/iart.mjs",
+      "motion-skills/skills/animated-infographic/scripts/contact-sheet.sh",
+      "motion-skills/skills/animated-infographic/scripts/probe-mp4.sh",
+      "motion-skills/skills/animated-infographic/scripts/seek-shot.sh",
+      "motion-skills/skills/animation-principles/scripts/contact-sheet.sh",
+      "motion-skills/skills/animation-principles/scripts/probe-mp4.sh",
+      "motion-skills/skills/animation-principles/scripts/seek-shot.sh",
+      "motion-skills/skills/chart-animation/scripts/contact-sheet.sh",
+      "motion-skills/skills/chart-animation/scripts/probe-mp4.sh",
+      "motion-skills/skills/chart-animation/scripts/seek-shot.sh",
+      "motion-skills/skills/explainer-video/scripts/contact-sheet.sh",
+      "motion-skills/skills/explainer-video/scripts/probe-mp4.sh",
+      "motion-skills/skills/explainer-video/scripts/seek-shot.sh",
+      "motion-skills/skills/motion-art-direction/scripts/contact-sheet.sh",
+      "motion-skills/skills/motion-art-direction/scripts/probe-mp4.sh",
+      "motion-skills/skills/motion-art-direction/scripts/seek-shot.sh",
+      "motion-skills/skills/remotion-video/scripts/contact-sheet.sh",
+      "motion-skills/skills/remotion-video/scripts/probe-mp4.sh",
+      "motion-skills/skills/remotion-video/scripts/seek-shot.sh",
+      "motion-skills/skills/repo-launch-video/scripts/contact-sheet.sh",
+      "motion-skills/skills/repo-launch-video/scripts/probe-mp4.sh",
+      "motion-skills/skills/repo-launch-video/scripts/seek-shot.sh",
       "motion-skills/tools/verify/contact-sheet.sh",
       "motion-skills/tools/verify/probe-mp4.sh",
       "motion-skills/tools/verify/seek-shot.sh",
@@ -268,8 +301,8 @@
       {
         "path": "ad-video-skills/README.md",
         "mode": "100644",
-        "oid": "7053881d56db4d97d71ca4938871c3e2806862c9",
-        "size": 4625
+        "oid": "0104830b55ae563bbdbd8e8b11886b786f19e755",
+        "size": 5860
       },
       {
         "path": "ad-video-skills/scripts/contact-sheet.sh",
@@ -316,8 +349,8 @@
       {
         "path": "ad-video-skills/skills/ad-creative-video/references/batch-ad-pipeline.md",
         "mode": "100644",
-        "oid": "147bcb498145f51e44b1d8ba8131acb947394f51",
-        "size": 12659
+        "oid": "f413986a54ca8d8a60242eb71d22fd9b182a783b",
+        "size": 12128
       },
       {
         "path": "ad-video-skills/skills/ad-creative-video/references/platform-specs.md",
@@ -340,8 +373,8 @@
       {
         "path": "ad-video-skills/skills/launch-video/references/launch-structure.md",
         "mode": "100644",
-        "oid": "3791fb1f047640913ae653c3efb3d91565765c28",
-        "size": 6052
+        "oid": "7e2fe2a4dcbf6aa3874f9502aae104e7a9c9362a",
+        "size": 5835
       },
       {
         "path": "ad-video-skills/skills/launch-video/SKILL.md",
@@ -364,8 +397,8 @@
       {
         "path": "ad-video-skills/skills/testimonial-video/references/quote-card.md",
         "mode": "100644",
-        "oid": "6bb5dd591178be05fd139d1ecca642e60ccc106e",
-        "size": 10218
+        "oid": "48d8a93d9bf2156565548437835b1021691379c1",
+        "size": 9714
       },
       {
         "path": "ad-video-skills/skills/testimonial-video/SKILL.md",
@@ -394,8 +427,8 @@
       {
         "path": "data-animation-skills/README.md",
         "mode": "100644",
-        "oid": "596da74e0f758985ac9a4cbc0431246dcd72d214",
-        "size": 4762
+        "oid": "824b2e9f96b7dfd6e802c72227ec83eefe9ea4a2",
+        "size": 6015
       },
       {
         "path": "data-animation-skills/scripts/contact-sheet.sh",
@@ -442,8 +475,8 @@
       {
         "path": "data-animation-skills/skills/animated-infographic/references/sequenced-infographic.md",
         "mode": "100644",
-        "oid": "784d4d3c1ef637f99b18d6f0f14ed4702b4e8af4",
-        "size": 12770
+        "oid": "a2cf85fe24622cac3bea81c392f3defa291c1350",
+        "size": 12242
       },
       {
         "path": "data-animation-skills/skills/animated-infographic/SKILL.md",
@@ -460,20 +493,20 @@
       {
         "path": "data-animation-skills/skills/chart-animation/references/bar-chart-race.md",
         "mode": "100644",
-        "oid": "066bafbe7ac58e4cb33d3c554d6b102e3acdcd3a",
-        "size": 7733
+        "oid": "6f52295dfb895915b9da86bcedd2a722571cf572",
+        "size": 7933
       },
       {
         "path": "data-animation-skills/skills/chart-animation/references/data-pipeline.md",
         "mode": "100644",
-        "oid": "d499e50d313215292239bd5c87ffe9a23a19e6e0",
-        "size": 7528
+        "oid": "48ca4597c623f5bf6ec19bf3fdf389821e87035b",
+        "size": 7117
       },
       {
         "path": "data-animation-skills/skills/chart-animation/SKILL.md",
         "mode": "100644",
-        "oid": "e48c85e2c660740abe1e1fe6d41b77534da41875",
-        "size": 10526
+        "oid": "bd282fb901e5e79ffb30925b966ab055e2caec2f",
+        "size": 13934
       },
       {
         "path": "data-animation-skills/skills/presentation-video/README.md",
@@ -490,8 +523,8 @@
       {
         "path": "data-animation-skills/skills/presentation-video/references/slide-components.md",
         "mode": "100644",
-        "oid": "c6431b7258ef7b001c3d266e4b97daccfd02b41c",
-        "size": 7081
+        "oid": "6205deae45c9abf7691621b74a0144f1f9758484",
+        "size": 6522
       },
       {
         "path": "data-animation-skills/skills/presentation-video/SKILL.md",
@@ -520,8 +553,8 @@
       {
         "path": "ecommerce-video-skills/README.md",
         "mode": "100644",
-        "oid": "dc13efb30d07023cdcca65a0817eec7d0a018306",
-        "size": 4800
+        "oid": "0d114044fc116910ee3f36717fea52f3e9f9f791",
+        "size": 6070
       },
       {
         "path": "ecommerce-video-skills/scripts/contact-sheet.sh",
@@ -580,8 +613,8 @@
       {
         "path": "ecommerce-video-skills/skills/photo-slideshow/references/templating-folder.md",
         "mode": "100644",
-        "oid": "e18b4823d10592a5a4b1183333b9262dcb9c8119",
-        "size": 6944
+        "oid": "604209d44a5a5e3ee3815c1d865268ec3bda27e6",
+        "size": 6407
       },
       {
         "path": "ecommerce-video-skills/skills/photo-slideshow/references/timing-and-audio.md",
@@ -610,8 +643,8 @@
       {
         "path": "ecommerce-video-skills/skills/product-demo-video/references/screenshot-demo.md",
         "mode": "100644",
-        "oid": "31efbd45735af37f55da5cf585d371657ef366d0",
-        "size": 9801
+        "oid": "39a07aeddac8e48051483bf819ae1532dae6de78",
+        "size": 9233
       },
       {
         "path": "ecommerce-video-skills/skills/product-demo-video/SKILL.md",
@@ -628,8 +661,8 @@
       {
         "path": "ecommerce-video-skills/skills/promo-video/references/promo-components.md",
         "mode": "100644",
-        "oid": "38e4779b56e0c1e5bd472eaa486c508030fe5d81",
-        "size": 10035
+        "oid": "7ec7cf9bd28e9cf66e1e29b6a038e7cd10236874",
+        "size": 9500
       },
       {
         "path": "ecommerce-video-skills/skills/promo-video/SKILL.md",
@@ -646,8 +679,8 @@
       {
         "path": "explainer-video-skills/.claude-plugin/plugin.json",
         "mode": "100644",
-        "oid": "ac0c1ee4f0b8fd7a024187cbbc22ac26d331568e",
-        "size": 626
+        "oid": "16e9e9af36cfbdddb9fd0c0e5247265407e5b5cb",
+        "size": 651
       },
       {
         "path": "explainer-video-skills/LICENSE",
@@ -658,8 +691,8 @@
       {
         "path": "explainer-video-skills/README.md",
         "mode": "100644",
-        "oid": "cfb5640c8f9c7acc74d91f55a2878a33dda1d1c0",
-        "size": 5039
+        "oid": "30be97d0d7ae3857fdc08f7531f56c12be9e5959",
+        "size": 6784
       },
       {
         "path": "explainer-video-skills/scripts/contact-sheet.sh",
@@ -706,8 +739,8 @@
       {
         "path": "explainer-video-skills/skills/diagram-animation/references/diagram-and-chart-recipes.md",
         "mode": "100644",
-        "oid": "ed232bb48434e1f32ee608270b2483f805f04ed0",
-        "size": 9273
+        "oid": "fc0d2cc5990b6493a73a655b11ec56471bac8c23",
+        "size": 9044
       },
       {
         "path": "explainer-video-skills/skills/diagram-animation/SKILL.md",
@@ -724,14 +757,14 @@
       {
         "path": "explainer-video-skills/skills/explainer-video/references/script-to-screen-workflow.md",
         "mode": "100644",
-        "oid": "c7f02d3aae9749f60a0a86615e0e273d659a28ff",
-        "size": 6710
+        "oid": "e40103ef0197a1bab583bd16185891bae60c8b85",
+        "size": 6534
       },
       {
         "path": "explainer-video-skills/skills/explainer-video/SKILL.md",
         "mode": "100644",
-        "oid": "5855ace8f27c74e4d55201bc764552767e7fea6b",
-        "size": 10013
+        "oid": "aa8e69cbccf25bb52673aec88100359ba8cbf709",
+        "size": 13984
       },
       {
         "path": "explainer-video-skills/skills/isometric-animation/README.md",
@@ -742,14 +775,20 @@
       {
         "path": "explainer-video-skills/skills/isometric-animation/references/isometric-recipes.md",
         "mode": "100644",
-        "oid": "2ab2a9eb143bc6e4cbbb34bcfe6ae323f8a14a62",
-        "size": 10320
+        "oid": "fbd0332a9a26132d85982415b74eafa2a4bf1dfe",
+        "size": 10089
       },
       {
         "path": "explainer-video-skills/skills/isometric-animation/SKILL.md",
         "mode": "100644",
         "oid": "000c63e1c154b55667c873a986294235678fe2ff",
         "size": 11180
+      },
+      {
+        "path": "explainer-video-skills/skills/repo-launch-video/SKILL.md",
+        "mode": "100644",
+        "oid": "ad61d7c3831fe3fe1d1ef20c20cb1183495f9012",
+        "size": 7457
       },
       {
         "path": "explainer-video-skills/skills/whiteboard-animation/README.md",
@@ -766,8 +805,8 @@
       {
         "path": "explainer-video-skills/skills/whiteboard-animation/references/whiteboard-pipeline.md",
         "mode": "100644",
-        "oid": "69b8bbb257144b2f97194e8c5a5362e37dc63887",
-        "size": 5920
+        "oid": "1d14ecc5dea1cfde01203b4c00b1ef7da3455b78",
+        "size": 5688
       },
       {
         "path": "explainer-video-skills/skills/whiteboard-animation/SKILL.md",
@@ -784,8 +823,8 @@
       {
         "path": "explainer-video-skills/skills/wrapped-video/references/batch-pipeline.md",
         "mode": "100644",
-        "oid": "5fb5a0a1f168a56f72f5e9220fd155b6d4f8d8a1",
-        "size": 5462
+        "oid": "682a45527a43e3fe9076ba0f06d053e6003d23ae",
+        "size": 4903
       },
       {
         "path": "explainer-video-skills/skills/wrapped-video/references/remotion-recipes.md",
@@ -826,8 +865,8 @@
       {
         "path": "freelance-motion-skills/README.md",
         "mode": "100644",
-        "oid": "fda8fbb5c25c73dee0cf065d65b8acb847d85971",
-        "size": 5448
+        "oid": "9e4d9a2e9d6c6c04dc6c33de172da17525133a95",
+        "size": 6716
       },
       {
         "path": "freelance-motion-skills/scripts/contact-sheet.sh",
@@ -874,8 +913,8 @@
       {
         "path": "freelance-motion-skills/skills/brand-motion-guidelines/references/dos-and-donts.md",
         "mode": "100644",
-        "oid": "3bfa12fca1cb7787fa2d7910e9f09a98aae304d5",
-        "size": 3268
+        "oid": "9652787e254f0baa714e98c2ca4c4c42e386d342",
+        "size": 3032
       },
       {
         "path": "freelance-motion-skills/skills/brand-motion-guidelines/references/full-template.md",
@@ -910,8 +949,8 @@
       {
         "path": "freelance-motion-skills/skills/client-revisions/references/feedback-translator.md",
         "mode": "100644",
-        "oid": "d457d3976ae4fd4291b7b2db0c3720d015a8d068",
-        "size": 2739
+        "oid": "5f3ead3c91aaf7f51e98632230bc863dd582c05e",
+        "size": 2510
       },
       {
         "path": "freelance-motion-skills/skills/client-revisions/references/sow-clauses.md",
@@ -946,8 +985,8 @@
       {
         "path": "freelance-motion-skills/skills/creative-brief/references/worked-example.md",
         "mode": "100644",
-        "oid": "a2420d8f7b3d4400868e9e7459290f531d91a1be",
-        "size": 3737
+        "oid": "7da58bb28c72bb044324ec6a68e9c078daf92e67",
+        "size": 3510
       },
       {
         "path": "freelance-motion-skills/skills/creative-brief/SKILL.md",
@@ -970,8 +1009,8 @@
       {
         "path": "freelance-motion-skills/skills/motion-pricing/references/rate-card.md",
         "mode": "100644",
-        "oid": "36a121ce3052fba45530e7087b390402911ceb4a",
-        "size": 2989
+        "oid": "61d38a9f53cb1f2bf7ad722645192ca112db5429",
+        "size": 2762
       },
       {
         "path": "freelance-motion-skills/skills/motion-pricing/references/worked-example.md",
@@ -1000,8 +1039,8 @@
       {
         "path": "freelance-motion-skills/skills/video-delivery-specs/references/qc-checklist.md",
         "mode": "100644",
-        "oid": "075b0b4677918eddd712d9bfbc8cb1f65424b415",
-        "size": 3642
+        "oid": "4cdb336068f769c1fb0cb461049c795ae0aaaa7f",
+        "size": 3409
       },
       {
         "path": "freelance-motion-skills/skills/video-delivery-specs/references/repurposing-matrix.md",
@@ -1020,6 +1059,66 @@
         "mode": "100644",
         "oid": "9db28aa41559590c91fcb031a3882f1bc5581614",
         "size": 11799
+      },
+      {
+        "path": "generative-illustration-skills/.claude-plugin/marketplace.json",
+        "mode": "100644",
+        "oid": "fbd3cd6e05fddd8e09a0f5c6c5752a9a3f37ec52",
+        "size": 416
+      },
+      {
+        "path": "generative-illustration-skills/.claude-plugin/plugin.json",
+        "mode": "100644",
+        "oid": "13632c87b0200f3bf0da577ee4dc55acf244fd39",
+        "size": 612
+      },
+      {
+        "path": "generative-illustration-skills/.gitignore",
+        "mode": "100644",
+        "oid": "aafcb345668bd80cbb256b066898d4df8988da0e",
+        "size": 30
+      },
+      {
+        "path": "generative-illustration-skills/LICENSE",
+        "mode": "100644",
+        "oid": "a61b911146037f2ef312f67e9b45de6c99b7f870",
+        "size": 1064
+      },
+      {
+        "path": "generative-illustration-skills/README.md",
+        "mode": "100644",
+        "oid": "1cdf87475158e8d672310875a41cceff26351b85",
+        "size": 5655
+      },
+      {
+        "path": "generative-illustration-skills/showcase.gif",
+        "mode": "100644",
+        "oid": "6155c13d022cea69b87582a255d16ae562b0ce86",
+        "size": 2997543
+      },
+      {
+        "path": "generative-illustration-skills/skills/generative-illustration/references/asset-pipeline.md",
+        "mode": "100644",
+        "oid": "177b0b7a333ce88a80f9674d1aababd5d941e39b",
+        "size": 3325
+      },
+      {
+        "path": "generative-illustration-skills/skills/generative-illustration/references/craft.md",
+        "mode": "100644",
+        "oid": "39ec28096654d1e750a1a6c15be7edaf8c365493",
+        "size": 2616
+      },
+      {
+        "path": "generative-illustration-skills/skills/generative-illustration/references/render-harness.md",
+        "mode": "100644",
+        "oid": "1008732aa56f6eedf80a76e0cd761422fd7babcb",
+        "size": 3414
+      },
+      {
+        "path": "generative-illustration-skills/skills/generative-illustration/SKILL.md",
+        "mode": "100644",
+        "oid": "18fb8f11b4100e2c07f04b745d9de466d5d1f1e4",
+        "size": 9416
       },
       {
         "path": "kinetic-typography-skills/.claude-plugin/marketplace.json",
@@ -1042,8 +1141,8 @@
       {
         "path": "kinetic-typography-skills/README.md",
         "mode": "100644",
-        "oid": "3c4a8f2cf098800451ce9fc26fe4bdc7ee03d71c",
-        "size": 4431
+        "oid": "29ba41fabbfd2631c9dfb22d3231e94f12db6c14",
+        "size": 5731
       },
       {
         "path": "kinetic-typography-skills/scripts/contact-sheet.sh",
@@ -1090,8 +1189,8 @@
       {
         "path": "kinetic-typography-skills/skills/kinetic-typography/references/reveal-recipes.md",
         "mode": "100644",
-        "oid": "b7368c831358bda6cfbe0a7a843b51318a09232b",
-        "size": 7224
+        "oid": "43325d5db8668aadb3ee10925f0049e694f4c4d9",
+        "size": 6991
       },
       {
         "path": "kinetic-typography-skills/skills/kinetic-typography/SKILL.md",
@@ -1120,8 +1219,8 @@
       {
         "path": "manim-skills/README.md",
         "mode": "100644",
-        "oid": "5e7223d666d238065b08a0a2b17e0318e33e56a6",
-        "size": 4511
+        "oid": "be1f70f87685c1a1dc6bf7d93777ba8648ee5dd6",
+        "size": 5758
       },
       {
         "path": "manim-skills/scripts/contact-sheet.sh",
@@ -1168,8 +1267,8 @@
       {
         "path": "manim-skills/skills/manim/references/3d-and-camera.md",
         "mode": "100644",
-        "oid": "e3cbb85cf4adbfbcb3790086a646abd779a5c415",
-        "size": 2885
+        "oid": "000d38f236af1c19b0c7fadd896a3ea74dc679cd",
+        "size": 2678
       },
       {
         "path": "manim-skills/skills/manim/references/graphs-and-updaters.md",
@@ -1210,8 +1309,8 @@
       {
         "path": "map-animation-skills/README.md",
         "mode": "100644",
-        "oid": "b5a98bab29a27e1a3293d0d5ae924a87cafe60d9",
-        "size": 4614
+        "oid": "2076df291560e2784be1e5ef24bbcd45b1adfe21",
+        "size": 5883
       },
       {
         "path": "map-animation-skills/scripts/contact-sheet.sh",
@@ -1264,8 +1363,8 @@
       {
         "path": "map-animation-skills/skills/map-animation/references/vector-maps.md",
         "mode": "100644",
-        "oid": "1017105cfa94fdd6ce8e56b5dd6559fba469e2ed",
-        "size": 10060
+        "oid": "838295a8a7975b2eee849146af997303a8cddf35",
+        "size": 9832
       },
       {
         "path": "map-animation-skills/skills/map-animation/SKILL.md",
@@ -1294,8 +1393,8 @@
       {
         "path": "motion-design-skills/README.md",
         "mode": "100644",
-        "oid": "3920e74ec59ff36d5ce9ba64f71c8915b3e1b8f9",
-        "size": 5499
+        "oid": "006b7f64881cf78c0a224424a06a8f9047c678cb",
+        "size": 6761
       },
       {
         "path": "motion-design-skills/scripts/contact-sheet.sh",
@@ -1366,8 +1465,8 @@
       {
         "path": "motion-design-skills/skills/after-effects/references/project-hygiene.md",
         "mode": "100644",
-        "oid": "dcc39c7cdf90dfe937abab70080144783c83b066",
-        "size": 10849
+        "oid": "07c1d4af649c583b276b698876d67b169b7f83e1",
+        "size": 10626
       },
       {
         "path": "motion-design-skills/skills/after-effects/scripts/apply-effect-to-layers.jsx",
@@ -1414,8 +1513,8 @@
       {
         "path": "motion-design-skills/skills/animation-principles/references/twelve-principles.md",
         "mode": "100644",
-        "oid": "86a539cbddac5d851de3f1ac12f4927475f5c327",
-        "size": 4534
+        "oid": "164824364d8bb3f763fea0faabfb7acd0d844f54",
+        "size": 4304
       },
       {
         "path": "motion-design-skills/skills/animation-principles/SKILL.md",
@@ -1432,8 +1531,8 @@
       {
         "path": "motion-design-skills/skills/beat-sync-editing/references/editing-techniques.md",
         "mode": "100644",
-        "oid": "cc1ad12eb375f93a0359d57786df50d3a35bf635",
-        "size": 6451
+        "oid": "154517945d8629ca6f69547682c2893b36cba53f",
+        "size": 6224
       },
       {
         "path": "motion-design-skills/skills/beat-sync-editing/SKILL.md",
@@ -1456,8 +1555,8 @@
       {
         "path": "motion-design-skills/skills/color-motion/references/palettes-and-interpolation.md",
         "mode": "100644",
-        "oid": "8b2cee53284aeba14ef36de856187d2c91f65325",
-        "size": 6804
+        "oid": "e1eb0ea43bf8a622d052d9c21d91b33de7b4edf4",
+        "size": 6582
       },
       {
         "path": "motion-design-skills/skills/color-motion/SKILL.md",
@@ -1474,8 +1573,8 @@
       {
         "path": "motion-design-skills/skills/logo-animation/references/logo-patterns.md",
         "mode": "100644",
-        "oid": "49a4d3025ddfbd1c7413cb90c882319142da8e05",
-        "size": 8083
+        "oid": "a278908ce7410f75d94d4e1a092ddfaabfa7fe40",
+        "size": 7859
       },
       {
         "path": "motion-design-skills/skills/logo-animation/SKILL.md",
@@ -1492,8 +1591,8 @@
       {
         "path": "motion-design-skills/skills/motion-art-direction/references/direction-playbook.md",
         "mode": "100644",
-        "oid": "d01cbd5684c103cff62df6cc38a6530954372c58",
-        "size": 9116
+        "oid": "bd6bd03c525d672a8ba9b34c525cc6aba2e15b08",
+        "size": 8560
       },
       {
         "path": "motion-design-skills/skills/motion-art-direction/SKILL.md",
@@ -1510,8 +1609,8 @@
       {
         "path": "motion-design-skills/skills/motion-background/references/background-recipes.md",
         "mode": "100644",
-        "oid": "87ecd70108e7b0a2ee2ef58adaeffff6d9c0da52",
-        "size": 8886
+        "oid": "42e51c9e7e4f8757219ea938e056c05733e0b8c6",
+        "size": 8659
       },
       {
         "path": "motion-design-skills/skills/motion-background/SKILL.md",
@@ -1528,14 +1627,14 @@
       {
         "path": "motion-design-skills/skills/remotion-video/references/api-and-patterns.md",
         "mode": "100644",
-        "oid": "62419b1f187c2c20631ef7856e3911c9d1debdc7",
-        "size": 7312
+        "oid": "f203255a2758603b5a1800c5aacbed313c8c3dc9",
+        "size": 7088
       },
       {
         "path": "motion-design-skills/skills/remotion-video/SKILL.md",
         "mode": "100644",
-        "oid": "a88f52ad273a0f39d8f65a378e3742ca2a82c259",
-        "size": 9226
+        "oid": "1a333ee11fe8cf8149d9e1a5aed72faa9f57c962",
+        "size": 12702
       },
       {
         "path": "motion-design-skills/skills/shot-composition/README.md",
@@ -1546,8 +1645,8 @@
       {
         "path": "motion-design-skills/skills/shot-composition/references/camera-and-grids.md",
         "mode": "100644",
-        "oid": "c2a386520beead0cc933ea98392887aab5318355",
-        "size": 6264
+        "oid": "c737ecfb6e938fb3aa204d6c6edb8e47e9c605bc",
+        "size": 6038
       },
       {
         "path": "motion-design-skills/skills/shot-composition/SKILL.md",
@@ -1556,34 +1655,724 @@
         "size": 12995
       },
       {
+        "path": "motion-skills/.claude-plugin/marketplace.json",
+        "mode": "100644",
+        "oid": "cc330028a61d0f5f452ba476f5c4246ca5a591dc",
+        "size": 7073
+      },
+      {
+        "path": "motion-skills/.claude-plugin/plugin.json",
+        "mode": "100644",
+        "oid": "942d21aa5c7985007b9f58da269a8b08807153d2",
+        "size": 740
+      },
+      {
+        "path": "motion-skills/.github/workflows/sync-skills.yml",
+        "mode": "100644",
+        "oid": "473c9cfadae42bd4f1a66f4c6351d042b4e4de53",
+        "size": 1420
+      },
+      {
+        "path": "motion-skills/AGENTS.md",
+        "mode": "100644",
+        "oid": "89c449492966aa28e53a818b0707e6e040db7131",
+        "size": 1273
+      },
+      {
+        "path": "motion-skills/iart-showcase.gif",
+        "mode": "100644",
+        "oid": "5dd86185a314d46eb0dd8b9f443280e11ff7dda6",
+        "size": 1486631
+      },
+      {
         "path": "motion-skills/LICENSE",
         "mode": "100644",
         "oid": "a61b911146037f2ef312f67e9b45de6c99b7f870",
         "size": 1064
       },
       {
+        "path": "motion-skills/media/gallery/mg-kinetic.jpg",
+        "mode": "100644",
+        "oid": "c18118496fa104520b8f833a82cf2a32d0d37908",
+        "size": 39076
+      },
+      {
+        "path": "motion-skills/media/gallery/mg-population.jpg",
+        "mode": "100644",
+        "oid": "fb29abcf636c5600fa2f33fde2367b46d9ee469f",
+        "size": 24100
+      },
+      {
+        "path": "motion-skills/media/gallery/mg-showreel.jpg",
+        "mode": "100644",
+        "oid": "d927299940859640591958968cc308bdbd2c4752",
+        "size": 15908
+      },
+      {
+        "path": "motion-skills/media/gallery/sky-blue.jpg",
+        "mode": "100644",
+        "oid": "2e7c72ab745a652f76eaae1d1ff45e93ddc34313",
+        "size": 43885
+      },
+      {
+        "path": "motion-skills/media/gallery/tap-to-pay.jpg",
+        "mode": "100644",
+        "oid": "9b1ab3cf80790b60b8c267fbe0e68f1d2140590b",
+        "size": 29999
+      },
+      {
+        "path": "motion-skills/media/gallery/url-enter.jpg",
+        "mode": "100644",
+        "oid": "b6c28c318e316be22eeebf30c0f4e2cb05cb455a",
+        "size": 30186
+      },
+      {
+        "path": "motion-skills/packages/iart-local/.gitignore",
+        "mode": "100644",
+        "oid": "504afef81fbadc8c0a072e1ac93f1376bca7f4a9",
+        "size": 32
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-image",
+        "mode": "100755",
+        "oid": "71b7131a7dce93d14fca404de88a2e962371c181",
+        "size": 2661
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-image.cmd",
+        "mode": "100644",
+        "oid": "c721f8609d644ea1fb7b1cd5d876a83fbb743cc7",
+        "size": 116
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-render",
+        "mode": "100755",
+        "oid": "d6c2aae97c598cefbbb669fb1339fed173253f95",
+        "size": 3821
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-render.cmd",
+        "mode": "100644",
+        "oid": "e18626711a8523f81bce30edf58661b5dc6060bd",
+        "size": 118
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-save",
+        "mode": "100755",
+        "oid": "19ada31707ea7b87c9528f90ffee72364172ed61",
+        "size": 4644
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-save.cmd",
+        "mode": "100644",
+        "oid": "550e826e370b4167ef39de14df9a8a3863cf4d71",
+        "size": 114
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-tts",
+        "mode": "100755",
+        "oid": "ac92c1d1fe39aad0eb938491d514bd058d7ad4ed",
+        "size": 4886
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart-tts.cmd",
+        "mode": "100644",
+        "oid": "911e9b8004b51114dcbb2e6de7b5d10c4fe728fe",
+        "size": 112
+      },
+      {
+        "path": "motion-skills/packages/iart-local/bin/iart.mjs",
+        "mode": "100755",
+        "oid": "c0aa989ed59bcf67904c73bfe3f499cf849c534a",
+        "size": 22329
+      },
+      {
+        "path": "motion-skills/packages/iart-local/context/craft.md",
+        "mode": "100644",
+        "oid": "7ff8b77701801723927e6ccd302e4be1e835c3c3",
+        "size": 11917
+      },
+      {
+        "path": "motion-skills/packages/iart-local/context/references/gsap.tsx",
+        "mode": "100644",
+        "oid": "101d5b8f3cda39c7d2b91a2f2e2493374b51d950",
+        "size": 2349
+      },
+      {
+        "path": "motion-skills/packages/iart-local/context/references/match-cut.tsx",
+        "mode": "100644",
+        "oid": "37c81f068dac6bf723dcbef7390c35ff14536313",
+        "size": 5570
+      },
+      {
+        "path": "motion-skills/packages/iart-local/context/references/motion-catalog.md",
+        "mode": "100644",
+        "oid": "7ce7ef3e425d53de163897cca1a2c1a11121d87d",
+        "size": 6809
+      },
+      {
+        "path": "motion-skills/packages/iart-local/context/references/particles.tsx",
+        "mode": "100644",
+        "oid": "6e7a2295b104b3c3295552588e710a98623e2f29",
+        "size": 4033
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/agents.mjs",
+        "mode": "100644",
+        "oid": "c1bdd5d19fe82dd4319995bd7a5b98d047296ec4",
+        "size": 8645
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/check-frames.mjs",
+        "mode": "100644",
+        "oid": "5fe283e00920d38fc510976659b388e044319086",
+        "size": 1771
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/composition.mjs",
+        "mode": "100644",
+        "oid": "7468a858c4d35f4f21ec8d3fbb4d2e35b369d8e9",
+        "size": 658
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/live-player.jsx",
+        "mode": "100644",
+        "oid": "8af011f1494da71db920d3815cff4abfc963d9ec",
+        "size": 5204
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/live.mjs",
+        "mode": "100644",
+        "oid": "34fc4444d3c3557730647398780469c0b2cf6301",
+        "size": 7304
+      },
+      {
+        "path": "motion-skills/packages/iart-local/lib/remote.mjs",
+        "mode": "100644",
+        "oid": "393edbcddb1e692fc57bd3446817facb12d587f5",
+        "size": 1937
+      },
+      {
+        "path": "motion-skills/packages/iart-local/package.json",
+        "mode": "100644",
+        "oid": "7814ef9d70e3b2c34f74d53dcab6300b804c8477",
+        "size": 899
+      },
+      {
+        "path": "motion-skills/packages/iart-local/README.md",
+        "mode": "100644",
+        "oid": "77f2e04ea364e72984fe59df2cf76861868b4b42",
+        "size": 4835
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/gitignore",
+        "mode": "100644",
+        "oid": "23cb6efaba97786c8e8d4439894fd32252c26617",
+        "size": 64
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/package.json",
+        "mode": "100644",
+        "oid": "bd8e6949a523b41d5845c6fc20a38a0114108b52",
+        "size": 315
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/README.md",
+        "mode": "100644",
+        "oid": "ac1d89423ef2a576fdae6bcead4f21a56cc5c54c",
+        "size": 54
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/remotion.config.ts",
+        "mode": "100644",
+        "oid": "96406e38b8d3c9e8496ecf8fed70c3f9a4739511",
+        "size": 78
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/src/index.ts",
+        "mode": "100644",
+        "oid": "e20ec58da68a749048823a92b7221b6e2be99afe",
+        "size": 92
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/src/Main.tsx",
+        "mode": "100644",
+        "oid": "34afd65c45fa769f56d0c663a85d99bf0661544f",
+        "size": 174
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/src/motion.tsx",
+        "mode": "100644",
+        "oid": "a41c636044cc7cd964e580e8580ae5d342c38835",
+        "size": 4348
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/src/Root.tsx",
+        "mode": "100644",
+        "oid": "a871996d275556bdd63ad384c03618e6bf24d83c",
+        "size": 205
+      },
+      {
+        "path": "motion-skills/packages/iart-local/template/tsconfig.json",
+        "mode": "100644",
+        "oid": "356b8bf26ffea74ff8a38747613941d8d80f54db",
+        "size": 227
+      },
+      {
+        "path": "motion-skills/packages/iart-local/web/index.html",
+        "mode": "100644",
+        "oid": "0fec991201f2dded17a37b612fb7763711f1e2c8",
+        "size": 50872
+      },
+      {
+        "path": "motion-skills/packages/iart-local/web/live.html",
+        "mode": "100644",
+        "oid": "fdff8cbc7e5d016e08fb1a77336019ed8e6c98d8",
+        "size": 2570
+      },
+      {
         "path": "motion-skills/README.md",
         "mode": "100644",
-        "oid": "b90b4cd33849477623ef59f21fd34db6b2832b67",
-        "size": 5827
+        "oid": "ec664741a37b730ea3c2ab094acb286e50da4cd7",
+        "size": 15235
       },
       {
-        "path": "motion-skills/showcase.gif",
+        "path": "motion-skills/skills.sync.json",
         "mode": "100644",
-        "oid": "4b829fa8b28d9503c70c0815211be66b3b4a9efc",
-        "size": 3651648
+        "oid": "35a81cd0775c1d5b1cc560dcadb3b6cba20b79df",
+        "size": 1004
       },
       {
-        "path": "motion-skills/showcase.html",
+        "path": "motion-skills/skills/animated-infographic/README.md",
         "mode": "100644",
-        "oid": "3c373e4688aebd7bfcdd5ec310d07481c6b8da9d",
-        "size": 18777
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/references/sequenced-infographic.md",
+        "mode": "100644",
+        "oid": "a2cf85fe24622cac3bea81c392f3defa291c1350",
+        "size": 12242
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/animated-infographic/SKILL.md",
+        "mode": "100644",
+        "oid": "2668695d48331ddba3bc98e18bae6fcff27fa1ea",
+        "size": 10710
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/README.md",
+        "mode": "100644",
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/references/easing-curves.md",
+        "mode": "100644",
+        "oid": "84834be6ab67d861d48d4ed9a52b9e58c34ac59e",
+        "size": 5317
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/references/easing-graph-editor.md",
+        "mode": "100644",
+        "oid": "63eee854bdee2ff3562db17fe7a623c5faca7ca5",
+        "size": 9406
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/references/twelve-principles.md",
+        "mode": "100644",
+        "oid": "164824364d8bb3f763fea0faabfb7acd0d844f54",
+        "size": 4304
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/animation-principles/SKILL.md",
+        "mode": "100644",
+        "oid": "7234e0e4f64d4fbfb67eb56626b379c3a2eb584f",
+        "size": 8527
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/README.md",
+        "mode": "100644",
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/references/bar-chart-race.md",
+        "mode": "100644",
+        "oid": "6f52295dfb895915b9da86bcedd2a722571cf572",
+        "size": 7933
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/references/data-pipeline.md",
+        "mode": "100644",
+        "oid": "48ca4597c623f5bf6ec19bf3fdf389821e87035b",
+        "size": 7117
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/chart-animation/SKILL.md",
+        "mode": "100644",
+        "oid": "bd282fb901e5e79ffb30925b966ab055e2caec2f",
+        "size": 13934
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/README.md",
+        "mode": "100644",
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/references/script-to-screen-workflow.md",
+        "mode": "100644",
+        "oid": "e40103ef0197a1bab583bd16185891bae60c8b85",
+        "size": 6534
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/explainer-video/SKILL.md",
+        "mode": "100644",
+        "oid": "aa8e69cbccf25bb52673aec88100359ba8cbf709",
+        "size": 13984
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/references/character.md",
+        "mode": "100644",
+        "oid": "d3d08573f4ba49021079f39acd15ac191220451e",
+        "size": 2912
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/references/forms.md",
+        "mode": "100644",
+        "oid": "b69c39131f2fcaabfbc2340a33e4714e4447a76d",
+        "size": 1919
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/references/qc.md",
+        "mode": "100644",
+        "oid": "f894df567278a082bcdbfbd52cb78da87febbef1",
+        "size": 3946
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/references/storyboard.md",
+        "mode": "100644",
+        "oid": "60b93afe3f695217afd332aa949e0e2d83abe512",
+        "size": 4666
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/references/techniques.md",
+        "mode": "100644",
+        "oid": "a39422b5f0eaac0d2fba7e6adb994e8539c36926",
+        "size": 10243
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/scripts/asset-audit.mjs",
+        "mode": "100644",
+        "oid": "8d6a4748cb5fd0e51a12deedb885d5c445541b01",
+        "size": 3273
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/scripts/layout-check.mjs",
+        "mode": "100644",
+        "oid": "522ebacdf1023df0f9c8627ef143674d490ca4df",
+        "size": 3848
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/scripts/render.mjs",
+        "mode": "100644",
+        "oid": "7d9bdc4a48671bfffcb3ef987d82699c8af7c023",
+        "size": 9083
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/SKILL.md",
+        "mode": "100644",
+        "oid": "9310e10962b55e2987986283b3a5d7f60bf35ece",
+        "size": 11293
+      },
+      {
+        "path": "motion-skills/skills/javascript-animation/templates/starter.html",
+        "mode": "100644",
+        "oid": "8703adfc360e293581b2abba9c0a5921a581f142",
+        "size": 19510
+      },
+      {
+        "path": "motion-skills/skills/lower-thirds/references/delivery.md",
+        "mode": "100644",
+        "oid": "8057048c47177068402bcf3d3b898e2bc9b24756",
+        "size": 2614
+      },
+      {
+        "path": "motion-skills/skills/lower-thirds/scripts/render.mjs",
+        "mode": "100644",
+        "oid": "38c94f5649c5f283b097401fe18475aa7d98eaaa",
+        "size": 17229
+      },
+      {
+        "path": "motion-skills/skills/lower-thirds/SKILL.md",
+        "mode": "100644",
+        "oid": "4496f062375c94de1cac9970ed505aa13e6fc149",
+        "size": 6423
+      },
+      {
+        "path": "motion-skills/skills/lower-thirds/templates/lower-third.html",
+        "mode": "100644",
+        "oid": "541abc360e714c327e452123d04666c147da72e8",
+        "size": 9748
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/README.md",
+        "mode": "100644",
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/references/direction-playbook.md",
+        "mode": "100644",
+        "oid": "bd6bd03c525d672a8ba9b34c525cc6aba2e15b08",
+        "size": 8560
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/motion-art-direction/SKILL.md",
+        "mode": "100644",
+        "oid": "70c5f92e106c0a2180f958488a4de245005f1f7e",
+        "size": 7581
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/README.md",
+        "mode": "100644",
+        "oid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "size": 0
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/references/api-and-patterns.md",
+        "mode": "100644",
+        "oid": "f203255a2758603b5a1800c5aacbed313c8c3dc9",
+        "size": 7088
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/remotion-video/SKILL.md",
+        "mode": "100644",
+        "oid": "1a333ee11fe8cf8149d9e1a5aed72faa9f57c962",
+        "size": 12702
+      },
+      {
+        "path": "motion-skills/skills/repo-launch-video/scripts/contact-sheet.sh",
+        "mode": "100755",
+        "oid": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+        "size": 851
+      },
+      {
+        "path": "motion-skills/skills/repo-launch-video/scripts/probe-mp4.sh",
+        "mode": "100755",
+        "oid": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+        "size": 1514
+      },
+      {
+        "path": "motion-skills/skills/repo-launch-video/scripts/README.md",
+        "mode": "100644",
+        "oid": "3b0a78352725fab6bba6f4969abe4f29ef6f5487",
+        "size": 2028
+      },
+      {
+        "path": "motion-skills/skills/repo-launch-video/scripts/seek-shot.sh",
+        "mode": "100755",
+        "oid": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+        "size": 1095
+      },
+      {
+        "path": "motion-skills/skills/repo-launch-video/SKILL.md",
+        "mode": "100644",
+        "oid": "ad61d7c3831fe3fe1d1ef20c20cb1183495f9012",
+        "size": 7457
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/scripts/compare-timing.py",
+        "mode": "100644",
+        "oid": "dc65d4eb6626716841b33dddb8b5891018717a87",
+        "size": 3170
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/scripts/render.mjs",
+        "mode": "100644",
+        "oid": "86ad3336337e9414bfa18c738029009446e41c9b",
+        "size": 22640
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/scripts/timing.test.mjs",
+        "mode": "100644",
+        "oid": "bc607995a9d65ce37818d30fbd2c95ff9f9e85e0",
+        "size": 3580
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/scripts/transcribe.mjs",
+        "mode": "100644",
+        "oid": "07f3ef0623a57f40296a5f21aa9abf7decac86df",
+        "size": 11130
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/SKILL.md",
+        "mode": "100644",
+        "oid": "ef963b56a29c3af7c819ac8c9cc25e2a9546a150",
+        "size": 10648
+      },
+      {
+        "path": "motion-skills/skills/talking-head-b-roll/templates/b-roll.html",
+        "mode": "100644",
+        "oid": "192260b0c2b8936b79d401439ce8d1962c42c8cb",
+        "size": 12326
       },
       {
         "path": "motion-skills/tools/showcase-to-gif.mjs",
         "mode": "100644",
         "oid": "d9e3d686a2542b4ad2c45471fe93089e5b86d671",
         "size": 3005
+      },
+      {
+        "path": "motion-skills/tools/sync-skills.mjs",
+        "mode": "100644",
+        "oid": "68df5ee9003fa11ea874f9cef4b7d29bbffba355",
+        "size": 4539
       },
       {
         "path": "motion-skills/tools/verify/contact-sheet.sh",
@@ -1630,8 +2419,8 @@
       {
         "path": "text-message-video-skills/README.md",
         "mode": "100644",
-        "oid": "4dbb828276f728080cbb60d19d988055ce01cfcc",
-        "size": 4542
+        "oid": "dc3afbdc95417e9fa6f3777b5e6aead6f60afc3c",
+        "size": 5847
       },
       {
         "path": "text-message-video-skills/scripts/contact-sheet.sh",
@@ -1684,8 +2473,8 @@
       {
         "path": "text-message-video-skills/skills/text-message-animation/references/data-driven.md",
         "mode": "100644",
-        "oid": "6256a50b80fd0fabbb097e3326532ad77503c80e",
-        "size": 5447
+        "oid": "202f088a97331949b2beb7b47efb34ca046bfd6a",
+        "size": 5210
       },
       {
         "path": "text-message-video-skills/skills/text-message-animation/SKILL.md",
@@ -1714,8 +2503,8 @@
       {
         "path": "tiktok-video-skills/README.md",
         "mode": "100644",
-        "oid": "497e38b893d9a9235977d575d0125f39e1c4c3d9",
-        "size": 5005
+        "oid": "674192daaed76bb04a9fcf588d2fc84ba2d04c53",
+        "size": 6324
       },
       {
         "path": "tiktok-video-skills/scripts/contact-sheet.sh",
@@ -1762,8 +2551,8 @@
       {
         "path": "tiktok-video-skills/skills/caption-animation/references/word-timed-captions.md",
         "mode": "100644",
-        "oid": "3bb9ceb579340cac57a6bef766cc1b057652d75c",
-        "size": 10180
+        "oid": "b68ea5de028506efaa93833e309fd2d0df3388bb",
+        "size": 9629
       },
       {
         "path": "tiktok-video-skills/skills/caption-animation/SKILL.md",
@@ -1780,8 +2569,8 @@
       {
         "path": "tiktok-video-skills/skills/countdown-video/references/countdown-cookbook.md",
         "mode": "100644",
-        "oid": "f6c505fb00791adc7a3137871d13aa6806df1559",
-        "size": 7814
+        "oid": "c7b019e2840af1b22092be53e67d1324d5400528",
+        "size": 7283
       },
       {
         "path": "tiktok-video-skills/skills/countdown-video/references/digit-flip.md",
@@ -1804,14 +2593,14 @@
       {
         "path": "tiktok-video-skills/skills/lower-thirds/references/lower-third-component.md",
         "mode": "100644",
-        "oid": "a8f7b548c92a438cfc5d2d846b744f227654905f",
-        "size": 9994
+        "oid": "cd788b016de462577863f7ad25764896313a2c52",
+        "size": 9463
       },
       {
         "path": "tiktok-video-skills/skills/lower-thirds/SKILL.md",
         "mode": "100644",
-        "oid": "1ca8fbb1478de77124a227abbf7fac689846b46c",
-        "size": 9620
+        "oid": "da69cb1b1c195d438bc7e07ccfb8ba39dd99cbe5",
+        "size": 10107
       },
       {
         "path": "tiktok-video-skills/skills/short-form-video/README.md",
@@ -1822,8 +2611,8 @@
       {
         "path": "tiktok-video-skills/skills/short-form-video/references/retention-pacing.md",
         "mode": "100644",
-        "oid": "2a3ab7bd2ca6d0b77161434985555aee4ffedd72",
-        "size": 9910
+        "oid": "402dab59d21222d0894e184d756acc33f3769bb9",
+        "size": 9386
       },
       {
         "path": "tiktok-video-skills/skills/short-form-video/SKILL.md",
@@ -1852,8 +2641,8 @@
       {
         "path": "web-animation-skills/README.md",
         "mode": "100644",
-        "oid": "90bd1872c3406a6ba6a641c7ffc72715665f882a",
-        "size": 5568
+        "oid": "0f7725c4d929044ca05ca93b4b0747fae2e85c26",
+        "size": 6822
       },
       {
         "path": "web-animation-skills/scripts/contact-sheet.sh",
@@ -1900,8 +2689,8 @@
       {
         "path": "web-animation-skills/skills/60fps-animation/references/patterns-and-profiling.md",
         "mode": "100644",
-        "oid": "abf57e562fced069044813b4aa5add06ddb41047",
-        "size": 4806
+        "oid": "9bc6aed37ea179c3c4c06529ad77b11043703980",
+        "size": 4581
       },
       {
         "path": "web-animation-skills/skills/60fps-animation/SKILL.md",
@@ -1918,8 +2707,8 @@
       {
         "path": "web-animation-skills/skills/accessible-animation/references/patterns.md",
         "mode": "100644",
-        "oid": "287c164ec70293a6803d167da1be9bae32ee938d",
-        "size": 6846
+        "oid": "4e6b38d01d3abcdc553351242197c8031837538f",
+        "size": 6616
       },
       {
         "path": "web-animation-skills/skills/accessible-animation/SKILL.md",
@@ -1936,8 +2725,8 @@
       {
         "path": "web-animation-skills/skills/ascii-animation/references/rendering.md",
         "mode": "100644",
-        "oid": "8d5878788af5d6a0abf93812ed553a22883ab61a",
-        "size": 7681
+        "oid": "61d8220934959d40160701e8e05ae853d592000c",
+        "size": 7456
       },
       {
         "path": "web-animation-skills/skills/ascii-animation/scripts/img-to-ascii.mjs",
@@ -1960,8 +2749,8 @@
       {
         "path": "web-animation-skills/skills/glassmorphism/references/glass-recipes.md",
         "mode": "100644",
-        "oid": "f1ab2fc58e26416947f1a0f64cbfeba7a7d64f6d",
-        "size": 10388
+        "oid": "45e9c7eaa48ab326cd7f59f11eca2f35bdb24c6c",
+        "size": 10165
       },
       {
         "path": "web-animation-skills/skills/glassmorphism/SKILL.md",
@@ -1996,8 +2785,8 @@
       {
         "path": "web-animation-skills/skills/gsap-web/references/scrolltrigger-lenis.md",
         "mode": "100644",
-        "oid": "0a4989f7b14604eb0992520cdba8647dfb90a7d5",
-        "size": 10528
+        "oid": "ddd1ca46aa6e8d7bd4b3e98d8280d72928665881",
+        "size": 10310
       },
       {
         "path": "web-animation-skills/skills/gsap-web/SKILL.md",
@@ -2014,8 +2803,8 @@
       {
         "path": "web-animation-skills/skills/lottie-animation/references/integration-and-export.md",
         "mode": "100644",
-        "oid": "0443dea6c85750dac88117ff1572733ec34ff985",
-        "size": 9567
+        "oid": "081d4739286c37baaa7dc9fe183b5528e9c6ae78",
+        "size": 9341
       },
       {
         "path": "web-animation-skills/skills/lottie-animation/SKILL.md",
@@ -2038,8 +2827,8 @@
       {
         "path": "web-animation-skills/skills/micro-interaction/references/framer-motion-recipes.md",
         "mode": "100644",
-        "oid": "1053f18f5521f5c31c79e1fc10dcc80704908419",
-        "size": 5950
+        "oid": "eb53da39ff0ac7a0cea32f21554da4381b7f0bb1",
+        "size": 5723
       },
       {
         "path": "web-animation-skills/skills/micro-interaction/SKILL.md",
@@ -2056,8 +2845,8 @@
       {
         "path": "web-animation-skills/skills/page-transition-animation/references/full-examples.md",
         "mode": "100644",
-        "oid": "f36576f31a9d79b423c0af98c7fc1087871f2e53",
-        "size": 5366
+        "oid": "c3641164154b645dc019bca05f89e5d2461e142e",
+        "size": 5131
       },
       {
         "path": "web-animation-skills/skills/page-transition-animation/SKILL.md",
@@ -2074,8 +2863,8 @@
       {
         "path": "web-animation-skills/skills/svg-animation/references/svg-techniques.md",
         "mode": "100644",
-        "oid": "030f530ebaf4001a86e13ddb40487bf21b356dce",
-        "size": 9053
+        "oid": "b30ed9cead784836df3e346f43f4f9d26e18332c",
+        "size": 8830
       },
       {
         "path": "web-animation-skills/skills/svg-animation/SKILL.md",
@@ -2104,8 +2893,8 @@
       {
         "path": "webgl-animation-skills/README.md",
         "mode": "100644",
-        "oid": "b58867c8c1b7cb88b4d441ed2180646a9792cc97",
-        "size": 4730
+        "oid": "598bd65238686c50392933bff19b3c8ad73c1ab7",
+        "size": 6013
       },
       {
         "path": "webgl-animation-skills/scripts/contact-sheet.sh",
@@ -2152,8 +2941,8 @@
       {
         "path": "webgl-animation-skills/skills/particle-system/references/particle-recipes.md",
         "mode": "100644",
-        "oid": "15beccac7985b6b8f99b9e2f33e2fd3bd9472b24",
-        "size": 11097
+        "oid": "457c56edc75fa9acb48504d0a8c430f08032511e",
+        "size": 10870
       },
       {
         "path": "webgl-animation-skills/skills/particle-system/SKILL.md",
@@ -2170,8 +2959,8 @@
       {
         "path": "webgl-animation-skills/skills/shader-glsl/references/glsl-cookbook.md",
         "mode": "100644",
-        "oid": "7e7741b2ae390e1c425fa9a9db05d55eeb0d8b74",
-        "size": 8190
+        "oid": "15e8fcea79fbd6d67b7eda3c3f27536f9cb7e4ed",
+        "size": 7967
       },
       {
         "path": "webgl-animation-skills/skills/shader-glsl/SKILL.md",
@@ -2194,8 +2983,8 @@
       {
         "path": "webgl-animation-skills/skills/threejs-animation/references/resource-disposal.md",
         "mode": "100644",
-        "oid": "36803cc939aec9f9d341e713b4b01aa050a26d43",
-        "size": 13828
+        "oid": "7c2a3cc7b8decc7d867a60181c9b819a3533f84d",
+        "size": 13599
       },
       {
         "path": "webgl-animation-skills/skills/threejs-animation/SKILL.md",
@@ -2224,8 +3013,8 @@
       {
         "path": "youtube-video-skills/README.md",
         "mode": "100644",
-        "oid": "725cf2f385ce0e64b3d007843ffbf4df7960b771",
-        "size": 4527
+        "oid": "1027bb266d62f1f055b33d47ea3b75e567cd1c0d",
+        "size": 5789
       },
       {
         "path": "youtube-video-skills/scripts/contact-sheet.sh",
@@ -2272,8 +3061,8 @@
       {
         "path": "youtube-video-skills/skills/audiogram/references/waveform-render.md",
         "mode": "100644",
-        "oid": "d9f1b6fbce2fc1cce796b1434947235d3b566359",
-        "size": 9998
+        "oid": "eb6acd045c35ed1fb4b590c96b828bf630544c83",
+        "size": 9461
       },
       {
         "path": "youtube-video-skills/skills/audiogram/SKILL.md",
@@ -2290,8 +3079,8 @@
       {
         "path": "youtube-video-skills/skills/youtube-intro-outro/references/intro-outro.md",
         "mode": "100644",
-        "oid": "393a40741d1141f26150953b76dc3bd26b73527d",
-        "size": 11173
+        "oid": "0c54dade24478dabf09b7bb20b4a286cc5739d61",
+        "size": 10657
       },
       {
         "path": "youtube-video-skills/skills/youtube-intro-outro/SKILL.md",
@@ -2302,8 +3091,9 @@
     ]
   },
   "families": {
+    "index": 10,
     "motion-design": 9,
-    "motion-graphics": 23,
+    "motion-graphics": 25,
     "ops": 5,
     "web-motion": 10,
     "webgl": 3
@@ -2370,7 +3160,7 @@
       "name": "chart-animation",
       "pack": "data-animation-skills",
       "family": "motion-graphics",
-      "description": "This skill should be used when the user asks to \"make a bar chart race\", \"turn a CSV into a video\", \"build an animated data visualization\", \"create an animated statistics video\", \"animate a chart/graph\", \"make a number counter/ticker\", \"animate a ranking over time\", or \"batch-render one chart template across many datasets\". Covers data-driven keyframing, value interpolation, rank transitions, counters, pacing, annotation, and template×data batch output.",
+      "description": "This skill should be used when the user asks to \"make a bar chart race\", \"turn a CSV into a video\", \"make a motion graphic from these numbers/percentages/statistics\" (any short video whose subject is a set of figures), \"build an animated data visualization\", \"create an animated statistics video\", \"animate a chart/graph\", \"make a number counter/ticker\", \"animate a ranking over time\", or \"batch-render one chart template across many datasets\". Covers data-driven keyframing, value interpolation, rank transitions, counters, pacing, annotation, and template×data batch output.",
       "path": "upstream/data-animation-skills/skills/chart-animation/SKILL.md",
       "activation": "explicit",
       "stages": [
@@ -2454,7 +3244,7 @@
       "name": "explainer-video",
       "pack": "explainer-video-skills",
       "family": "motion-graphics",
-      "description": "This skill should be used when the user asks to \"make an explainer video\", \"turn this into a short explainer\", \"write a script and storyboard for a product video\", \"produce a how-it-works/onboarding video\", \"sync narration and captions\", or \"build a 30–90s animated explainer\". Covers script→storyboard→scene build→narration/caption sync→edit→polish.",
+      "description": "This skill should be used when the user asks to \"make an explainer video\", \"a 30-second explainer\" (any request for an N-second explainer is a video, even without the word), \"turn this into a short explainer\", \"write a script and storyboard for a product video\", \"produce a how-it-works/onboarding video\", \"sync narration and captions\", or \"build a 30–90s animated explainer\". Covers script→storyboard→scene build→narration/caption sync→edit→polish.",
       "path": "upstream/explainer-video-skills/skills/explainer-video/SKILL.md",
       "activation": "explicit",
       "stages": [
@@ -2470,6 +3260,20 @@
       "family": "motion-graphics",
       "description": "This skill should be used when the user asks to \"make an isometric animation\", \"build a 2.5D isometric scene\", \"create an isometric infographic\", \"animate an exploded diagram\", \"do an isometric city/stack build\", \"show stacked layers in iso\", \"extrude blocks with depth\", or \"add a gentle camera drift to an iso scene\". Covers CSS 3D transforms, SVG iso planes, and Three.js OrthographicCamera for true 3D iso — no build step.",
       "path": "upstream/explainer-video-skills/skills/isometric-animation/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "directions",
+        "implementation",
+        "qa"
+      ]
+    },
+    {
+      "id": "explainer-video-skills/repo-launch-video",
+      "name": "repo-launch-video",
+      "pack": "explainer-video-skills",
+      "family": "motion-graphics",
+      "description": "Make a short launch or release video for a software project from its own repository. Reads the README, package manifest, changelog and examples, collects only facts the repo states, then shows the real thing (its actual code, commands, output and API names) moving on one continuous stage instead of a deck of title slides, and renders a 15–30s MP4 plus a README GIF. Use when someone asks for a launch video, demo video, release video, promo or \"what this project does\" video for a repo, library, CLI, API or developer tool, or for a video of a new version or changelog.",
+      "path": "upstream/explainer-video-skills/skills/repo-launch-video/SKILL.md",
       "activation": "explicit",
       "stages": [
         "directions",
@@ -2567,6 +3371,20 @@
       "activation": "explicit",
       "stages": [
         "brief",
+        "qa"
+      ]
+    },
+    {
+      "id": "generative-illustration-skills/generative-illustration",
+      "name": "generative-illustration",
+      "pack": "generative-illustration-skills",
+      "family": "motion-graphics",
+      "description": "This skill should be used when the user asks to \"make an animated illustration\", \"animate an illustration\", \"make a generative motion piece\" / \"动态平面\", \"turn AI-generated art into something that moves\", \"make a poetic or ambient motion piece / motion poem\", \"make a visual metaphor\", or \"combine AI-generated visuals with code-driven motion\". Covers generating isolated illustration assets with AI, compositing them as sprites, frame-accurate deterministic rendering, and the craft of expressive, concept-driven motion. NOT for data charts (use chart-animation), pure text (use kinetic-typography), or 3D/particles (use webgl-animation).",
+      "path": "upstream/generative-illustration-skills/skills/generative-illustration/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "directions",
+        "implementation",
         "qa"
       ]
     },
@@ -2713,7 +3531,7 @@
       "name": "remotion-video",
       "pack": "motion-design-skills",
       "family": "motion-design",
-      "description": "This skill should be used when the user asks to \"make a video with Remotion\", \"create a programmatic/data-driven video in React\", \"render an MP4/GIF from code\", \"animate with useCurrentFrame/interpolate/spring\", \"sync video to audio/beats\", or \"render a templated video per record headlessly\". Covers building React compositions and rendering them via CLI or @remotion/renderer.",
+      "description": "This skill should be used when the user asks to \"make a video with Remotion\", \"create a programmatic/data-driven video in React\", \"render an MP4/GIF from code\", \"animate with useCurrentFrame/interpolate/spring\", \"sync video to audio/beats\", or \"render a templated video per record headlessly\", or asks for a motion graphics video, a showreel, or a logo or brand animation as a video file. Covers building React compositions and rendering them via CLI or @remotion/renderer.",
       "path": "upstream/motion-design-skills/skills/remotion-video/SKILL.md",
       "activation": "explicit",
       "stages": [
@@ -2733,6 +3551,126 @@
       "stages": [
         "directions",
         "qa"
+      ]
+    },
+    {
+      "id": "motion-skills/animated-infographic",
+      "name": "animated-infographic",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"make an animated infographic\", \"create an infographic video\", \"build an infographic animation\", \"animate an explainer infographic\", \"do a sequenced reveal of icons and stats\", \"animate icons with key numbers and connectors\", or \"lay out a designed infographic that animates in sequence\". Covers infographic layout & visual hierarchy, staggered element reveals, animating icons/pictograms, key-number counters, connectors/flow, and section pacing. For heavy charting (bar chart race, charts from a CSV) use the chart-animation skill instead.",
+      "path": "upstream/motion-skills/skills/animated-infographic/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/animation-principles",
+      "name": "animation-principles",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"make this animation feel natural\", \"fix motion that feels stiff/floaty/cheap\", \"my animation looks robotic\", \"choose an easing curve\", \"how do I use the Graph Editor\", \"add overshoot or bounce\", \"Easy Ease isn't enough\", \"make snappy motion\", \"pick a duration for this transition\", \"stagger a list animation\", \"sync animation to a beat\", or \"review motion for good timing\". It is the tech-agnostic foundation for deciding how something should move.",
+      "path": "upstream/motion-skills/skills/animation-principles/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/chart-animation",
+      "name": "chart-animation",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"make a bar chart race\", \"turn a CSV into a video\", \"make a motion graphic from these numbers/percentages/statistics\" (any short video whose subject is a set of figures), \"build an animated data visualization\", \"create an animated statistics video\", \"animate a chart/graph\", \"make a number counter/ticker\", \"animate a ranking over time\", or \"batch-render one chart template across many datasets\". Covers data-driven keyframing, value interpolation, rank transitions, counters, pacing, annotation, and template×data batch output.",
+      "path": "upstream/motion-skills/skills/chart-animation/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/explainer-video",
+      "name": "explainer-video",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"make an explainer video\", \"a 30-second explainer\" (any request for an N-second explainer is a video, even without the word), \"turn this into a short explainer\", \"write a script and storyboard for a product video\", \"produce a how-it-works/onboarding video\", \"sync narration and captions\", or \"build a 30–90s animated explainer\". Covers script→storyboard→scene build→narration/caption sync→edit→polish.",
+      "path": "upstream/motion-skills/skills/explainer-video/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/javascript-animation",
+      "name": "javascript-animation",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"draw every frame in JavaScript\", \"make an animation with no image assets\", \"animate this in code / on a canvas\", \"make a hand-drawn style animated video\", \"turn this into a short animated film\", \"make an animated explainer drawn in code\", \"make an animated story / picture book of my photos\", or \"make a zero-asset animation like the Opus 5.5 ones\". Produces a single self-contained HTML file whose frames are computed on an HTML canvas (seekable, deterministic), renders it to MP4, and self-checks the result. Pairs with the soundtrack skill for code-synthesized music. NOT for charts from data (use chart-animation) or 3D/WebGL (use threejs-animation / shader-glsl from webgl-animation-skills); pure text motion and depth drawn by projection on the 2D canvas are in scope.",
+      "path": "upstream/motion-skills/skills/javascript-animation/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/lower-thirds",
+      "name": "lower-thirds",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "Make animated lower thirds and other broadcast overlays (name straps, corner bugs, subscribe reminders, scripture or song titles) as transparent video files, drawn frame by frame in JavaScript on a canvas and rendered to WebM with alpha for OBS and browsers, or ProRes 4444 for Premiere Pro, DaVinci Resolve and Final Cut. Use when someone wants a lower third, a name title, a chyron, a stream overlay, a corner bug, or any graphic with a transparent background to lay over their own footage or livestream.",
+      "path": "upstream/motion-skills/skills/lower-thirds/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/motion-art-direction",
+      "name": "motion-art-direction",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"direct a motion graphics video\", \"do creative/art direction for a video\", \"define a motion language\", \"set the tone and pacing\", \"make the animation feel consistent\", \"decide what to animate (and what not to)\", \"turn a brief/brand into motion choices\", or needs the senior creative judgment that sits above specific techniques (gsap/lottie/shader). Covers motion language, tone & energy, pacing/rhythm, motion hierarchy, restraint, and cross-shot consistency.",
+      "path": "upstream/motion-skills/skills/motion-art-direction/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/remotion-video",
+      "name": "remotion-video",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "This skill should be used when the user asks to \"make a video with Remotion\", \"create a programmatic/data-driven video in React\", \"render an MP4/GIF from code\", \"animate with useCurrentFrame/interpolate/spring\", \"sync video to audio/beats\", or \"render a templated video per record headlessly\", or asks for a motion graphics video, a showreel, or a logo or brand animation as a video file. Covers building React compositions and rendering them via CLI or @remotion/renderer.",
+      "path": "upstream/motion-skills/skills/remotion-video/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/repo-launch-video",
+      "name": "repo-launch-video",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "Make a short launch or release video for a software project from its own repository. Reads the README, package manifest, changelog and examples, collects only facts the repo states, then shows the real thing (its actual code, commands, output and API names) moving on one continuous stage instead of a deck of title slides, and renders a 15–30s MP4 plus a README GIF. Use when someone asks for a launch video, demo video, release video, promo or \"what this project does\" video for a repo, library, CLI, API or developer tool, or for a video of a new version or changelog.",
+      "path": "upstream/motion-skills/skills/repo-launch-video/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
+      ]
+    },
+    {
+      "id": "motion-skills/talking-head-b-roll",
+      "name": "talking-head-b-roll",
+      "pack": "motion-skills",
+      "family": "index",
+      "description": "Add b-roll motion graphics to a talking-head video. Transcribes the recording with word timings, decides line by line when the speaker is shown, when a graphic is laid over them and when a full-frame graphic covers them, draws each graphic from what is actually said (numbers, comparisons, steps, key words) in JavaScript on a canvas, and renders the finished MP4 with the original sound, plus the b-roll alone with alpha for an editor. Use when someone has a recording of a person talking to camera (a talking head, a spoken explainer, a course lesson, an ad read, a podcast clip) and wants it more engaging to watch, wants b-roll, or wants motion graphics added to it.",
+      "path": "upstream/motion-skills/skills/talking-head-b-roll/SKILL.md",
+      "activation": "explicit",
+      "stages": [
+        "reference"
       ]
     },
     {
@@ -2782,7 +3720,7 @@
       "name": "lower-thirds",
       "pack": "tiktok-video-skills",
       "family": "motion-graphics",
-      "description": "This skill should be used when the user asks to \"make an animated lower third\", \"add lower thirds\", \"create a name tag/name lower third\", \"build broadcast titles\", \"animate a title/name/role caption\", \"do a speaker name overlay\", or \"template lower thirds across a list of names\". Covers enter/exit animation (slide/wipe/mask reveal), in/out timing & dwell, safe-area & broadcast conventions, name-vs-role type hierarchy, brand styling, and rendering one design across many names.",
+      "description": "(Deprecated, prefer lower-thirds from iart-ai/lower-thirds-skills, which renders transparent WebM and ProRes 4444.) This skill should be used when the user asks to \"make an animated lower third\", \"add lower thirds\", \"create a name tag/name lower third\", \"build broadcast titles\", \"animate a title/name/role caption\", \"do a speaker name overlay\", or \"template lower thirds across a list of names\". Covers enter/exit animation (slide/wipe/mask reveal), in/out timing & dwell, safe-area & broadcast conventions, name-vs-role type hierarchy, brand styling, and rendering one design across many names.",
       "path": "upstream/tiktok-video-skills/skills/lower-thirds/SKILL.md",
       "activation": "explicit",
       "stages": [

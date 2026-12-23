@@ -1,0 +1,15 @@
+<!-- @dsCard group="Data" height=380 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terminal log</title>
+<style>
+  .bz-demo { padding: var(--space-6); border-bottom: 1px solid var(--rule); }
+  .bz-demo__label { margin: 0 0 var(--space-4); color: var(--ink-dim); }
+  .bz-demo__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+</style></head>
+<body class="bz-page">
+<section class="bz-demo"><p class="bz-demo__label code">time, three-letter source, sentence; ERR in alert, SYS in caution</p>
+<div style="width: 820px; max-width: 100%"><section class="bz-log" aria-labelledby="log-demo-h"><h2 class="bz-shead head-section" id="log-demo-h"><svg class="bz-glyphs bz-slashes" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" data-chk data-cap="11" focusable="false"><g class="lettering" transform="translate(0.00,0.00)" fill="currentColor" data-text="//" data-lettering="chamfer=0.12 chamfer_mode=diag sidebearing=0.07 slant=0 stencil=0 stroke=0.15 tracking=40 width=0.46"><path d="M2.21,-0.11 L0.66,10.88 L2.30,11.11 L3.85,0.12 Z" fill-rule="nonzero"/><path d="M6.72,-0.11 L5.17,10.88 L6.81,11.11 L8.36,0.12 Z" fill-rule="nonzero"/></g></svg><span>运行日志</span></h2><ol class="bz-log__list"><li class="bz-log__line bz-log__line--err"><time class="code">14:26:58</time><span class="bz-log__src code">ERR</span><span class="body">H-03 牵引电机温度 118 °C 越限，已自动降速至 40 %</span></li><li class="bz-log__line bz-log__line--sys"><time class="code">14:26:40</time><span class="bz-log__src code">SYS</span><span class="body">遥测链路 B 延迟 1.8 s，接近阈值 2 s</span></li><li class="bz-log__line bz-log__line--ops"><time class="code">14:21:40</time><span class="bz-log__src code">OPS</span><span class="body">H-01 第 31 航次卸载完成，412 t 入三号料仓</span></li><li class="bz-log__line bz-log__line--ops"><time class="code">13:40:03</time><span class="bz-log__src code">OPS</span><span class="body">H-02 人工暂停：环线道岔检修</span></li><li class="bz-log__line bz-log__line--sys"><time class="code">12:05:17</time><span class="bz-log__src code">SYS</span><span class="body">输电二号回路切回主网</span></li></ol></section></div>
+</section>
+</body>
+</html>

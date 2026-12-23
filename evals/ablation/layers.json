@@ -45,10 +45,10 @@
       "title": "Contextual anti-slop rubric and review",
       "remove": [
         "references/anti-slop-rubric.json",
-        "references/anti-slop-rubric.schema.json",
+        "references/schemas/anti-slop-rubric.schema.json",
         "references/anti-slop-review.md",
-        "references/anti-slop-review.schema.json",
-        "references/anti-slop-evidence.schema.json",
+        "references/schemas/anti-slop-review.schema.json",
+        "references/schemas/anti-slop-evidence.schema.json",
         "scripts/evaluate-anti-slop.cjs"
       ],
       "keptCode": [],
@@ -67,9 +67,13 @@
         "references/impeccable-product-design.md",
         "references/impeccable-product-design.json",
         "references/refine-intents.md",
-        "vendor/emil-design-eng/",
+        "references/emil-tutorials.md",
+        "references/emil-skills.md",
+        "references/design-engineering.md",
+        "references/frontend-practice.md",
+        "vendor/emil-skills/",
         "vendor/make-interfaces-feel-better/",
-        "vendor/fixing-accessibility/",
+        "vendor/ibelick-skills/upstream/skills/fixing-accessibility/",
         "vendor/shadcn/",
         "vendor/playwright-cli/"
       ],
@@ -110,6 +114,45 @@
       "pointers": [
         "requirements-driven DESIGN.md synthesis",
         "requirements-driven synthesis"
+      ]
+    },
+    {
+      "id": "gemini-frontend-design",
+      "title": "Gemini frontend design guide (opening format, hero menu, typography defaults, pre-delivery pass)",
+      "remove": [
+        "references/gemini-frontend-design.md",
+        "vendor/gemini-frontend-design/"
+      ],
+      "keptCode": [],
+      "pointers": [
+        "Gemini frontend design"
+      ]
+    },
+    {
+      "id": "math-first-checks",
+      "title": "Math-first checks (room, rule and scale models, measured audit codes' guidance, math-first rules)",
+      "remove": [
+        "references/math-first-rules.md",
+        "references/scales.json",
+        "tools/room-model/",
+        "tools/rive-scene/",
+        "tools/rule-model/",
+        "tools/scale-model/",
+   "tools/design-lint/"
+      ],
+      "keptCode": [
+        {
+          "path": "scripts/interaction-audit.cjs",
+          "reason": "the measured page audit; also the eval's own measurement"
+        }
+      ],
+      "pointers": [
+        "math-first rules",
+        "math-first checks",
+        "scale model",
+        "room model",
+        "rule model",
+        "design-lint"
       ]
     }
   ]

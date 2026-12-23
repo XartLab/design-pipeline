@@ -198,6 +198,12 @@ test("the glossary parser reads the upstream format and refuses a reshaped file"
   assert.throws(() => parseGlossary("# No glossary here"), /Glossary/);
   assert.throws(() => parseGlossary(`${sample}\n* **Linear**: constant speed.`), /not a category heading or a term line/);
   assert.throws(() => parseGlossary(`${sample}\n- **Pop in** — Again.`), /repeats term ids/);
+  const footer = "\n\n---\n\nBefore/after examples and docs for this skill: https://aiforui.dev/skills/animation-vocabulary\n";
+  assert.deepEqual(parseGlossary(sample + footer), parsed);
+  assert.deepEqual(parseGlossary((sample + footer).replaceAll("\n", "\r\n")), parsed);
+  for (const tail of ["\n---", "\n---\nUnknown footer", footer + "- **Late term** — Do not lose this."]) {
+    assert.throws(() => parseGlossary(sample + tail), /not a category heading or a term line/);
+  }
 });
 
 test("a wrong vocabulary is rejected", () => {
@@ -249,7 +255,7 @@ test("the three anti-patterns have a name, a replacement term and a packaged rul
   const vocabulary = readJson(VOCABULARY);
   assert.deepEqual(vocabulary.antiPatterns.map((item) => [item.id, item.replacement]), [["scale-from-zero", "scale-in"], ["hover-flicker", "hover-effect"], ["layered-entry", "orchestration"]]);
   const zero = vocabulary.antiPatterns[0];
-  assert.ok(zero.sources.guides.includes("vendor/emil-design-eng/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"));
+  assert.ok(zero.sources.guides.includes("vendor/emil-skills/upstream/skills/emil-design-eng/UPSTREAM-SKILL.md#never-animate-from-scale0"));
   assert.deepEqual(zero.sources.upstream, [{ path: "skills/review-animations/STANDARDS.md", heading: "Physicality" }]);
   for (const item of vocabulary.antiPatterns) {
     const record = catalog.entries.find((entry) => entry.localId === `${RECORD_PREFIX}${item.id}`);

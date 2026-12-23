@@ -1,0 +1,211 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1700,
+    "height": 1100
+  },
+  "sizes": [
+    "1700x1100",
+    "1020x660",
+    "1920x1080",
+    "3400x2200"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    1.4,
+    2
+  ],
+  "minSize": "960x620",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-sector-dial",
+  "style": "monitor-graphics",
+  "title": "Sector dial: concentric green rings with three gridded orange sectors pointing out from a boxed centre node, mint dashes around the edge, and four boxed corner tags with a running counter",
+  "use": "A scanning or targeting panel: sectors sweep round while the counters run.",
+  "slots": {
+    "sector_{n}": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": [
+        "LATTICE · 03",
+        "CORE · 01",
+        "RELAY · 02",
+        "LATTICE · 03",
+        "VENT · 04",
+        "SPINE · 05"
+      ],
+      "maxChars": 14,
+      "note": "sector name; sector_1 is CORE · 01 (indexed by n modulo 6)"
+    },
+    "node": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "NODE",
+      "maxChars": 6,
+      "note": "centre node"
+    },
+    "scan_title": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "RING SCAN",
+      "maxChars": 14,
+      "note": "top-left title"
+    },
+    "scan_sub": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "ON NODE-01 MASTER",
+      "maxChars": 22,
+      "note": "top-left caption"
+    },
+    "counter_caption": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "TIME REMAINING TO PURGE",
+      "maxChars": 26,
+      "note": "top-right caption"
+    },
+    "counter": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "118,400.20",
+      "maxChars": 12,
+      "note": "top-right counter: digits , . :"
+    },
+    "sector_no": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "SECTOR NO. 318",
+      "maxChars": 16,
+      "note": "bottom-left tag"
+    },
+    "elapsed_caption": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "TIME SINCE SCAN",
+      "maxChars": 20,
+      "note": "bottom-right caption"
+    },
+    "elapsed": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "6.00",
+      "maxChars": 10,
+      "note": "bottom-right figure"
+    }
+  },
+  "params": {
+    "rotation": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 360,
+      "class": "rhythm",
+      "note": "turn of the sectors in degrees (3 degrees per 125 ms frame)"
+    },
+    "sectors": {
+      "type": "integer",
+      "default": 3,
+      "min": 2,
+      "max": 5,
+      "class": "proportion",
+      "note": "number of sectors, evenly spaced"
+    },
+    "names": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "sector names along each sector"
+    },
+    "dashes": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "seeded mint dashes around the edge"
+    },
+    "tags": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the four corner tags"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "glow on the sectors (2 units) and tag boxes (6)"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "The 680 x 440 piece is scaled to fit and centred.",
+    "Rings every 17 units from 24 to 200 round the centre; a sector runs from 30 to 190 units, 0.6 x 22 wide at the root and 1.9 x 22 at the tip, with six rungs, a centre lane and one diagonal.",
+    "Corner tags 10 units in from the sides, 12 from the top; captions 0.35 of the figure, tracked 0.04 em."
+  ],
+  "decoration": [
+    "The dashes, ring colour and the glow are decoration; the dashes are seeded."
+  ],
+  "parts": {
+    "sectors": "sectors",
+    "sweep": "rotation",
+    "sector names": "sector_{n}",
+    "names shown": "names",
+    "centre node": "node",
+    "edge dashes": "dashes",
+    "scan title": "scan_title",
+    "scan sub-line": "scan_sub",
+    "counter caption": "counter_caption",
+    "counter": "counter",
+    "sector number": "sector_no",
+    "elapsed caption": "elapsed_caption",
+    "elapsed": "elapsed",
+    "tags shown": "tags",
+    "glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "sweep-0": {
+      "rotation": 0
+    },
+    "sweep-30": {
+      "rotation": 30
+    },
+    "sweep-60": {
+      "rotation": 60
+    },
+    "bare": {
+      "tags": false,
+      "dashes": false
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) dial; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/dial"
+    ],
+    "measured": [
+      "dial piece (680 x 440): 11 rings #2F6E52 1.4 px, three sectors fill #3B0201 rule #F5991B 2 px, names 14 px, the centre box 56 x 40",
+      "corner tags: 24 px titles, 9 px captions tracked 0.04 em, 26 px figures; the counter falls 0.3 and the elapsed time rises 0.1 per 125 ms frame",
+      "about 90 mint dashes 3 px, 7 x 13 px, outside a 210-350 px ellipse"
+    ],
+    "summary": "Sector dial (monitor-graphics); see spec.md"
+  }
+}

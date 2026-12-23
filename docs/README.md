@@ -1,13 +1,18 @@
 # 文档
 
-- [安装与第一次运行](install.md)、[功能详解](features.md)、[维护者指南](maintainers.md)：从 README 移来的详细说明。
+- [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
+- [从 Emil 的公开示例到一次前端修改](research/emil-skills-parity.md)区分公开原件、按题名推导的前端功能和项目实测，附盘口案例。
+- [ignoredone's space 材料索引](research/ignoredone-index.md)：2026-11 对该站的调研、官方图测量研究、模板库与消融评测各在哪里，哪些没进仓库。
+- [设计信息源](research/design-feed-sources.md)：主人关注的十位设计师公开内容里能落成检查的规则、已有覆盖和候选名单。
+- [前端 A/B 对比](https://xartlab.github.io/design-pipeline/#frontend/market) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [本地源码](skills/index.html)。直接点选报价、切换排序或让一次保存失败。每个例子都能复制指令。演示数据和请求都留在页面内。
+- [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
 - [项目动效规范](../MOTION.md)：本仓库的静态呈现，以及目标项目的动效边界。
 - [安装与升级](../skill/references/installation.md)、[工具索引](../skill/tools/README.md)：安装 skill 后按需阅读。
 - [Prompt Motion 模板库维护](prompt-motion-template-maintenance.md)：案例索引、配方整理、候选更新和重复/下架处理。
+- [品味与体验](taste-and-experience.md)：所有产品共用的体验原则：物理、心理、人机交互与好奇心四个角度，冲突时的先后，能算的硬线与交给判断的部分。当作一次实验写，试验场是 KatanaUI；首要读者是造产品的模型。
 - [术语表](GLOSSARY.md)：项目术语及其含义。
 - `cases/`：项目 README 案例用的图片（JPG 不超过 350 KB，GIF 不超过 4 MB）。
-- [Matt 技能适配](agents/matt-skills.md)：上游版本、项目配置与工程方法的组合方式。
 - [OpenSpec 配置](../openspec/config.yaml)、[贡献流程](../.github/CONTRIBUTING.md)：项目上下文、行为规范和变更验收。
 - [历史文档](archive/README.md)：保留旧稿，仅供追溯。
 
@@ -17,7 +22,7 @@
 
 BMAD 安装及输出、本机 agent skills、工具状态和根目录 `skills-lock.json` 只留本地。
 根目录隐藏路径默认不入库；公开例外为 `.github/`、`.gitignore` 和 `.gitattributes`。
-共享的 agent 入口使用根目录 `AGENTS.md`、`CLAUDE.md` 与 `skill/SKILL.md`，不依赖本机安装目录。
+共享的 agent 入口使用根目录 `AGENTS.md` 与 `skill/SKILL.md`，不依赖本机安装目录。
 
 ## 目录职责
 

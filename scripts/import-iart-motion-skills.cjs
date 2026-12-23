@@ -32,11 +32,10 @@ const PACKS = [
   { id: "map-animation-skills", family: "motion-graphics", activationDefault: "explicit" },
   { id: "freelance-motion-skills", family: "ops", activationDefault: "explicit" },
   { id: "manim-skills", family: "motion-graphics", activationDefault: "explicit" },
+  { id: "generative-illustration-skills", family: "motion-graphics", activationDefault: "explicit" },
 ];
 
-const EXCLUDED = [
-  { id: "generative-illustration-skills", reason: "reviewed revision has no LICENSE file" },
-];
+const EXCLUDED = [];
 
 const EXPLICIT_SKILLS = new Set([
   "after-effects",

@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { assertKeys, assertString, assertStringArray, fail, pngDimensions, readJson, resolveInside, sha256 } = require("./contract-utils.cjs");
 const { run, probe, detectCuts, motionProfile, soundEvents } = require("./film-core.cjs");
+const { cadenceOf, decodedTimeline, detectShotCuts, frameChanges, sourceDuration } = require("./reference-frames-core.cjs");
 const { encodePng } = require("./png-core.cjs");
 const { sampleImage, motionMap } = require("../tools/visual-diagnostics/diagnostics.cjs");
 const { cliCommand } = require("./workflows/shared.cjs");
@@ -28,25 +29,6 @@ function relative(root, file) { return path.relative(root, file).split(path.sep)
 function contained(root, file, label) { relativePath(file, label); return resolveInside(root, file, label, { scope: SCOPE }); }
 function sourceBytes(root, file) { return require("./reference-evidence-core.cjs").resolveContainedReference(root, file, "video source"); }
 function escape(value) { return String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
-
-function decodedTimeline(file, tools) {
-  const info = JSON.parse(run(tools.ffprobe, ["-v", "error", "-select_streams", "v:0", "-show_frames", "-show_entries", "stream=width,height,duration:frame=best_effort_timestamp_time,pkt_duration_time", "-of", "json", file]).stdout);
-  const stream = info.streams?.[0];
-  if (!stream || !Number.isInteger(stream.width) || !Number.isInteger(stream.height)) fail(SCOPE, "source has no measurable video stream");
-  const frames = (info.frames || []).map((frame, sourceFrameIndex) => ({ sourcePtsSec: Number(frame.best_effort_timestamp_time), durationSec: Number(frame.pkt_duration_time || 0), sourceFrameIndex }));
-  if (!frames.length || frames.some(frame => !Number.isFinite(frame.sourcePtsSec))) fail(SCOPE, "source frames must have decoded presentation timestamps");
-  if (frames.length > 1000000) fail(SCOPE, "source exceeds the 1,000,000-frame inspection budget; inspect a shorter source clip");
-  if (frames.some((frame, i) => i > 0 && frame.sourcePtsSec < frames[i - 1].sourcePtsSec)) fail(SCOPE, "decoded presentation timestamps are out of order");
-  const timeOriginSec = frames[0].sourcePtsSec;
-  return { width: stream.width, height: stream.height, streamDurationSec: Number(stream.duration), timeOriginSec, frames: frames.map(frame => ({ ...frame, atSec: frame.sourcePtsSec - timeOriginSec })) };
-}
-
-function sourceDuration(timeline, media) {
-  const last = timeline.frames[timeline.frames.length - 1];
-  if (Number.isFinite(timeline.streamDurationSec) && timeline.streamDurationSec > last.atSec) return timeline.streamDurationSec;
-  if (last.durationSec > 0) return last.atSec + last.durationSec;
-  return Math.max(last.atSec, media.durationSec - Math.max(0, timeline.timeOriginSec));
-}
 
 function probeVideoSource(rootInput, file, options = {}) {
   const root = fs.realpathSync(rootInput);
@@ -138,11 +120,13 @@ function analyzeVideo(rootInput, options = {}) {
   const startSec = options.startSec === undefined ? 0 : Number(options.startSec);
   const endSec = options.endSec === undefined ? durationSec : Number(options.endSec);
   const sampleFps = options.sampleFps === undefined ? 4 : Number(options.sampleFps);
-  const maxFrames = options.maxFrames === undefined ? 160 : Number(options.maxFrames);
+  let maxFrames = options.maxFrames === undefined ? 160 : Number(options.maxFrames);
   number(startSec, "startSec"); positive(endSec, "endSec"); positive(sampleFps, "sampleFps");
   if (sampleFps > 60 || !Number.isInteger(maxFrames) || maxFrames < 2 || maxFrames > 400) fail(SCOPE, "sampleFps must be <= 60 and maxFrames an integer from 2 to 400");
-  // Shot mode: segment at detected cuts instead of 2 s windows. 0.18 with a 0.25 s minimum matched a
-  // hand count of 90 shots in a 99.8 s anime PV; 0.3 (the window-mode default) missed soft cuts.
+  // Shot mode: segment at detected cuts instead of 2 s windows. The threshold is a mean luma change
+  // over 100, the scale of the scene score window mode keeps (0.3 there). In shot mode a change must
+  // also stand out from its neighbours (reference-frames-core.cjs), which the scene score cannot ask:
+  // at 0.18 it marked 1,030 cuts in a 252 s PV, a median shot at the 0.25 s floor.
   const shotMode = options.shots === true;
   if (!shotMode && (options.cutThreshold !== undefined || options.minShotSec !== undefined)) fail(SCOPE, "--cut-threshold and --min-shot apply only with --shots");
   const cutThreshold = options.cutThreshold === undefined ? (shotMode ? .18 : .3) : Number(options.cutThreshold);
@@ -158,11 +142,10 @@ function analyzeVideo(rootInput, options = {}) {
   if (!inside.length) fail(SCOPE, "sampling range contains no decoded frames");
   const requestedFrames = Math.ceil((endSec - startSec) * sampleFps) + 1;
   const selected = new Map();
-  // ponytail: timestamp index is in memory; streaming the index is needed above this source-frame budget.
-  const scheduleCount = Math.min(requestedFrames, maxFrames);
-  const regular = new Map();
-  for (let i = 0; i < scheduleCount; i++) { const frame = nearest(inside, startSec + i * (endSec - startSec) / (scheduleCount - 1)); regular.set(frame.atSec, frame); }
-  const candidateCutsSec = detectCuts(source.path, tools, cutThreshold).filter(at => at >= startSec && at <= endSec);
+  const frameAt = index => timeline.frames[index];
+  const changes = shotMode ? frameChanges(source.path, tools, timeline, inside[0].sourceFrameIndex, inside.at(-1).sourceFrameIndex) : null;
+  const detected = shotMode ? detectShotCuts(changes, index => frameAt(index).atSec, cutThreshold) : null;
+  const candidateCutsSec = shotMode ? detected.cuts.map(index => frameAt(index).atSec) : detectCuts(source.path, tools, cutThreshold).filter(at => at >= startSec && at <= endSec);
   // Cuts closer than the minimum shot merge into the earlier shot; bounds snap to decoded frames.
   const shots = [];
   if (shotMode) {
@@ -171,6 +154,22 @@ function analyzeVideo(rootInput, options = {}) {
     bounds.push(endSec);
     for (let i = 0; i < bounds.length - 1; i++) shots.push({ id: `shot-${String(i + 1).padStart(3, "0")}`, startSec: bounds[i], endSec: bounds[i + 1] });
   }
+  // A flash and a strong change that does not stand out stay inside their shot; a merged cut
+  // (closer than the minimum shot) joins them, so nothing detected is dropped unseen.
+  const boundSet = new Set(shots.map(shot => shot.startSec));
+  const unresolvedFrames = shotMode ? [...detected.unresolved, ...detected.flashes, ...detected.cuts.filter(index => !boundSet.has(frameAt(index).atSec))].sort((a, b) => a - b).map(frameAt) : [];
+  // Shot mode budget: three frames per shot plus one per unresolved change, 160 to 400. A smaller
+  // explicit budget is raised to one frame per shot, so the end of a long source is never empty.
+  const budgetNotes = [];
+  if (shotMode) {
+    const wanted = 3 * shots.length + unresolvedFrames.length;
+    if (options.maxFrames === undefined) maxFrames = Math.min(400, Math.max(160, wanted));
+    else if (maxFrames < shots.length) { budgetNotes.push(`The frame budget was raised from ${maxFrames} to ${Math.min(400, shots.length)} so that every detected shot keeps one frame.`); maxFrames = Math.min(400, shots.length); }
+  }
+  // ponytail: timestamp index is in memory; streaming the index is needed above this source-frame budget.
+  const scheduleCount = Math.min(requestedFrames, maxFrames);
+  const regular = new Map();
+  for (let i = 0; i < scheduleCount; i++) { const frame = nearest(inside, startSec + i * (endSec - startSec) / (scheduleCount - 1)); regular.set(frame.atSec, frame); }
   const within = (begin, end) => inside.filter(frame => frame.atSec >= begin - EPS && (frame.atSec < end - EPS || end === endSec && frame.atSec <= end + EPS));
   const motion = motionProfile(source.path, tools).filter(row => row.atSec >= startSec && row.atSec <= endSec);
   const motionCandidates = localMotionCandidates(motion, startSec, endSec);
@@ -186,13 +185,12 @@ function analyzeVideo(rootInput, options = {}) {
   const sequenceLimitations = [];
   const shotFrames = shots.map(shot => { const list = within(shot.startSec, shot.endSec); return { shot, list, picks: list.length ? [list[Math.floor((list.length - 1) / 2)], list[0], list.at(-1)] : [] }; });
   if (shotMode) {
-    // Middles for every shot first, then first frames, then last frames, while the budget lasts.
-    for (let rank = 0; rank < 3; rank++) for (const { picks } of shotFrames) {
-      const frame = picks[rank];
-      if (!frame || selected.has(frame.atSec)) continue;
-      if (selected.size >= maxFrames) { budgetLimited = true; continue; }
-      selected.set(frame.atSec, frame);
-    }
+    // Every shot's middle (spread over the interval when shots outnumber the bound), then the frame
+    // at each unresolved change, then first and last frames, longest shots first.
+    const add = frame => { if (!frame || selected.has(frame.atSec)) return; if (selected.size >= maxFrames) { budgetLimited = true; return; } selected.set(frame.atSec, frame); };
+    for (const { picks } of evenly(shotFrames, maxFrames)) add(picks[0]);
+    for (const frame of unresolvedFrames) add(frame);
+    for (const { picks } of [...shotFrames].sort((a, b) => (b.shot.endSec - b.shot.startSec) - (a.shot.endSec - a.shot.startSec))) { add(picks[1]); add(picks[2]); }
   } else for (const frame of evenly([...minimum.values()].sort((a, b) => a.sourceFrameIndex - b.sourceFrameIndex), maxFrames)) selected.set(frame.atSec, frame);
   // Cluster nearby hints for inspection while preserving every original cut/peak in the report.
   const candidateCenters = [];
@@ -216,11 +214,20 @@ function analyzeVideo(rootInput, options = {}) {
   if (remaining.length > capacity) budgetLimited = true;
   const fillers = capacity === 1 && remaining.length ? [remaining[Math.floor(remaining.length / 2)]] : capacity > 1 ? evenly(remaining, capacity) : [];
   for (const frame of fillers) selected.set(frame.atSec, frame);
-  for (const { shot, list } of shotFrames) {
-    const possible = new Set(list.map(frame => frame.atSec)).size, kept = new Set(list.filter(frame => selected.has(frame.atSec)).map(frame => frame.atSec)).size;
-    const range = `${shot.startSec.toFixed(6)}–${shot.endSec.toFixed(6)}s`;
-    if (kept < Math.min(3, possible)) { budgetLimited = true; sequenceLimitations.push(`Shot ${shot.id} (${range}) has ${kept} of ${Math.min(3, possible)} required sampled frames. Inspect --start ${shot.startSec.toFixed(6)} --end ${shot.endSec.toFixed(6)} --fps ${contextFps} --output <new-dir>, or rerun with a larger --max-frames.`); }
-    else if (possible < 3) sequenceLimitations.push(`Shot ${shot.id} (${range}) spans only ${possible} decoded frame${possible === 1 ? "" : "s"}; it may be a flash or a detection artefact.`);
+  if (shotMode) {
+    // One line per kind of shortfall, ids compacted into ranges, each with the rerun that covers it.
+    const idRanges = list => { const out = []; for (const item of list) { const last = out.at(-1); if (last && item.index === last[1].index + 1) last[1] = item; else out.push([item, item]); } return out.map(([a, b]) => a === b ? a.shot.id : `${a.shot.id} to ${b.shot.id}`).join(", "); };
+    const state = shotFrames.map((item, index) => ({ ...item, index, possible: new Set(item.list.map(frame => frame.atSec)).size, kept: new Set(item.list.filter(frame => selected.has(frame.atSec)).map(frame => frame.atSec)).size }));
+    const empty = state.filter(item => item.kept === 0), short = state.filter(item => item.kept > 0 && item.kept < Math.min(3, item.possible)), brief = state.filter(item => item.possible < 3);
+    const wanted = 3 * shots.length + unresolvedFrames.length, perPart = 120, parts = [];
+    for (let i = 0; i < shots.length; i += perPart) parts.push(`--start ${shots[i].startSec.toFixed(6)} --end ${shots[Math.min(shots.length, i + perPart) - 1].endSec.toFixed(6)}`);
+    const rerun = wanted <= 400 ? `Rerun with --max-frames ${wanted} --output <new-dir>.` : `Three frames for each of ${shots.length} shots exceed the 400-frame bound; rerun in parts, each with --shots --max-frames 400 --output <new-dir>: ${parts.join("; ")}.`;
+    if (empty.length) { budgetLimited = true; sequenceLimitations.push(`${empty.length} of ${shots.length} detected shots have no sampled frame (${idRanges(empty)}). ${rerun}`); }
+    if (short.length) { budgetLimited = true; sequenceLimitations.push(`${short.length} of ${shots.length} detected shots kept fewer than their first, middle and last frames (${idRanges(short)}). ${rerun}`); }
+    if (brief.length) sequenceLimitations.push(`${brief.length} detected shot${brief.length === 1 ? " spans" : "s span"} fewer than three decoded frames and may be a flash or a detection artefact (${idRanges(brief)}).`);
+    const unseen = unresolvedFrames.filter(frame => !selected.has(frame.atSec)).length;
+    if (unresolvedFrames.length) sequenceLimitations.push(`${unresolvedFrames.length} strong change${unresolvedFrames.length === 1 ? "" : "s"} did not split a shot: flashes, cuts closer than --min-shot, and changes that do not stand out from the motion around them (action, strobes). They are listed per shot in unresolvedChangesSec${unseen ? `; ${unseen} of them have no sampled frame` : " with a sampled frame on each"}. A cut may hide there: read the interval frame by frame with reference track-video or --start/--end --fps ${Math.min(60, Number(media.fps.toFixed(3)))}.`);
+    if (unseen) budgetLimited = true;
   }
   if (!shotMode) for (const window of windows) if (new Set(window.frames.filter(frame => selected.has(frame.atSec)).map(frame => frame.atSec)).size < 2) {
     budgetLimited = true;
@@ -268,6 +275,9 @@ function analyzeVideo(rootInput, options = {}) {
       // its later frame, so pairs straddling the incoming or outgoing cut drop out.
       const rows = motion.filter(row => row.atSec - .1 >= begin - EPS && row.atSec < end - EPS);
       if (rows.length) segment.motion = { meanShare: Number((rows.reduce((sum, row) => sum + row.share, 0) / rows.length).toFixed(4)), peakShare: Number(Math.max(...rows.map(row => row.share)).toFixed(4)) };
+      const decoded = within(begin, end);
+      if (decoded.length) segment.cadence = cadenceOf(changes, detected.changed, decoded[0].sourceFrameIndex, decoded.at(-1).sourceFrameIndex, media.fps);
+      segment.unresolvedChangesSec = unresolvedFrames.filter(frame => frame.atSec > begin + EPS && frame.atSec < end - EPS).map(frame => frame.atSec);
       if (sound) {
         segment.soundEvents = sound.onsets.filter(onset => onset.atSec >= begin - EPS && onset.atSec < end - EPS);
         segment.silences = sound.silences.filter(quiet => quiet.startSec < end - EPS && quiet.endSec > begin + EPS).map(quiet => ({ startSec: Math.max(quiet.startSec, begin), endSec: Math.min(quiet.endSec, end) }));
@@ -304,7 +314,7 @@ function analyzeVideo(rootInput, options = {}) {
   fs.writeFileSync(resolveInside(root, path.join(directory, "frames.csv"), "timestamp output", { scope: SCOPE }), `id,atSec,sourcePtsSec,sourceFrameIndex,path,sha256\n${frames.map(frame => [frame.id, frame.atSec, frame.sourcePtsSec, frame.sourceFrameIndex, frame.path, frame.sha256].map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n")}\n`);
   const examplePath = resolveInside(root, path.join(directory, "observation-example.json"), "observation example output", { scope: SCOPE });
   fs.writeFileSync(examplePath, JSON.stringify({ instruction: "Template only. Replace every placeholder after inspecting the named window. Do not copy it as an observed fact. Cover each window per actual object; unknown or inferred entries require uncertainties. Motion needs at least two real frames. Geometry, material, lighting and motion are separate properties.", observation: { id: "replace-with-unique-id", target: "replace-with-visible-object", property: "motion.replace-with-one-property", startSec: segments[0].startSec, endSec: segments[0].endSec, startState: "replace-with-observed-start-state", endState: "replace-with-observed-end-state", frameIds: segments[0].frameIds.slice(0, 2), basis: "unknown", description: "replace-with-what-the-source-shows", uncertainties: ["replace-with-what-is-not-established"] } }, null, 2));
-  const report = { source: { path: source.relativePath, kind: "video", width: timeline.width, height: timeline.height, sha256: source.sha256 }, durationSec, nominalFps: media.fps, timeOriginSec: timeline.timeOriginSec, sampling: { startSec, endSec, sampleFps, maxFrames, requestedFrames, emittedFrames: frames.length, budgetLimited, strategy: "pts-nearest-interval", windowSec: shotMode ? null : 2, ...(shotMode ? { segmentation: "shots", cutThreshold, minShotSec } : {}), limitations: [...(shotMode ? ["Overview shows one sampled frame per detected shot; shots are detected candidates, not confirmed shots, and remain sampled, not every source frame.", "Shot mode samples each shot's middle, first and last decoded frames before the regular cadence; motion-peak neighbourhoods are not added.", sound ? "Sound events are energy-flux onsets judged against the surrounding 1.5 s, with strength relative to the strongest; silences last at least 0.3 s under 3% of the 95th-percentile level. They are timing candidates, not identified sounds." : "The source has no audio; shots carry no sound events."] : ["Overview is a sparse index; ordered windows remain sampled, not every source frame.", "Cuts and locally prominent pixel-change peaks are inspection candidates, not verified action boundaries.", `Candidate neighborhoods use actual source frames at up to ${contextFps}fps spanning up to 0.4s, clipped to the source interval; source cadence can reduce distinct samples.`]), "Object identity, geometry, material, lighting, motion and sound require actual observation.", ...sequenceLimitations, ...motionMapLimitations, ...(budgetLimited ? ["The requested cadence, minimum window coverage or candidate sequence exceeds the available frame budget; narrow the interval and resample."] : []), ...(startSec > 0 || endSec < durationSec - EPS ? ["Only the named interval is sampled; the rest of the source remains unanalyzed."] : [])] }, frames, segments, motionMaps, candidateCutsSec, motionCandidates, observations: [], viewerPath: relative(root, viewerFile) };
+  const report = { source: { path: source.relativePath, kind: "video", width: timeline.width, height: timeline.height, sha256: source.sha256 }, durationSec, nominalFps: media.fps, timeOriginSec: timeline.timeOriginSec, sampling: { startSec, endSec, sampleFps, maxFrames, requestedFrames, emittedFrames: frames.length, budgetLimited, strategy: "pts-nearest-interval", windowSec: shotMode ? null : 2, ...(shotMode ? { segmentation: "shots", cutThreshold, minShotSec } : {}), limitations: [...(shotMode ? ["Overview shows one sampled frame per detected shot; shots are detected candidates, not confirmed shots, and remain sampled, not every source frame.", "Cuts are read from the change between every pair of decoded frames: a change at or above the threshold counts when it stands out from the changed frames around it. Cuts inside sustained fast motion can be missed and are listed as unresolved changes instead.", "Shot mode samples each shot's middle frame, then the frame at each unresolved change, then first and last frames (longest shots first) before the regular cadence; motion-peak neighbourhoods are not added.", "cadence counts decoded frames that show a new picture and the spacing between them; contentFps is the stream rate over the mean spacing. It describes pixel repetition, not the production frame rate of the artwork.", sound ? "Sound events are energy-flux onsets judged against the surrounding 1.5 s, with strength relative to the strongest; silences last at least 0.3 s under 3% of the 95th-percentile level. They are timing candidates, not identified sounds." : "The source has no audio; shots carry no sound events."] : ["Overview is a sparse index; ordered windows remain sampled, not every source frame.", "Cuts and locally prominent pixel-change peaks are inspection candidates, not verified action boundaries.", `Candidate neighborhoods use actual source frames at up to ${contextFps}fps spanning up to 0.4s, clipped to the source interval; source cadence can reduce distinct samples.`]), "Object identity, geometry, material, lighting, motion and sound require actual observation.", ...budgetNotes, ...sequenceLimitations, ...motionMapLimitations, ...(budgetLimited ? ["The requested cadence, minimum window coverage or candidate sequence exceeds the available frame budget; narrow the interval and resample."] : []), ...(startSec > 0 || endSec < durationSec - EPS ? ["Only the named interval is sampled; the rest of the source remains unanalyzed."] : [])] }, frames, segments, motionMaps, candidateCutsSec, motionCandidates, observations: [], viewerPath: relative(root, viewerFile) };
   if (sha256(fs.readFileSync(source.path)) !== source.sha256) fail(SCOPE, "source changed during analysis; discard this incomplete sampling and rerun in a new directory");
   const reportFile = resolveInside(root, path.join(directory, "report.json"), "analysis report output", { scope: SCOPE }), temporary = resolveInside(root, `${reportFile}.${process.pid}.${process.hrtime.bigint()}.tmp`, "temporary report output", { scope: SCOPE });
   fs.writeFileSync(temporary, JSON.stringify(report, null, 2)); fs.renameSync(temporary, reportFile);
@@ -361,6 +371,19 @@ function validateShotFields(segment) {
     if (!Array.isArray(segment.soundEvents)) fail(SCOPE, `${segment.id}.soundEvents must be an array`);
     for (const onset of segment.soundEvents) { assertKeys(onset, ["atSec", "strength"], ["atSec", "strength"], `${segment.id} sound event`, SCOPE); if (!inRange(onset.atSec) || !(onset.strength >= 0 && onset.strength <= 1)) fail(SCOPE, `${segment.id} sound events must sit inside the shot with a strength from 0 to 1`); }
   }
+  if (segment.cadence !== undefined) {
+    const keys = ["frames", "changedFrames", "spacing", "contentFps"];
+    assertKeys(segment.cadence, keys, keys, `${segment.id}.cadence`, SCOPE);
+    const { frames, changedFrames, spacing, contentFps } = segment.cadence;
+    const counts = spacing !== null && typeof spacing === "object" && !Array.isArray(spacing) ? Object.entries(spacing) : null;
+    if (!Number.isInteger(frames) || frames < 1 || !Number.isInteger(changedFrames) || changedFrames < 0 || changedFrames >= frames && frames > 1
+      || !counts || counts.some(([gap, count]) => !/^[1-6]$/.test(gap) || !Number.isInteger(count) || count < 1)
+      || !(contentFps === null || Number.isFinite(contentFps) && contentFps > 0)) fail(SCOPE, `${segment.id}.cadence must hold a frame count, fewer changed frames, spacings of 1 to 6 frames with counts, and a positive or null contentFps`);
+  }
+  if (segment.unresolvedChangesSec !== undefined) {
+    const list = segment.unresolvedChangesSec;
+    if (!Array.isArray(list) || list.some((at, i) => !inRange(at) || i > 0 && at <= list[i - 1])) fail(SCOPE, `${segment.id}.unresolvedChangesSec must be ascending times inside the shot`);
+  }
   if (segment.silences !== undefined) {
     if (!Array.isArray(segment.silences)) fail(SCOPE, `${segment.id}.silences must be an array`);
     for (const quiet of segment.silences) { assertKeys(quiet, ["startSec", "endSec"], ["startSec", "endSec"], `${segment.id} silence`, SCOPE); if (!inRange(quiet.startSec) || !inRange(quiet.endSec) || quiet.startSec >= quiet.endSec) fail(SCOPE, `${segment.id} silences must be ordered intervals inside the shot`); }
@@ -404,8 +427,8 @@ function validateReport(root, report) {
   const segments = new Set(), segmentById = new Map();
   for (const [i, segment] of report.segments.entries()) {
     const keys = ["id", "startSec", "endSec", "reason", "frameIds"];
-    assertKeys(segment, keys, [...keys, "viewerPath", "motion", "soundEvents", "silences"], `segments[${i}]`, SCOPE); assertString(segment.id, "segment.id", SCOPE); assertString(segment.reason, "segment.reason", SCOPE);
-    if (segment.reason !== (shotMode ? "detected-shot" : segment.reason) || !shotMode && ["motion", "soundEvents", "silences"].some(key => segment[key] !== undefined)) fail(SCOPE, "shot fields belong to detected-shot segments of a shot-segmented report");
+    assertKeys(segment, keys, [...keys, "viewerPath", "motion", "soundEvents", "silences", "cadence", "unresolvedChangesSec"], `segments[${i}]`, SCOPE); assertString(segment.id, "segment.id", SCOPE); assertString(segment.reason, "segment.reason", SCOPE);
+    if (segment.reason !== (shotMode ? "detected-shot" : segment.reason) || !shotMode && ["motion", "soundEvents", "silences", "cadence", "unresolvedChangesSec"].some(key => segment[key] !== undefined)) fail(SCOPE, "shot fields belong to detected-shot segments of a shot-segmented report");
     validateShotFields(segment);
     number(segment.startSec, "segment.startSec"); positive(segment.endSec, "segment.endSec"); assertStringArray(segment.frameIds, "segment.frameIds", SCOPE, { unique: true });
     if (segments.has(segment.id) || segment.startSec >= segment.endSec || Math.abs(segment.startSec - (i === 0 ? sampling.startSec : report.segments[i - 1].endSec)) > EPS || segment.endSec > sampling.endSec + EPS) fail(SCOPE, "segments must form contiguous windows inside sampling range");

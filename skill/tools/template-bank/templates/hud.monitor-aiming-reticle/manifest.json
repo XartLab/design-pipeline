@@ -1,0 +1,154 @@
+{
+  "schema": "design-pipeline.template-bank-template.v1",
+  "kind": "component",
+  "family": "hud",
+  "canvas": {
+    "width": 1260,
+    "height": 1260
+  },
+  "sizes": [
+    "1260x1260",
+    "630x630",
+    "1920x1080",
+    "840x840"
+  ],
+  "aspect": "free",
+  "aspectRange": [
+    0.75,
+    1.8
+  ],
+  "minSize": "480x480",
+  "accent": {
+    "roles": [],
+    "maxShare": 0
+  },
+  "id": "hud.monitor-aiming-reticle",
+  "style": "monitor-graphics",
+  "title": "Aiming reticle: a green circular reticle with crosses round it and four amber corner brackets stepping in to a lock, two readout lines, and a red kanji lock label once locked",
+  "use": "Targeting, focus or selection that converges and locks.",
+  "slots": {
+    "range": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "RANGE 8,400 M",
+      "maxChars": 16,
+      "note": "first readout line"
+    },
+    "elev": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "ELEV +04.20",
+      "maxChars": 16,
+      "note": "second readout line"
+    },
+    "lock_cjk": {
+      "kind": "text",
+      "font": "head",
+      "default": "照準固定",
+      "maxChars": 4,
+      "note": "lock kanji, squeezed to 0.62"
+    },
+    "lock_latin": {
+      "kind": "lettering",
+      "face": "oswald-regular",
+      "default": "TARGET LOCKED",
+      "maxChars": 14,
+      "note": "caps under the lock kanji"
+    }
+  },
+  "params": {
+    "bracket": {
+      "type": "number",
+      "default": 150,
+      "min": 40,
+      "max": 150,
+      "class": "rhythm",
+      "note": "distance of the bracket corners from the centre in piece units (radius 170 = outer ring); steps 150, 120, 92, 70, 52, 40"
+    },
+    "lock": {
+      "type": "boolean",
+      "default": false,
+      "class": "rhythm",
+      "note": "the red lock label (blinks in on the odd steps once the brackets reach 52)"
+    },
+    "ticks": {
+      "type": "boolean",
+      "default": true,
+      "class": "decoration",
+      "note": "the eight small crosses round the reticle"
+    },
+    "glow": {
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "class": "decoration",
+      "note": "glow on the brackets and crosses"
+    },
+    "ground": {
+      "type": "enum",
+      "values": [
+        "ground",
+        "none"
+      ],
+      "default": "ground",
+      "class": "decoration",
+      "note": "black ground or transparent"
+    }
+  },
+  "relations": [
+    "The 420 x 420 piece is scaled to the short side and centred: rings 170, 110, 50, axes from 20 to 400; crosses 18 units at eight points.",
+    "Brackets 4 units with 26-unit arms at the corners of a square of half-side bracket.",
+    "Readouts 14 units caps at wdth 62; lock label 34-unit kanji squeezed to 0.62 over 14-unit caps at (300, 392), on a ground plate."
+  ],
+  "decoration": [
+    "The glow is decoration."
+  ],
+  "parts": {
+    "reticle": "fixed:the measured three rings and axes",
+    "crosses": "ticks",
+    "brackets": "bracket",
+    "range readout": "range",
+    "elevation readout": "elev",
+    "lock kanji": "lock_cjk",
+    "lock caps": "lock_latin",
+    "lock shown": "lock",
+    "glow": "glow",
+    "ground": "ground"
+  },
+  "states": {
+    "acquire": {
+      "bracket": 150,
+      "lock": false
+    },
+    "closing": {
+      "bracket": 92,
+      "lock": false
+    },
+    "near": {
+      "bracket": 52,
+      "lock": false
+    },
+    "locked": {
+      "bracket": 40,
+      "lock": true
+    },
+    "lock-off": {
+      "bracket": 40,
+      "lock": false
+    }
+  },
+  "provenance": {
+    "corpus": "examples/monitor-taste-canvas: original taste canvas, owner-approved 2026-12-17",
+    "experiment": "taste canvas piece(s) scope; values measured from reference frames read privately (6 fps compilation and three TV stills), never shipped; geometry shared with XartLab/KatanaUI PR #493",
+    "accessed": "2026-12-17",
+    "confidence": "measured",
+    "sampleIds": [
+      "monitor-taste-canvas/scope"
+    ],
+    "measured": [
+      "scope piece (420 x 420): rings and axes #3F7A1E 1 px, crosses #58F0A0 1.5 px, brackets #F2A21E 4 px stepping 150-120-92-70-52-40 at 240 ms, lock label #E0302A 34 px Mincho and 14 px caps"
+    ],
+    "summary": "Aiming reticle (monitor-graphics); see spec.md"
+  }
+}

@@ -6,8 +6,8 @@ Start with one instruction and a declared editable scope, frozen cases, an evalu
 inference configuration and an evaluation budget. Search produces a reviewable proposal.
 
 The complete official [gepa-optimize-anything skill](../vendor/gepa/upstream/.claude/skills/gepa-optimize-anything/UPSTREAM-SKILL.md)
-is bundled at reviewed revision `8c7b697a71977980afc7537dac0881e784eef99f`, reviewed on
-2026-11-04. Its seven files, root README, package metadata and
+is bundled at reviewed revision `a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47`, reviewed on
+2026-12-13. Its seven files, root README, package metadata and
 [MIT license](../vendor/gepa/upstream/LICENSE) preserve original bytes; Copyright © 2025
 Lakshya A Agrawal. [manifest.json](../vendor/gepa/manifest.json) records the selected source
 scope, root Git tree and individual blobs. Only that source skill and metadata are bundled;
@@ -77,7 +77,7 @@ All fixture ids must be unique within and disjoint across the three splits. Use 
 different cases; relabeling one case does not establish generalization. Keep the model, actual
 model identity, common prompts, reference inputs, runtime, evaluator and required checks fixed
 between seed and candidate runs. A fresh execution context and unchanged private expectations
-protect the comparison; reuse [benchmark fairness](benchmark-manifest.schema.json) where
+protect the comparison; reuse [benchmark fairness](schemas/benchmark-manifest.schema.json) where
 applicable. The maintenance repository's `evals/cases/` library is a private answer key,
 not instructions to reveal to the production model; that library is not packaged as a
 downstream runtime dependency.

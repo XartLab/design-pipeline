@@ -16,7 +16,7 @@ it as code.
 
 The host reads each profile's `sourceMeta` entry in
 `references/companion-capabilities.json`, retrieves the canonical source, and writes a validated
-`references/source-evidence.schema.json` document.
+`references/schemas/source-evidence.schema.json` document.
 
 Evidence may contain a revision, version, SHA-256 content hash, or declared capability markers. It
 must not contain credentials, executable callbacks, or private project content.
@@ -86,10 +86,10 @@ Preparation does not imply authority and does not mutate GitHub.
 
 After the user authorizes the exact action and repository, the host:
 
-1. validates the publication request against `references/publication-request.schema.json`;
+1. validates the publication request against `references/schemas/publication-request.schema.json`;
 2. rechecks privacy, repository identity, base branch, changed files, and validation;
 3. creates or reuses the Issue or PR using the request's idempotency key;
-4. writes a receipt matching `references/publication-receipt.schema.json`.
+4. writes a receipt matching `references/schemas/publication-receipt.schema.json`.
 
 A GitHub adapter should search for the idempotency key before creating a second artifact. A browser
 adapter must preserve the same request and receipt contracts. Neither adapter may infer publication

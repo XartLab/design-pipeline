@@ -339,7 +339,7 @@ When the user asks to clone, reproduce, rebuild, reverse-engineer, or use one or
    For authenticated, multi-page, whole-site, template-discovery, or reverse-analysis work, also
    read `references/deepclonewebsite.md` and use its direct/structure/full capture boundary.
 2. Initialize the run with `scripts/init-website-clone.cjs`; pass direct clone targets with `--url` and supporting inspiration/comparison pages with `--reference-url`. When one target is the user-designated structure or motion template, pass it as the primary `--url`/`--authority-url`, enumerate every allowed difference, protect the required invariants, and select `actual-browser` when live-tab interaction is part of acceptance.
-3. Treat `references/website-cloning-manifest.schema.json` as the machine-readable Browser/Builder/Evidence port and fidelity contract.
+3. Treat `references/schemas/website-cloning-manifest.schema.json` as the machine-readable Browser/Builder/Evidence port and fidelity contract.
 4. Complete `targets/<target-id>/research/palette-evidence.json` from both DOM/computed-style
    evidence and screenshot/raster-media evidence, then reflect the same roles and values in
    `design-tokens.md`.
@@ -350,7 +350,7 @@ When the user asks to clone, reproduce, rebuild, reverse-engineer, or use one or
 6. Keep the URL-first user experience, but record each adapter, its available capabilities, and a successful capability probe before claiming exact fidelity.
 7. After EvidencePort writes its measured report, run `scripts/evaluate-website-clone.cjs`; this is the only path that may move the manifest to `complete`. The evaluator must also verify implementation-authority identity, protected invariants, allowed differences, replay provenance, and the declared interaction environment; adaptive fidelity does not bypass these checks.
 8. If a required port or measurement is missing, keep `blocked`; if complete measurements miss a threshold, use `fidelity-limited`. Never fill missing measurements by visual guesswork.
-9. `next --mode replicate` (ui and web) extracts the reference into `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system package, runs `reference check` and `foundation check` itself, and asks the owner to confirm the extraction (`decide --stage extract`) before any build. The confirmation binds the hashes of `DESIGN.md`, `MOTION.md`, `reference.md` and `reference-evidence.json`; the web description approval, probe pass and delivery, and the ui delivery and review bind it too. A web project with a `website-cloning.json` also needs the evaluator's `complete` verdict at probe and delivery (`workflow-web.md#extract`).
+9. `next --mode replicate` (ui and web) measures the reference with `reference extract` and the packaged extract-taste `measure.mjs`, extracts it into `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system package, runs `reference check` and `foundation check` itself, and asks the owner to confirm the extraction (`decide --stage extract`) before any build. A video reference stays at the extract step until `reference-evidence.json` records `footage`: the designed shots to measure with a reason each, and the source frame rate. The confirmation binds the hashes of `DESIGN.md`, `MOTION.md`, `reference.md`, `reference-evidence.json` and each optional taste canvas (`taste/<slug>/index.html`); the web description approval, probe pass and delivery, and the ui delivery and review bind it too. A web project with a `website-cloning.json` also needs the evaluator's `complete` verdict at probe and delivery (`workflow-web.md#extract`).
 
 The website-cloning module is a design-pipeline superset capability. It adds live evidence capture and convergence gates while preserving all existing accessibility, motion, responsive, engineering, and headless-state requirements.
 
@@ -409,10 +409,10 @@ CJK typography contract: `references/cjk-typography.md`.
 Visual direction preview contract: `references/direction-preview.md`.
 Governed Playground contract: `references/playground.md`.
 Evidence-gated layered adaptation contract: `references/adaptation.md`.
-Machine-readable adaptation contract: `references/adaptation-contract.schema.json`.
+Machine-readable adaptation contract: `references/schemas/adaptation-contract.schema.json`.
 Framework-agnostic component contract: `references/component-capabilities.md`.
 Project motion foundation reference: `references/motion-foundation.md`.
-Machine-readable motion foundation schema: `references/motion-foundation.schema.json`.
+Machine-readable motion foundation schema: `references/schemas/motion-foundation.schema.json`.
 Motion primitive registry: `references/motion-primitives.json`.
 Motion spec reference: `references/motion-spec.md`.
 Animation opportunity and review reference: `references/animation-opportunity-and-review.md`.
@@ -588,6 +588,24 @@ Canonical guidance: [`stages.md#browser-and-evidence-rules`](stages.md#browser-a
 ## Public CLI Surfaces
 
 Canonical CLI and receipt contracts: [`stages.md#public-cli-surfaces`](stages.md#public-cli-surfaces).
+
+## Public CLI Commands
+
+Every top-level command has one usage line here. `designer-pipeline describe <command>` prints the same
+usage, and `designer-pipeline --help` lists every command.
+
+| Command | Usage | Use it for |
+| --- | --- | --- |
+| `plan` | `designer-pipeline plan --manifest <file> --output <file>` | Turn a delivery manifest into the executable plan for a project. |
+| `resume` | `designer-pipeline resume --change-root <dir>` | Continue an existing change from its saved state. |
+| `explain-block` | `designer-pipeline explain-block --change-root <dir>` | Explain why a change is blocked and what the next action is. |
+| `package` | `designer-pipeline package --change-root <dir> --output <file>` | Package a completed change for hand-off. |
+| `patterns` | `designer-pipeline patterns search\|audit` | Search the bundled design patterns or audit a page against them. |
+| `ui-ir` | `designer-pipeline ui-ir check` | Validate a UI intermediate-representation artifact; needs `--artifact <file>`, and takes an optional `--catalog <file>`. |
+| `design-code-map` | `designer-pipeline design-code-map check` | Validate a design-to-code mapping artifact; needs `--artifact <file>`. |
+| `art-motion` | `designer-pipeline art-motion render --spec <file> --output <new-dir> [--stills 0,1.5] [--chrome <exe>] [--puppeteer-module <file>] [--ffmpeg <exe>] [--ffprobe <exe>]` | Render an art-motion spec to stills or video with a render report. |
+| `diligence` | `designer-pipeline diligence --root <absolute-project-root> --project-root <absolute-project-root> [--write]` | Render the AI diligence statement from the workflow state. |
+| `style-signals` | `designer-pipeline style-signals check` | Validate a visual style-signals artifact against its schema; `--artifact <file>` defaults to the bundled one. |
 
 ## Specialist and Catalog Routing
 

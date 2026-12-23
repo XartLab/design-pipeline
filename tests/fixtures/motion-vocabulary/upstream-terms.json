@@ -4,9 +4,9 @@
   "source": {
     "id": "emilkowalski-animation-review",
     "repo": "https://github.com/emilkowalski/skills",
-    "revision": "f1090bec277140d02ed202440185ad9d02ac1490",
+    "revision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
     "path": "skills/animation-vocabulary/SKILL.md",
-    "sha256": "40d2b27adfdfeb0570a9f20e7d0255109d9233c50603878bcd0dcd04c923fd94"
+    "sha256": "223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64"
   },
   "categories": [
     {
@@ -405,7 +405,7 @@
       "id": "perceptual-duration",
       "term": "Perceptual duration",
       "category": "spring-animations",
-      "definition": "How long a spring feels finished, even though it keeps micro-settling underneath."
+      "definition": "How long a spring takes to look finished, even though it keeps micro-settling underneath."
     },
     {
       "id": "momentum",
@@ -561,7 +561,7 @@
       "id": "layout-thrashing",
       "term": "Layout thrashing",
       "category": "performance",
-      "definition": "Animating properties like width, height, top, or left that force the browser to recalculate layout every frame, causing jank."
+      "definition": "Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time."
     },
     {
       "id": "purposeful-animation",

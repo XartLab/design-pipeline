@@ -139,17 +139,26 @@ function startPanel(root, options = {}) {
       const chunks = [];
       let size = 0;
       req.on("data", (chunk) => {
+        if (size > MAX_BODY) return;
         size += chunk.length;
         if (size > MAX_BODY) {
+          // Let the 413 flush before closing. Destroying the socket here can reset
+          // either this response or the panel's next request on a reused connection.
+          chunks.length = 0;
+          res.setHeader("Connection", "close");
           json(res, 413, { error: { code: "BODY_TOO_LARGE", message: `request body is over ${MAX_BODY} bytes` } });
-          req.destroy();
           resolve(null);
           return;
         }
         chunks.push(chunk);
       });
       req.on("end", () => {
-        try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); } catch { json(res, 400, { error: { code: "BODY_INVALID", message: "request body must be JSON" } }); resolve(null); }
+        if (size > MAX_BODY) return;
+        let body;
+        try { body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { /* report below */ }
+        if (body && typeof body === "object" && !Array.isArray(body)) return resolve(body);
+        json(res, 400, { error: { code: "BODY_INVALID", message: "request body must be a JSON object" } });
+        resolve(null);
       });
       req.on("error", () => resolve(null));
     });

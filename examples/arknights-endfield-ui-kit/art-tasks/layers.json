@@ -1,0 +1,55 @@
+{
+ "schema": "relay-terminal.layers.v1",
+ "note": "Paint order per slot, using the layer roles of the template bank's layer contract (#311): bg, ground, mid, char, fx, texture, type (type always last, live text).",
+ "integration": {
+  "mode": "painted",
+  "grade": "shadows pulled to the ground #1B1C1F, highlights to ink #F0F0EA; no colour cast",
+  "never": "no glow, no scanlines, no drawn machines or people in code"
+ },
+ "slots": {
+  "scene-relay-yard": {
+   "size": [
+    2400,
+    1500
+   ],
+   "stack": [
+    {
+     "role": "bg",
+     "what": "night sky and distant transfer station"
+    },
+    {
+     "role": "ground",
+     "what": "ore piles, conveyor, wet yard"
+    },
+    {
+     "role": "fx",
+     "what": "floodlight haze, very weak"
+    },
+    {
+     "role": "type",
+     "what": "live labels of the slot"
+    }
+   ]
+  },
+  "unit-h03": {
+   "size": [
+    1600,
+    1200
+   ],
+   "stack": [
+    {
+     "role": "ground",
+     "what": "flat floor shadow"
+    },
+    {
+     "role": "char",
+     "what": "the hauler, transparent PNG"
+    },
+    {
+     "role": "type",
+     "what": "live label of the slot"
+    }
+   ]
+  }
+ }
+}

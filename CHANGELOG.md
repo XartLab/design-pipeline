@@ -1,8 +1,8 @@
 # Changelog
-
 All notable changes to Design Pipeline are documented here.
-
 ## [Unreleased]
+
+Entries live in `changelog.d/` until a release folds them in (`node scripts/changelog.cjs preview`).
 
 ## [0.15.0-beta.1] - 2026-11-14
 

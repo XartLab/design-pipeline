@@ -61,6 +61,7 @@ job, measured layout, states that keep their place).
 | `geospatial-3d` | CesiumJS/MapLibre | Maps, terrain, globes, tiles, spatial coordinates |
 | `gpu-shader` | WebGPU/WGSL | Compute, custom materials, procedural/post effects |
 | `narrative-game-ui` | semantic DOM / existing engine | Dialogue, choices, backlog, save/load, skip/auto |
+| `vector-animation` | Rive / Lottie on ThorVG / Velato | Authored timeline or state-driven vector animation with data binding; effect reach per runtime in `render-runtimes.json` |
 
 ## Support And Trust
 
@@ -90,7 +91,7 @@ Audit current routing with:
 node skill/scripts/designer-pipeline.cjs adapter audit --root . --json
 ```
 
-New candidates enter through `adapter-intake.schema.json` and `adapter intake`, with pinned source
+New candidates enter through `references/schemas/adapter-intake.schema.json` and `adapter intake`, with pinned source
 revision/hash, license evidence, maintenance evidence, permission/network review, adoption mode,
 update/removal policy, and score provenance. A registry change requires deterministic tests.
 

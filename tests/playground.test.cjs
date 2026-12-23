@@ -435,7 +435,7 @@ test("publishes the playground contract, schema, and checker", () => {
   const resources = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill/references/package-resources.json"), "utf8"));
   for (const resource of [
     "references/playground.md",
-    "references/playground.schema.json",
+    "references/schemas/playground.schema.json",
     "references/playground-blueprints.json",
     "references/playground-templates/code-map.md",
     "references/playground-templates/concept-map.md",

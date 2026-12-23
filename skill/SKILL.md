@@ -1,7 +1,8 @@
 ---
 name: design-pipeline
 description: Design and visual workflow guidance for tasks involving graphics, images, typography, layout, frontend UI, rendering, animation, reference studies, design reviews, motion websites, product films, and edits. Use this skill to choose the relevant method or tool while preserving the user's project workflow and acceptance decisions.
-compatibility: Requires Node.js 22.12+. Evidence gates and captures need a Chromium-based browser; film, edit and audio work needs ffmpeg and ffprobe; 3D film templates need Blender 4.2+; the large MengTo and iart skill libraries download on first use over the network. Run `designer-pipeline doctor` to see what is present.
+metadata:
+  compatibility: "Requires Node.js 22.12+. Evidence gates and captures need a Chromium-based browser; film, edit and audio work needs ffmpeg and ffprobe; 3D film templates need Blender 4.2+; the large MengTo and iart skill libraries download on first use over the network. Run `designer-pipeline doctor` to see what is present."
 ---
 
 # design-pipeline
@@ -11,16 +12,51 @@ The CLI is `node "<skill-root>/scripts/designer-pipeline.cjs"` (below: `designer
 it from the user's project, or pass `--root <project>` for project files. Skill scripts and
 resources stay relative to `<skill-root>` regardless of the working directory.
 
+## When invoked with no request
+
+If the skill is loaded with nothing to do yet, reply in the user's language with one line on what it
+makes and three example asks (one answer, one supporting tool, one deliverable), then wait. Run no
+command.
+
+## Start light, move up on need
+
+Take the lowest rung that delivers what was asked. Climb only when the work shows the need, and say
+in one line why. On first use in a project (no `.design-pipeline/state.json`) run nothing heavier
+than the rung needs: no `doctor`, browser install, bundle download, OpenSpec change or full
+reference read up front. Run `doctor` only when a command reports a missing tool.
+
+| Rung | The ask | What runs | Move up when |
+| --- | --- | --- | --- |
+| 0 Answer | A question or a critique of a snippet ("which curve for this dropdown?") | one guide section: `designer-pipeline skill --reference <name> --section <heading>` | the user wants it built |
+| 1 One tool | One supporting job: a drawing, fitted text, a template render, a comparison | the matching `tools/README.md` row or `template render` | it becomes a deliverable to review |
+| 2 Quick | One component, motion, shot or fix to deliver | `next --deliverable <kind>` (tier omitted = `quick`) | the owner wants directions, a design system or a review round |
+| 3 Standard | One whole page, screen set, film or edit | `next --tier standard`: keeps every decision already made | the work is shared, multi-part or needs a spec |
+| 4 Full | Large shared work | `next --tier full`: adds the OpenSpec change | |
+
+A done `quick` project returns its `raise` command; use it rather than `--replace`, which starts over. A raise keeps every record but reopens the stages the new tier adds and all after them until they are recorded again; a ui or web project raised to full also needs an `openspec/changes/<id>/` directory.
+Not sure which route fits: `designer-pipeline route --query "<the ask>"` names one; open only that.
+
+## Focus a frontend change
+
+A local edit in existing code can stay on rung 1 when no guided deliverable is requested. If already in a workflow, keep its decisions. For a bounded edit, start with the named component, its public inputs and one caller. If its path is unknown, use the project's symbol search or `designer-pipeline component locate --query OrderBook` with the actual component name. This optional lookup returns paths only. A missing filename proves nothing about exports or aliases.
+
+- Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
+- Even for a functional fix, follow the next user action. Pick one risk that the change introduces. A request must respect the latest intent, a dismissed panel must leave focus somewhere useful and a changing number must keep the next target steady. Test the changed behavior and that adjacent state together. Stop when they hold.
+- For a design decision use the matching original passage before choosing the change. `designer-pipeline route --commands --query "<symptom>" --json` selects one topic. Follow `practice.action` for the original chapter or a local action. When it returns a heading list choose the relevant heading. Use `practice.supplement` only for a local tradeoff and `practice.check` separately when verifying. Skip the lookup when the answer is already in context. [Offline topic index](references/frontend-practice.md).
+- For a sluggish toolbar, use `designer-pipeline skill --reference emil/emil-design-eng --section tooltips-skip-delay-on-subsequent-hovers` and the [local intent decision](references/design-engineering.md#toolbar-intent). For a review alone give Before, After and Why without editing. Keep full audit procedures out of local edits.
+
 ## Route the task
+
+For Native Shell (NSH) apps, including projects with `nsh.json`, NSH imports or Rust NSH crates, read [Native Shell](references/native-shell.md) before selecting a frontend stack. Keep the existing app target.
 
 Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |
 | --- | --- | --- |
-| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
+| A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` (starts at rung 2, quick) | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | The user gave a reference page or screenshot to follow | `designer-pipeline next --project-root <project> --deliverable web\|ui --mode replicate` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | One supporting job: drawing, image placement, text fitting, comparison, motion maps | `tools/README.md` | one selected guide → its implementation/example |
-| Cover, key visual, title card, banner, UI panel or title-card cut from a style pack template | `references/template-bank.md` | `template list [--style]` → `template render <id>` (checked on render; `template check --browser` for any SVG or HTML) |
+| Cover, key visual, title card, banner, UI panel or title-card cut from a style pack template; a screen component (texture, HUD ring) to layer into one | `references/template-bank.md` | `template list [--style] [--kind component]` → `template render <id> [--state <name>]` (checked on render; `template check --browser` for any SVG or HTML) |
 | Product UI (dashboard, settings, form, table, modal) where the brief names tactile-design or asks for a tactile, layered, quiet look | `references/tactile-product-ui.md` | opt-in direction: project `DESIGN.md` governs → decision order → parent-borrowed surfaces → remap tokens → `verify interaction` |
 | Poster, information sheet or archive card about a real subject in an industrial document style ("a poster about the Tay Bridge collapse", 圭表测影信息图, Arknights / Endfield, 舟工业, 工业 VI) | `references/industrial-document-sheets.md` | at most four questions → document test → dialect → density → sheet kit spec, hand-built sheet or an `arknights-endfield` template → `template check --browser` |
 | A new house style from a set of reference images (style pack draft) | `references/template-bank.md` | `template distill <provenance.csv> --images <dir> -o <dir>` (measured thresholds, archetypes, font roles, gaps; `--compare`, `--ablate`) |
@@ -32,6 +68,9 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 | CSS authoring or review in any stack | `references/good-css.md` | its matched source entries |
 | An existing surface to critique, polish, distill (too much on it) or make quieter (too loud) | `references/refine-intents.md` | the one section `route` names → the existing review record in `qa.md` |
 | UI polish, accessibility, motion principles, shadcn/ui, browser driving | `references/ui-craft-sources.md` | a source only when a rule needs it |
+| Build or review using Emil Kowalski's original skills | `references/emil-skills.md` | `skill --reference emil/<skill-name> --list` then one `--section`, or open the relevant original heading directly |
+| Capture a reference's taste as a canvas, a component or idea canvas, device frames, a product photo or film of software, a UI improvement plan, `DESIGN.md` from a repository or URL | `references/ibelick-skills.md` | the one matching row → its `UPSTREAM-SKILL.md` |
+| Study a visual reference (footage, stills, a site) as a canvas of real code pieces, then carry it into a component library | `references/taste-canvas.md` | `ibelick-skills.md` → `extract-taste` or `refine-taste` |
 | Web treatment, section briefs, review rules W1-W7 | `references/web-direction.md` | `references/workflow-web.md` |
 | Animation decisions | `references/animation-thinking.md` | see [Animation](#animation) |
 | Film direction, storyboards and runtime | `references/product-film-direction.md` | see [Film and edit](#film-and-edit) |
@@ -52,6 +91,8 @@ real work and a style roulette, and checks them against the user's recent delive
 ([design-direction-library.md](references/design-direction-library.md)). That look is not banned;
 it must be chosen, not defaulted to.
 
+When a direction or review needs a judgment call, use [Design judgment](references/emil-tutorials.md#design-judgment). Bring your own eye to the work. Separate the source principle, your preference and the owner’s decision.
+
 ## Follow `next` for a complete deliverable
 
 Start with `designer-pipeline next --project-root <project>`. It returns one action at a time: do
@@ -66,6 +107,8 @@ showing a draft. A returned `blocked` action (exit 2) names what is missing in `
 `instruction`; ask the user for it and never work around it.
 
 For a new complete deliverable, choose its kind and tier from the request; let the user override.
+Omitted, the tier is `quick` (a film with a bound Stage 0 plan is `standard`); raise it with
+`next --tier standard|full` when the work needs more.
 Use `--mode replicate` when reproducing a supplied reference: for ui and web, `next` first has you
 extract the reference into DESIGN.md and MOTION.md (and the design-system package), checks them
 itself, and asks the owner to confirm what is borrowed before anything is built. `quick` covers one
@@ -125,7 +168,7 @@ name a repository. This is triggered by the work's needs, not a required search 
 - `references/good-css.md` is the complete built-in CSS practice library, with project adaptations
   and offline specimens.
 - `references/ui-craft-sources.md` is the project rule index: the measured page audit
-  (`verify interaction`, required in web `probe`), the `UC-` review checklist and the six pinned
+  (`verify interaction`, required in web `probe`), the `UC-` review checklist and the pinned
   sources plus React Doctor as provenance.
 - Complex explanation, architecture, decision comparison or handoff that benefits from diagrams:
   `tools/answer-me-with-html/README.md` for an offline doc/paper explanation and manual feedback.
@@ -173,7 +216,7 @@ a page: `tunables init|check|set|probe|panel` and `references/tunables.md`.
 ### Captured runtime review
 
 `runtime-review build|check|record` uses `references/runtime-review.md` with
-`references/runtime-review.schema.json` and `references/runtime-review-feedback.schema.json`.
+`references/schemas/runtime-review.schema.json` and `references/schemas/runtime-review-feedback.schema.json`.
 A captured review is not live verification, a hash match does not certify the producer, and a
 recorded Feedback is not resolved.
 
@@ -184,3 +227,9 @@ registry; load only the returned source needed for this task. Bundled source rem
 material unless an existing governed route permits adaptation or execution.
 
 Every command: `designer-pipeline --help`.
+
+For product screens (forms, tables, panels, dialogs), read
+[task, structure and hierarchy](references/ui-structure.md) first: write a task card per task,
+rank the screen from it, prove behaviour with journey and audit probes, and judge prominence on
+the real render. Leaving a screen that already reads correctly unchanged is a valid result. Keep
+the current tier and scope; for a quick fix apply only the affected part.

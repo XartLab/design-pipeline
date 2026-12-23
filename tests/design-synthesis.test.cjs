@@ -249,7 +249,7 @@ test("initializes a requirements-driven synthesis run with attributed inputs", (
   const manifest = readJson(path.join(changeRoot, "design-synthesis.json"));
   const state = readJson(path.join(changeRoot, "state.json"));
   const schema = readJson(
-    path.join(repoRoot, "skill", "references", "design-synthesis.schema.json"),
+    path.join(repoRoot, "skill", "references", "schemas", "design-synthesis.schema.json"),
   );
 
   assert.equal(manifest.schema, "design-pipeline.design-synthesis.v1");

@@ -14,21 +14,21 @@ const { cliCommand, shellPath } = require("./workflows/shared.cjs");
 
 // 固定版本，与 film scaffold 固定 gsap/hyperframes 同理：同一份脚手架今天与明天装出同一棵树。
 const VERSIONS = {
-  "vite": "8.3.7",
+  "vite": "8.4.2",
   "react": "19.3.1",
   "react-dom": "19.3.1",
-  "@vitejs/plugin-react": "6.3.0",
-  "vue": "3.5.45",
-  "@vitejs/plugin-vue": "6.0.10",
-  "svelte": "5.57.3",
-  "@sveltejs/vite-plugin-svelte": "7.3.1",
-  "solid-js": "1.9.18",
-  "vite-plugin-solid": "2.11.15",
+  "@vitejs/plugin-react": "6.3.1",
+  "vue": "3.5.47",
+  "@vitejs/plugin-vue": "6.1.1",
+  "svelte": "5.61.0",
+  "@sveltejs/vite-plugin-svelte": "7.3.3",
+  "solid-js": "2.0.5",
+  "vite-plugin-solid": "2.11.17",
   "tailwindcss": "4.3.5",
   "@tailwindcss/vite": "4.3.5",
-  "sass": "1.108.1",
+  "sass": "1.109.0",
   "less": "4.9.1",
-  "postcss": "8.5.32",
+  "postcss": "8.5.35",
 };
 
 const FRAMEWORKS = {
@@ -63,6 +63,8 @@ const UI_SETUP = {
   "base-ui": () => "npm install @base-ui-components/react",
   "ark-ui": (framework) => `npm install @ark-ui/${framework}`,
   "react-aria": () => "npm install react-aria-components",
+  primereact: () => "npm install primereact",
+  flowbite: () => "npm install flowbite",
 };
 
 function validateDecision(decision) {
@@ -72,6 +74,7 @@ function validateDecision(decision) {
   if (typeof decision.framework !== "string" || typeof styling !== "string" || typeof ui !== "string") fail("web scaffold", "the decision lacks framework, selected.styling or selected.uiLibrary", { code: "CONTRACT_INVALID" });
   if (decision.status === "blocked") fail("web scaffold", `the frontend stack decision is blocked: ${(decision.blockers || []).join("; ") || "no reason recorded"}. Fix: resolve the blockers and re-run frontend-stack resolve-stack`, { code: "BLOCKED" });
   if (decision.status !== "ready") fail("web scaffold", `unexpected decision status ${String(decision.status)}`, { code: "CONTRACT_INVALID" });
+  if (decision.framework === "nsh") fail("web scaffold", "Use the existing Native Shell app or nsh init with the project template. Vite cannot scaffold NSH.", { code: "UNSUPPORTED_FRAMEWORK" });
   if (decision.framework === "reflex") fail("web scaffold", "reflex is a Python framework; web scaffold writes Vite projects only. Fix: choose react, svelte, vue, solid or agnostic, or scaffold the Reflex app yourself", { code: "UNSUPPORTED_FRAMEWORK" });
   if (!FRAMEWORKS[decision.framework]) fail("web scaffold", `unsupported framework ${decision.framework}; allowed: ${Object.keys(FRAMEWORKS).join(", ")}`, { code: "UNSUPPORTED_FRAMEWORK" });
   if (!STYLES[styling]) fail("web scaffold", `unsupported styling ${styling}; allowed: ${Object.keys(STYLES).join(", ")}`, { code: "CONTRACT_INVALID" });
@@ -109,6 +112,7 @@ function indexHtml(entry, title) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
     <!-- data-section 标记留在静态外壳里，框架渲染不会吞掉它；每个 section 一个元素。 -->

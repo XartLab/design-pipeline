@@ -1,0 +1,1 @@
+- ui、web 项目在选方向、选组件和开工之前，要先有一份设计系统决定（`next --design-system-decision <file>`；change 流程用 `change advance --design-system-decision <file>`）。没有、改过或删掉都会停下并给出补法；换成另一份决定时，旧决定下完成的阶段要重新记录。主人明确要从零写时不用查目录，见 `references/stages.md` 的 Decision request files。film、edit 不受影响。

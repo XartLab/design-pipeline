@@ -65,7 +65,7 @@ test("preserves rich official component and foundation documentation", () => {
   assert.ok(snapshot.docs.some((doc) => doc.docsZh?.sections?.length));
   const tokens = snapshot.docs.find(({ id }) => id === "tokens");
   assert.ok(Object.keys(tokens.theme.tokens).length >= 180);
-  assert.deepEqual(tokens.theme.tokens["--color-accent"], ["#0064E0", "#2694FE"]);
+  assert.deepEqual(tokens.theme.tokens["--color-accent"], ["#0064E0", "#0171E3"]);
   assert.match(tokens.theme.tokens["--spacing-4"], /^(?:16px|1rem)$/);
   assert.equal(tokens.theme.tokens["--duration-medium"], "410ms");
   const projection = projectDesignSystemTokens(normalizeSnapshot(snapshot));

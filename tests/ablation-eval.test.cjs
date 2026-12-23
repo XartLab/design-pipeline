@@ -194,7 +194,9 @@ test("each variant differs from full only in its declared files and reported lin
       if (stubs.includes(file)) continue;
       const left = path.join(full.tree, file);
       const right = path.join(report.tree, file);
-      const same = fs.statSync(left).ino === fs.statSync(right).ino || fs.readFileSync(left).equals(fs.readFileSync(right));
+      const a = fs.statSync(left, { bigint: true });
+      const b = fs.statSync(right, { bigint: true });
+      const same = (a.ino !== 0n && a.dev === b.dev && a.ino === b.ino) || fs.readFileSync(left).equals(fs.readFileSync(right));
       if (file.endsWith(".md") && reportedMd.has(file)) {
         assert.ok(!same, `${layer.id}: ${file} is reported as changed`);
         const before = fs.readFileSync(left, "utf8").split("\n");
@@ -221,6 +223,23 @@ test("each variant differs from full only in its declared files and reported lin
       assert.equal(child.status, 0, `${layer.id}: ${args[0]} exits 0: ${child.stdout.slice(0, 300)} ${child.stderr}`);
     }
   }
+  const withoutCraft = path.join(out, "full-minus-ui-craft/design-pipeline/scripts/designer-pipeline.cjs");
+  const run = (...args) => spawnSync(process.execPath, [withoutCraft, ...args], { encoding: "utf8" });
+  const listing = run("skill", "--list");
+  assert.equal(listing.status, 0, listing.stderr);
+  assert.doesNotMatch(listing.stdout, /^(?:emil\/|design-engineering\t|frontend-practice\t)/m);
+  assert.match(listing.stdout, /^frontend-checks\t/m);
+  const unavailable = run("skill", "--reference", "emil/emil-design-eng", "--list", "--json");
+  assert.equal(unavailable.status, 1);
+  assert.match(unavailable.stdout + unavailable.stderr, /REFERENCE_NOT_FOUND/);
+  const route = run("route", "--commands", "--query", "工具栏上的提示有点慢", "--json");
+  assert.equal(route.status, 0, route.stderr);
+  assert.equal(JSON.parse(route.stdout).command, "craft");
+  assert.equal(JSON.parse(route.stdout).practice, undefined);
+  const check = run("skill", "--reference", "frontend-checks", "--section", "toolbar-intent");
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /Escape/);
+
   // 设计方向库是空清单：doctor 照常、不报缺；抽轮盘时说库没装
   const library = path.join(out, "full-minus-design-direction-library/design-pipeline/scripts/designer-pipeline.cjs");
   const doctor = JSON.parse(spawnSync(process.execPath, [library, "doctor", "--json"], { encoding: "utf8" }).stdout);
@@ -399,9 +418,13 @@ test("decision rules: KEEP needs the measured delta and the judge to agree; the 
 });
 
 test("the variance pilot turns σ into runs per cell for 80% power on a 5-point difference", async () => {
-  const { powerLines, runsNeeded } = await load("power.mjs");
+  const { LAYER_COUNT, powerLines, runsNeeded } = await load("power.mjs");
+  const layers = JSON.parse(fs.readFileSync(path.join(__dirname, "../evals/ablation/layers.json"), "utf8")).layers;
+  assert.equal(LAYER_COUNT, layers.length, "the Holm family defaults to the number of layers");
   // n = 2σ²(z₀.₉₉₅ + z₀.₈)² / (S δ²) with α = 0.05/5: σ = 8, S = 6 → 2·64·11.68/150 ≈ 9.97 → 10
-  assert.equal(runsNeeded(8, { scenarios: 6 }), 10);
+  assert.equal(runsNeeded(8, { scenarios: 6, family: 5 }), 10);
+  // with six layers α = 0.05/6: 2·64·12.10/150 ≈ 10.3 → 11
+  assert.equal(runsNeeded(8, { scenarios: 6, family: 6 }), 11);
   assert.equal(runsNeeded(2, { scenarios: 6 }), 3, "never fewer than 3");
   const rows = ["a", "b"].flatMap((scenario) => [70, 78, 74, 82, 66].map((score, index) => ({ variant: "bare", scenario, run: index + 1, status: "ok", score })));
   rows.push({ variant: "bare", scenario: "a", run: 6, status: "timeout", score: 0 });

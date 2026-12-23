@@ -1,5 +1,8 @@
 # Visual Direction Preview Contract
 
+For UI candidates, apply [structure exploration](ui-structure.md#structure). Show how the
+user completes the same task in each preview and include the tradeoff in the selection rationale.
+
 Use this contract before selecting a visual direction for an open whole-surface design or visual
 redesign. The preview makes competing layouts visible; it is not a substitute for the selected
 change `design.md` or production implementation.
@@ -11,6 +14,9 @@ artifact lifecycle: a user may select a direction when present, while an unatten
 one only after recording the same preview evidence and an explicit rationale. The presentation
 rules (no rigged vote, stable names, decision fidelity) distil Claude Design's canvas craft as
 published in `JimLiu/baoyu-design`; see `openspec/changes/distill-claude-design-methods/design.md`.
+The material inventory, job placement and mirror test distil Hallmark ([hallmark.md](hallmark.md));
+the covered-relationship test distils the OneShot cut-in composition sheet of `blender2dkits`; see
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`.
 
 ## Applicability
 
@@ -36,6 +42,19 @@ different systems, not recolors:
 - record luminance, type-family, color, layout, density, era, and material axes;
 - every pair differs on at least four axes, including luminance or era;
 - each version names its visual thesis and one product-specific signature;
+- before shaping, write the material inventory in one line each: *real* (names, claims, numbers,
+  places, dates and images the brief or project supplies), *pictures* (what the surface can show and
+  where each comes from) and *absent* (proof nobody gave, which stays absent); a surface with
+  pictures leads with them, a surface of words carries type and facts;
+- on a page a visitor acts on, name the visitor's job (book, buy, subscribe, sign up, attend, visit)
+  and place the action where real sites in that category put it, ending on it (an app screen opens
+  straight into its work); a default run of figures, steps and an email band
+  is a template, not a page;
+- each version names the one relationship that holds it together and what covering it breaks (cover
+  the diagonal block and the small figure scatters); if covering it changes nothing, it is not the
+  relationship, and a layer whose removal loses nothing is cut;
+- mirror test: would a neighbouring brief in the same category get this exact version? If so,
+  change one decision and say which;
 - use the same real content fixture, state coverage, and viewport for every version;
 - use scoped styles so one version cannot leak into another.
 
@@ -63,11 +82,18 @@ Each card carries six columns: logic and source, what is borrowed, hero, skeleto
 form taken from the content. They go in `direction-preview.json` `cards`, with the roulette's
 section, number, style, specimen path and fidelity in the card's `source`.
 
-Then build `direction-previews/thumbs.html`, six cells of about 480 by 300 (one `data-card-id` each),
-and capture it to `direction-previews/thumbs/screenshot.png`. Pick three cards and build them as full
-versions `direction-previews/dir-1.html` to `dir-3.html`, each with its `card`, a capture, and four
-recorded reasons: `alone` (good by itself), `distinct` (different from the other two), `ledger` (not
-colliding with the ledger) and `restraint` (not overdone; at most one version is marked `overdone`).
+Give each card a key screen on the shared content fixture: the three cards built in full use their
+versions `direction-previews/dir-1.html` to `dir-3.html`; each other card gets one page recorded as its
+`screen`. Each version records its `card`, its axes and four reasons: `alone` (good by itself),
+`distinct` (different from the other two), `ledger` (not colliding with the ledger) and `restraint`
+(not overdone; at most one version is marked `overdone`).
+
+`direction board --change-root <dir> [--fixture <content file>]` does the mechanical rest: it writes
+`direction-previews/thumbs.html` (six cells, one `data-card-id` each, the card's screen scaled to 480
+wide) and `direction-previews/index.html`, captures the board to `direction-previews/thumbs/screenshot.png`
+and each version to `direction-previews/dir-<n>/screenshot.png` at the receipt's viewport, binds every
+`{path, sha256}` in the receipt (and `contentFixtureSha256` from `--fixture`), then runs the preview check
+below. Rerun it after any edit; hashes are never written by hand.
 
 `direction check --stage preview` checks all of it: six cards with required fields and evidence, the
 roulette arithmetic against the catalog, the thumbnail board and capture, exactly three versions

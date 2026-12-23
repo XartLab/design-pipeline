@@ -19,7 +19,7 @@ Change `motion.md` must not redefine the project language. It selects and specia
 
 ## Required Foundation Shape
 
-`motion-foundation.schema.json` describes the normalized foundation model. The authored source
+`references/schemas/motion-foundation.schema.json` describes the normalized foundation model. The authored source
 remains Markdown with YAML frontmatter plus required sections; the checker normalizes and validates
 that source without executing it.
 
@@ -88,6 +88,11 @@ Treat runtimes as adapters to the same semantic contract:
 - `supported`: the adapter preserves the primitive, interruption, and accessibility semantics;
 - `degraded`: it uses a documented approximation;
 - `unsupported`: the selected primitive must not be emitted through that adapter.
+
+`runtimeCapabilities` in `motion-primitives.json` is keyed by `adapter-registry.json` ids
+(`dom-css-waapi`, `animejs`, `gsap`, `rive-runtime`, `lottie-thorvg`, ...). An adapter that is not
+listed for a primitive has not been assessed for it: check before emitting it there. Effects on top
+of a primitive resolve through `effect-runtime.cjs`, not this table.
 
 CSS and WAAPI are preferred for small state transitions. Anime.js and GSAP are optional adapters
 for choreography they materially simplify. PixiJS is an optional 2D rendering adapter only when a

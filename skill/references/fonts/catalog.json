@@ -5,13 +5,13 @@
  "revisions": {
   "google-fonts": {
    "repository": "https://github.com/google/fonts",
-   "revision": "bbda7253fc363238b05d97515ca71f8ae49c4fa9",
-   "pinned": "bbda7253fc363238b05d97515ca71f8ae49c4fa9"
+   "revision": "97b86ff6f36da243cc5de16185f9e82eebec2970",
+   "pinned": "97b86ff6f36da243cc5de16185f9e82eebec2970"
   },
   "lxgw-wenkai": {
    "repository": "https://github.com/lxgw/LxgwWenKai",
-   "revision": "da0fdf92a0adc5d83c82ecde06d6665c97a2a45e",
-   "pinned": "da0fdf92a0adc5d83c82ecde06d6665c97a2a45e"
+   "revision": "f4cc16fa07f7d115135d203065e711d43c3076d3",
+   "pinned": "f4cc16fa07f7d115135d203065e711d43c3076d3"
   }
  },
  "glyphSets": {
@@ -70,11 +70,11 @@
     "modify": true,
     "conditions": "Keep the licence and NOTICE; state changes in modified files.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugi/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugi/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugi/LICENSE.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugi/LICENSE.txt",
      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -83,7 +83,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugi/Kosugi-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugi/Kosugi-Regular.ttf",
      "weights": [
       400
      ],
@@ -162,11 +162,11 @@
     "modify": true,
     "conditions": "Keep the licence and NOTICE; state changes in modified files.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugimaru/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugimaru/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugimaru/LICENSE.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugimaru/LICENSE.txt",
      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -175,7 +175,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/apache/kosugimaru/KosugiMaru-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/kosugimaru/KosugiMaru-Regular.ttf",
      "weights": [
       400
      ],
@@ -253,11 +253,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/aoboshione/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/aoboshione/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/aoboshione/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/aoboshione/OFL.txt",
      "sha256": "c0093b62824cfa8786df613c00a316fa483bdcb7ccd11ba5faca006bb692f68d",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -266,7 +266,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/aoboshione/AoboshiOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/aoboshione/AoboshiOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -344,11 +344,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudgothic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudgothic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudgothic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudgothic/OFL.txt",
      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -357,7 +357,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudgothic/BIZUDGothic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudgothic/BIZUDGothic-Regular.ttf",
      "weights": [
       400
      ],
@@ -377,7 +377,7 @@
      "cmap": "fb966a6a475ac722"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudgothic/BIZUDGothic-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudgothic/BIZUDGothic-Bold.ttf",
      "weights": [
       700
      ],
@@ -456,11 +456,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudmincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudmincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudmincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudmincho/OFL.txt",
      "sha256": "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -469,7 +469,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudmincho/BIZUDMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudmincho/BIZUDMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -489,7 +489,7 @@
      "cmap": "fb966a6a475ac722"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudmincho/BIZUDMincho-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudmincho/BIZUDMincho-Bold.ttf",
      "weights": [
       700
      ],
@@ -568,11 +568,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpgothic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpgothic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpgothic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpgothic/OFL.txt",
      "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -581,7 +581,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpgothic/BIZUDPGothic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpgothic/BIZUDPGothic-Regular.ttf",
      "weights": [
       400
      ],
@@ -601,7 +601,7 @@
      "cmap": "fb966a6a475ac722"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpgothic/BIZUDPGothic-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpgothic/BIZUDPGothic-Bold.ttf",
      "weights": [
       700
      ],
@@ -680,11 +680,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpmincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpmincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpmincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpmincho/OFL.txt",
      "sha256": "ef0ed524b3bd012f37015e986809eed6f67905456ebfc1ebd7fcc2765282ee01",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -693,7 +693,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpmincho/BIZUDPMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpmincho/BIZUDPMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -713,7 +713,7 @@
      "cmap": "fb966a6a475ac722"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bizudpmincho/BIZUDPMincho-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bizudpmincho/BIZUDPMincho-Bold.ttf",
      "weights": [
       700
      ],
@@ -791,11 +791,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfhuninn/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfhuninn/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfhuninn/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfhuninn/OFL.txt",
      "sha256": "7f4e87a64cb3f3421650b2f0f12fbf23e97f06f93d1d395cae6a8d3205db1c26",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -804,7 +804,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfhuninn/BpmfHuninn-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfhuninn/BpmfHuninn-Regular.ttf",
      "weights": [
       400
      ],
@@ -882,11 +882,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfiansui/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfiansui/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfiansui/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfiansui/OFL.txt",
      "sha256": "7f4e87a64cb3f3421650b2f0f12fbf23e97f06f93d1d395cae6a8d3205db1c26",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -895,7 +895,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfiansui/BpmfIansui-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfiansui/BpmfIansui-Regular.ttf",
      "weights": [
       400
      ],
@@ -973,11 +973,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfzihikaistd/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfzihikaistd/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfzihikaistd/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfzihikaistd/OFL.txt",
      "sha256": "7f4e87a64cb3f3421650b2f0f12fbf23e97f06f93d1d395cae6a8d3205db1c26",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -986,7 +986,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/bpmfzihikaistd/BpmfZihiKaiStd-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bpmfzihikaistd/BpmfZihiKaiStd-Regular.ttf",
      "weights": [
       400
      ],
@@ -1064,11 +1064,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cactusclassicalserif/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cactusclassicalserif/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cactusclassicalserif/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cactusclassicalserif/OFL.txt",
      "sha256": "358cbc7066747b8ed6581a771dbccf6397c21db559fdf671e560d7a8a084c5d4",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1077,7 +1077,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cactusclassicalserif/CactusClassicalSerif-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cactusclassicalserif/CactusClassicalSerif-Regular.ttf",
      "weights": [
       400
      ],
@@ -1155,11 +1155,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cherrybombone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cherrybombone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cherrybombone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cherrybombone/OFL.txt",
      "sha256": "0e04cbdaa14fc3e98b6ad1c9156b04d952cbdd0d31845766bae4cb543a71bcba",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1168,7 +1168,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/cherrybombone/CherryBombOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cherrybombone/CherryBombOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -1246,11 +1246,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chirongoroundtc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chirongoroundtc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chirongoroundtc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chirongoroundtc/OFL.txt",
      "sha256": "7b9cc84fe1935d1418de4af57b4106038fb836b3a162e1b86507c7fc8543a759",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1259,7 +1259,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -1342,11 +1342,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironheihk/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironheihk/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironheihk/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironheihk/OFL.txt",
      "sha256": "68b9a31cc191bb8f5f428f191209f7d08c6b5b0d4816a293e5bd230724e84f10",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1355,7 +1355,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironheihk/ChironHeiHK%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironheihk/ChironHeiHK%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -1438,11 +1438,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironsunghk/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironsunghk/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironsunghk/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironsunghk/OFL.txt",
      "sha256": "b8aea45c9cb6a682b68e32d2cfa454ce34117770b6bd6a956c1661428918c1f4",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1451,7 +1451,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chironsunghk/ChironSungHK%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironsunghk/ChironSungHK%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -1534,11 +1534,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chocolateclassicalsans/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chocolateclassicalsans/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chocolateclassicalsans/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chocolateclassicalsans/OFL.txt",
      "sha256": "2e07464fdfc781cd68f976fcfab13ad30913c04465571c33eaddc7db20f74ad6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1547,7 +1547,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chocolateclassicalsans/ChocolateClassicalSans-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chocolateclassicalsans/ChocolateClassicalSans-Regular.ttf",
      "weights": [
       400
      ],
@@ -1625,11 +1625,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chokokutai/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chokokutai/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chokokutai/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chokokutai/OFL.txt",
      "sha256": "55270f3e221dc526d84c2833e512cc0f399bcd2b4b1746f63d532345b23fae56",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1638,7 +1638,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/chokokutai/Chokokutai-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chokokutai/Chokokutai-Regular.ttf",
      "weights": [
       400
      ],
@@ -1715,11 +1715,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/darumadropone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/darumadropone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/darumadropone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/darumadropone/OFL.txt",
      "sha256": "bd898c86fb555f060ee9e5d318d631bbdcd196b98ae8019e0077421f46da132f",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1728,7 +1728,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/darumadropone/DarumadropOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/darumadropone/DarumadropOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -1805,11 +1805,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/delagothicone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/delagothicone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/delagothicone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/delagothicone/OFL.txt",
      "sha256": "c0014792d4f4abc0508c295b277f2b17ae44465c8dc88d12af9cea48279b5fda",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1818,7 +1818,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/delagothicone/DelaGothicOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/delagothicone/DelaGothicOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -1896,11 +1896,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/dotgothic16/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/dotgothic16/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/dotgothic16/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/dotgothic16/OFL.txt",
      "sha256": "b6630c61ea078cacd7fabe37d14ffe557a0b45b06683374a9aa9e24262993e33",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -1909,7 +1909,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/dotgothic16/DotGothic16-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/dotgothic16/DotGothic16-Regular.ttf",
      "weights": [
       400
      ],
@@ -1987,11 +1987,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hachimarupop/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hachimarupop/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hachimarupop/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hachimarupop/OFL.txt",
      "sha256": "8d3c434650e84f42ddb33e9b5929089ea51c39b231b798dacb33087d5f05d9f1",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2000,7 +2000,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hachimarupop/HachiMaruPop-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hachimarupop/HachiMaruPop-Regular.ttf",
      "weights": [
       400
      ],
@@ -2078,11 +2078,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hinamincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hinamincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hinamincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hinamincho/OFL.txt",
      "sha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2091,7 +2091,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/hinamincho/HinaMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hinamincho/HinaMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -2169,11 +2169,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/huninn/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/huninn/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/huninn/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/huninn/OFL.txt",
      "sha256": "d71824aeb09afc4c2cac01acab5c3db79796e927ba37be40d69fb62a412639b6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2182,7 +2182,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/huninn/Huninn-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/huninn/Huninn-Regular.ttf",
      "weights": [
       400
      ],
@@ -2260,11 +2260,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/iansui/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/iansui/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/iansui/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/iansui/OFL.txt",
      "sha256": "ba756a625db54032da8e4c8e58a19519964b93fac04267ec15e14ee8c5cc82a5",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2273,7 +2273,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/iansui/Iansui-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/iansui/Iansui-Regular.ttf",
      "weights": [
       400
      ],
@@ -2357,11 +2357,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/OFL.txt",
      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2370,7 +2370,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-Thin.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-Thin.ttf",
      "weights": [
       100
      ],
@@ -2390,7 +2390,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-ExtraLight.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-ExtraLight.ttf",
      "weights": [
       200
      ],
@@ -2410,7 +2410,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-Light.ttf",
      "weights": [
       300
      ],
@@ -2430,7 +2430,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-Regular.ttf",
      "weights": [
       400
      ],
@@ -2450,7 +2450,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-Medium.ttf",
      "weights": [
       500
      ],
@@ -2470,7 +2470,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -2490,7 +2490,7 @@
      "cmap": "4d5b2ae1db01bfa4"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/ibmplexsansjp/IBMPlexSansJP-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/ibmplexsansjp/IBMPlexSansJP-Bold.ttf",
      "weights": [
       700
      ],
@@ -2570,11 +2570,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseidecol/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseidecol/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/OFL.txt",
      "sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2583,7 +2583,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseidecol/KaiseiDecol-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/KaiseiDecol-Regular.ttf",
      "weights": [
       400
      ],
@@ -2603,7 +2603,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseidecol/KaiseiDecol-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/KaiseiDecol-Medium.ttf",
      "weights": [
       500
      ],
@@ -2623,7 +2623,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseidecol/KaiseiDecol-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/KaiseiDecol-Bold.ttf",
      "weights": [
       700
      ],
@@ -2703,11 +2703,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiharunoumi/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiharunoumi/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/OFL.txt",
      "sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2716,7 +2716,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Regular.ttf",
      "weights": [
       400
      ],
@@ -2736,7 +2736,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Medium.ttf",
      "weights": [
       500
      ],
@@ -2756,7 +2756,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Bold.ttf",
      "weights": [
       700
      ],
@@ -2836,11 +2836,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiopti/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiopti/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/OFL.txt",
      "sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2849,7 +2849,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
      "weights": [
       400
      ],
@@ -2869,7 +2869,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/KaiseiOpti-Medium.ttf",
      "weights": [
       500
      ],
@@ -2889,7 +2889,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseiopti/KaiseiOpti-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/KaiseiOpti-Bold.ttf",
      "weights": [
       700
      ],
@@ -2970,11 +2970,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/OFL.txt",
      "sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -2983,7 +2983,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/KaiseiTokumin-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/KaiseiTokumin-Regular.ttf",
      "weights": [
       400
      ],
@@ -3003,7 +3003,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/KaiseiTokumin-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/KaiseiTokumin-Medium.ttf",
      "weights": [
       500
      ],
@@ -3023,7 +3023,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/KaiseiTokumin-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/KaiseiTokumin-Bold.ttf",
      "weights": [
       700
      ],
@@ -3043,7 +3043,7 @@
      "cmap": "e51237a0ee6a3f1a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf",
      "weights": [
       800
      ],
@@ -3121,11 +3121,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kapakana/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kapakana/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kapakana/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kapakana/OFL.txt",
      "sha256": "89c5e961d4a259af9f3a187be51aa1e095a6fca13a7ad20b40a1d690be7cdc0a",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3134,7 +3134,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kapakana/Kapakana%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kapakana/Kapakana%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -3217,11 +3217,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kiwimaru/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kiwimaru/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kiwimaru/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kiwimaru/OFL.txt",
      "sha256": "07ceae7a6e3294cbbd0fdf6e35226550566a1cce9fd226d0f8a57f3d34c664fe",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3230,7 +3230,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kiwimaru/KiwiMaru-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kiwimaru/KiwiMaru-Light.ttf",
      "weights": [
       300
      ],
@@ -3250,7 +3250,7 @@
      "cmap": "8cc2736f34240af2"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kiwimaru/KiwiMaru-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kiwimaru/KiwiMaru-Regular.ttf",
      "weights": [
       400
      ],
@@ -3270,7 +3270,7 @@
      "cmap": "8cc2736f34240af2"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kiwimaru/KiwiMaru-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kiwimaru/KiwiMaru-Medium.ttf",
      "weights": [
       500
      ],
@@ -3350,11 +3350,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kleeone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kleeone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/OFL.txt",
      "sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3363,7 +3363,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kleeone/KleeOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/KleeOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -3383,7 +3383,7 @@
      "cmap": "a37ab34b30fb9d8c"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/kleeone/KleeOne-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/KleeOne-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -3464,11 +3464,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/OFL.txt",
      "sha256": "1cfc3752ddd076bc7d461b6680e42a345f2579f91319fa04192b754b3b993f65",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3477,16 +3477,16 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/LINESeedJP-Thin.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/LINESeedJP-Thin.ttf",
      "weights": [
       100
      ],
      "weightClass": 100,
      "weightAxis": null,
-     "bytes": 3747104,
-     "version": "Version 1.008",
+     "bytes": 3737568,
+     "version": "Version 1.016",
      "outlines": "truetype",
-     "checksumAdjustment": "7c84cd72",
+     "checksumAdjustment": "c39f9cce",
      "cmapSha256": "ca0bd5339dd4db9d9749c48211673e3ff98736770bf205956fa1490a38d30d83",
      "codepoints": 8341,
      "contrast": {
@@ -3497,16 +3497,16 @@
      "cmap": "c152c523c0e0e6ad"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/LINESeedJP-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/LINESeedJP-Regular.ttf",
      "weights": [
       400
      ],
      "weightClass": 400,
      "weightAxis": null,
-     "bytes": 3673280,
-     "version": "Version 1.003",
+     "bytes": 3663744,
+     "version": "Version 1.016",
      "outlines": "truetype",
-     "checksumAdjustment": "897e49c2",
+     "checksumAdjustment": "d0951610",
      "cmapSha256": "ca0bd5339dd4db9d9749c48211673e3ff98736770bf205956fa1490a38d30d83",
      "codepoints": 8341,
      "contrast": {
@@ -3517,16 +3517,16 @@
      "cmap": "c152c523c0e0e6ad"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/LINESeedJP-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/LINESeedJP-Bold.ttf",
      "weights": [
       700
      ],
      "weightClass": 700,
      "weightAxis": null,
-     "bytes": 3786144,
-     "version": "Version 1.010",
+     "bytes": 3776608,
+     "version": "Version 1.016",
      "outlines": "truetype",
-     "checksumAdjustment": "01ae35cb",
+     "checksumAdjustment": "48c10591",
      "cmapSha256": "ca0bd5339dd4db9d9749c48211673e3ff98736770bf205956fa1490a38d30d83",
      "codepoints": 8341,
      "contrast": {
@@ -3537,16 +3537,16 @@
      "cmap": "c152c523c0e0e6ad"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lineseedjp/LINESeedJP-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp/LINESeedJP-ExtraBold.ttf",
      "weights": [
       800
      ],
      "weightClass": 800,
      "weightAxis": null,
-     "bytes": 3603732,
-     "version": "Version 1.015",
+     "bytes": 3594196,
+     "version": "Version 1.016",
      "outlines": "truetype",
-     "checksumAdjustment": "a0aae568",
+     "checksumAdjustment": "e7c7b7c2",
      "cmapSha256": "ca0bd5339dd4db9d9749c48211673e3ff98736770bf205956fa1490a38d30d83",
      "codepoints": 8341,
      "contrast": {
@@ -3615,11 +3615,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/liujianmaocao/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/liujianmaocao/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/liujianmaocao/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/liujianmaocao/OFL.txt",
      "sha256": "ff56684b0212481e7c3886c26d5a655de9b211c8119e5ccc756138a97b066acc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3628,7 +3628,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/liujianmaocao/LiuJianMaoCao-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/liujianmaocao/LiuJianMaoCao-Regular.ttf",
      "weights": [
       400
      ],
@@ -3706,11 +3706,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/longcang/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/longcang/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/longcang/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/longcang/OFL.txt",
      "sha256": "603546b7219a94bb59bf8294458194a5010119486354092b66a09a3fd61aeacc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3719,7 +3719,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/longcang/LongCang-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/longcang/LongCang-Regular.ttf",
      "weights": [
       400
      ],
@@ -3797,11 +3797,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwmarkergothic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwmarkergothic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwmarkergothic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwmarkergothic/OFL.txt",
      "sha256": "58e494ff4a5177d593a97ffc482f4069f59f54a0d4049fd29e531d3b1009e8b4",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3810,7 +3810,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf",
      "weights": [
       400
      ],
@@ -3891,11 +3891,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaimonotc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaimonotc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaimonotc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaimonotc/OFL.txt",
      "sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -3904,7 +3904,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Light.ttf",
      "weights": [
       300
      ],
@@ -3924,7 +3924,7 @@
      "cmap": "9ca18b3cbcf5fadc"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Regular.ttf",
      "weights": [
       400
      ],
@@ -3944,7 +3944,7 @@
      "cmap": "9ca18b3cbcf5fadc"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaimonotc/LXGWWenKaiMonoTC-Bold.ttf",
      "weights": [
       700
      ],
@@ -4025,11 +4025,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaitc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaitc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/OFL.txt",
      "sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4038,7 +4038,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/LXGWWenKaiTC-Light.ttf",
      "weights": [
       300
      ],
@@ -4058,7 +4058,7 @@
      "cmap": "371d1e920976283a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf",
      "weights": [
       400
      ],
@@ -4078,7 +4078,7 @@
      "cmap": "371d1e920976283a"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf",
      "weights": [
       700
      ],
@@ -4157,11 +4157,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mashanzheng/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mashanzheng/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mashanzheng/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mashanzheng/OFL.txt",
      "sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4170,7 +4170,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mashanzheng/MaShanZheng-Regular.ttf",
      "weights": [
       400
      ],
@@ -4248,11 +4248,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypopone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypopone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypopone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypopone/OFL.txt",
      "sha256": "76be26178f13ef82866cf6a5c54272191bb583c203ad7035021c7681c9043558",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4261,7 +4261,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -4339,11 +4339,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypoppone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypoppone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypoppone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypoppone/OFL.txt",
      "sha256": "76be26178f13ef82866cf6a5c54272191bb583c203ad7035021c7681c9043558",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4352,7 +4352,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mochiypoppone/MochiyPopPOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mochiypoppone/MochiyPopPOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -4430,11 +4430,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/monomaniacone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/monomaniacone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/monomaniacone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/monomaniacone/OFL.txt",
      "sha256": "0e7bc933f607a0fe98e2635cef0df76dc9b6a0198a7a7ad035e8a2b8d329e137",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4443,7 +4443,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/monomaniacone/MonomaniacOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/monomaniacone/MonomaniacOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -4520,11 +4520,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1/OFL.txt",
      "sha256": "04971e3fcee60b247395150d93b3616f6a0b092572332c96187b472976553abc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4533,7 +4533,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1/MPLUS1%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1/MPLUS1%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -4616,11 +4616,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1code/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1code/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1code/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1code/OFL.txt",
      "sha256": "04971e3fcee60b247395150d93b3616f6a0b092572332c96187b472976553abc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4629,7 +4629,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1code/MPLUS1Code%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1code/MPLUS1Code%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -4718,11 +4718,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/OFL.txt",
      "sha256": "da15da6b1496d4de18f97e2ad1b722ef8a1c121149c2c93b2cf7eac6ac27b35c",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4731,7 +4731,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Thin.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Thin.ttf",
      "weights": [
       100
      ],
@@ -4751,7 +4751,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Light.ttf",
      "weights": [
       300
      ],
@@ -4771,7 +4771,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Regular.ttf",
      "weights": [
       400
      ],
@@ -4791,7 +4791,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Medium.ttf",
      "weights": [
       500
      ],
@@ -4811,7 +4811,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Bold.ttf",
      "weights": [
       700
      ],
@@ -4831,7 +4831,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-ExtraBold.ttf",
      "weights": [
       800
      ],
@@ -4851,7 +4851,7 @@
      "cmap": "3881533711d0563e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus1p/MPLUS1p-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus1p/MPLUS1p-Black.ttf",
      "weights": [
       900
      ],
@@ -4929,11 +4929,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus2/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus2/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus2/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus2/OFL.txt",
      "sha256": "04971e3fcee60b247395150d93b3616f6a0b092572332c96187b472976553abc",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -4942,7 +4942,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplus2/MPLUS2%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplus2/MPLUS2%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5032,23 +5032,23 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/METADATA.pb",
      "field": "license"
     },
     "text": null
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Thin.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Thin.ttf",
      "weights": [
       100
      ],
-     "weightClass": 250,
+     "weightClass": 100,
      "weightAxis": null,
-     "bytes": 2907880,
-     "version": "Version 1.059.20150529",
+     "bytes": 2907640,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "b0911895",
+     "checksumAdjustment": "39a730e2",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5059,16 +5059,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Light.ttf",
      "weights": [
       300
      ],
      "weightClass": 300,
      "weightAxis": null,
-     "bytes": 3294556,
-     "version": "Version 1.059.20150529",
+     "bytes": 3294312,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "042bbb17",
+     "checksumAdjustment": "0443d4d6",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5079,16 +5079,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Regular.ttf",
      "weights": [
       400
      ],
      "weightClass": 400,
      "weightAxis": null,
-     "bytes": 3389792,
-     "version": "Version 1.059.20150529",
+     "bytes": 3389564,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "fcbb908e",
+     "checksumAdjustment": "5288f52b",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5099,16 +5099,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Medium.ttf",
      "weights": [
       500
      ],
      "weightClass": 500,
      "weightAxis": null,
-     "bytes": 3432624,
-     "version": "Version 1.059.20150529",
+     "bytes": 3432376,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "6a801f6f",
+     "checksumAdjustment": "ae0421b8",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5119,16 +5119,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Bold.ttf",
      "weights": [
       700
      ],
      "weightClass": 700,
      "weightAxis": null,
-     "bytes": 3542592,
-     "version": "Version 1.059.20150529",
+     "bytes": 3542384,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "d1c8cd1d",
+     "checksumAdjustment": "13484396",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5139,16 +5139,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf",
      "weights": [
       800
      ],
      "weightClass": 800,
      "weightAxis": null,
-     "bytes": 3628512,
-     "version": "Version 1.059.20150529",
+     "bytes": 3628252,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "92107289",
+     "checksumAdjustment": "412b714e",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5159,16 +5159,16 @@
      "cmap": "cc4e3d9e4a17cb27"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf",
      "weights": [
       900
      ],
      "weightClass": 900,
      "weightAxis": null,
-     "bytes": 3635504,
-     "version": "Version 1.059.20150529",
+     "bytes": 3635260,
+     "version": "Version 1.060",
      "outlines": "truetype",
-     "checksumAdjustment": "84390b71",
+     "checksumAdjustment": "cea43af2",
      "cmapSha256": "7985bb5f8476570680508e7d825ba5e95524e707d0f086c4644422140d9531aa",
      "codepoints": 8201,
      "contrast": {
@@ -5237,11 +5237,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusu/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusu/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusu/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusu/OFL.txt",
      "sha256": "795cd5988c81dd9b11e460de70e715ab0900ee72fbfbb6ce83c387b92990fbde",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5250,7 +5250,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/mplusu/MPLUSU%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mplusu/MPLUSU%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5333,11 +5333,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/murecho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/murecho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/murecho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/murecho/OFL.txt",
      "sha256": "7d9f69e9be971aaa0caf64555545b3d34d23204d53ee88085790866ee21c75f9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5346,7 +5346,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/murecho/Murecho%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/murecho/Murecho%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5429,11 +5429,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/newtegomin/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newtegomin/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/newtegomin/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newtegomin/OFL.txt",
      "sha256": "448df04b698cb1101857b61c7d1b4187beb59d3a0fb5edbd834d308758cda95e",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5442,7 +5442,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/newtegomin/NewTegomin-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newtegomin/NewTegomin-Regular.ttf",
      "weights": [
       400
      ],
@@ -5520,11 +5520,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanshk/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanshk/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanshk/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanshk/OFL.txt",
      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5533,7 +5533,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanshk/NotoSansHK%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanshk/NotoSansHK%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5616,11 +5616,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosansjp/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosansjp/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosansjp/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosansjp/OFL.txt",
      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5629,7 +5629,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5712,11 +5712,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanssc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanssc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/OFL.txt",
      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5725,7 +5725,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5808,11 +5808,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanstc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanstc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanstc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanstc/OFL.txt",
      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5821,7 +5821,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -5904,11 +5904,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifhk/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifhk/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifhk/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifhk/OFL.txt",
      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -5917,7 +5917,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifhk/NotoSerifHK%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifhk/NotoSerifHK%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -6000,11 +6000,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifjp/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifjp/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifjp/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifjp/OFL.txt",
      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6013,7 +6013,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -6096,11 +6096,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifsc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifsc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/OFL.txt",
      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6109,7 +6109,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -6192,11 +6192,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoseriftc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoseriftc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoseriftc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoseriftc/OFL.txt",
      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6205,7 +6205,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf",
      "weights": [
       400
      ],
@@ -6288,11 +6288,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/palettemosaic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/palettemosaic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/palettemosaic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/palettemosaic/OFL.txt",
      "sha256": "3c1a085f9dbd44877f73b0e1e1917ab084eb79828328fba74323c3bcd4171c6a",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6301,7 +6301,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/palettemosaic/PaletteMosaic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/palettemosaic/PaletteMosaic-Regular.ttf",
      "weights": [
       400
      ],
@@ -6378,11 +6378,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/pottaone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pottaone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/pottaone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pottaone/OFL.txt",
      "sha256": "fe55933bcfad354914050fe0e7c879bd666a623f1e363a651198ac40c271cd26",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6391,7 +6391,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/pottaone/PottaOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pottaone/PottaOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -6469,11 +6469,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rampartone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rampartone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rampartone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rampartone/OFL.txt",
      "sha256": "1286896706738557c1fb98f0f66006d4ca675e475d681ca85976fd0da9daa353",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6482,7 +6482,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rampartone/RampartOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rampartone/RampartOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -6560,11 +6560,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/reggaeone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/reggaeone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/reggaeone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/reggaeone/OFL.txt",
      "sha256": "2756c3dcd85ad997b742330f91332fb478afad302708d4149f7bcd4600543ce2",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6573,7 +6573,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/reggaeone/ReggaeOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/reggaeone/ReggaeOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -6651,11 +6651,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rock3d/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rock3d/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rock3d/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rock3d/OFL.txt",
      "sha256": "91595b148d8e476851147257a1234aa4a1dba722424fcdbdfca8965450fb48ad",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6664,7 +6664,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rock3d/Rock3D-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rock3d/Rock3D-Regular.ttf",
      "weights": [
       400
      ],
@@ -6741,11 +6741,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rocknrollone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rocknrollone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rocknrollone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rocknrollone/OFL.txt",
      "sha256": "b2f42a005a6a48ead81e369021e300184f0cbecb48aee6f831e46c7897f6055b",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6754,7 +6754,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/rocknrollone/RocknRollOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rocknrollone/RocknRollOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -6832,11 +6832,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabigothic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabigothic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabigothic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabigothic/OFL.txt",
      "sha256": "5f247fad3e8a86b6c0779dff09277047c1ce2b0b7580a1093347a8af755352ba",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6845,7 +6845,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabigothic/SawarabiGothic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabigothic/SawarabiGothic-Regular.ttf",
      "weights": [
       400
      ],
@@ -6923,11 +6923,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabimincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabimincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabimincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabimincho/OFL.txt",
      "sha256": "23a49d3198c9ffd233f73208c5e39c4ed893783cece36b954c0a65ee9aa7ef29",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -6936,7 +6936,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/sawarabimincho/SawarabiMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/sawarabimincho/SawarabiMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -7014,11 +7014,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantique/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantique/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantique/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantique/OFL.txt",
      "sha256": "9ad629515fb62dfc2a831187b260bb53b4fcae1494dd4cb94c2b30da2466da51",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7027,7 +7027,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantique/ShipporiAntique-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantique/ShipporiAntique-Regular.ttf",
      "weights": [
       400
      ],
@@ -7105,11 +7105,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantiqueb1/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantiqueb1/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantiqueb1/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantiqueb1/OFL.txt",
      "sha256": "9ad629515fb62dfc2a831187b260bb53b4fcae1494dd4cb94c2b30da2466da51",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7118,7 +7118,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiantiqueb1/ShipporiAntiqueB1-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiantiqueb1/ShipporiAntiqueB1-Regular.ttf",
      "weights": [
       400
      ],
@@ -7200,11 +7200,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/OFL.txt",
      "sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7213,7 +7213,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/ShipporiMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -7233,7 +7233,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/ShipporiMincho-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-Medium.ttf",
      "weights": [
       500
      ],
@@ -7253,7 +7253,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/ShipporiMincho-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -7273,7 +7273,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/ShipporiMincho-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-Bold.ttf",
      "weights": [
       700
      ],
@@ -7293,7 +7293,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporimincho/ShipporiMincho-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-ExtraBold.ttf",
      "weights": [
       800
      ],
@@ -7375,11 +7375,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/OFL.txt",
      "sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7388,7 +7388,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/ShipporiMinchoB1-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/ShipporiMinchoB1-Regular.ttf",
      "weights": [
       400
      ],
@@ -7408,7 +7408,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/ShipporiMinchoB1-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/ShipporiMinchoB1-Medium.ttf",
      "weights": [
       500
      ],
@@ -7428,7 +7428,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/ShipporiMinchoB1-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/ShipporiMinchoB1-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -7448,7 +7448,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/ShipporiMinchoB1-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/ShipporiMinchoB1-Bold.ttf",
      "weights": [
       700
      ],
@@ -7468,7 +7468,7 @@
      "cmap": "d92f61205b6c0f73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shipporiminchob1/ShipporiMinchoB1-ExtraBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporiminchob1/ShipporiMinchoB1-ExtraBold.ttf",
      "weights": [
       800
      ],
@@ -7546,11 +7546,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shizuru/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shizuru/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shizuru/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shizuru/OFL.txt",
      "sha256": "82e1f1ecc4c04924c6490b5a3f03c39feacb81337a45911daa30b758c69df788",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7559,7 +7559,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/shizuru/Shizuru-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shizuru/Shizuru-Regular.ttf",
      "weights": [
       400
      ],
@@ -7636,11 +7636,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/slacksideone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/slacksideone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/slacksideone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/slacksideone/OFL.txt",
      "sha256": "7d4c49f4c5e195125c1bbec7b8c6b884b616555cdf7c7101b98b39a766f88945",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7649,7 +7649,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/slacksideone/SlacksideOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/slacksideone/SlacksideOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -7726,11 +7726,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/stick/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/stick/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/stick/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/stick/OFL.txt",
      "sha256": "35187dd015d0c0006d57f99815fb3f81304c4445f04c3fa35bc533a7a4b00676",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7739,7 +7739,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/stick/Stick-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/stick/Stick-Regular.ttf",
      "weights": [
       400
      ],
@@ -7817,11 +7817,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/trainone/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/trainone/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/trainone/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/trainone/OFL.txt",
      "sha256": "709f9689eabbab61e913ddc288187e7e3d09550339f7df894a909548f90af814",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7830,7 +7830,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/trainone/TrainOne-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/trainone/TrainOne-Regular.ttf",
      "weights": [
       400
      ],
@@ -7913,11 +7913,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/OFL.txt",
      "sha256": "0d268d55bd00b6518d3f136afb63e7f01f49c922b06c4e55dd4a2841d3bd66e6",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -7926,7 +7926,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/TsukimiRounded-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/TsukimiRounded-Light.ttf",
      "weights": [
       300
      ],
@@ -7945,7 +7945,7 @@
      "cmap": "5126111c320b4bd5"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/TsukimiRounded-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/TsukimiRounded-Regular.ttf",
      "weights": [
       400
      ],
@@ -7964,7 +7964,7 @@
      "cmap": "5126111c320b4bd5"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/TsukimiRounded-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/TsukimiRounded-Medium.ttf",
      "weights": [
       500
      ],
@@ -7983,7 +7983,7 @@
      "cmap": "5126111c320b4bd5"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/TsukimiRounded-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/TsukimiRounded-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -8002,7 +8002,7 @@
      "cmap": "5126111c320b4bd5"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/tsukimirounded/TsukimiRounded-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/tsukimirounded/TsukimiRounded-Bold.ttf",
      "weights": [
       700
      ],
@@ -8079,11 +8079,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/uoqmunthenkhung/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/uoqmunthenkhung/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/uoqmunthenkhung/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/uoqmunthenkhung/OFL.txt",
      "sha256": "406ef62322951b6ea94f7a91989971ddd05441e0768e638528b27e5e677c3b91",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8092,7 +8092,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/uoqmunthenkhung/UoqMunThenKhung-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/uoqmunthenkhung/UoqMunThenKhung-Regular.ttf",
      "weights": [
       400
      ],
@@ -8170,11 +8170,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontjpn/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontjpn/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontjpn/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontjpn/OFL.txt",
      "sha256": "048eba87d28b5d74c432cfa38ca44737e86a5508cf912c1b2cc211c45944e1d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8183,7 +8183,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontjpn/WDXLLubrifontJPN-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontjpn/WDXLLubrifontJPN-Regular.ttf",
      "weights": [
       400
      ],
@@ -8261,11 +8261,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontsc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontsc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontsc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontsc/OFL.txt",
      "sha256": "048eba87d28b5d74c432cfa38ca44737e86a5508cf912c1b2cc211c45944e1d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8274,7 +8274,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf",
      "weights": [
       400
      ],
@@ -8352,11 +8352,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifonttc/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifonttc/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifonttc/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifonttc/OFL.txt",
      "sha256": "048eba87d28b5d74c432cfa38ca44737e86a5508cf912c1b2cc211c45944e1d9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8365,7 +8365,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/wdxllubrifonttc/WDXLLubrifontTC-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/wdxllubrifonttc/WDXLLubrifontTC-Regular.ttf",
      "weights": [
       400
      ],
@@ -8443,11 +8443,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yomogi/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yomogi/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yomogi/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yomogi/OFL.txt",
      "sha256": "bc0330d5973ab1f200553f51b4cb4ef11b81187fdcd0249f7f83992726c02a48",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8456,7 +8456,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yomogi/Yomogi-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yomogi/Yomogi-Regular.ttf",
      "weights": [
       400
      ],
@@ -8534,11 +8534,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujiboku/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujiboku/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujiboku/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujiboku/OFL.txt",
      "sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8547,7 +8547,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujiboku/YujiBoku-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujiboku/YujiBoku-Regular.ttf",
      "weights": [
       400
      ],
@@ -8625,11 +8625,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakari/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakari/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakari/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakari/OFL.txt",
      "sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8638,7 +8638,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakari/YujiHentaiganaAkari-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakari/YujiHentaiganaAkari-Regular.ttf",
      "weights": [
       400
      ],
@@ -8715,11 +8715,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakebono/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakebono/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakebono/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakebono/OFL.txt",
      "sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8728,7 +8728,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujihentaiganaakebono/YujiHentaiganaAkebono-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujihentaiganaakebono/YujiHentaiganaAkebono-Regular.ttf",
      "weights": [
       400
      ],
@@ -8805,11 +8805,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujimai/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujimai/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujimai/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujimai/OFL.txt",
      "sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8818,7 +8818,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujimai/YujiMai-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujimai/YujiMai-Regular.ttf",
      "weights": [
       400
      ],
@@ -8896,11 +8896,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujisyuku/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujisyuku/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujisyuku/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujisyuku/OFL.txt",
      "sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -8909,7 +8909,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yujisyuku/YujiSyuku-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujisyuku/YujiSyuku-Regular.ttf",
      "weights": [
       400
      ],
@@ -8987,11 +8987,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yuseimagic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yuseimagic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yuseimagic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yuseimagic/OFL.txt",
      "sha256": "c74e8c47951ddd9c902f07097761cfa0457993e28d8e1e946e273c0250be77c9",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9000,7 +9000,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/yuseimagic/YuseiMagic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yuseimagic/YuseiMagic-Regular.ttf",
      "weights": [
       400
      ],
@@ -9078,11 +9078,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolkuaile/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolkuaile/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolkuaile/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolkuaile/OFL.txt",
      "sha256": "538078469839b4a2e7ad22bef4ebe41681a4e53749bb2a072144024f1d6d703d",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9091,7 +9091,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
      "weights": [
       400
      ],
@@ -9169,11 +9169,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolqingkehuangyou/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolqingkehuangyou/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolqingkehuangyou/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolqingkehuangyou/OFL.txt",
      "sha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9182,7 +9182,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
      "weights": [
       400
      ],
@@ -9261,11 +9261,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolxiaowei/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolxiaowei/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolxiaowei/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolxiaowei/OFL.txt",
      "sha256": "a094514ca57cf8f9c5e8d8d1adab5d8cd3a377297ff016f9df2c05b3ecd77f0a",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9274,7 +9274,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf",
      "weights": [
       400
      ],
@@ -9352,11 +9352,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantique/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantique/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantique/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantique/OFL.txt",
      "sha256": "c76594cc8f4af2ea35d1e05278b1911b22cc6227bc3b0ad404f68be03fe3f107",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9365,7 +9365,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantique/ZenAntique-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantique/ZenAntique-Regular.ttf",
      "weights": [
       400
      ],
@@ -9443,11 +9443,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantiquesoft/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantiquesoft/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantiquesoft/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantiquesoft/OFL.txt",
      "sha256": "c76594cc8f4af2ea35d1e05278b1911b22cc6227bc3b0ad404f68be03fe3f107",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9456,7 +9456,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenantiquesoft/ZenAntiqueSoft-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantiquesoft/ZenAntiqueSoft-Regular.ttf",
      "weights": [
       400
      ],
@@ -9538,11 +9538,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/OFL.txt",
      "sha256": "0fac78a235c98d640cb06332eb5362c211d86fa03c011df438c35005d22ad2c7",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9551,7 +9551,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/ZenKakuGothicAntique-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/ZenKakuGothicAntique-Light.ttf",
      "weights": [
       300
      ],
@@ -9571,7 +9571,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/ZenKakuGothicAntique-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/ZenKakuGothicAntique-Regular.ttf",
      "weights": [
       400
      ],
@@ -9591,7 +9591,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/ZenKakuGothicAntique-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/ZenKakuGothicAntique-Medium.ttf",
      "weights": [
       500
      ],
@@ -9611,7 +9611,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/ZenKakuGothicAntique-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/ZenKakuGothicAntique-Bold.ttf",
      "weights": [
       700
      ],
@@ -9631,7 +9631,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicantique/ZenKakuGothicAntique-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicantique/ZenKakuGothicAntique-Black.ttf",
      "weights": [
       900
      ],
@@ -9713,11 +9713,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/OFL.txt",
      "sha256": "0fac78a235c98d640cb06332eb5362c211d86fa03c011df438c35005d22ad2c7",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9726,7 +9726,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/ZenKakuGothicNew-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/ZenKakuGothicNew-Light.ttf",
      "weights": [
       300
      ],
@@ -9746,7 +9746,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
      "weights": [
       400
      ],
@@ -9766,7 +9766,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/ZenKakuGothicNew-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/ZenKakuGothicNew-Medium.ttf",
      "weights": [
       500
      ],
@@ -9786,7 +9786,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf",
      "weights": [
       700
      ],
@@ -9806,7 +9806,7 @@
      "cmap": "ba47eee5e0929e73"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkakugothicnew/ZenKakuGothicNew-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkakugothicnew/ZenKakuGothicNew-Black.ttf",
      "weights": [
       900
      ],
@@ -9884,11 +9884,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkurenaido/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkurenaido/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkurenaido/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkurenaido/OFL.txt",
      "sha256": "fdfcb596ac910b447e482f42d4d1e5df3cfcb71c681a9f10e7f2d0126b274111",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9897,7 +9897,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenkurenaido/ZenKurenaido-Regular.ttf",
      "weights": [
       400
      ],
@@ -9980,11 +9980,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/OFL.txt",
      "sha256": "2a20cf7ce1909d8ee1e949095d340f7d7656705f7c810a2d6faf56800ad0cb3d",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -9993,7 +9993,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/ZenMaruGothic-Light.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/ZenMaruGothic-Light.ttf",
      "weights": [
       300
      ],
@@ -10013,7 +10013,7 @@
      "cmap": "fcfed060f340cc1e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/ZenMaruGothic-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/ZenMaruGothic-Regular.ttf",
      "weights": [
       400
      ],
@@ -10033,7 +10033,7 @@
      "cmap": "fcfed060f340cc1e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/ZenMaruGothic-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/ZenMaruGothic-Medium.ttf",
      "weights": [
       500
      ],
@@ -10053,7 +10053,7 @@
      "cmap": "fcfed060f340cc1e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/ZenMaruGothic-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/ZenMaruGothic-Bold.ttf",
      "weights": [
       700
      ],
@@ -10073,7 +10073,7 @@
      "cmap": "fcfed060f340cc1e"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenmarugothic/ZenMaruGothic-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenmarugothic/ZenMaruGothic-Black.ttf",
      "weights": [
       900
      ],
@@ -10155,11 +10155,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/OFL.txt",
      "sha256": "469d214f9842809659c827b7f2adaf40ec0df6efdd5fe18b7127665c32aafaec",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -10168,7 +10168,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/ZenOldMincho-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-Regular.ttf",
      "weights": [
       400
      ],
@@ -10188,7 +10188,7 @@
      "cmap": "bcd375d7642b7574"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/ZenOldMincho-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-Medium.ttf",
      "weights": [
       500
      ],
@@ -10208,7 +10208,7 @@
      "cmap": "bcd375d7642b7574"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/ZenOldMincho-SemiBold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-SemiBold.ttf",
      "weights": [
       600
      ],
@@ -10228,7 +10228,7 @@
      "cmap": "bcd375d7642b7574"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/ZenOldMincho-Bold.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-Bold.ttf",
      "weights": [
       700
      ],
@@ -10248,7 +10248,7 @@
      "cmap": "bcd375d7642b7574"
     },
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zenoldmincho/ZenOldMincho-Black.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-Black.ttf",
      "weights": [
       900
      ],
@@ -10326,11 +10326,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zhimangxing/METADATA.pb",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zhimangxing/METADATA.pb",
      "field": "license"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zhimangxing/OFL.txt",
+     "file": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zhimangxing/OFL.txt",
      "sha256": "10947328199e369a3e6b4a67e8e5507ed99d5bbb264a1f156415aa9b665e4d15",
      "reservedFontName": null,
      "additionalPermission": null,
@@ -10339,7 +10339,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/google/fonts/bbda7253fc363238b05d97515ca71f8ae49c4fa9/ofl/zhimangxing/ZhiMangXing-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zhimangxing/ZhiMangXing-Regular.ttf",
      "weights": [
       400
      ],
@@ -10420,11 +10420,11 @@
     "modify": true,
     "conditions": "Fonts may be used, embedded and modified, but not sold by themselves; a modified version (a subset counts) may not use a Reserved Font Name, if the licence text declares one, and must stay under the OFL.",
     "declaredIn": {
-     "file": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/da0fdf92a0adc5d83c82ecde06d6665c97a2a45e/OFL.txt",
+     "file": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/OFL.txt",
      "field": "licence text"
     },
     "text": {
-     "file": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/da0fdf92a0adc5d83c82ecde06d6665c97a2a45e/OFL.txt",
+     "file": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/OFL.txt",
      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
      "reservedFontName": "'霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'",
      "additionalPermission": "The Reserved Font Names '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW' may continue to be used in Modified Versions recompiled from the Original Version, without modifications to the font source code; or in Modified Versions subsetted or converted to other formats (e.g., WOFF/WOFF2) solely for web font delivery, provided such Modified Versions are not made available as installable desktop fonts (e.g., on mainstream platforms like Google Fonts, or third-party non-commercial platforms recognized by the author @lxgw; other web font platforms please contact the author @lxgw for confirmation).",
@@ -10433,7 +10433,7 @@
    },
    "files": [
     {
-     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/da0fdf92a0adc5d83c82ecde06d6665c97a2a45e/fonts/TTF/LXGWWenKai-Light.ttf",
+     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/fonts/TTF/LXGWWenKai-Light.ttf",
      "weights": [
       300
      ],
@@ -10453,7 +10453,7 @@
      "cmap": "86abce16472db084"
     },
     {
-     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/da0fdf92a0adc5d83c82ecde06d6665c97a2a45e/fonts/TTF/LXGWWenKai-Regular.ttf",
+     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/fonts/TTF/LXGWWenKai-Regular.ttf",
      "weights": [
       400
      ],
@@ -10473,7 +10473,7 @@
      "cmap": "86abce16472db084"
     },
     {
-     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/da0fdf92a0adc5d83c82ecde06d6665c97a2a45e/fonts/TTF/LXGWWenKai-Medium.ttf",
+     "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/f4cc16fa07f7d115135d203065e711d43c3076d3/fonts/TTF/LXGWWenKai-Medium.ttf",
      "weights": [
       500
      ],
@@ -10538,7 +10538,7 @@
    "path": "ofl/mplusrounded1c",
    "code": "FONT_LICENSE_TEXT_MISSING",
    "severity": "warning",
-   "message": "no licence text (OFL.txt, LICENSE.txt, UFL.txt, LICENSE) beside METADATA.pb at bbda7253fc363238b05d97515ca71f8ae49c4fa9; the licence is declared only by its `license` field",
+   "message": "no licence text (OFL.txt, LICENSE.txt, UFL.txt, LICENSE) beside METADATA.pb at 97b86ff6f36da243cc5de16185f9e82eebec2970; the licence is declared only by its `license` field",
    "fix": "Read the licence in the family's upstream repository (METADATA.pb `source.repository_url`) and keep that text with the font before shipping it."
   }
  ],

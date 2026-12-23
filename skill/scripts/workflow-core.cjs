@@ -35,6 +35,7 @@ const MODES = ["brief", "replicate"];
 const { cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
 const roles = require("./workflows/roles.cjs");
 const rules = require("./workflows/rules.cjs");
+const tasteStore = require("./taste-core.cjs");
 const away = require("./workflows/away.cjs");
 const ui = require("./workflows/ui.cjs");
 const replicate = require("./workflows/replicate.cjs");
@@ -42,16 +43,24 @@ const directions = require("./workflows/directions.cjs");
 const { recordDelivery } = require("./appearance-ledger-core.cjs");
 const SUB_WORKFLOWS = { film: require("./workflows/film.cjs"), edit: require("./workflows/edit.cjs"), web: require("./workflows/web.cjs") };
 
+// The files a ui delivery names: index.html when the project has one, else a placeholder the agent
+// replaces with the file it delivered. Other deliverables name their output in --answer.
+function deliveryFileArgs(state, root) {
+  if (state.deliverable !== "ui") return "";
+  return fs.existsSync(path.join(root, "index.html")) ? " --file index.html" : " --file <the delivered file>";
+}
+
 function codeStages(state) {
   const { tier, mode } = state;
   const work = {
     id: "work",
-    // A replicated ui delivery is bound to the extraction it was built from.
-    finished: (state) => Boolean(state.decisions?.delivered) && (mode !== "replicate" || state.decisions.deliveredExtraction === extractionDigest(state)),
-    action: (_state, root) => ({
+    // A ui delivery counts only while the files it named still hold the bytes the delivery recorded;
+    // a replicated one is also bound to the extraction it was built from.
+    finished: (state, root) => deliveryRecorded(state, root) && (mode !== "replicate" || state.decisions.deliveredExtraction === extractionDigest(state)),
+    action: (state, root) => ({
       type: "run",
-      instruction: `${tier === "full" ? "Open an OpenSpec change under openspec/changes/<id>/ and follow references/pipeline-reference.md" : `Follow references/pipeline-reference.md at the ${tier} tier (no OpenSpec; at standard create DESIGN.md/MOTION.md if missing, and for ui and web deliverables the design-system package per references/design-system-package.md; a replicate run already has them from its confirmed extraction, which the build follows)`}${mode === "replicate" ? "; reproduce the reference and its invariants" : ""}. In tasks.md isolate one visual goal per task: source/reference region or applicable scene node, goal and invariants, inputs, literal modification scope, outputs, runtime/comparison checks and failure return step. For references, start a bounded graybox for structure and occlusion; once it exists, read the complete results of reference check, reconstruction check and applicable scene check. If required prerequisite stages are not ready, repair their findings before material, polish or motion that depends on them; follow the stage-specific permissions in references/reconstruction-spec.md, including optical work when graybox is ready but geometry is blocked. Verify the rendered surface; file delivery and engineering checks do not grant visual acceptance. When verified, run the command to record the delivery (replace <evidence>).`,
-      command: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage deliver --answer <evidence>`,
+      instruction: `${tier === "full" ? "Open an OpenSpec change under openspec/changes/<id>/ and follow references/pipeline-reference.md" : `Follow references/pipeline-reference.md at the ${tier} tier (no OpenSpec; at standard create DESIGN.md/MOTION.md if missing, and for ui and web deliverables the design-system package per references/design-system-package.md; a replicate run already has them from its confirmed extraction, which the build follows)`}${mode === "replicate" ? "; reproduce the reference and its invariants" : ""}.${mode === "replicate" ? ` ${replicate.tasteBuild(root)}`.trimEnd() : ""} In tasks.md isolate one visual goal per task: source/reference region or applicable scene node, goal and invariants, inputs, literal modification scope, outputs, runtime/comparison checks and failure return step. For references, start a bounded graybox for structure and occlusion; once it exists, read the complete results of reference check, reconstruction check and applicable scene check. If required prerequisite stages are not ready, repair their findings before material, polish or motion that depends on them; follow the stage-specific permissions in references/reconstruction-spec.md, including optical work when graybox is ready but geometry is blocked. Verify the rendered surface; file delivery and engineering checks do not grant visual acceptance. When verified, run the command to record the delivery (replace <evidence>).`,
+      command: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage deliver --answer <evidence>${deliveryFileArgs(state, root)}`,
       ...(mode === "replicate" ? { guide: "references/pipeline-reference.md" } : {}),
       why: tier === "full" ? "Full tier keeps OpenSpec lineage." : "Lighter tiers skip specification ceremony but keep the gates.",
     }),
@@ -196,22 +205,30 @@ function newDesignSystemBinding(root, file) {
 
 // Binds or rebinds the project's design-system decision (next --design-system-decision). The receipt
 // is validated first, so a refused call changes nothing; every later stage re-checks its hash.
+// A receipt with other bytes is another substrate: the first stage that rests on the decision and
+// everything after it stay on record but do not count until they are recorded again (see reopenedBy).
 function bindStateDesignSystem(root, file) {
   const state = readState(root);
   if (!state) fail("workflow", `no project state to bind. Fix: start the project with next --deliverable ui|web --tier quick|standard|full --design-system-decision ${DECISION_FILE}`, { code: "INPUT_MISSING" });
   if (!["ui", "web"].includes(state.deliverable)) fail("workflow", `a design-system decision binds a ui or web project, not a ${state.deliverable} project. Fix: drop --design-system-decision`);
-  state.designSystem = newDesignSystemBinding(root, file);
+  const previous = state.designSystem, binding = newDesignSystemBinding(root, file);
+  let replaced = previous?.replaced;
+  if (previous && previous.sha256 !== binding.sha256) {
+    const ids = stagesFor(state).map(stage => stage.id), first = ids.findIndex(id => DECISION_STAGES.has(id));
+    replaced = { at: new Date().toISOString(), reopened: first < 0 ? [] : ids.slice(first) };
+  }
+  state.designSystem = { ...binding, ...(replaced ? { replaced } : {}) };
   writeState(root, state);
   return { ...state.designSystem };
 }
 
 // Tier from the request size when the agent does not choose: one element is quick, a whole
-// deliverable is standard, shared or multi-part work is full.
+// deliverable is standard, shared or multi-part work is full. Omitted, a project starts light
+// (quick; standard when a Stage 0 plan is bound) and moves up with raiseTier when the work needs it; decisions already made are kept.
 function initState(root, options = {}) {
   if (readState(root) && !options.replace) fail("workflow", "this project already has .design-pipeline/state.json. Fix: run next, or pass --replace to start over", { code: "OUTPUT_EXISTS" });
   assertEnum(options.deliverable, DELIVERABLES, "deliverable", "workflow");
-  const tier = options.tier || "standard";
-  assertEnum(tier, TIERS, "tier", "workflow");
+  if (options.tier) assertEnum(options.tier, TIERS, "tier", "workflow");
   const mode = options.mode || "brief";
   assertEnum(mode, MODES, "mode", "workflow");
   // A film binds its Stage 0 plan: the named file, else a job-plan.json at the project root.
@@ -220,6 +237,8 @@ function initState(root, options = {}) {
   let jobPlan = null;
   if (named) jobPlan = newJobPlan(root, options.jobPlan);
   else if (options.deliverable === "film" && fs.existsSync(path.join(root, JOB_PLAN))) jobPlan = newJobPlan(root, JOB_PLAN);
+  // A bound Stage 0 plan has already sized the work; otherwise start light.
+  const tier = options.tier || (jobPlan ? "standard" : "quick");
   const state = { schema: SCHEMA, deliverable: options.deliverable, tier, mode, director: options.director || null, assistedBy: options.assistedBy || null, ...(jobPlan ? { jobPlan } : {}), ...(options.designSystem !== undefined && options.designSystem !== null ? { designSystem: newDesignSystemBinding(root, options.designSystem) } : {}), decisions: {}, gates: {}, rules: [], createdAt: new Date().toISOString() };
   state.delegation = roles.defaultDelegation(state, stagesFor(state).map(stage => stage.id));
   writeState(root, state);
@@ -240,16 +259,50 @@ function askSubject(state, root, stageId, action) {
   return {
     files,
     page: state.deliverable === "web" && (stageId === "review" || stageId === "build" && action.section) ? SUB_WORKFLOWS.web.pageDigest(root) : null,
-    review: stageId === "review" ? reviewInputHashes(state) : null,
+    review: stageId === "review" ? reviewInputHashes(state, root) : null,
     sample: stageId === "sample" && SUB_WORKFLOWS.film.sampleBinding ? SUB_WORKFLOWS.film.sampleBinding(root) : null,
   };
+}
+
+// After a raise (OpenSpec change progressive-first-use): the stages the higher tier adds, and every stage
+// downstream of the first one added, do not count as finished on evidence recorded before the raise.
+// `raiseTier` records their ids with the raise time; a stage is held until it is recorded again, as
+// the latest of: its gate's pass, the decide call for its checkpoint (state.recordedAt), or a change
+// to the files its `evidence` names.
+function evidenceAt(state, root, stage) {
+  const evidence = stage.evidence?.(state, root) || {};
+  const times = [Number(state.gates?.[stage.gate?.name]?.at) || 0];
+  const checkpoint = roles.checkpointOf(state, stage.id);
+  if (checkpoint) times.push(Number(state.recordedAt?.[checkpoint]) || 0);
+  for (const gate of evidence.gates || []) times.push(Number(state.gates?.[gate]?.at) || 0);
+  for (const rel of evidence.files || []) {
+    try { times.push(fs.statSync(path.join(root, rel)).mtimeMs); } catch { /* absent evidence is older than any raise */ }
+  }
+  return Math.max(...times);
+}
+
+// The raise, or the replaced design-system decision, that still holds this stage, or null.
+function reopenedBy(state, root, stage) {
+  for (const row of [...(state.raised || []), ...(state.designSystem?.replaced ? [state.designSystem.replaced] : [])]) {
+    if (Array.isArray(row.reopened) && row.reopened.includes(stage.id) && evidenceAt(state, root, stage) < Date.parse(row.at)) return row;
+  }
+  return null;
+}
+
+// A project raised to full is not finished at a lower tier's delivery until an OpenSpec change
+// exists for it: any openspec/changes/<id>/ directory in the project root (archive excluded).
+const SPEC_STAGE = { ui: "work", web: "build" };
+function openSpecOutstanding(state, root, stage) {
+  if (state.tier !== "full" || stage.id !== SPEC_STAGE[state.deliverable] || !(state.raised || []).some(row => row.to === "full")) return false;
+  try { return !fs.readdirSync(path.join(root, "openspec", "changes"), { withFileTypes: true }).some(entry => entry.isDirectory() && entry.name !== "archive"); }
+  catch { return true; }
 }
 
 // `deferral: false` returns the owner ask a deferral holds back (decide --later re-defers it).
 function nextAction(root, { deferral = true } = {}) {
   const state = readState(root);
   if (!state) {
-    return { type: "ask", stage: "start", language: LANGUAGE, question: "What are we making, and how big is it?", recommended: "film/standard for a promo or explainer; edit/standard for PV or MAD; quick for a single motion, shot or component; full only for large shared work.", record: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --deliverable film|edit|web|ui --tier quick|standard|full [--mode brief|replicate] [--job-plan job-plan.json]`, line: "No project state yet: choose the deliverable and tier." };
+    return { type: "ask", stage: "start", language: LANGUAGE, question: "What are we making, and how big is it?", recommended: "Start light: quick (the default) for a single motion, shot, component or a first try; standard when the owner wants directions, a design system and review (film/standard for a promo, edit/standard for PV or MAD); full only for large shared work. A quick project moves up later with next --tier standard|full and keeps its decisions.", record: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --deliverable film|edit|web|ui --tier quick|standard|full [--mode brief|replicate] [--job-plan job-plan.json]`, line: "No project state yet: choose the deliverable and tier." };
   }
   stateJobPlan(root, state);
   const stages = stagesFor(state);
@@ -268,7 +321,8 @@ function nextAction(root, { deferral = true } = {}) {
           tier: state.tier,
           completed: done,
           remaining: stages.length - done.length,
-          instruction: `The ${stage.id} stage needs a design-system decision before it can run: ${decision.message}. ${decisionFix(root, DECISION_FILE)}`,
+          instruction: `The ${stage.id} stage needs a design-system decision before it can run: ${decision.message}. To fix it, ${decisionFix(root, DECISION_FILE)}. The request files, including the short one for an owner who chose to build from scratch, are in the guide.`,
+          guide: "references/stages.md#decision-request-files",
           command: `${cliCommand()} design-system decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --artifact <request.json> --write --output ${shellPath(DECISION_FILE)}`,
           then: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --design-system-decision ${shellPath(DECISION_FILE)}`,
           why: "A substrate chosen without a recorded decision is a fallback hardened into the build.",
@@ -278,8 +332,12 @@ function nextAction(root, { deferral = true } = {}) {
       }
     }
     const verification = stage.gate ? gateStatus(state, root, stage.gate.name, stage.gate.inputs(state, root)) : null;
-    if ((!stage.finished || stage.finished(state, root)) && (!verification || verification.status === "passed")) { done.push(stage.id); continue; }
-    const action = ownerFacing(withRoles(stage.action(state, root), state), state, stage.id);
+    const reopened = reopenedBy(state, root, stage), specOpen = openSpecOutstanding(state, root, stage);
+    if ((!stage.finished || stage.finished(state, root)) && (!verification || verification.status === "passed") && !reopened && !specOpen) { done.push(stage.id); continue; }
+    let raw = stage.action(state, root);
+    if (specOpen && stage.finished?.(state, root)) raw = { type: "run", instruction: `The work was delivered below the full tier. Open an OpenSpec change under openspec/changes/<id>/ in the project root (proposal.md and the spec delta for the delivered work), then run next again.`, why: "The full tier's work is not finished until an OpenSpec change exists for it." };
+    else if (reopened) raw = { ...raw, why: `${raw.why ? `${raw.why} ` : ""}This stage was recorded before the ${reopened.to ? `project was raised to ${reopened.to}` : "design-system decision was replaced"} (${reopened.at}); record it again, or revalidate it against the new decisions.`, reopened: reopened.to ? { from: reopened.from, to: reopened.to, at: reopened.at } : { decision: "design-system", at: reopened.at } };
+    const action = ownerFacing(withRoles(raw, state), state, stage.id);
     // The owner's ask, unless an art director takes it (owner-attention-away): its identity is read before
     // the numbered page is captured, so a deferred next launches no browser.
     const directedAsk = action.type === "ask" && (action.director || state.director && ["concepts", "sample", "build"].includes(stage.id));
@@ -323,12 +381,14 @@ function nextAction(root, { deferral = true } = {}) {
     if (key) Object.defineProperty(result, "askKey", { value: key, enumerable: false });
     return result;
   }
-  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
+  const up = TIERS[TIERS.indexOf(state.tier) + 1];
+  const raise = up ? { raise: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --tier ${up}` } : {};
+  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
 }
 
-// A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; ui
-// records its delivery evidence in its work stage, and its review binds that evidence.
-const deliveryCurrent = (state, root) => state.deliverable === "ui" ? Boolean(state.decisions?.delivered) : deliveryRecorded(state, root);
+// A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; a ui
+// delivery is recorded in its work stage and binds the files it named, so it goes stale with them.
+const deliveryCurrent = (state, root) => deliveryRecorded(state, root);
 
 // Returned decide commands carry the role the delegation map gives their checkpoint: agent where the
 // agent (or the art director) decides, owner otherwise. Only a command whose checkpoint has no entry
@@ -456,6 +516,11 @@ function decide(root, options = {}) {
   // Only these records can hold the owner's "no"; refuse a scope elsewhere before any file is written.
   if (scope && (["reference", "deliver"].includes(stage) || (stage === "intake" && state.deliverable !== "web"))) fail("workflow", `--scope goes with a record that holds the owner's "no", and a ${stage} record holds none. Fix: drop --scope`);
   const promoted = rules.checkPromote(state, options.promote, stage, role.by);
+  const recordedBehaviourDecision = state.mode === "replicate" && ((stage === "deliver" && ["web", "ui"].includes(state.deliverable)) || (stage === "review" && state.deliverable === "web" && state.tier === "quick" && options.verdict === "accept"));
+  if (recordedBehaviourDecision) {
+    const result = replicate.checkRecordedBehaviourDelivery(state, root);
+    if (result) fail("workflow", `recorded behaviour check failed: ${result.error} Fix: ${result.fix}`, { code: result.code });
+  }
   const rulesBefore = (state.rules || []).length;
   // A "no" is the owner's words; only an art director's pick may reject on the agent's side.
   if (role.by === "agent" && options.verdict === "reject" && !(state.director && roles.DIRECTED.has(stage))) {
@@ -536,7 +601,7 @@ function decide(root, options = {}) {
       if (/<[^<>]*>/.test(options.answer)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
     }
     const next = nextAction(root, ANSWERING);
-    const rejectCurrent = options.verdict === "reject" && ["deliver", "done"].includes(next.stage) && REVIEW.finished(state);
+    const rejectCurrent = options.verdict === "reject" && ["deliver", "done"].includes(next.stage) && REVIEW.finished(state, root);
     if (!stagesFor(state).some(item => item.id === "review") || next.stage !== "review" && !rejectCurrent) {
       fail("workflow", `Cannot record review while ${next.stage} is unfinished. Fix: follow next.`, { code: "WORKFLOW_NOT_READY" });
     }
@@ -544,7 +609,7 @@ function decide(root, options = {}) {
     const componentDecision = componentDecisionDigest(state);
     // The final review is the owner's: a web verdict keeps the numbered screenshots they judged.
     const captures = state.deliverable === "web" && role.by === "owner" ? SUB_WORKFLOWS.web.reviewedCaptures(root) : null;
-    state.decisions.drafts = [...(state.decisions.drafts || []), { verdict: options.verdict, reason: options.answer || null, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state)), ...(componentDecision ? { componentDecision } : {}), ...(captures ? { captures } : {}) }];
+    state.decisions.drafts = [...(state.decisions.drafts || []), { verdict: options.verdict, reason: options.answer || null, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)), ...(componentDecision ? { componentDecision } : {}), ...(captures ? { captures } : {}) }];
     if (state.deliverable === "ui" && options.verdict === "accept") writeLedger(state, root);
     if (options.verdict === "reject") {
       rules.addRule(state, options.answer, `draft ${state.decisions.drafts.length}`, cited.length ? { ...rules.RESULT, refs: cited } : rules.RESULT);
@@ -562,9 +627,20 @@ function decide(root, options = {}) {
       if (!fs.statSync(file).isFile()) fail("workflow", "delivery output must be a file, not a directory");
       state.decisions.deliveredSha256 = "sha256:" + sha256(fs.readFileSync(file));
     }
+    // ui acceptance binds bytes, not the delivery sentence: the owner reviews the files it names.
+    if (state.deliverable === "ui") {
+      const files = Array.isArray(options.files) ? [...options.files].sort() : [];
+      if (!files.length) fail("workflow", "ui delivery names the files under review with --file <path>; the owner's acceptance binds their hashes", { code: "INPUT_MISSING" });
+      if (files.length > 200) fail("workflow", `ui delivery names at most 200 files with --file, not ${files.length}`);
+      state.decisions.deliveredFiles = Object.fromEntries(files.map((rel) => {
+        const file = resolveInside(root, rel, "reviewed file (--file)", { scope: "workflow", mustExist: true });
+        if (!fs.statSync(file).isFile()) fail("workflow", `ui delivery names a file, not a directory: ${rel}`, { code: "INPUT_MISSING" });
+        return [path.relative(root, file).split(path.sep).join("/"), "sha256:" + sha256(fs.readFileSync(file))];
+      }));
+    }
     state.decisions.delivered = options.answer || true;
     if (state.deliverable === "ui" && state.mode === "replicate") state.decisions.deliveredExtraction = extractionDigest(state);
-    if (state.deliverable !== "ui") state.decisions.deliveryInputHashes = structuredClone(reviewInputHashes(state));
+    state.decisions.deliveryInputHashes = structuredClone(reviewInputHashes(state, root));
     if (["ui", "web"].includes(state.deliverable)) writeLedger(state, root);
   }
   // An explicit taste statement about the directions is a rule, scoped as the owner said it.
@@ -576,6 +652,7 @@ function decide(root, options = {}) {
   if (scope === "project") rules.widen(state, rulesBefore);
   rules.promote(state, promoted);
   roles.stampRecord(state, before, stage, role, options);
+  state.recordedAt = { ...(state.recordedAt || {}), [stage]: Date.now() };
   // The screenshots a person's verdict names are copied only now, after every check, so a refused call
   // writes nothing (owner-attention-mobile-compare).
   if (state.deliverable === "web") {
@@ -593,13 +670,32 @@ function decide(root, options = {}) {
   if (state.deliverable === "web" && stage === "intake" && options.verdict === "accept" && role.by === "owner" && state.delegation?.["creative-intent"] && card) roles.recordCreativeIntent(state, state.decisions.intake.answer);
   writeState(root, state);
   if (afterSave) afterSave();
+  const tasteVerdicts = role.by === "owner" ? recordTaste(root, state, stage, options, taste, scope) : null;
   const next = nextAction(root);
   // Reaching done renders the diligence statement from the state just written.
   if (next.type === "done") {
     roles.writeStatement(root, readState(root), { delivered: state.decisions.delivered || null, deliveryCurrent: deliveryCurrent(state, root), gates: state.gates });
-    return { status: "recorded", stage, next: nextAction(root) };
+    return { status: "recorded", stage, next: nextAction(root), ...(tasteVerdicts ? { taste: tasteVerdicts } : {}) };
   }
-  return { status: "recorded", stage, next };
+  return { status: "recorded", stage, next, ...(tasteVerdicts ? { taste: tasteVerdicts } : {}) };
+}
+
+// The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
+// never blocks a decision; the result says what failed.
+function recordTaste(root, state, stage, options, statements, scope) {
+  const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
+  const context = { command: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage], source: "decide" };
+  const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
+  const items = [];
+  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });
+  for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
+  for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
+  if (!items.length) return null;
+  try {
+    return { recorded: items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }).verdict.id) };
+  } catch (error) {
+    return { error: error.message };
+  }
 }
 
 // The diligence statement on demand: rendered from the current state, written only with write.
@@ -1059,4 +1155,24 @@ function decideVisualTask(changeRoot, options = {}) {
   return { status: failure ? "blocked" : "recorded", taskId: current.id, ...(failure ? { failure } : {}), visualAcceptance: "not-evaluated", next: nextVisualTask(changeRoot) };
 }
 
-module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, stateDesignSystem };
+// Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
+// the stages the larger tier adds come up in next as not done. Never moves down.
+function raiseTier(root, tier) {
+  const state = readState(root);
+  if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
+  assertEnum(tier, TIERS, "tier", "workflow");
+  const from = TIERS.indexOf(state.tier), to = TIERS.indexOf(tier);
+  if (to === from) return state;
+  if (to < from) fail("workflow", `the project is already ${state.tier}; a tier never moves down. Fix: keep ${state.tier}, or start over with next --deliverable ${state.deliverable} --tier ${tier} --replace`, { code: "OPTION_CONFLICT" });
+  const before = stagesFor(state).map(stage => stage.id);
+  state.tier = tier;
+  const after = stagesFor(state).map(stage => stage.id);
+  // The stages the larger tier adds and everything after the first of them: their earlier records
+  // stay in state, but do not count until they are recorded again (see reopenedBy).
+  const first = after.findIndex(id => !before.includes(id));
+  state.raised = [...(state.raised || []), { from: TIERS[from], to: tier, at: new Date().toISOString(), added: after.filter(id => !before.includes(id)), reopened: first < 0 ? [] : after.slice(first) }];
+  writeState(root, state);
+  return state;
+}
+
+module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, stateDesignSystem };

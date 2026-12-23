@@ -44,8 +44,8 @@ function readPractices(source) {
   if (fence) throw new Error('Unclosed practice code fence');
   const active = categories.filter((item) => item.entries.length);
   const entries = active.flatMap((item) => item.entries);
-  if (entries.length !== 47 || new Set(entries.map((item) => item.slug)).size !== entries.length || entries.some((item) => !item.code.css.length)) {
-    throw new Error('Expected 47 unique good-css practices with CSS');
+  if (entries.length !== require('../../vendor/good-css/manifest.json').practices.length || new Set(entries.map((item) => item.slug)).size !== entries.length || entries.some((item) => !item.code.css.length)) {
+    throw new Error('Expected a complete set of unique good-css practices with CSS');
   }
   return { categories: active, entries };
 }
@@ -106,7 +106,7 @@ a { color: inherit; } section { margin-block: 3rem; } li { margin-block: 1.5rem;
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style></head>
 <body>
-<h1>Good CSS — 47 offline specimens</h1>
+<h1>Good CSS — ${practices.entries.length} offline specimens</h1>
 <p>Build from the pinned upstream practices and fixtures. Resize each specimen's window and follow its check. Modern CSS support varies by browser; inspect the real result and retain the usable fallback described in the source.</p>
 <p><a href="source/PRACTICES.md">Complete original practices</a> · <a href="source/LICENSE">MIT license</a> · <a href="assets/fonts/Inter-OFL.txt">Inter license</a> · <a href="assets/fonts/GeistMono-OFL.txt">Geist Mono license</a></p>
 <p>Component Conformance requires project evidence. Visual Acceptance requires a separate visual review. These studies establish neither.</p>
@@ -126,7 +126,7 @@ function destinationPage(entries) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CSS example destinations</title></head><body>
 <h1>CSS example destinations</h1><p>The upstream routes illustrate link markup. The specimens handle their interactions locally; this page keeps separately opened example links offline.</p>
 ${routes.map((route) => `<section id="${slugify(route)}"><h2>/${escapeHtml(route)}</h2></section>`).join('\n')}
-<p><a href="../index.html">Return to all 47 specimens</a></p></body></html>`;
+<p><a href="../index.html">Return to all specimens</a></p></body></html>`;
 }
 
 function outputExists(output) {

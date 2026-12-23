@@ -459,7 +459,7 @@ test("F5: a new v2 reference with no composition block does not validate", () =>
   assert.doesNotThrow(() => validateReferenceEvidence(legacy));
 
   const schema = JSON.parse(fs.readFileSync(
-    path.join(repoRoot, "skill", "references", "reference-evidence.schema.json"),
+    path.join(repoRoot, "skill", "references", "schemas", "reference-evidence.schema.json"),
     "utf8",
   ));
   const v2Branch = schema.allOf.find(

@@ -4,6 +4,9 @@ Create or update `qa.md` for every design-pipeline change with this structure.
 
 ## Run verification
 
+For a changed product screen, do the [render review](ui-structure.md#render) and record each
+observation here as a defect, a suggestion or unverified, with its state and viewport.
+
 Use this recipe before declaring completion. Resolve `designer-pipeline` from the loaded
 `SKILL.md`; commands below use that public CLI and the actual project/change paths.
 
@@ -58,7 +61,11 @@ the same page instance must carry state across open, selection and close. Journe
 contain motion frames. Keep selected values in the final assertions so a transient success cannot
 hide a later reset. Motion samples alone do not prove business state, and DOM readouts alone do
 not prove persistence or backend side effects. The complete menu example is in
-`stages.md#complete-menu-task-example`.
+`stages.md#complete-menu-example`.
+
+The UI craft checklist in `references/ui-craft-sources.md` is the review record for the rules a
+rendered page cannot measure. Record each applicable row as passed, a finding or not applicable
+with a reason: `UC-45` (metadata), `UC-46` (View Transitions), `UC-47` (presence and exit), `UC-48` (container-size motion), `UC-49` (Laws of UX), `UC-50` (oldstyle numerals), `UC-51` (`calt`), `UC-52` (diagonal fractions), `UC-53` (`::marker`), `UC-54` (pseudo-element layers), `UC-55` (pseudo-elements over extra nodes), `UC-56` (morphing icons), `UC-57` (predictive prefetching), `UC-58` (visual depth), `UC-59` (skeleton fidelity), `UC-60` (menu width), `UC-61` (notification grouping) and `UC-62` (layout grid layer). Record each result by its id in `qa.md` as Component Conformance evidence, never as Visual Acceptance; record a rule that conflicts with the project's precedence as not applicable. The measured audit already covered the codes in `ui-craft-sources.md#measured-audit`. Name in `qa.md` the surfaces left unmeasured by `not-declared` checks.
 
 ### Cleanup and recovery
 
@@ -112,9 +119,9 @@ For UI, interaction and film changes, continue the real journey or play the chan
 audio after technical checks; retain applicable owner review. A deterministic regression does
 not establish creative quality or replace playback and Visual Acceptance.
 
-Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/engineering/tdd/SKILL.md),
-[diagnosis](https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/engineering/diagnosing-bugs/SKILL.md) and
-[module design](https://github.com/mattpocock/skills/blob/4ae2317ddb22b046e26455e4f9c9b3aaaf62212d/skills/engineering/codebase-design/SKILL.md).
+Methods adapted from Matt Pocock's pinned [TDD](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/tdd/SKILL.md),
+[diagnosis](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/diagnosing-bugs/SKILL.md) and
+[module design](https://github.com/mattpocock/skills/blob/8497ce434abe59d36dc159ef47d46b4f84912c4f/skills/engineering/codebase-design/SKILL.md).
 
 ## Self-Check
 
@@ -272,7 +279,7 @@ effects, and common layout families are not hard failures.
 
 - Project `MOTION.md` exists:
 - `check-motion-foundation.cjs` status:
-- Normalized foundation model matches `motion-foundation.schema.json`:
+- Normalized foundation model matches `references/schemas/motion-foundation.schema.json`:
 - Foundation schema:
 - Foundation SHA-256:
 - Foundation posture:

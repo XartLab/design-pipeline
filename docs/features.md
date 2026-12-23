@@ -4,6 +4,10 @@ README 只列能做什么；这里是每项能力的说明与命令。所有命�
 
 ## 内置方法
 
+**改一个前端细节。** 直接说“工具栏上的提示有点慢”。[设计工程](https://xartlab.github.io/design-pipeline/#skills/emil-design-eng)会保留第一次停留的等待，随后在相邻按钮间立即切换提示。把指针移过工具栏，可以对比前后的时机。[动效编排](https://xartlab.github.io/design-pipeline/#skills/choreograph)用同一幅图形比较同时起笔和错开起笔，可暂停、慢放或拖动到同一帧。
+
+主技能和 Light 共用[前端能力索引](../skill/references/frontend-practice.md)。Agent 先看组件与调用方，按问题读一段 [Emil 的公开原文](../skill/references/emil-skills.md)，需要判断项目边界时再看[本地补充](../skill/references/design-engineering.md)。改完只取[相关检查](../skill/references/frontend-checks.md)，例如确认离开工具栏再回来会恢复首次等待。更多例子见[设计依据和盘口实测](research/emil-skills-parity.md)。
+
 CSS 写作和审查内置 [Good CSS](../skill/references/good-css.md)：完整保留已审核上游的 47 个实践、8 类指南和全部示例素材，逐项说明项目适配与验证条件。[离线示例工具](../skill/tools/good-css/README.md) 只需 Node.js，不依赖额外安装的 skill。
 
 视觉设计内置 [tasteskill v2.1.5](../skill/references/taste-skill.md)：新网站、旧站改造、应用界面（仪表盘、后台、设置）和成品评审四条路线，完整原文随工具发布，无需另装 Taste 技能。附带的 `draw.mjs`、`inspect.mjs`、`lint.mjs`、`assets.mjs` 可由 Agent 在目标项目中按需运行；其中关于审美的检查结果只作参考，不是本流程的门禁。经典风格与生图技能已移出上游，不再随包发布。
@@ -134,6 +138,19 @@ node skill/scripts/check-design-foundation.cjs --project-root . --json
 ```bash
 node skill/scripts/check-motion-foundation.cjs --project-root . --json
 ```
+
+### Native Shell（NSH）
+
+在带有 `nsh.json` 的项目目录里，可以直接说“用项目现有的按钮和开关做一个通知设置页”。组件搜索和路由会选择 [Native Shell](https://github.com/2233admin/nsh)，同时保留应用自己的主题和组件。使用 TSX 或 Rust 时都可以先扫描项目已有实现。
+
+```sh
+designer-pipeline design-system route --query "按钮、开关、输入框和弹窗" --json
+designer-pipeline component inventory --json
+```
+
+从其他目录调用时，用 `--root` 指向应用目录。前端技术栈请求使用 `framework: "nsh"`。混合项目需要独立网页组件时，可以在搜索或路由时显式传入 `--platform web`。
+
+这部分负责选型和组件匹配。构建与运行使用项目的 NSH 工具链。浏览器预览只能验证 HTML 目标，原生交互还需要在目标端验证。详见[接入指南](../skill/references/native-shell.md)。
 
 ### 组件能力路由
 
@@ -319,7 +336,7 @@ node skill/scripts/evaluate-website-clone.cjs \
 
 ### 模板库与风格包
 
-模板是带参数的 SVG 版式：KV、视频封面、卡片、活动横幅、UI 面板和字幕卡快切。每个模板有槽位（带字数和行数预算）、在实测范围内可调的参数、配色角色和出处。模板属于风格包；风格包把字体角色、版式语法、素材、动效节奏和检查规则放在一起。现有 14 个风格包、68 个模板：
+模板是带参数的 SVG 版式：KV、视频封面、卡片、活动横幅、UI 面板和字幕卡快切。每个模板有槽位（带字数和行数预算）、在实测范围内可调的参数、配色角色和出处。模板属于风格包；风格包把字体角色、版式语法、素材、动效节奏和检查规则放在一起。v0.13.0 收录了 14 个风格包、68 个模板：
 
 | 来源 | 风格包（模板数） |
 | --- | --- |
@@ -337,11 +354,12 @@ node skill/scripts/designer-pipeline.cjs template check page.html --browser --si
 
 `render` 写出文件后马上检查：文字放不放得下、最小字号、对比度、主体区与裁切区、强调色面积、对齐线。`check --browser` 也能查手写的 SVG 和 HTML：按墨迹算文字重叠、出画、拼贴压字、隐藏文字后看底图算对比度、被遮挡、资源缺失和缺字。每条发现都带修法；退出码 0 通过，2 未通过，需要浏览器却没有浏览器时是 1（`TOOL_MISSING`），不会当作通过。
 
-组件库示例：三套 design-system 包加静态页面模板，结构与 `design-system check`、`foundation check` 一致，页面和预览由各自的 `build/build.cjs` 从同一份组件标记生成（`--check` 报漂移），每个美术位都有出图任务单。
+组件库示例：四套 design-system 包加静态页面模板，结构与 `design-system check`、`foundation check` 一致，页面和预览由各自的 `build/build.cjs` 从同一份组件标记生成（`--check` 报漂移），每个美术位都有出图任务单。
 
 - [`examples/archive-terminal-wiki-kit/`](../examples/archive-terminal-wiki-kit/)：游戏资料站 wiki，亮暗两套主题、22 个组件、七个页面模板（首页、条目、带筛选的列表、物品、活动文章、最近更改、搜索），390 宽可用，键盘操作 47 项通过。
 - [`examples/megastructure-ink-kit/`](../examples/megastructure-ink-kit/)：巨构墨线，26 个组件、七屏官网、下潜 HUD、测绘终端，主视觉和立绘带图层契约。
 - [`examples/crisis-command-ui-kit/`](../examples/crisis-command-ui-kit/)：危机指挥终端，26 个组件、六屏组织终端站、操作台和同步监视，附 OFL 字体子集。
+- [`examples/arknights-endfield-ui-kit/`](../examples/arknights-endfield-ui-kit/)：工业场站终端（风格包 `arknights-endfield` 的界面语法），20 个组件、运行中心、委托面板、机组档案三页，390 宽可用，拉丁展示字与读数构建时画成路径，页面声明颜色角色由浏览器检查量强调色面积。
 
 模板是起点，不是成品：没有合适的模板时不要硬套，手写版式后照样用 `template check` 检查。README 里的卡牌、HUD、Steam 案例就是这样做的。说明见 [模板库指南](../skill/references/template-bank.md)。
 
@@ -483,6 +501,14 @@ node skill/scripts/evaluate-anti-slop.cjs \
   --evidence design/changes/example/anti-slop-evidence.json \
   --json
 ```
+
+### UI 交付与验收绑定
+
+ui 交付用可重复的 `--file <path>` 声明受审文件（必须在项目内，且是文件不是目录），并记录每个文件
+的 sha256；owner 的 `decide --stage review --verdict accept` 绑定这些哈希。受审文件在验收后被修改
+或删除时，`next` 回到最终 review 并列出变化的文件，不再返回 `done`；文件未变时照常 `done`。不带
+`--file` 的 ui 交付会被拒绝（`INPUT_MISSING`）。film、edit、web 的验收绑定与 replicate 模式的
+extraction 绑定不变。
 
 ### 统一 CLI
 

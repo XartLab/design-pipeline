@@ -15,7 +15,9 @@ by the visual problem; using a helper does not create a film project or select a
 | Fit short labels, keep a readable minimum, place/crop images, choose sprite frames | [Canvas craft](visual-craft/README.md) | Measured layout and explicit overflow; keep product text in semantic DOM |
 | Choose and obtain a font, compare real copy, handle CJK/Latin and font variants | [Font sources and selection](fonts.md) | FontLab and primary sources, project-local acquisition, actual-family and rendering checks |
 | Compare a reference and render, locate changed regions | [Visual diagnostics](visual-diagnostics/README.md) | `composition compare`, original pair, difference image and hashes |
+| Turn a recorded video interface into real web or UI controls | [Recorded interface references](../references/recording-to-site.md) | Table observations, interaction-state coverage, phone and desktop behavior |
 | Find where a sampled reference video changes | [Visual diagnostics](visual-diagnostics/README.md) | `reference analyze-video`, timed frames and spatial motion maps |
+| Measure exact colours, widths and gaps, or follow a region frame by frame | [Visual diagnostics](visual-diagnostics/README.md) | `reference measure-pixels`, `reference track-video`, source pixels and frame numbers |
 | Watercolor, impasto, flow fields, lighting, print and post effects | [Art Motion](art-motion/README.md) | Isolated, caller-sized Canvas runtime |
 | Charts, diagrams, collage, type treatments, cameras, character construction | [Art Motion](art-motion/README.md) | Callable namespaces, optional style/grammar studies and transitions |
 | Font subsets, glyph coverage, matte/sprite preparation, collage cutting, generated paper/halftone/print/line-art material and print effects, synthesis | [Asset/audio tools](art-motion/assets-audio.md) | Maintained tools with explicit inputs and fresh outputs |
@@ -24,6 +26,7 @@ by the visual problem; using a helper does not create a film project or select a
 | Phone and tablet web: viewport units, safe areas, input zoom, touch targets, hover gating | [Mobile web](../references/mobile-web.md) | Project-owned rules with checks to run on a real device |
 | Stress a component with hostile content, counts, containers and environments | [Worst-case content](../references/worst-case-content.md) | Scenario ids that map to component-matrix states |
 | Small defaults every screen should get right (surfaces, truncation, forms, waiting) | [Interface defaults](../references/interface-defaults.md) | Rules not already in Good CSS or the UI craft sources |
+| Check a Rive scene (canvas-drawn component): hit-area size and spacing, a reversed transition, transition time on a duration scale | [Rive scenes](../references/math-first-rules.md#rive-scenes-toolsrive-scene) | `rive-scene/capture-rive.cjs --probe <probe.json>`: the audit thresholds, `interrupt-core` and `scale-model` on numbers read from the Rive runtime; needs `@rive-app/canvas-advanced` in the project |
 | Write or review Playwright/Puppeteer capture and test scripts | [Browser script practices](../references/browser-practices.md) | `browser-practice/lint.cjs`: fixed waits, one-shot reads in `expect`, positional locators |
 | Rebuild a reference interaction's motion | [Timeline deconstruction](../references/timeline-deconstruction.md) | State machine and per-property track before code; feeds MOTION.md and frame pairs |
 | Poses, spacing, acting, audiovisual phrasing | [Animation thinking](../references/animation-thinking.md) | Existing choreography and motion study |

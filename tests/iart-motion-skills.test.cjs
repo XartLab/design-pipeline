@@ -16,19 +16,20 @@ const {
   verifyIartSnapshot,
 } = require("../skill/scripts/iart-motion-skills-core.cjs");
 
-test("bundles licensed iart packs and excludes the unlicensed pack", () => {
+test("bundles licensed iart packs and keeps illustration opt-in", () => {
   const { manifest } = loadIartCatalog(manifestFile);
   assert.equal(manifest.index.repository, "https://github.com/iart-ai/motion-skills");
-  assert.equal(manifest.index.revision, "238dfc55aac123d4649be39adfe58c43193ca349");
-  assert.equal(manifest.packs.length, 15);
-  assert.equal(manifest.skills.length, 50);
-  assert.deepEqual(manifest.excluded.map((entry) => entry.id), ["generative-illustration-skills"]);
+  assert.equal(manifest.index.revision, "eaa73411fc299ef205c89ada88f0d74f018378d1");
+  assert.equal(manifest.packs.length, 16);
+  assert.equal(manifest.skills.length, 62);
+  assert.deepEqual(manifest.excluded, []);
+  assert.equal(manifest.skills.find(skill => skill.id === "generative-illustration-skills/generative-illustration").activation, "explicit");
   assert.equal(manifest.skills.filter((skill) => skill.activation === "automatic").length, 20);
   const verification = verifyIartSnapshot(manifestFile);
   assert.equal(verification.status, "ready", verification.issues.join("; "));
   assert.equal(
-    fs.existsSync(path.join(path.dirname(manifestFile), "upstream/generative-illustration-skills")),
-    false,
+    fs.existsSync(path.join(path.dirname(manifestFile), "upstream/generative-illustration-skills/LICENSE")),
+    true,
   );
   assert.match(
     fs.readFileSync(path.join(path.dirname(manifestFile), "upstream/motion-skills/LICENSE"), "utf8"),

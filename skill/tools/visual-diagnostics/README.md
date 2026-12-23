@@ -47,7 +47,28 @@ Fast events can disappear between samples. Resample an uncertain range using exi
 `--start`, `--end`, `--fps` and `--max-frames` options into a new directory, then update the existing
 reference binding. Write actual object/property observations yourself; maps do not supply them.
 
+## Measure exact pixels and follow them over frames
+
+```sh
+designer-pipeline reference measure-pixels --path qa/frame.png --region 0,380,960,100 --ink 48 --gap 3
+designer-pipeline reference track-video --path reference.mp4 --output qa/track-01 --frames 14240-14400 --track word=615,400,689,61 --track bar=0,431,600,1
+```
+
+`measure-pixels` reads one PNG or one video frame (`--frames <n>`) at its own resolution: exact
+colours by frequency, saturated accents with their share, the ink bounding box, and runs with
+gaps along columns and rows. `track-video` measures the same things on every decoded frame of a
+range and writes the series, their holds and changes by source frame number, the picture cadence
+and a contact sheet with numbered frames. See the video section of
+[reference-spec.md](../../references/reference-spec.md) for flags and how to read the output.
+Neither resamples, registers or scores anything.
+
 ## In code
+
+`pixels.cjs` works on `{width, height, data}` with 3 bytes per pixel and has no I/O:
+`parseRegion`, `inkRule`, `measureRegion`, `inkRuns`, `exactColors`, `accentColors` and
+`seriesSegments(values, {tolerance, minHold})`, which splits a per-frame series into holds and
+changes with blips and an ease fit.
+
 
 `diagnostics.cjs` exports `sampleImage(image, {maxWidth, maxHeight})`, `motionMap(images)` and
 `compareComposition(root, {source, image, output})`. An image is `{width, height, data}` with a

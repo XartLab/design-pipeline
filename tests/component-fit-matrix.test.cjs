@@ -523,3 +523,15 @@ test("rejects malformed project component inventories instead of filtering them"
     catalog: { ...malformedCatalog, entries: malformedCatalog.entries.map((entry) => entry.id === malformedEntry.id ? malformedEntry : entry) },
   }), /routing\.capabilities must contain/);
 });
+
+test("Native Shell fit selects only host controls and never project DOM", () => {
+  const request = { framework: "nsh", capabilities: ["button", "overlay.dialog"], catalog: catalog(), providers: providerRegistry(), directionLock: directionLock() };
+  const matrix = buildComponentFitMatrix(request);
+  assert.equal(matrix.platform, "nsh");
+  const candidates = matrix.rows.flatMap(row => row.candidates);
+  assert.ok(candidates.some(item => item.id.endsWith(":native/nsh-controls")));
+  assert.ok(candidates.some(item => item.id.includes("project-nsh")));
+  assert.ok(!candidates.some(item => item.id.includes("project-dom")));
+  assert.equal(validateComponentFitMatrix(matrix).matrixHash, matrix.matrixHash);
+  assert.throws(() => buildComponentFitMatrix({ ...request, platform: "web" }), /matching framework/);
+});

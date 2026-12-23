@@ -1,0 +1,58 @@
+{
+  "schema": "design-pipeline.hallmark-sloplint-source.v1",
+  "source": {
+    "repository": "https://github.com/Nutlope/hallmark",
+    "revision": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "gitTree": "301c0e0383196bc3cd65dd36ca42af5c04c062c8",
+    "committedAt": "2026-11-11T11:56:04Z",
+    "license": "MIT",
+    "reviewedAt": "2026-12-13",
+    "scope": [
+      "skills/hallmark/scripts/sloplint.mjs",
+      "skills/hallmark/scripts/sloplint-render.mjs",
+      "skills/hallmark/LICENSE"
+    ],
+    "contentHashScope": "selected linter scripts and license: sorted POSIX path, NUL, SHA-256 blob hash, newline; gitTree is the upstream repository root, not this scoped snapshot"
+  },
+  "licenses": [
+    {
+      "path": "upstream/skills/hallmark/LICENSE",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Hallmark contributors"
+    }
+  ],
+  "snapshot": {
+    "root": "upstream",
+    "fileCount": 3,
+    "byteCount": 332783,
+    "treeSha256": "5088fe34b586e96f9168d2ed972b15b4df6228d096c6cae864c81d5dddc30702",
+    "executableFiles": [],
+    "objects": [
+      {
+        "path": "skills/hallmark/LICENSE",
+        "mode": "100644",
+        "oid": "f4bfc53d8d773d3b10d95c2d58a5773dd4e2f3aa",
+        "size": 1078
+      },
+      {
+        "path": "skills/hallmark/scripts/sloplint-render.mjs",
+        "mode": "100644",
+        "oid": "10f62daf83a3e14a9636bdf6d0a0fa8c5f5cdffa",
+        "size": 99965
+      },
+      {
+        "path": "skills/hallmark/scripts/sloplint.mjs",
+        "mode": "100644",
+        "oid": "a7a2cc80c5cc9404e929e53a7b5bd1d91effb092",
+        "size": 231740
+      }
+    ]
+  },
+  "boundary": {
+    "mode": "built-in-reference-adaptation",
+    "installsUpstreamDependencies": false,
+    "executesUpstreamScripts": false,
+    "executesDeployment": false,
+    "changesProjectRuntime": false
+  }
+}

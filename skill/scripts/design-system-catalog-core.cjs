@@ -443,7 +443,7 @@ function searchCatalog(catalog, options = {}) {
   if (extras.length) invalid(`search has unsupported options: ${extras.join(", ")}`);
   const query = options.query === undefined ? "" : String(options.query).trim().toLowerCase();
   if (options.kind !== undefined && !KINDS.includes(options.kind)) invalid("search kind is invalid");
-  if (options.platform !== undefined && !["web", "react-native", "expo"].includes(options.platform)) invalid("search platform is invalid");
+  if (options.platform !== undefined && !["web", "react-native", "expo", "nsh"].includes(options.platform)) invalid("search platform is invalid");
   if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 1)) invalid("search limit must be a positive integer");
   for (const key of ["category", "status"]) if (options[key] !== undefined && (typeof options[key] !== "string" || !options[key].trim())) invalid(`search ${key} must be a non-empty string`);
   const matches = catalog.entries.filter((entry) => {
@@ -641,6 +641,13 @@ for (const [capability, terms] of Object.entries(CAPABILITY_TERMS)) {
   }
 }
 
+const NSH_TERMS = { button: ["按钮"], tabs: ["选项卡", "标签页"], toggle: ["开关", "复选框"], select: ["下拉框"], card: ["卡片"], "app-ui": ["界面", "设置页"] };
+
+const NSH_GRAPHICS = {
+  "data-chart": ["chart", "charts", "order book", "orderbook", "depthchart", "heatmap", "heat map", "candlestick", "图表", "订单簿", "盘口", "深度图", "热图", "热力图", "k线"],
+  "signal-display": ["oscilloscope", "waveform", "spectrum analyzer", "示波器", "波形", "频谱"],
+};
+
 function decomposeCapabilities(brief, options = {}) {
   if (typeof brief !== "string" || !brief.trim()) return [];
   ownObject(options, "decompose options");
@@ -650,12 +657,18 @@ function decomposeCapabilities(brief, options = {}) {
   const lower = brief.trim().toLowerCase();
   const words = lower.split(/[\s,;.()\[\]{}"'\/=]+/).filter(Boolean);
   const scores = [];
-  for (const [capability, terms] of Object.entries(CAPABILITY_TERMS)) {
-    let score = 0;
+  const vocabulary = options.platform === "nsh" ? { ...CAPABILITY_TERMS, ...NSH_GRAPHICS } : CAPABILITY_TERMS;
+  for (const [capability, terms] of Object.entries(vocabulary)) {
+    const graphic = Object.hasOwn(NSH_GRAPHICS, capability);
+    let score = options.platform === "nsh" && NSH_TERMS[capability]?.some(term => lower.includes(term)) ? 1 : 0;
     for (const term of terms) {
+      if (graphic && /\p{Script=Han}/u.test(term)) {
+        if (lower.includes(term)) score++;
+        continue;
+      }
       const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(lower)) score += 1;
-      if (allowPartialWords) for (const word of words) if (word.length >= 3 && (term.includes(word) || word.includes(term))) score += 0.5;
+      if (allowPartialWords && !graphic) for (const word of words) if (word.length >= 3 && (term.includes(word) || word.includes(term))) score += 0.5;
     }
     score = Math.round(score);
     if (score >= minScore) scores.push([capability, score]);
@@ -674,7 +687,7 @@ function searchCapabilities(catalog, capabilities, searchOptions = {}) {
     return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(text);
   };
   for (const capability of capabilities) {
-    const terms = CAPABILITY_TERMS[capability];
+    const terms = CAPABILITY_TERMS[capability] ?? (searchOptions.platform === "nsh" ? NSH_GRAPHICS[capability] : undefined);
     if (!terms) continue;
     const matched = new Map();
     const eligible = searchCatalog(catalog, { ...searchOptions, query: "" });

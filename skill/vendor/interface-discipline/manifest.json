@@ -2,9 +2,9 @@
   "schema": "design-pipeline.interface-discipline-source.v1",
   "source": {
     "repository": "https://github.com/jakubkrehel/skills",
-    "revision": "60bf140e43c98b248e6594487384ec967e89d98a",
+    "revision": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
     "license": "MIT",
-    "reviewedAt": "2026-11-04",
+    "reviewedAt": "2026-12-13",
     "scope": [
       "LICENSE",
       "README.md",
@@ -13,8 +13,8 @@
   },
   "snapshot": {
     "root": "upstream",
-    "fileCount": 96,
-    "treeSha256": "61dc34e854081e3dba00bc07a91d41b45c7bf7b13bb7e3ada17246e7ed921896"
+    "fileCount": 93,
+    "treeSha256": "c39154989f539bbc64c5df172e6316f7f23c02cc32053d1a04ade00474f0f5fc"
   },
   "skills": [
     "better-accessibility",

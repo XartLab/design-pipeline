@@ -1,0 +1,3761 @@
+{
+  "schema": "design-pipeline.command-routes.v1",
+  "routes": {
+    "directions": {
+      "keywords": [
+        "three directions",
+        "design direction",
+        "which direction",
+        "different directions",
+        "look and feel",
+        "style options",
+        "方向",
+        "风格方案"
+      ],
+      "example": "I need three directions for a new landing page",
+      "practices": [
+        {
+          "id": "compare-directions",
+          "basis": "local",
+          "example": "给同一份商品详情做三个风格方案",
+          "cues": [
+            "风格方向",
+            "style directions"
+          ],
+          "action": "Hold the user task and real content constant. Vary the hierarchy, density and interaction model across three directions, each with a reason to choose it.",
+          "check": "Name what becomes easier and what is sacrificed in each version. Set aside variants that only change the palette."
+        }
+      ]
+    },
+    "name-it": {
+      "keywords": [
+        "what is it called",
+        "what's it called",
+        "name for this effect",
+        "what do you call",
+        "term for this effect",
+        "叫什么",
+        "怎么称呼"
+      ],
+      "example": "what's it called when the text slides up and fades as you scroll",
+      "practices": [
+        {
+          "id": "animation-vocabulary",
+          "basis": "public",
+          "example": "这种文字依次出现的动画术语是什么",
+          "cues": [
+            "动效名称",
+            "动画术语",
+            "这种动画",
+            "effect called",
+            "animation called",
+            [
+              "动画术语",
+              "是什么"
+            ]
+          ],
+          "check": "Rephrase the request with the term. A second person should be able to reproduce the timing and direction.",
+          "sections": [
+            {
+              "anchor": "sequencing--timing--coordinating-multiple-elements-or-moments",
+              "cues": [
+                [
+                  "依次出现",
+                  "动画术语"
+                ],
+                [
+                  "stagger",
+                  "effect called"
+                ]
+              ]
+            },
+            {
+              "anchor": "transitions-between-states--connecting-one-state-view-or-element-to-another",
+              "cues": [
+                [
+                  "shape",
+                  "turns into"
+                ],
+                "形状变换术语"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "effects": {
+      "keywords": [
+        "visual effect",
+        "effect catalog",
+        "glow",
+        "halation",
+        "bloom",
+        "shader effect",
+        "grain effect",
+        "特效",
+        "辉光"
+      ],
+      "example": "which visual effect gives me glow and halation in a live component",
+      "practices": [
+        {
+          "id": "effect-budget",
+          "basis": "local",
+          "example": "给波形加一层辉光，保留细线细节",
+          "cues": [
+            "发光效果",
+            "辉光效果",
+            [
+              "波形",
+              "辉光"
+            ],
+            "waveform glow"
+          ],
+          "action": "Choose one effect that explains the signal. Composite a separate glow behind sharp source geometry and keep a plain rendering path.",
+          "check": "Toggle the effect with identical data. Check adjacent peaks, text legibility, frame cost and the fallback with effects disabled."
+        },
+        {
+          "id": "kubai-ascii-dither",
+          "basis": "companion",
+          "tip": "003-ascii-dither",
+          "example": "给登录页背景加像素抖色效果",
+          "cues": [
+            "ascii 字符画",
+            "像素抖色",
+            "ascii dither",
+            "dither effect"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/003-ascii-dither.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/003-ascii-dither/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Change each slider through its range on a light and a dark image. The picture stays readable and the frame rate holds on a phone."
+        },
+        {
+          "id": "kubai-shockwave-glow",
+          "basis": "companion",
+          "tip": "013-shockwave-glow",
+          "example": "唤醒时加一个冲击波光环效果",
+          "cues": [
+            "冲击波",
+            "冲击波光环",
+            "shockwave glow"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/013-shockwave-glow.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/013-shockwave-glow/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Trigger it over light and dark content at 60 and 30 frames per second. It reads as one expanding wave and leaves nothing behind."
+        },
+        {
+          "id": "kubai-holo-card",
+          "basis": "companion",
+          "tip": "018-holo-card",
+          "example": "会员卡想做成会倾斜的镭射卡片",
+          "cues": [
+            "镭射卡片",
+            "闪卡",
+            "holo card"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/018-holo-card.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/018-holo-card/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Tilt with the pointer and on a phone, then flip. The sheen follows the angle, text stays readable, and reduced motion shows a still card."
+        },
+        {
+          "id": "kubai-ring-cards",
+          "basis": "companion",
+          "tip": "021-ring-cards",
+          "example": "做一个带景深的环形卡片轮播",
+          "cues": [
+            "环形卡片",
+            "景深卡片",
+            "流体渐变",
+            "ring cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/021-ring-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/021-ring-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Drag and let go, then use the keyboard. The front card is sharp, the rest fall back in depth, and it settles on a card."
+        },
+        {
+          "id": "kubai-image-loading",
+          "basis": "companion",
+          "tip": "024-image-loading",
+          "example": "ai 生图等待时加点阵 loading 和出图动画",
+          "cues": [
+            "生图加载",
+            "点阵 loading",
+            "出图动画",
+            "image loading animation"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/024-image-loading.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/024-image-loading/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Generate fast, slow and failing. The waiting pattern holds the final size, the image arrives through it, and a failure leaves a clear state."
+        }
+      ]
+    },
+    "build": {
+      "keywords": [
+        "build this",
+        "build a component",
+        "build the",
+        "build a",
+        "implement",
+        "make a component",
+        "add a section",
+        "做一个组件",
+        "实现"
+      ],
+      "example": "build a pricing table component",
+      "practices": [
+        {
+          "id": "single-change",
+          "basis": "local",
+          "example": "新建一个可选择的组件",
+          "cues": [
+            "新建组件",
+            "做个组件",
+            "build one component",
+            "create a component",
+            [
+              "新建",
+              "组件"
+            ]
+          ],
+          "action": "Build one working change in its real host. For a control, use the project's existing primitive, connect the input to its owner and render the resulting state.",
+          "check": "Exercise the main action and a second distinct input. Verify the caller receives each intended change and the displayed result agrees."
+        },
+        {
+          "id": "selection-binding",
+          "basis": "local",
+          "example": "把盘口点选的价格填回限价框",
+          "cues": [
+            [
+              "盘口",
+              "点选"
+            ],
+            [
+              "盘口",
+              "回填"
+            ],
+            [
+              "价格",
+              "回填"
+            ],
+            [
+              "报价",
+              "限价"
+            ],
+            [
+              "价格",
+              "限价框"
+            ],
+            [
+              "选中行",
+              "填入"
+            ],
+            [
+              "order book",
+              "price"
+            ],
+            [
+              "select",
+              "prefill"
+            ]
+          ],
+          "action": "Keep the selected key stable. Send the chosen value through the existing selection callback and let the caller own the editable field. Preserve the displayed precision.",
+          "check": "Select different rows by click and Enter. Check the field value and selection state, then type a manual override and make sure an unrelated render keeps it."
+        }
+      ]
+    },
+    "motion": {
+      "keywords": [
+        "should this animate",
+        "should it move",
+        "add an animation",
+        "add animation",
+        "animate this",
+        "easing",
+        "which curve",
+        "what duration",
+        "加动画",
+        "做个动效"
+      ],
+      "example": "should this panel animate when it opens, and which curve",
+      "practices": [
+        {
+          "id": "animate",
+          "basis": "public",
+          "example": "这个图标要加动画吗",
+          "cues": [
+            "动起来",
+            "animate the",
+            "add a transition"
+          ],
+          "check": "Repeat at normal speed and with reduced motion. The end state and access to the next action must agree.",
+          "sections": [
+            {
+              "anchor": "1-should-this-animate-at-all",
+              "cues": [
+                "要加动画吗",
+                "should this animate",
+                "should it move"
+              ]
+            },
+            {
+              "anchor": "5-easing-and-duration--or-a-spring",
+              "cues": [
+                "过渡曲线",
+                "过渡动画",
+                "easing",
+                "what duration",
+                "which curve",
+                [
+                  "弹窗",
+                  "动画"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "better-motion",
+          "basis": "bundled",
+          "example": "图标切换的时长和缩放该取什么值",
+          "cues": [
+            "图标切换",
+            "icon swap",
+            "exact values"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-motion/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Play the change at normal and reduced speed, interrupt it once and check the reduced-motion result."
+        },
+        {
+          "id": "kubai-book-cards",
+          "basis": "companion",
+          "tip": "006-book-cards",
+          "example": "作品集卡片悬停时像书一样翻开",
+          "cues": [
+            "书本卡片",
+            "像书一样翻开",
+            "book cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/006-book-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/006-book-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Hover in and out quickly across several cards. Each opens and closes without a jump, and with reduced motion they do not fan."
+        },
+        {
+          "id": "kubai-easing-curves",
+          "basis": "companion",
+          "tip": "011-easing-curves",
+          "example": "每个交互都用默认 ease，帮我按场景选缓动曲线",
+          "cues": [
+            "缓动曲线",
+            "easing curves",
+            "easing curve"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/011-easing-curves.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/011-easing-curves/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Play each kind of motion at normal and slow speed: entrances decelerate, exits leave promptly, and nothing uses the default ease by accident."
+        },
+        {
+          "id": "kubai-card-delete",
+          "basis": "companion",
+          "tip": "014-card-delete",
+          "example": "删掉卡片时加个燃烧消失的效果",
+          "cues": [
+            "撕贴纸",
+            "燃烧消失",
+            "删除卡片的消失效果",
+            "card delete effect"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/014-card-delete.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/014-card-delete/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Delete the first, a middle and the last card, and two in quick succession. The rest close up smoothly and focus lands on a neighbour."
+        },
+        {
+          "id": "kubai-scroll-cards",
+          "basis": "companion",
+          "tip": "019-scroll-cards",
+          "example": "给首页加滚动卡片",
+          "cues": [
+            "滚动卡片",
+            "层叠卡片",
+            "横向展廊",
+            "封面轮播",
+            "scroll cards"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/019-scroll-cards.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/019-scroll-cards/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Scroll through with a wheel, a trackpad and touch, forwards and back. The cards follow the scroll position exactly and the page never traps the scroll."
+        },
+        {
+          "id": "kubai-elastic-entrances",
+          "basis": "companion",
+          "tip": "027-elastic-entrances",
+          "example": "菜单和浮层的入场动画太生硬，想要弹性入场",
+          "cues": [
+            "弹性入场",
+            "入场动画",
+            "弹簧动画",
+            "错开动画",
+            "elastic entrances"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/027-elastic-entrances.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/027-elastic-entrances/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open and close each surface quickly, several times. It enters from its trigger with a small settle, exits faster than it enters, and can be interrupted."
+        },
+        {
+          "id": "kubai-streaming-text",
+          "basis": "companion",
+          "tip": "030-streaming-text",
+          "example": "ai 回答的流式文字出现得很生硬",
+          "cues": [
+            "流式输出",
+            "流式文字",
+            "打字机效果",
+            "逐字出现",
+            "streaming text"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/030-streaming-text.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/030-streaming-text/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Stream a short, a long and an interrupted answer. Text appears evenly, the page follows without jumping, and stopping leaves a clean end."
+        },
+        {
+          "id": "kubai-popover-origin",
+          "basis": "companion",
+          "tip": "notes/popover-origin",
+          "example": "弹出层锚点不对，要从触发处展开",
+          "cues": [
+            "弹出层锚点",
+            "下拉菜单锚点",
+            "从触发处展开"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/notes/popover-origin.md` and follow it whole: its questions, its report and its own check list. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open each popover from triggers at different corners. It grows from the trigger's side, not from its own centre."
+        }
+      ]
+    },
+    "template": {
+      "keywords": [
+        "cover image",
+        "banner",
+        "title card",
+        "key visual",
+        "poster",
+        "social card",
+        "封面",
+        "海报"
+      ],
+      "example": "make a key visual banner in the pack style",
+      "practices": [
+        {
+          "id": "template-content",
+          "basis": "local",
+          "example": "用已有模板做一张发布封面",
+          "cues": [
+            "套用模板",
+            "封面模板",
+            "template slots"
+          ],
+          "action": "Select a template whose slots match the actual content. Fill it with supplied titles, media and brand assets, preserving the intended hierarchy.",
+          "check": "Render at the target size. Try the longest real title and inspect line breaks, crops and safe margins before export."
+        }
+      ]
+    },
+    "break": {
+      "keywords": [
+        "break it",
+        "break my",
+        "worst case",
+        "worst-case",
+        "stress test",
+        "long text",
+        "empty list",
+        "极端数据",
+        "撑爆"
+      ],
+      "example": "break my table with worst-case content",
+      "practices": [
+        {
+          "id": "break-ui",
+          "basis": "public",
+          "example": "超长地址会把表格撑爆吗",
+          "cues": [],
+          "check": "At the narrowest supported width check the primary action, overflow, reading order and recovery to normal content.",
+          "sections": [
+            {
+              "anchor": "phase-2--build-the-worst-case",
+              "cues": [
+                "超长",
+                "长文本",
+                "空数据",
+                "挤爆",
+                "空列表",
+                "longest name",
+                "extreme values",
+                "empty state",
+                [
+                  "长文件名",
+                  "下载"
+                ],
+                "长文件名",
+                "worst case",
+                "stress test"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "break",
+          "basis": "bundled",
+          "example": "把组件会遇到的每种场景都摆到一页上",
+          "cues": [
+            "每种场景",
+            "every scenario"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/break/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Look at every scenario on the temporary page once. Report each that clips, overlaps or loses an action, then remove the page."
+        },
+        {
+          "id": "kubai-text-overflow",
+          "basis": "companion",
+          "tip": "029-text-overflow",
+          "example": "发票号被省略号截掉后看起来都一样，处理文字溢出",
+          "cues": [
+            "文字截断",
+            "文字溢出",
+            "中间截断",
+            "渐隐遮罩",
+            "内容放不下",
+            "text overflow"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/029-text-overflow.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/029-text-overflow/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Narrow each screen with the longest real data. Similar items can still be told apart, no number is cut, and every cut text can be read in full."
+        }
+      ]
+    },
+    "measure": {
+      "keywords": [
+        "measure the page",
+        "audit the page",
+        "keyboard navigation",
+        "focus ring",
+        "hit area",
+        "hit target",
+        "tab order",
+        "实测"
+      ],
+      "example": "audit the page for keyboard and hit area problems",
+      "practices": [
+        {
+          "id": "measure-interaction",
+          "basis": "local",
+          "example": "在浏览器实测键盘导航是否能走完整个流程",
+          "cues": [
+            "实测交互",
+            "实测页面",
+            "measure interaction"
+          ],
+          "action": "Run the shortest complete path on the built local page. Record the target, input, expected state and the browser evidence for that state.",
+          "check": "Repeat with the keyboard and a changed data state. Distinguish a reproduced failure from missing evidence and from a visual preference."
+        }
+      ]
+    },
+    "review": {
+      "keywords": [
+        "review this design",
+        "design review",
+        "fake data",
+        "审查设计"
+      ],
+      "example": "this page looks generic and like an ai template, review it",
+      "practices": [
+        {
+          "id": "ui-review",
+          "basis": "inferred",
+          "example": "帮我评审界面，看看哪个操作最难找",
+          "cues": [
+            "界面哪里",
+            "检查界面",
+            "评审界面",
+            "审一下界面",
+            "界面评审",
+            "看看界面",
+            "界面有问题",
+            "review the ui",
+            "ui critique",
+            "ui review",
+            "review this screen",
+            "审核界面"
+          ],
+          "action": "Follow the primary task once. Identify the most costly obstacle and the smallest change that would remove it before commenting on style.",
+          "check": "Point to the state or element that supports each finding. Separate reproduced failures, untested risks and taste preferences."
+        },
+        {
+          "id": "unslop-design",
+          "basis": "inferred",
+          "example": "整页都是一样的卡片，太像模板了",
+          "cues": [
+            "ai 味",
+            "ai味",
+            "模板感",
+            "像模板",
+            "千篇一律",
+            "全是卡片",
+            "一样的卡片",
+            "same card",
+            "identical cards",
+            "cookie cutter",
+            "generic cards",
+            "template feel",
+            "ai generated look",
+            "looks generic",
+            "looks like a template",
+            "ai slop",
+            "slop",
+            "template sameness"
+          ],
+          "action": "Replace one repeated decorative block with the product's real content structure. Let rows support comparison or a single chart reveal the change.",
+          "check": "Hide the brand name. Check whether the real task is still recognizable and whether removing the decoration lost a useful distinction."
+        },
+        {
+          "id": "first-read",
+          "basis": "local",
+          "example": "报价图的网格抢眼，实时线反而看不见",
+          "cues": [
+            "网格抢眼",
+            "看不清主次",
+            "视觉噪音",
+            "主次不清",
+            "visual noise",
+            "competing focal points",
+            "fights for attention",
+            [
+              "曲线",
+              "先被看见"
+            ],
+            [
+              "网格",
+              "历史线"
+            ],
+            [
+              "曲线",
+              "网格"
+            ],
+            "实时曲线最醒目"
+          ],
+          "action": "Identify the intended first read and its strongest competitor. Reduce just the competing cue, such as minor grid lines beside a live trace.",
+          "check": "Compare with identical content at peak density. Keep enough of the weaker cue for the secondary task, such as estimating a value.",
+          "local": "live-prices"
+        },
+        {
+          "id": "better-interface",
+          "basis": "bundled",
+          "example": "把整个界面按各个方面过一遍并排出优先级",
+          "cues": [
+            "整个界面",
+            "各个方面",
+            "whole interface",
+            "ranked report"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-interface/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Each finding names its domain, its severity and the element that shows it. Say which domains were not covered."
+        }
+      ]
+    },
+    "repair": {
+      "keywords": [
+        "another model wrote",
+        "gpt wrote",
+        "fix the frontend",
+        "messy frontend",
+        "clean up the frontend",
+        "deslop",
+        "修前端",
+        "石山"
+      ],
+      "example": "gpt wrote this messy frontend, clean it up",
+      "practices": [
+        {
+          "id": "repair-frontend",
+          "basis": "local",
+          "example": "修前端时保留原来的数据和事件",
+          "cues": [
+            "修复现有前端",
+            "修复前端",
+            "repair the frontend"
+          ],
+          "action": "Reproduce the failing action in an existing consumer. Repair the smallest responsible component or caller and preserve its external inputs, events and data.",
+          "check": "Repeat the failing path and a neighboring path that already worked. Check empty, pending and error states where the changed flow reaches them."
+        }
+      ]
+    },
+    "learn": {
+      "keywords": [
+        "learn from this session",
+        "remember this correction",
+        "my corrections",
+        "same mistake",
+        "turn corrections",
+        "记住这个纠正",
+        "总结规则"
+      ],
+      "example": "learn from this session, you keep making the same mistake",
+      "practices": [
+        {
+          "id": "learn-taste",
+          "basis": "public",
+          "example": "把这次纠正变成一条以后能用的规则",
+          "cues": [],
+          "check": "Try one case where the rule should apply and one where it should stay out. Confirm inferred preferences before saving them.",
+          "sections": [
+            {
+              "anchor": "phase-3-generalize-and-find-the-why",
+              "cues": [
+                "这次纠正",
+                "记住这个偏好",
+                "记下规则",
+                "remember this preference",
+                "learn my style",
+                "remember this correction"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "writing-skills",
+          "basis": "inferred",
+          "example": "把这条按钮规则写成技能",
+          "cues": [
+            "写成技能",
+            "写个技能",
+            "写技能",
+            "写成 skill",
+            "写成skill",
+            "封装成技能",
+            "write a skill",
+            "turn this into a skill",
+            "skill instructions"
+          ],
+          "action": "Draft a narrow trigger, the decision and its reason, one concrete example and an explicit boundary. Keep checks next to the behavior.",
+          "check": "Try one request that should invoke it and a nearby one that should not. Keep project-specific assumptions local and save only when authorized."
+        }
+      ]
+    },
+    "interrupt": {
+      "keywords": [
+        "interrupt",
+        "interrupted",
+        "mid-animation",
+        "halfway",
+        "snaps to",
+        "reverse mid",
+        "打断"
+      ],
+      "example": "does the drawer break when i interrupt it halfway",
+      "practices": [
+        {
+          "id": "interrupt-ui",
+          "basis": "public",
+          "example": "侧栏打开一半就关闭会跳回起点",
+          "cues": [],
+          "check": "Open, reverse before completion and reopen. Inspect the reversal frame and verify the final focus, visibility and hit target.",
+          "sections": [
+            {
+              "anchor": "3-fix-the-cause",
+              "cues": [
+                "连点",
+                "打开一半",
+                "关到一半",
+                "中途关闭",
+                [
+                  "展开",
+                  "收起"
+                ],
+                [
+                  "第二次",
+                  "没反应"
+                ],
+                "突然闪回",
+                "快速开关",
+                "rapid clicks",
+                "second click",
+                "halfway through",
+                "reverse the transition",
+                "close while opening",
+                [
+                  "反向",
+                  "关闭"
+                ],
+                [
+                  "抽屉",
+                  "反向"
+                ],
+                [
+                  "打开",
+                  "收起",
+                  "再"
+                ],
+                [
+                  "反向",
+                  "继续"
+                ],
+                "open and close it quickly"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "shift": {
+      "keywords": [
+        "layout shift",
+        "cls",
+        "content jumps",
+        "jumps when loading",
+        "slow network",
+        "页面跳动",
+        "布局抖动"
+      ],
+      "example": "the page has layout shift on slow network",
+      "practices": [
+        {
+          "id": "fix-layout-shift",
+          "basis": "public",
+          "example": "图片还没载入时别把下面的按钮挤走",
+          "cues": [
+            "跟着动",
+            "位置变了",
+            "changing width",
+            "shifts when"
+          ],
+          "check": "Compare its bounding box before and after a cold load or value update at narrow and wide widths. Check input-triggered moves even if CLS is zero.",
+          "sections": [
+            {
+              "anchor": "phase-5--fix",
+              "cues": [
+                "挤走",
+                "推开",
+                "button moves",
+                "moves under",
+                [
+                  "预留位置",
+                  "加载"
+                ],
+                [
+                  "晚到的内容",
+                  "挤走"
+                ],
+                [
+                  "纵坐标",
+                  "保持"
+                ],
+                [
+                  "按钮",
+                  "留好位置"
+                ]
+              ]
+            },
+            {
+              "anchor": "phase-4--diagnose",
+              "cues": [
+                "跳动",
+                "晃动",
+                "布局偏移",
+                "layout jumps",
+                "content jumps",
+                "页面跳动"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "live-values",
+          "basis": "local",
+          "example": "盘口价格变成三位数时按钮偏了",
+          "cues": [
+            [
+              "数字",
+              "变"
+            ],
+            [
+              "价格",
+              "变"
+            ],
+            [
+              "盘口",
+              "跳"
+            ],
+            [
+              "价格",
+              "挤"
+            ],
+            [
+              "price",
+              "changes"
+            ],
+            [
+              "numbers",
+              "changing"
+            ],
+            [
+              "counter",
+              "width"
+            ],
+            "live quotes",
+            "ticker width",
+            [
+              "价格",
+              "原位"
+            ],
+            [
+              "价格",
+              "进位"
+            ],
+            [
+              "价格",
+              "留在",
+              "按钮"
+            ],
+            [
+              "数字",
+              "进位"
+            ],
+            [
+              "报价",
+              "按钮",
+              "移动"
+            ]
+          ],
+          "action": "Reserve the formatted value range next to a fixed action. Tabular figures alone cannot absorb another integer digit or sign.",
+          "check": "Swap 99.99, 100.00 and a signed extreme while the pointer stays still. Compare the adjacent button bounds and hit-test the original point.",
+          "local": "live-prices"
+        },
+        {
+          "id": "kubai-layout-shift",
+          "basis": "companion",
+          "tip": "028-layout-shift",
+          "example": "图片加载出来后下面的内容跳动了一下",
+          "cues": [
+            "界面跳动",
+            "内容跳动",
+            "加载跳动",
+            "布局抖动"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/028-layout-shift.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/028-layout-shift/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Reload on a slow connection and watch each region. Nothing that was already on screen moves when later content arrives."
+        }
+      ]
+    },
+    "review-motion": {
+      "keywords": [
+        "review the animation",
+        "review the motion",
+        "review animation",
+        "motion review",
+        "animation diff",
+        "审查动效"
+      ],
+      "example": "review the motion in this diff",
+      "practices": [
+        {
+          "id": "review-animations",
+          "basis": "public",
+          "example": "检查动画修改有没有引入闪跳",
+          "cues": [],
+          "check": "Replay that path with the previous and current code. Attribute each issue to a changed line or a specific frame.",
+          "sections": [
+            {
+              "anchor": "the-ten-non-negotiable-standards",
+              "cues": [
+                "检查动画",
+                "审查动画",
+                "动效代码",
+                "review transitions",
+                "motion in this diff",
+                "review animation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "find-motion": {
+      "keywords": [
+        "where should i add animation",
+        "where would motion help",
+        "animation opportunities",
+        "opportunities for motion",
+        "where to animate",
+        "哪里该加动效"
+      ],
+      "example": "where should i add animation in this app, read only",
+      "practices": [
+        {
+          "id": "find-animation-opportunities",
+          "basis": "public",
+          "example": "哪些地方值得加动画",
+          "cues": [],
+          "check": "Explain what would be harder to follow without it. Leave the interface alone if there is no such case.",
+          "sections": [
+            {
+              "anchor": "the-gate",
+              "cues": [
+                [
+                  "哪里",
+                  "动画"
+                ],
+                [
+                  "哪些",
+                  "动效"
+                ],
+                [
+                  "值得",
+                  "动画"
+                ],
+                "该不该动",
+                "would animation help",
+                "worth animating",
+                [
+                  "值得",
+                  "加动画"
+                ],
+                "where would motion help"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "improve-motion": {
+      "keywords": [
+        "improve the animations",
+        "improve animations",
+        "audit all animations",
+        "animation audit",
+        "fix all the animations",
+        "动效计划"
+      ],
+      "example": "audit all animations on this page and give me a plan",
+      "practices": [
+        {
+          "id": "improve-animations",
+          "basis": "public",
+          "example": "帮我盘点全站动效，按影响排个顺序",
+          "cues": [],
+          "check": "Replay a frequent interaction and one exception to the pattern. Keep uncovered paths explicit in the plan.",
+          "sections": [
+            {
+              "anchor": "phase-2--audit",
+              "cues": [
+                "全站动效",
+                "所有动画",
+                "动效盘点",
+                "audit motion",
+                "improve all transitions",
+                "audit all animations"
+              ]
+            },
+            {
+              "anchor": "phase-3--vet-prioritize-confirm",
+              "cues": [
+                [
+                  "影响",
+                  "排个顺序"
+                ],
+                "prioritize animations"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "quiet": {
+      "keywords": [
+        "remove animations",
+        "remove animation",
+        "too much motion",
+        "too much animation",
+        "tone down",
+        "less motion",
+        "去掉动画",
+        "太多动效"
+      ],
+      "example": "there is too much animation, remove what we do not need",
+      "practices": [
+        {
+          "id": "remove-animations",
+          "basis": "public",
+          "example": "每次操作都要等，能关掉动画吗",
+          "cues": [],
+          "check": "Repeat the shortcut and reverse it. Check that orientation, focus and confirmation still make sense without movement.",
+          "sections": [
+            {
+              "anchor": "the-gate",
+              "cues": [
+                "关掉动画",
+                "减少动效",
+                "动画太多",
+                "太花哨",
+                "关闭动画",
+                [
+                  "方向键",
+                  "慢半拍"
+                ],
+                [
+                  "方向键",
+                  "跟不上"
+                ],
+                [
+                  "方向键",
+                  "去掉",
+                  "动画"
+                ],
+                [
+                  "方向键",
+                  "关掉动画"
+                ],
+                [
+                  "方向键",
+                  "关闭动画"
+                ],
+                "disable animations",
+                "reduce motion",
+                "less animation",
+                "tone down",
+                "too much motion"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "choreograph": {
+      "keywords": [
+        "choreograph",
+        "stagger",
+        "orchestrate",
+        "move together",
+        "several elements move",
+        "编排"
+      ],
+      "example": "choreograph the cards so they stagger in together",
+      "practices": [
+        {
+          "id": "choreograph",
+          "basis": "public",
+          "example": "新建工作区的欢迎页里，标题和操作项应该怎样错开出现？",
+          "cues": [
+            "一起动",
+            "动效顺序",
+            "entrance sequence",
+            "sequential reveal",
+            [
+              "动作",
+              "衔接"
+            ],
+            [
+              "动作",
+              "错开"
+            ]
+          ],
+          "check": "Interrupt the sequence in the middle. Make sure the next action works immediately, including with reduced motion.",
+          "sections": [
+            {
+              "anchor": "step-2--pick-the-relationship-for-each-pair",
+              "local": "loading-geometry",
+              "check": "Compare the same drawing at the same elapsed time. Finish while the drawing is incomplete, then restart. The real result takes priority. Check pause, resumption and the still reduced-motion state.",
+              "cues": [
+                "几何加载",
+                "几何图形",
+                "加载动画",
+                [
+                  "loading",
+                  "shapes"
+                ],
+                "geometric loader",
+                "loading choreography",
+                [
+                  "loading",
+                  "几何"
+                ],
+                [
+                  "图形",
+                  "衔接"
+                ],
+                [
+                  "加载动画",
+                  "衔接"
+                ]
+              ]
+            },
+            {
+              "anchor": "overlap-the-stagger",
+              "cues": [
+                "错开出现",
+                "交错出现",
+                "依次出现",
+                "stagger",
+                "错峰",
+                [
+                  "操作",
+                  "衔接"
+                ]
+              ]
+            },
+            {
+              "anchor": "together-by-default",
+              "cues": [
+                "view swap",
+                "swap views",
+                "卡片删除",
+                "列表补位",
+                "切换视图",
+                [
+                  "delete",
+                  "card",
+                  "list"
+                ],
+                [
+                  "删除",
+                  "卡片",
+                  "列表"
+                ]
+              ]
+            },
+            {
+              "anchor": "sequence-when-to-wait",
+              "cues": [
+                "胶囊展开",
+                [
+                  "展开",
+                  "文字重叠"
+                ],
+                [
+                  "展开",
+                  "新旧内容"
+                ],
+                [
+                  "pill",
+                  "expands",
+                  "card"
+                ],
+                [
+                  "upload",
+                  "pill",
+                  "resizes"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kubai-ui-continuity",
+          "basis": "companion",
+          "tip": "015-ui-continuity",
+          "example": "列表点进详情很突兀，想做界面连续性",
+          "cues": [
+            "界面连续性",
+            "共享元素转场",
+            "ui continuity"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/015-ui-continuity.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/015-ui-continuity/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open and close the detail from several rows, and interrupt it midway. The shared element travels both ways along the same path."
+        }
+      ]
+    },
+    "gestures": {
+      "keywords": [
+        "gesture",
+        "drag",
+        "swipe",
+        "pull to refresh",
+        "follow the finger",
+        "momentum",
+        "拖拽",
+        "滑动"
+      ],
+      "example": "swipe to dismiss that follows the finger with momentum",
+      "practices": [
+        {
+          "id": "gestures",
+          "basis": "public",
+          "example": "下拉刷新时拖动不跟手",
+          "cues": [
+            "跟手",
+            "拖动",
+            "swiping"
+          ],
+          "check": "Try a short fast flick, a long slow drag and cancellation. Also confirm normal page scroll outside the gesture.",
+          "sections": [
+            {
+              "anchor": "track-phase-rules",
+              "cues": [
+                "下拉刷新",
+                "不跟手",
+                "pointer capture",
+                "follow the finger"
+              ]
+            },
+            {
+              "anchor": "release-phase-rules",
+              "cues": [
+                "甩动",
+                "甩就归档",
+                "flick velocity",
+                "松手时",
+                "松手后",
+                "let go halfway"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kubai-drag-ripple",
+          "basis": "companion",
+          "tip": "005-drag-ripple",
+          "example": "给看板卡片加带避让动效的拖拽排序",
+          "cues": [
+            "拖拽排序",
+            "避让动效",
+            "drag to reorder",
+            "drag ripple"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/005-drag-ripple.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/005-drag-ripple/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Drag an item across the list fast and slow, drop it, and cancel with Escape. Neighbours make room before the drop and the order is right after it."
+        }
+      ]
+    },
+    "motion-perf": {
+      "keywords": [
+        "dropped frames",
+        "jank",
+        "janky",
+        "60fps",
+        "frame rate",
+        "animation performance",
+        "laggy animation",
+        "compositor",
+        "掉帧",
+        "卡顿"
+      ],
+      "example": "my animation drops frames and is janky",
+      "practices": [
+        {
+          "id": "animation-performance",
+          "basis": "public",
+          "example": "打开侧栏时动画卡顿",
+          "cues": [
+            [
+              "动效",
+              "性能"
+            ]
+          ],
+          "check": "Record the same path on the same viewport after the edit. Compare frame times and watch for a lost visual cue.",
+          "sections": [
+            {
+              "anchor": "the-symptom-table",
+              "cues": [
+                "动画不流畅",
+                [
+                  "动画",
+                  "卡顿"
+                ],
+                "滚动发卡",
+                "丢帧",
+                "frame drops",
+                "animation stutters",
+                "stuttering",
+                "janky"
+              ]
+            },
+            {
+              "anchor": "will-change",
+              "cues": [
+                "will-change"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "lapse": {
+      "keywords": [
+        "slow motion",
+        "slowed down",
+        "slow it down",
+        "frame by frame",
+        "scrub",
+        "slow-mo",
+        "慢放",
+        "逐帧"
+      ],
+      "example": "play the transition slowed down frame by frame",
+      "practices": [
+        {
+          "id": "ask-lapse",
+          "basis": "inferred",
+          "example": "放慢这段展开过程，看看哪一帧不对",
+          "cues": [
+            "慢速回放",
+            "放慢",
+            "慢动作",
+            "一帧一帧",
+            "play it slowly",
+            "slow playback",
+            "step through frames"
+          ],
+          "action": "Isolate the trigger and scrub through first response, reversal and settling. Mark the frame where the intended relationship breaks.",
+          "check": "Replay at normal speed before deciding. Report any motion the available capture could not sample."
+        }
+      ]
+    },
+    "native-motion": {
+      "keywords": [
+        "react native",
+        "expo",
+        "native app animation",
+        "lottie",
+        "rive",
+        "ios animation",
+        "android animation",
+        "原生动画"
+      ],
+      "example": "the same motion in a react native expo app",
+      "practices": [
+        {
+          "id": "animate-expo",
+          "basis": "public",
+          "example": "用现有 Expo 工程调整原生动画",
+          "cues": [],
+          "check": "On a supported device, reverse the gesture during release and test reduced motion. Identify any device path left untested.",
+          "sections": [
+            {
+              "anchor": "6-keep-it-off-the-js-thread",
+              "cues": [
+                "移动端原生动效",
+                "rn 动效",
+                "expo motion",
+                "原生动画",
+                "native transition",
+                [
+                  "android",
+                  "stutters"
+                ]
+              ]
+            },
+            {
+              "anchor": "5-timing-or-spring",
+              "cues": [
+                "expo spring",
+                "原生弹簧"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "toast": {
+      "keywords": [
+        "toast",
+        "snackbar",
+        "notification stack",
+        "sonner",
+        "transient notification",
+        "通知提示",
+        "toasts"
+      ],
+      "example": "design the toast stack, its timing and placement",
+      "practices": [
+        {
+          "id": "ask-sonner",
+          "basis": "public",
+          "example": "保存和重试的成功提示叠在了一起",
+          "cues": [
+            "轻提示",
+            "消息提示"
+          ],
+          "check": "Trigger a retry and a second independent action. The first updates in place, the second remains distinct and focus stays with the task.",
+          "sections": [
+            {
+              "anchor": "picking-the-right-call",
+              "cues": [
+                "提示叠",
+                "提示堆叠",
+                "消息堆叠",
+                "通知堆叠",
+                "duplicate notifications",
+                "stacked alerts",
+                [
+                  "一条通知",
+                  "更新"
+                ],
+                [
+                  "一条通知",
+                  "上传"
+                ],
+                [
+                  "上传",
+                  "完成提示"
+                ],
+                [
+                  "通知",
+                  "堆叠"
+                ],
+                "loading toast"
+              ]
+            },
+            {
+              "anchor": "styling--the-escalation-ladder",
+              "cues": [
+                [
+                  "toast",
+                  "tailwind"
+                ],
+                [
+                  "toasts",
+                  "tailwind"
+                ],
+                "sonner styles"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kubai-toast-or-notification",
+          "basis": "companion",
+          "tip": "016-toast-or-notification",
+          "example": "保存成功和订单回报，该用 toast 还是通知",
+          "cues": [
+            "toast 还是通知",
+            "toast 与通知",
+            "toast or notification"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/016-toast-or-notification.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/016-toast-or-notification/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "List every message by what triggered it. Results of the person's own action are toasts, events from elsewhere are notifications, and each can be found again if it matters."
+        }
+      ]
+    },
+    "foundations": {
+      "keywords": [
+        "visual hierarchy",
+        "hierarchy",
+        "alignment",
+        "rhythm",
+        "design fundamentals",
+        "density",
+        "层级",
+        "对齐"
+      ],
+      "example": "is the visual hierarchy and alignment of this screen right",
+      "practices": [
+        {
+          "id": "design-foundations",
+          "basis": "inferred",
+          "example": "这个页面第一眼找不到主操作",
+          "cues": [
+            "主操作",
+            "第一眼",
+            "视觉重心",
+            "主次",
+            "间距",
+            "留白",
+            "primary action",
+            "visual priority",
+            "spacing feels",
+            "first glance"
+          ],
+          "action": "Choose the first thing someone needs to read. Group its label, value and action, then reduce one competing cue before adding emphasis.",
+          "check": "Compare at the busiest state. Can you find the action and still tell which value it affects?"
+        },
+        {
+          "id": "token-drift",
+          "basis": "local",
+          "example": "排查偏离设计系统的硬编码颜色",
+          "cues": [
+            "令牌漂移",
+            "硬编码颜色",
+            "设计变量",
+            "不符合设计系统",
+            "token drift",
+            "hardcoded colors",
+            "design tokens",
+            "design system tokens"
+          ],
+          "action": "Trace the offending computed value to its semantic token and theme. Replace the local override at the smallest shared owner.",
+          "check": "Compare one affected and one unaffected consumer in each theme. Check the resolved values before expanding the token scale."
+        },
+        {
+          "id": "kubai-design-system-pass",
+          "basis": "companion",
+          "tip": "notes/design-system-pass",
+          "example": "做一遍设计系统检查，把间距体系理顺",
+          "cues": [
+            "设计系统检查",
+            "design system pass",
+            "间距体系"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/notes/design-system-pass.md` and follow it whole: its questions, its report and its own check list. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Compare three screens before and after. Spacing, type and colour come from one scale, and copy says only what the screen needs."
+        }
+      ]
+    },
+    "type": {
+      "keywords": [
+        "typography",
+        "font pairing",
+        "type scale",
+        "typeface",
+        "line height",
+        "leading",
+        "which font",
+        "字体",
+        "排版"
+      ],
+      "example": "choose a typeface and type scale for this page",
+      "practices": [
+        {
+          "id": "typography",
+          "basis": "inferred",
+          "example": "中英文混排时行距太挤",
+          "cues": [
+            "字距",
+            "行距",
+            "字号",
+            "字重",
+            "中文换行",
+            "正文太长",
+            "line spacing",
+            "body type",
+            "font size",
+            "font weights"
+          ],
+          "action": "Set the reading size and measure with real content in the target script. Take letter-spacing and line-height from the size with scale-model `tracking` and `leading` instead of choosing them per style; headings `text-wrap: balance`, paragraphs `pretty`.",
+          "check": "Check the longest label, a mixed-script line and a fallback font at narrow width. Declare `typeCurve` so `audit.type-curve` measures tracking and leading at each element's size; Chinese and Japanese never tighten below 0."
+        },
+        {
+          "id": "decimal-alignment",
+          "basis": "local",
+          "example": "报价的小数点没有对齐",
+          "cues": [
+            "小数点",
+            "数字列",
+            "对齐金额",
+            "列金额",
+            "decimal points",
+            "the decimals",
+            [
+              "金额列",
+              "对齐"
+            ],
+            [
+              "数字",
+              "位数"
+            ],
+            "numeric columns",
+            "tabular digits",
+            "decimal alignment",
+            [
+              "小数点",
+              "对齐"
+            ]
+          ],
+          "action": "Use the real script and values. In comparable numeric columns align the decimal anchors, keep units separate and use tabular figures where the font supports them.",
+          "check": "Compare a sign change, a new digit and the longest localized value. Check decimal positions and confirm no precision was lost."
+        },
+        {
+          "id": "better-typography",
+          "basis": "bundled",
+          "example": "检查正文的换行和标点，还有数字用的字体特性",
+          "cues": [
+            "换行和标点",
+            "字体特性",
+            "font features",
+            "opentype"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-typography/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Reflow the text at the narrowest width and with the longest string. Report wraps, truncation and punctuation that still read wrongly."
+        },
+        {
+          "id": "kubai-type-switches",
+          "basis": "companion",
+          "tip": "007-type-switches",
+          "example": "按中英文排版的 css 设置把标点挤压处理好",
+          "cues": [
+            "中英文排版",
+            "标点挤压",
+            "cjk and english typography"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/007-type-switches.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/007-type-switches/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Read a real mixed paragraph, a table of figures and a long translated label. Wrapping, figures and punctuation follow the rules in both languages."
+        }
+      ]
+    },
+    "color": {
+      "keywords": [
+        "color palette",
+        "colour palette",
+        "palette",
+        "dark mode colors",
+        "contrast ratio",
+        "accent color",
+        "配色",
+        "颜色"
+      ],
+      "example": "fix my color palette for dark mode",
+      "practices": [
+        {
+          "id": "color",
+          "basis": "inferred",
+          "example": "涨跌只靠红绿，怎么让人分得清",
+          "cues": [
+            "暗色模式",
+            "深色模式",
+            "色差",
+            "对比度",
+            "红绿",
+            "色弱",
+            "颜色区分",
+            "red and green",
+            "dark theme",
+            "color blind",
+            "colour contrast",
+            "only by color",
+            [
+              "涨跌",
+              "颜色"
+            ],
+            [
+              "涨跌",
+              "方向"
+            ],
+            [
+              "涨跌色",
+              "正负号"
+            ],
+            [
+              "红绿",
+              "涨跌"
+            ]
+          ],
+          "action": "Give each meaningful state a second signal such as a sign, label or shape. Reuse the semantic color token for that role.",
+          "check": "Remove hue mentally or in a preview. Distinguish the two states and check contrast on their actual backgrounds in each supported theme."
+        },
+        {
+          "id": "disabled-state",
+          "basis": "local",
+          "example": "按钮禁用和启用时看不出区别",
+          "cues": [
+            [
+              "禁用",
+              "启用"
+            ],
+            [
+              "禁用",
+              "看不出"
+            ],
+            [
+              "不可用",
+              "区别"
+            ],
+            [
+              "disabled",
+              "enabled"
+            ],
+            "looks disabled"
+          ],
+          "action": "Make availability clear in the actual control state. Pair the disabled treatment with a nearby reason when the user can resolve it.",
+          "check": "Try pointer and keyboard activation while unavailable, then meet the requirement. Confirm the visual change and the ability to act agree in both states."
+        },
+        {
+          "id": "better-colors",
+          "basis": "bundled",
+          "example": "生成一套语义色板并给 token 命名",
+          "cues": [
+            "语义色板",
+            "semantic palette",
+            "name the tokens"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-colors/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Measure contrast for each text and surface pair the palette creates, in both themes, and report the pairs that fail."
+        }
+      ]
+    },
+    "surfaces": {
+      "keywords": [
+        "shadow",
+        "elevation",
+        "border radius",
+        "nested radius",
+        "depth",
+        "borders",
+        "阴影",
+        "圆角"
+      ],
+      "example": "the shadows and nested border radius look wrong",
+      "practices": [
+        {
+          "id": "surfaces",
+          "basis": "inferred",
+          "example": "弹窗和背景糊在一起",
+          "cues": [
+            "糊在一起",
+            "浮层边界",
+            "背景分不开",
+            "背景融在",
+            "描边",
+            "层次感",
+            "surface depth",
+            "blends into",
+            "nested corners",
+            "flat shadows"
+          ],
+          "action": "Use one edge cue to separate a surface from its surroundings. Compute elevation from one light with scale-model `elevation`, and derive an inset child's corner from the outer curve and inset.",
+          "check": "Check the quietest and busiest backgrounds. Every level's shadow falls the same way and grows with height; remove a redundant shadow if the boundary and nesting remain just as clear."
+        },
+        {
+          "id": "better-ui",
+          "basis": "bundled",
+          "example": "图标的光学对齐和线条粗细取什么值",
+          "cues": [
+            "光学对齐",
+            "optical alignment"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-ui/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Compare the nested corners and icon positions at 2x zoom against the values chosen. Report any that still look off-centre."
+        },
+        {
+          "id": "kubai-skeuomorphic-buttons",
+          "basis": "companion",
+          "tip": "001-skeuomorphic-buttons",
+          "example": "把这个下单键做成拟物按钮",
+          "cues": [
+            "拟物按钮",
+            "skeuomorphic button"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/001-skeuomorphic-buttons.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/001-skeuomorphic-buttons/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Hover, press and disable the button on its real background. One primary per region, and the press reads from depth and light, not from colour alone."
+        },
+        {
+          "id": "kubai-continuous-corners",
+          "basis": "companion",
+          "tip": "004-continuous-corners",
+          "example": "卡片里套卡片，嵌套圆角看着不协调",
+          "cues": [
+            "连续曲率圆角",
+            "嵌套圆角",
+            "递进式圆角",
+            "continuous corners",
+            "nested radius"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/004-continuous-corners.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/004-continuous-corners/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Measure one nested pair: inner radius equals outer radius minus the gap, never below the floor, and siblings share one value."
+        },
+        {
+          "id": "kubai-liquid-glass",
+          "basis": "companion",
+          "tip": "010-liquid-glass",
+          "example": "给悬浮工具栏做液态玻璃材质",
+          "cues": [
+            "液态玻璃",
+            "liquid glass"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/010-liquid-glass.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/010-liquid-glass/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Put the surface over a light, a dark and a busy background. Text stays readable on all three and the edge highlight follows the shape."
+        }
+      ]
+    },
+    "components": {
+      "keywords": [
+        "design a component",
+        "component anatomy",
+        "variants and states",
+        "component api",
+        "component contract",
+        "组件设计"
+      ],
+      "example": "design a component with its anatomy and states",
+      "practices": [
+        {
+          "id": "component-design",
+          "basis": "inferred",
+          "example": "给现有组件加个属性还是拆一个新组件",
+          "cues": [
+            "已有组件",
+            "现有组件",
+            "现有控件",
+            "加个属性",
+            "新组件",
+            "组件拆分",
+            "已有按钮",
+            "现有按钮",
+            "复用组件",
+            "组件封装",
+            "existing component",
+            "existing button",
+            "new component",
+            "add a variant",
+            "component states"
+          ],
+          "action": "Inspect the public API, one caller and one test. Wire an existing event first, extend the control for its own missing state, or compose a separate responsibility.",
+          "check": "Exercise an unchanged caller and the new path. Check default semantics, focus and whether the new behavior could stay at the call site."
+        },
+        {
+          "id": "table-sort",
+          "basis": "local",
+          "example": "给现有表格加成交量排序，别弄丢选中行",
+          "cues": [
+            "表格排序",
+            "表头排序",
+            [
+              "排序",
+              "表头"
+            ],
+            [
+              "列加",
+              "排序"
+            ],
+            [
+              "组件",
+              "排序"
+            ],
+            [
+              "表格",
+              "排序"
+            ],
+            [
+              "排序",
+              "成交量"
+            ],
+            [
+              "排序",
+              "选中行"
+            ],
+            [
+              "sort",
+              "column"
+            ],
+            [
+              "sort",
+              "table"
+            ]
+          ],
+          "action": "Add sorting to the existing table without mutating its input. Compare raw values, carry whole rows by stable key, and expose direction on the column header.",
+          "check": "Try both directions and reset to the original order. Keep the same row selected and verify its activation still returns the original item, including after a tie."
+        },
+        {
+          "id": "refresh-retry",
+          "basis": "local",
+          "example": "行情刷新失败后保留旧数据，允许重试",
+          "cues": [
+            [
+              "原地恢复",
+              "列表"
+            ],
+            [
+              "刷新失败",
+              "行情"
+            ],
+            [
+              "更新失败",
+              "筛选"
+            ],
+            [
+              "更新失败",
+              "数据"
+            ],
+            [
+              "刷新失败",
+              "重试"
+            ],
+            [
+              "重试",
+              "筛选"
+            ],
+            [
+              "加载失败",
+              "列表"
+            ],
+            [
+              "保留",
+              "上一次",
+              "失败",
+              "重试"
+            ],
+            [
+              "refresh",
+              "retry"
+            ],
+            "stale results on error"
+          ],
+          "action": "Keep the last successful result and the current filter while refreshing. Distinguish stale data from the first load and an empty match. Offer a retry that repeats the failed intent.",
+          "check": "Fail a refresh with a filter active, retry, then return an empty result. Check what remains visible, whether the filter survives and whether clearing it restores the full list."
+        },
+        {
+          "id": "kubai-overlays",
+          "basis": "companion",
+          "tip": "009-overlays",
+          "example": "这个确认该用弹窗还是抽屉，帮我做浮层选型",
+          "cues": [
+            "浮层组件的选择",
+            "浮层选型",
+            "tooltip popover drawer dialog",
+            "which overlay"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/009-overlays.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/009-overlays/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "List each overlay with what triggers it and how much it interrupts. Each uses the least interrupting kind that still does the job."
+        },
+        {
+          "id": "kubai-message-bubbles",
+          "basis": "companion",
+          "tip": "012-message-bubbles",
+          "example": "对话面板的消息气泡想要有材质和发送动效",
+          "cues": [
+            "消息气泡",
+            "message bubbles"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/012-message-bubbles.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/012-message-bubbles/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Send, receive, show thinking and delete a message. Each has its motion, neighbours close the gap, and long text keeps the bubble shape."
+        },
+        {
+          "id": "kubai-overlay-avoidance",
+          "basis": "companion",
+          "tip": "026-overlay-avoidance",
+          "example": "下拉菜单在视窗边缘被截掉了，要做浮层避让",
+          "cues": [
+            "浮层避让",
+            "弹窗避让",
+            "视窗边缘",
+            "overlay avoidance"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/026-overlay-avoidance.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/026-overlay-avoidance/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Open each overlay with its trigger at all four edges and in a short window. It flips or shifts to stay in view and scrolls inside when it cannot fit."
+        }
+      ]
+    },
+    "words": {
+      "keywords": [
+        "name this layout",
+        "visual term",
+        "design term",
+        "layout term",
+        "layout called",
+        "视觉术语"
+      ],
+      "example": "what is this layout called, the visual term",
+      "practices": [
+        {
+          "id": "design-vocabulary",
+          "basis": "inferred",
+          "example": "这种布局叫什么",
+          "cues": [
+            "这种布局",
+            "这种排版",
+            "布局术语",
+            "设计术语",
+            "视觉词汇",
+            "name of this layout",
+            "design vocabulary",
+            [
+              "布局",
+              "叫什么"
+            ],
+            [
+              "排版",
+              "叫什么"
+            ]
+          ],
+          "action": "Name the observable relationship between parts, such as a shared baseline, and distinguish it from its closest visual neighbor.",
+          "check": "Describe a single edit using the term. If two different edits still fit, add the relevant axis or reference edge."
+        }
+      ]
+    },
+    "apple": {
+      "keywords": [
+        "apple",
+        "human interface",
+        "hig",
+        "fluid interface",
+        "wwdc",
+        "ios feel",
+        "苹果"
+      ],
+      "example": "make it feel like apple, human interface principles",
+      "practices": [
+        {
+          "id": "apple-design",
+          "basis": "public",
+          "example": "想要苹果那种拖到一半能接住的感觉",
+          "cues": [
+            "流体动效",
+            "iOS 手感",
+            "苹果风格",
+            "swiftui feel"
+          ],
+          "check": "Catch it mid-flight and drag in the other direction. Check continuity and provide the same destination with reduced motion.",
+          "sections": [
+            {
+              "anchor": "3-interruptibility--the-single-most-important-principle",
+              "cues": [
+                [
+                  "苹果",
+                  "接住"
+                ],
+                [
+                  "ios",
+                  "interruptibility"
+                ]
+              ]
+            },
+            {
+              "anchor": "4-behavior-over-animation--use-springs",
+              "cues": [
+                "spring response",
+                [
+                  "苹果",
+                  "弹簧"
+                ],
+                [
+                  "spring",
+                  "drawer"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "craft": {
+      "keywords": [
+        "polished",
+        "craft checklist",
+        "design engineering",
+        "feels off",
+        "make it feel better",
+        "精致"
+      ],
+      "example": "the interface feels off, run the craft checklist",
+      "practices": [
+        {
+          "id": "emil-design-eng",
+          "basis": "public",
+          "example": "按钮的按压手感有点迟钝，能调整一下吗？",
+          "cues": [
+            "手感不对",
+            "打磨控件",
+            "打磨组件",
+            "polish this component",
+            "设计工程",
+            "design engineering",
+            "控件能不能再精致"
+          ],
+          "check": "Follow the affected control from first contact to its next use. For a review, show Before, After and Why. Keep observations separate from measured defects.",
+          "sections": [
+            {
+              "anchor": "tooltips-skip-delay-on-subsequent-hovers",
+              "local": "toolbar-intent",
+              "check": "Sweep across without stopping. Pause over one control, cross its gap to the next, leave the group and re-enter. Only a shown hint should unlock instant neighbors. Focus by keyboard, dismiss with Escape, and check for a late reopen.",
+              "cues": [
+                [
+                  "工具栏",
+                  "提示"
+                ],
+                [
+                  "工具条",
+                  "提示"
+                ],
+                [
+                  "提示",
+                  "相邻按钮"
+                ],
+                [
+                  "悬停",
+                  "提示"
+                ],
+                [
+                  "气泡",
+                  "提示慢"
+                ],
+                "工具提示",
+                "提示时机",
+                "tooltip",
+                "tooltips"
+              ]
+            },
+            {
+              "anchor": "buttons-must-feel-responsive",
+              "local": "contact-and-commit",
+              "check": "Press, move outside and release. Repeat with the keyboard. One accepted activation should commit once, and cancel or rejection should leave the next attempt available.",
+              "cues": [
+                "feel more responsive",
+                "button press",
+                "按压手感",
+                "按下去没感觉",
+                [
+                  "按钮",
+                  "按压反馈"
+                ],
+                [
+                  "按住",
+                  "保存按钮"
+                ]
+              ]
+            },
+            {
+              "anchor": "make-popovers-origin-aware",
+              "local": "floating-surfaces",
+              "check": "Open near opposing edges. Match the start to the actual anchor after collision handling. Reverse midway, dismiss and confirm focus returns to the trigger.",
+              "cues": [
+                "review this popover",
+                "popover",
+                "浮层起点"
+              ]
+            },
+            {
+              "anchor": "perceived-performance",
+              "local": "live-prices",
+              "check": "Replay a burst, a reversal and an extra integer digit. Compare the action position, the identity of the row under the pointer and the last displayed value. Judge the reading order separately.",
+              "cues": [
+                [
+                  "行情",
+                  "闪烁"
+                ],
+                [
+                  "价格",
+                  "整行闪"
+                ],
+                [
+                  "行情",
+                  "太乱"
+                ],
+                [
+                  "报价",
+                  "闪个不停"
+                ],
+                [
+                  "price",
+                  "flash"
+                ],
+                [
+                  "quotes",
+                  "flicker"
+                ]
+              ]
+            },
+            {
+              "anchor": "review-format",
+              "cues": [
+                "before after why",
+                "设计工程评审",
+                "只评审这个控件"
+              ]
+            },
+            {
+              "anchor": "core-philosophy",
+              "cues": [
+                "设计品味",
+                "设计哲学",
+                "design philosophy",
+                "train my taste"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "polish": {
+      "keywords": [
+        "polish",
+        "last ten percent",
+        "finishing touches",
+        "small details",
+        "loading and empty",
+        "细节"
+      ],
+      "example": "the finishing touches, last ten percent polish",
+      "practices": [
+        {
+          "id": "ui-polish",
+          "basis": "inferred",
+          "example": "微调间距，让这组控件的边缘更整齐",
+          "cues": [
+            "最后打磨",
+            "微调一下",
+            "微调间距",
+            "边缘不齐",
+            "finishing pass",
+            "polish the ui",
+            "final polish"
+          ],
+          "action": "Compare the control with its nearest sibling. Resolve one inconsistent inset, optical alignment or edge before increasing decoration.",
+          "check": "Switch between rest, focus and busy states using actual labels. Inspect the edge and the surrounding rhythm at normal size."
+        },
+        {
+          "id": "interaction-details",
+          "basis": "inferred",
+          "example": "按下保存没有反馈",
+          "cues": [
+            "没有反馈",
+            "没反馈",
+            "看不出点",
+            "点到了",
+            "按下去",
+            "按压反馈",
+            "没有反应",
+            "busy state",
+            "no feedback",
+            "pressed state",
+            "loading feedback",
+            "hover and press",
+            "hover 效果",
+            "悬停效果"
+          ],
+          "action": "Show contact immediately, then a distinct pending state when work begins. Reserve the label width and expose completion where the action happened.",
+          "check": "Press and cancel, then try success and failure on a slow request. Check that the state clears, the target holds still and retry works.",
+          "local": "contact-and-commit"
+        },
+        {
+          "id": "hover-stability",
+          "basis": "local",
+          "example": "鼠标移上去就闪，指针没动也会反复触发",
+          "cues": [
+            "悬停闪",
+            "反复闪烁",
+            "鼠标移上去就闪",
+            [
+              "hover",
+              "flickers"
+            ],
+            "hover flicker",
+            "hover loop"
+          ],
+          "action": "Keep the hit region fixed and animate its child. For a submenu preserve a reachable path into the panel.",
+          "check": "Park the pointer on each edge. Move diagonally to the panel and confirm neither flicker nor immediate dismissal."
+        },
+        {
+          "id": "popup-origin",
+          "basis": "local",
+          "example": "菜单靠近屏幕边缘时弹出方向不对",
+          "cues": [
+            "弹出方向",
+            "从按钮展开",
+            "弹层位置",
+            "弹出位置",
+            "popover origin",
+            "transform origin",
+            "opens from the wrong side",
+            [
+              "菜单",
+              "展开"
+            ],
+            [
+              "菜单",
+              "翻转"
+            ],
+            [
+              "按钮",
+              "边缘展开"
+            ],
+            "触发位置"
+          ],
+          "action": "Use the placement resolved after collision handling to anchor the reveal at the edge facing the trigger.",
+          "check": "Open near opposite viewport edges. When placement flips, verify the attached edge stays still and the first option remains reachable.",
+          "local": "floating-surfaces"
+        },
+        {
+          "id": "kubai-cascade-menu",
+          "basis": "companion",
+          "tip": "002-cascade-menu",
+          "example": "级联菜单斜着移过去子菜单就关了",
+          "cues": [
+            "级联菜单",
+            "安全三角区",
+            "cascade menu",
+            "safe triangle"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/002-cascade-menu.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/002-cascade-menu/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Move diagonally from a parent item into its submenu at normal and slow speed. The submenu stays open, and a deliberate move to the next parent still switches."
+        },
+        {
+          "id": "kubai-loading-states",
+          "basis": "companion",
+          "tip": "017-loading-states",
+          "example": "页面加载状态只有一个转圈，帮我改成骨架屏",
+          "cues": [
+            "加载状态",
+            "骨架屏",
+            "loading states",
+            "skeleton screen"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/017-loading-states.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/017-loading-states/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Load each view fast, slow and failing. Fast loads show no flash, slow ones show the right pattern, and the content arrives without a jump."
+        },
+        {
+          "id": "kubai-empty-states",
+          "basis": "companion",
+          "tip": "022-empty-states",
+          "example": "列表没数据时一片空白，帮我设计空状态",
+          "cues": [
+            "空状态",
+            "空白页",
+            "缺省页",
+            "empty states"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/022-empty-states.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/022-empty-states/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Show each view with no data, with a search that finds nothing and with an error. Each says why it is empty and offers the next step."
+        },
+        {
+          "id": "kubai-hover-timing",
+          "basis": "companion",
+          "tip": "025-hover-timing",
+          "example": "悬停预览弹得太快，帮我调悬停延时",
+          "cues": [
+            "悬停延时",
+            "悬停预览",
+            "提示延迟",
+            "hover 延迟",
+            "hover timing"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/025-hover-timing.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/025-hover-timing/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Sweep the pointer across a row of triggers, then rest on one, then move to the next. Passing over opens nothing, resting opens after the wait, and the next opens at once."
+        }
+      ]
+    },
+    "forms": {
+      "keywords": [
+        "form",
+        "forms",
+        "validation",
+        "input field",
+        "autofill",
+        "error message",
+        "checkout form",
+        "表单"
+      ],
+      "example": "the checkout form validation and autofill",
+      "practices": [
+        {
+          "id": "forms-and-inputs",
+          "basis": "inferred",
+          "example": "提交失败后刚填的内容都丢了",
+          "cues": [
+            "输入框",
+            "价格框",
+            "校验",
+            "输入错误",
+            "提交失败",
+            "错误提示",
+            "填好的",
+            "报错信息",
+            "field error",
+            "submit fails",
+            "invalid field",
+            "error text",
+            "lost my input",
+            "price field"
+          ],
+          "action": "Keep the entered value on failure. Place a specific recovery hint by its field and connect the invalid control to the message.",
+          "check": "Submit a bad value, follow the error reference, then correct and retry. Check the draft, error clearing and final focus."
+        },
+        {
+          "id": "ime-commit",
+          "basis": "local",
+          "example": "输入法选字时按回车把消息发出去了",
+          "cues": [
+            "输入法",
+            "选字",
+            "拼音候选",
+            "候选词",
+            "ime",
+            "composing",
+            "compositionend",
+            "composition events",
+            [
+              "选词",
+              "回车"
+            ],
+            [
+              "选词",
+              "发送"
+            ]
+          ],
+          "action": "Let the browser finish text composition before acting on Enter. Guard the submit shortcut during composition and keep the normal submit path.",
+          "check": "Confirm a candidate with Enter, then submit deliberately. Check zero sends on confirmation, one on submission and intact composed text."
+        },
+        {
+          "id": "submit-once",
+          "basis": "local",
+          "example": "连按两次下单出现重复提交",
+          "cues": [
+            "重复提交",
+            [
+              "双击",
+              "提交"
+            ],
+            [
+              "点击",
+              "两次请求"
+            ],
+            [
+              "double click",
+              "submit"
+            ],
+            [
+              "double-click",
+              "submit"
+            ],
+            "重复下单",
+            "连按两次",
+            "重复请求",
+            [
+              "双击",
+              "付款"
+            ],
+            [
+              "连点",
+              "提交"
+            ],
+            "double submit",
+            "duplicate submission",
+            [
+              "double click",
+              "order"
+            ],
+            [
+              "two requests",
+              "click"
+            ],
+            "submit twice",
+            "charged twice",
+            [
+              "提交",
+              "只处理一次"
+            ],
+            [
+              "提交",
+              "只保存一次"
+            ],
+            [
+              "只保存一次",
+              "请求"
+            ],
+            [
+              "连续触发",
+              "提交"
+            ],
+            [
+              "回车",
+              "提交状态"
+            ]
+          ],
+          "action": "Guard the submit handler while the request is pending, including keyboard submission. Keep the draft available on failure.",
+          "check": "Hold the response, double-activate and press Enter. Count one request, then reject it and confirm one deliberate retry is possible."
+        },
+        {
+          "id": "latest-result",
+          "basis": "local",
+          "example": "搜索框清空了，旧结果又回来了",
+          "cues": [
+            "旧结果",
+            "旧请求",
+            "过期响应",
+            [
+              "旧数据",
+              "搜索"
+            ],
+            [
+              "请求",
+              "先发"
+            ],
+            [
+              "搜索",
+              "覆盖"
+            ],
+            "stale responses",
+            "out of order",
+            "stale results",
+            "last search",
+            "older response",
+            "最后一次搜索",
+            [
+              "请求",
+              "乱序"
+            ],
+            [
+              "搜索",
+              "最后一次"
+            ]
+          ],
+          "action": "Tie each result, error and pending flag to the current query. Ignore completion of superseded work, including after clearing the field.",
+          "check": "Start A then B, finish B first, then resolve or reject A. The visible results and pending state still belong to B."
+        },
+        {
+          "id": "kubai-choice-controls",
+          "basis": "companion",
+          "tip": "020-choice-controls",
+          "example": "这几个设置项该用开关还是复选框，帮我看选择控件",
+          "cues": [
+            "选择控件",
+            "开关还是复选框",
+            "choice controls",
+            "switch or checkbox"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/020-choice-controls.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/020-choice-controls/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "For each control say when the choice takes effect and how many options it has. The control matches, and each works by keyboard."
+        }
+      ]
+    },
+    "touch": {
+      "keywords": [
+        "touch target",
+        "accessibility",
+        "screen reader",
+        "aria",
+        "wcag",
+        "a11y",
+        "tap target",
+        "无障碍"
+      ],
+      "example": "check touch targets and accessibility",
+      "practices": [
+        {
+          "id": "touch-and-accessibility",
+          "basis": "inferred",
+          "example": "按 Tab 时看不清焦点在哪里",
+          "cues": [
+            "方向键",
+            "焦点",
+            "触控",
+            "点击范围",
+            "读屏",
+            "键盘操作",
+            "tab 键",
+            "focus ring missing",
+            "lost focus",
+            "focus gets lost",
+            "keyboard focus",
+            "mis-tap",
+            "hard to tap",
+            "hit box"
+          ],
+          "action": "Keep the visible control and its actual target in agreement. Give keyboard focus a visible boundary that survives clipping.",
+          "check": "Tab both ways and activate by keyboard. Tap near the shared edge of adjacent targets and check which control receives it."
+        },
+        {
+          "id": "focus-return",
+          "basis": "local",
+          "example": "弹窗关闭后焦点没有回到原来的按钮",
+          "cues": [
+            [
+              "焦点",
+              "关闭"
+            ],
+            [
+              "焦点",
+              "弹窗"
+            ],
+            [
+              "焦点",
+              "模态"
+            ],
+            [
+              "焦点",
+              "回到"
+            ],
+            [
+              "focus",
+              "closing"
+            ],
+            [
+              "focus",
+              "dialog"
+            ],
+            [
+              "focus",
+              "modal"
+            ],
+            "restore focus",
+            "return focus"
+          ],
+          "action": "Let the overlay primitive return focus to the opener. If the action removes it, choose the next logical survivor in the same task.",
+          "check": "Open by keyboard and dismiss with Escape. Repeat after removing the opener. Check the active element and the next Tab stop."
+        },
+        {
+          "id": "neighbor-targets",
+          "basis": "local",
+          "example": "两个相邻操作很容易误触",
+          "cues": [
+            "误触",
+            "点错",
+            "点击区域",
+            "点不准",
+            "点击热区",
+            "手指点",
+            "触控区域",
+            "tapping the wrong",
+            "accidental taps",
+            "targets overlap",
+            "too close to tap",
+            [
+              "图标",
+              "点击范围"
+            ],
+            [
+              "相邻",
+              "按钮",
+              "点击"
+            ]
+          ],
+          "action": "Enlarge the interactive area within its own row or add space between adjacent actions. Keep any invisible extension clear of the neighbor.",
+          "check": "Hit-test each center and both sides of the shared edge at the narrow width. Confirm the wrong action never fires."
+        },
+        {
+          "id": "better-accessibility",
+          "basis": "bundled",
+          "example": "按 WCAG 检查读屏播报和可访问名称",
+          "cues": [
+            "wcag",
+            "可访问名称",
+            "accessible name"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-accessibility/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Walk the flow with the keyboard and read the accessibility tree. Report each control without a name, role or announced state."
+        }
+      ]
+    },
+    "mobile": {
+      "keywords": [
+        "mobile web",
+        "100vh",
+        "safe area",
+        "notch",
+        "tap highlight",
+        "input zoom",
+        "overscroll",
+        "ios safari",
+        "手机网页"
+      ],
+      "example": "100vh and safe area problems on ios safari",
+      "practices": [
+        {
+          "id": "mobile-native",
+          "basis": "public",
+          "example": "手机网页底部超出了安全区",
+          "cues": [
+            "移动端适配",
+            "手机浏览器",
+            "横竖屏",
+            "mobile safari",
+            "phone browser"
+          ],
+          "check": "Try rotation, collapsed browser chrome and a focused input. Check that the final action stays reachable.",
+          "sections": [
+            {
+              "anchor": "7-content-stops-at-the-notch",
+              "cues": [
+                "安全区",
+                "safe area",
+                "notch",
+                "home indicator"
+              ]
+            },
+            {
+              "anchor": "4-page-zooms-into-the-input",
+              "cues": [
+                "input zoom",
+                [
+                  "zooms",
+                  "input"
+                ],
+                [
+                  "输入框",
+                  "页面放大"
+                ]
+              ]
+            },
+            {
+              "anchor": "2-grayblue-flash-on-tap",
+              "cues": [
+                "tap highlight",
+                "flash gray"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keyboard-occlusion",
+          "basis": "local",
+          "example": "手机软键盘挡住提交按钮",
+          "cues": [
+            "软键盘",
+            "键盘挡",
+            "键盘遮",
+            [
+              "键盘",
+              "挡住"
+            ],
+            [
+              "keyboard",
+              "covers"
+            ],
+            [
+              "keyboard",
+              "obscures"
+            ],
+            "onscreen keyboard",
+            "virtual keyboard",
+            "键盘弹出",
+            "弹出键盘",
+            [
+              "键盘",
+              "遮住"
+            ],
+            [
+              "可见高度",
+              "底栏"
+            ]
+          ],
+          "action": "Keep the focused field and its next action inside the visible viewport. Let the content scroll before pinning another footer.",
+          "check": "On a phone, focus the last field, type, dismiss and reopen the keyboard. Check reachability and restored scroll position."
+        },
+        {
+          "id": "kubai-mobile-web",
+          "basis": "companion",
+          "tip": "023-mobile-web",
+          "example": "手机上点按钮会闪一下灰色的点击高亮",
+          "cues": [
+            "让网页在手机上更好用",
+            "点击高亮",
+            "底部 tab",
+            "mobile web pages"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/023-mobile-web.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/023-mobile-web/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "On a real phone: tap, scroll to both ends, rotate and open the keyboard. No tap flash, nothing under the system bars, and no zoom on focus."
+        }
+      ]
+    },
+    "perf": {
+      "keywords": [
+        "lcp",
+        "inp",
+        "page speed",
+        "performance",
+        "slow page",
+        "core web vitals",
+        "bundle size",
+        "page load",
+        "性能"
+      ],
+      "example": "the page is slow, check lcp and core web vitals",
+      "practices": [
+        {
+          "id": "performance",
+          "basis": "inferred",
+          "example": "首屏加载很慢，先找出原因",
+          "cues": [
+            "首屏",
+            "加载很慢",
+            "打开很慢",
+            "加载太慢",
+            "渲染慢",
+            "打开要等",
+            "initial load",
+            "slow to load",
+            "slow to open",
+            "load time",
+            "takes too long to load"
+          ],
+          "action": "Separate the cost of the first useful view from the cost of the first response. Trace the slower path to the blocking asset or long task.",
+          "check": "Retest under the same cache, viewport and network conditions. Compare the relevant timing and confirm the task still works."
+        }
+      ]
+    },
+    "eng-words": {
+      "keywords": [
+        "engineering term",
+        "technical term",
+        "term for this behavior",
+        "term for this behaviour",
+        "debounce",
+        "技术术语"
+      ],
+      "example": "what's the engineering term for this behavior",
+      "practices": [
+        {
+          "id": "engineering-vocabulary",
+          "basis": "inferred",
+          "example": "搜索时该用防抖还是节流",
+          "cues": [
+            "防抖",
+            "节流",
+            "技术词",
+            "术语怎么说",
+            "工程术语",
+            "throttle",
+            "race condition",
+            "technical name"
+          ],
+          "action": "Describe the event sequence first, then name the mechanism. Distinguish waiting for a pause from limiting the rate of updates.",
+          "check": "Trace a burst of inputs and label which callbacks run. The proposed term should predict the observed behavior."
+        }
+      ]
+    },
+    "ask": {
+      "keywords": [
+        "which command",
+        "what command",
+        "what should i run",
+        "where do i start",
+        "which skill",
+        "不知道用哪个",
+        "该用哪个"
+      ],
+      "example": "which command should i use, where do i start",
+      "practices": [
+        {
+          "id": "ask-emil",
+          "basis": "public",
+          "example": "这种情况不知道用哪个技能",
+          "cues": [],
+          "check": "Explain what that command would resolve. Ask only when the missing fact changes the choice.",
+          "sections": [
+            {
+              "anchor": "common-situations",
+              "cues": [
+                "选哪个技能",
+                "该用什么技能",
+                "不知道用哪个",
+                "which tool fits",
+                "recommend a skill",
+                "which skill"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pick-library": {
+      "keywords": [
+        "which library",
+        "pick a library",
+        "what library",
+        "library for",
+        "component library",
+        "headless",
+        "选库",
+        "用什么库"
+      ],
+      "example": "which library should i use for a combobox",
+      "practices": [
+        {
+          "id": "pick-ui-library",
+          "basis": "public",
+          "example": "做命令面板用什么库合适",
+          "cues": [
+            "哪个库",
+            "现成的库"
+          ],
+          "check": "Try the awkward interaction, such as reopening a nested menu by keyboard, and name any remaining gap.",
+          "sections": [
+            {
+              "anchor": "ui-components--primitives",
+              "cues": [
+                [
+                  "命令面板",
+                  "库"
+                ],
+                [
+                  "command palette",
+                  "library"
+                ]
+              ]
+            },
+            {
+              "anchor": "common-mismatches-to-catch",
+              "cues": [
+                "选组件库",
+                "选库",
+                "choose a library",
+                "library should we use"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "research": {
+      "keywords": [
+        "how do the best apps",
+        "how do other apps",
+        "prior art",
+        "research how",
+        "ui research",
+        "reference before",
+        "inspiration before",
+        "competitor patterns",
+        "别人怎么做",
+        "怎么做得好",
+        "调研一下"
+      ],
+      "example": "how do the best apps do a command menu",
+      "practices": [
+        {
+          "id": "ui-research",
+          "basis": "public",
+          "example": "做命令面板之前先看看别人怎么做",
+          "cues": [
+            "别人怎么做",
+            "先调研",
+            "how do the best apps",
+            "prior art"
+          ],
+          "check": "Every finding carries a source and how it was known; delete any value that came only from memory.",
+          "sections": [
+            {
+              "anchor": "2-pick-4-to-6-references",
+              "cues": [
+                [
+                  "别人怎么做",
+                  "命令面板"
+                ],
+                [
+                  "how do the best apps",
+                  "command"
+                ],
+                "prior art"
+              ]
+            },
+            {
+              "anchor": "hard-rules",
+              "cues": [
+                "先调研",
+                "research how",
+                "ui research"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "prototype": {
+      "keywords": [
+        "prototype",
+        "several versions",
+        "compare versions",
+        "switcher",
+        "versions behind",
+        "side by side",
+        "原型",
+        "多个版本"
+      ],
+      "example": "prototype several versions behind a switcher",
+      "practices": [
+        {
+          "id": "prototype",
+          "basis": "public",
+          "example": "想并排比较两版菜单",
+          "cues": [],
+          "check": "Switch at the same scroll and selection position. State which task is easier and what the other version preserves.",
+          "sections": [
+            {
+              "anchor": "phase-4--build-the-picker-harness",
+              "cues": [
+                "对比两版",
+                "比较两版",
+                "并排比较",
+                "两种方案",
+                "compare two versions",
+                "compare variants",
+                "side by side"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "variant",
+          "basis": "bundled",
+          "example": "给这个筛选栏做三个变体让我挑",
+          "cues": [
+            "变体",
+            "three variants"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/variant/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Confirm the variants differ on a named axis, each clears the same floor, and the picker switches them in the real page."
+        }
+      ]
+    },
+    "copy": {
+      "keywords": [
+        "copy",
+        "microcopy",
+        "button label",
+        "wording",
+        "invented proof",
+        "testimonial",
+        "fake metrics",
+        "lorem",
+        "文案"
+      ],
+      "example": "check the copy for invented proof and testimonials",
+      "practices": [
+        {
+          "id": "unslop-writing",
+          "basis": "inferred",
+          "example": "确认删除的按钮文字能再直白一点吗",
+          "cues": [
+            "写得不明白",
+            "按钮文字",
+            "按钮名字",
+            "按钮的名字",
+            "提示语",
+            [
+              "按钮",
+              "怎么写"
+            ],
+            "操作名称",
+            "delete label",
+            "button text",
+            "confirmation wording",
+            "rewrite the label",
+            "unclear message"
+          ],
+          "action": "Use the user's object and the actual outcome in the action label. For a destructive action say what disappears and whether recovery exists.",
+          "check": "Read the button out of context and compare it with the handler and recovery path. Remove any promise the product cannot keep."
+        },
+        {
+          "id": "better-writing",
+          "basis": "bundled",
+          "example": "把空状态文案写清下一步怎么做",
+          "cues": [
+            "空状态文案",
+            "下一步怎么做",
+            "empty state copy",
+            "product voice"
+          ],
+          "action": "Open the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/better-writing/UPSTREAM-SKILL.md`. Project tokens, earlier decisions and measured results win over it.",
+          "check": "Read each changed string in its place. Confirm it names the action and the next step in the product's voice."
+        }
+      ]
+    },
+    "ship-check": {
+      "keywords": [
+        "ship",
+        "before launch",
+        "before production",
+        "ready to ship",
+        "release checklist",
+        "pre-launch",
+        "go live",
+        "上线前"
+      ],
+      "example": "is this ready to ship, run the pre-launch checks",
+      "practices": [
+        {
+          "id": "prep-for-prod",
+          "basis": "inferred",
+          "example": "上线前检查一遍下单流程",
+          "cues": [
+            "发布前",
+            "发版前",
+            "上线检查",
+            "发布检查",
+            "ready for launch",
+            "before release",
+            "before shipping"
+          ],
+          "action": "Take the critical path with production content, including its failure and recovery. Fix an unreachable action before cosmetic issues.",
+          "check": "Use the project build and an actual narrow screen or viewport: `verify shift --max-lcp 2500 --inp auto --max-inp 200` for CLS, LCP and INP, `audit.touch-hover`, `audit.share-card` and the empty list once. Record the blocked step and any untested path separately."
+        }
+      ]
+    },
+    "package": {
+      "keywords": [
+        "package my work",
+        "show my work",
+        "pr video",
+        "demo video",
+        "before and after",
+        "before/after",
+        "showcase",
+        "打包",
+        "演示视频"
+      ],
+      "example": "package my work as a pr video with before and after",
+      "practices": [
+        {
+          "id": "package-my-work",
+          "basis": "inferred",
+          "example": "用同一组数据做个前后对比视频",
+          "cues": [
+            "前后对比",
+            "改动对比",
+            "录个对照",
+            "成果展示",
+            "对比视频",
+            "before vs after",
+            "comparison video",
+            "show the changes"
+          ],
+          "action": "Use the same data, viewport, zoom and action on both sides of the change. Start where the difference becomes meaningful.",
+          "check": "Compare the opening frame and input timing, then export with `tools/export-presets` for the destination; it fails a file whose size, rate or encoding differs. Remove real identifiers and avoid implying a gain from different playback speeds."
+        }
+      ]
+    },
+    "product": {
+      "keywords": [
+        "product thinking",
+        "who is it for",
+        "target user",
+        "what should we build",
+        "success metric",
+        "non-goals",
+        "jobs to be done",
+        "产品思考"
+      ],
+      "example": "product thinking first: who is it for and what should we build",
+      "practices": [
+        {
+          "id": "product-thinking",
+          "basis": "inferred",
+          "example": "这个额外的确认步骤有必要吗",
+          "cues": [
+            "有必要吗",
+            "有必要做",
+            "给谁用",
+            "核心任务",
+            "用户目标",
+            "解决什么问题",
+            "do we need",
+            "user goal",
+            "problem are we solving"
+          ],
+          "action": "Write down the user decision and the next action it unlocks. Remove a step on paper and identify the lost information or control.",
+          "check": "Walk a real success case and a recovery case. Keep the step only if it changes a decision or protects a meaningful constraint."
+        }
+      ]
+    },
+    "spark": {
+      "keywords": [
+        "stuck",
+        "get creative",
+        "brainstorm",
+        "fresh idea",
+        "out of ideas",
+        "inspiration",
+        "没灵感",
+        "创意"
+      ],
+      "example": "i am stuck, help me get creative",
+      "practices": [
+        {
+          "id": "get-creative",
+          "basis": "inferred",
+          "example": "卡住了，能不能换个思路",
+          "cues": [
+            "换个思路",
+            "换个方向",
+            "新点子",
+            "想点新",
+            "跳出常规",
+            "another idea",
+            "explore a direction",
+            "different approach"
+          ],
+          "action": "Take a constraint from the product and exaggerate one useful relationship, such as live versus historical values. Keep the data fixed.",
+          "check": "Compare the experiment with the current version during the busiest task. Keep the distinctive cue only if it still helps."
+        }
+      ]
+    },
+    "lever": {
+      "keywords": [
+        "tuning panel",
+        "sliders",
+        "tweak values",
+        "tune by feel",
+        "find the right value",
+        "control panel",
+        "调参",
+        "滑块"
+      ],
+      "example": "a tuning panel with sliders so i can find the right value by feel",
+      "practices": [
+        {
+          "id": "build-a-tool",
+          "basis": "inferred",
+          "example": "做个调节面板让我拖着调时长",
+          "cues": [
+            "调动画参数",
+            "可调面板",
+            "调节面板",
+            "拖着调",
+            "实时调整",
+            "interactive controls",
+            "tune the values",
+            "adjust in real time"
+          ],
+          "action": "Expose just the uncertain variable with its real units, current value, useful bounds and reset. Keep the temporary control local.",
+          "check": "Compare both extremes, reset, then transfer only the chosen value to its source. Confirm production has no stray controls."
+        }
+      ]
+    },
+    "borrow": {
+      "keywords": [
+        "think like",
+        "thinks about",
+        "borrow",
+        "practitioner",
+        "mindset",
+        "from the mind of",
+        "借鉴",
+        "思维方式"
+      ],
+      "example": "borrow how a practitioner thinks about this",
+      "practices": [
+        {
+          "id": "borrow-a-brain",
+          "basis": "inferred",
+          "example": "用排版师的视角看看这个列表",
+          "cues": [
+            "的视角",
+            "的角度看",
+            "像设计师",
+            "从谁的角度",
+            "through the eyes of",
+            "as a typographer",
+            "approach this like",
+            [
+              "的视角",
+              "师"
+            ]
+          ],
+          "action": "Borrow one decision criterion from a published example or a named discipline. Explain the constraint behind it in your own words.",
+          "check": "Test it on the current task and name a case where it fails. Distinguish a sourced statement from your interpretation."
+        }
+      ]
+    },
+    "swift": {
+      "keywords": [
+        "swift",
+        "swiftui",
+        "ios app code",
+        "native ios code",
+        "写 swift",
+        "苹果原生代码"
+      ],
+      "example": "Write this settings screen in SwiftUI",
+      "practices": [
+        {
+          "id": "write-swift",
+          "basis": "public",
+          "example": "修一下 SwiftUI 列表的状态更新",
+          "cues": [
+            "swift 组件"
+          ],
+          "check": "Use the project build and focused tests if available. Navigate away before completion and verify no stale result updates the next view.",
+          "sections": [
+            {
+              "anchor": "6-concurrency-in-swiftui",
+              "cues": [
+                [
+                  "swiftui",
+                  "状态更新"
+                ],
+                "swiftui view",
+                "swiftui task"
+              ]
+            },
+            {
+              "anchor": "5-structured-concurrency",
+              "cues": [
+                "swift concurrency",
+                "swift task group"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "states": {
+      "keywords": [
+        "every state",
+        "all states",
+        "state switcher",
+        "each state",
+        "每个状态",
+        "所有状态",
+        "状态切换器"
+      ],
+      "example": "render every state of the upload card on one page",
+      "practices": [
+        {
+          "id": "state-machine",
+          "basis": "bundled",
+          "example": "把这张卡片的每个状态都渲染到一页上",
+          "cues": [
+            "每个状态",
+            "所有状态",
+            "every state",
+            "all states"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/state-machine/UPSTREAM-SKILL.md` and follow its numbered steps for the one component named.",
+          "check": "Flip through every state on the page and confirm each renders with its mock data. Name any state in the code that the page does not show."
+        }
+      ]
+    },
+    "from-design": {
+      "keywords": [
+        "figma file",
+        "figma link",
+        "from figma",
+        "design image",
+        "match the design",
+        "设计稿",
+        "figma"
+      ],
+      "example": "build this screen from the figma file",
+      "practices": [
+        {
+          "id": "build-design",
+          "basis": "bundled",
+          "example": "按这张设计稿把定价页做出来",
+          "cues": [
+            "设计稿",
+            "figma",
+            "match the design"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/build-design/UPSTREAM-SKILL.md`. Read values from the design source and map them to existing tokens and components before writing code.",
+          "check": "Place the build beside the design at the design's size. List every difference as a deviation with its value in both."
+        }
+      ]
+    },
+    "layout": {
+      "keywords": [
+        "group related",
+        "line up the",
+        "reading order",
+        "right-to-left",
+        "rtl",
+        "translated text",
+        "字段分组",
+        "排整齐",
+        "阅读顺序",
+        "从右到左"
+      ],
+      "example": "group related fields in the settings form and line up the labels",
+      "practices": [
+        {
+          "id": "better-layout",
+          "basis": "bundled",
+          "example": "把设置页里相关的字段分组并排整齐",
+          "cues": [
+            "字段分组",
+            "排整齐",
+            "阅读顺序",
+            "从右到左",
+            "group related",
+            "line up the",
+            "reading order"
+          ],
+          "action": "Open the matching heading in `<skill-root>/vendor/interface-discipline/upstream/skills/better-layout/UPSTREAM-SKILL.md`. Group with space before adding lines and align to shared edges, in the project's spacing tokens.",
+          "check": "Resize to the narrowest supported width, lengthen the labels and mirror the direction. Report any clip, overlap or group that reads wrongly."
+        }
+      ]
+    },
+    "review-change": {
+      "keywords": [
+        "review this branch",
+        "review this pr",
+        "review the diff",
+        "review my changes",
+        "uncommitted changes",
+        "这个分支",
+        "这次改动",
+        "这个 pr"
+      ],
+      "example": "review this branch for interface regressions",
+      "practices": [
+        {
+          "id": "interface-review",
+          "basis": "bundled",
+          "example": "审查这个分支有没有引入界面问题",
+          "cues": [
+            "这个分支",
+            "这次改动",
+            "这个 pr",
+            "review this branch",
+            "review the diff",
+            "uncommitted changes"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/interface-review/UPSTREAM-SKILL.md`. Resolve the scope of the change and the surfaces it reaches before reading any rule.",
+          "check": "Each finding names its surface and whether the change introduced it, regressed it or found it already there. The working tree is unchanged."
+        }
+      ]
+    },
+    "viewports": {
+      "keywords": [
+        "every width",
+        "every viewport",
+        "viewport audit",
+        "every breakpoint",
+        "all breakpoints",
+        "各个宽度",
+        "每个宽度",
+        "逐个宽度"
+      ],
+      "example": "audit the app at every width from phone to desktop",
+      "practices": [
+        {
+          "id": "viewport-audit",
+          "basis": "bundled",
+          "example": "把每个页面在各个宽度下都检查一遍",
+          "cues": [
+            "各个宽度",
+            "每个宽度",
+            "逐个宽度",
+            "every width",
+            "every viewport",
+            "viewport audit"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/viewport-audit/UPSTREAM-SKILL.md`. Take the widths from the project's breakpoints and look at each width where the sweep fails or the layout changes.",
+          "check": "Re-run the same route at the same width after the fix and compare the two captures. Report widths that were not reached."
+        }
+      ]
+    },
+    "explain": {
+      "keywords": [
+        "how was this built",
+        "how is this built",
+        "how did they build",
+        "how was it built",
+        "怎么做出来的",
+        "是怎么实现的",
+        "怎么做的"
+      ],
+      "example": "how was this built? explain the gradient on their homepage",
+      "practices": [
+        {
+          "id": "explain-interface",
+          "basis": "bundled",
+          "example": "这个网站的渐变背景是怎么做出来的",
+          "cues": [
+            "怎么做出来的",
+            "是怎么实现的",
+            "怎么做的",
+            "how was this built",
+            "how did they build"
+          ],
+          "action": "Open `<skill-root>/vendor/interface-discipline/upstream/skills/explain-interface/UPSTREAM-SKILL.md`. Read the live page or the image and separate what you measured from what you inferred.",
+          "check": "Every claim carries measured, derived or inferred. The answer ends with the part that transfers, and gives no verdict."
+        }
+      ]
+    },
+    "rank": {
+      "keywords": [
+        "task card",
+        "rank this screen",
+        "information hierarchy",
+        "信息层级",
+        "任务卡",
+        "组件层级"
+      ],
+      "example": "rank this screen for the invite task, the information hierarchy feels flat",
+      "practices": [
+        {
+          "id": "task-rank",
+          "basis": "local",
+          "example": "同一个成员页，邀请和批量改权限时该突出的东西不一样，主次怎么排",
+          "cues": [
+            "信息层级",
+            "任务卡",
+            [
+              "同一个页面",
+              "不同任务"
+            ],
+            "task card",
+            [
+              "same screen",
+              "different task"
+            ],
+            [
+              "该突出",
+              "不一样"
+            ],
+            "主次怎么排"
+          ],
+          "action": "Write object, check, act and proof for the task. Group those, give the commit control the one accent, and let controls of other tasks recede.",
+          "check": "Switch to the screen's other task and confirm the ranking moves. Confirm two same-name rows can still be told apart."
+        }
+      ]
+    },
+    "structure": {
+      "keywords": [
+        "task structure",
+        "organise this flow",
+        "organize this flow",
+        "ways to structure",
+        "任务结构",
+        "结构方案"
+      ],
+      "example": "show me ways to structure this upload flow, same files and rules",
+      "practices": [
+        {
+          "id": "task-structure",
+          "basis": "local",
+          "example": "上传队列是行内处理、先审异常还是批量勾选",
+          "cues": [
+            "任务结构",
+            "结构方案",
+            [
+              "行内",
+              "批量"
+            ],
+            "task structure",
+            [
+              "inline",
+              "bulk",
+              "review first"
+            ]
+          ],
+          "action": "Hold the task, data and submit rules fixed. Vary the organising principle and rule out any version that can act on the wrong object or submit twice.",
+          "check": "Change a filter mid-task and state exactly which items the action will apply to in each version."
+        },
+        {
+          "id": "kubai-wiki-layout",
+          "basis": "companion",
+          "tip": "008-wiki-layout",
+          "example": "文档站想要一个兼顾手机和桌面的 wiki 布局",
+          "cues": [
+            "wiki 布局",
+            "帮助中心布局",
+            "wiki layout"
+          ],
+          "action": "Read all of `~/.vibedesign-skills/skills/kubai-design-tips/tips/008-wiki-layout.md` and follow it whole: its questions, its report and its own check list. Demo: https://vibedesign.tips/008-wiki-layout/. If the file is missing, offer to install kubai-design-tips.",
+          "check": "Scroll a long article on desktop and on a phone. The contents stay reachable, the current chapter is marked, and the end of the page leads somewhere."
+        }
+      ]
+    },
+    "decode": {
+      "keywords": [
+        "decode this reference",
+        "why does this screen work",
+        "reverse engineer this design",
+        "反推",
+        "拆解参考"
+      ],
+      "example": "decode this reference screenshot, why does this screen work",
+      "practices": [
+        {
+          "id": "reference-decode",
+          "basis": "local",
+          "example": "这张参考图为什么看着舒服，帮我反推出来",
+          "cues": [
+            "反推",
+            "拆解参考",
+            [
+              "参考图",
+              "为什么"
+            ],
+            "decode this reference",
+            [
+              "reference",
+              "why",
+              "works"
+            ]
+          ],
+          "action": "Blur the reference and list its first three reads. Name the task they serve and restate grouping, levels and the single accent in the project's own tokens.",
+          "check": "Drop each emphasised element one level and say what breaks. Carry over no sizes or colours."
+        }
+      ]
+    },
+    "walk": {
+      "keywords": [
+        "walk the task",
+        "task walkthrough",
+        "walk each task",
+        "任务走查",
+        "走一遍任务"
+      ],
+      "example": "walk the task on this page: invite, bulk role change and retry",
+      "practices": [
+        {
+          "id": "task-walk",
+          "basis": "local",
+          "example": "把邀请、批量改权限、失败重试各走一遍任务，看有没有改错人",
+          "cues": [
+            "任务走查",
+            "走一遍任务",
+            [
+              "改错",
+              "对象"
+            ],
+            "task walkthrough",
+            [
+              "wrong",
+              "member",
+              "changed"
+            ]
+          ],
+          "action": "Drive the task with real input and assert the visible result: who was affected, how many, and that a retry sends only what failed.",
+          "check": "Re-run after a filter change and after a failure. Confirm scope matches its label and the needed control is reachable."
+        }
+      ]
+    },
+    "reflow": {
+      "keywords": [
+        "table on mobile",
+        "table on a phone",
+        "reflow this table",
+        "wide table",
+        "表格适配手机",
+        "复杂表单适配",
+        "表格转手机"
+      ],
+      "example": "this wide table has to work on a phone, reflow this table",
+      "practices": [
+        {
+          "id": "table-reflow",
+          "basis": "local",
+          "example": "这个十列的表格在手机上怎么排，列太多放不下",
+          "cues": [
+            "表格适配手机",
+            "表格转手机",
+            [
+              "表格",
+              "手机",
+              "放不下"
+            ],
+            [
+              "列太多",
+              "手机"
+            ],
+            "table on mobile",
+            [
+              "wide table",
+              "phone"
+            ]
+          ],
+          "action": "Keep the columns people compare across rows and scroll them inside the table's own region. Turn rows handled one at a time into cards that keep every label.",
+          "check": "Reach the last column by keyboard and by touch. Confirm sort, filter, the selection count and row actions survive at 390."
+        }
+      ]
+    },
+    "tune": {
+      "keywords": [
+        "fine tune this screen",
+        "tune the hierarchy",
+        "nudge until it reads",
+        "自动微调",
+        "层级微调",
+        "微调层级"
+      ],
+      "example": "fine tune this screen, the hierarchy is close but not right",
+      "practices": [
+        {
+          "id": "local-tune",
+          "basis": "local",
+          "example": "这个页面层级差一点，帮我自动微调，没必要改就别动",
+          "cues": [
+            "自动微调",
+            "层级微调",
+            "微调层级",
+            [
+              "差一点",
+              "微调"
+            ],
+            "fine tune this screen",
+            [
+              "tune",
+              "hierarchy"
+            ]
+          ],
+          "action": "Name one observation against the task. Try one cause in a copy with existing tokens, and compare under the same data, state and width.",
+          "check": "Keep it only if the observation is gone and every state sharing the element holds at both widths. Otherwise discard it and say the screen stands."
+        }
+      ]
+    }
+  }
+}

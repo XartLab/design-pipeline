@@ -71,7 +71,7 @@ When the user asks to clone, reproduce, rebuild, reverse-engineer, or use one or
    template-discovery, or reverse-analysis work, also read `references/deepclonewebsite.md` and use
    its direct/structure/full capture boundary.
 2. Initialize the run with `scripts/init-website-clone.cjs`; pass direct clone targets with `--url` and supporting inspiration/comparison pages with `--reference-url`. When one target is the user-designated structure or motion template, pass it as the primary `--url`/`--authority-url`, enumerate every allowed difference, protect the required invariants, and select `actual-browser` when live-tab interaction is part of acceptance.
-3. Treat `references/website-cloning-manifest.schema.json` as the machine-readable Browser/Builder/Evidence port and fidelity contract.
+3. Treat `references/schemas/website-cloning-manifest.schema.json` as the machine-readable Browser/Builder/Evidence port and fidelity contract.
 4. Complete `targets/<target-id>/research/palette-evidence.json` from both DOM/computed-style
    evidence and screenshot/raster-media evidence, then reflect the same roles and values in
    `design-tokens.md`.
@@ -140,10 +140,10 @@ CJK typography contract: `references/cjk-typography.md`.
 Visual direction preview contract: `references/direction-preview.md`.
 Governed Playground contract: `references/playground.md`.
 Evidence-gated layered adaptation contract: `references/adaptation.md`.
-Machine-readable adaptation contract: `references/adaptation-contract.schema.json`.
+Machine-readable adaptation contract: `references/schemas/adaptation-contract.schema.json`.
 Framework-agnostic component contract: `references/component-capabilities.md`.
 Project motion foundation reference: `references/motion-foundation.md`.
-Machine-readable motion foundation schema: `references/motion-foundation.schema.json`.
+Machine-readable motion foundation schema: `references/schemas/motion-foundation.schema.json`.
 Motion primitive registry: `references/motion-primitives.json`.
 Motion spec reference: `references/motion-spec.md`.
 Animation opportunity and review reference: `references/animation-opportunity-and-review.md`.

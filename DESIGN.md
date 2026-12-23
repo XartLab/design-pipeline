@@ -62,6 +62,16 @@ and labels. The repository defines no decorative shadows, glass layers or perspe
 Code blocks, tables and image frames inherit the renderer's treatment. No border-radius system
 or fixed canvas shape is specified. Embedded studies choose shapes for their own subject.
 
+## Motion & Micro-interaction
+
+Keep command results readable after the process exits. Show progress only while work is running.
+A static status line must communicate the same state as any progress animation.
+
+## Voice & Content Strategy
+
+Lead with the outcome. For a failure, name the affected input and the smallest correction that
+allows the user to continue. Keep command names and paths literal when translating explanations.
+
 ## Components
 
 - **Command examples:** a language-labelled code block with necessary context and copyable syntax.

@@ -1,0 +1,10 @@
+<!doctype html><html><head><style>
+body{margin:0;font:16px sans-serif}
+#p{position:absolute;top:80px;left:40px;width:200px;height:120px;background:#333}
+</style></head><body>
+<button id="b" aria-expanded="false">Toggle</button><div id="p"></div>
+<script>let open=false,busy=false;
+b.onclick=()=>{if(busy)return;busy=true;open=!open;b.setAttribute('aria-expanded',String(open));
+const a=p.animate([{transform:open?'translateX(0)':'translateX(300px)'},{transform:open?'translateX(300px)':'translateX(0)'}],{duration:400,fill:'forwards',easing:'linear'});
+a.onfinish=()=>{busy=false}}</script>
+</body></html>

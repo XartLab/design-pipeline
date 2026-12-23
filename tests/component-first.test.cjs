@@ -68,7 +68,7 @@ test("check is deterministic across independent filesystem roots", (t) => {
 
 test("published schema freezes the artifact top-level fields", (t) => {
   const { artifact } = checked(t);
-  const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill", "references", "component-first-gate.schema.json"), "utf8"));
+  const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, "skill", "references", "schemas", "component-first-gate.schema.json"), "utf8"));
   assert.equal(schema.properties.schema.const, ARTIFACT_SCHEMA);
   assert.deepEqual(Object.keys(artifact).sort(), [...schema.required].sort());
   assert.equal(schema.$defs.receipt.properties.schema.const, STAGE_SCHEMA);

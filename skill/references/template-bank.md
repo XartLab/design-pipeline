@@ -8,32 +8,42 @@ and shared alignment lines. It works like a sound-effects bank: sounds as code, 
 knobs, measured on playback.
 
 Code: `tools/template-bank/` (`bank.cjs` render and static check, `page-check.cjs` the browser
-check, `coverage.cjs` glyph coverage, `distill.cjs` / `reference-measure.cjs` reference distillation, `layouts.cjs` / `layouts-shinbo.cjs` / `layouts-<pack>.cjs` geometry (`layout-kit.cjs` shared helpers), `lettering.cjs`
-code-drawn display lettering, `styles/<id>/style.json`, `templates/<id>/manifest.json` +
-`template.svg` + `spec.md`).
+check, `coverage.cjs` glyph coverage, `distill.cjs` / `reference-measure.cjs` reference distillation, `layouts.cjs` / `layouts-shinbo.cjs` / `layouts-<pack>.cjs` geometry (`layout-kit.cjs` shared helpers, `monitor-kit.cjs` the monitor-graphics primitives), `lettering.cjs`
+code-drawn display lettering, `parts/<name>.cjs` drawing primitives for screen components,
+`styles/<id>/style.json`, `templates/<id>/manifest.json` + `template.svg` + `spec.md`, and
+`templates/<id>/layout.cjs` for a template that carries its own geometry).
 
 Templates belong to **style packs**. A style is font roles + layout grammar + materials + motion
 grammar + check rules; its templates are the parameterised layouts of that grammar:
 
-| Style | Templates | Character |
+| Style | What it holds | Character |
 | --- | --- | --- |
-| `arknights-endfield` | 9 (kv, cover, card, banner, ui) | Measured from official promotional art: code-drawn condensed Latin over CJK sans/serif, one figure, a shared left line. For a poster or sheet about a real subject (document test, dialects, colour and density budgets) read [industrial-document-sheets.md](industrial-document-sheets.md) |
-| `shinbo` | 11 (7 title cards, a corridor poster, a chapter grid, an item codex, a title-card cut) | Flat red/black/paper grounds, Mincho against small gothic, architecture and void, cut-paper collage that never touches copy, flash-hold-black rhythm |
-| `citypop-sleeve` | 3 (event KV, recruit screen, ten-pull wall) | City-pop record sleeve: one pool cyan, white walls, hard cast shadows, striped numerals, postcards at small tilts; lemon only for the top rarity and the main button |
-| `xerox-flyer` | 3 (scorebug with a half-size reflow, ban/pick board, tour-flyer poster) | Punk photocopy flyer: one fluorescent pink, black and paper as if copied, ransom-note scraps, spray-stencil numerals |
-| `cassandre-litho` | 7 (the `steam.*` capsule set) | Lithograph poster: vermilion field, a monument from below, the title inside a beam of unprinted paper; one design re-composed for every Steam size |
-| `woodblock-pixel` | 2 (title screen, inventory) | Road-station woodblock on a 480 x 270 grid: bokashi dither bands, ink one pixel out of register, paper panels on dark-red plates, a vertical vermilion cartouche |
-| `acid-print-hud` | 1 (combat HUD) | One acid ink on black slabs, giant chamfered numerals with a misregistered plate, the scene as a cold halftone |
-| `cyanotype-specimen` | 2 (card frame in four rarities, pack opening) | Cyanotype specimen sheets: one Prussian blue, hand-brushed fields, white-line specimens, rarity by process not colour |
-| `street-tape` | 6 (site top bar, section title block, vertical pager, cut container with carousel, sticker CTA, first screen as layers) | Japanese street-fashion city game site: light grey, one acid yellow-green, black fine stripes, rounded slabs with one 49-degree cut, a film strip, numbered three-line section titles |
-| `frontier-survey` | 5 (left rail, section opener, crew dossier, album screen, version timeline) | Industrial sci-fi frontier game site: a white page with a fixed left rail, one signal yellow as tall columns and side bands, four-layer section titles, hatched ghost lettering, contours and data marks (objects come from image slots) |
-| `lattice-dossier` | 5 (top frame, rail pager, section heading with ghost word, bulletin screen, four columns) | Industrial dossier-terminal game site: near-black ground, a 172-unit lattice with both diagonals, three frame hairlines (y 152, y 900, x 1683), one signal cyan for state only, a rail numeral cut to its top 55% |
-| `celestial-voyage` | 4 (site top bar with hanging logo and cream tab, gilt news ticket, news section, character section with faction orbit) | Star-voyage fantasy RPG site: deep navy star field, gold only as hairlines and the current state, a heavy CJK serif title over a hairline italic Latin ghost, gilt-rimmed rounded cards, faction medallions on an arc centred off-screen |
-| `crisis-command` | 5 (title card, film title line, alarm wall, countdown bezel, coupling board with a five-seat vote) | Crisis-terminal and title-card grammar of 1990s Japanese mecha anime: heavy Mincho compressed in measured steps on black, red 3.06:1 hexagons with 55-degree tips over a blue lattice, drawn amber segment clocks, hard-cut state changes |
-| `atomic-age` | 10 (magazine cover, travel poster, linen book, ad panel, field-guide label, flight-plan page, checklist page, orbit plate, credential, solar print) | Mid-century Space-Age retro-futurism: cream paper with one vermilion against teal, mustard and charcoal, condensed two-ink mastheads, starbursts, orbits and flat rocket glyphs; and mission documents in typewriter mono with a minute-tick time ladder, edition tables, holes and stamps. Marks are slots |
-| `megastructure-ink` | 5 (shaft key visual with scale marker, top bar with depths, monitor label plate, descent HUD frame, switchboard terminal) | Endless-megastructure manga and anime grammar: black and cold grey with one cold cyan light, structure as an abstract ink line system (perspective shaft, screentone, ribs, cables), a person stated only by a scale marker, white hairline HUD frames, monitors with scanlines, the pack's own rail script |
+| `arknights-endfield` | kv, cover, card, banner and ui layouts; screen components (contour field, chart ground, halftone band, locator rings) | Measured from official promotional art: code-drawn condensed Latin over CJK sans/serif, one figure, a shared left line. For a poster or sheet about a real subject (document test, dialects, colour and density budgets) read [industrial-document-sheets.md](industrial-document-sheets.md) |
+| `shinbo` | title cards, a corridor poster, a chapter grid, an item codex, a title-card cut | Flat red/black/paper grounds, Mincho against small gothic, architecture and void, cut-paper collage that never touches copy, flash-hold-black rhythm |
+| `citypop-sleeve` | event KV, recruit screen, ten-pull wall | City-pop record sleeve: one pool cyan, white walls, hard cast shadows, striped numerals, postcards at small tilts; lemon only for the top rarity and the main button |
+| `xerox-flyer` | scorebug with a half-size reflow, ban/pick board, tour-flyer poster | Punk photocopy flyer: one fluorescent pink, black and paper as if copied, ransom-note scraps, spray-stencil numerals |
+| `cassandre-litho` | the `steam.*` capsule set | Lithograph poster: vermilion field, a monument from below, the title inside a beam of unprinted paper; one design re-composed for every Steam size |
+| `woodblock-pixel` | title screen, inventory | Road-station woodblock on a 480 x 270 grid: bokashi dither bands, ink one pixel out of register, paper panels on dark-red plates, a vertical vermilion cartouche |
+| `acid-print-hud` | combat HUD | One acid ink on black slabs, giant chamfered numerals with a misregistered plate, the scene as a cold halftone |
+| `cyanotype-specimen` | card frame in four rarities, pack opening | Cyanotype specimen sheets: one Prussian blue, hand-brushed fields, white-line specimens, rarity by process not colour |
+| `street-tape` | site top bar, section title block, vertical pager, cut container with carousel, sticker CTA, first screen as layers | Japanese street-fashion city game site: light grey, one acid yellow-green, black fine stripes, rounded slabs with one 49-degree cut, a film strip, numbered three-line section titles |
+| `frontier-survey` | left rail, section opener, crew dossier, album screen, version timeline | Industrial sci-fi frontier game site: a white page with a fixed left rail, one signal yellow as tall columns and side bands, four-layer section titles, hatched ghost lettering, contours and data marks (objects come from image slots) |
+| `lattice-dossier` | top frame, rail pager, section heading with ghost word, bulletin screen, four columns | Industrial dossier-terminal game site: near-black ground, a 172-unit lattice with both diagonals, three frame hairlines (y 152, y 900, x 1683), one signal cyan for state only, a rail numeral cut to its top 55% |
+| `celestial-voyage` | site top bar with hanging logo and cream tab, gilt news ticket, news section, character section with faction orbit | Star-voyage fantasy RPG site: deep navy star field, gold only as hairlines and the current state, a heavy CJK serif title over a hairline italic Latin ghost, gilt-rimmed rounded cards, faction medallions on an arc centred off-screen |
+| `crisis-command` | title card, film title line, alarm wall, countdown bezel, coupling board with a five-seat vote | Crisis-terminal and title-card grammar of 1990s Japanese mecha anime: heavy Mincho compressed in measured steps on black, red 3.06:1 hexagons with 55-degree tips over a blue lattice, drawn amber segment clocks, hard-cut state changes |
+| `monitor-graphics` | 16 screen components: crosshair field (double and grid), tick ruler, boxed label (title, counter, status, alert), channel traces, distortion contours, sync bars, sector dial, hex fill and alarm wall, analysis sheets, neural map, decision board, cross-grid overlay, stamp plate, voice-only monoliths, aiming reticle, emergency band | Instrument screens of 1990s Japanese mecha anime, from the owner-approved taste canvas `examples/monitor-taste-canvas`: black at 55% or more, signal-orange caps in boxes, phosphor-green data, one mint sync element, red only for alerts; the TV set's amber segment timers (states `amber` and `amber-danger` of `type.eva-segment-readout`), squeezed Mincho plates and cross overlays. States are the motion key frames |
+| `atomic-age` | magazine cover, travel poster, linen book, ad panel, field-guide label, flight-plan page, checklist page, orbit plate, credential, solar print | Mid-century Space-Age retro-futurism: cream paper with one vermilion against teal, mustard and charcoal, condensed two-ink mastheads, starbursts, orbits and flat rocket glyphs; and mission documents in typewriter mono with a minute-tick time ladder, edition tables, holes and stamps. Marks are slots |
+| `megastructure-ink` | shaft key visual with scale marker, top bar with depths, monitor label plate, descent HUD frame, switchboard terminal | Endless-megastructure manga and anime grammar: black and cold grey with one cold cyan light, structure as an abstract ink line system (perspective shaft, screentone, ribs, cables), a person stated only by a scale marker, white hairline HUD frames, monitors with scanlines, the pack's own rail script |
+| `devlog-terminal` | 5 (post index, article with rail, article header, figure frame, dot-matrix field) | Developer technical-writing blog with a terminal grammar: near-black ground, warm off-white ink, mono chrome (hotkey nav, tabs, dates, section heads) over a neutral grotesque, hairline rows, one inverted button, one clay accent only as pixel-glyph tiles; the mascot is an image slot; its example is the HTML note kit `examples/devlog-terminal-note-kit` (the owner's own pixel mascot) |
+| `brand-band` | 6 (hero band, three feature cards, near-black statement band, article cover, social card 1200 x 630, pill and CTA row) | AI-lab corporate site: ivory, oat and near-black bands, an editorial serif for statements against a bold grotesque for titles, 16 unit paper cards, 10 unit ink buttons, full-radius nav pills, and square flat colour fields (sage, blush, lilac, sky, sand) that each carry one hand-drawn picture: eight original subjects drawn in code as marker ribbons through a crayon line filter (`illustrations-band.cjs`: hand-graph, seedling, book, magnifier, spark-hands, path, candles, compass); its example is the HTML product-site kit `examples/brand-band-site-kit` (open faces, named not bundled) |
+| `institute-essay` | 6 (hero with a seeded pixel burst, finding with crayon bars, figure with a sticky note, pull quote, three scenario cards, flow band of hand-drawn icons) | AI research institute long-form explainer and research essay: ivory page, one clay accent, a book serif against a neutral sans, figures on graph paper with waxy crayon-textured bars, hand-drawn crayon-line icons, a sticky note card and a seeded pixel burst; its example is the HTML long-read kit `examples/institute-essay-report-kit` (open faces, named not bundled) |
+| `circuits-paper` | 5 (paper title and byline, figure with a margin note, feature browser with activation-coloured token strips, attribution graph, contents with a footnote card) | Interactive interpretability research paper thread (Distill-lineage scientific article): a white page, a plain grotesque with a mono for tokens, a byline grid, a 640-unit column with a sticky contents list and a margin gutter, numbered figure captions, beige nodes with mauve and maroon weighted edges, token strips highlighted in three oranges by activation; its example is the HTML paper kit `examples/circuits-paper-kit` (open faces IBM Plex Sans, Roboto Mono, STIX Two Text, Noto, named not bundled) |
+| `index-explorer` | 6 (hero with a mini tile grid, tile-grid map with tooltip and legend, ranking with inline bars, four stat tiles with sparklines, line chart with tabs and filters, region detail with a rank strip and treemap) | Public research data explorer: ivory page, serif titles and numerals against a neutral sans, mono for ranks and values, a four-class green scale on a generic 31-unit tile grid (never a geographic file), white stat cards, hairline-ruled rankings with inline bars, one coral accent for marks; its example is the self-contained Chinese data page `examples/index-explorer-kit` (sample data generated in the page, filters, sortable table, CSV paste; open faces, named not bundled) |
 
-The six game packs come from owner-approved cases, `street-tape` from a reference board the owner supplied and `frontier-survey` from a reference site captured for the owner, `lattice-dossier` from a live official site captured and measured privately, `celestial-voyage` from a public reference site the owner named `megastructure-ink` from reference images of a manga and anime lineage the owner named, `crisis-command` from reference frames measured privately and `atomic-age` from an owner-supplied mood board (all kept private, measured, never shipped), each with an original site built on it (each pack's `provenance` names the case, its lineage and
+`template list` counts each pack's layout templates and screen components; `template list --style <id>`
+names them.
+
+The six game packs come from owner-approved cases, `street-tape` from a reference board the owner supplied and `frontier-survey` from a reference site captured for the owner, `lattice-dossier` from a live official site captured and measured privately, `celestial-voyage` from a public reference site the owner named `megastructure-ink` from reference images of a manga and anime lineage the owner named, `crisis-command` from reference frames measured privately, `atomic-age` from an owner-supplied mood board `devlog-terminal` from a public developer blog the owner named and `brand-band` from public AI-lab site pages the owner named (all kept private, measured, never shipped), each with an original site built on it (each pack's `provenance` names the case, its lineage and
 the rule *borrow grammar, never assets*); `examples` in each pack lists the case screens that stayed example
 renders because their structure was a one-off.
 
@@ -56,15 +66,16 @@ the deliverable is a full page or product flow (use `next`).
 ## Commands
 
 ```sh
-designer-pipeline template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc] [--style <id>]
-designer-pipeline template render <id> --set slot=value ... --param name=value ... \
+designer-pipeline template list [--family kv|cover|card|banner|ui|motion|broadcast|poster|steam|pixel|hud|doc|texture] [--style <id>] [--kind layout|component]
+designer-pipeline template render <id> [--state <name>] --set slot=value ... --param name=value ... \
   [--seed <n>] [--size WxH] -o out.svg [--png out.png] [--font-dir <dir>] [--browser]
 designer-pipeline template check <out.svg | page.html | hand-made.svg> [--browser] [--size WxH]
 designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> [--annotations <file>] [--compare <style-id>] [--ablate]
 ```
 
-- `list` gives each template's id, family, sizes, slots with their character budgets, and its
-  variation knobs.
+- `list` gives each template's id, kind (`layout` or `component`), family, sizes, slots with their
+  character budgets and its variation knobs; for a component also its parts, its states and its
+  aspect range. `--kind component` lists the screen components only.
 - `render` writes the SVG and returns the check in the same result; exit 0 when it passes, 2 when a
   finding fails (the file is still written so you can look), 1 for usage errors (unknown template,
   slot, parameter, value out of range, wrong aspect).
@@ -72,7 +83,11 @@ designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> 
     path, embedded into the SVG.
   - `--param` sets a parameter inside its measured range, or a palette role:
     `--param palette.accent=#E0344F`.
-  - `--size` takes any size with the template's aspect; `list` shows the tested sizes.
+  - `--size` takes any size with the template's aspect (a component with `aspect: "free"`: any
+    width / height inside its `aspectRange`, at least `minSize`); `list` shows the tested sizes.
+  - `--state <name>` starts from one of a component's named presets; an explicit `--param` wins.
+  - `--seed <n>` varies a layout's rhythm knobs, and is the seed of a component's generated parts
+    (contour fields, marker scatters, arcs).
   - `--tone <image-slot>=#RRGGBB` declares the tone of a real image under text when no browser
     can sample it (also on `check`).
   - `--png` rasterises through the headless browser used by `composition capture`
@@ -94,6 +109,82 @@ designer-pipeline template distill <provenance.csv> --images <dir> -o <out-dir> 
 
 Every finding carries a `fix`: how many characters fit, which parameter to set and to what value
 (inside its measured range, or a statement that only shorter copy helps), how far to move an element.
+
+## Screen components
+
+A screen component (`kind: "component"` in the manifest) is one measured element of a screen, not a
+whole layout: a contour field, a chart ground, a halftone band, a locator ring. It renders like a
+template, as a pure function of its parameters, slots, size, seed and palette roles to one SVG, and
+the same check measures it. Lay several over each other, or under a layout, to build a screen.
+
+- **Copy is the caller's.** A component draws no text unless a text slot is set; such a render's
+  root carries `data-no-text="1"`, which tells the browser half that no text is expected.
+- **Type is a component too.** A `lettering` slot may name a `face` (`faces.cjs`): `inter-extrabold` and
+  `oswald-regular` are open fonts (SIL OFL 1.1, `tools/template-bank/fonts/<family>/` with the licence beside the file)
+  set as outlines by `font-outline.cjs`, so a render needs no font and repeats byte for byte;
+  `seven-segment` draws digits from bars (`segments.cjs`). Face lettering takes `track` and `scaleX` (open
+  fonts: tracking in cap heights and a stretch; `fit` solves the stretch from a target ink width),
+  `stroke` (a keyline behind the letters), `shadow` (an offset copy) and, for segments, `width`, `stem`,
+  `bar`, `gap`, `space`, `slant` and `ghost` (unlit segments). The `lettering-fallback` finding names
+  the characters a face cannot draw. Pilots: `type.ef-geometric-title`, `type.ef-segment-counter`,
+  `type.eva-condensed-caps`, `type.eva-segment-readout`. A better-fitting font than the shipped ones is
+  not bundled until its file is obtained and licensed (`fonts query`, then add it under `fonts/` with its licence).
+- **States** (`manifest.states`) are named parameter presets, one per measured shot:
+  `template render texture.ef-contour-field --state overlay -o a.svg`. An explicit `--param` wins.
+- **Free aspect.** `aspect: "free"` with `aspectRange: [min, max]` (width / height) and `minSize`
+  renders at any size inside the range; lengths scale with the short side.
+- **Motion is parameters.** Phase 1 renders still frames only: what moves is an ordinary parameter
+  (`progress` 0..1, `spin`, `pan_x`, `position`, `--seed`), and a film renders one file per frame.
+  `<animate>`, `<set>`, `<script>`, CSS `animation`, `transition` and `@keyframes` fail the check as
+  `unsupported-geometry` with that fix.
+- **Parts.** `parts` maps every element measured on the source to what controls it: a parameter, a
+  slot, `"art-slot"` (art the caller supplies in an image layer) or `"fixed:<reason>"` (drawn fixed
+  or deliberately left out, with why). A name that resolves to nothing is a load error.
+- **The shot is the unit.** A component renders what the picked shot shows: its ground, the lines
+  that cross it and the look of the filmed screen (bloom, soft edges, colour fringe, scan lines, dust,
+  vignette) through `parts/finish.cjs` and a `finish` parameter (0 = the clean vector drawing). A
+  `fixed:` part that names that look is a load error. What glows lights its surroundings: the ground
+  is drawn first, `parts/light.cjs` shades it and opens it up again around each light, and the
+  emitters go on top (a `light` parameter, 0 = off). A plane seen at an angle is seen through a
+  lens: `camera.cjs` is a pinhole camera (`tilt`, `fov`, 0 = orthographic), so near parts grow, far
+  parts shrink and what lies behind the lens is cut off; a lens also has a depth of field
+  (`finish` takes `focus`: sharp in the middle, out of focus towards the edges). What lies on a
+  relief shares one terrain: `parts/terrain.cjs` samples a seeded land once (`surface`), lights it
+  (`shade`) and draws its level lines (`strata`), and a part given that surface stands on it, leans
+  with its slopes and is hidden by a ridge in front of it. Tune the look against numbers read from the
+  shot (brightness by distance, halo width, spread of the dark values), not by eye alone. A component that sits on another one lays it
+  underneath by calling that layout's `layers(d, params)`, and keeps a bare state (no
+  backdrop, `finish` 0; `ground=none` makes it transparent) for callers who overlay it on their own picture.
+- **Confidence.** `provenance.confidence` is `measured` or `estimated`; `spec.md` lists which numbers
+  were measured on the source and which were estimated.
+
+### Add a component
+
+Each component is one folder; nothing shared needs editing, so components can be added in parallel:
+
+1. `templates/<family>.<pack-prefix>-<name>/manifest.json`: schema
+   `design-pipeline.template-bank-template.v1`, `kind: "component"`, `style`, `canvas`, `sizes`,
+   `aspect: "free"` + `aspectRange` + `minSize`, `accent`, `params` (each with `class`, ranges for
+   numbers), `slots` (`{}` or optional text slots without a default), `relations`, `decoration`,
+   `parts`, `states`, `provenance` with `confidence`, `sampleIds` and `measured`.
+2. `templates/<id>/layout.cjs`: `module.exports = function layout(d) { ... }`. Draw with the `Doc`
+   (`d.rect`, `d.raw`, `d.text`, `d.def`), palette roles from `d.pal`, the seed from `d.seed`, and
+   the primitives in `parts/` (`contours`, `grid`, `markers`, `arcs`, `halftone`, `rings`, `routes`,
+   `haze`, `light`; each exports `params` and `draw(d, box, opts)` and rejects options outside its ranges;
+   `camera.cjs` beside them gives the view (`projector`), and `terrain.surface` the land that parts can be laid on;
+   `finish.draw` takes a fourth argument, a function that draws the layers it finishes). A new primitive
+   is a new `parts/<name>.cjs` with the same two exports. A layout id defined in two places is a load
+   error that names both files.
+3. `templates/<id>/template.svg`: the default render, byte for byte (`bank.render(id).svg`).
+4. `templates/<id>/spec.md`: what it is for, its states, the numbers measured on the source and the
+   numbers estimated, and where it differs from the source. Describe the element in your own words.
+5. The four files under `required` in `references/package-resources.json`. Add palette roles to the
+   pack's `style.json` only when no existing role fits.
+
+Proof: `node --test tests/template-components.test.cjs` discovers every component and renders it at
+its defaults, in every state, at each numeric parameter's ends and across its aspect range; checks
+that it repeats byte for byte, that a seed changes a seeded component, that bad values are usage
+errors with a fix and that `template.svg` is current.
 
 ## What the check measures
 
@@ -332,6 +423,17 @@ as `lettering-fallback`, because the style changed: Source Han Sans / Serif or N
   mirrors the slabs and the title edge; `kv.tape-cut-carousel --param control=dots` swaps the thumb track
   for dots. Pictures go in `media`; characters come from an image-generation task sheet (#311).
 
+- **devlog-terminal**: mono roles (`mono`, `monom`) hold Latin chrome; a slot given CJK copy is set whole in
+  the sans role of the same weight (`data-font-role` says which), never glyph by glyph. Clay (`#D97757`) is
+  only the square pixel-glyph tiles (`glyph`, `glyph_offset` pick the 9 x 9 glyphs: bug, check, flask, chart,
+  prompt, bolt) and never text or a wide fill; dim (`#5E5D59`) is 2.8:1 on the ground, so it is for dots,
+  unfilled blocks and outlines, never text. `ui.devlog-index --param rows=6..8` sets the row count (indexed
+  `row_date_N` / `row_title_N` / `row_time_N`), `ui.devlog-article --param progress=0..100` fills the ASCII bar
+  (the percent is derived) and `current` bolds a TREE item, `banner.devlog-dotfield --param seed=N` is
+  deterministic and keeps a clear disc for the mascot. The mascot is the owner's own art in the `mascot`
+  slot; never draw the reference blog's. The case is `examples/devlog-terminal-note-kit` (a self-contained
+  engineer's note page with the pack's tiles, ASCII progress and dot field; it passes `template check --browser`).
+
 - **frontier-survey**: wide Latin slots (`title_latin`, `mark_latin`, `band_latin`) take Latin caps and
   digits (Michroma is about 1.0 em a capital and is named, not bundled; without it the Latin falls back to
   Noto Sans SC); indexes take digits and `/`, timeline dates `MM.DD`. Mixed CJK and Latin copy goes in
@@ -367,6 +469,14 @@ as `lettering-fallback`, because the style changed: Source Han Sans / Serif or N
   digits with one decimal); Latin slots take ASCII only and are sized from Archivo when `--font-dir` supplies it,
   else pinned to Noto Sans SC. Hexagons are 3.06:1 with 55-degree tips (`HEX`). Mecha, pilots and feeds are image
   slots with task sheets; the example `examples/crisis-command-ui-kit/` carries the case's pages and 26 components.
+- **monitor-graphics**: every piece of the canvas that repeats is a component (`template list --style monitor-graphics`);
+  its palette, fonts and type scale cards are the style pack itself, and the shot reels and application panels stay in
+  the example. Latin lines are Oswald outlines (lettering face `oswald-regular`, emboldened by a keyline), kanji the
+  `head` role squeezed to 0.62. Double crosses keep a hollow centre and regular ruler ticks sit 4 units off the base line
+  (as KatanaUI #493). States are key frames to cut between on the 2s and 3s: `*-entering`, `alert-off`, `lock-off`,
+  `off`, `flash`. Where the bank already had the element it was not duplicated: the countdown bezel is
+  `ui.crisis-countdown`, the title card `card.crisis-title-card`, the three-trace graph `ui.crisis-sync-graph`, the
+  stamped alarm wall `ui.crisis-alert-wall`; the canvas's amber digits are states of `type.eva-segment-readout`.
 - **megastructure-ink**: never draw a person, mecha, creature or object; the key visual's structure is
   `shaft()` in `layouts-ink.cjs` (an abstract perspective line system with screentone, `plate=drawn`) or an
   image slot for generated art (`plate=slot`, a `bg` ground layer), and the scale marker states the person
@@ -386,6 +496,12 @@ as `lettering-fallback`, because the style changed: Source Han Sans / Serif or N
   that renders and measured at its width (embedded faces above); without them the roles fall back to Noto
   Sans SC at a smaller size. The time ladder is two hours a page (`start_hour`), a tick a minute, a long tick and
   a label every ten. Annotations are unsigned. The case is `examples/atomic-age-kit`.
+
+- **brand-band**: every picture template takes `--param subject=0..7` (0 hand-graph, 1 seedling, 2 book, 3 magnifier, 4 spark-hands, 5 path, 6 candles, 7 compass) and `--param field=sage|blush|lilac|sky|sand`; `card.band-features` rotates both with `field_start` and `subject_start`; `kv.band-hero --param tile=0.7..1.1` sizes the field; `banner.band-black-statement --param show_tile=false` drops the small picture. The picture is the signature: one subject, small, in a mostly empty square, with a flat accent or two (the layouts never use the field's own hue as the accent), never a second drawing style. Headlines and statements are serif, card and article titles bold sans (CJK moves to the stack's last family inside one role; no CJK clause in a tracked label). Clay is 2.96:1 on ivory: small marks only; small text on the black band is `dim` #B0AEA5. Buttons and pills come from the `pill` helper in `layouts-band.cjs`; what follows a wrapped headline (buttons, deck, subline) is placed from the measured line count. Faces are Newsreader and Hanken Grotesk with Noto Serif SC and Noto Sans SC for CJK (named, not bundled; `--font-dir` embeds them). The case is `examples/brand-band-site-kit` (a self-contained product page whose eight pictures are the library's own output and whose strokes draw in on scroll; it passes `template check --browser`; keep `<details open>`, because the browser check measures the text of a closed one).
+
+- **institute-essay**: `card.essay-finding` takes its bars from `--param value_1..3` and `max` (the value text `+N%` is derived, so a number and its bar cannot disagree); bars, tiles and the burst carry the crayon fill filter (a wobbling edge, a streaked paper-tooth alpha; no parameter, it is a material) and `card.essay-flow --param count=3..5 --param icon_start=0..4` draws hand-drawn crayon-line icons (data stack, laptop, fork, page, person) joined by clay arrows with `label_N` slots under the band; `cover.essay-hero --param seed=7 --param density=0.55` is the pixel burst (clay stays under 22% for every seed); every template takes `--param theme=dark` (ground #141413). Title lines are two slots (`title_1`, `title_2`), the note's text is 2-4 lines. The faint grey #87867F is for large type only (3.5:1) and clay is 2.96:1 on ivory: small text uses the secondary #5E5D59 and clay is for the burst, marks and the quote glyph. Faces are Source Serif 4 and Inter with Noto Serif SC and Noto Sans SC for CJK (named, not bundled; `--font-dir` embeds them). The case is `examples/institute-essay-report-kit` (a self-contained long-read page with a crayon flow diagram that passes `template check --browser`).
+- **circuits-paper**: `card.circuits-graph --param seed=11 --param layers=2..4 --param cols=3..5` draws the active nodes and edge weights from the seed (maroon nodes, mauve edges, the strongest in maroon; `tok_N` tiles, `layer_N` labels); `card.circuits-features --param seed=17 --param rows=3..5` quantises token activations to three oranges (`ex_N` is one example, tokens separated by spaces, drawn one text per token so the check measures each; the list values `val_N` are derived from the seed and cannot be set); `card.circuits-figure --param layers=1..3 --param tokens=3..5`; `doc.circuits-contents --param count=5..8 --param active=0..7`; every template takes `--param theme=dark`. Black text is the only text on the oranges. The faint grey #808080 is for large type only (3.9:1) and small lines use #666666. Faces are IBM Plex Sans, Roboto Mono and STIX Two Text with Noto Sans SC and Noto Serif SC for CJK (named, not bundled; `--font-dir` embeds them). The case is `examples/circuits-paper-kit` (a self-contained interactive paper with a feature browser, an attribution graph with hover and a pruning slider, a sparsity curve and footnote previews that passes `template check --browser` at 1440 and 390).
+- **index-explorer**: the map is a tile grid drawn from a table (31 units, 8 x 8, one short name per tile), never a geographic file; `card.index-tilemap --param focus=0..30` rings one tile with the 2-unit ink outline and `seed` re-deals the four rank-quartile classes (8, 8, 8, 7 tiles); `card.index-ranking` derives its bars from `--param top`, `spread` and `max` (ten rows, five per column, the bar and the value cannot disagree) and `card.index-stats` derives each delta's triangle from the sign of `--param delta_N`; the green scale is for figures only, tile names stay in the fixed dark ink in both themes (4.7:1 on the deepest green), coral is for marks, never text, and every template takes `--param theme=dark`; for Chinese markets (红涨绿跌) the five templates that carry heat or direction take `--param convention=cn` (default `intl`): the same four classes in reds from light to deep (`#F6D4CC #EE9E8C #E07A63 #D75A44`, 4.8:1 with the dark tile ink on the deepest), rising red and falling green, and the kit page defaults to cn with a live 红涨绿跌 / 绿涨红跌 toggle. Text that must stay one unit for the browser check (a ranking column, a row of axis labels) is a `<g data-chk>` of separate `<text>` elements, because a `<tspan>` with x or y is `unsupported-geometry`. Faces are Source Serif 4, Inter and JetBrains Mono with Noto Serif SC and Noto Sans SC for CJK (named, not bundled; `--font-dir` embeds them). The case is `examples/index-explorer-kit` (a self-contained page with sample data that passes `template check --browser` at 1440 and 390 wide).
 
 Layout helpers for new packs: `layout-kit.cjs` (`rbox` for a tilted slot's box, `tilt`, `ngon`,
 `discStripes`, a seeded `rng`); `d.text(..., { italic, filter, compress })` (compress scales x about the anchor and keeps the type size), `d.lettering(..., { shadow: { dx, dy,
@@ -466,4 +582,5 @@ the median is not better than one that does not. Read the gaps in the report, de
 
 The nine `arknights-endfield` templates come from a measured study of official Arknights / Endfield promotional
 art (reference only, © HYPERGRYPH):
-`docs/research/arknights-endfield-template-study.md` in the repository.
+`docs/research/arknights-endfield-template-study.md` in the repository. The component library in the same grammar, for interfaces that run
+automated systems (run center, task panel, unit dossier, 20 components), is `examples/arknights-endfield-ui-kit`.

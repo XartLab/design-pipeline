@@ -156,7 +156,8 @@ workflow (`next --deliverable film --job-plan`), which has no stack choices to m
   (or pass it beside `--deliverable` when the project starts). Its `concepts`, `components`, `work` and
   `build` stages open only while the bound receipt is unchanged and consumable, so a missing, edited or
   removed receipt reopens a stage that already finished. `decide --stage concept|components` refuses
-  the same way.
+  the same way. Binding a receipt with other bytes reopens the stages recorded under the previous one.
+  The request files are in [Decision request files](#decision-request-files).
 - Inspect existing UI patterns before inventing new ones.
 - Check whether the project already has source-of-truth design docs or OpenSpec-style folders.
 - Confirm the graphics selection in `toolchain-plan.json` against
@@ -212,6 +213,30 @@ workflow (`next --deliverable film --job-plan`), which has no stack choices to m
 - Propose no visual direction at this stage unless the owner pinned one. A pin names the look in
   the owner's words; a product cited as a reference sets the craft bar and is recorded as such,
   not as the world (see `references/impeccable-contract.md`).
+
+### Decision request files
+
+An owner who chose to build from scratch needs two short files and no catalog search. First the stack,
+`stack-request.json` (`requested` with `styling` and `uiLibrary` ids is optional; both default to `none`):
+
+```json
+{"schema":"design-pipeline.frontend-stack-request.v1","framework":"agnostic","brief":"<the brief>"}
+```
+
+`designer-pipeline design-system resolve-stack --project-root <project> --artifact stack-request.json --write --output frontend-stack-decision.json`
+
+Then the decision, `request.json`. `quote` is what the owner said, at least six words (twelve Chinese
+characters); when they said less, use `{"source":"workflow-state","stateSha256":"<sha256 of .design-pipeline/state.json>"}`:
+
+```json
+{"mode":"custom","frontendStackDecisionPath":"frontend-stack-decision.json","authorization":{"by":"owner","scratch":true,"delegation":{"source":"owner-instruction","quote":"<the owner's words>"}}}
+```
+
+`designer-pipeline design-system decide --project-root <project> --artifact request.json --write --output design-system-decision.json`
+
+Any other choice also names `capabilityInventoryPath` (written by `design-system decompose`) and says who
+chose: `"authorization":{"by":"agent","scratch":false,"delegation":null}`, or `"by":"owner"` with a delegation as above.
+`adopt` and `substitute` add `candidateId` and an admitted `adapterIntake`.
 
 ### Direction and Copy Rules
 
@@ -270,6 +295,10 @@ probe at its actual `index.html` and rerun.
 `decide --stage deliver` refuses unfinished prerequisites. Film/edit delivery names an existing
 contained file, and standard delivery binds that file and the current check snapshot. A changed
 delivery returns to its delivery action; changed checked inputs return to checks and review first.
+A ui delivery names the files under review with repeatable `--file <path>`, resolved inside the
+project as files rather than directories, and records each file's hash; the owner's final acceptance
+binds those hashes, so a reviewed file changed or deleted after the acceptance returns `next` to the
+review with the changed paths named, never to `done`. A ui delivery without `--file` is refused.
 Quick workflows may record delivery after their applicable stages finish. Web component sources,
 the description and section reviews default to the agent: `next` returns them as `selfCheck` runs
 unless the owner kept them with `--keep` at intake. Every deliverable and
@@ -404,12 +433,16 @@ The full extraction targets are in `references/pipeline-method.md`, `references/
 `references/lifecycle.md`, and this stage guide. Load only what the selected route requires.
 
 Replicate mode (`next --mode replicate` for ui and web) replaces the intake-to-direction path with
-an extract step: the reference is registered as `reference-evidence.json` and `reference.md`, then
-extracted into a draft `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system
-package. `next` runs `reference check` and `foundation check` itself, the owner confirms what is
-borrowed and what is not (`decide --stage extract`), and the confirmation binds the hashes of those
-files; later stages recompute them and reopen the confirmation when one changed. Details:
-`workflow-web.md#extract`.
+an extract step: the reference is registered as `reference-evidence.json` and `reference.md`,
+measured with `reference extract` and the packaged extract-taste `measure.mjs`, then extracted into
+a draft `DESIGN.md`, `MOTION.md` and, at standard and full, the design-system package. A video
+reference first records `footage` in `reference-evidence.json` (the designed shots to measure, a
+reason each, the source frame rate); `next` refuses one without it. An optional
+taste canvas in `taste/<slug>/` rebuilds the reference's elements in code. `next` runs
+`reference check` and `foundation check` itself, the owner confirms what is borrowed and what is not
+(`decide --stage extract`), and the confirmation binds the hashes of those files and each canvas;
+later stages recompute them and reopen the confirmation when one changed. With a canvas, the ui work
+step and the web build step build with it. Details: `workflow-web.md#extract`.
 
 ## Stage 1: Guided Design Intake
 
@@ -449,6 +482,10 @@ Create or update `brief.md` with:
   product problem better than prose, with a supported required reason or waiver.
 
 Keep this short. It is an execution contract, not a product essay.
+
+### Reference rating
+
+When the owner cannot name the target, do not ask them to describe it. Offer two or three concrete references (screens, pages, existing components) and take a 1-5 rating with a one-line reason each. Record what the ratings reject as well as what they pick. Where an established answer exists for the problem, bring it first and let the owner react to it.
 
 ### Form sanity backstop
 
@@ -631,6 +668,20 @@ and to runs whose source is `pending`. `3d` and `hybrid` routes record the grayb
 in `reference-evidence.json`. Camera navigation is required only when the approved interaction model
 is inspectable or navigable.
 
+### Declare scales and probes
+
+Before building, declare the scales the work must stay on (`declare.scales`: type, spacing, radius, duration; presets in [scales.json](scales.json), models in `tools/scale-model`). Declare the probes the audit needs: stateful controls, long-text containers, overlays, transitions, theme and density pairs. A declaration the spec leaves out reads `not-declared` in the audit, not passed ([math-first-rules.md](math-first-rules.md)).
+
+Use the declared scales and [layout functions](math-first-rules.md) while writing the component.
+For example, a 12px card radius, 1px border and 4px padding give a 5px inset. Set the child
+radius to the result of `nestedRadius(12, 5, 6)` (7px) on the first render. Reserve the widest
+state before switching labels. Check inputs first; a neutral fallback cannot validate missing data.
+
+Use the existing browser pass for facts that depend on the loaded font, viewport or interaction.
+Reuse current evidence for an unchanged build. A passing measurement needs no screenshot-driven
+adjustment. Compare alternatives only for a specific unresolved visual choice. Keep required
+visual review and owner acceptance separate.
+
 ## Stage 4: Tasks
 
 Execute visual subtasks through the native `next --change-root <change> --plan <tasks-plan>` entry.
@@ -669,17 +720,22 @@ an ordered state journey `{id, target, steps}`; never mix the two shapes. Named 
 and retains state between steps. Each step has a unique `id`, optional real `input`, nonempty
 `assertions` and optional `timeoutMs` (default 1,000; range 1..5,000). At most 16 steps and 16
 assertions per step are supported; the step windows sum to at most 15,000 ms. Observe state at
-the end of each window. Use actual selector clicks or keys Escape, Enter, ArrowDown, ArrowUp and
-Tab; no expressions, internal setters or synthetic DOM events. Every click/assertion selector
-must identify one element inside the persistent `target` wrapper, including its visible readout.
+the end of each window. Use selector clicks, keys Escape, Enter, ArrowDown, ArrowUp and Tab,
+`{kind: "type", selector, text}` to focus a field and type with the browser keyboard, or
+`{kind: "select", selector, value}` to select an enabled option on a native `<select>` and fire
+`input` and `change`. Both `text` and `value` are literal strings of 1–200 characters. The step
+fails and lists available values when the requested option cannot be selected. Every click, type,
+select and assertion selector must identify one element inside the persistent `target` wrapper,
+including its visible readout.
 
-Assertions are `{selector, kind, equals}` for `visible`, `text` or `focused`, or
-`{selector, kind: "attribute", name, equals}`. Visible/focused compare booleans; text compares
-trimmed textContent; attributes compare a string or null. A missing element cannot satisfy
-false/null. Visibility means positive rendered geometry without hiding styles on it or ancestors;
-it does not establish click reachability or visual quality. Capture returns actual step values,
-not invented motion frames. A journey proves only its declared DOM states; keep motion,
-structural fidelity, persistence, backend behavior and owner acceptance as separate coverage.
+Assertions are `{selector, kind, equals}` for `visible`, `text`, `focused` or `reachable`, or
+`{selector, kind: "attribute", name, equals}`. Text compares trimmed textContent, attributes
+compare a string or null, and the remaining kinds compare booleans. A missing element cannot
+satisfy false or null. Visibility requires positive geometry and no hiding styles on the element
+or its ancestors. Reachability also requires the centre to hit the element or a descendant after
+scrolling into view. The probe restores ancestor and window scroll positions and preserves focus.
+A journey proves its declared DOM states. Verify motion, structural fidelity, persistence, backend
+behavior and owner acceptance separately.
 
 Before editing, `next` records the owned task window's Git root/branch/HEAD, working-file and index
 snapshot, and original literal authorization in native progress. Paths are relative to changeRoot
@@ -804,7 +860,7 @@ stored preferences, complete accessibility or structural/visual fidelity.
 Use `visual.review: true` for the first meaningful visual sample, a direction change or an uncertain
 critical difference. Once its technical evidence passes, `next` returns `ask` / `visual-review`
 with the exact target, property, output and checks. Show the actual frame or clip and ask about
-that property. Only a real owner reply permits `decide ... --verdict accept --artifact <same-metadata.json>`;
+that property. Only a real owner reply permits `decide <task> --verdict accept --artifact <same-metadata.json>`;
 this accepts this task/version, not the whole deliverable. To reopen an already completed target,
 use `--verdict reject --artifact <same-metadata.json> --answer <specific-feedback>`. Keep its old
 evidence; the existing dependency invalidation reopens affected downstream tasks. Rejection after
@@ -813,6 +869,12 @@ Changed inputs, probes, outputs or reports invalidate prior acceptance. Legacy c
 observed execution become stale. Tasks without review retain automatic technical advancement.
 Technical verification, Component Conformance and owner Visual Acceptance are separate results;
 local records assume a trusted installed harness and cannot authenticate same-permission tampering.
+When measurements leave a visual choice open, [compare rendered choices](math-first-rules.md#compare-rendered-choices) against the intended customer interaction.
+Layout and motion arithmetic reports its results by class, as a reading of that split: Property
+(`room-model`, `rule-model` and `scale-model` property tests) and Measured (`verify interaction` audit results, transition continuity and the metamorphic relations among them) are Component
+Conformance evidence; Visual is owner Visual Acceptance, and reads "not verified" until the owner
+accepts rendered evidence. A passed Property or Measured result never fills the Visual line, and a
+report without one is incomplete, not accepted ([math-first-rules.md](math-first-rules.md)).
 
 State the intended customer interaction in the goal. Default output presents that experience;
 authoring controls, model records, diagnostics and source links use an explicit inspection/evaluation
@@ -998,6 +1060,10 @@ Rules:
 - Use real visual assets or generated bitmap assets when the task is a website, landing page, portfolio, or visual product surface.
 - Use stable dimensions for fixed-format UI elements so hover, labels, icons, loading states, and dynamic text do not shift layout.
 - Ensure mobile and desktop text fits without overlap.
+
+### Self-check loop
+
+Generate, then run `verify interaction` against the declared probes. Fix every `failed` result and re-run until none remain; `indeterminate` and `not-declared` are listed, never counted as passed. The rules act after generation, not inside the prompt. What the audit cannot compute is left for the owner's Visual Acceptance, shown as paired renders to compare, not a score.
 
 ## Stage 6: Gate Review
 

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=520 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dialog</title>
+<style>
+  .bz-demo { padding: var(--space-6); border-bottom: 1px solid var(--rule); }
+  .bz-demo__label { margin: 0 0 var(--space-4); color: var(--ink-dim); }
+  .bz-demo__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+</style></head>
+<body class="bz-page">
+<section class="bz-demo"><p class="bz-demo__label code">takeover confirmation: alert top edge, [ title ], key values, ghost and capsule actions</p>
+<div style="position: relative; min-height: 440px"><dialog class="bz-dialog" style="position: static; margin: 0" id="dlg-demo" aria-labelledby="dlg-demo-h" open><form method="dialog" class="bz-dialog__body"><p class="bz-dialog__kicker head-section"><svg class="bz-glyphs bz-slashes" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" data-chk data-cap="11" focusable="false"><g class="lettering" transform="translate(0.00,0.00)" fill="currentColor" data-text="//" data-lettering="chamfer=0.12 chamfer_mode=diag sidebearing=0.07 slant=0 stencil=0 stroke=0.15 tracking=40 width=0.46"><path d="M2.21,-0.11 L0.66,10.88 L2.30,11.11 L3.85,0.12 Z" fill-rule="nonzero"/><path d="M6.72,-0.11 L5.17,10.88 L6.81,11.11 L8.36,0.12 Z" fill-rule="nonzero"/></g></svg><span>人工接管</span></p><h2 class="bz-dialog__h title-page" id="dlg-demo-h"><span class="bz-title__br" aria-hidden="true">[</span>H-03 降速至 0<span class="bz-title__br" aria-hidden="true">]</span></h2><p class="body">机组将在当前坡道段停车并锁定刹车，深井装车站的排队机组改走北线。停车后需要人工复位才能重新出发。</p><dl class="bz-kv "><div class="bz-kv__row"><dt class="label">当前速度</dt><dd class="body">40 %</dd></div><div class="bz-kv__row"><dt class="label">坡道位置</dt><dd class="body">−212 m</dd></div><div class="bz-kv__row"><dt class="label">排队机组</dt><dd class="body">2</dd></div></dl><div class="bz-dialog__actions"><button class="bz-btn bz-btn--ghost" type="submit" value="cancel"><span class="bz-btn__label">取消</span></button><button class="bz-btn bz-btn--primary" type="submit" value="ok"><span class="bz-btn__label">确认停车</span></button></div></form></dialog></div>
+</section>
+</body>
+</html>

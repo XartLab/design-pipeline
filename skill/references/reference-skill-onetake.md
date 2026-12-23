@@ -2,12 +2,12 @@
 sourceMeta:
   id: onetake-reference-skill
   kind: github
-  url: https://github.com/feitangyuan/onetake/tree/013a61ac8d98883c73733f59c06e49e9ba444f14
-  reviewedRevision: 013a61ac8d98883c73733f59c06e49e9ba444f14
-  reviewedContentHash: b1748e94eb8e09a13a247345d8d9eee9b244469e7557d65e5d7dec8984ad2d5d
+  url: https://github.com/feitangyuan/onetake/tree/10ca725efa17697e31fd48394df0921b18509d97
+  reviewedRevision: 10ca725efa17697e31fd48394df0921b18509d97
+  reviewedContentHash: 01531f94e10dc6a53270f450e7a8cfab9f4fd52baa9af52aad14685cc2ce727c
   contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators
   sourceFiles: README.md, LICENSE
-  reviewedAt: 2026-11-04T00:00:00.000Z
+  reviewedAt: 2026-12-06T00:00:00.000Z
   freshnessDays: 30
   license: PolyForm-Noncommercial-1.0.0
   useBoundary: reference-only; ideas only; do not install, execute, copy, or bundle upstream code, text or assets

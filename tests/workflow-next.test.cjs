@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { bindStateDesignSystem, decide, decideVisualTask: actualDecideVisualTask, diligence, initState: initWorkflowState, nextAction, nextVisualTask, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
+const { bindStateDesignSystem, decide, decideVisualTask: actualDecideVisualTask, diligence, initState: initWorkflowState, nextAction, nextVisualTask, raiseTier, readState, recordGate: recordWorkflowGate } = require("../skill/scripts/workflow-core.cjs");
 const { advanceChange, createInitialState, inspectConsistency, writeNewChange } = require("../skill/scripts/pipeline-state-core.cjs");
 const { createArtifactMetadata } = require("../skill/scripts/artifact-core.cjs");
 const { canonicalJson, sha256 } = require("../skill/scripts/contract-utils.cjs");
@@ -1391,10 +1391,122 @@ test("art director mode routes the concept and review asks to the director", () 
 test("state is validated and not silently replaced", () => {
   const dir = tmp();
   initState(dir, { deliverable: "film" });
-  assert.equal(readState(dir).tier, "standard");
+  assert.equal(readState(dir).tier, "quick", "an omitted tier starts light");
   assert.throws(() => initState(dir, { deliverable: "film" }), /--replace/);
   assert.throws(() => initState(dir, { deliverable: "podcast", replace: true }), /allowed: film, edit, web, ui/);
   assert.throws(() => decide(tmp(), { stage: "intake", answer: "x" }), /no project state/);
+});
+
+test("a quick project moves up a tier, keeps its decisions and never moves down", () => {
+  const dir = tmp();
+  initState(dir, { deliverable: "web" });
+  assert.equal(readState(dir).tier, "quick");
+  const quickStage = nextAction(dir).stage;
+  raiseTier(dir, "standard");
+  const raised = readState(dir);
+  assert.equal(raised.tier, "standard");
+  assert.deepEqual(raised.raised.map(row => [row.from, row.to]), [["quick", "standard"]]);
+  assert.equal(nextAction(dir).tier, "standard");
+  assert.notEqual(nextAction(dir).stage, undefined, `stage after raise (was ${quickStage})`);
+  assert.equal(raiseTier(dir, "standard").tier, "standard", "same tier is a no-op");
+  assert.throws(() => raiseTier(dir, "quick"), /never moves down/);
+  assert.throws(() => raiseTier(tmp(), "full"), /no project state/);
+});
+
+const settle = () => { const end = Date.now() + 30; while (Date.now() < end); }; // Records and the raise are ordered by the clock.
+
+test("a raise reopens the added stages and everything after them; their old evidence is kept, not trusted", () => {
+  const dir = tmp();
+  initState(dir, { deliverable: "edit", tier: "quick" });
+  touch(dir, "sources/clip.mp4");
+  touch(dir, "edit/analysis.json", "{}");
+  touch(dir, "edit.json", '{"style":"mad"}');
+  touch(dir, "renders/edit.mp4");
+  recordGate(dir, "edit", "passed");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  assert.equal(nextAction(dir).type, "done");
+  settle();
+  raiseTier(dir, "standard");
+  settle();
+  const row = readState(dir).raised.at(-1);
+  assert.deepEqual(row.added, ["intake", "style", "deliver"]);
+  assert.deepEqual(row.reopened, ["intake", "analyze", "style", "cut", "render", "check", "review", "deliver"]);
+  assert.equal(readState(dir).decisions.drafts.length, 1, "the earlier records stay");
+  assert.equal(nextAction(dir).stage, "intake");
+  assert.deepEqual(nextAction(dir).reopened.to, "standard");
+  decide(dir, { by: "owner", stage: "intake", answer: "default" });
+  assert.equal(nextAction(dir).stage, "analyze", "the analysis predates the raise");
+  touch(dir, "edit/analysis.json", "{}");
+  assert.equal(nextAction(dir).stage, "style");
+  decide(dir, { by: "owner", stage: "concept", choice: "pv" });
+  const cut = nextAction(dir);
+  assert.equal(cut.stage, "cut", "a different preset reopens the cut, not delivery");
+  assert.match(cut.command, /film-edit auto .*--style pv .*--replace/);
+  assert.equal(fs.readFileSync(path.join(dir, "edit.json"), "utf8"), '{"style":"mad"}', "the earlier cut is kept until it is redone");
+  touch(dir, "edit.json", '{"style":"pv"}');
+  assert.equal(nextAction(dir).stage, "render");
+  touch(dir, "renders/edit.mp4", "pv render");
+  assert.equal(nextAction(dir).stage, "check");
+  recordGate(dir, "edit", "passed");
+  assert.equal(nextAction(dir).stage, "review", "the accepted review predates the raise");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  assert.equal(nextAction(dir).stage, "deliver");
+  decide(dir, { by: "agent", stage: "deliver", answer: "renders/edit.mp4" });
+  assert.equal(nextAction(dir).type, "done");
+});
+
+test("a raise that adds no stage reopens none; a project never raised is unchanged", () => {
+  const dir = checkedWorkflowFixture("film", "standard");
+  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "agent", stage: "deliver", answer: "out.mp4" });
+  assert.equal(nextAction(dir).type, "done");
+  settle();
+  raiseTier(dir, "full");
+  assert.deepEqual(readState(dir).raised.at(-1).reopened, []);
+  assert.equal(nextAction(dir).type, "done", "film has no OpenSpec step to surface");
+});
+
+test("raising completed ui work to full asks for the OpenSpec change before it is done", () => {
+  const deliver = (dir) => {
+    decide(dir, { by: "owner", stage: "intake", answer: "default" });
+    decide(dir, { by: "owner", stage: "intake", verdict: "accept", answer: "Need: a settings page.\nAudience: admins.\nScene: desktop.\nTone: calm.\nUnstated: nothing risky.\nI'll make several real directions for you to see." });
+    fs.writeFileSync(path.join(dir, "direction-preview.json"), JSON.stringify({ schema: "design-pipeline.direction-preview.v1", changeId: path.basename(dir), applicability: { status: "waived", reason: "established-surface" }, comparison: null, directions: [], decision: { status: "waived", selectedDirectionId: null, rationale: "The surface already has its direction." } }));
+    decide(dir, { by: "owner", stage: "concept", choice: "waived", answer: "Keep the existing look" });
+    fs.writeFileSync(path.join(dir, "index.html"), "<main>Settings</main>");
+    decide(dir, { by: "agent", stage: "deliver", answer: "settings page in index.html, checked", files: ["index.html"] });
+    decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  };
+  const standard = tmp();
+  initState(standard, { deliverable: "ui", tier: "standard" });
+  deliver(standard);
+  assert.equal(nextAction(standard).type, "done");
+  settle();
+  raiseTier(standard, "full");
+  const open = nextAction(standard);
+  assert.equal(open.type, "run");
+  assert.equal(open.stage, "work", "the delivery does not finish the full tier's work");
+  assert.match(open.instruction, /OpenSpec change under openspec\/changes\/<id>\//);
+  assert.equal(readState(standard).decisions.delivered, "settings page in index.html, checked", "the delivery record stays");
+  fs.mkdirSync(path.join(standard, "openspec", "changes", "archive"), { recursive: true });
+  assert.equal(nextAction(standard).stage, "work", "the archive folder is not a change");
+  fs.mkdirSync(path.join(standard, "openspec", "changes", "settings-page"), { recursive: true });
+  assert.equal(nextAction(standard).type, "done");
+  const never = tmp();
+  initState(never, { deliverable: "ui", tier: "full" });
+  deliver(never);
+  assert.equal(nextAction(never).type, "done", "a project never raised keeps its behaviour");
+});
+
+test("every stage of every deliverable can be recorded again after a raise", () => {
+  const roles = require("../skill/scripts/workflows/roles.cjs");
+  const { stages: filmStages } = require("../skill/scripts/workflows/film.cjs");
+  const { stages: editStages } = require("../skill/scripts/workflows/edit.cjs");
+  const forms = [[{}, "film"], [{ jobPlan: { deliverableForm: require("../skill/scripts/film-core.cjs").PRODUCT_PROMO_FORM } }, "film"], [{}, "edit"], [{}, "web"]];
+  for (const [extra, deliverable] of forms) for (const tier of ["quick", "standard", "full"]) for (const mode of ["brief", "replicate"]) {
+    const state = { deliverable, tier, mode, decisions: {}, gates: {}, ...extra };
+    const stages = { film: filmStages, edit: editStages, web: webStages }[deliverable](state);
+    for (const stage of stages) assert.ok(stage.gate || stage.evidence || roles.checkpointOf(state, stage.id), `${deliverable}/${tier}/${mode} ${stage.id} has no record that can follow a raise`);
+  }
 });
 
 test("CLI next and decide drive the workflow and gates report back", () => {
@@ -1598,7 +1710,7 @@ test("real browser verification binds the page it opened rather than another wor
     initState(dir, { deliverable: "web", tier: "quick" });
     toComponents(dir);
     prepareWebComponents(dir);
-    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
+    const html = '<!doctype html><html style="background:#fff;font-family:sans-serif"><head><title>Page binding</title><link rel="icon" href="data:,"></head><button id="target" style="position:absolute;left:20px;top:20px;width:80px;height:40px;font-family:inherit">target</button></html>';
     touch(dir, "index.html", html);
     touch(dir, "other.html", html);
     // A real static click records the visited surface; this does not claim a motion response. The
@@ -2096,7 +2208,9 @@ test("standard and full web intake opens with one open question and a skip comma
     assert.deepEqual(snapshot(root), before, `${label}: next only reads`);
     assert.equal(ask.type, "ask", label);
     assert.equal(ask.stage, "intake", label);
-    assert.equal(ask.first, undefined, `${label}: nothing comes before the opening question`);
+    assert.match(ask.first, /^Look before you ask, read-only:/, `${label}: the agent looks before the opening question`);
+    assert.match(ask.first, /Change no file and approve nothing/, `${label}: the look changes nothing`);
+    assert.match(ask.first, /DESIGN\.md/, `${label}: the look names its sources`);
     assert.equal(typeof ask.question, "string", label);
     assert.doesNotMatch(ask.question, /\n/, `${label}: one question, not a list`);
     assert.equal(ask.question.split("?").length - 1, 1, `${label}: exactly one question: ${ask.question}`);
@@ -2198,6 +2312,17 @@ test("anti-goals named with the confirmed playback or a skip become project rule
   const quick = webProject(t, { tier: "quick" });
   decideCli(quick, "--stage", "intake", "--choice", "skip", "--answer", STATED, ...goals("No carousel anywhere on the page"));
   assert.deepEqual(readState(quick).rules, [{ text: "No carousel anywhere on the page", from: "anti-goal 1", scope: "project" }]);
+});
+
+test("the owner's decide answers are recorded as taste verdicts with source decide (OpenSpec change taste-rules)", t => {
+  const root = webProject(t);
+  decideCli(root, "--stage", "intake", "--verdict", "accept", "--answer", PLAYBACK, "--anti-goal", "Never look like a delivery app");
+  const { verdicts } = JSON.parse(fs.readFileSync(path.join(root, ".design-pipeline", "taste", "verdicts.json"), "utf8"));
+  assert.deepEqual(verdicts.map(v => [v.source, v.verdict, v.context.command, v.context.tags, Boolean(v.stated)]), [
+    ["decide", "accept", "web", ["intake"], false],
+    ["decide", "reject", "web", ["intake"], true],
+  ]);
+  assert.equal(verdicts[1].reason, "Never look like a delivery app");
 });
 
 // The intake commands next returns carry the repeatable --anti-goal, so an agent that runs a command
@@ -2508,7 +2633,7 @@ test("a section rejection can cite recorded runtime-review Feedback through the 
   // tests/fixtures/runtime-review-record.json is real `runtime-review build` + `runtime-review record` CLI output on the tests/runtime-review.test.cjs fixture.
   const bytes = fs.readFileSync(path.join(__dirname, "fixtures/runtime-review-record.json"));
   const record = JSON.parse(bytes.toString("utf8"));
-  const { $defs } = require("../skill/references/runtime-review.schema.json");
+  const { $defs } = require("../skill/references/schemas/runtime-review.schema.json");
   validateShape(record, $defs.Record, "Record", $defs);
   const root = approved(t, ["first-screen"], { keep: ["section"] });
   buildPage(root, ["first-screen"]);
@@ -2843,7 +2968,8 @@ test("film and edit delivery requires an existing contained file and quick may r
     decide(web, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
     assert.equal(decide(web, { by: "owner", stage: "deliver", answer: "https://example.test/page" }).next.type, "done");
     initState(ui, { deliverable: "ui", tier: "quick" });
-    const declared = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png" }).next;
+    touch(ui, "index.html", "<!doctype html><title>Desk</title>");
+    const declared = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
     assert.equal(declared.stage, "review", "ui work ends with the owner's acceptance of the delivered result");
     assert.equal(declared.type, "ask");
     assert.equal(decide(ui, { by: "owner", stage: "review", verdict: "accept" }).next.type, "done");
@@ -2962,17 +3088,18 @@ test("ui and quick work end with the owner's acceptance, and done renders the di
   const ui = tmp();
   t.after(() => fs.rmSync(ui, { recursive: true, force: true }));
   initState(ui, { deliverable: "ui", tier: "quick", assistedBy: "Claude Code (test)" });
+  fs.writeFileSync(path.join(ui, "index.html"), "<!doctype html><title>Desk</title>\n");
   const work = nextAction(ui);
   assert.match(work.command, / --by agent --stage deliver /);
   refuses(ui, { stage: "deliver", by: "agent" }, "INPUT_MISSING");
-  const review = decide(ui, { by: "agent", stage: "deliver", answer: "index.html checked in a browser" }).next;
+  const review = decide(ui, { by: "agent", stage: "deliver", answer: "index.html checked in a browser", files: ["index.html"] }).next;
   assert.equal(review.stage, "review");
   assert.match(review.why, /passing check/);
   assert.match(review.record, / --by owner --stage review /);
   assert.equal(nextAction(ui).diligence, undefined);
   decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The header feels cramped on phones" });
   assert.equal(nextAction(ui).stage, "work", "a rejection sends the work back");
-  decide(ui, { by: "agent", stage: "deliver", answer: "index.html with a roomier header" });
+  decide(ui, { by: "agent", stage: "deliver", answer: "index.html with a roomier header", files: ["index.html"] });
   const done = decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "That header looks right now" }).next;
   assert.equal(done.type, "done");
   assert.deepEqual(done.diligence, { path: ".design-pipeline/diligence.md", current: true });
@@ -2985,7 +3112,8 @@ test("ui and quick work end with the owner's acceptance, and done renders the di
   assert.match(statement, /Suggested trailer: Assisted-by: Claude Code \(test\)/);
   assert.match(statement, /## Delegation\n- Delivery: agent\n- Final acceptance: owner \(locked\)/);
   // A later decision makes the statement stale until done renders it again.
-  decide(ui, { by: "agent", stage: "deliver", answer: "index.html after a copy fix" });
+  fs.writeFileSync(path.join(ui, "index.html"), "<!doctype html><title>Desk</title><h1>Roomier header</h1>\n");
+  decide(ui, { by: "agent", stage: "deliver", answer: "index.html after a copy fix", files: ["index.html"] });
   assert.equal(nextAction(ui).stage, "review");
   const rendered = diligence(ui);
   assert.equal(rendered.written, false);
@@ -4235,4 +4363,42 @@ test("binding a receipt lets the web flow continue past its component stage", t 
   const action = nextAction(root);
   assert.equal(action.stage, "components");
   assert.equal(action.type, "run", "the stage's own work is next, not the decision fix");
+});
+
+test("replacing the decision reopens the stages recorded under the previous one", t => {
+  const root = webProject(t, { tier: "quick" });
+  toComponents(root);
+  prepareWebComponents(root);
+  assert.equal(nextAction(root).stage, "build");
+  bindStateDesignSystem(root, "design-system-decision.json");
+  assert.equal(nextAction(root).stage, "build", "the same receipt reopens nothing");
+  writeDecisionReceipt(root, { rationale: ["The owner chose another substrate."] });
+  bindStateDesignSystem(root, "design-system-decision.json");
+  const action = nextAction(root);
+  assert.equal(action.stage, "components", "the component record rests on the replaced decision");
+  assert.equal(action.reopened.decision, "design-system");
+  assert.match(action.why, /design-system decision was replaced/);
+  bindStateDesignSystem(root, "design-system-decision.json");
+  assert.equal(nextAction(root).stage, "components", "binding the new receipt again does not lift the hold");
+  prepareWebComponents(root);
+  assert.equal(nextAction(root).stage, "build", "recording the components again lifts their hold");
+});
+
+test("the documented from-scratch request files pass the gate through the CLI", t => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+  const at = ["--root", root, "--project-root", root];
+  assert.equal(runCli("next", ...at, "--deliverable", "ui", "--tier", "quick").json.findingCode, "DESIGN_SYSTEM_DECISION_REQUIRED");
+  const guide = fs.readFileSync(path.join(__dirname, "../skill/references/stages.md"), "utf8").split("### Decision request files")[1];
+  const [stack, request] = [...guide.matchAll(/```json\r?\n(.+?)\r?\n```/g)].map(match => match[1]);
+  fs.writeFileSync(path.join(root, "stack-request.json"), stack);
+  fs.writeFileSync(path.join(root, "request.json"), request.replace("<the owner's words>", "Build this page from scratch without a library"));
+  for (const args of [
+    ["design-system", "resolve-stack", ...at, "--artifact", "stack-request.json", "--write", "--output", "frontend-stack-decision.json"],
+    ["design-system", "decide", ...at, "--artifact", "request.json", "--write", "--output", "design-system-decision.json"],
+  ]) { const result = runCli(...args); assert.equal(result.status, 0, result.text); }
+  const next = runCli("next", ...at, "--design-system-decision", "design-system-decision.json");
+  assert.equal(next.status, 0, next.text);
+  assert.equal(next.json.stage, "work");
+  assert.equal(next.json.findingCode, undefined, "the stage's own work is next");
 });

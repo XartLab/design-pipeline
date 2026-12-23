@@ -8,6 +8,16 @@ const path = require("node:path");
 const { fail, pathInside, sha256 } = require("./contract-utils.cjs");
 
 const defaultReferencesRoot = path.resolve(__dirname, "../references");
+const skillRoot = path.dirname(defaultReferencesRoot);
+
+// Only the installed public SKILL files are addressable. No caller-supplied
+// vendor path, recipes, arbitrary fixture roots or directory traversal.
+function originalNames() {
+  const manifest = path.join(skillRoot, "vendor/emil-skills/manifest.json");
+  // A UI-craft ablation omits the whole bundle. Other references still work.
+  if (!fs.existsSync(manifest)) return [];
+  return JSON.parse(fs.readFileSync(manifest, "utf8")).skills.map(({ name }) => "emil/" + name);
+}
 
 function splitLines(markdown) {
   const lines = String(markdown).replace(/^﻿/, "").split(/\r?\n/);
@@ -50,7 +60,8 @@ function invalidReference(name, reason) {
   return fail("skill", `invalid reference ${JSON.stringify(name)}: ${reason}`, { code: "REFERENCE_INVALID", reference: name });
 }
 
-// A name is a path under references/ without ".md". Everything else is rejected before any read.
+// Names normally point under references/. The emil/ namespace uses the same
+// heading reader against the packaged original, without copying that Markdown.
 function resolveReference(referencesRoot, name) {
   if (typeof name !== "string" || !name.trim()) return invalidReference(name, "a guide name is required");
   const trimmed = name.trim().replace(/\.md$/i, "");
@@ -61,20 +72,30 @@ function resolveReference(referencesRoot, name) {
   if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
     return invalidReference(name, "empty, . and .. segments are not allowed");
   }
-  const file = path.join(referencesRoot, ...segments) + ".md";
+  const original = segments[0] === "emil" && path.resolve(referencesRoot) === defaultReferencesRoot;
+  if (original && !originalNames().includes(trimmed)) {
+    fail("skill", `no public skill named ${JSON.stringify(trimmed)}; run skill --list`, { code: "REFERENCE_NOT_FOUND", reference: trimmed });
+  }
+  const relative = original
+    ? `vendor/emil-skills/upstream/skills/${segments[1]}/UPSTREAM-SKILL.md`
+    : `references/${trimmed}.md`;
+  const file = original ? path.join(skillRoot, relative) : path.join(referencesRoot, ...segments) + ".md";
   const entry = fs.lstatSync(file, { throwIfNoEntry: false });
   if (!entry) fail("skill", `no packaged guide named ${JSON.stringify(trimmed)}; run skill --list`, { code: "REFERENCE_NOT_FOUND", reference: trimmed });
   const real = fs.realpathSync.native(file);
-  if (!pathInside(fs.realpathSync.native(referencesRoot), real)) return invalidReference(name, "it resolves outside references/");
+  if (original) {
+    const expected = path.join(fs.realpathSync.native(skillRoot), relative);
+    if (path.relative(expected, real) !== "") return invalidReference(name, "it resolves outside the installed source");
+  } else if (!pathInside(fs.realpathSync.native(referencesRoot), real)) return invalidReference(name, "it resolves outside references/");
   if (!fs.statSync(real).isFile()) return invalidReference(name, "it is not a file");
-  return { name: segments.join("/"), file: real };
+  return { name: trimmed, relative, file: real };
 }
 
 function readGuide(referencesRoot, name) {
   const resolved = resolveReference(referencesRoot, name);
   const buffer = fs.readFileSync(resolved.file);
   const lines = splitLines(buffer.toString("utf8"));
-  return { name: resolved.name, lines, headings: parseHeadings(lines.join("\n")), sha256: sha256(buffer) };
+  return { name: resolved.name, file: resolved.relative, lines, headings: parseHeadings(lines.join("\n")), sha256: sha256(buffer) };
 }
 
 function listReferences(referencesRoot = defaultReferencesRoot) {
@@ -87,6 +108,7 @@ function listReferences(referencesRoot = defaultReferencesRoot) {
     }
   };
   visit(referencesRoot, "");
+  if (path.resolve(referencesRoot) === defaultReferencesRoot) names.push(...originalNames());
   return names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map((name) => {
     const guide = readGuide(referencesRoot, name);
     const title = guide.headings.find((heading) => heading.level === 1)?.text ?? name;
@@ -98,7 +120,7 @@ function listHeadings(referencesRoot = defaultReferencesRoot, name) {
   const guide = readGuide(referencesRoot, name);
   return {
     reference: guide.name,
-    file: `references/${guide.name}.md`,
+    file: guide.file,
     totalLines: guide.lines.length,
     headings: guide.headings.map(({ level, anchor, text, line }) => ({ level, anchor, heading: text, line })),
   };
@@ -150,7 +172,7 @@ function readSection(referencesRoot = defaultReferencesRoot, { reference, sectio
   for (const item of open) headingPath.push(item.text);
   return {
     reference: guide.name,
-    file: `references/${guide.name}.md`,
+    file: guide.file,
     headingPath,
     anchor: heading.anchor,
     level: heading.level,

@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { normalizePart, validateErrorInfo } = require("../tools/product-feedback/product-feedback.cjs");
 
 const VALID_KINDS = new Set([
   "pipeline-bug",
@@ -12,10 +13,15 @@ const VALID_KINDS = new Set([
   "quality-gap",
   "documentation-gap",
   "feature-request",
+  "product-issue",
 ]);
 const VALID_SEVERITIES = new Set(["low", "medium", "high", "critical"]);
 const VALID_SOURCES = new Set(["self-check", "qa", "runtime", "user", "maintainer"]);
 const VALID_ROUTES = new Set(["auto", "issue", "pr"]);
+const PRODUCT_KIND = "product-issue";
+const MAX_VERSIONS = 100;
+const MAX_IDENTIFIER_LENGTH = 120;
+const MAX_ITEM_LENGTH = 2000;
 
 function usage() {
   return [
@@ -25,11 +31,16 @@ function usage() {
     "Options:",
     "  --root <path>           Target repository root. Defaults to cwd.",
     "  --feedback-root <path>  Root that owns .design-pipeline/feedback. Defaults to --root.",
-    "  --kind <kind>           pipeline-bug | companion-gap | capability-gap | quality-gap | documentation-gap | feature-request.",
+    "  --kind <kind>           pipeline-bug | companion-gap | capability-gap | quality-gap | documentation-gap | feature-request | product-issue.",
     "  --source <source>       self-check | qa | runtime | user | maintainer.",
     "  --severity <level>      low | medium | high | critical. Defaults to medium.",
     "  --skill <name>          Related companion skill.",
     "  --route <route>         auto | issue | pr. Auto defaults to issue.",
+    "  --component <name>      product-issue: the component the report is about (part of the fingerprint).",
+    "  --code <code>           product-issue: the error code (part of the fingerprint).",
+    "  --app-version <v>       product-issue: the app version the report came from (listed, not fingerprinted).",
+    "  --report <file>         product-issue: a report JSON from product-feedback buildReport; --title, --summary,",
+    "                          --source, --component, --code and --app-version default from it.",
     "  --evidence <text>       Repeatable evidence item.",
     "  --changed-file <path>   Repeatable changed file for a PR draft.",
     "  --validation <text>     Repeatable validation evidence for a PR draft.",
@@ -43,6 +54,7 @@ function parseArgs(argv) {
     root: process.cwd(),
     feedbackRoot: undefined,
     severity: "medium",
+    severitySet: false,
     route: "auto",
     evidence: [],
     changedFiles: [],
@@ -60,6 +72,10 @@ function parseArgs(argv) {
     ["--title", "title"],
     ["--summary", "summary"],
     ["--route", "route"],
+    ["--component", "component"],
+    ["--code", "code"],
+    ["--app-version", "appVersion"],
+    ["--report", "report"],
   ]);
   const repeatable = new Map([
     ["--evidence", "evidence"],
@@ -90,6 +106,7 @@ function parseArgs(argv) {
     index += 1;
     if (repeatable.has(arg)) options[key].push(value);
     else options[key] = value;
+    if (arg === "--severity") options.severitySet = true;
   }
 
   options.root = path.resolve(options.root);
@@ -109,6 +126,53 @@ function normalizeList(value) {
   return [];
 }
 
+// A report file written by product-feedback's buildReport: a ReportProblem. Reading it is local; an
+// errorInfo missing a field rejects the whole record, naming the field, before anything is written.
+function readReport(file) {
+  const report = readJson(path.resolve(file), "product report");
+  if (!report || typeof report !== "object" || Array.isArray(report)) {
+    throw new Error(`Invalid product report at ${file}: expected a JSON object.`);
+  }
+  if (report.errorInfo !== undefined) {
+    const { ok, errors } = validateErrorInfo(report.errorInfo);
+    if (!ok) {
+      throw new Error(`Invalid product report errorInfo: ${errors.map((item) => item.message).join("; ")}.`);
+    }
+  }
+  return report;
+}
+
+// What a report file supplies when the matching option is absent; an explicit option wins.
+function applyReport(options) {
+  const report = readReport(options.report);
+  const context = report.context && typeof report.context === "object" ? report.context : {};
+  const info = report.errorInfo || {};
+  const component = options.component || context.component || info.component;
+  const code = options.code || info.code;
+  const summary = info.cause
+    ? `${info.cause} Impact: ${info.impact} Action: ${info.action}`
+    : report.note;
+  const evidence = [
+    report.note && `Reporter note: ${report.note}`,
+    context.route && `Route: ${context.route}`,
+    context.viewport && `Viewport: ${context.viewport.width}x${context.viewport.height}`,
+    ...(Array.isArray(context.recentErrors) ? context.recentErrors.map((item) => `Recent error: ${item}`) : []),
+    context.snapshot && `Snapshot: ${JSON.stringify(context.snapshot)}`,
+    typeof report.truncated === "string" && report.truncated,
+  ].filter(Boolean).map((item) => String(item).slice(0, MAX_ITEM_LENGTH));
+  return {
+    ...options,
+    component,
+    code,
+    appVersion: options.appVersion || context.appVersion,
+    source: options.source || (report.origin === "signal" ? "runtime" : "user"),
+    severity: options.severitySet ? options.severity : info.severity || options.severity,
+    title: options.title || (component && code ? `${component}: ${code}`.slice(0, 180) : undefined),
+    summary: options.summary || summary,
+    evidence: [...normalizeList(options.evidence), ...evidence],
+  };
+}
+
 function validateOptions(options) {
   options.kind = requireText(options.kind, "--kind");
   options.source = requireText(options.source, "--source");
@@ -122,6 +186,17 @@ function validateOptions(options) {
   }
   if (!VALID_SOURCES.has(options.source)) {
     throw new Error(`Invalid --source: ${options.source}`);
+  }
+  if (options.kind === PRODUCT_KIND) {
+    options.component = requireText(options.component, "--component");
+    options.code = requireText(options.code, "--code");
+    for (const [option, value] of [["--component", options.component], ["--code", options.code], ["--app-version", options.appVersion]]) {
+      if (String(value || "").length > MAX_IDENTIFIER_LENGTH) {
+        throw new Error(`${option} must be at most ${MAX_IDENTIFIER_LENGTH} characters.`);
+      }
+    }
+  } else if (options.component || options.code || options.appVersion || options.report) {
+    throw new Error(`--component, --code, --app-version and --report apply to --kind ${PRODUCT_KIND} only.`);
   }
   if (!VALID_SEVERITIES.has(options.severity)) {
     throw new Error(`Invalid --severity: ${options.severity}`);
@@ -206,24 +281,18 @@ function nowIso() {
   return value.toISOString();
 }
 
-function normalizeFingerprintPart(value) {
-  return String(value || "")
-    .normalize("NFKC")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
+const normalizeFingerprintPart = normalizePart;
 
+// A product report is identified by what failed and where, never by its wording or its version: one
+// recurring error stays one observation across releases (the versions are listed on it).
 function createFingerprint(options) {
+  const parts =
+    options.kind === PRODUCT_KIND
+      ? [options.kind, options.component, options.code]
+      : [options.kind, options.skill, options.title];
   return crypto
     .createHash("sha256")
-    .update(
-      [
-        normalizeFingerprintPart(options.kind),
-        normalizeFingerprintPart(options.skill),
-        normalizeFingerprintPart(options.title),
-      ].join("\n"),
-    )
+    .update(parts.map(normalizeFingerprintPart).join("\n"))
     .digest("hex");
 }
 
@@ -271,6 +340,13 @@ function renderIssueDraft(observation) {
     `- Severity: \`${observation.severity}\``,
     `- Source: \`${observation.source}\``,
     `- Related skill: \`${observation.skill || "none"}\``,
+    ...(observation.kind === PRODUCT_KIND
+      ? [
+          `- Component: \`${observation.component}\``,
+          `- Code: \`${observation.code}\``,
+          `- App versions: ${observation.versions?.length ? observation.versions.map((v) => `\`${v}\``).join(", ") : "not recorded"}`,
+        ]
+      : []),
     `- Occurrences: ${observation.occurrences}`,
     "",
     "## Evidence",
@@ -474,11 +550,19 @@ function recordObservation(rawOptions) {
     dryRun: false,
     ...rawOptions,
   };
+  // A severity the caller gave beats the one a report file carries; the default does not.
+  options.severitySet = rawOptions.severitySet ?? rawOptions.severity !== undefined;
   options.evidence = normalizeList(options.evidence);
   options.changedFiles = normalizeList(options.changedFiles);
   options.validation = normalizeList(options.validation);
   options.root = path.resolve(options.root || process.cwd());
   options.feedbackRoot = path.resolve(options.feedbackRoot || options.root);
+  if (options.report) {
+    if (options.kind !== PRODUCT_KIND) {
+      throw new Error(`--report applies to --kind ${PRODUCT_KIND} only.`);
+    }
+    Object.assign(options, applyReport(options));
+  }
   const route = validateOptions(options);
   const timestamp = nowIso();
   const sanitized = {
@@ -486,6 +570,9 @@ function recordObservation(rawOptions) {
     title: redactText(options.title, options),
     summary: redactText(options.summary, options),
     skill: redactText(options.skill, options),
+    component: redactText(options.component, options),
+    code: redactText(options.code, options),
+    appVersion: redactText(options.appVersion, options),
     evidence: unique(options.evidence.map((item) => redactText(item, options))),
     changedFiles: unique(options.changedFiles.map((item) => redactText(item, options))),
     validation: unique(options.validation.map((item) => redactText(item, options))),
@@ -516,6 +603,13 @@ function recordObservation(rawOptions) {
     title: sanitized.title,
     summary: sanitized.summary,
     ...(sanitized.skill ? { skill: sanitized.skill } : {}),
+    ...(sanitized.kind === PRODUCT_KIND
+      ? {
+          component: sanitized.component,
+          code: sanitized.code,
+          versions: unique([...(existing?.versions || []), sanitized.appVersion]).slice(-MAX_VERSIONS),
+        }
+      : {}),
     route,
     firstSeenAt: existing?.firstSeenAt || timestamp,
     lastSeenAt: timestamp,

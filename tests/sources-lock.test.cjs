@@ -1,14 +1,16 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 const { BUNDLE_KINDS, checkAgreement, pinsIn, readLock, validateLock } = require("../scripts/sources-lock.cjs");
-const { hexReplacer } = require("../scripts/sources-update.cjs");
+const { adaptedHash, hexReplacer } = require("../scripts/sources-update.cjs");
 const { upstreamStatus } = require("../scripts/sources-check.cjs");
+const { storedPath } = require("../skill/scripts/upstream-path.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
 
@@ -30,6 +32,17 @@ test("the lock agrees with every derived pin, manifest and notice", () => {
   assert.deepEqual(checkAgreement(repoRoot, lock), []);
 });
 
+test("adapted-reference hashes keep extensionless files as blobs and expand only slash-terminated directories", (t) => {
+  const site = fixture(t);
+  const record = "---\nsourceMeta:\n  contentHashScope: ordered UTF-8 sourceFiles with path-and-newline separators\n  sourceFiles: LICENSE, docs/\n---\n";
+  const expected = crypto.createHash("sha256").update([
+    "LICENSE\nMIT License\n\nCopyright (c) 2026 Acme\n\n",
+    "docs/a.md\nfirst\n\n",
+    "docs/b.md\ncited by vendored path\n\n",
+  ].join(""), "utf8").digest("hex");
+  assert.equal(adaptedHash(site.upstream, site.first, record), expected);
+});
+
 test("every vendored bundle is locked, and every locked bundle is vendored", () => {
   const lock = readLock(repoRoot);
   const vendor = path.join(repoRoot, "skill/vendor");
@@ -39,6 +52,33 @@ test("every vendored bundle is locked, and every locked bundle is vendored", () 
   for (const entry of lock.sources.filter((item) => BUNDLE_KINDS.has(item.kind))) {
     assert.ok(fs.existsSync(path.join(repoRoot, entry.importer[0])), `${entry.id} importer ${entry.importer[0]}`);
   }
+});
+
+// An ignored vendored file stays on the machine that imported it, where the bundle verifies, and is
+// missing from every fresh checkout, where it does not (#432). Checked by path, so it fails on both.
+test("git carries every vendored file: nothing a bundle manifest records or a bundle holds is ignored", () => {
+  const paths = new Set();
+  const walk = (relative) => {
+    for (const item of fs.readdirSync(path.join(repoRoot, relative), { withFileTypes: true })) {
+      if (item.isDirectory()) walk(`${relative}/${item.name}`);
+      else paths.add(`${relative}/${item.name}`);
+    }
+  };
+  walk("skill/vendor");
+  for (const bundle of fs.readdirSync(path.join(repoRoot, "skill/vendor"))) {
+    const manifest = path.join(repoRoot, "skill/vendor", bundle, "manifest.json");
+    const snapshot = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")).snapshot : null;
+    for (const object of snapshot?.objects || []) paths.add(`skill/vendor/${bundle}/${snapshot.root}/${storedPath(object.path)}`);
+  }
+  const result = spawnSync("git", ["check-ignore", "--no-index", "--verbose", "-z", "--stdin"], { cwd: repoRoot, input: [...paths].join("\0"), encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+  assert.notEqual(result.status, 128, result.stderr);
+  const fields = result.stdout.split("\0");
+  const ignored = [];
+  // -z --verbose prints source, line, pattern and path per match; a "!" pattern re-includes the path.
+  for (let index = 0; index + 3 < fields.length; index += 4) {
+    if (!fields[index + 2].startsWith("!")) ignored.push(`${fields[index + 3]} (${fields[index]}:${fields[index + 1]} ${fields[index + 2]})`);
+  }
+  assert.deepEqual(ignored, [], "git would leave these vendored files out of every commit. Re-include each upstream path with a narrow `!/skill/vendor/<bundle>/upstream/...` line in .gitignore next to the existing upstream exceptions, then git add them; do not edit the manifest.");
 });
 
 test("held sources name their follow-up issue, and the one importer that still pins a revision agrees", () => {
@@ -214,6 +254,13 @@ test("an uncited root license file that changes, appears or disappears stops the
   assert.match(added.stderr, /root license files differ between [0-9a-f]{12} and [0-9a-f]{12} \(NOTICE added\)/);
   assert.equal(site.read("sources.lock.json"), lock);
   assert.doesNotMatch(site.read("skill/references/widgets.md"), /NOTICE/, "the notice is not cited anywhere");
+  // Once a person has read the change, --license-reviewed lets that source move.
+  const reviewed = site.update(["--license-reviewed", "widgets"]);
+  assert.equal(reviewed.status, 0, reviewed.stderr);
+  assert.notEqual(site.read("sources.lock.json"), lock);
+  const unknown = site.update(["--license-reviewed", "nope"]);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /unknown source id for --license-reviewed: nope/);
 });
 
 // An npm source whose bundled data is derived from the release: the importer reads the release
@@ -372,4 +419,117 @@ test("sources:check --upstream reports what is behind and what is held, without 
     ["tool", false, false, false],
     ["gone", null, false, true],
   ]);
+});
+
+test("--only selects an npm source that has no repository or bundle", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-sources-only-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const file of ["scripts/sources-lock.cjs", "scripts/sources-update.cjs", "scripts/git-tree-snapshot.cjs", "skill/scripts/upstream-path.cjs"]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, file), path.join(root, file));
+  }
+  fs.writeFileSync(path.join(root, "package.json"), `${JSON.stringify({ name: "fixture", private: true, devDependencies: { "@acme/tool": "1.0.0" } }, null, 2)}\n`);
+  fs.writeFileSync(path.join(root, "sources.lock.json"), `${JSON.stringify({
+    schema: "design-pipeline.sources-lock.v1",
+    policy: "track-upstream-head",
+    sources: [{ id: "tool", kind: "npm", package: "@acme/tool", version: "1.0.0", reviewedAt: "2026-10-02", sites: [{ file: "package.json", json: "devDependencies.@acme/tool" }] }],
+  }, null, 2)}\n`);
+  git(root, ["init", "--quiet"]);
+  git(root, ["add", "--all"]);
+  git(root, ["commit", "--quiet", "-m", "fixture"]);
+  const result = run(process.execPath, [path.join(root, "scripts/sources-update.cjs"), "--root", root, "--today", "2026-11-04", "--no-npm-install", "--only", "tool"], root, {
+    SOURCES_NPM_VERSIONS: JSON.stringify({ "@acme/tool": "1.2.0" }),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).bumped.filter((item) => item.id).map(({ id, from, to }) => [id, from, to]), [["tool", "1.0.0", "1.2.0"]]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).devDependencies["@acme/tool"], "1.2.0");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "sources.lock.json"), "utf8")).sources[0].version, "1.2.0");
+});
+
+// An adapted reference of the widgets repository whose JSON is generated from upstream files.
+const NOTES_IMPORTER = `"use strict";
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+const checkout = process.argv[2];
+if (fs.existsSync(path.join(checkout, "BREAK"))) { process.stderr.write("upstream notes are malformed\\n"); process.exit(1); }
+const revision = execFileSync("git", ["-C", checkout, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const pinned = fs.existsSync(path.join(checkout, "STALE")) ? fs.readFileSync(path.join(checkout, "STALE"), "utf8").trim() : revision;
+const notes = { source: { repo: "https://github.com/acme/widgets", revision: pinned }, a: fs.readFileSync(path.join(checkout, "docs/a.md"), "utf8") };
+fs.writeFileSync(path.join(__dirname, "../skill/references/notes.json"), JSON.stringify(notes, null, 2) + "\\n");
+process.stdout.write("notes " + revision.slice(0, 7) + "\\n");
+`;
+
+function adaptedFixture(t) {
+  const site = fixture(t);
+  const crypto = require("node:crypto");
+  const hash = crypto.createHash("sha256").update("first\n", "utf8").digest("hex");
+  fs.writeFileSync(path.join(site.root, "scripts/import-notes.cjs"), NOTES_IMPORTER);
+  fs.writeFileSync(path.join(site.root, "skill/references/notes.md"), `---\nurl: https://github.com/acme/widgets/blob/${site.first}/docs/a.md\nreviewedRevision: ${site.first}\nreviewedContentHash: ${hash}\ncontentHashScope: single-source UTF-8 bytes at reviewedRevision\nreviewedAt: 2026-10-02\n---\n`);
+  const imported = run(process.execPath, [path.join(site.root, "scripts/import-notes.cjs"), site.upstream], site.root);
+  assert.equal(imported.status, 0, imported.stderr);
+  const lock = JSON.parse(site.read("sources.lock.json"));
+  lock.sources.push({ id: "widgets-notes", kind: "adapted-reference", repo: "https://github.com/acme/widgets", revision: site.first, committedAt: "2026-10-01T00:00:00Z", reviewedAt: "2026-10-02", documents: ["skill/references/notes.md"], importer: ["scripts/import-notes.cjs", "{source}"], outputs: ["skill/references/notes.json"] });
+  fs.writeFileSync(path.join(site.root, "sources.lock.json"), `${JSON.stringify(lock, null, 2)}\n`);
+  git(site.root, ["add", "--all"]);
+  git(site.root, ["commit", "--quiet", "-m", "notes"]);
+  assert.deepEqual(checkAgreement(site.root), []);
+  return site;
+}
+
+test("sources:update regenerates an adapted reference's data at the new revision instead of relabelling it", (t) => {
+  const site = adaptedFixture(t);
+  site.write("docs/a.md", "second\n");
+  const second = site.commit("second", "2026-11-01T00:00:00Z");
+  const result = site.update();
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(JSON.parse(result.stdout).bumped.some((item) => item.source === "widgets-notes" && item.importer === `notes ${second.slice(0, 7)}`));
+  const notes = JSON.parse(site.read("skill/references/notes.json"));
+  assert.deepEqual([notes.source.revision, notes.a], [second, "second\n"]);
+  assert.equal(JSON.parse(site.read("sources.lock.json")).sources.find((entry) => entry.id === "widgets-notes").revision, second);
+  assert.deepEqual(checkAgreement(site.root), []);
+});
+
+test("an adapted-reference importer that fails or pins another revision leaves its data, the bundle and the lock as they were", (t) => {
+  const site = adaptedFixture(t);
+  const snapshot = () => ({ lock: site.read("sources.lock.json"), notes: site.read("skill/references/notes.json"), manifest: site.read("skill/vendor/widgets/manifest.json") });
+  const before = snapshot();
+  site.write("docs/a.md", "second\n");
+  site.write("BREAK", "\n");
+  site.commit("broken notes", "2026-11-01T00:00:00Z");
+  const broken = site.update();
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /scripts\/import-notes\.cjs failed: upstream notes are malformed/);
+  assert.deepEqual(snapshot(), before);
+  fs.rmSync(path.join(site.upstream, "BREAK"));
+  site.write("STALE", `${site.first}\n`);
+  site.commit("stale notes", "2026-11-02T00:00:00Z");
+  const stale = site.update();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /import-notes\.cjs output disagrees with the lock: skill\/references\/notes\.json: json \S+ pins [0-9a-f]{12}, not [0-9a-f]{12}/);
+  assert.deepEqual(snapshot(), before);
+});
+
+test("an adapted-reference importer reads {source} and names its outputs", () => {
+  const base = { id: "docs", kind: "adapted-reference", repo: "https://github.com/acme/docs", revision: "a".repeat(40), committedAt: "2026-10-01T00:00:00Z", documents: ["x.md"] };
+  const issues = (extra) => validateLock({ schema: "design-pipeline.sources-lock.v1", policy: "track-upstream-head", sources: [{ ...base, ...extra }] });
+  assert.ok(issues({ importer: ["scripts/import-docs.cjs"], outputs: ["a.json"] }).some((issue) => /importer is scripts\/import-\*\.cjs reading \{source\}/.test(issue)));
+  assert.ok(issues({ importer: ["scripts/import-docs.cjs", "{source}"] }).some((issue) => /lists the files it writes as outputs/.test(issue)));
+  assert.deepEqual(issues({ importer: ["scripts/import-docs.cjs", "{source}"], outputs: ["a.json"] }).filter((issue) => /importer|outputs/.test(issue)), []);
+});
+
+test("untagged npm publications require matching repository and remote HEAD", () => {
+  const { releaseRevision } = require("../scripts/sources-update.cjs");
+  const entry = { kind: "npm", repo: "https://github.com/example/lib", package: "lib", tag: "v{version}" };
+  const sha = "a".repeat(40);
+  const head = (repo, ref) => {
+    if (ref === "HEAD") return sha;
+    throw new Error(repo + " has no " + ref);
+  };
+  const info = { "repository.url": "git+" + entry.repo + ".git", gitHead: sha };
+  const resolve = (data) => releaseRevision(entry, "1.0.0", head, () => data);
+  assert.equal(resolve(info), sha);
+  assert.throws(() => resolve({ ...info, gitHead: "b".repeat(40) }), /has no/);
+  assert.throws(() => resolve({ ...info, "repository.url": entry.repo + "-fork" }), /has no/);
+  assert.throws(() => releaseRevision(entry, "1.0.0", () => { throw new Error("offline"); }, () => info), /offline/);
 });

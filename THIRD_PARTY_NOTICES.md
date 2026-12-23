@@ -4,7 +4,7 @@
 
 The complete official `gepa-optimize-anything` skill (seven files), repository README,
 pyproject metadata and original MIT license are bundled under `skill/vendor/gepa/upstream/`
-from reviewed revision `8c7b697a71977980afc7537dac0881e784eef99f` (reviewed 2026-11-04).
+from reviewed revision `a1c0d0339aaac1b547448c3b7f0aa7eab63ecc47` (reviewed 2026-12-13).
 Copyright © 2025 Lakshya A Agrawal. `skill/vendor/gepa/manifest.json` records the scoped
 original Git blobs and hashes. The native Python runtime is an optional, separately prepared
 dependency pinned to that same revision. Upstream plugin/preflight metadata and alternative
@@ -18,12 +18,12 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
 
 - `hi5jeff/deepclonewebsite`, reviewed commit
   `ab180fbe14a0f86c478bf033b375b1d40fabe6b1`, MIT, Copyright (c) 2026 hi5jeff.
-- `wevm/frog`, reviewed commit `cbe18b192b59a8770466ee9f193b17294778c8a9`, MIT,
+- `wevm/frog`, reviewed commit `ec05812cf8b7090dcfd2827c630bf85aea44d734`, MIT,
   Copyright (c) 2025-present weth LLC.
 - `MengTo/skills`, reviewed commit `3f4c22d10055d3fdddb17248d59d0c1b731cb8d3`, MIT,
   Copyright (c) 2026 Meng To. The bundled index contains names, categories, and reviewed routes,
   not upstream `SKILL.md` bodies.
-- `shadcn-ui/ui`, reviewed commit `4aaea19d9cff3e0908e12a8c1d504b8c5ec34610`, MIT,
+- `shadcn-ui/ui`, reviewed commit `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`, MIT,
   Copyright (c) 2023 shadcn. Preset option values and defaults are declarative compatibility data.
 - `Koboyo Icons`, reviewed 2026-08-13 from https://koboyo.com/icons and
   https://koboyo.com/icons/license. The registry stores discovery, license, and access-boundary
@@ -37,7 +37,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   MIT + Commons Clause. The pipeline stores the DecryptedText behavioral and accessibility
   contract only; it does not redistribute the component library itself.
 - `imskyleen/animate-ui`, reviewed 2026-11-12 at commit
-  `22a9236ae107328f8564edb7e3299375da3247af` from https://github.com/imskyleen/animate-ui and
+  `6659948381592860f8ae780e4cc009b0df6424f2` from https://github.com/imskyleen/animate-ui and
   https://animate-ui.com/docs, MIT + Commons Clause, Copyright (c) 2025 Elliot Sutton. The pipeline
   stores component names, import paths, install commands and its own descriptions
   (`skill/references/component-source-catalog.json`, record `animate-ui/components`), a pinned
@@ -63,7 +63,7 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   and compatibility metadata only; no upstream source code, runtime, or dependency is bundled.
   Licenses and usage terms remain unverified and the respective upstream sites are authoritative.
 - `reflex-dev/xy`, reviewed release `v0.0.6` at commit
-  `6483032a7947e1f44ced1a560ac08f1025637529`, Apache-2.0. The pipeline bundles only routing and
+  `505bdc576240b4964d6d76e87ed89943dfa2416d`, Apache-2.0. The pipeline bundles only routing and
   integration guidance; no XY Python, Rust, WebGL, or Reflex runtime code is redistributed.
 - `anthropics/claude-plugins-official`, `plugins/playground/skills/playground`, reviewed
   2026-08-14 from the main branch, Apache-2.0. Design Pipeline adapts the high-level interactive
@@ -76,6 +76,13 @@ runtime, workflow, remote prompt, or skill implementation is bundled or executed
   `expect`, no positional locators, optional screenshot-baseline report) as an original static
   checker, `skill/tools/browser-practice/lint.cjs`; no upstream text or code is bundled.
 
+`raphaelsalaja/userinterface-wiki`, reviewed at commit
+`256a954080c8bcf1b1ceb1e2a4079d1f24cf593a` from
+https://github.com/raphaelsalaja/userinterface-wiki, MIT, Copyright (c) 2026 Raphael Salaja.
+The package contains an original adaptation in `skill/references/userinterface-wiki-rules.md`
+and comparison data in `skill/references/ui-rule-coverage.json`; no upstream rule files or
+commands are bundled or executed.
+
 The MIT-licensed sources retain their upstream copyright and permission notices. Their repositories
 remain the authority for full license text and runtime installation instructions.
 
@@ -84,8 +91,8 @@ remain the authority for full license text and runtime installation instructions
 The bundled Astryx provider profile and attributed design-system snapshot were derived from:
 
 - Source: https://github.com/facebook/astryx
-- Reviewed commit: `de4692eeedb5039f6b168dadb2ed2b4afcc70f8c`
-- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.7 npm tarballs, read statically by
+- Reviewed commit: `3141e144832bf0e10a9ab9ffceb3b5e2dac395d1`
+- Packages: `@astryxdesign/core` and `@astryxdesign/cli` 0.7.23 npm tarballs, read statically by
   `scripts/generate-astryx-snapshot.cjs`
 - Original copyright: Copyright (c) 2026 Meta Platforms, Inc.
 - License: MIT
@@ -121,7 +128,7 @@ SOFTWARE.
 The bundled interface-discipline snapshot was derived from:
 
 - Source: https://github.com/jakubkrehel/skills
-- Reviewed commit: `60bf140e43c98b248e6594487384ec967e89d98a`
+- Reviewed commit: `f8457b0f6c786ae1342d20ecd85ef8e332d652a2`
 - Original copyright: Copyright (c) 2026 Jakub Krehel
 - License: MIT
 
@@ -262,7 +269,7 @@ SOFTWARE.
 The bundled design-playbook library is a byte-preserved snapshot of:
 
 - Source: https://github.com/MengTo/skills
-- Reviewed commit: `1de14e21b2ba8937c0f7f6ddca581cf7cd9d94af`
+- Reviewed commit: `f83641b8d988b3fb63e20365fd3d47d9cb29dbb7`
 - Original copyright: Copyright (c) 2026 Meng To
 - License: MIT
 
@@ -416,6 +423,11 @@ source text.
 
 ## Motion taxonomy and public-behavior references
 
+The clean-room recorded-interface workflow adapts the high-level separation of simulated playback
+from real controls described by `lovisdotio/motion2code`, reviewed at commit `0f00328`, MIT. No
+upstream implementation code, text, assets or runtime is bundled; `skill/references/recording-to-site.md`
+is written in this project's own words.
+
 The clean-room motion primitive registry credits public references used during taxonomy and
 behavior research:
 
@@ -517,8 +529,8 @@ brand-design-systems` downloads the 1,144 system files (9,263,650 bytes) from th
 checks each by size, Git blob id and the SHA-256 recorded in the manifest.
 
 - https://github.com/nexu-io/open-design, reviewed commit
-  `5a0c47777975ddb91d09c1c16b423a3ef74bf572` (reviewed 2026-11-04), Git tree
-  `0fc60c4ad669d1f14c4ea12ec59acf96bdbeecdf`, Apache License 2.0
+  `5898d2fe6b4fe3696dac5b813a52a2ddeabbff45` (reviewed 2026-12-13), Git tree
+  `becdc95948554bfc53c993987094c2ed242563dd`, Apache License 2.0
   (`upstream/open-design/LICENSE`). 152 English design-system packages from `design-systems/<id>/`:
   `manifest.json`, `DESIGN.md`, `USAGE.md`, `tokens.css`, `components.html` and
   `source/token-contract.report.json` where present; translations, previews and generated token
@@ -527,8 +539,8 @@ checks each by size, Git blob id and the SHA-256 recorded in the manifest.
   (MIT), bergside/awesome-design-skills, tw93/kami (MIT) and Tom-Opencart/tom-modern-html-style-rule
   (MIT) for upstream-derived systems.
 - https://github.com/feimacode/open-design-agent-kit, reviewed commit
-  `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73` (reviewed 2026-11-04), Git tree
-  `1b7ae070ec44786afdb17e6c0898fe57fd2cbfa2`, MIT, Copyright (c) 2026 Iven Xu
+  `3fa5290ba34baef2f137657ddc37fa4a045c7de7` (reviewed 2026-12-13), Git tree
+  `2e6c590ccbc17137fce666bc9b76f9203354a4ff`, MIT, Copyright (c) 2026 Iven Xu
   (`upstream/open-design-agent-kit/LICENSE`). Its 46 own packages
   (`packages/content/local/design-systems/<id>/`) and its correction overlays
   (`tokens.override.css`, `DESIGN.sections.md`) for 57 open-design systems. The 30 systems adapted
@@ -549,12 +561,12 @@ The bundled motion-skill library is a byte-preserved snapshot of the MIT-license
 [`iart-ai/motion-skills`](https://github.com/iart-ai/motion-skills) index and the licensed packs
 listed in `skill/vendor/iart-motion-skills/manifest.json`.
 
-- Index commit: `238dfc55aac123d4649be39adfe58c43193ca349`
-- Reviewed: 2026-08-26
+- Index commit: `eaa73411fc299ef205c89ada88f0d74f018378d1`
+- Reviewed: 2026-12-13
 - Original copyright: Copyright (c) 2026 iart.ai
 - License: MIT
 
-`generative-illustration-skills` is excluded because the reviewed revision has no LICENSE file.
+`generative-illustration-skills` pack is MIT-licensed and available on explicit request.
 Catalog search does not execute upstream scripts, install Remotion, Manim, After Effects, or
 ffmpeg, or authorize paid or credentialed generation. Each bundled pack retains its upstream
 LICENSE.
@@ -654,8 +666,8 @@ not claim blanket clearance for upstream assets or include that font in generate
 
 The complete byte-preserved source snapshot under `skill/vendor/good-css/upstream/` is from
 https://github.com/vojtaholik/good-css at reviewed commit
-`a6804e75b5ee946d6b007ac20734f958d7938bca` (reviewed 2026-11-04).
-All 133 tracked files are retained, including the 47 practices/specimens, eight generated reference
+`ed4362f1c371c7b45c10d1007f5dbd8610df5323` (reviewed 2026-12-13).
+All 140 tracked files are retained, including the 48 practices/specimens, eight generated reference
 files, harness assets, source generator/checker and inert plugin/deployment metadata.
 
 - Repository code/text/assets: MIT, Copyright (c) 2026 Vojta Holik. Full original license:
@@ -670,6 +682,18 @@ files, harness assets, source generator/checker and inert plugin/deployment meta
 `skill/tools/good-css/build-study.cjs` adapts the harness framing method into a local Node-only
 study builder. Generated studies retain the MIT notice, font licenses and original practices.
 The package does not install upstream dependencies, activate its plugin or run its deployment.
+
+## Nutlope/hallmark
+
+The Hallmark mechanical anti-slop linter (`skills/hallmark/scripts/sloplint.mjs`) and its render
+helper (`sloplint-render.mjs`), with the original MIT license, are vendored unmodified under
+`skill/vendor/hallmark-sloplint/upstream/` from reviewed revision
+`04977e15f3dfd6ee4b74c887dac3eb52665d6c92` (reviewed 2026-12-13).
+`skill/vendor/hallmark-sloplint/manifest.json` records the three scoped Git blobs and their hashes.
+The anti-slop evaluator runs the linter as a child process (`node`, `--json`); it is never imported
+into this repository's runtime and its ESM and flags stay upstream's. MIT, Copyright (c) 2026
+Hallmark contributors; full original license:
+`skill/vendor/hallmark-sloplint/upstream/skills/hallmark/LICENSE`.
 
 ## Leonxlnx/taste-skill
 
@@ -695,6 +719,21 @@ The package does not run upstream scripts, activate its plugin, install dependen
 image model. Agents may run the upstream scripts in a target project as optional advisory tools;
 pictures fetched by `assets.mjs` keep their own licences and credits in that project.
 Leonxlnx/taste-skill-classics and Leonxlnx/imagegen-skills are not bundled.
+
+## google-gemini/demolab (gemini-frontend-design)
+
+The byte-preserved snapshot under `skill/vendor/gemini-frontend-design/upstream/` is from
+https://github.com/google-gemini/demolab at reviewed commit
+`482f4ef68d6faf4daca4443aca7a63d073f8f21d` (skill version 1.0.0, reviewed 2026-12-13).
+It keeps two files: the repository `LICENSE` and `skills/gemini-frontend-design/SKILL.md`, stored as
+`UPSTREAM-SKILL.md` so hosts do not load it as a second skill. The other demolab skills, the README,
+contributing guide and `plugin.json` are not bundled.
+
+The upstream skill is Apache License 2.0, authored by Google Gemini (frontmatter `author`). The
+complete license text is `skill/vendor/gemini-frontend-design/upstream/LICENSE`. The files are
+unmodified. `skill/references/gemini-frontend-design.md` is our own guide that maps the skill's rules
+onto the existing workflow, and the `fashion-tell-advisory` rubric rule paraphrases two of its
+observations; neither copies the upstream text. Nothing upstream is executed.
 
 ## Leonxlnx/cinetic
 
@@ -756,17 +795,29 @@ credited upstream to Michael Nowak; none of his footage is included. fframes, Sk
 LLVM and the Rust and Python dependencies are not bundled or installed; the README demo video is
 a release asset and is not mirrored. The template's native Windows render and WSL are unverified.
 
-## emilkowalski/skills (emil-design-eng)
+## emilkowalski/skills (emil-skills)
 
-The byte-preserved scoped snapshot under `skill/vendor/emil-design-eng/upstream/` is from
+The byte-preserved snapshot under `skill/vendor/emil-skills/upstream/` is from
 https://github.com/emilkowalski/skills at reviewed commit
-`f1090bec277140d02ed202440185ad9d02ac1490` (reviewed 2026-11-04).
-Only `skills/emil-design-eng/**` and the root `LICENSE` are retained (2 files); sibling skills,
-the repository README and other root files are excluded.
+`82d613b20ae1ef6e8c1951232d8f8edabf784f95` (reviewed 2026-12-18).
+Every `skills/<folder>/**` (22 skills), the root `LICENSE`, `README.md`, `ui-cheatsheet.md` and
+`performance-cheatsheet.md` are retained (36 files); other root files are excluded.
 
 MIT, Copyright (c) 2026 Emil Kowalski. The complete original license is
-`skill/vendor/emil-design-eng/upstream/LICENSE`. `skill/vendor/emil-design-eng/manifest.json`
+`skill/vendor/emil-skills/upstream/LICENSE`. `skill/vendor/emil-skills/manifest.json`
 records the scoped original Git blobs and hashes.
+
+## pritamux/ui-perspective-shots
+
+The byte-preserved scoped snapshot under `skill/vendor/ui-perspective-shots/upstream/` is from
+https://github.com/pritamux/ui-perspective-shots at reviewed commit
+`907a4b54cdb197972c0149c8451cc16f246dba58` (reviewed 2026-12-06). It retains
+`skills/ui-perspective-shots/**`, `examples/demo-project/**`, `examples/demo-app/**`, the root
+`LICENSE` and `README.md` (16 files); `media/` is excluded. Its kit runs in a separate shots
+project and installs `playwright-core` there; this package installs nothing.
+
+MIT, Copyright (c) 2026 Pritam Paul. The complete original license is
+`skill/vendor/ui-perspective-shots/upstream/LICENSE`.
 
 The motion vocabulary (`skill/references/motion-vocabulary.json`, its generated
 `motion-vocabulary/*` records in `skill/references/component-source-catalog.json`, the quoted answer
@@ -781,7 +832,7 @@ records are project-owned.
 
 The byte-preserved scoped snapshot under `skill/vendor/make-interfaces-feel-better/upstream/` is
 from https://github.com/jakubkrehel/make-interfaces-feel-better at reviewed commit
-`35545ea1512ad59fa463e6b1f95ca9c052981fe6` (reviewed 2026-10-13).
+`10f53d8368fdb7c28c3116ce33dc337d29a3e034` (reviewed 2026-12-13).
 Only `skills/make-interfaces-feel-better/**` (the skill, its five topic guides and agent metadata),
 the root `README.md` and the root `LICENSE` are retained (9 files); repository-root `AGENTS.md`
 and `CLAUDE.md` are excluded.
@@ -789,21 +840,23 @@ and `CLAUDE.md` are excluded.
 MIT, Copyright (c) 2026 Jakub Krehel. The complete original license is
 `skill/vendor/make-interfaces-feel-better/upstream/LICENSE`.
 
-## ibelick/ui-skills (fixing-accessibility)
+## ibelick/skills
 
-The byte-preserved scoped snapshot under `skill/vendor/fixing-accessibility/upstream/` is from
-https://github.com/ibelick/ui-skills at reviewed commit
-`73fb128d046d1f0d74c2909cd26eb616e3415567` (reviewed 2026-11-04).
-Only `skills/fixing-accessibility/**` and the root `LICENSE` are retained (2 files); the website,
-CLI, sibling skills and repository-root agent files are excluded.
+The byte-preserved scoped snapshot under `skill/vendor/ibelick-skills/upstream/` is from
+https://github.com/ibelick/skills at reviewed commit
+`9cbc21ecaadc099e4ba6478b051b615cbe9d066a` (reviewed 2026-12-13).
+Every file under `skills/` (each skill folder with its scripts, canvas files and agent metadata)
+and the root `LICENSE` are retained; `skill/vendor/ibelick-skills/manifest.json` lists them. The
+root README, cover image, plugin manifests and `opencode.json` are excluded. The pipeline runs
+none of the files; the manifest's `boundary.agentMayRun` names the one script an agent may run.
 
 MIT, Copyright (c) 2026 Julien Thibeaut. The complete original license is
-`skill/vendor/fixing-accessibility/upstream/LICENSE`.
+`skill/vendor/ibelick-skills/upstream/LICENSE`.
 
 ## shadcn-ui/ui (shadcn skill)
 
 The byte-preserved scoped snapshot under `skill/vendor/shadcn/upstream/` is from
-https://github.com/shadcn-ui/ui at reviewed commit `4aaea19d9cff3e0908e12a8c1d504b8c5ec34610`
+https://github.com/shadcn-ui/ui at reviewed commit `c666d3cf934de461faf5ebfb24717cf06ab3bbd5`
 (reviewed 2026-10-13). Only `skills/shadcn/**` (the skill, its guides, rules, showcase assets,
 evals, coverage script and agent metadata) and the root `LICENSE.md` are retained (22 files); the
 application, registry and package sources of the monorepo are excluded.
@@ -816,7 +869,7 @@ or the bundled coverage script, and does not install shadcn/ui into a project.
 
 The byte-preserved scoped snapshot under `skill/vendor/playwright-cli/upstream/` is from
 https://github.com/microsoft/playwright-cli at reviewed commit
-`db2a0fad3a768319a16e3a2bb8078cf62e690b07` (reviewed 2026-11-04).
+`9d4d8e9a9070b2cb3438e64477b2f2674f52bce0` (reviewed 2026-12-13).
 Only `skills/playwright-cli/**` (the skill and its ten reference guides), the root `README.md` and
 the root `LICENSE` are retained (13 files); the CLI source, tests, CI and repository-root agent
 files are excluded.
@@ -829,7 +882,7 @@ files are redistributed unmodified; the package does not install or run playwrig
 
 ## gholtzap/lintapple (adapted)
 
-The measured page audit in `skill/scripts/interaction-audit.cjs` adapts lintapple's in-page
+The measured page audit in `skill/scripts/interaction/audit-page.cjs` adapts lintapple's in-page
 visibility, geometry and page-design rule logic (`src/visibility.js` and the page-design rules of
 `src/audit.js`), rewritten as CommonJS with project thresholds, selector declarations and a 24 px
 target floor:
@@ -878,7 +931,7 @@ This package bundles none of its files. `skill/references/react-doctor.md` is a 
 reference-only record of a pinned revision; an optional run of the public CLI is a user-approved
 action in the user's own project.
 
-## vercel-labs/web-interface-guidelines and ibelick/ui-skills rule lists (quoted for comparison, not distributed)
+## vercel-labs/web-interface-guidelines and ibelick/skills rule lists (quoted for comparison, not distributed)
 
 `skill/references/ui-rule-coverage.json` and the test fixture
 `tests/fixtures/ui-rule-coverage/upstream-rules.json` quote the one-line rules of two upstream
@@ -891,8 +944,8 @@ words.
   `434b7f91364665f2f733b310ec54809bf8f37937` (reviewed 2026-11-11): `command.md` and four rules of
   `README.md`. MIT, Copyright (c) 2025 Vercel Labs. Record:
   `skill/references/web-interface-guidelines.md`.
-- https://github.com/ibelick/ui-skills at reviewed commit
-  `73fb128d046d1f0d74c2909cd26eb616e3415567` (reviewed 2026-11-11): `skills/baseline-ui/SKILL.md`,
+- https://github.com/ibelick/skills at reviewed commit
+  `9cbc21ecaadc099e4ba6478b051b615cbe9d066a` (reviewed 2026-12-13): `skills/baseline-ui/SKILL.md`,
   `skills/fixing-metadata/SKILL.md` and `skills/fixing-motion-performance/SKILL.md`. MIT,
   Copyright (c) 2026 Julien Thibeaut. Record: `skill/references/ibelick-ui-skills.md`.
 
@@ -924,8 +977,8 @@ SOFTWARE.
 
 The byte-preserved text and HTML under `skill/vendor/huashu-design/upstream/` are from
 https://github.com/alchaincyf/huashu-design at reviewed commit
-`9b01ee8751679724dd43d855a532944aaa2c2b59` (reviewed 2026-11-04), Git tree
-`90bc6a8d9ed7a419b4b8436b24d635ba3a53ce08`. 181 of the 389 tracked files ship in the package:
+`43dc901889c24750a5661fd8defdd98695c57155` (reviewed 2026-12-13), Git tree
+`300a270999ebaa17cad477bbe1043ad75c3f2a35`. 181 of the 389 tracked files ship in the package:
 the license, READMEs, the project `SKILL.md` (stored as `UPSTREAM-SKILL.md`), `references/`, the
 84 HTML style specimens, small text assets and `scripts/` as inert reference material. The other
 208 files (specimen images, music and sound effects, showcase and demo pages and images, package
@@ -1021,7 +1074,7 @@ is copied or distributed (`codeCopied: false`); the gap analysis and what landed
   presentation). `skills/motion-director` is Copyright (c) 2026 Jim Liu 宝玉, MIT (film frame
   review).
 - Source: https://github.com/nexu-io/open-design, reviewed commit
-  `5a0c47777975ddb91d09c1c16b423a3ef74bf572`, Apache License 2.0
+  `5898d2fe6b4fe3696dac5b813a52a2ddeabbff45`, Apache License 2.0
   (full text at apache.org). Mechanisms from `skills/pptx-html-fidelity-audit`
   (footer rail) and `skills/data-report` (explicit chart container height). Its `craft/` files adapt
   MIT `referodesign/refero_skill`; none of their text is used here.
@@ -1046,10 +1099,14 @@ media is copied or shipped.
   at `69ccbeaf0b821591a40936572c2f559d8f4cfb68` as a companion. It is not distributed with this
   package: its original collection is shared on free, no-resale terms, and its Lemo-Opuscar,
   mg-styles-15 and code-video series keep their own MIT licences.
-- `skill/scripts/interaction-stress.cjs` (the audit probe's long-content stress pass): the 2.5x text
+- `skill/scripts/interaction/stress.cjs` (the audit probe's long-content stress pass): the 2.5x text
   lengthening, the unbroken table-cell string, the huge number and truncation with no way back, from
   https://github.com/feimacode/open-design-agent-kit (`packages/core/src/export/screenChecks.ts`) at
-  `927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73`, MIT, Copyright (c) 2026 Iven Xu.
+  `3fa5290ba34baef2f137657ddc37fa4a045c7de7`, MIT, Copyright (c) 2026 Iven Xu.
+- `skill/scripts/interaction/layout-shift.cjs` (the audit probe's cold-load layout-shift pass): the
+  cold load with content arriving late, one `layout-shift` observer, the largest session window as the
+  score and a cause per shift, from https://github.com/emilkowalski/skills (`skills/fix-layout-shift`)
+  at `5feb474`, MIT, Copyright (c) 2026 Emil Kowalski. Read only; the code is this repository's.
 
 ## Template bank: measured references and named fonts (2026-11-04)
 
@@ -1147,6 +1204,7 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   (Halcyon Orbital Lines, the Orbitville Gazette, Meridian 88) were written for this pack. The grammar was
   measured privately on an owner-supplied mood board of mid-century Space-Age print (reference only, not
   redistributed; no picture, mark, logo or font from it is used).
+- Lettering faces (`skill/tools/template-bank/fonts/inter/inter-latin-800-normal.woff`, sha256 a2fdc5be8acd75fe8f3fd9de8179828d04fd884c155cd6b63fec23b33651ec88, and `fonts/oswald/oswald-latin-400-normal.woff`, sha256 5f3966ed3a8e59e0db0e44b18b1b143df55d6fabc9497764e1b5a8612a6a196d, shipped with the skill, each with its OFL.txt): Inter ExtraBold 800 (The Inter Project Authors, https://github.com/rsms/inter) and Oswald Regular 400 (The Oswald Project Authors, https://github.com/googlefonts/OswaldFont), SIL OFL 1.1, the Latin-subset static WOFF files of the Fontsource packages `@fontsource/inter` and `@fontsource/oswald` (files/inter-latin-800-normal.woff, files/oswald-latin-400-normal.woff, fetched from cdn.jsdelivr.net on 2026-12-08), set as outline paths by `faces.cjs`.
 - Kit fonts (`examples/atomic-age-kit/fonts/`, shipped with the example, not with the skill) and test fixtures
   (`tests/fixtures/atomic-age/fonts/`, not packaged): byte-identical WOFF subsets of League Gothic (The League
   Gothic Project Authors), Jost 500 and 700 (The Jost Project Authors), Courier Prime 400 and 700 (The Courier
@@ -1161,3 +1219,48 @@ roles were measured from a reference corpus; nothing from that corpus is bundled
   Government works, public domain; reproduced as halftones, duotones or a photocopy through `materials
   process`. Credited "Imagery: NASA. Not endorsed by NASA."; NASA insignia, logotype and seal are not used.
 
+## nutlope/hallmark and blender2dkits OneShot cut-in methods (distilled, not distributed)
+
+Change `distill-hallmark-and-cutin-methods` restates design mechanisms from two public repositories in
+this repository's own words and structure. No prompt text, code, theme, photo list or other asset is
+copied or distributed (`codeCopied: false`); what landed where is in
+`openspec/changes/distill-hallmark-and-cutin-methods/design.md`.
+
+- Source: https://github.com/nutlope/hallmark, reviewed commit
+  `04977e15f3dfd6ee4b74c887dac3eb52665d6c92`, MIT, Copyright (c) 2026 Hallmark contributors. Record:
+  `skill/references/hallmark.md` (every Floor item mapped; invented proof and redesign wiring became
+  rubric rules; hero first, material inventory, job placement and mirror test joined existing guides).
+- Source: https://github.com/2233admin/blender-2d-kits-beta (`blender2dkits/workflows/oneshot_cutin`
+  and `oneshot-studio/skills/oneshot-cutin/references`), reviewed commit
+  `6faf9e93afd9b361fb96353de7bb897e2844d718`, GPL-3.0-or-later. Only ideas are used (the
+  covered-relationship test, preview-to-build comparison, the 320 px read, layered-motion failure
+  shapes); none of its text or code is in this repository.
+
+Neither upstream sponsors or has reviewed this project.
+
+## blender-2d-kits-beta effect catalog (imported data)
+
+Change `effect-catalog-runtime-matrix` imports the effect list and the After Effects / Fusion / DaVinci
+Resolve translation table of blender2dkits as data: `skill/references/effect-catalog.json`, generated by
+`scripts/import-blender2dkits.cjs` from `blender2dkits/docs/API.md` and `blender2dkits/docs/translate.md`.
+
+- Source: https://github.com/2233admin/blender-2d-kits-beta, commit
+  `7a8ed928941167715eb587adea4f5b1e9e55f668`, published under GPL-3.0-or-later.
+- The repository owner (2233admin) agreed on 2026-12-11 that the imported rows and the adapted contract in
+  `skill/references/layer-scene-contract.md` are used here under this repository's MIT licence.
+- Change `blender2dkits-editorial-kits` adds `skill/references/editorial-motion.json` (the editorial-motion pack's
+  method library, film study and schema, copied by the same importer with a scene-contract slot added per
+  primitive), `skill/references/visual-kits.json` and `skill/references/visual-library.md` (the five kits and the
+  recreation workflow restated), under the same MIT agreement.
+- No Python, node group or other code of the toolkit is bundled or run.
+
+## Rive scene test fixtures and runtime (2026-12-17)
+
+- Test fixtures only (`tests/fixtures/rive/`, not packaged): `switch_event_example.riv` and
+  `rating_animation.riv`, unchanged from `rive-app/rive-wasm` commit
+  `7bf36b7f39c865037487ea53dba7ffe75c48e2ec` (`js/examples/_frameworks/parcel_example_canvas/`),
+  MIT, Copyright (c) 2020-2021 Rive; the licence is beside them and each file's URL and SHA-256
+  are in `tests/fixtures/rive/provenance.csv`.
+- `@rive-app/canvas-advanced` (MIT, Rive) is a devDependency of the maintenance workspace for
+  `tests/rive-scene.test.cjs`; `skill/tools/rive-scene/capture-rive.cjs` loads it from the caller's
+  project and bundles none of it.

@@ -5,7 +5,7 @@ const { fail, isObject, sortValue } = require("./contract-utils.cjs");
 
 const ROUTE_SCHEMA = "design-pipeline.component-route.v1";
 const ROUTE_MODES = new Set(["project-owned", "platform", "package", "registry-copy", "reference-adaptation"]);
-const KNOWN_PLATFORMS = new Set(["web", "react-native", "expo"]);
+const KNOWN_PLATFORMS = new Set(["web", "react-native", "expo", "nsh"]);
 
 function routeFail(message) {
   fail("component route", message);
@@ -164,10 +164,10 @@ function summarizeEntry(entry, capability) {
 function routeComponents(options = {}) {
   if (!isObject(options)) routeFail("options must be an object");
   if (typeof options.brief !== "string" || !options.brief.trim()) routeFail("brief must be a non-empty string");
-  const platform = normalizePlatform(options.platform);
+  const platform = normalizePlatform(options.platform ?? (/\b(?:nsh|native shell)\b/i.test(options.brief) ? "nsh" : "web"));
   const capabilities = Array.isArray(options.capabilities) && options.capabilities.length
     ? strings(options.capabilities, "capabilities")
-    : decomposeCapabilities(options.brief, { allowPartialWords: false });
+    : decomposeCapabilities(options.brief, { allowPartialWords: false, platform });
   const entries = routeEntries(options.catalog, platform);
   const routes = [];
   const unavailable = [];

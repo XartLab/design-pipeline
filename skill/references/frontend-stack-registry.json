@@ -3,6 +3,7 @@
   "version": "1",
   "reviewedAt": "2026-08-14",
   "styling": [
+    { "id": "nsh-theme", "aliases": [], "label": "NSH Theme Tokens" },
     { "id": "tailwindcss", "aliases": ["tailwind"], "label": "Tailwind CSS" },
     { "id": "scss", "aliases": ["sass"], "label": "SCSS" },
     { "id": "less", "aliases": [], "label": "Less" },
@@ -10,6 +11,7 @@
     { "id": "none", "aliases": [], "label": "None" }
   ],
   "uiLibraries": [
+    { "id": "nsh-base", "aliases": ["nsh/base"], "label": "Native Shell app UI over nsh/base", "frameworks": ["nsh"], "license": "project", "sourceId": "project-components", "source": "project-owned" },
     { "id": "shadcn-ui", "aliases": ["shadcn", "shadcn/ui"], "label": "shadcn/ui", "frameworks": ["react"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "shadcn-ui/ui", "source": "https://github.com/shadcn-ui/ui" },
     { "id": "shadcn-svelte", "aliases": ["shadcn/svelte"], "label": "shadcn-svelte", "frameworks": ["svelte"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "huntabyte/shadcn-svelte", "source": "https://github.com/huntabyte/shadcn-svelte" },
     { "id": "daisyui", "aliases": ["daisyUI"], "label": "daisyUI", "frameworks": ["agnostic"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "saadeghi/daisyui", "source": "https://github.com/saadeghi/daisyui" },
@@ -23,13 +25,15 @@
     { "id": "ant-design", "aliases": ["antd"], "label": "Ant Design", "frameworks": ["react"], "externalStyleEngine": "css-in-js", "license": "MIT", "sourceId": "ant-design/ant-design", "source": "https://github.com/ant-design/ant-design" },
     { "id": "base-ui", "aliases": ["baseui"], "label": "Base UI", "frameworks": ["react"], "license": "MIT", "sourceId": "mui/base-ui", "source": "https://github.com/mui/base-ui" },
     { "id": "ark-ui", "aliases": ["arkui"], "label": "Ark UI", "frameworks": ["react", "solid", "vue", "svelte"], "license": "MIT", "sourceId": "chakra-ui/ark", "source": "https://github.com/chakra-ui/ark" },
+    { "id": "primereact", "aliases": ["prime-react", "primefaces"], "label": "PrimeReact", "frameworks": ["react"], "license": "MIT", "sourceId": "primefaces/primereact", "source": "https://github.com/primefaces/primereact" },
+    { "id": "flowbite", "aliases": [], "label": "Flowbite", "frameworks": ["agnostic"], "requiredStyling": ["tailwindcss"], "license": "MIT", "sourceId": "themesberg/flowbite", "source": "https://github.com/themesberg/flowbite" },
     { "id": "react-aria", "aliases": ["reactaria"], "label": "React Aria", "frameworks": ["react"], "license": "Apache-2.0", "sourceId": "adobe/react-spectrum", "source": "https://github.com/adobe/react-spectrum" },
     { "id": "none", "aliases": [], "label": "None", "frameworks": ["agnostic"], "license": "project", "sourceId": "project-components", "source": "project-owned" }
   ],
   "shadcn": {
     "sourceId": "shadcn-ui/ui",
     "source": "https://github.com/shadcn-ui/ui",
-    "revision": "4aaea19d9cff3e0908e12a8c1d504b8c5ec34610",
+    "revision": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
     "bases": ["radix", "base", "aria"],
     "styles": ["nova", "vega", "maia", "lyra", "mira", "luma", "sera", "rhea"],
     "baseColors": ["neutral", "stone", "zinc", "gray", "mauve", "olive", "mist", "taupe"],
@@ -82,8 +86,8 @@
     { "id": "design-pipeline/website-cloning", "capabilities": ["website-cloning"], "activation": "keyword", "keywords": ["clone", "cloning", "rebuild", "replicate", "复刻", "克隆", "仿站", "1:1"], "mode": "project-owned", "status": "ready", "source": "bundled" },
     { "id": "hi5jeff/deepclonewebsite", "capabilities": ["website-cloning", "reverse-engineering"], "activation": "keyword", "keywords": ["clone", "cloning", "rebuild", "reverse engineer", "复刻", "克隆", "逆向"], "mode": "governed-candidate", "status": "review", "sourceId": "hi5jeff/deepclonewebsite", "source": "https://github.com/hi5jeff/deepclonewebsite", "revision": "ab180fbe14a0f86c478bf033b375b1d40fabe6b1", "license": "MIT", "requirements": ["Node.js 20+", "Chrome or Edge", "interactive login", "OpenAI-compatible API credential"], "fallback": "design-pipeline/website-cloning" },
     { "id": "design-pipeline/feedback-loop", "capabilities": ["friction-logging"], "activation": "always", "mode": "project-owned", "status": "ready", "source": "bundled" },
-    { "id": "wevm/frog", "capabilities": ["friction-logging", "github-issue-sync"], "activation": "capability", "mode": "governed-candidate", "status": "review", "sourceId": "wevm/frog", "source": "https://github.com/wevm/frog", "revision": "cbe18b192b59a8770466ee9f193b17294778c8a9", "license": "MIT", "requirements": ["Node.js 22+", "explicit GitHub repository and workflow permission"], "fallback": "design-pipeline/feedback-loop" },
-    { "id": "MengTo/skills", "capabilities": ["design-workflow", "interaction-extraction", "visual-style", "verification"], "activation": "always", "mode": "bundled-index", "status": "ready", "sourceId": "mengto/skills", "source": "https://github.com/MengTo/skills", "revision": "1de14e21b2ba8937c0f7f6ddca581cf7cd9d94af", "license": "MIT", "catalog": "mengto-skills-catalog.json" },
+    { "id": "wevm/frog", "capabilities": ["friction-logging", "github-issue-sync"], "activation": "capability", "mode": "governed-candidate", "status": "review", "sourceId": "wevm/frog", "source": "https://github.com/wevm/frog", "revision": "ec05812cf8b7090dcfd2827c630bf85aea44d734", "license": "MIT", "requirements": ["Node.js 22+", "explicit GitHub repository and workflow permission"], "fallback": "design-pipeline/feedback-loop" },
+    { "id": "MengTo/skills", "capabilities": ["design-workflow", "interaction-extraction", "visual-style", "verification"], "activation": "always", "mode": "bundled-index", "status": "ready", "sourceId": "mengto/skills", "source": "https://github.com/MengTo/skills", "revision": "f83641b8d988b3fb63e20365fd3d47d9cb29dbb7", "license": "MIT", "catalog": "mengto-skills-catalog.json" },
     {
       "id": "SmoothUI/components",
       "capabilities": ["animated-ui", "component-source", "motion-design"],
@@ -131,7 +135,7 @@
       "repository": "https://github.com/imskyleen/animate-ui",
       "reviewedAt": "2026-11-12",
       "license": "MIT + Commons Clause",
-      "licenseUrl": "https://github.com/imskyleen/animate-ui/blob/22a9236ae107328f8564edb7e3299375da3247af/LICENSE.md",
+      "licenseUrl": "https://github.com/imskyleen/animate-ui/blob/6659948381592860f8ae780e4cc009b0df6424f2/LICENSE.md",
       "interfaces": ["npm-package", "component-catalog", "shadcn-registry", "cli-codemod"],
       "requirements": ["Select a named primitive or registry item and verify React 19 or Vue 3.5, Motion and the base library the component already uses", "Respect the Commons Clause; do not redistribute the components themselves"],
       "constraints": ["Do not auto-install packages or run the upstream CLI during routing", "Run the upstream CLI with --dry-run first and apply it only on the approved route"],

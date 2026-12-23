@@ -93,6 +93,12 @@ The `next --deliverable ui|web` workflow SHALL bind the same receipt at the proj
 - **WHEN** the bound receipt's bytes changed after the direction or component stage was recorded
 - **THEN** the stage SHALL reopen and `next` SHALL return the decision action again
 
+#### Scenario: the decision is replaced after a stage finished
+
+- **WHEN** `next --design-system-decision` binds a receipt whose bytes differ from the one bound before
+- **THEN** the first stage that rests on the decision and every stage after it SHALL NOT count as finished until it is recorded again
+- **AND** binding the same bytes again SHALL reopen nothing
+
 #### Scenario: a film run
 
 - **WHEN** `next` runs a film project

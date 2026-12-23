@@ -7,9 +7,9 @@ const { loadMengToCatalog } = require("./mengto-skills-core.cjs");
 const REGISTRY_SCHEMA = "design-pipeline.frontend-stack-registry.v1";
 const REQUEST_SCHEMA = "design-pipeline.frontend-stack-request.v1";
 const DECISION_SCHEMA = "design-pipeline.frontend-stack-decision.v1";
-const FRAMEWORKS = new Set(["react", "svelte", "vue", "solid", "reflex", "agnostic"]);
-const REQUIRED_STYLING = ["less", "none", "postcss-only", "scss", "tailwindcss"];
-const REQUIRED_UI = ["ant-design", "ark-ui", "base-ui", "chakra-ui", "daisyui", "headless-ui", "heroui", "mantine", "mui", "none", "park-ui", "radix-ui", "react-aria", "shadcn-svelte", "shadcn-ui"];
+const FRAMEWORKS = new Set(["react", "svelte", "vue", "solid", "reflex", "nsh", "agnostic"]);
+const REQUIRED_STYLING = ["less", "none", "nsh-theme", "postcss-only", "scss", "tailwindcss"];
+const REQUIRED_UI = ["ant-design", "ark-ui", "base-ui", "chakra-ui", "daisyui", "flowbite", "headless-ui", "heroui", "mantine", "mui", "none", "nsh-base", "park-ui", "primereact", "radix-ui", "react-aria", "shadcn-svelte", "shadcn-ui"];
 const REQUIRED_TOOLS = ["MengTo/skills", "hi5jeff/deepclonewebsite", "koboyo/icons", "wevm/frog"];
 const HAND_DRAWN_ICON_TERMS = ["koboyo", "hand-drawn icon", "hand drawn icon", "sketch icon", "sketched icon", "手绘图标", "手绘 icon", "涂鸦图标"];
 
@@ -150,11 +150,18 @@ function resolveFrontendStack(request, registry, skillCatalog) {
   const wanted = request.requested || {};
   const existing = request.existing || {};
   if (!isObject(wanted) || !isObject(existing)) invalid("requested and existing must be objects");
-  const styling = select(registry.styling, wanted.styling ?? existing.styling ?? "none", "styling option");
-  const ui = select(registry.uiLibraries, wanted.uiLibrary ?? wanted.ui ?? existing.uiLibrary ?? existing.ui ?? "none", "UI library");
+  const styling = select(registry.styling, wanted.styling ?? existing.styling ?? (framework === "nsh" ? "nsh-theme" : "none"), "styling option");
+  const ui = select(registry.uiLibraries, wanted.uiLibrary ?? wanted.ui ?? existing.uiLibrary ?? existing.ui ?? (framework === "nsh" ? "nsh-base" : "none"), "UI library");
   const blockers = [];
   const reviews = [];
-  if (!ui.frameworks.includes("agnostic") && framework !== "agnostic" && !ui.frameworks.includes(framework)) blockers.push(`${ui.id} does not support ${framework}`);
+  if (framework === "nsh") {
+    if (!["none", "nsh-theme"].includes(styling.id)) blockers.push("Use NSH Theme Tokens and runtime styles instead of a browser CSS build.");
+    if (ui.id !== "none" && ui.frameworks.includes("agnostic")) blockers.push("Choose project controls backed by nsh/base.");
+    reviews.push("Follow references/native-shell.md and run nsh check and nsh test in the app.");
+  } else if (styling.id === "nsh-theme" || ui.id === "nsh-base") {
+    blockers.push("Native Shell controls and tokens require framework nsh.");
+  }
+  if (ui.id !== "nsh-base" && !ui.frameworks.includes("agnostic") && framework !== "agnostic" && !ui.frameworks.includes(framework)) blockers.push(`${ui.id} does not support ${framework}`);
   if (ui.requiredStyling && !ui.requiredStyling.includes(styling.id)) blockers.push(`${ui.id} requires ${ui.requiredStyling.join(" or ")}`);
   if (ui.externalStyleEngine) reviews.push(`${ui.id} also owns styling through ${ui.externalStyleEngine}`);
   let shadcnPreset = null;
@@ -163,6 +170,11 @@ function resolveFrontendStack(request, registry, skillCatalog) {
   validateSkillCatalog(skillCatalog);
   const capabilities = requestedCapabilities(request, styling);
   const toolRouting = routeTools(request, registry, capabilities, skillCatalog);
+  if (framework === "nsh") {
+    toolRouting.routes = toolRouting.routes.filter(tool => ["design-pipeline/core", "design-pipeline/feedback-loop"].includes(tool.id));
+    toolRouting.primaryRoute = toolRouting.routes.find(tool => tool.id === "design-pipeline/core") || null;
+    toolRouting.recommendedSkills = [];
+  }
   const routeReviews = toolRouting.routes
     .filter((route) => route.status !== "ready")
     .map((route) => `${route.id} is ${route.status}`);

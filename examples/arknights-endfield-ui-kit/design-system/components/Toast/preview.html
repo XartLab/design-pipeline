@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=300 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Toast</title>
+<style>
+  .bz-demo { padding: var(--space-6); border-bottom: 1px solid var(--rule); }
+  .bz-demo__label { margin: 0 0 var(--space-4); color: var(--ink-dim); }
+  .bz-demo__row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+</style></head>
+<body class="bz-page">
+<section class="bz-demo"><p class="bz-demo__label code">alert, caution and info</p>
+<div style="width: 400px; max-width: 100%"><ul class="bz-toasts bz-toasts--static"><li class="bz-toast bz-toast--alert" role="alert"><span class="bz-lamp bz-lamp--alert" aria-hidden="true"></span><div><p class="bz-toast__title body-strong">H-03 越限</p><p class="bz-toast__text body">牵引电机温度 118 °C，已降速至 40 %</p><time class="code">14:26:58</time></div><button class="bz-iconbtn" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li><li class="bz-toast bz-toast--caution" role="status"><span class="bz-lamp bz-lamp--caution" aria-hidden="true"></span><div><p class="bz-toast__title body-strong">遥测链路 B 延迟</p><p class="bz-toast__text body">1.8 s，接近阈值 2 s</p><time class="code">14:26:40</time></div><button class="bz-iconbtn" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li><li class="bz-toast bz-toast--info" role="status"><span class="bz-lamp bz-lamp--run" aria-hidden="true"></span><div><p class="bz-toast__title body-strong">H-01 卸载完成</p><p class="bz-toast__text body">412 t 入三号料仓</p><time class="code">14:21:40</time></div><button class="bz-iconbtn" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li></ul></div>
+</section>
+</body>
+</html>

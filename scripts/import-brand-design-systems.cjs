@@ -27,16 +27,16 @@ const KIT_LOCAL = "packages/content/local";
 const reviewed = {
   "open-design": {
     repository: "https://github.com/nexu-io/open-design",
-    revision: "5a0c47777975ddb91d09c1c16b423a3ef74bf572",
-    gitTree: "0fc60c4ad669d1f14c4ea12ec59acf96bdbeecdf",
+    revision: "5898d2fe6b4fe3696dac5b813a52a2ddeabbff45",
+    gitTree: "becdc95948554bfc53c993987094c2ed242563dd",
     license: "Apache-2.0",
     licenseStart: "                                 Apache License\n                           Version 2.0, January 2004",
     systems: 152,
   },
   "open-design-agent-kit": {
     repository: "https://github.com/feimacode/open-design-agent-kit",
-    revision: "927d4b6e6a29d8bfebdccadb4bb4a1b2a6438e73",
-    gitTree: "1b7ae070ec44786afdb17e6c0898fe57fd2cbfa2",
+    revision: "3fa5290ba34baef2f137657ddc37fa4a045c7de7",
+    gitTree: "2e6c590ccbc17137fce666bc9b76f9203354a4ff",
     license: "MIT",
     copyright: "Copyright (c) 2026 Iven Xu",
     systems: 46,
