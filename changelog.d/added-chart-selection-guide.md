@@ -1,0 +1,1 @@
+- Chart selection guide: `xy-charting.md` now covers choosing a single chart from the shape of the data, honest encoding, how many charts to draw, when to add interaction and what colour means, for every chart runtime. Ideas from `lieflat-charts` (PolyForm Noncommercial) are restated under a pinned, ideas-only provenance record (#549).

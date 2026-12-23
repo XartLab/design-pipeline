@@ -90,6 +90,69 @@ Contract above and the owner's review; nothing here is a gate.
    "28 days to 3 Nov"). Sequential stages of one process become a funnel or a ratio rather than
    loose tiles.
 
+### Choosing One Chart
+
+Start from the shape of the data and the question, not from a chart name. Where the table offers
+more than one family, compare them on three points and record why the chosen one won: it encodes the
+real unit, its labels fit at the target width, and it can be read in the time the reader has. The
+project's `DESIGN.md` and accepted chart library decide the styling.
+
+| Data and question | Start with | Switch when |
+| --- | --- | --- |
+| Values across a few categories | Bars, sorted by value unless the order has meaning | Names are long: horizontal bars |
+| Values either side of zero or a target | Diverging bars from that line | |
+| Parts of one whole | One stacked bar, or a grid of countable units | Shares of several wholes: 100% stacked bars |
+| Survey options that may add up to more than 100% | One bar per option on a 0–100 scale | Never a pie or a stack: the options are not parts of one whole |
+| The same items at two moments | Dumbbell or paired bars | Few items and the direction matters: slope lines |
+| One measure over time | Line | Counts per period: bars |
+| Total and composition over time | Stacked area, with few series | Individual series must be compared: small multiples |
+| Spread of one measure | Histogram, or a dot per record when there are few | Several groups: box plots, or dot strips when samples are small |
+| Relation between two measures | Scatter | Marks overlap heavily: density or binning |
+| Two categories and a quantity | Heatmap matrix | Exact values matter: table with in-cell bars |
+| Drop-off through ordered stages | The Funnel form above | |
+| Contributions that add up to a change | Waterfall | |
+| Hierarchy | Tree when membership matters, treemap when size matters | Many tiny leaves: group them and name the group |
+| Flows between groups | Sankey | Readers trace single routes: an interactive path view |
+| Links between items | Node-link diagram | Dense links: adjacency matrix |
+| Values by region | Ranked bars | Location itself is the question: map, stating what the shade means |
+
+A region column alone does not call for a map, and a handful of numbers may need a sentence or a
+table instead of a chart.
+
+**Encode honestly**
+
+- Bar length is the value, so bars start at zero and the axis is never broken; marking the break does
+  not remove the distortion ([Correll et al. 2020](https://arxiv.org/abs/1907.02035)). For an extreme
+  value, let it run long, or add a second, separately labelled chart of the rest. A line may use a
+  non-zero range when the axis shows it.
+- When area carries the value, scale the area: a circle's radius follows the square root of the value.
+- When a share is drawn as countable units, say what one unit stands for. If rounding leaves the
+  total off, say so; never add units to make it come out even.
+- Decorative marks must not look like data points.
+
+**One finding per chart**
+
+- The number of findings sets the number of charts, not the number of columns. When two charts say
+  the same thing, keep the clearer one.
+- On a page with several charts, one gives the overview and each other adds a comparison, a relation
+  or detail the overview lacks.
+
+**Interaction**
+
+- A mark that stands for no record or aggregate gets no hover or click.
+- When every value can be read without pointing, interaction is optional. When marks are too many to
+  label, or a path runs through several steps, provide a way to look up one item and keep it
+  selected, with the non-pointer path the Design Contract requires.
+- Give thin lines a hit area wider than the visible stroke.
+
+**Colour**
+
+- Name what colour encodes: ordered values take one hue from light to dark, unordered categories take
+  distinct hues, and a single accent marks the finding.
+- Past about six categories, stop separating them by hue: group the tail, label directly or use small
+  multiples.
+- The chart still reads without colour: position, length or a label carries the same information.
+
 ### Marks, labels and layout
 
 | Rule | Why |
@@ -162,4 +225,6 @@ of the claude.ai Dashboard artifact type, as published in `JimLiu/baoyu-design`
 (`skills/claude-dashboard/artifact-type/reference/design-defaults.md`, Anthropic material, no licence
 granted), and the chart-container rule of `nexu-io/open-design` `skills/data-report` (Apache-2.0).
 Mechanisms only, in this repository's words; see
-`openspec/changes/distill-claude-design-methods/design.md`. `codeCopied: false`.
+`openspec/changes/distill-claude-design-methods/design.md`. Choosing One Chart draws on ideas recorded
+in `reference-skill-lieflat-charts.md` (PolyForm Noncommercial, ideas only); see
+`openspec/changes/add-chart-selection-guide/proposal.md`. `codeCopied: false`.
