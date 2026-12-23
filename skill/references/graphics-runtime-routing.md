@@ -44,7 +44,7 @@ satisfies the contract.
 
 Whatever the `vector-data` runtime, a dashboard or chart page follows the composition rules in
 `xy-charting.md#dashboard-and-chart-composition` (one decision, headline figures, a shape for the
-job, measured layout, states that keep their place).
+job, a chart chosen from the shape of the data, measured layout, states that keep their place).
 
 ## Families
 

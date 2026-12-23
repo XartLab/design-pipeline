@@ -827,6 +827,17 @@
       "treeSha256": "c39154989f539bbc64c5df172e6316f7f23c02cc32053d1a04ade00474f0f5fc"
     },
     {
+      "id": "lieflat-charts-reference-skill",
+      "kind": "adapted-reference",
+      "repo": "https://github.com/larashero3-dotcom/lieflat-charts",
+      "revision": "4b4e75bde11cbef44263de769f3705db54bbb277",
+      "reviewedAt": "2026-12-23",
+      "documents": [
+        "skill/references/reference-skill-lieflat-charts.md"
+      ],
+      "committedAt": "2026-11-12T16:17:35+08:00"
+    },
+    {
       "id": "lxgw-wenkai",
       "kind": "catalog-reference",
       "repo": "https://github.com/lxgw/LxgwWenKai",

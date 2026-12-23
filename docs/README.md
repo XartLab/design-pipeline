@@ -4,6 +4,7 @@
 - [从 Emil 的公开示例到一次前端修改](research/emil-skills-parity.md)区分公开原件、按题名推导的前端功能和项目实测，附盘口案例。
 - [ignoredone's space 材料索引](research/ignoredone-index.md)：2026-11 对该站的调研、官方图测量研究、模板库与消融评测各在哪里，哪些没进仓库。
 - [设计信息源](research/design-feed-sources.md)：主人关注的十位设计师公开内容里能落成检查的规则、已有覆盖和候选名单。
+- [lieflat-charts 研究](research/lieflat-charts-study.md)：图表按数据形状选、诚实编码、图数与交互取舍，采纳和不采纳的逐项说明。
 - [前端 A/B 对比](https://xartlab.github.io/design-pipeline/#frontend/market) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [本地源码](skills/index.html)。直接点选报价、切换排序或让一次保存失败。每个例子都能复制指令。演示数据和请求都留在页面内。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。

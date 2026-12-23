@@ -320,6 +320,14 @@ const referenceSkills = {
     contentHash: "01531f94e10dc6a53270f450e7a8cfab9f4fd52baa9af52aad14685cc2ce727c",
     license: "PolyForm-Noncommercial-1.0.0",
   },
+  "skill/references/reference-skill-lieflat-charts.md": {
+    sourceId: "lieflat-charts-reference-skill",
+    url: "https://github.com/larashero3-dotcom/lieflat-charts/tree/4b4e75bde11cbef44263de769f3705db54bbb277",
+    revision: "4b4e75bde11cbef44263de769f3705db54bbb277",
+    contentHash: "5c41aa6fd48f3480e2f72926a54724c05f1e0616170ea9b37c599b589bfdedf2",
+    license: "PolyForm-Noncommercial-1.0.0",
+    sourceFiles: ["README.md", "SKILL.md", "LICENSE"],
+  },
 };
 
 test("non-commercial reference skills are pinned, ideas-only and fresh", () => {
@@ -331,7 +339,7 @@ test("non-commercial reference skills are pinned, ideas-only and fresh", () => {
     assert.equal(metadata.reviewedRevision, expected.revision);
     assert.equal(metadata.reviewedContentHash, expected.contentHash);
     assert.equal(metadata.contentHashScope, "ordered UTF-8 sourceFiles with path-and-newline separators");
-    assert.deepEqual(metadata.sourceFiles.split(", "), ["README.md", "LICENSE"]);
+    assert.deepEqual(metadata.sourceFiles.split(", "), expected.sourceFiles || ["README.md", "LICENSE"]);
     assert.equal(metadata.license, expected.license);
     assert.equal(metadata.codeCopied, "false");
     assert.match(metadata.useBoundary, /reference-only; ideas only/);
