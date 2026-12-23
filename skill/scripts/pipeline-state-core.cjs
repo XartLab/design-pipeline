@@ -617,7 +617,7 @@ function checkDesignSystemDecision(source, state, changeRoot, phase) {
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
     fail("pipeline state", `the design-system decision receipt ${source.path} is outside the change. Fix: keep the receipt inside the change root`, { code: "BLOCKED", findingCode: "DESIGN_SYSTEM_DECISION_OUTSIDE_CHANGE" });
   }
-  if (!fs.existsSync(file)) {
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
     fail("pipeline state", `the design-system decision receipt ${source.path} is missing. Fix: restore it or re-run the decision`, { code: "BLOCKED", findingCode: "DESIGN_SYSTEM_DECISION_MISSING" });
   }
   const digest = sha256(fs.readFileSync(file));
@@ -652,7 +652,7 @@ function resolveDesignSystemDecision(state, input, changeRoot, targetPhase) {
     return bound ? checkDesignSystemDecision(bound, state, changeRoot, targetPhase) : null;
   }
   if (!supplied && !bound) {
-    fail("pipeline state", `the ${GOVERNED_PHASES.includes(targetPhase) ? targetPhase : state.phase} phase needs a schema-valid design-system decision receipt. Fix: run \`design-system decide\` and pass the receipt with --design-system-decision`, { code: "BLOCKED", findingCode: "DESIGN_SYSTEM_DECISION_REQUIRED" });
+    fail("pipeline state", `the ${GOVERNED_PHASES.includes(targetPhase) ? targetPhase : state.phase} phase needs a schema-valid design-system decision receipt. Fix: run \`design-system decide\` with "changeId": "${state.changeId}" in the request, write the receipt inside the change, then bind it with \`change advance --change-root <change> --expected-sha256 <sha256 of state.json> --summary <text> --design-system-decision <file>\` (references/stages.md, Decision request files)`, { code: "BLOCKED", findingCode: "DESIGN_SYSTEM_DECISION_REQUIRED" });
   }
   return checkDesignSystemDecision(supplied || bound, state, changeRoot, GOVERNED_PHASES.includes(targetPhase) ? targetPhase : state.phase);
 }

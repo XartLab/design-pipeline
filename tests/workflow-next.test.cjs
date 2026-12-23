@@ -4402,3 +4402,40 @@ test("the documented from-scratch request files pass the gate through the CLI", 
   assert.equal(next.json.stage, "work");
   assert.equal(next.json.findingCode, undefined, "the stage's own work is next");
 });
+
+test("a refused or misplaced decision changes nothing, and a delivery needs one", t => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+  writeDecisionReceipt(root);
+  assert.throws(() => initWorkflowState(root, { deliverable: "film", tier: "quick", designSystem: "design-system-decision.json" }), /binds a ui or web project/);
+  assert.equal(readState(root), null);
+  initWorkflowState(root, { deliverable: "ui", tier: "quick" });
+  touch(root, "index.html", "<!doctype html><title>x</title>");
+  refuses(root, { stage: "deliver", answer: "index.html", file: ["index.html"] }, "BLOCKED");
+  touch(root, "bad.json", "{}");
+  assert.notEqual(runCli("next", "--root", root, "--project-root", root, "--tier", "standard", "--design-system-decision", "bad.json").status, 0);
+  assert.equal(readState(root).tier, "quick", "a refused receipt does not raise the tier");
+  bindStateDesignSystem(root, "design-system-decision.json");
+  fs.rmSync(path.join(root, "design-system-decision.json"));
+  fs.mkdirSync(path.join(root, "design-system-decision.json"));
+  assert.equal(nextAction(root).findingCode, "DESIGN_SYSTEM_DECISION_MISSING");
+});
+
+test("the documented native start binds its decision through the CLI", t => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+  const change = path.join(root, "nat"), at = ["--root", root, "--change-root", "nat"];
+  const guide = fs.readFileSync(path.join(__dirname, "../skill/references/stages.md"), "utf8").split("### Decision request files")[1];
+  const [stack, request] = [...guide.matchAll(/```json\r?\n(.+?)\r?\n```/g)].map(match => match[1]);
+  const ok = (...args) => { const result = runCli(...args); assert.equal(result.status, 0, result.text); return result; };
+  ok("change", "init", "--change-id", "nat", ...at, "--phase", "implementation", "--status", "implementing");
+  fs.writeFileSync(path.join(change, "stack-request.json"), stack);
+  const body = { ...JSON.parse(request), changeId: "nat", frontendStackDecisionPath: "nat/frontend-stack-decision.json" };
+  body.authorization.delegation.quote = "Build this page from scratch without a library";
+  fs.writeFileSync(path.join(change, "request.json"), JSON.stringify(body));
+  ok("design-system", "resolve-stack", "--root", root, "--artifact", "nat/stack-request.json", "--write", "--output", "nat/frontend-stack-decision.json");
+  ok("design-system", "decide", "--root", root, "--artifact", "nat/request.json", "--write", "--output", "nat/design-system-decision.json");
+  ok("change", "advance", ...at, "--expected-sha256", sha256(fs.readFileSync(path.join(change, "state.json"))), "--summary", "Bind the design-system decision", "--design-system-decision", "design-system-decision.json");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(change, "state.json"), "utf8")).extensions.designSystem.mode, "custom");
+  assert.notEqual(runCli("next", ...at).json.findingCode, "DESIGN_SYSTEM_DECISION_REQUIRED");
+});

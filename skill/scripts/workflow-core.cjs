@@ -180,7 +180,7 @@ function stateDesignSystem(root, state) {
   const file = path.resolve(root, where);
   const relative = path.relative(root, file);
   if (!where || !relative || relative.startsWith("..") || path.isAbsolute(relative)) return { status: "changed", binding, findingCode: "DESIGN_SYSTEM_DECISION_OUTSIDE_CHANGE", message: `the bound receipt ${where} is outside the project` };
-  if (!fs.existsSync(file)) return { status: "missing", binding, findingCode: "DESIGN_SYSTEM_DECISION_MISSING", message: `the bound receipt ${where} is missing` };
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return { status: "missing", binding, findingCode: "DESIGN_SYSTEM_DECISION_MISSING", message: `the bound receipt ${where} is missing` };
   const digest = sha256(fs.readFileSync(file));
   if (digest !== binding.sha256) return { status: "changed", binding, findingCode: "DESIGN_SYSTEM_DECISION_CHANGED", message: `the bound receipt ${where} changed after it was bound` };
   let receipt;
@@ -192,7 +192,8 @@ function stateDesignSystem(root, state) {
 }
 
 // A receipt to bind now: contained, valid, and recorded by its project-relative posix path.
-function newDesignSystemBinding(root, file) {
+function newDesignSystemBinding(root, file, deliverable) {
+  if (!["ui", "web"].includes(deliverable)) fail("workflow", `a design-system decision binds a ui or web project, not a ${deliverable} project. Fix: drop --design-system-decision`);
   const target = resolveInside(root, file, "design-system decision", { scope: "workflow", mustExist: true });
   const where = path.relative(root, target).split(path.sep).join("/");
   let receipt;
@@ -210,8 +211,7 @@ function newDesignSystemBinding(root, file) {
 function bindStateDesignSystem(root, file) {
   const state = readState(root);
   if (!state) fail("workflow", `no project state to bind. Fix: start the project with next --deliverable ui|web --tier quick|standard|full --design-system-decision ${DECISION_FILE}`, { code: "INPUT_MISSING" });
-  if (!["ui", "web"].includes(state.deliverable)) fail("workflow", `a design-system decision binds a ui or web project, not a ${state.deliverable} project. Fix: drop --design-system-decision`);
-  const previous = state.designSystem, binding = newDesignSystemBinding(root, file);
+  const previous = state.designSystem, binding = newDesignSystemBinding(root, file, state.deliverable);
   let replaced = previous?.replaced;
   if (previous && previous.sha256 !== binding.sha256) {
     const ids = stagesFor(state).map(stage => stage.id), first = ids.findIndex(id => DECISION_STAGES.has(id));
@@ -239,7 +239,7 @@ function initState(root, options = {}) {
   else if (options.deliverable === "film" && fs.existsSync(path.join(root, JOB_PLAN))) jobPlan = newJobPlan(root, JOB_PLAN);
   // A bound Stage 0 plan has already sized the work; otherwise start light.
   const tier = options.tier || (jobPlan ? "standard" : "quick");
-  const state = { schema: SCHEMA, deliverable: options.deliverable, tier, mode, director: options.director || null, assistedBy: options.assistedBy || null, ...(jobPlan ? { jobPlan } : {}), ...(options.designSystem !== undefined && options.designSystem !== null ? { designSystem: newDesignSystemBinding(root, options.designSystem) } : {}), decisions: {}, gates: {}, rules: [], createdAt: new Date().toISOString() };
+  const state = { schema: SCHEMA, deliverable: options.deliverable, tier, mode, director: options.director || null, assistedBy: options.assistedBy || null, ...(jobPlan ? { jobPlan } : {}), ...(options.designSystem !== undefined && options.designSystem !== null ? { designSystem: newDesignSystemBinding(root, options.designSystem, options.deliverable) } : {}), decisions: {}, gates: {}, rules: [], createdAt: new Date().toISOString() };
   state.delegation = roles.defaultDelegation(state, stagesFor(state).map(stage => stage.id));
   writeState(root, state);
   return state;
@@ -479,9 +479,9 @@ function decide(root, options = {}) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state. Fix: run next with --deliverable and --tier first", { code: "INPUT_MISSING" });
   stateJobPlan(root, state); // A stale Stage 0 binding records nothing.
-  // The direction and component records choose the substrate, so neither may be recorded while the
-  // project's design-system decision does not hold.
-  if (["ui", "web"].includes(state.deliverable) && ["concept", "components"].includes(options.stage)) {
+  // The direction and component records choose the substrate and the delivery rests on it, so none of
+  // them may be recorded while the project's design-system decision does not hold.
+  if (["ui", "web"].includes(state.deliverable) && ["concept", "components", "deliver"].includes(options.stage)) {
     const decision = stateDesignSystem(root, state);
     if (decision.status !== "ready") fail("workflow", `the ${options.stage} record needs a design-system decision: ${decision.message}. Fix: ${decisionFix(root, DECISION_FILE)}`, { code: "BLOCKED", findingCode: decision.findingCode });
   }
@@ -1157,11 +1157,13 @@ function decideVisualTask(changeRoot, options = {}) {
 
 // Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
 // the stages the larger tier adds come up in next as not done. Never moves down.
-function raiseTier(root, tier) {
+function raiseTier(root, tier, options = {}) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
   assertEnum(tier, TIERS, "tier", "workflow");
   const from = TIERS.indexOf(state.tier), to = TIERS.indexOf(tier);
+  // A receipt named beside --tier is checked before the raise is written, so a refused one changes nothing.
+  if (options.designSystem) newDesignSystemBinding(root, options.designSystem, state.deliverable);
   if (to === from) return state;
   if (to < from) fail("workflow", `the project is already ${state.tier}; a tier never moves down. Fix: keep ${state.tier}, or start over with next --deliverable ${state.deliverable} --tier ${tier} --replace`, { code: "OPTION_CONFLICT" });
   const before = stagesFor(state).map(stage => stage.id);

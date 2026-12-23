@@ -12,7 +12,7 @@ Report measured checks and judgment separately; a passing check is not visual ac
 
 Steps:
 
-1. Run `designer-pipeline next --project-root . --deliverable ui` (or web, film, edit). Without --tier it starts quick.
+1. Run `designer-pipeline next --project-root . --deliverable ui` (or web, film, edit). Without --tier it starts quick. A ui or web project first asks for a design-system decision; references/stages.md, Decision request files, has the short form for building from scratch.
 2. Follow each returned action. Use the project's existing tokens, components and helpers before writing new ones.
 3. Report the checks and ask the owner to accept the result; a passing check is not visual acceptance.
 

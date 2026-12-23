@@ -386,7 +386,7 @@ function validateDesignSystemDecision(receipt, options = {}) {
     if (!DELEGATION_SOURCES.includes(delegation.source)) return blockedDecision("DELEGATION_MISSING", "delegation.source must be workflow-state or owner-instruction");
     if (delegation.source === "owner-instruction") {
       if (typeof delegation.quote !== "string" || wordCount(delegation.quote) < DELEGATION_MIN_WORDS) {
-        return blockedDecision("DELEGATION_MISSING", `the owner's quoted instruction needs at least ${DELEGATION_MIN_WORDS} words`);
+        return blockedDecision("DELEGATION_MISSING", `the owner's quoted instruction needs at least ${DELEGATION_MIN_WORDS} words (a Chinese character counts as half a word)`);
       }
     } else if (!/^[a-f0-9]{64}$/.test(String(delegation.stateSha256 || ""))) {
       return blockedDecision("DELEGATION_MISSING", "the delegating workflow state needs its sha256");

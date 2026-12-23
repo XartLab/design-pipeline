@@ -110,7 +110,7 @@ Use the public CLI for the complete lifecycle:
   `next --project-root <project> --design-system-decision <file>` binds it (or pass it beside
   `--deliverable` when the project starts). Its `concepts`, `components`, `work` and `build` stages
   open only while the bound receipt is unchanged and consumable, so an edited or removed receipt
-  reopens a finished stage. `decide --stage concept|components` refuses while it does not hold.
+  reopens a finished stage. `decide --stage concept|components|deliver` refuses while it does not hold.
 
 For web components, first record the exact user decision: at `quick` immediately before build, at
 `standard` and `full` in the numbered decision round (with further rounds for dependent questions)

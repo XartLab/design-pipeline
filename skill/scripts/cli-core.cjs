@@ -3599,7 +3599,7 @@ const COMMANDS = {
       const project = contained(root, option(parsed, "--project-root", "."), "--project-root");
       if (option(parsed, "--deliverable")) workflow.initState(project, { deliverable: option(parsed, "--deliverable"), tier: option(parsed, "--tier"), mode: option(parsed, "--mode"), director: option(parsed, "--director"), assistedBy: option(parsed, "--assisted-by"), replace: option(parsed, "--replace") === true, jobPlan: option(parsed, "--job-plan") || undefined, designSystem: option(parsed, "--design-system-decision") || undefined });
       else if (option(parsed, "--job-plan")) workflow.bindStateJobPlan(project, option(parsed, "--job-plan"));
-      if (!option(parsed, "--deliverable") && option(parsed, "--tier")) workflow.raiseTier(project, option(parsed, "--tier"));
+      if (!option(parsed, "--deliverable") && option(parsed, "--tier")) workflow.raiseTier(project, option(parsed, "--tier"), { designSystem: option(parsed, "--design-system-decision") || undefined });
       if (!option(parsed, "--deliverable") && option(parsed, "--design-system-decision")) workflow.bindStateDesignSystem(project, option(parsed, "--design-system-decision"));
       const result = workflow.nextAction(project);
       return { result, exitCode: result.type === "blocked" ? 2 : 0 };
