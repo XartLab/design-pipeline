@@ -10,7 +10,8 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { decide, initState, nextAction, readState } = require("../skill/scripts/workflow-core.cjs");
+const { decide, nextAction, readState } = require("../skill/scripts/workflow-core.cjs");
+const { initProject: initState } = require("./helpers/decision-receipt.cjs");
 
 const PAGE = "<!doctype html><title>Desk</title><h1>Desk console</h1>\n";
 const REPLACEMENT = "<!doctype html><title>Desk</title><h1>A completely different page</h1>\n";

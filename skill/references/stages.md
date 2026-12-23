@@ -146,6 +146,18 @@ workflow (`next --deliverable film --job-plan`), which has no stack choices to m
   complete `capabilityInventory` embedded in the request, or reference their contained artifact
   paths with `frontendStackDecisionPath` and `capabilityInventoryPath`. A non-custom decision
   without either artifact is blocked; custom mode still requires the frontend-stack decision.
+- Write the decision receipt into the change as `design-system-decision.json` and bind it when the
+  change advances: `designer-pipeline change advance --change-root <change> --expected-sha256 <sha256 of
+  state.json> --summary <text> --design-system-decision design-system-decision.json`. A change cannot enter `directions`, `design-spec`, `motion-spec`,
+  `tasks` or `implementation` without a schema-valid receipt, and an edited or removed receipt
+  invalidates the advancement.
+- The owner-facing `next --deliverable ui|web` flow is gated the same way: bind the receipt with
+  `designer-pipeline next --project-root <project> --design-system-decision design-system-decision.json`
+  (or pass it beside `--deliverable` when the project starts). Its `concepts`, `components`, `work` and
+  `build` stages open only while the bound receipt is unchanged and consumable, so a missing, edited or
+  removed receipt reopens a stage that already finished. `decide --stage concept|components|deliver`
+  refuses the same way. Binding a receipt with other bytes reopens the stages recorded under the previous one.
+  The request files are in [Decision request files](#decision-request-files).
 - Inspect existing UI patterns before inventing new ones.
 - Check whether the project already has source-of-truth design docs or OpenSpec-style folders.
 - Confirm the graphics selection in `toolchain-plan.json` against
@@ -201,6 +213,33 @@ workflow (`next --deliverable film --job-plan`), which has no stack choices to m
 - Propose no visual direction at this stage unless the owner pinned one. A pin names the look in
   the owner's words; a product cited as a reference sets the craft bar and is recorded as such,
   not as the world (see `references/impeccable-contract.md`).
+
+### Decision request files
+
+An owner who chose to build from scratch needs two short files and no catalog search. First the stack,
+`stack-request.json` (`requested` with `styling` and `uiLibrary` ids is optional; both default to `none`):
+
+```json
+{"schema":"design-pipeline.frontend-stack-request.v1","framework":"agnostic","brief":"<the brief>"}
+```
+
+`designer-pipeline design-system resolve-stack --project-root <project> --artifact stack-request.json --write --output frontend-stack-decision.json`
+
+Then the decision, `request.json`. `quote` is what the owner said, at least six words (twelve Chinese
+characters); when they said less, use `{"source":"workflow-state","stateSha256":"<sha256 of .design-pipeline/state.json>"}`:
+
+```json
+{"mode":"custom","frontendStackDecisionPath":"frontend-stack-decision.json","authorization":{"by":"owner","scratch":true,"delegation":{"source":"owner-instruction","quote":"<the owner's words>"}}}
+```
+
+`designer-pipeline design-system decide --project-root <project> --artifact request.json --write --output design-system-decision.json`
+
+For a change (`change advance --design-system-decision`), add `"changeId":"<the change id>"` to
+`request.json`: a receipt that names no change, or another one, is refused there.
+
+Any other choice also names `capabilityInventoryPath` (written by `design-system decompose`) and says who
+chose: `"authorization":{"by":"agent","scratch":false,"delegation":null}`, or `"by":"owner"` with a delegation as above.
+`adopt` and `substitute` add `candidateId` and an admitted `adapterIntake`.
 
 ### Direction and Copy Rules
 
@@ -669,7 +708,11 @@ in `inputs`; rebuild missing assets in preceding tasks and consume their outputs
 `depends_on`. Use `goal` to state the observed start/end, method adaptation and known limits.
 
 If a native state does not yet exist, initialize it with the existing
-`change init --change-id <id> --change-root <change> --phase implementation --status implementing`.
+`change init --change-id <id> --change-root <change> --phase implementation --status implementing`, then
+write its design-system decision inside the change ([Decision request files](#decision-request-files),
+with `changeId`) and bind it with
+`change advance --change-root <change> --expected-sha256 <sha256 of state.json> --summary <text> --design-system-decision design-system-decision.json`. `next --change-root`
+and `decide` refuse until it is bound.
 All plan paths resolve inside that change root. Call `next` without a plan to obtain its decomposition
 template. The supported completion slice is local web interaction. Bind every check explicitly:
 `verification: [{kind: "interaction", probe: "interaction.json", target: "index.html", check:
@@ -812,7 +855,7 @@ const plan = {
 fs.writeFileSync("menu-plan.json", JSON.stringify(plan, null, 2) + "\n");
 ```
 
-Initialize the native change if needed, then run `next --change-root <change> --plan menu-plan.json`
+Initialize the native change and bind its design-system decision if needed, then run `next --change-root <change> --plan menu-plan.json`
 before the agent edits `index.html` and `implementation.md`. Keep the brief, guide and probe
 frozen. Follow the returned complete command; a menu that animates but retains the old readout
 must fail `choose`. Feed that actual finding back, repair the implementation and run the same

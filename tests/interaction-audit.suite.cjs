@@ -21,7 +21,8 @@ const { SCHEMA, auditResultFailure, evaluateProbeFile, validateProbeFile } = req
 const { captureInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
-const { decide, initState, nextAction, readState, recordGate } = require("../skill/scripts/workflow-core.cjs");
+const { decide, nextAction, readState, recordGate } = require("../skill/scripts/workflow-core.cjs");
+const { initProject: initState } = require("./helpers/decision-receipt.cjs");
 const { acceptSections, toBuild, toComponents } = require("./helpers/web-flow.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
