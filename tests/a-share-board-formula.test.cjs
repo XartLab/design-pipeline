@@ -10,7 +10,7 @@ test("moving averages, references and crosses only look backwards", () => {
   assert.deepEqual(run("MA(C,3)", [1, 2, 3, 4]).slice(2), [2, 3]);
   assert.ok(Number.isNaN(run("MA(C,3)", [1, 2, 3])[1]));
   assert.deepEqual(run("REF(C,1)", [5, 6, 7]).slice(1), [5, 6]);
-  assert.deepEqual(run("CROSS(C,2)", [1, 3, 4, 1, 3]), [0, 1, 0, 0, 1]);
+  assert.deepEqual(run("CROSS(C,2)", [1, 3, 4, 1, 3]).slice(1), [1, 0, 0, 1]);
   const src = "DIF:=EMA(C,3)-EMA(C,6);CROSS(DIF,EMA(DIF,2)) OR C>REF(HHV(H,3),1)";
   const c = [5, 4, 6, 7, 5, 8, 9, 3, 4, 10];
   assert.deepEqual(run(src, c).slice(0, 7), run(src, c.slice(0, 7)));
@@ -32,6 +32,11 @@ test("unknown history never counts as a match", () => {
   assert.deepEqual(matches("NOT(C>REF(C,1) AND C>1)", [9, 9, 10]), [0, 1, 0]);
   assert.deepEqual(matches("C>REF(C,1) OR C>8", [9, 9]), [1, 1]);
   assert.ok(Number.isNaN(run("HHV(REF(C,1),3)", [1, 2, 3, 4])[2]));
+  assert.deepEqual(matches("NOT EVERY(C>REF(C,1),2)", [1, 2, 3, 3]), [0, 0, 0, 1]);
+  assert.deepEqual(matches("NOT EXIST(C>REF(C,1),2)", [3, 3, 3, 4]), [0, 0, 1, 0]);
+  assert.deepEqual(matches("COUNT(C>REF(C,1),2)<1", [3, 3, 3, 4]), [0, 0, 1, 0]);
+  assert.deepEqual(matches("NOT CROSS(C,MA(C,2))", [3, 3, 3, 4]), [0, 0, 1, 0]);
+  assert.deepEqual(matches("EVERY(C>REF(C,1),2)", [3, 2, 1, 4]), [0, 0, 0, 0]);
 });
 
 test("mistakes are reported in words", () => {

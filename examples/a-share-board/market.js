@@ -4,6 +4,9 @@ const WS=1016,HS=640,WR=400,HR=718;mkc("stage",WS,HS);mkc("strip",1040,118);mkc(
 // ---- 每只股票补上各种看法要用的数（全部编的） ----
 const flat=stocks.flat(),fin=s=>chg(s,LAST),nameW={};stocks.forEach((a,t)=>a.forEach(s=>{s.t=t;s.sfx=s.n.slice(T[t][0].length);s.sn=({消费电子:"消电"}[T[t][0]]||T[t][0].slice(0,2))+s.sfx}));
 stocks.forEach((a,t)=>{a.forEach(s=>s.fl=(fin(s)*.16+gs()*.35)*Math.sqrt(s.v)/3);const d=(T[t][4]-a.reduce((x,s)=>x+s.fl,0))/a.length;a.forEach(s=>s.fl+=d)});
+// 昨天龙虎榜的净买额，和今天的涨跌、资金没有关系
+flat.forEach((s,i)=>{const v=Math.sin(i*91.7+s.t*37.3)*43758.5453;s.db=-1.2+(v-Math.floor(v))*4.8});
+const turn=(s,f)=>s.v*at0(S[2].t,f)/4386;
 flat.forEach(s=>{const e=s.e;s.au=clamp(e?(e.b>1?4+rnd()*5.6:rnd()*5.5-.4):s.f*.45+gs()*1.3,-6,9.8);s.hot=30+rnd()*34+(e?(e.b-1)*14:0);s.y=e&&!e.x&&e.b>1?e.b-1:0});
 {const free=flat.filter(s=>!s.e||s.e.x),pick=[3,3,2,2,1,1,1,1,1,1,1];pick.forEach((y,i)=>free[(i*7+3)%free.length].y=y);if(flat.filter(s=>s.y).length!==19)throw Error("昨天涨停 "+flat.filter(s=>s.y).length)}
 for(let m=0;m<N;m++){const a=flat.filter(s=>s.y);prev[m]=a.reduce((x,s)=>x+chg(s,m),0)/a.length}

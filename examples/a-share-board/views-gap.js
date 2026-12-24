@@ -9,7 +9,9 @@ flat.forEach((s) => {
   s.why = (s.k * 5 + s.t * 2) % 6;
   s.pe = 9 + rnd() * 80; s.holders = 2 + rnd() * 12; s.grow = -18 + rnd() * 70;
   s.book = Array.from({ length: 5 }, () => [200 + pick(4200), 200 + pick(4200)]);
-  s.desk = [["机构专用", 0.5 + rnd() * 2], ["游资乙", 0.2 + rnd() * 1.4], ["散户大本营", -0.2 - rnd()]];
+  const a = 0.2 + rnd() * 0.8, b = 0.1 + rnd() * 0.5, g = s.db < 0 ? -1 : 1, more = SEAT.filter((_, i) => i !== s.seat); rnd();
+  // 三家加起来正好是昨天的净买额
+  s.desk = s.seat === undefined ? [] : [[SEAT[s.seat].n, s.db + g * (a + b)], [more[s.k % 7].n, -g * a], [more[(s.k + 3) % 7].n, -g * b]];
 });
 function drawMore(c, s, x, y, f) {
   const v = chg(s, f), up = isUp(s, f), rx = x + 484, rw = 390, days = [...s.days, [s.days[39][1] * (1 + s.au / 100), s.days[39][1] * (1 + v / 100), 0, 0]];
@@ -24,7 +26,7 @@ function drawMore(c, s, x, y, f) {
   const col = (i) => x + 22 + i * 220, net = sum(s.desk, (d) => d[1]);
   list(c, v >= 0 ? `因为${WHY[s.why]}` : "今天没有利好", col(0), y + 462, P.ink, 13, 600); [`${T[s.t][0]}里今天有 ${thUp(s.t, f)} 只涨停`, `竞价${s.au >= 0 ? "高开" : "低开"} ${Math.abs(s.au).toFixed(1)}%`, `资金${flow(s, f) >= 0 ? "流进" : "流出"} ${Math.abs(flow(s, f)).toFixed(1)} 亿`].forEach((t, i) => list(c, t, col(0), y + 490 + i * 26, P.ink2, 12));
   list(c, s.pe > 60 ? "不便宜" : s.pe < 20 ? "算便宜" : "价格适中", col(1), y + 462, P.ink, 13, 600); [["市盈率", s.pe.toFixed(0) + " 倍"], ["市值", s.cap.toFixed(0) + " 亿"], ["利润比去年", signed(s.grow, 0)], ["股东户数", s.holders.toFixed(1) + " 万"]].forEach(([a, b], i) => { list(c, a, col(1), y + 490 + i * 26, P.ink2, 12); list(c, b, col(1) + 176, y + 490 + i * 26, P.ink, 12, 600, "right"); });
-  list(c, `昨天大席位净${net >= 0 ? "买" : "卖"} ${Math.abs(net).toFixed(1)} 亿`, col(2), y + 462, P.ink, 13, 600); s.desk.forEach(([a, b], i) => { list(c, a, col(2), y + 490 + i * 26, P.ink2, 12); list(c, yi(b), col(2) + 176, y + 490 + i * 26, b >= 0 ? P.up : P.dn, 12, 600, "right"); });
+  list(c, s.desk.length ? `昨天大席位净${net >= 0 ? "买" : "卖"} ${Math.abs(net).toFixed(1)} 亿` : "昨天没上龙虎榜", col(2), y + 462, P.ink, 13, 600); s.desk.forEach(([a, b], i) => { list(c, a, col(2), y + 490 + i * 26, P.ink2, 12); list(c, yi(b), col(2) + 176, y + 490 + i * 26, b >= 0 ? P.up : P.dn, 12, 600, "right"); });
   const mine = NEWS.flatMap((g) => g.a.filter((q) => q.m <= f && q.s.includes(T[s.t][0])).map((q) => [g.n, q])).slice(0, 2);
   list(c, mine.length ? "刚出的消息" : "开盘后还没有消息", col(3), y + 462, P.ink, 13, 600); mine.forEach(([g, q], i) => { head(c, at(q.m) + " " + g, col(3), y + 488 + i * 44); list(c, q.s, col(3), y + 506 + i * 44, P.ink, 12); });
 }
@@ -45,7 +47,7 @@ V.push(
 { n: "为什么涨", say(f) { this.lay(f); const d = [...this.d].sort((a, b) => b.list.length - a.list.length)[0]; return [d.list.length ? `涨停最多的理由是${d.n}，${d.list.length} 只` : "还没有涨停的", "一格一个理由；“跟着龙头涨”的最容易掉下来"]; },
   lay(f) { this.d = WHY.map((n, i) => ({ n, c: i === 5 ? P.am : P.up, list: flat.filter((s) => isUp(s, f) && s.why === i) })); return cells(this.d, 3, 300); }, draw(c) { cellHeads(c, this.d || []); } },
 { n: "亏大钱", lay: onlyTray, say: () => { const a = [...YEAR].sort((x, y) => x - y), r = Math.round((a.indexOf(YEAR[239]) / 240) * 100); return [`今天 ${YEAR[239]} 只追涨后大亏，一年里 ${100 - r}% 的日子比今天多`, "追进去当天亏 8% 以上的家数；柱子高的那些天追涨最容易亏"]; },
-  draw(c) { const p = grow("亏大钱"), mid = 20; YEAR.forEach((v, i) => { const h = v * 13 * clamp(p * 3 - i / 120, 0, 1), t = i === 239; c.fillStyle = rgb(t ? P.ink : v > mid ? P.dn : mixc(P.panel, P.dn, 0.45)); c.fillRect(i * 4.2, 560 - h, t ? 5 : 3, h); }); hline(c, 560 - mid * 13, 0, WS, 0.5); head(c, "横线是 20 只，超过就小心", 0, 18); head(c, "一年前", 0, 582); head(c, "今天", WS, 582, "right"); } },
+  draw(c) { const p = grow("亏大钱"), mid = KNOBS.亏大钱.x.x; YEAR.forEach((v, i) => { const h = v * 13 * clamp(p * 3 - i / 120, 0, 1), t = i === 239; c.fillStyle = rgb(t ? P.ink : v > mid ? P.dn : mixc(P.panel, P.dn, 0.45)); c.fillRect(i * 4.2, 560 - h, t ? 5 : 3, h); }); head(c, "一年前", 0, 582); head(c, "今天", WS, 582, "right"); } },
 { n: "半年对比", lay: onlyTray, say: () => { const a = sum(HALF.v, (v) => v) / 120; return [`今天预计成交 1.89 万亿，比半年平均多 ${((1.89 / a - 1) * 100).toFixed(0)}%`, "柱子是每天成交，线是上证。线涨柱子也高，涨得才踏实"]; },
   draw(c) { const p = grow("半年对比"), lo = Math.min(...HALF.p), hi = Math.max(...HALF.p); HALF.v.forEach((v, i) => { const h = (v - 0.8) * 230 * clamp(p * 3 - i / 60, 0, 1); c.fillStyle = rgb(i === 119 ? P.lim : mixc(P.panel, P.ink3, 0.6)); c.fillRect(i * 8.4, 570 - h, 6, h); }); c.beginPath(); HALF.p.slice(0, Math.max(2, Math.round(120 * p))).forEach((v, i) => c.lineTo(i * 8.4 + 3, 280 - ((v - lo) / (hi - lo)) * 240)); c.strokeStyle = rgb(P.ink); c.lineWidth = 2; c.stroke(); head(c, "上证", 0, 18); head(c, "成交", 0, 320); head(c, "半年前", 0, 592); head(c, "今天", WS, 592, "right"); } },
 { n: "资金历史", cont: true, lay: onlyTray, say: (f) => { const r = T.map((t, i) => { let k = thFlow(i, f) > 0 ? 1 : 0; if (k) for (let d = 19; d >= 0 && MONEYDAY[i][d] > 0; d--) k++; return [t[0], k]; }).sort((a, b) => b[1] - a[1])[0]; return [`${r[0]}连续 ${r[1]} 天有钱进来`, "一行一个题材，一格一天；红是流进，绿是流出，最右一格是今天"]; },

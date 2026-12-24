@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>A 股看盘</title>
 <link rel="stylesheet" href="board.css"><body>
-<section id="s0"><span id="clock"></span><span id="ix"></span><button id="back" class="pill">回到现在</button><div class="r"><span>数据是编的</span><div class="sg" id="look" role="radiogroup" aria-label="风格"></div><button id="play" class="pill">重放开盘</button><button id="calm" class="pill">关掉动效</button></div></section>
+<section id="s0"><span id="clock"></span><span id="ix"></span><button id="gohome" class="pill">‹ 全部问题</button><button id="back" class="pill">回到现在</button><div class="r"><span>数据是编的</span><div class="sg" id="look" role="radiogroup" aria-label="风格"></div><button id="play" class="pill">重放开盘</button><button id="calm" class="pill">关掉动效</button></div></section>
 <section id="s1"><div class="sg" id="view" role="radiogroup" aria-label="换个看法"></div><div id="subs"></div><div id="pools" class="side" data-v="股票池"></div>
 <div id="fx" class="side" data-v="公式选股|策略回测"><div id="fxlist"></div><textarea id="fxtext" rows="4" spellcheck="false" aria-label="选股公式，一行一个条件" aria-describedby="fxmsg"></textarea><p id="fxmsg" role="status"></p></div>
 <div id="fxday" class="side low" data-v="公式选股"><h3>看哪一天 <b></b></h3><input type="range" aria-label="看哪一天"></div>
@@ -9,7 +9,7 @@
 <div id="spans" class="side" data-v="历史牛股"></div>
 <button id="all" class="pill">‹ 全部题材</button><div id="line"><b id="l1"></b><span id="l2"></span></div><canvas id="stage" tabindex="0" role="application" aria-roledescription="股票图，左右键换股票"></canvas></section>
 <section id="s2"><canvas id="strip" tabindex="0" role="slider" aria-label="回看时间" aria-valuemin="0" aria-valuemax="22"></canvas></section>
-<section id="s3"><canvas id="top"></canvas><div class="sg" id="tab" role="radiogroup" aria-label="右栏"></div><canvas id="rail" role="img" aria-label="右栏内容，可左右滑动"></canvas></section><div id="tip"></div>
+<section id="s3"><canvas id="top"></canvas><div class="sg" id="tab" role="radiogroup" aria-label="右栏"></div><canvas id="rail" role="img" aria-label="右栏内容，可左右滑动"></canvas></section><canvas id="home" tabindex="0" role="group" aria-label="九个问题，方向键选择，回车打开"></canvas><section id="knob" aria-label="拧一下，看结论变不变"><button id="koff" class="pill">看大盘</button><h2 id="kask"></h2><div class="krow"><span id="klabel"></span><b id="kval"></b></div><input id="krange" type="range"><div id="kpre"></div><div class="knum"><div><span>剩下</span><b id="kn"></b></div><div><span id="kgood"></span><b id="kr"></b></div><div><span>和全部比</span><b id="kd"></b></div></div><canvas id="kcv" aria-hidden="true"></canvas><p id="khint"></p></section><button id="kon" class="pill">拧一下</button><div id="tip"></div>
 <script src="data.js"></script>
 <script src="motion.js"></script>
 <script src="market.js"></script>
@@ -19,5 +19,8 @@
 <script src="views-more.js"></script>
 <script src="views-gap.js"></script>
 <script src="views-pages.js"></script>
+<script src="views-link.js"></script>
+<script src="knobs.js"></script>
+<script src="home.js"></script>
 <script src="app.js"></script>
 </body></html>
