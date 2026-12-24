@@ -1,0 +1,17 @@
+{
+  "schema": "design-pipeline.interaction-probe.v1",
+  "id": "a-share-board",
+  "url": "index.html",
+  "probes": [
+    {
+      "id": "board",
+      "kind": "audit",
+      "viewports": [{ "width": 1366, "height": 768 }],
+      "thresholds": { "fonts": ["Segoe UI"] },
+      "views": {
+        "switches": ["nav[aria-label='看哪一段'] button"],
+        "tiles": [{ "selector": ".tile .body", "empty": ".none" }]
+      }
+    }
+  ]
+}

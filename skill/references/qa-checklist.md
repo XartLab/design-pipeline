@@ -37,6 +37,7 @@ changed by this task; reuse its existing harness and stable selectors instead of
 | Native tasks | `next --change-root <change> --plan <tasks-plan>`; its returned `decide` command | Native complete runs every declared interaction binding on the exact local page and checks the preserved Git window before promotion. |
 | Rendered frame | `composition capture --composition <html> --output <new-dir>`; `verify composition --image <dir>/screenshot.png --elements <dir>/elements.json --profile ui` | Inspect the generated image and full gate result; a frame does not prove interaction or playback. |
 | Interaction/motion | `verify interaction --probe <interaction.json> --output <new-dir>` | Read recorded responses for the declared probes; also walk the affected real user journey. |
+| Dashboard or board (two or more tab lists on one screen) | `verify interaction --probe <interaction.json>` with an audit probe that declares `views.tiles`, at every window size it is meant for | Required before it is called done, inside or outside the web workflow: the audit opens every tab and scrolls every list, so a pass at rest is not enough. |
 | Film/edit | `film check --project-root <project>` or `film-edit check --project-root <project>` | Read every applicable check and play the actual output, including audio. |
 
 ### Evidence

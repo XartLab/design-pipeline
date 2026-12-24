@@ -53,11 +53,12 @@
 // source text, so every helper and constant it uses is defined inside it, except what arrives as
 // plain JSON in `options` and `pass` (see auditPass). `pass.kind` is "audit" for the full audit
 // (which needs `pass.reducedMotion` and `pass.motion`), "reduced-motion" for the snapshot of the
-// reduce load, "rest" for the resting styles of controls, and "state" for one forced state.
+// reduce load, "rest" for the resting styles of controls, "state" for one forced state, and "view"
+// for the overflow checks and declared tiles of one opened tab or scroll position.
 async function auditPage(options, pass) {
   const { codes: CODES, optional: OPTIONAL, maxItems: MAX_ITEMS } = pass.contract;
   const SCALE_TOLERANCE = { px: 0.5, ms: 1 }; // the default slack of audit.scale-adherence; a declaration may set its own
-  const MAX_ELEMENTS = 5000;
+  const MAX_ELEMENTS = 15000; // a dense board has several thousand; past this one pass takes minutes
   // Rounding slack for sizes and gaps measured in fractional layout pixels (lintapple's 0.1 px).
   const EPSILON = 0.1;
   const GENERIC = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji", "fangsong"]);
@@ -81,6 +82,8 @@ async function auditPage(options, pass) {
     horizontalOverflow: "Constrain the element wider than the viewport (see audit.viewport-bounds) with responsive widths and wrapping; give wide content its own scroll region.",
     viewportBounds: "Use responsive widths and wrapping so the element stays inside the viewport; constrain fixed overlays and open dialogs to the viewport.",
     clipping: "Let the text wrap, make the clipping container large enough, or give it a scroll region.",
+    blankArea: "Fill the tile: let the content stretch to the tile's size, show more rows or a second reading of the same data, or give the space to a neighbour. A tile that is meant to be empty now declares its message in views.tiles[].empty.",
+    cutItem: "Show whole columns and cards only: drop the last column that does not fit, or size the columns and cards from the space the tile has.",
     contentOverflow: "Let the text wrap inside the declared box (overflow-wrap: anywhere, min-width: 0) or give the box a scroll region.",
     target: "Make the control at least the target size in each dimension (padding, min-width, min-height, or an absolutely positioned hit-area pseudo-element); a link inside a sentence is exempt.",
     controlGap: "Separate the controls with a gap or margin of at least the minimum, and remove any overlap.",
@@ -478,8 +481,11 @@ async function auditPage(options, pass) {
       if (styleOf(node).position === "fixed") break;
       containingBlock = styleOf(node).position === "absolute" ? node.offsetParent ?? root : null;
     }
+    // CSS hands the body's overflow to the viewport while html keeps the default, so the body itself
+    // clips nothing then; the viewport is audit.viewport-bounds' to judge.
+    const handedOver = styleOf(root).overflowX === "visible" && styleOf(root).overflowY === "visible" ? document.body : null;
     const clips = ancestors
-      .filter((node) => node instanceof HTMLElement && !["inline", "contents"].includes(styleOf(node).display))
+      .filter((node) => node !== handedOver && node instanceof HTMLElement && !["inline", "contents"].includes(styleOf(node).display))
       .map((node) => ({ element: node, x: /^(hidden|clip)$/.test(styleOf(node).overflowX), y: /^(hidden|clip)$/.test(styleOf(node).overflowY) }))
       .filter((clip) => clip.x || clip.y)
       .map((clip) => ({ ...clip, bounds: clientBounds(clip.element) }))
@@ -504,6 +510,167 @@ async function auditPage(options, pass) {
     return result;
   };
   const describeEdges = (edges, noun) => [...edges].map(([edge, amount]) => `${edge} ${noun} ${round2(amount)}px`).join(", ");
+
+  // A text rect is as high as the font's ascent and descent, which is more than a tight line needs:
+  // the part above and below the line height (never less than the font size) holds no ink.
+  const lineBox = (el, rect) => {
+    const style = styleOf(el);
+    const size = parseFloat(style.fontSize);
+    const line = Math.max(size, parseFloat(style.lineHeight) || Infinity);
+    let host = el;
+    while (host && !(host instanceof HTMLElement && host.offsetHeight && !/^(inline|contents)$/.test(styleOf(host).display))) host = host.parentElement;
+    const scale = host ? rectOf(host).height / host.offsetHeight : 1;
+    const spare = (rect.height - line * scale) / 2;
+    return spare > 0 && Number.isFinite(spare) ? { left: rect.left, right: rect.right, top: rect.top + spare, bottom: rect.bottom - spare } : rect;
+  };
+
+  // ---- bounds, clipping and declared content boxes (the view pass of interaction/views.cjs reads these four again)
+  const measureBounds = () => {
+    const bounds = checks["audit.viewport-bounds"];
+    const clipping = checks["audit.content-clipping"];
+    const contentOverflow = checks["audit.content-overflow"];
+    contentOverflow.declared = declare.contentBoxes.length > 0;
+    for (const selector of declare.contentBoxes) if (pass.kind !== "view" && !matchesSome(selector)) noMatch("audit.content-overflow", selector, "declare.contentBoxes");
+    const contentBoxes = declare.contentBoxes.join(", ");
+    const viewportBox = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+    const escapedElements = new Set();
+    let widest = null;
+    for (const el of elements.filter((node) => node instanceof HTMLElement || node.localName === "svg")) {
+      const context = contextFor(el);
+      const rects = textRectsOf(el);
+      bounds.checked += 1;
+      const escaped = new Map();
+      for (const [rect, scrollX, scrollY, isText] of [[rectOf(el), context.boxScrollX, context.boxScrollY, false], ...rects.map((rect) => [rect, context.textScrollX, context.textScrollY, true])]) {
+        const painted = clippedRect(rect, context.clips, el, isText);
+        if (painted.left >= painted.right || painted.top >= painted.bottom) continue;
+        for (const [edge, distance] of outside(viewportBox, painted, !scrollX, context.overlay && !scrollY)) escaped.set(edge, Math.max(escaped.get(edge) ?? 0, -distance));
+      }
+      if (escaped.size) {
+        if ((escaped.get("right") ?? 0) > (widest?.amount ?? 0)) widest = { el, amount: escaped.get("right") };
+        // Report the outermost escaping box: its descendants escape with it.
+        let ancestor = el.parentElement;
+        while (ancestor && !escapedElements.has(ancestor)) ancestor = ancestor.parentElement;
+        escapedElements.add(el);
+        if (!ancestor) failed("audit.viewport-bounds", el, { expected: "inside the viewport horizontally (fixed elements and open dialogs also vertically)", actual: describeEdges(escaped, "overflow"), message: "the element extends outside the viewport", fix: FIX.viewportBounds });
+      }
+      if (decorative(el) || !rects.length) continue;
+      const container = contentOverflow.declared ? el.closest(contentBoxes) : null;
+      const contract = container && visible(container) ? clientBounds(container) : null;
+      if (contract) {
+        contentOverflow.checked += 1;
+        const box = { element: container, bounds: contract };
+        const checkX = !(context.ancestors.includes(container) && scrolls(container, "X")) && !scrollsWithin(context.ancestors, box, "X");
+        const checkY = !(context.ancestors.includes(container) && scrolls(container, "Y")) && !scrollsWithin(context.ancestors, box, "Y");
+        const overflow = new Map();
+        for (const rect of rects) {
+          const painted = clippedRect(rect, context.clips, el, true);
+          if (painted.left >= painted.right || painted.top >= painted.bottom) continue;
+          for (const [edge, distance] of outside(contract, painted, checkX, checkY)) overflow.set(edge, Math.max(overflow.get(edge) ?? 0, -distance));
+        }
+        if (overflow.size) failed("audit.content-overflow", el, { expected: "text inside its declared content box", actual: describeEdges(overflow, "text overflow"), message: "text escapes its declared content box", fix: FIX.contentOverflow, related: container });
+      }
+      if (context.clips.length) {
+        clipping.checked += 1;
+        for (const clip of context.clips) {
+          const cut = new Map();
+          for (const rect of rects) for (const [edge, distance] of outside(clip.bounds, lineBox(el, rect), clip.x && !scrollsWithin(context.ancestors, clip, "X"), clip.y && !scrollsWithin(context.ancestors, clip, "Y"))) cut.set(edge, Math.max(cut.get(edge) ?? 0, -distance));
+          if (cut.size) {
+            failed("audit.content-clipping", el, { expected: "text lines inside the clipping area", actual: describeEdges(cut, "text clipped"), message: "text is cut off by an overflow: hidden or clip container", fix: FIX.clipping, related: clip.element });
+            break;
+          }
+        }
+      }
+    }
+
+    const horizontal = checks["audit.horizontal-overflow"];
+    horizontal.checked = 1;
+    // A body that hides its overflow cannot be scrolled sideways, so its scrollWidth is not the page's.
+    const bodyWidth = document.body && !/^(hidden|clip)$/.test(styleOf(document.body).overflowX) ? document.body.scrollWidth : 0;
+    const overflowPx = Math.max(root.scrollWidth, bodyWidth) - root.clientWidth;
+    if (overflowPx > tolerance.boundsPx) failed("audit.horizontal-overflow", root, { expected: `no page-level horizontal overflow (within ${tolerance.boundsPx}px)`, actual: `${round2(overflowPx)}px wider than the ${root.clientWidth}px viewport`, message: "the page scrolls sideways", fix: FIX.horizontalOverflow, ...(widest ? { related: widest.el } : {}) });
+  };
+
+  // ---- view pass: one opened tab or scroll position. `pass.tiles` is read at the top of a view only.
+  // The largest empty rectangle against a corner of the tile: a sparse column, a short list and an
+  // unfilled last row all leave one, while a label at one edge and its value at the other do not.
+  const measureTiles = () => {
+    const blank = { checked: 0, failedCount: 0, failed: [], empty: 0 };
+    const cutItems = { checked: 0, failedCount: 0, failed: [] };
+    const unmatched = [];
+    const add = (check, code, el, item) => {
+      check.failedCount += 1;
+      if (check.failed.length < MAX_ITEMS) check.failed.push({ code, selector: selectorOf(el), ...item });
+    };
+    const overlap = (rect, box) => ({ left: Math.max(rect.left, box.left), top: Math.max(rect.top, box.top), right: Math.min(rect.right, box.right), bottom: Math.min(rect.bottom, box.bottom) });
+    const cornerBlank = (box, rects) => {
+      const [width, height] = [box.right - box.left, box.bottom - box.top];
+      let best = { share: 0, width: 0, height: 0, corner: "" };
+      for (const [corner, flipX, flipY] of [["bottom right", false, false], ["bottom left", true, false], ["top right", false, true], ["top left", true, true]]) {
+        // Each rect as how far it reaches toward the corner on both axes, from the opposite edges.
+        const reach = rects.map((rect) => ({ x: flipX ? box.right - rect.left : rect.right - box.left, y: flipY ? box.bottom - rect.top : rect.bottom - box.top })).sort((p, q) => q.y - p.y);
+        let x = 0;
+        for (let index = 0; index <= reach.length; index += 1) {
+          const y = index < reach.length ? reach[index].y : 0;
+          const share = ((width - x) * (height - y)) / (width * height);
+          if (share > best.share) best = { share, width: width - x, height: height - y, corner };
+          if (index < reach.length) x = Math.max(x, reach[index].x);
+        }
+      }
+      return best;
+    };
+    const paints = (el) => {
+      const style = styleOf(el);
+      return style.backgroundImage !== "none" || paintsColor(style.backgroundColor) || ["Top", "Right", "Bottom", "Left"].some((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) > 0 && paintsColor(style[`border${side}Color`]));
+    };
+    for (const tile of pass.tiles) {
+      const matches = [...document.querySelectorAll(tile.selector)].filter(visible);
+      if (!matches.length) unmatched.push(tile.selector);
+      for (const el of matches) {
+        const box = clientBounds(el);
+        if (!box || box.right - box.left < 40 || box.bottom - box.top < 40) continue;
+        const area = (box.right - box.left) * (box.bottom - box.top);
+        const inside = elements.filter((node) => node !== el && el.contains(node));
+        if (tile.empty && inside.some((node) => node.matches(tile.empty))) blank.empty += 1;
+        else {
+          const rects = inside.flatMap((node) => {
+            const own = REPLACED.has(node.localName) || node.matches(CONTROL) || (!node.ownerSVGElement && paints(node)) ? [rectOf(node)] : [];
+            // A painted wrapper that spans most of the tile is its surface, not its content.
+            const boxes = REPLACED.has(node.localName) ? own : own.filter((rect) => rect.width * rect.height <= area / 2);
+            return [...boxes, ...textRectsOf(node)];
+          }).map((rect) => overlap(rect, box)).filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
+          const worst = cornerBlank(box, rects);
+          blank.checked += 1;
+          if (worst.share > tile.maxBlank) add(blank, "audit.blank-area", el, { expected: `no empty rectangle above ${Math.round(tile.maxBlank * 100)}% of the tile`, actual: `${Math.round(worst.share * 100)}% empty at the ${worst.corner} (${Math.round(worst.width)}x${Math.round(worst.height)}px)`, message: "a large part of the tile is empty", fix: FIX.blankArea });
+        }
+        // A half-shown column is always a cut; a half-shown row is one only for the declared items,
+        // because a list that scrolls may end mid-row.
+        const wholeItems = tile.items.join(", ");
+        for (const item of inside.filter((node) => node.matches('[role="columnheader"], th') || (wholeItems && node.matches(wholeItems)))) {
+          const declared = Boolean(wholeItems && item.matches(wholeItems));
+          let region = box;
+          for (let node = item.parentElement; node && node !== el; node = node.parentElement) {
+            const style = styleOf(node);
+            const own = style.overflowX !== "visible" || style.overflowY !== "visible" ? clientBounds(node) : null;
+            if (own) region = overlap(own, region);
+          }
+          const rect = rectOf(item);
+          const shown = overlap(rect, region);
+          const [shownX, shownY] = [shown.right - shown.left, shown.bottom - shown.top];
+          if (shownX <= 1 || shownY <= 1) continue;
+          cutItems.checked += 1;
+          const cutX = rect.width - shownX > tolerance.boundsPx;
+          const cutY = declared && rect.height <= region.bottom - region.top && rect.height - shownY > tolerance.boundsPx;
+          if (cutX || cutY) add(cutItems, "audit.cut-item", item, { expected: "a column or card shown whole or not at all", actual: [cutX ? `${round2(shownX)} of ${round2(rect.width)}px wide` : "", cutY ? `${round2(shownY)} of ${round2(rect.height)}px high` : ""].filter(Boolean).join(", "), message: "a column or card is only partly shown", fix: FIX.cutItem, related: selectorOf(el) });
+        }
+      }
+    }
+    return { blank, cutItems, unmatched };
+  };
+  if (pass.kind === "view") {
+    measureBounds();
+    const read = pass.tiles.length ? measureTiles() : null;
+    return { viewport, contractErrors: [], elements: elements.length, checks: Object.fromEntries(pass.codes.map((code) => [code, checks[code]])), ...(read ? { tiles: read } : {}) };
+  }
 
   // ---- typography
   const textField = (el) => el.matches(TEXT_FIELD);
@@ -1011,67 +1178,7 @@ async function auditPage(options, pass) {
   const rootColor = parseColor(htmlStyle.backgroundColor);
   if (!rootColor || rootColor.a < 1) failed("audit.root-background", root, { expected: "an opaque background color on html", actual: htmlStyle.backgroundColor, message: "the page background is not an opaque color set on html", fix: FIX.rootBackground });
 
-  // ---- bounds, clipping and declared content boxes
-  const bounds = checks["audit.viewport-bounds"];
-  const clipping = checks["audit.content-clipping"];
-  const contentOverflow = checks["audit.content-overflow"];
-  contentOverflow.declared = declare.contentBoxes.length > 0;
-  for (const selector of declare.contentBoxes) if (!matchesSome(selector)) noMatch("audit.content-overflow", selector, "declare.contentBoxes");
-  const contentBoxes = declare.contentBoxes.join(", ");
-  const viewportBox = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
-  const escapedElements = new Set();
-  let widest = null;
-  for (const el of elements.filter((node) => node instanceof HTMLElement || node.localName === "svg")) {
-    const context = contextFor(el);
-    const rects = textRectsOf(el);
-    bounds.checked += 1;
-    const escaped = new Map();
-    for (const [rect, scrollX, scrollY, isText] of [[rectOf(el), context.boxScrollX, context.boxScrollY, false], ...rects.map((rect) => [rect, context.textScrollX, context.textScrollY, true])]) {
-      const painted = clippedRect(rect, context.clips, el, isText);
-      if (painted.left >= painted.right || painted.top >= painted.bottom) continue;
-      for (const [edge, distance] of outside(viewportBox, painted, !scrollX, context.overlay && !scrollY)) escaped.set(edge, Math.max(escaped.get(edge) ?? 0, -distance));
-    }
-    if (escaped.size) {
-      if ((escaped.get("right") ?? 0) > (widest?.amount ?? 0)) widest = { el, amount: escaped.get("right") };
-      // Report the outermost escaping box: its descendants escape with it.
-      let ancestor = el.parentElement;
-      while (ancestor && !escapedElements.has(ancestor)) ancestor = ancestor.parentElement;
-      escapedElements.add(el);
-      if (!ancestor) failed("audit.viewport-bounds", el, { expected: "inside the viewport horizontally (fixed elements and open dialogs also vertically)", actual: describeEdges(escaped, "overflow"), message: "the element extends outside the viewport", fix: FIX.viewportBounds });
-    }
-    if (decorative(el) || !rects.length) continue;
-    const container = contentOverflow.declared ? el.closest(contentBoxes) : null;
-    const contract = container && visible(container) ? clientBounds(container) : null;
-    if (contract) {
-      contentOverflow.checked += 1;
-      const box = { element: container, bounds: contract };
-      const checkX = !(context.ancestors.includes(container) && scrolls(container, "X")) && !scrollsWithin(context.ancestors, box, "X");
-      const checkY = !(context.ancestors.includes(container) && scrolls(container, "Y")) && !scrollsWithin(context.ancestors, box, "Y");
-      const overflow = new Map();
-      for (const rect of rects) {
-        const painted = clippedRect(rect, context.clips, el, true);
-        if (painted.left >= painted.right || painted.top >= painted.bottom) continue;
-        for (const [edge, distance] of outside(contract, painted, checkX, checkY)) overflow.set(edge, Math.max(overflow.get(edge) ?? 0, -distance));
-      }
-      if (overflow.size) failed("audit.content-overflow", el, { expected: "text inside its declared content box", actual: describeEdges(overflow, "text overflow"), message: "text escapes its declared content box", fix: FIX.contentOverflow, related: container });
-    }
-    if (context.clips.length) {
-      clipping.checked += 1;
-      for (const clip of context.clips) {
-        const cut = new Map();
-        for (const rect of rects) for (const [edge, distance] of outside(clip.bounds, rect, clip.x && !scrollsWithin(context.ancestors, clip, "X"), clip.y && !scrollsWithin(context.ancestors, clip, "Y"))) cut.set(edge, Math.max(cut.get(edge) ?? 0, -distance));
-        if (cut.size) {
-          failed("audit.content-clipping", el, { expected: "text lines inside the clipping area", actual: describeEdges(cut, "text clipped"), message: "text is cut off by an overflow: hidden or clip container", fix: FIX.clipping, related: clip.element });
-          break;
-        }
-      }
-    }
-  }
-
-  const horizontal = checks["audit.horizontal-overflow"];
-  horizontal.checked = 1;
-  const overflowPx = Math.max(root.scrollWidth, document.body?.scrollWidth ?? 0) - root.clientWidth;
-  if (overflowPx > tolerance.boundsPx) failed("audit.horizontal-overflow", root, { expected: `no page-level horizontal overflow (within ${tolerance.boundsPx}px)`, actual: `${round2(overflowPx)}px wider than the ${root.clientWidth}px viewport`, message: "the page scrolls sideways", fix: FIX.horizontalOverflow, ...(widest ? { related: widest.el } : {}) });
+  measureBounds();
 
   // ---- targets and control spacing
   // Sentence text is painted, visible text on the link's line run: in the link's own inline

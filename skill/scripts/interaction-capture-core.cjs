@@ -16,6 +16,7 @@ const { recordKeyboardWalk } = require("./interaction/keyboard-walk.cjs");
 const { recordA11yTree, bindAxReader } = require("./interaction/a11y-tree.cjs");
 const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction/layout-shift.cjs");
 const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction/stress.cjs");
+const { recordViews, viewOptions } = require("./interaction/views.cjs");
 const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction/scroll.cjs");
 const { decodePng } = require("./png-core.cjs");
 
@@ -273,6 +274,19 @@ async function recordStress(page, options, stressing, reducedMotion, assertLocal
   return { applied, result, truncation, reverted };
 }
 
+// The view pass (interaction/views.cjs) on a fresh load, because the passes before it left focus,
+// forced states or rewritten text behind: open every tab and scroll region and measure each stop.
+async function recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget) {
+  await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+  assertLocalTarget();
+  await page.evaluate(settleForAudit);
+  await sleep(REDUCED_MOTION_SETTLE_MS);
+  return recordViews(page, viewOptions(probe), {
+    measure: (tiles) => page.evaluate(auditPage, options, auditPass("view", { tiles })),
+    assertLocalTarget,
+  });
+}
+
 // The cold-load layout-shift pass: a fresh navigation with the cache off, an observer installed before
 // any page script, and every image, font, media and fetch request held `holdMs` before it is
 // answered (a local page is read from disk, so network throttling would not slow it). The page
@@ -406,9 +420,10 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       // viewport starts from a fresh navigation.
       const reducedMotion = reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations };
       const stress = stressing && !result.contractErrors?.length ? await recordStress(page, options, stressing, reducedMotion, assertLocalTarget) : null;
+      const views = result.contractErrors?.length ? null : await recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget);
       // The layout-shift pass loads the page again, so it runs after everything that reads the loaded one.
       const layoutShift = shifting && !result.contractErrors?.length ? await recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) : null;
-      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
+      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(views ? { views } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
     }
   } finally {
     await page.emulateMediaFeatures();

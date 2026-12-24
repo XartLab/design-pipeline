@@ -16,6 +16,7 @@ const { fileURLToPath } = require("node:url");
 const { fail, isObject, nonEmpty, resolveInside } = require("./contract-utils.cjs");
 const { summarizeStress, validateStress } = require("./interaction/stress.cjs");
 const { summarizeLayoutShift, validateLayoutShift } = require("./interaction/layout-shift.cjs");
+const { VIEW_CODES, summarizeViews, validateViews, viewOptions } = require("./interaction/views.cjs");
 
 const SCOPE = "interaction probe";
 
@@ -131,7 +132,7 @@ const AUDIT_DEFAULTS = Object.freeze({
   tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05 }),
 });
 
-const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress", "layoutShift"];
+const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress", "layoutShift", "views"];
 const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
@@ -237,7 +238,7 @@ const STATE_PSEUDO_CLASSES = Object.freeze({
 // Both renderings are read this long after load (fonts and two frames first), so a short entrance
 // fade has ended and script timers such as a preloader or a toast have run in both.
 const REDUCED_MOTION_SETTLE_MS = 1000;
-const PASS_KINDS = ["audit", "reduced-motion", "rest", "state"];
+const PASS_KINDS = ["audit", "reduced-motion", "rest", "state", "view"];
 // The one definition of "still moving" under reduced motion: a running Web Animation whose animated
 // properties include one outside `fades` (fades and color changes are what reduced motion keeps),
 // on a target that is not on or inside `essential` (loading indicators: WCAG 2.3.3 essential motion),
@@ -390,6 +391,8 @@ function validateAuditProbe(probe, context = {}) {
   if (probe.stress !== undefined) validateStress(probe.stress, error);
   // The cold-load layout-shift pass (interaction/layout-shift.cjs).
   if (probe.layoutShift !== undefined) validateLayoutShift(probe.layoutShift, error);
+  // The view pass runs on every audit; `views` declares its switches and tiles (interaction/views.cjs).
+  if (probe.views !== undefined) validateViews(probe.views, error);
   return errors;
 }
 
@@ -751,6 +754,7 @@ function auditPass(kind, extra = {}) {
     kind, control: CONTROL_SELECTOR,
     ...(kind === "reduced-motion" ? { stillMoving: { essential: STILL_MOVING.essential, fades: [...STILL_MOVING.fades], settleMs: STILL_MOVING.settleMs } } : {}),
     ...(kind === "audit" ? { motion: { essential: MOTION_PROPERTIES.essential, layout: [...MOTION_PROPERTIES.layout], blur: [...MOTION_PROPERTIES.blur] } } : {}),
+    ...(kind === "view" ? { codes: [...VIEW_CODES], tiles: [] } : {}),
     ...extra,
     contract: { codes: AUDIT_CODES, optional: OPTIONAL_CODES, maxItems: MAX_STATE_ITEMS },
   };
@@ -858,7 +862,16 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
       layoutShift = summary.coverage;
       findings.push(...summary.findings);
     }
-    coverage.push({ viewport, elements: result.elements, checks, ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}) });
+    // Every audit opens the page's tabs and scroll regions; only what they newly show is reported.
+    // `options.views: false` is for a caller that scores one still screen (evals/ablation); native
+    // completion refuses a row without views.
+    const viewed = options.views === false ? { findings: [], coverage: null } : summarizeViews(probeId, where, result.checks, entry.views, viewOptions(options));
+    if (viewed.contractErrors) {
+      for (const message of viewed.contractErrors) if (!contractErrors.includes(message)) contractErrors.push(message);
+      continue;
+    }
+    findings.push(...viewed.findings);
+    coverage.push({ viewport, elements: result.elements, checks, ...(viewed.coverage ? { views: viewed.coverage } : {}), ...(stress ? { stress } : {}), ...(layoutShift ? { layoutShift } : {}) });
   }
   if (!Array.isArray(requests) || !requests.every((url) => typeof url === "string")) fail(SCOPE, `audit ${probeId} has no request log`);
   for (const url of requests) requested.add(url);
@@ -870,7 +883,7 @@ function summarizeAudit(probeId, viewportResults, project, requests = [], option
   }
   // not-declared is reported, never passed and never failing; only an optional check can be it.
   const settled = (check) => PASSING.includes(check.status) || (check.status === "not-declared" && OPTIONAL_CODES.includes(check.code));
-  const status = !contractErrors.length && !unbound.length && coverage.length === viewportResults.length && coverage.every((entry) => entry.checks.every(settled) && (!entry.stress || PASSING.includes(entry.stress.status)) && (!entry.layoutShift || entry.layoutShift.status === "passed")) ? "passed" : "failed";
+  const status = !contractErrors.length && !unbound.length && coverage.length === viewportResults.length && coverage.every((entry) => entry.checks.every(settled) && (!entry.stress || PASSING.includes(entry.stress.status)) && (!entry.layoutShift || entry.layoutShift.status === "passed") && (!entry.views || PASSING.includes(entry.views.status))) ? "passed" : "failed";
   return { status, coverage, findings, contractErrors };
 }
 

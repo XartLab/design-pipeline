@@ -12,6 +12,7 @@ const path = require("node:path");
 const audit = require("../skill/scripts/interaction-audit.cjs");
 const shift = require("../skill/scripts/interaction/layout-shift.cjs");
 const { SCHEMA, auditResultFailure, evaluateProbeFile, validateProbeFile } = require("../skill/scripts/interaction-core.cjs");
+const { restingViews, settledViews } = require("./helpers/audit-views.cjs");
 const { captureInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
@@ -94,7 +95,7 @@ const recording = (entries, extra = {}) => ({ installed: true, unsupported: fals
 const viewportResult = (layoutShift) => {
   const check = (extra = {}) => ({ declared: true, checked: 3, failedCount: 0, indeterminateCount: 0, failed: [], indeterminate: [], ...extra });
   return {
-    viewport: VIEWPORTS[0], requests: [], layoutShift,
+    viewport: VIEWPORTS[0], requests: [], views: restingViews(), layoutShift,
     result: { elements: 10, checks: Object.fromEntries(audit.AUDIT_CODES.map((code) => [code, audit.OPTIONAL_CODES.includes(code) ? check({ declared: false, checked: 0 }) : check()])) },
   };
 };
@@ -165,7 +166,7 @@ test("native completion needs a passing record that names what it cannot see", (
   assert.match(shift.layoutShiftCoverageFailure({ layoutShift: { ...good, cls: 0.4 } }), /incomplete layout-shift record/);
   assert.match(shift.layoutShiftCoverageFailure({ layoutShift: { ...good, blind: [] } }), /does not name what layout-shift measurement cannot see/);
   const probe = { id: "page-audit", layoutShift: {}, viewports: [{ width: 1280, height: 800 }] };
-  const row = { id: "page-audit", kind: "audit", status: "passed", findings: [], coverage: [{ viewport: { width: 1280, height: 800 }, checks: audit.AUDIT_CODES.map((code) => ({ code, status: "passed", checked: 1, failed: 0, indeterminate: 0 })) }] };
+  const row = { id: "page-audit", kind: "audit", status: "passed", findings: [], coverage: [{ viewport: { width: 1280, height: 800 }, views: settledViews(), checks: audit.AUDIT_CODES.map((code) => ({ code, status: "passed", checked: 1, failed: 0, indeterminate: 0 })) }] };
   assert.match(auditResultFailure(probe, row), /has no passing layout-shift coverage/);
   row.coverage[0].layoutShift = good;
   assert.equal(auditResultFailure(probe, row), null);

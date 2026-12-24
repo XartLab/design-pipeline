@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board</title>
+<meta name="description" content="A board with tabs, for the view pass.">
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: Inter; src: url(fonts/Inter-var.woff); font-weight: 100 900; }
+  html { background: #fff; }
+  body { margin: 0; font: 14px/20px Inter, sans-serif; color: #111; }
+  main { display: grid; grid-template-columns: repeat(2, 300px); gap: 16px; padding: 16px; }
+  [role="tablist"] { display: flex; gap: 12px; }
+  button { min-height: 28px; font: inherit; }
+  .body { height: 200px; overflow: hidden; position: relative; }
+  .fill { height: 100%; box-sizing: border-box; border: 1px solid #999; padding: 4px; width: 145px; float: left; }
+  .inner { height: 164px; }
+  .scroll { height: 200px; overflow: auto; }
+  .row { height: 40px; }
+  .cut { width: 40px; overflow: hidden; white-space: nowrap; display: block; }
+  .wide { display: flex; width: 100%; overflow: auto; } .wide > * { flex: 0 0 120px; height: 196px; border: 1px solid #999; box-sizing: border-box; }
+  .fit > * { flex-basis: 150px; }
+</style>
+</head>
+<body>
+<nav><button type="button" data-desk="a">Desk A</button> <button type="button" data-desk="b">Desk B</button></nav>
+<main></main>
+<script>
+  // ?good renders the same board without its faults; ?single keeps one tab list.
+  const good = location.search.includes("good") || document.documentElement.dataset.good === "1";
+  const FULL = '<div class="fill">left</div><div class="fill">right</div>';
+  const DESKS = {
+    a: [
+      { list: "One", tabs: { Rest: FULL, Clipped: good ? FULL : FULL + '<span class="cut" style="position:absolute;top:30px;left:8px">+1234567</span>', Nested: '<div role="tablist" aria-label="Inner"><button role="tab" type="button" aria-selected="true">In one</button><button role="tab" type="button" aria-selected="false" data-inner="1">In two</button></div><div class="inner" role="tabpanel">' + FULL + "</div>" } },
+      { list: "Two", tabs: { List: '<div class="scroll" data-virtual="1"></div>', Blank: good ? FULL : "<p>One line</p>", Message: '<p class="none">Nothing yet</p>', Columns: `<div class="wide${good ? " fit" : ""}" role="row"><div role="columnheader">c1</div><div role="columnheader">c2</div>${good ? "" : '<div role="columnheader">c3</div>'}</div>` } },
+    ],
+    b: [{ list: "Three", tabs: { Other: FULL, Deep: good ? FULL : FULL + '<span class="cut" style="position:absolute;top:60px;left:8px">+7654321</span>' } }, { list: "Four", tabs: { Last: FULL, Press: FULL } }],
+  };
+  // A virtual list: only the rows on screen exist, so a fault further down needs a scroll.
+  const virtual = (box) => {
+    const draw = () => { const from = Math.floor(box.scrollTop / 40); box.innerHTML = `<div style="height:1600px;position:relative">${Array.from({ length: 6 }, (_, i) => from + i).filter((n) => n < 40).map((n) => `<div class="row" style="position:absolute;left:0;right:0;top:${n * 40}px"><span>row ${n}</span><span style="float:right">${n}</span>${n === 38 && !good ? '<span class="cut">+99999999</span>' : ""}</div>`).join("")}</div>`; };
+    draw(); box.addEventListener("scroll", draw);
+  };
+  const show = (desk) => {
+    document.querySelector("main").innerHTML = "";
+    DESKS[desk].forEach((tile, at) => {
+      const section = document.createElement("section");
+      section.innerHTML = `<div role="tablist" aria-label="${tile.list}">${Object.keys(tile.tabs).map((name, i) => `<button role="tab" type="button" id="${desk}-${at}-${i}" aria-controls="${desk}-${at}-panel" aria-selected="${i === 0}">${name}</button>`).join("")}</div><div class="body" role="tabpanel" id="${desk}-${at}-panel"></div>`;
+      const body = section.querySelector(".body");
+      const open = (button) => {
+        for (const other of section.firstElementChild.children) other.setAttribute("aria-selected", String(other === button));
+        body.innerHTML = tile.tabs[button.textContent];
+        const list = body.querySelector("[data-virtual]"); if (list) virtual(list);
+        body.querySelector("[data-inner]")?.addEventListener("click", (event) => {
+          event.target.setAttribute("aria-selected", "true"); event.target.previousElementSibling.setAttribute("aria-selected", "false");
+          body.querySelector(".inner").innerHTML = good ? FULL : FULL + '<span class="cut" style="position:absolute;top:90px;left:8px">+inner-fault</span>';
+        });
+      };
+      // "Press" acts on mousedown, as several component libraries do; the rest act on click.
+      for (const button of section.firstElementChild.children) button.addEventListener(button.textContent === "Press" ? "mousedown" : "click", () => { if (!document.documentElement.dataset.dead) open(button); });
+      document.querySelector("main").append(section);
+      open(section.firstElementChild.firstElementChild);
+    });
+  };
+  for (const button of document.querySelectorAll("nav button")) button.addEventListener("click", () => show(button.dataset.desk));
+  show("a");
+</script>
+</body>
+</html>

@@ -168,7 +168,8 @@ name a repository. This is triggered by the work's needs, not a required search 
 - `references/good-css.md` is the complete built-in CSS practice library, with project adaptations
   and offline specimens.
 - `references/ui-craft-sources.md` is the project rule index: the measured page audit
-  (`verify interaction`, required in web `probe`), the `UC-` review checklist and the pinned
+  (`verify interaction`, required in web `probe` and for every dashboard or board; it opens each
+  tab and scrolls each list), the `UC-` review checklist and the pinned
   sources plus React Doctor as provenance.
 - Complex explanation, architecture, decision comparison or handoff that benefits from diagrams:
   `tools/answer-me-with-html/README.md` for an offline doc/paper explanation and manual feedback.
