@@ -54,6 +54,7 @@ function Rank({ k }: { k: number }) {
 function Themes({ k }: { k: number }) {
   const { theme, setTheme, setStock } = useDesk()
   const list = useMemo(() => D.THEMES.map((t) => ({ t: t.i, u: [...D.thUps(t.i, k)].sort((a, b) => b.boards - a.boards || D.first(a)! - D.first(b)!) })).filter((q) => q.u.length && (theme === null || q.t === theme)).sort((a, b) => b.u.length - a.u.length || b.u[0]!.boards - a.u[0]!.boards), [k, theme])
+  if (!list.length) return <None />
   return <ThemeCards themes={list.map(({ t, u }) => { const n = D.THEMES[t]!.name, q = D.NEWS[n]!; return { key: String(t), name: n, limitUpCount: u.length, firstBoardCount: u.filter((s) => s.boards === 1).length, brokenCount: D.inTheme[t]!.filter((s) => D.status(s, k) === 'broken').length, highestBoard: u[0]!.boards, amount: D.sum(u, (s) => D.amount(s, k)), catalyst: { text: q.text, source: q.source, time: q.time }, members: u.map((s) => ({ code: s.code, name: s.name, time: clk(D.first(s)), lastSeal: clk(D.last(s, k)), openCount: D.opens(s, k), sealAmount: D.sealAmt(s, k), streak: s.boards, reason: s.reason, spark: every(k, 6).map((i) => s.path[i]!) })) } })} selectedKey={theme === null ? null : String(theme)} onSelect={(key) => setTheme(theme === Number(key) ? null : Number(key))} onSelectMember={(m) => setStock(D.BY.get(m.code)!)} />
 }
 function Cloud({ k }: { k: number }) {
@@ -69,7 +70,7 @@ const cChg: Col<R> = { id: 'chg', label: '涨跌', w: 62, type: 'change', value:
 const cSpeed: Col<R> = { id: 'sp', label: '5 分钟', w: 62, type: 'change', value: (r) => D.speed(r.s, r.k), format: { digits: 1 }, heat: { domain: [-2.5, 2.5] } }
 const cAmt: Col<R> = { id: 'amt', label: '成交', w: 64, type: 'cnAmount', value: (r) => D.amount(r.s, r.k) }
 const cFlow: Col<R> = { id: 'flow', label: '主力', w: 84, type: 'bar', value: (r) => D.flowOf(r.s, r.k) / 1e8, format: { digits: 1 } }
-const cHeat: Col<R> = { id: 'heat', label: '热度', w: 74, type: 'bar', value: (r) => Math.round(D.heat(r.s, r.k)), format: { barMax: 160, digits: 0 } }
+const cHeat: Col<R> = { id: 'heat', label: '热度', w: 74, type: 'bar', value: (r) => D.heat(r.s, r.k), sort: (r) => D.heat(r.s, r.k), format: { barMax: 160, digits: 0 } }
 const cWhy: Col<R> = { id: 'why', label: '原因', w: 66, type: 'text', value: (r) => r.s.reason }
 const cFirst: Col<R> = { id: 'first', label: '首封', w: 50, type: 'text', end: true, value: (r) => clk(D.first(r.s)), sort: (r) => D.first(r.s) }
 const cOpens: Col<R> = { id: 'opens', label: '开板', w: 44, type: 'number', value: (r) => D.opens(r.s, r.k) }
@@ -110,6 +111,7 @@ export function Tower({ k }: { k: number }) {
 /** 每个题材一行：几只涨停、为什么、是谁。放大以后换成带封单和成交的表。 */
 export function Reasons({ k, big }: { k: number; big: boolean }) {
   const { theme, setTheme, stock, setStock } = useDesk(), g = D.THEMES.map((t) => ({ t: t.i, u: [...D.thUps(t.i, k)].sort((a, b) => b.boards - a.boards || D.first(a)! - D.first(b)!) })).filter((q) => q.u.length && (theme === null || q.t === theme)).sort((a, b) => b.u.length - a.u.length)
+  if (!g.length) return <None />
   if (big) return <ReasonTable k={k} />
   return <div className="why2">{g.map(({ t, u }) => <div key={t}><button type="button" className="wh" onClick={() => setTheme(theme === t ? null : t)}><ThemeIcon t={t} size={18} /><b>{D.THEMES[t]!.name}</b><u>{u.length}</u><span>{D.NEWS[D.THEMES[t]!.name]!.text}</span></button>
     {[...new Set(u.map((s) => s.reason))].map((w) => <p key={w}><small>{w}</small>{u.filter((s) => s.reason === w).map((s) => <button type="button" key={s.code} aria-pressed={s === stock} onClick={() => setStock(s)}>{s.name}{s.boards > 1 ? <em>{s.boards}</em> : null}</button>)}</p>)}</div>)}</div>

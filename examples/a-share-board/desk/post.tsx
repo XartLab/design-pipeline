@@ -7,7 +7,7 @@ import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { CYCLE_LABELS, NET_LABELS } from './labels.ts'
 import { FULL, Reasons, Tower } from './live.tsx'
-import { DayLine, NameCell, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
+import { DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
 import { DayPlan } from './pre.tsx'
 import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, Tomorrow, bestPairs, fired, quadOf, sureOf } from './rotate.tsx'
 
@@ -70,7 +70,8 @@ function Tiger() {
   return <NetBuyBar items={LHB.filter((r) => theme === null || r.s.t === theme).map((r) => ({ code: r.s.code, name: r.s.name, net: r.net, buy: D.sum(r.buy, (b) => b.amount), sell: D.sum(r.sell, (b) => b.amount), change: r.s.path[K]!, reason: r.s.reason, seats: { buy: r.buy, sell: r.sell } }) as never)} labels={NET_LABELS} formatAmount={(v) => yi(v)} expanded={ex} onExpandedChange={(c) => { setEx(c); if (c) setStock(D.BY.get(c)!) }} />
 }
 function Seats() {
-  const { stock } = useDesk(), one = LHB.find((r) => r.s === stock), pick = one ?? LHB[0]!
+  const { stock, theme } = useDesk(), mine = LHB.filter((r) => theme === null || r.s.t === theme), pick = mine.find((r) => r.s === stock) ?? mine[0]
+  if (!pick) return <None />
   const join = (r: Row) => { const m = new Map<string, { name: string; buy: number; sell: number }>(); const at = (n: string) => m.get(n) ?? m.set(n, { name: n, buy: 0, sell: 0 }).get(n)!; r.buy.forEach((b) => { at(b.name).buy += b.amount }); r.sell.forEach((b) => { at(b.name).sell += b.amount }); return [...m.values()] }
   const a = join(pick)
   return <div className="stackf"><div className="seath"><NameCell s={pick.s} /><Num v={pick.net}>{yi(pick.net, true)}</Num></div><SeatTable buy={a.filter((s) => s.buy)} sell={a.filter((s) => s.sell)} tags={TAGS} /></div>

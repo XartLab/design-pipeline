@@ -133,9 +133,10 @@ export function LeadGrid() {
 const firedOn = (p: Pair) => D.exAt(p.a, D.LASTD + 1 - p.lag), SAY = ['', '今天', '昨天', '前天']
 export const fired = (p: Pair, x = 1) => sureOf(p) > 0 && p.lag > 0 && firedOn(p) >= x
 export function Tomorrow() {
-  const { theme, setTheme, setStock } = useDesk(), x = 1, all = bestPairs(x).filter((p) => sureOf(p) > 0 && p.lag > 0)
+  const { theme, setTheme, setStock } = useDesk(), x = 1, all = bestPairs(x).filter((p) => sureOf(p) > 0 && p.lag > 0 && (theme === null || p.a === theme || p.b === theme))
   const rows = all.map((p) => ({ p, ex: firedOn(p), on: fired(p, x) })).sort((a, b) => Number(b.on) - Number(a.on) || b.p.rate - a.p.rate)
-  return <div className="tomo">{rows.map(({ p, ex, on }) => <article key={`${p.a}-${p.b}`} data-on={on || undefined} data-dim={(theme !== null && p.a !== theme && p.b !== theme) || undefined}>
+  if (!rows.length) return <p className="none">{D.THEMES[theme!]!.name}没有够得上的配对</p>
+  return <div className="tomo">{rows.map(({ p, ex, on }) => <article key={`${p.a}-${p.b}`} data-on={on || undefined}>
     <button type="button" onClick={() => setTheme(p.b)}><span><i data-tone={tone(ex)}><ThemeIcon t={p.a} size={24} /></i>{D.THEMES[p.a]!.name}<small>{SAY[p.lag]} {pc(ex, 1)}</small></span><em><ArrowRight size={18} /><small>{lagName(p.lag)}</small><Dots p={p} /></em><span><i><ThemeIcon t={p.b} size={24} /></i>{D.THEMES[p.b]!.name}<small>{on ? `明天 ${tenths(p.rate)}更强` : `${SAY[p.lag]}没触发`}</small></span></button>
     <div>{[...D.inTheme[p.b]!].sort((a, b) => b.boards - a.boards || b.path[240]! - a.path[240]!).slice(0, 4).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}>{s.name}<b data-tone={tone(s.path[240]!)}>{pc(s.path[240]!, 1)}</b></button>)}</div>
   </article>)}</div>

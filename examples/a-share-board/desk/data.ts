@@ -179,7 +179,7 @@ export const thTop = (t: number, k: number) => Math.max(0, ...thUps(t, k).map((s
 // ---- 全市场 ----
 export const ALL = 5368 // 跟看板一样
 const upShare = Float64Array.from({ length: LEN }, (_, k) => (k <= OPEN ? S[1]!.t[k]! : 58.1 + 5.6 * Math.sin((k - OPEN) / 60) - (k - OPEN) * 0.012) / 100)
-export const breadth = (k: number) => { const flatN = Math.round(210 - k * 0.24), up = Math.round(ALL * upShare[k]!); return { rising: up, falling: ALL - flatN - up, flat: flatN } }
+export const breadth = (k: number) => { const flatN = Math.floor(210 - k * 0.24), up = Math.round(ALL * upShare[k]!); return { rising: up, falling: ALL - flatN - up, flat: flatN } }
 /** 全市场主力净额：9:52 以前跟看板的「资金进出」一样，之后加上各题材的变化。 */
 const named = (k: number) => sum(STOCKS, (s) => flowOf(s, k))
 export const mainNet = (k: number) => (k <= OPEN ? (-14 + 53.2 * (k / 22) ** 0.8) * 1e8 : 39.2e8 + named(k) - named(OPEN))
