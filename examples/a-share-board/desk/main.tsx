@@ -68,7 +68,7 @@ document.documentElement.dataset.updown = 'cn'
 installTruncationTitles()
 installThemeRestyle()
 const el = document.createElement('div'); el.id = 'wk'; document.body.prepend(el)
-// 版面按 1600 宽排，窗口窄就整体缩小，格子里的列不用再砍
-const scale = () => el.style.setProperty('--z', String(Math.max(0.8, Math.min(1, innerWidth / 1600))))
+// 版面按 1600 宽排，窗口窄就整体缩小，格子里的列不用再砍；2K、4K 屏整体放大，字不会小得看不见
+const scale = () => el.style.setProperty('--z', String(innerWidth > 2200 ? Math.min(innerWidth / 2200, innerHeight / 1080) : Math.max(0.8, Math.min(1, innerWidth / 1600))))
 scale(); addEventListener('resize', scale)
 createRoot(el).render(<App />)

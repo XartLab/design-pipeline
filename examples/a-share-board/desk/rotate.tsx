@@ -6,7 +6,7 @@ import { MatrixHeat, ThemeHeatMatrix } from '../src/quant/index.ts'
 import * as D from './data.ts'
 import type { Pair } from './data.ts'
 import { HEAT_CELL_LABELS, MATRIX_LABELS } from './labels.ts'
-import { ThemeIcon, pc, tone, useDesk, useSize } from './parts.tsx'
+import { ThemeIcon, pc, useDesk, useSize } from './parts.tsx'
 import { themeRows } from './pre.tsx'
 
 const QUAD = [['领涨', 1, 1], ['走弱', 1, -1], ['落后', -1, -1], ['转强', -1, 1]] as const
@@ -58,7 +58,7 @@ export function RankLines() {
   const { theme, setTheme } = useDesk(), [ref, { w, h }] = useSize(), n = 16, [over, setOver] = useState<number | null>(null), on = over ?? theme
   const cols = useMemo(() => Array.from({ length: n }, (_, j) => { const d = D.LASTD - n + 1 + j, o = D.THEMES.map((t) => t.i).sort((a, b) => D.rot(b, d)[0] - D.rot(a, d)[0]); return { d, rank: D.THEMES.map((t) => o.indexOf(t.i)) } }), [])
   const X = (j: number) => 14 + (j / (n - 1)) * (w - 118), Y = (r: number) => 14 + (r / 15) * (h - 38), now = cols[n - 1]!.rank, was = cols[0]!.rank
-  return <div className="rotbox" ref={ref}>{w > 0 && h > 60 && <svg width={w} height={h} role="img" aria-label="16 天里每个题材的强弱名次">
+  return <div className="rotbox wipe" ref={ref}>{w > 0 && h > 60 && <svg width={w} height={h} role="img" aria-label="16 天里每个题材的强弱名次">
     {cols.map((c, j) => (j % 3 === 0 || j === n - 1) && <text key={c.d} className="ax" x={X(j)} y={h - 4} textAnchor="middle">{D.DAYS2[c.d]}</text>)}
     {D.THEMES.map(({ i: t, name }) => { const mv = was[t]! - now[t]!, hot = on === null ? now[t]! < 3 || mv >= 7 : on === t; return <g key={t} className={mv > 0 ? 'q0t' : 'q2t'} data-dim={!hot || undefined} data-on={on === t || undefined} onPointerEnter={() => setOver(t)} onPointerLeave={() => setOver(null)} onClick={() => setTheme(theme === t ? null : t)}>
       <path fill="none" strokeWidth={hot ? 2.4 : 1.2} d={cols.map((c, j) => { const y = Y(c.rank[t]!); if (!j) return `M${X(0)} ${y}`; const px = X(j - 1), py = Y(cols[j - 1]!.rank[t]!), m = (px + X(j)) / 2; return `C${m} ${py} ${m} ${y} ${X(j)} ${y}` }).join('')} />
@@ -130,14 +130,5 @@ export function LeadGrid() {
   return <MatrixHeat columns={D.THEMES.map((t) => ({ id: String(t.i), label: t.name }))} rows={rows} scale="sequential" domain={[0, 32]} labels={HEAT_CELL_LABELS} onSelect={(r) => setTheme(Number(r))} />
 }
 /** 明天轮到谁：隔 1 天的看今天，隔 2 天的看昨天，隔 3 天的看前天，那天带头的大涨过才算。 */
-const firedOn = (p: Pair) => D.exAt(p.a, D.LASTD + 1 - p.lag), SAY = ['', '今天', '昨天', '前天']
+const firedOn = (p: Pair) => D.exAt(p.a, D.LASTD + 1 - p.lag)
 export const fired = (p: Pair, x = 1) => sureOf(p) > 0 && p.lag > 0 && firedOn(p) >= x
-export function Tomorrow() {
-  const { theme, setTheme, setStock } = useDesk(), x = 1, all = bestPairs(x).filter((p) => sureOf(p) > 0 && p.lag > 0 && (theme === null || p.a === theme || p.b === theme))
-  const rows = all.map((p) => ({ p, ex: firedOn(p), on: fired(p, x) })).sort((a, b) => Number(b.on) - Number(a.on) || b.p.rate - a.p.rate)
-  if (!rows.length) return <p className="none">{D.THEMES[theme!]!.name}没有够得上的配对</p>
-  return <div className="tomo">{rows.map(({ p, ex, on }) => <article key={`${p.a}-${p.b}`} data-on={on || undefined}>
-    <button type="button" onClick={() => setTheme(p.b)}><span><i data-tone={tone(ex)}><ThemeIcon t={p.a} size={24} /></i>{D.THEMES[p.a]!.name}<small>{SAY[p.lag]} {pc(ex, 1)}</small></span><em><ArrowRight size={18} /><small>{lagName(p.lag)}</small><Dots p={p} /></em><span><i><ThemeIcon t={p.b} size={24} /></i>{D.THEMES[p.b]!.name}<small>{on ? `明天 ${tenths(p.rate)}更强` : `${SAY[p.lag]}没触发`}</small></span></button>
-    <div>{[...D.inTheme[p.b]!].sort((a, b) => b.boards - a.boards || b.path[240]! - a.path[240]!).slice(0, 4).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}>{s.name}<b data-tone={tone(s.path[240]!)}>{pc(s.path[240]!, 1)}</b></button>)}</div>
-  </article>)}</div>
-}
