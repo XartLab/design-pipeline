@@ -6,7 +6,7 @@
     {
       "id": "board",
       "kind": "audit",
-      "viewports": [{ "width": 1366, "height": 768 }],
+      "viewports": [{ "width": 1366, "height": 768 }, { "width": 1257, "height": 896 }, { "width": 1920, "height": 1080 }],
       "thresholds": { "fonts": ["Segoe UI"] },
       "views": {
         "switches": ["nav[aria-label='看哪一段'] button"],
