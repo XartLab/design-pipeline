@@ -1,0 +1,1 @@
+- 新增 A 股看盘样例 `examples/a-share-board/` 和研究文档 `docs/research/a-share-data-questions.md`：把 288 个看盘组件归成 9 个问题，写明每个问题要的数据和还缺的部分；另有可操作的公式选股、策略回测、早报、交割单、期指持仓和历史牛股。

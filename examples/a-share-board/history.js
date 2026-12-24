@@ -1,0 +1,28 @@
+// 每只股票昨天为止 260 个交易日的日线（编的）。用自己的随机数，不影响别处的数据。
+const DAYS = 260, LASTD = DAYS - 1;
+const DATE = (() => { // 从 2026-12-23 往回数交易日，跳过周末和长假
+  const off = (d) => { const m = d.getMonth() + 1, k = d.getDate(); return d.getDay() % 6 === 0 || (m === 10 && k < 9) || (m === 1 && k < 3) || (m === 2 && k > 14 && k < 24) || (m === 5 && k < 6); }, a = [];
+  for (const d = new Date(2026, 11, 23); a.length < DAYS; d.setDate(d.getDate() - 1)) if (!off(d)) a.unshift(`${d.getFullYear() === 2026 ? "" : "去年 "}${d.getMonth() + 1} 月 ${d.getDate()} 日`);
+  return a;
+})();
+{
+  const r = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(20261223), g = () => Math.sqrt(-2 * Math.log(r())) * Math.cos(6.28318 * r());
+  const market = Array.from({ length: DAYS }, (_, d) => -0.1 + 0.2 * Math.sin(d / 23) + g() * 0.8);
+  // 每个题材一年热两三回，每回先涨一段再退
+  const theme = T.map(() => { const a = Array.from({ length: DAYS }, () => g() * 0.6); for (let k = 0; k < 3; k++) { const from = Math.floor(r() * 230) + 5, len = 8 + Math.floor(r() * 16), up = 0.4 + r() * 0.8; for (let i = 0; i < len * 2 && from + i < DAYS; i++) a[from + i] += i < len ? up : -up * 0.75; } return a; });
+  flat.forEach((s) => {
+    const beta = 0.7 + r() * 0.8, love = 0.6 + r() * 0.9, wild = 1.1 + r() * 1.5, b = { o: [], h: [], l: [], c: [], v: [] }; let p = 10, streak = 0;
+    for (let d = 0; d < DAYS; d++) {
+      const forced = s.y && d > LASTD - s.y, near = d > LASTD - 5;
+      let q = market[d] * beta + theme[s.t][d] * love + g() * wild + (r() < 0.012 ? 7 : 0) + (streak ? 0.8 + g() * 2.5 : 0);
+      q = forced ? 10 : clamp(q, -10, near && !forced ? 8.5 : 10); if (q > 9.2) q = 10;
+      const o = p * (1 + clamp(q * (0.1 + r() * 0.4) + g() * 0.6, -10, 10) / 100), c = p * (1 + q / 100), cap = p * 1.1, floor = p * 0.9;
+      b.o.push(o); b.c.push(c); b.h.push(q === 10 ? c : Math.min(cap, Math.max(o, c) * (1 + r() * 0.012))); b.l.push(Math.max(floor, Math.min(o, c) * (1 - r() * 0.012)));
+      b.v.push((0.6 + r() * 0.5 + Math.abs(q) * 0.34) * 1e4); streak = q === 10 ? streak + 1 : 0; p = c;
+    }
+    const k = (6 + r() * 70) / p; for (const x of "ohlc") b[x] = b[x].map((v) => Math.round(v * k * 100) / 100);
+    s.bars = b; s.px = b.c[LASTD]; s.days = Array.from({ length: 40 }, (_, i) => { const d = DAYS - 40 + i; return [b.o[d], b.c[d], b.h[d], b.l[d]]; });
+  });
+}
+const BARS = flat.map((s) => s.bars);
+const gain = (s, a, b) => (s.bars.c[b] / s.bars.c[a] - 1) * 100;
