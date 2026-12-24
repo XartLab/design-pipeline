@@ -829,7 +829,7 @@ the browser starts.
   fails when the largest session window (Chrome's score) is above 0.1, or when a control moved
   4px or more at all; each element is one `audit.layout-shift` finding (`"pass": "layout-shift"`)
   with its selector, how far and how often it moved, a likely cause (`unsized-media`, `late-insert`,
-  `pushed`, `text-resize`, `resized`) and a fix. Selectors never carry page text. Shifts within
+  `pushed`, `text-resize`, `resized`; an element that moved further than it grew is `pushed`) and a fix. Selectors never carry page text. Shifts within
   500ms of input are listed under `afterInput` and are not findings. Each viewport's `coverage` entry gains
   `layoutShift` with the score, counts, `held` requests and `blind`: what this cannot see
   (same-origin frames are read, selectors prefixed `iframe N:`; cross-origin frame content, movement by `transform`, off-screen elements, growth that moves

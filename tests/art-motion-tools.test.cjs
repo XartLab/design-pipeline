@@ -4,7 +4,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const { pathToFileURL } = require("node:url");
 const { spawnSync } = require("node:child_process");
-const { render, validateSpec, loadInputs } = require("../skill/tools/art-motion/render.cjs");
+const { render, validateSpec, loadInputs, RENDER_ARGS } = require("../skill/tools/art-motion/render.cjs");
 const { fitCutGrid, analyzeReference } = require("../skill/tools/art-motion/reference.cjs");
 const { scaffoldVisualCraft } = require("../skill/tools/visual-craft/scaffold.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
@@ -286,7 +286,7 @@ async function drawTwice(browser, root, spec, file, times) {
     return frames.map(pair => pair.map(pixels => sha256(Buffer.from(pixels, "base64"))));
   } finally { await page.close(); }
 }
-const launchBrowser = async t => { const browser = await resolvePuppeteer(repo, BROWSER.puppeteerModule).launch({ executablePath: BROWSER.chrome, headless: true }); t.after(() => browser.close()); return browser; };
+const launchBrowser = async t => { const browser = await resolvePuppeteer(repo, BROWSER.puppeteerModule).launch({ executablePath: BROWSER.chrome, headless: true, args: [...RENDER_ARGS] }); t.after(() => browser.close()); return browser; };
 
 test("render's clip preflight leaves the first recorded frame equal to a fresh runtime's frame", { skip: BROWSER.skip, timeout: 300_000 }, async t => {
   const { root, write } = exampleRoot(t), browser = await launchBrowser(t);

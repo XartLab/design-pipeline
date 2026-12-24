@@ -703,7 +703,7 @@ test("nested radius: concentric up to half the outer radius, then the floor and 
 
 test("reading: running text longer than 80ch or set tighter than 1.3 fails, and DESIGN.md thresholds move both limits", { skip: tools.skip }, async (t) => {
   const text = "Running text needs a measure the eye can travel and return from without losing its place on the page. ".repeat(3);
-  const html = page(".wide{max-width:none;width:1000px;line-height:1.5}.solid{max-width:60ch;line-height:1.1}.normal{max-width:60ch;line-height:normal}.good{max-width:65ch;line-height:1.5}", `<p class="wide">${text}</p><p class="solid">${text}</p><p class="normal">${text}</p><p class="good">${text}</p>`);
+  const html = page("body{font-family:Arial,'Liberation Sans',sans-serif}.wide{max-width:none;width:1000px;line-height:1.5}.solid{max-width:60ch;line-height:1.1}.normal{max-width:60ch;line-height:normal}.good{max-width:65ch;line-height:1.5}", `<p class="wide">${text}</p><p class="solid">${text}</p><p class="normal">${text}</p><p class="good">${text}</p>`);
   const declare = { bodyText: [".wide", ".solid", ".normal", ".good"] };
   const result = await measure(t, "reading", [{ id: "reading", kind: "audit", thresholds: { fonts: ["sans-serif"] }, declare }], { html });
   const lengths = findingsOf(result, "audit.line-length");
@@ -2048,7 +2048,8 @@ test("an inline link is exempt from target size only beside text in its own inli
   // to text, stand alone. A link inside a sentence, even one whose words are hidden only from
   // assistive technology, outlined by a stroke, drawn by a shadow, painted by an ancestor's
   // background clipped to text, or on the line after a break, is constrained by the line around it.
-  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><body style="margin:0;padding:32px">
+  // Named fonts: on a Chinese Windows `sans-serif` is Noto Sans SC, whose 24px line box alone meets the target size.
+  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 Arial,'Liberation Sans',sans-serif"><body style="margin:0;padding:32px">
 <div><p>Read the release notes before you upgrade.</p><a id="after-paragraph" href="#next">Next</a></div>
 <div><span style="display:none">Hidden words</span><a id="beside-hidden" href="#more">More</a></div>
 <div><span style="visibility:hidden">Invisible words</span><a id="beside-invisible" href="#a">Go</a></div>

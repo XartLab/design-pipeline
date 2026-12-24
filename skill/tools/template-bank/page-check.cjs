@@ -489,13 +489,15 @@ function linkReceipts(found, pageFile) {
 const BATCH_GAP_PX = 8;
 const CLUSTER_MAX_PX = 600; // tallest single screenshot that serves several regions
 const CLUSTER_WASTE = 4; // such a screenshot may cover at most this many times the area of its regions
-const FAST_FRAMES = Object.freeze(["--disable-frame-rate-limit", "--disable-gpu-vsync"]);
+// GPU rasterization softens glyph edges, which moved measured contrast by up to 1.0 between machines;
+// software rasterization reads the same everywhere.
+const CAPTURE_ARGS = Object.freeze(["--disable-frame-rate-limit", "--disable-gpu-vsync", "--disable-gpu-rasterization"]);
 
 async function launch({ file = null, chrome, puppeteerModule } = {}) {
   const { resolvePuppeteer } = require("../../scripts/film-capture-core.cjs");
   const { resolveBrowser } = require("../../scripts/browser-locate.cjs");
   const puppeteer = resolvePuppeteer(file ? path.dirname(path.resolve(file)) : process.cwd(), puppeteerModule || undefined);
-  return puppeteer.launch({ executablePath: resolveBrowser(chrome || undefined), headless: true, args: ["--allow-file-access-from-files", "--force-color-profile=srgb", "--font-render-hinting=none", "--hide-scrollbars", ...FAST_FRAMES] });
+  return puppeteer.launch({ executablePath: resolveBrowser(chrome || undefined), headless: true, args: ["--allow-file-access-from-files", "--force-color-profile=srgb", "--font-render-hinting=none", "--hide-scrollbars", ...CAPTURE_ARGS] });
 }
 
 // browser: an open puppeteer browser to reuse (the caller closes it); otherwise one is launched.
@@ -507,6 +509,8 @@ async function checkPage({ file, chrome, puppeteerModule, browser: shared = null
   try {
     const page = await browser.newPage();
     pages.push(page);
+    // Headless Chrome follows the operating system's dark mode; measure the default (light) theme on every machine.
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
     const errors = [];
     const pageErrors = [];
     page.on("pageerror", (error) => { pageErrors.push(error.message); errors.push(error.message); });
@@ -983,7 +987,7 @@ async function checkPage({ file, chrome, puppeteerModule, browser: shared = null
   }
 }
 
-module.exports = { PAGE_RULES, checkPage, hueBudget, launch, FAST_FRAMES };
+module.exports = { PAGE_RULES, checkPage, hueBudget, launch, CAPTURE_ARGS };
 
 if (require.main === module) {
   // kernel: page-check.cjs <file> [--size WxH] [--chrome exe] [--puppeteer-module dir]
