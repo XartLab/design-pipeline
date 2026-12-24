@@ -89,7 +89,6 @@ test("a page with nothing to open passes completion, and a board needs declared 
   const forged = { ...board.coverage, status: "passed", checks: board.coverage.checks.map((entry) => ({ ...entry, status: "passed", failed: 0 })) };
   assert.match(views.viewsCoverageFailure({ views: forged }, {}), /board without declared tiles/);
   assert.match(views.viewsCoverageFailure({ views: forged }, { views: { tiles: TILES } }), /declares tiles and measured none/);
-  assert.match(views.viewsCoverageFailure({ views: plain }, { views: { switches: ["button"] } }), /declares switches and opened none/);
   assert.match(views.viewsCoverageFailure({ views: { ...plain, tablists: undefined } }, {}), /does not count its tab lists/);
 });
 
@@ -140,6 +139,8 @@ test("a tab that leaves the page is a finding, and a router's own link tab opens
   assert.deepEqual(away.findings.map((finding) => [finding.code, finding.actual]), [["audit.view-unreached", "it is a link to another page"]]);
   const routed = await measure(t, { declared: null, page: page(link("other.html") + SELECT + `<script>document.addEventListener("click", (event) => event.preventDefault());</script>`) });
   assert.deepEqual([routed.findings, routed.coverage.opened], [[], ["B"]]);
+  const old = await measure(t, { declared: null, page: page(link("javascript:void(0)") + SELECT) });
+  assert.deepEqual([old.findings, old.coverage.opened], [[], ["B"]]);
   // A script that navigates ends in a result or a contract error that names the page, never a raw browser error.
   const scripted = await measure(t, { declared: null, page: page(tabs(["A", "B"]) + `<script>document.querySelectorAll("[role=tab]")[1].addEventListener("click", () => { location.href = "other.html"; });</script>`) }).catch((error) => error);
   if (scripted instanceof Error) { assert.doesNotMatch(scripted.message, /Execution context/); assert.match(scripted.message, /^interaction probe:|index\.html/); }
@@ -160,6 +161,12 @@ test("only tab lists seen side by side make a board", { skip: tools.skip }, asyn
     assert.deepEqual([name, coverage.tablists, findings], [name, 1, []]);
     assert.equal(coverage.opened.length, 2, `${name}: both lists are still explored`);
   }
+});
+
+test("a switch that this window size hides is not a failure", { skip: tools.skip }, async (t) => {
+  const { row, findings } = await measure(t, { declared: { switches: ["nav button"] }, page: page("<nav><button type=button>Desk</button></nav><p>Text</p>", "nav { display: none; }") });
+  assert.deepEqual(findings, []);
+  assert.equal(views.viewsCoverageFailure(row.coverage[0], { views: { switches: ["nav button"] } }), null);
 });
 
 test("text written straight into a tile fills it", { skip: tools.skip }, async (t) => {

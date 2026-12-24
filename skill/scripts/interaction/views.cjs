@@ -140,7 +140,7 @@ function pressControl({ selector, name }) {
   let left = false;
   const stay = (event) => {
     const link = event.target.closest?.("a[href]");
-    if (!link || event.defaultPrevented || link.href.split("#")[0] === location.href.split("#")[0]) return;
+    if (!link || event.defaultPrevented || !/^(https?|file):$/.test(link.protocol) || link.href.split("#")[0] === location.href.split("#")[0]) return;
     event.preventDefault();
     left = true;
   };
@@ -320,7 +320,6 @@ function summarizeViews(probeId, where, baseline, views, declared) {
   if (board && !declared.tiles.length) problem("audit.board-tiles", { selector: "body", expected: "views.tiles in the audit probe of a board", actual: `${views.tablists} tab lists on one screen and no declared tiles`, message: `${where}: this page is a board, and its empty space and cut cards were not measured`, fix: TILES_FIX });
   for (const tile of declared.tiles) if (!matched.has(tile.selector)) problem("audit.board-tiles", { selector: tile.selector, expected: "views.tiles to match at least one element", actual: "no element matches in any view", message: `${where}: views.tiles ${tile.selector} matches no element on the page`, fix: "Correct the selector so it names elements on the page, or remove the declaration." });
   if (matched.size && !totals["audit.blank-area"].checked) problem("audit.board-tiles", { selector: [...matched].join(", "), expected: "tiles of at least 40x40px", actual: "every matched tile is smaller", message: `${where}: views.tiles names no box large enough to be a tile`, fix: "Name the boxes the content sits in, not something inside them." });
-  if (declared.switches.length && !views.opened.length && !views.unreached.length && !views.unmatched.length) problem("audit.view-unreached", { selector: declared.switches.join(", "), expected: "a declared switch that can be pressed", actual: "every match is hidden or disabled", message: `${where}: no declared switch could be pressed`, fix: UNREACHED_FIX });
 
   const applicable = views.opened.length > 0 || views.stops.length > 1 || views.unreached.length > 0 || views.unmatched.length > 0 || declared.tiles.length > 0;
   const checks = ALL_CODES.map((code) => ({ code, status: totals[code].failed ? "failed" : applicable && totals[code].checked ? "passed" : "not-applicable", ...totals[code] }));
@@ -334,11 +333,10 @@ function viewsCoverageFailure(entry, probe) {
   if (!isObject(views) || !PASSING.includes(views.status) || !Array.isArray(views.checks) || !Array.isArray(views.opened)) return "has no passing view coverage";
   if (views.checks.map((check) => check?.code).join() !== ALL_CODES.join()) return "does not cover every view check";
   if (views.checks.some((check) => !PASSING.includes(check.status) || check.failed !== 0 || !Number.isInteger(check.checked))) return "has a view check without a passing status";
-  const { switches, tiles } = viewOptions(probe);
+  const { tiles } = viewOptions(probe);
   if (!Number.isInteger(views.tablists)) return "does not count its tab lists";
   if (views.tablists >= BOARD_TABLISTS && !tiles.length) return "is a board without declared tiles";
   if (tiles.length && !views.checks.find((check) => check.code === "audit.blank-area").checked) return "declares tiles and measured none";
-  if (switches.length && !views.opened.length) return "declares switches and opened none";
   return null;
 }
 
