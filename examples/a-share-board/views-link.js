@@ -115,7 +115,7 @@ V.push(
   } },
 
 { n: "席位题材", cont: true, own: (s, f) => [chg(s, f), s.seat === undefined ? "" : s.db.toFixed(1) + " 亿"],
-  rows() { const x = LINKNOBS.席位题材.at; return T.map((t, i) => ({ t: i, a: stocks[i].filter((s) => s.seat !== undefined && s.db > 0).sort((p, q) => q.db - p.db) })).map((r) => ({ ...r, v: sum(r.a, (s) => (s.db >= x ? s.db : 0)) })).filter((r) => r.a.length).sort((p, q) => q.v - p.v).slice(0, 12); },
+  rows() { const x = LINKNOBS.席位题材.at; return T.map((t, i) => ({ t: i, a: stocks[i].filter((s) => s.seat !== undefined && s.db > 0).sort((p, q) => q.db - p.db) })).map((r) => ({ ...r, v: sum(r.a, (s) => (s.db >= x ? s.db : 0)) })).filter((r) => r.a.length).sort((p, q) => q.v - p.v); },
   gap: (r) => Math.min(72, 580 / r.length),
   say() { const r = this.rows(), all = sum(r, (q) => q.v); return [all ? `大席位的钱 ${pct(r[0].v / all)} 压在${T[r[0].t][0]}，净买 ${r[0].v.toFixed(1)} 亿` : "没有净买这么多的", "按题材汇总昨天的龙虎榜。一块是一只，越宽买得越多；颜色是今天涨跌"]; },
   lay() { const m = new Map(), rows = this.rows(), top = Math.max(1, ...rows.map((r) => sum(r.a, (s) => s.db))); const g = this.gap(rows); rows.forEach((r, i) => { let x = 180; r.a.forEach((s) => { const w = Math.max(6, (s.db / top) * 740); m.set(s, R(x, i * g + 24, w, g - 8)); x += w; }); }); return rest(m); },
