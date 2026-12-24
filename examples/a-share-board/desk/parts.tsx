@@ -28,6 +28,10 @@ export function useSize() {
 }
 export const Fit = ({ children }: { children: (h: number) => ReactNode }) => { const [ref, { h }] = useSize(); return <div ref={ref} className="fit">{h > 0 && children(h)}</div> }
 
+/** 只看一个题材时，股票、只数和标题都从这里筛。 */
+export const useOnly = () => { const { theme } = useDesk(); return useMemo(() => (a: readonly Stock[]) => (theme === null ? [...a] : a.filter((s) => s.t === theme)), [theme]) }
+export function None() { const { theme } = useDesk(); return <p className="none">{theme === null ? '现在一只都没有' : `${D.THEMES[theme]!.name}现在一只都没有`}</p> }
+
 export type Tab = { id: string; name: string; answer?: ReactNode; body: (big: boolean) => ReactNode }
 /** 一格：图标、页签、一句答案、放大。只画开着的那一页。 */
 export function Tile({ area, icon: I, tabs, big, onBig }: { area: string; icon: LucideIcon; tabs: Tab[]; big: string | null; onBig: (a: string | null) => void }) {
@@ -38,13 +42,13 @@ export function Tile({ area, icon: I, tabs, big, onBig }: { area: string; icon: 
     <section className="tile" data-full={full || undefined} style={{ gridArea: full ? '1 / 1 / -1 / -1' : area }} aria-label={tab.name}>
       <header>
         <I size={14} strokeWidth={1.6} aria-hidden />
-        <div role="tablist" className="tabs">
-          {tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={t.id === tab.id} onClick={() => setOn(t.id)}>{t.name}</button>)}
+        <div role="tablist" className="tabs" onKeyDown={(e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const n = tabs[(tabs.indexOf(tab) + d + tabs.length) % tabs.length]!; setOn(n.id); e.currentTarget.querySelector<HTMLElement>(`#${area}-${n.id}`)?.focus() }}>
+          {tabs.map((t) => <button key={t.id} type="button" role="tab" aria-selected={t.id === tab.id} id={`${area}-${t.id}`} aria-controls={`${area}-body`} tabIndex={t.id === tab.id ? 0 : -1} onClick={() => setOn(t.id)}>{t.name}</button>)}
         </div>
         <b className="answer">{tab.answer}</b>
         <button type="button" className="ico" aria-label={full ? '缩回去' : '放大这一格'} title={full ? '缩回去（Esc）' : '放大'} onClick={() => onBig(full ? null : area)}>{full ? <Minimize2 size={13} /> : <Maximize2 size={13} />}</button>
       </header>
-      <div className="body" key={tab.id}>{tab.body(full)}</div>
+      <div className="body" key={tab.id} role="tabpanel" id={`${area}-body`} aria-labelledby={`${area}-${tab.id}`}>{tab.body(full)}</div>
     </section>
   )
 }
@@ -56,6 +60,7 @@ export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = nu
   const [sort, setSort] = useState<SortSpec | null>(s0)
   const layout = useMemo(() => cols.map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, ...(c.end === undefined ? {} : { align: c.end ? ('end' as const) : ('start' as const) }) })), [cols])
   const shown = useMemo(() => (theme === null ? rows : [...rows].filter((r) => r.s.t === theme)), [rows, theme])
+  if (!shown.length) return <None />
   return (
     <DataGrid
       columns={cols} layout={layout} rows={shown} rowId={(r) => r.s.code} label={label} sort={sort} onSortChange={setSort} stretch density="compact" locale="zh-CN" ruled={false}
@@ -63,7 +68,7 @@ export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = nu
     />
   )
 }
-export const NameCell = ({ s, badge = true }: { s: Stock; badge?: boolean }) => <span className="nm"><i title={s.theme}><ThemeIcon t={s.t} size={13} /></i>{s.name}{badge && s.boards > 1 ? <StreakBadge streak={s.boards} /> : null}</span>
+export const NameCell = ({ s, badge = true }: { s: Stock; badge?: boolean }) => { const { k, pre } = useDesk(), n = D.boardsAt(s, k, pre); return <span className="nm"><i title={s.theme}><ThemeIcon t={s.t} size={13} /></i>{s.name}{badge && n > 1 ? <StreakBadge streak={n} /> : null}</span> }
 export const nameCol = <R extends { s: Stock }>(w = 128, badge = true): Col<R> => ({ id: 'name', label: '名称', w, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={badge} /> })
 
 /** 当天走势小图：横轴是一整天，没走到的留空。 */
@@ -82,7 +87,7 @@ export function ThemeBar() {
   return (
     <div className="themes" role="group" aria-label="只看一个题材">
       {D.THEMES.map((t) => {
-        const v = pre ? D.sum(D.inTheme[t.i]!, (s) => s.open) / D.inTheme[t.i]!.length : D.thPath[t.i]![k]!, n = pre ? D.inTheme[t.i]!.filter((s) => s.open > 9).length : D.thUps(t.i, k).length
+        const v = pre ? D.thOpen[t.i]! : D.thPath[t.i]![k]!, n = pre ? D.inTheme[t.i]!.filter((s) => s.open > 9).length : D.thUps(t.i, k).length
         return (
           <button key={t.i} type="button" aria-pressed={theme === t.i} onClick={() => setTheme(theme === t.i ? null : t.i)} style={{ '--h': `${Math.min(1, Math.abs(v) / 6) * 100}%` } as React.CSSProperties} data-tone={tone(v)}>
             <ThemeIcon t={t.i} size={16} /><span>{t.name}</span><b>{pc(v, 1)}</b>{n ? <em>{n}</em> : null}
@@ -110,7 +115,7 @@ export function Rail() {
   return (
     <aside className="rail" aria-label={`${s.name} 详情`}>
       <div className="who"><i><ThemeIcon t={s.t} size={26} /></i><div><h2>{s.name}</h2><small>{s.code} · {s.theme}</small></div><div className="px" data-tone={tone(now)}><b>{price.toFixed(2)}</b><span>{pc(now)}</span></div></div>
-      <div className="badges">{s.boards > 1 ? <StreakBadge streak={s.boards} /> : null}{st ? <LimitStatus status={{ status: st, sealAmount: D.sealAmt(s, k) || null }} /> : null}<span className="chip">{s.reason}</span><span className="chip">{s.tag}</span></div>
+      <div className="badges">{D.boardsAt(s, k) > 1 && !pre ? <StreakBadge streak={s.boards} /> : s.y ? <span className="chip">昨天 {s.y} 板</span> : null}{st ? <LimitStatus status={{ status: st, sealAmount: D.sealAmt(s, k) || null }} /> : null}<span className="chip">{s.reason}</span><span className="chip">{s.tag}</span></div>
       <h3>日 K<small>近 60 天</small></h3>
       <div className="kbox"><MiniKline candles={candles} movingAverages volume /></div>
       {pre ? <><h3>竞价<small>9:15 到 9:25</small></h3><AuctionStep points={s.auPts} prevClose={s.prevClose} height={128} /></> : <><h3>分时<small>跟题材比</small></h3><IntradaySeries series={line} label={`${s.name}和${s.theme}今天的分时`} height={132} /></>}
@@ -119,7 +124,7 @@ export function Rail() {
       </dl>
       <p className="why"><ThemeIcon t={s.t} size={14} />{why.text}<small>{why.source} {why.time}</small></p>
       <h3>同题材<small>{D.inTheme[s.t]!.length} 只</small></h3>
-      <ul className="peers">{peers.map((p) => <li key={p.code}><button type="button" aria-pressed={p === s} onClick={() => setStock(p)}><span>{p.name}</span>{p.boards > 1 ? <StreakBadge streak={p.boards} /> : <i />}<DayLine s={p} k={pre ? 0 : k} w={64} h={18} /><Num v={pre ? p.open : p.path[k]!}>{pc(pre ? p.open : p.path[k]!, 1)}</Num></button></li>)}</ul>
+      <ul className="peers">{peers.map((p) => <li key={p.code}><button type="button" aria-pressed={p === s} onClick={() => setStock(p)}><span>{p.name}</span>{D.boardsAt(p, k, pre) > 1 ? <StreakBadge streak={D.boardsAt(p, k, pre)} /> : <i />}<DayLine s={p} k={pre ? 0 : k} w={64} h={18} /><Num v={pre ? p.open : p.path[k]!}>{pc(pre ? p.open : p.path[k]!, 1)}</Num></button></li>)}</ul>
     </aside>
   )
 }

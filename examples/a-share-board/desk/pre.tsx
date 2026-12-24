@@ -10,7 +10,7 @@ import { DataGrid } from '../src/blocks/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { HEAT_LABELS, MATRIX_LABELS } from './labels.ts'
-import { DayLine, NameCell, Num, Table, ThemeIcon, Tile, nameCol, pc, tone, useDesk, type Col } from './parts.tsx'
+import { DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, nameCol, pc, tone, useDesk, useOnly, type Col } from './parts.tsx'
 
 const rnd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
 const line = (seed: number, to: number, n = 40) => { let v = 0; const a = Array.from({ length: n }, (_, i) => (v += (rnd(seed * 97 + i) - 0.5) * Math.max(0.3, Math.abs(to)) * 0.5)); const e = a.at(-1)!; return a.map((x, i) => x + (to - e) * (i / (n - 1))) }
@@ -40,7 +40,7 @@ function UsMap() {
   return (
     <div className="usmap">
       <div className="uh"><span>昨晚美股</span><span /><span>今天 A 股开盘</span></div>
-      {US.map(([n, I, v, t]) => { const o = D.sum(D.inTheme[t]!, (s) => s.open) / D.inTheme[t]!.length, same = v * o > 0; return (
+      {US.map(([n, I, v, t]) => { const o = D.thOpen[t]!, same = v * o > 0; return (
         <button type="button" key={n} aria-pressed={theme === t} onClick={() => setTheme(theme === t ? null : t)}>
           <span className="nm"><i><I size={14} strokeWidth={1.6} /></i>{n}</span><Num v={v}>{pc(v, 1)}</Num>
           <svg width="26" height="12" data-same={same} aria-label={same ? '跟上了' : '没跟'}><path d="M1 6H24M19 2l5 4-5 4" /></svg>
@@ -54,9 +54,8 @@ const Mood = () => <div className="mood">{MOOD.map(([n, v, u, note, d], i) => <M
 
 // ---- 今天看什么：图标、催化、竞价里钱去了多少、两只最强的日 K ----
 const KIND: Record<string, LucideIcon> = { meet: Megaphone, order: FileText, policy: Landmark, abroad: Globe, price: Coins, result: ChartLine }
-const themeOpen = (t: number) => { const a = D.inTheme[t]!; return D.sum(a, (s) => s.open * s.auAmt) / D.sum(a, (s) => s.auAmt) }
 const auSum = (t: number) => D.sum(D.inTheme[t]!, (s) => s.auAmt)
-const RANKED = D.THEMES.map((t) => ({ t: t.i, open: themeOpen(t.i), amt: auSum(t.i), prev: D.sum(D.inTheme[t.i]!, (s) => s.auPrev), top: [...D.inTheme[t.i]!].sort((a, b) => b.auScore - a.auScore) })).sort((a, b) => b.open * Math.sqrt(b.amt) - a.open * Math.sqrt(a.amt))
+const RANKED = D.THEMES.map((t) => ({ t: t.i, open: D.thOpen[t.i]!, amt: auSum(t.i), prev: D.sum(D.inTheme[t.i]!, (s) => s.auPrev), top: [...D.inTheme[t.i]!].sort((a, b) => b.auScore - a.auScore) })).sort((a, b) => b.open * Math.sqrt(b.amt) - a.open * Math.sqrt(a.amt))
 function Look({ big }: { big: boolean }) {
   const { theme, setTheme, setStock } = useDesk(), mx = Math.max(...RANKED.map((r) => r.amt))
   return (
@@ -72,8 +71,8 @@ function Look({ big }: { big: boolean }) {
   )
 }
 function AuctionMap() {
-  const { setStock, stock } = useDesk()
-  const items = useMemo(() => D.STOCKS.map((s) => ({ symbol: s.name, name: s.name, group: s.theme, size: { au: s.auAmt }, value: { open: s.open, ratio: (s.auAmt / s.auPrev - 1) * 100 } })), [])
+  const { setStock, stock } = useDesk(), only = useOnly()
+  const items = useMemo(() => only(D.STOCKS).map((s) => ({ symbol: s.name, name: s.name, group: s.theme, size: { au: s.auAmt }, value: { open: s.open, ratio: (s.auAmt / s.auPrev - 1) * 100 } })), [only])
   return <MarketHeatmap items={items} sizeBy={[{ key: 'au', label: '竞价成交', format: (v) => `${v.toFixed(2)} 亿` }]} colorBy={[{ key: 'open', label: '高开', unit: '%', step: 3, digits: 1 }, { key: 'ratio', label: '比昨天多', unit: '%', step: 60, digits: 0 }]} labels={{ ...HEAT_LABELS, list: '竞价云图' }} selected={stock.name} onSelect={(c) => setStock(D.BY.get(c)!)} toolbar="segments" />
 }
 const lastDays = D.PAST.slice(-16)
@@ -91,7 +90,7 @@ const TIERS = [{ key: 's', label: '很强', min: 80 }, { key: 'a', label: '强',
 type AR = { s: Stock }
 const AMAX = Math.max(...D.STOCKS.map((s) => Math.max(s.auAmt, s.auPrev))) * 0.75e8
 const aCols: Col<AR>[] = [
-  { id: 'name', label: '名称', w: 116, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <span className="nm"><i title={r.s.theme}><ThemeIcon t={r.s.t} size={13} /></i>{r.s.name}{r.s.y ? <StreakBadge streak={r.s.y + 1} form="promotion" /> : null}</span> },
+  { id: 'name', label: '名称', w: 116, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <span className="nm"><i title={r.s.theme}><ThemeIcon t={r.s.t} size={13} /></i>{r.s.name}{r.s.y ? <StreakBadge streak={r.s.y} /> : null}</span> },
   { id: 'step', label: '10 分钟', w: 66, type: 'auctionStep', value: (r) => ({ points: r.s.auPts, prevClose: r.s.prevClose }) },
   { id: 'open', label: '高开', w: 54, type: 'change', value: (r) => r.s.open, format: { digits: 1 }, heat: { domain: [-10, 10] } },
   { id: 'amt', label: '成交/昨天', w: 96, type: 'custom', value: (r) => r.s.auAmt, text: (r) => r.s.auAmt.toFixed(2), sort: (r) => r.s.auAmt, render: (r) => <AuctionBarCell amount={r.s.auAmt * 1e8} previous={r.s.auPrev * 1e8} max={AMAX} time="09:25" /> },
@@ -107,13 +106,13 @@ function Auction() {
 /** 9:20 以前能撤单，挂在涨停的不算数；之后还在的才是真的。 */
 const limAt = Array.from({ length: 11 }, (_, j) => D.STOCKS.filter((s) => s.auPts[j]!.price / s.prevClose > 1.09).length + (j < 5 ? Math.round((5 - j) * 4.2) + 3 : 0))
 function Left() {
-  const mx = Math.max(...limAt), { setStock } = useDesk(), real = D.STOCKS.filter((s) => s.auPts[10]!.price / s.prevClose > 1.09).sort((a, b) => b.bid - a.bid)
+  const mx = Math.max(...limAt), { setStock } = useDesk(), only = useOnly(), real = D.STOCKS.filter((s) => s.auPts[10]!.price / s.prevClose > 1.09).sort((a, b) => b.bid - a.bid)
   const bins = [[-99, -7], [-7, -5], [-5, -3], [-3, -1], [-1, 0], [0, 1], [1, 3], [3, 5], [5, 7], [7, 9.5], [9.5, 99]] as const, mean = D.sum(D.STOCKS, (s) => s.open) / D.STOCKS.length
   const cdf = (x: number) => 1 / (1 + Math.exp(-(x - mean * 0.5) / 0.92))
   return (
     <div className="left2">
       <div className="limbars">{limAt.map((n, j) => <div key={j} data-real={j >= 5 || undefined}><b>{n}</b><i style={{ height: `${(n / mx) * 74}%` }} /><span>{`9:${15 + j}`}</span></div>)}<em><Lock size={12} />9:20 起撤不了</em></div>
-      <div className="realr">{real.map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}><NameCell s={s} /><small>{s.bid.toFixed(1)} 亿排队</small></button>)}</div>
+      <div className="realr">{only(real).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}><NameCell s={s} /><small>{s.bid.toFixed(1)} 亿排队</small></button>)}</div>
       <DistributionBars bins={bins.map(([a, b], i) => ({ key: String(i), label: D.BINS[i]!, count: Math.round(D.ALL * (cdf(Math.min(b, 10.5)) - cdf(Math.max(a, -10.5)))) + (i === 10 ? real.length : 0), tone: i < 5 ? 'down' : i === 5 ? 'muted' : 'up' }))} label="开盘涨跌分布" />
     </div>
   )
@@ -121,9 +120,10 @@ function Left() {
 
 // ---- 昨天涨停的今天开得怎样 ----
 function YLadder() {
-  const { setStock, stock, theme } = useDesk(), lv = [...new Set(D.yest.map((s) => s.y))].sort((a, b) => b - a)
+  const { setStock, stock } = useDesk(), only = useOnly(), yest = only(D.yest), lv = [...new Set(yest.map((s) => s.y))].sort((a, b) => b - a)
   const bg = (v: number) => ({ '--m': `${Math.round(Math.min(1, Math.abs(v) / 9) * 78 + 14)}%` }) as CSSProperties
-  return <div className="ylad">{lv.map((l) => { const a = D.yest.filter((s) => s.y === l).sort((x, y) => y.open - x.open); return <div key={l}><u>{l}<small>板</small></u><div>{a.map((s) => <button type="button" key={s.code} data-tone={tone(s.open)} style={bg(s.open)} aria-pressed={s === stock} data-dim={(theme !== null && s.t !== theme) || undefined} onClick={() => setStock(s)}><ThemeIcon t={s.t} size={15} /><span>{s.name}</span><b>{pc(s.open, 1)}</b></button>)}</div></div> })}</div>
+  if (!yest.length) return <None />
+  return <div className="ylad">{lv.map((l) => { const a = yest.filter((s) => s.y === l).sort((x, y) => y.open - x.open); return <div key={l}><u>{l}<small>板</small></u><div>{a.map((s) => <button type="button" key={s.code} data-tone={tone(s.open)} style={bg(s.open)} aria-pressed={s === stock} onClick={() => setStock(s)}><ThemeIcon t={s.t} size={15} /><span>{s.name}</span><b>{pc(s.open, 1)}</b></button>)}</div></div> })}</div>
 }
 const yCols: Col<AR>[] = [
   { id: 'name', label: '名称', w: 124, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={false} /> },
@@ -142,11 +142,10 @@ const CATS: { id: string; name: string; icon: LucideIcon; good: -1 | 0 | 1; say:
   { id: 'odd', name: '异常波动', icon: TriangleAlert, good: -1, say: ['三天涨 24%', '五天涨 41%'] }, { id: 'ask', name: '监管', icon: ShieldAlert, good: -1, say: ['收到关注函'] }, { id: 'stop', name: '停牌', icon: Ban, good: 0, say: ['筹划重组'] }, { id: 'bad', name: '预亏', icon: FileWarning, good: -1, say: ['预亏 3 亿'] },
 ]
 const NOTICE = [...D.yest, ...D.STOCKS.filter((_, i) => i % 6 === 2)].slice(0, 34).map((s, i) => { const c = s.y >= 3 ? CATS[6]! : CATS[Math.floor(rnd(i + 3) * CATS.length)]!, m = Math.round(1080 + rnd(i + 90) * 870) % 1440; return { id: i, s, c, say: c.say[i % c.say.length]!, m, ord: m < 600 ? m + 1440 : m } }).sort((a, b) => b.ord - a.ord)
-const good = D.sum(NOTICE, (n) => (n.c.good > 0 ? 1 : 0)), bad = D.sum(NOTICE, (n) => (n.c.good < 0 ? 1 : 0))
 function Notices() {
   const [cat, setCat] = useState<string | null>(null), { setStock, stock, theme } = useDesk()
   return (
-    <div className="stackf"><div className="cats">{CATS.map((c) => { const n = NOTICE.filter((q) => q.c === c).length; return <button type="button" key={c.id} aria-pressed={cat === c.id} data-good={c.good} title={c.name} onClick={() => setCat(cat === c.id ? null : c.id)}><c.icon size={16} strokeWidth={1.5} /><b>{n}</b><span>{c.name}</span></button> })}</div>
+    <div className="stackf"><div className="cats">{CATS.map((c) => { const n = NOTICE.filter((q) => q.c === c && (theme === null || q.s.t === theme)).length; return <button type="button" key={c.id} aria-pressed={cat === c.id} data-good={c.good} title={c.name} onClick={() => setCat(cat === c.id ? null : c.id)}><c.icon size={16} strokeWidth={1.5} /><b>{n}</b><span>{c.name}</span></button> })}</div>
       <ul className="feed">{NOTICE.filter((n) => (!cat || n.c.id === cat) && (theme === null || n.s.t === theme)).map((n) => <li key={n.id}><button type="button" aria-pressed={n.s === stock} onClick={() => setStock(n.s)}><i data-good={n.c.good}><n.c.icon size={14} strokeWidth={1.6} /></i><NameCell s={n.s} badge={false} /><span className="say">{n.say}</span><Num v={n.s.open}>{pc(n.s.open, 1)}</Num><time>{`${String(Math.floor(n.m / 60)).padStart(2, '0')}:${String(n.m % 60).padStart(2, '0')}`}</time></button></li>)}</ul></div>
   )
 }
@@ -166,16 +165,17 @@ const WEEK: [string, [LucideIcon, string, number][]][] = [['四 24', [[Megaphone
 const Week = () => <div className="week">{WEEK.map(([d, a]) => <div key={d}><b>{d}</b>{a.map(([I, n, v]) => <div key={n} title={n}><I size={16} strokeWidth={1.5} /><span>{n}</span>{n.startsWith('解禁') ? <em><i style={{ width: `${Math.min(100, v / 1.42)}%` }} /><s>{v} 亿</s></em> : null}</div>)}</div>)}</div>
 
 export function PreDesk({ big, onBig }: { big: string | null; onBig: (a: string | null) => void }) {
-  const upN = WORLD.filter((w) => w.v > 0).length, yUp = D.yest.filter((s) => s.open > 0).length, p = { big, onBig }, lead = RANKED[0]!
+  const only = useOnly(), { theme } = useDesk(), yest = only(D.yest), note = NOTICE.filter((n) => theme === null || n.s.t === theme), good = note.filter((n) => n.c.good > 0).length, bad = note.filter((n) => n.c.good < 0).length
+  const upN = WORLD.filter((w) => w.v > 0).length, yUp = yest.filter((s) => s.open > 0).length, p = { big, onBig }, lead = RANKED[0]!
   return (
     <div className="desk pre">
       <Tile {...p} area="look" icon={Sparkles} tabs={[
         { id: 'l', name: '今天看什么', answer: <><ThemeIcon t={lead.t} />{D.THEMES[lead.t]!.name}开得最强</>, body: (b) => <Look big={b} /> },
-        { id: 'm', name: '竞价云图', answer: `竞价成交 ${D.sum(D.STOCKS, (s) => s.auAmt).toFixed(0)} 亿`, body: () => <AuctionMap /> },
+        { id: 'm', name: '竞价云图', answer: `竞价成交 ${D.sum(only(D.STOCKS), (s) => s.auAmt).toFixed(0)} 亿`, body: () => <AuctionMap /> },
         { id: 'y', name: '前几天的题材', answer: '数字是涨停只数', body: () => <YesterdayThemes /> }]} />
       <Tile {...p} area="auct" icon={Gavel} tabs={[
-        { id: 'a', name: '竞价强度', answer: `${D.STOCKS.filter((s) => s.auScore >= 80).length} 只很强`, body: () => <Auction /> },
-        { id: 'l', name: '涨停还剩几只', answer: `${limAt[0]} 只剩 ${limAt[10]} 只`, body: () => <Left /> }]} />
+        { id: 'a', name: '竞价强度', answer: `${only(D.STOCKS).filter((s) => s.auScore >= 80).length} 只很强`, body: () => <Auction /> },
+        { id: 'l', name: '涨停还剩几只', answer: `全市场 ${limAt[0]} 只剩 ${limAt[10]} 只`, body: () => <Left /> }]} />
       <Tile {...p} area="world" icon={Globe} tabs={[
         { id: 'w', name: '外盘', answer: `${upN} 涨 ${WORLD.length - upN} 跌`, body: () => <World /> },
         { id: 'u', name: '美股带谁', answer: '箭头亮了是跟上了', body: () => <UsMap /> },
@@ -184,8 +184,8 @@ export function PreDesk({ big, onBig }: { big: string | null; onBig: (a: string 
         { id: 'n', name: '公告提醒', answer: `${good} 好 ${bad} 坏`, body: () => <Notices /> },
         { id: 'f', name: '快讯', answer: <Newspaper size={13} />, body: () => <Flash /> }]} />
       <Tile {...p} area="yest" icon={History} tabs={[
-        { id: 'l', name: '昨天涨停的', answer: `${yUp}/${D.yest.length} 高开`, body: () => <YLadder /> },
-        { id: 't', name: '列表', answer: `平均高开 ${pc(D.sum(D.yest, (s) => s.open) / D.yest.length, 1)}`, body: () => <Table cols={yCols} rows={D.yest.map((s) => ({ s }))} label="昨天涨停今天开盘" sort={{ id: 'y', desc: true } as never} /> }]} />
+        { id: 'l', name: '昨天涨停的', answer: `${yUp}/${yest.length} 高开`, body: () => <YLadder /> },
+        { id: 't', name: '列表', answer: yest.length ? `平均高开 ${pc(D.sum(yest, (s) => s.open) / yest.length, 1)}` : '', body: () => <Table cols={yCols} rows={D.yest.map((s) => ({ s }))} label="昨天涨停今天开盘" sort={{ id: 'y', desc: true } as never} /> }]} />
       <Tile {...p} area="plan" icon={CalendarClock} tabs={[
         { id: 'd', name: '今天几点', answer: `${PLAN.filter((q) => q.hot).length} 件要盯`, body: () => <DayPlan /> },
         { id: 'w', name: '这周', answer: '解禁最多在周一', body: () => <Week /> }]} />

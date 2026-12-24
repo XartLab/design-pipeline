@@ -16,7 +16,8 @@ read "33 of 44 high openers held" but could not ask from which opening gain that
 
 - Three workspaces (before, during and after the session) in front of the existing views, built from
   KatanaUI parts in `desk/` and shipped as `desk.js` and `desk.css`. They read the same stocks, themes
-  and daily bars as the 47 views, and the first 22 minutes of the day are identical.
+  and daily bars as the 47 views. Up to 9:52 each stock's move, each theme's net flow, turnover, the
+  number of rising stocks and the number of limit-downs are the same figures as in those views.
 - Sector rotation with a date slider, and a leader/follower table with a threshold slider.
 
 ## Impact

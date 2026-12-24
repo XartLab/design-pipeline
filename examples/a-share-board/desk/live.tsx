@@ -7,19 +7,19 @@ import { HorizonChart, LimitLadder, MarketHeatmap } from '../src/quant/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { HEAT_LABELS, LADDER_LABELS, REASON_LABELS, VIEW_LABELS } from './labels.ts'
-import { DayLine, Fit, NameCell, Num, Table, ThemeIcon, Tile, pc, useDesk, yi, type Col } from './parts.tsx'
+import { DayLine, Fit, NameCell, None, Num, Table, ThemeIcon, Tile, pc, useDesk, useOnly, yi, type Col } from './parts.tsx'
 
 const clk = (k: number | undefined) => (k === undefined ? undefined : D.clock(k))
 const every = (k: number, step: number) => { const a: number[] = []; for (let i = 0; i <= k; i += step) a.push(i); if (a.at(-1) !== k) a.push(k); return a }
 
 export function PulseStrip({ k }: { k: number }) {
-  const u = D.ups(k), b = D.broken(k), d = D.dist(k), q = D.breadth(k), yv = D.yest.map((s) => D.at(s, k)), s0 = Math.max(0, k - 30)
+  const u = D.ups(k), b = D.broken(k), d = D.dist(k), q = D.breadth(k), yv = D.yest.map((s) => D.at(s, k)), s0 = Math.max(0, k - 30), mid = D.middle(k)
   return (
     <div className="strip live">
       <MarketPulse
-        counts={{ ...q, limitUp: u.length, limitDown: D.downs(k).length }}
-        previous={{ rising: 2383, falling: 2635, flat: 195, limitUp: Math.round(19 * Math.min(1, (k + 30) / 130)), limitDown: 5 }}
-        readings={{ nonStLimitUp: u.length, broken: b.length, highestBoard: Math.max(0, ...u.map((s) => s.boards)), limitUpAmount: D.sum(u, (s) => D.amount(s, k)), sealEstimate: D.sum(u, (s) => D.sealAmt(s, k)), yesterdayLimitUp: D.yest.length, yesterdayLimitDown: 5, yesterdayBroken: 8, turnover: D.total(k), turnoverForecast: k > 5 ? (D.total(k) / D.totalY(k)) * 13190e8 : null, mainNetInflow: D.sum(D.STOCKS, (s) => D.flowOf(s, k)), avgChange: D.mkPath[k]! * 0.55, medianChange: D.mkPath[k]! * 0.31 }}
+        counts={{ ...q, limitUp: u.length, limitDown: D.downN(k) }}
+        previous={{ ...D.YDAY, limitUp: Math.round(19 * Math.min(1, (k + 30) / 130)), limitDown: 5 }}
+        readings={{ nonStLimitUp: u.length, broken: b.length, highestBoard: Math.max(0, ...u.map((s) => s.boards)), limitUpAmount: D.sum(u, (s) => D.amount(s, k)), sealEstimate: D.sum(u, (s) => D.sealAmt(s, k)), yesterdayLimitUp: D.yest.length, yesterdayLimitDown: 5, yesterdayBroken: 8, turnover: D.total(k), turnoverForecast: k > 5 ? D.forecast(k) : null, mainNetInflow: D.mainNet(k), avgChange: mid.mean, medianChange: mid.median }}
         basis={` · 昨天涨停的今天平均 ${pc(D.sum(yv, (v) => v) / yv.length, 1)}`}
         distribution={{ bins: d.map((count, i) => ({ key: D.BINS[i]!, label: D.BINS[i]!, count, tone: i < 5 ? 'down' : i === 5 ? 'muted' : 'up' })) }} distHeight="fill"
       />
@@ -83,9 +83,10 @@ export const HOT = [cHead, cHeat, cLine, cChg, cSpeed, cAmt, cFlow, cWhy], BROKE
 export const FULL = [cHead, cStatus, cChg, cLine, cFirst, cOpens, cSeal, cAmt, cRate, cFlow, cHeat, cWhy]
 
 export const ladderOf = (k: number, theme: number | null) => {
-  const u = D.ups(k), all = D.STOCKS.filter((s) => theme === null || s.t === theme), top = Math.max(1, ...u.map((s) => s.boards)), out = []
+  const mine = (s: Stock) => theme === null || s.t === theme, u = D.ups(k).filter(mine), all = D.STOCKS.filter(mine), yest = D.yest.filter(mine), top = Math.max(1, ...all.map((s) => (s.y ? s.boards : 1))), out = []
   for (let b = top; b >= 1; b--) {
-    const seal = all.filter((s) => s.boards === b && D.isUp(s, k)), miss = all.filter((s) => s.boards === b && !D.isUp(s, k) && (b > 1 || D.status(s, k) === 'broken')), cand = D.yest.filter((s) => s.boards === b).length
+    const seal = all.filter((s) => s.boards === b && D.isUp(s, k)), miss = all.filter((s) => s.boards === b && !D.isUp(s, k) && (b > 1 || D.status(s, k) === 'broken')), cand = yest.filter((s) => s.boards === b).length
+    if (b > 1 && !cand) continue
     out.push({ board: b, ...(b > 1 ? { promoted: [u.filter((s) => s.boards === b).length, cand] as [number, number] } : {}), items: [...seal.sort((x, y) => D.first(x)! - D.first(y)!), ...miss].map((s) => ({ code: s.code, name: s.name, change: s.path[k]!, ...(D.first(s) !== undefined && D.first(s)! <= k ? { firstSeal: D.clock(D.first(s)!) } : {}), sealAmount: D.sealAmt(s, k), opens: D.opens(s, k), industry: s.theme, status: D.isUp(s, k) ? ('sealed' as const) : D.status(s, k) === 'broken' ? ('broken' as const) : D.status(s, k) === 'limitDown' ? ('down' as const) : ('none' as const) })) })
   }
   return out
@@ -97,6 +98,7 @@ function Ladder({ k }: { k: number }) {
 function Seals({ k }: { k: number }) {
   const { theme } = useDesk()
   const rows = useMemo(() => D.STOCKS.filter((s) => (theme === null || s.t === theme) && D.first(s) !== undefined && D.first(s)! <= k).sort((a, b) => D.first(a)! - D.first(b)!).map((s) => ({ code: s.code, name: s.name, theme: s.theme, time: clk(D.first(s)), lastSeal: clk(D.last(s, k)), openCount: D.opens(s, k), sealAmount: D.sealAmt(s, k) || null, streak: s.boards, reason: s.reason, status: D.isUp(s, k) ? ('sealed' as const) : ('broken' as const) })), [k, theme])
+  if (!rows.length) return <None />
   return <LimitUpSealChart rows={rows} now={D.clock(k)} />
 }
 /** 梯队：一行一个高度，左边的柱子是昨天的几只里接上了几只。 */
@@ -137,20 +139,22 @@ export const MOVES: (MoveItem & { k: number; s: Stock })[] = (() => {
 })()
 function Feed({ k }: { k: number }) {
   const { theme, setStock } = useDesk(), a = useMemo(() => MOVES.filter((m) => m.k <= k && (theme === null || m.s.t === theme)).slice(0, 160), [k, theme])
+  if (!a.length) return <None />
   return <MoveFeed items={a} framed={false} height={9999} onSelect={(m) => setStock(D.BY.get(m.code!)!)} />
 }
 function Volume({ k }: { k: number }) {
-  const series = useMemo(() => every(k, 1).map((i) => ({ time: D.CLOCKS[i]!, today: D.total(i), forecast: i > 8 ? (D.total(i) / D.totalY(i)) * 13190e8 : null, yesterdaySameTime: D.totalY(i) })), [k])
-  return <TurnoverForecast series={series} yesterdayTotal={13190e8} time={D.clock(k)} />
+  const series = useMemo(() => every(k, 1).map((i) => ({ time: D.CLOCKS[i]!, today: D.total(i), forecast: i > 8 ? D.forecast(i) : null, yesterdaySameTime: D.totalY(i) })), [k])
+  return <TurnoverForecast series={series} yesterdayTotal={D.YTOTAL} time={D.clock(k)} />
 }
 function Counts({ k, h }: { k: number; h: number }) {
   const i = every(k, 1), mk = (f: (j: number) => number) => i.map((j) => ({ time: D.CLOCKS[j]!, value: f(j) }))
-  return <IntradaySeries label="涨停、炸板、跌停今天的变化" height={h - 24} series={[{ key: 'u', name: '涨停', points: mk((j) => D.ups(j).length) }, { key: 'b', name: '炸板', points: mk((j) => D.broken(j).length) }, { key: 'd', name: '跌停', points: mk((j) => D.downs(j).length) }, { key: 'y', name: '昨天涨停的', axis: 'right', format: (v) => pc(v, 1), points: mk((j) => D.sum(D.yest, (s) => s.path[j]!) / D.yest.length) }]} />
+  return <IntradaySeries label="涨停、炸板、跌停今天的变化" height={h - 24} series={[{ key: 'u', name: '涨停', points: mk((j) => D.ups(j).length) }, { key: 'b', name: '炸板', points: mk((j) => D.broken(j).length) }, { key: 'd', name: '跌停', points: mk((j) => D.downN(j)) }, { key: 'y', name: '昨天涨停的', axis: 'right', format: (v) => pc(v, 1), points: mk((j) => D.sum(D.yest, (s) => s.path[j]!) / D.yest.length) }]} />
 }
 
 export function LiveDesk({ k, big, onBig }: { k: number; big: string | null; onBig: (a: string | null) => void }) {
-  const p = { big, onBig }, f = D.NOW_FLOW(k), u = D.ups(k), b = D.broken(k), tops = D.THEMES.map((t) => [t.i, D.thUps(t.i, k).length] as const).sort((x, y) => y[1] - x[1]), hot = [...D.STOCKS].sort((x, y) => D.heat(y, k) - D.heat(x, k)), early = u.filter((s) => D.first(s)! <= 30).length, more = (D.total(k) / D.totalY(k) - 1) * 100
-  const cand = D.yest.length, done = u.filter((s) => s.boards > 1).length
+  const { theme } = useDesk(), only = useOnly(), all = only(D.STOCKS), yest = only(D.yest), down = only(D.downs(k)).length
+  const p = { big, onBig }, f = theme === null ? D.NOW_FLOW(k) : D.NOW_FLOW(k).filter((q) => q.t === theme), u = only(D.ups(k)), b = only(D.broken(k)), tops = D.THEMES.map((t) => [t.i, D.thUps(t.i, k).length] as const).filter(([t]) => theme === null || t === theme).sort((x, y) => y[1] - x[1]), hot = [...all].sort((x, y) => D.heat(y, k) - D.heat(x, k)), early = u.filter((s) => D.first(s)! <= 30).length, more = (D.total(k) / D.totalY(k) - 1) * 100
+  const cand = yest.length, done = u.filter((s) => s.boards > 1).length
   return (
     <div className="desk live">
       <Tile {...p} area="race" icon={ArrowLeftRight} tabs={[
@@ -162,20 +166,20 @@ export function LiveDesk({ k, big, onBig }: { k: number; big: string | null; onB
         { id: 'c', name: '大盘云图', answer: '块越大成交越多', body: () => <Cloud k={k} /> },
         { id: 'h', name: '人气榜', answer: `${hot[0]!.name}最热`, body: () => <Table cols={HOT} rows={rowsOf(D.STOCKS, k)} label="人气榜" sort={{ id: 'heat', desc: true } as never} /> }]} />
       <Tile {...p} area="ladder" icon={Trophy} tabs={[
-        { id: 'l', name: '连板梯队', answer: `${cand} 只里 ${done} 只接上了`, body: (x) => (x ? <Ladder k={k} /> : <Tower k={k} />) },
+        { id: 'l', name: '连板梯队', answer: cand ? `昨天 ${cand} 只，接上 ${done} 只` : '昨天没有涨停', body: (x) => (x ? <Ladder k={k} /> : <Tower k={k} />) },
         { id: 'r', name: '涨停原因', answer: `${u.length} 只`, body: (x) => <Reasons k={k} big={x} /> }]} />
       <Tile {...p} area="when" icon={Timer} tabs={[
         { id: 's', name: '封得牢吗', answer: `${early} 只 10 点前封住`, body: () => <Seals k={k} /> },
         { id: 'w', name: '几点涨停', answer: `现在 ${u.length} 只在板上`, body: (x) => <When k={k} big={x} /> },
         { id: 'f', name: '涨停明细', answer: '点表头排序', body: () => <Table cols={FULL} rows={rowsOf([...u, ...b], k)} label="涨停明细" sort={{ id: 'seal', desc: true } as never} /> }]} />
       <Tile {...p} area="move" icon={Activity} tabs={[
-        { id: 'm', name: '谁刚动', answer: `${MOVES.filter((m) => m.k <= k && m.k > k - 10).length} 条在 10 分钟内`, body: () => <Feed k={k} /> },
+        { id: 'm', name: '谁刚动', answer: `${MOVES.filter((m) => m.k <= k && m.k > k - 10 && (theme === null || m.s.t === theme)).length} 条在 10 分钟内`, body: () => <Feed k={k} /> },
         { id: 'u', name: '涨得快', body: () => <Table cols={FAST} rows={rowsOf(D.STOCKS, k)} label="涨速" sort={{ id: 'sp', desc: true } as never} /> },
         { id: 'd', name: '跌得快', body: () => <Table cols={FAST} rows={rowsOf(D.STOCKS, k)} label="跌速" sort={{ id: 'sp', desc: false } as never} /> }]} />
       <Tile {...p} area="pool" icon={TriangleAlert} tabs={[
         { id: 'b', name: '炸板', answer: `${b.length} 只，回封 ${u.filter((s) => D.opens(s, k)).length}`, body: () => <Table cols={BROKE} rows={rowsOf(b, k)} label="炸板" sort={{ id: 'fall', desc: false } as never} /> },
-        { id: 'd', name: '跌停', answer: `${D.downs(k).length} 只`, body: () => <Table cols={DOWN} rows={rowsOf([...D.STOCKS].sort((x, y) => x.path[k]! - y.path[k]!).slice(0, 24), k)} label="跌得最多" sort={{ id: 'chg', desc: false } as never} /> },
-        { id: 'y', name: '昨天涨停的', answer: `${D.yest.filter((s) => s.path[k]! > 0).length}/${cand} 还红着`, body: () => <Table cols={YES} rows={rowsOf(D.yest, k)} label="昨天涨停今天" sort={{ id: 'y', desc: true } as never} /> }]} />
+        { id: 'd', name: '跌停', answer: theme === null ? `全市场 ${D.downN(k)} 只，下面按跌幅排` : `${down} 只跌停，下面按跌幅排`, body: () => <Table cols={DOWN} rows={rowsOf([...all].sort((x, y) => x.path[k]! - y.path[k]!).slice(0, 24), k)} label="跌得最多" sort={{ id: 'chg', desc: false } as never} /> },
+        { id: 'y', name: '昨天涨停的', answer: `${yest.filter((s) => s.path[k]! > 0).length}/${cand} 还红着`, body: () => <Table cols={YES} rows={rowsOf(yest, k)} label="昨天涨停今天" sort={{ id: 'y', desc: true } as never} /> }]} />
       <Tile {...p} area="vol" icon={ChartColumn} tabs={[
         { id: 'v', name: '量够不够', answer: `比昨天${more >= 0 ? '多' : '少'} ${Math.abs(more).toFixed(0)}%`, body: () => <Volume k={k} /> },
         { id: 'c', name: '涨停曲线', answer: <TrendingDown size={12} />, body: () => <Fit>{(h) => <Counts k={k} h={h} />}</Fit> }]} />

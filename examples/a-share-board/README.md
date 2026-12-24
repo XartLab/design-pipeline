@@ -43,16 +43,16 @@
 
 ## 改工作台
 
-`desk/` 要放进 KatanaUI 的检出里打包（KatanaUI 没有发到 npm，这次用的提交是 `0a7c4963`）：
+`desk/` 要放进 KatanaUI 的检出里打包（KatanaUI 没有发到 npm，这次用的是[这个提交](https://github.com/XartLab/KatanaUI/tree/0a7c496320d7f3825c9ec6474a6b4d33807aa7ec)，记在 `sources.lock.json`，`reviewedRevision: 0a7c496320d7f3825c9ec6474a6b4d33807aa7ec`）：
 
 ```bash
-git clone https://github.com/XartLab/KatanaUI && cd KatanaUI && git checkout 0a7c4963 && pnpm install
+git clone https://github.com/XartLab/KatanaUI && cd KatanaUI && git checkout 0a7c496320d7f3825c9ec6474a6b4d33807aa7ec && pnpm install
 cp -r <design-pipeline>/examples/a-share-board/desk packages/react/ashare-desk
 cd packages/react && node_modules/.bin/vp build -c ashare-desk/vite.config.mts
 cp ashare-desk/out/desk.{js,css} <design-pipeline>/examples/a-share-board/
 ```
 
-打包结果里有 KatanaUI（MIT）、React（MIT）和 Lucide 图标（ISC）。
+打包结果里的开源代码（KatanaUI、React、Radix、Motion、TanStack、Lucide 等）和它们的许可全文在 `desk.LICENSES.txt`。
 
 ## 公式怎么写
 

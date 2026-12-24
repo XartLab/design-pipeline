@@ -7,9 +7,9 @@ import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { CYCLE_LABELS, NET_LABELS } from './labels.ts'
 import { FULL, Reasons, Tower } from './live.tsx'
-import { DayLine, NameCell, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, yi, type Col } from './parts.tsx'
+import { DayLine, NameCell, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
 import { DayPlan } from './pre.tsx'
-import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, Tomorrow, bestPairs, quadOf, sureOf } from './rotate.tsx'
+import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, Tomorrow, bestPairs, fired, quadOf, sureOf } from './rotate.tsx'
 
 const K = D.LEN - 1, Y = D.PAST.at(-1)!, N = D.TODAYP, ALLP = [...D.PAST.slice(-59), N]
 
@@ -18,11 +18,11 @@ const cmp: { n: string; now: number; was: number; f: (v: number) => string; s: n
   const g = (f: (p: D.Past) => number) => ALLP.slice(-20).map(f)
   return [
     { n: '涨停', now: N.ups, was: Y.ups, f: (v) => `${v}`, s: g((p) => p.ups) }, { n: '最高板', now: N.height, was: Y.height, f: (v) => `${v}`, s: g((p) => p.height) }, { n: '两板以上', now: N.two, was: Y.two, f: (v) => `${v}`, s: g((p) => p.two) },
-    { n: '接上的', now: N.promote * 100, was: Y.promote * 100, f: (v) => `${v.toFixed(0)}%`, s: g((p) => p.promote) }, { n: '昨涨停今天', now: N.next, was: Y.next, f: (v) => pc(v, 1), s: g((p) => p.next) }, { n: '上涨家数', now: N.up * 100, was: Y.up * 100, f: (v) => `${v.toFixed(0)}%`, s: g((p) => p.up) }, { n: '情绪分', now: N.score, was: Y.score, f: (v) => `${v.toFixed(0)}`, s: g((p) => p.score) },
+    { n: '接上的', now: N.promote * 100, was: Y.promote * 100, f: (v) => `${v.toFixed(0)}%`, s: g((p) => p.promote) }, { n: '昨涨停今天', now: N.next, was: Y.next, f: (v) => pc(v, 1), s: g((p) => p.next) }, { n: '上涨家数', now: N.up * 100, was: (D.YDAY.rising / D.ALL) * 100, f: (v) => `${v.toFixed(0)}%`, s: g((p) => p.up) }, { n: '情绪分', now: N.score, was: Y.score, f: (v) => `${v.toFixed(0)}`, s: g((p) => p.score) },
   ]
 })()
 const PARTS = [['竞价', -1, 0], ['开盘半小时', 0, 30], ['上午', 30, 120], ['下午', 120, 210], ['尾盘', 210, 240]] as const
-const partTop = PARTS.map(([, a, b]) => D.THEMES.map((t) => ({ t: t.i, v: D.thPath[t.i]![b]! - (a < 0 ? 0 : D.thPath[t.i]![a]!) })).sort((p, q) => q.v - p.v))
+const partTop = PARTS.map(([, a, b]) => D.THEMES.map((t) => ({ t: t.i, v: (a < 0 ? D.thOpen[t.i]! : D.thPath[t.i]![b]!) - (a < 0 ? 0 : a === 0 ? D.thOpen[t.i]! : D.thPath[t.i]![a]!) })).sort((p, q) => q.v - p.v))
 const partUps = PARTS.map(([, a, b]) => D.STOCKS.filter((s) => { const f = D.first(s); return f !== undefined && f > a && f <= b }).length)
 export function Recap() {
   const { setTheme, theme } = useDesk()
@@ -89,20 +89,21 @@ const Futures = () => <div className="fut">{FUT.map(([n, c, l, s, d]) => <div ke
 type S = { s: Stock }
 const rps = [20, 60, 250].map((n) => { const v = D.STOCKS.map((s) => { const c = s.raw.bars.c; return (c.at(-1)! * (1 + s.path[K]! / 100)) / c[Math.max(0, c.length - n)]! - 1 }), o = [...v].sort((a, b) => a - b); return new Map(D.STOCKS.map((s, i) => [s, { v: v[i]! * 100, r: Math.round((o.indexOf(v[i]!) / (v.length - 1)) * 100) }])) })
 const far = new Map(D.STOCKS.map((s) => { const now = s.raw.bars.c.at(-1)! * (1 + s.path[K]! / 100), hi = Math.max(now, ...s.raw.bars.h); return [s, (now / hi - 1) * 100] }))
-const highs = D.STOCKS.filter((s) => far.get(s)! > -0.05).length
+const highs = D.STOCKS.filter((s) => far.get(s)! > -0.05)
 const nm: Col<S> = { id: 'name', label: '名称', w: 112, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} /> }
 const RPS: Col<S>[] = [nm, { id: 'k', label: '近 60 天', w: 70, type: 'spark', value: (r) => r.s.candles.map((c) => c.close) }, ...[20, 60, 250].map((n, i): Col<S> => ({ id: `r${n}`, label: `${n} 天强`, w: 54, type: 'bar', value: (r) => rps[i]!.get(r.s)!.r, format: { barMax: 100, digits: 0 } })), { id: 'v', label: '20 天', w: 50, type: 'change', value: (r) => rps[0]!.get(r.s)!.v, format: { digits: 0 }, heat: { domain: [-60, 60] } }, { id: 'far', label: '离最高', w: 50, type: 'change', value: (r) => far.get(r.s)!, format: { digits: 0 } }]
 
 // ---- 早上怎么想的，收盘对不对 ----
 function Check() {
   const { setTheme } = useDesk()
-  const am = D.THEMES.map((t) => ({ t: t.i, a: D.sum(D.inTheme[t.i]!, (s) => s.open) / D.inTheme[t.i]!.length })).sort((p, q) => q.a - p.a), pm = [...D.THEMES].sort((p, q) => D.thPath[q.i]![K]! - D.thPath[p.i]![K]!).map((t) => t.i)
+  const am = D.THEMES.map((t) => ({ t: t.i, a: D.thOpen[t.i]! })).sort((p, q) => q.a - p.a), pm = [...D.THEMES].sort((p, q) => D.thPath[q.i]![K]! - D.thPath[p.i]![K]!).map((t) => t.i)
   return <ol className="check">{[...am.slice(0, 6), ...am.slice(-3)].map(({ t, a }) => { const c = D.thPath[t]![K]!, ok = a > 0.5 ? c > a : c < 1; return <li key={t}><button type="button" onClick={() => setTheme(t)}><span className="nm"><i><ThemeIcon t={t} size={16} /></i>{D.THEMES[t]!.name}</span><Num v={a}>{pc(a, 1)}</Num><svg viewBox="0 0 120 26" preserveAspectRatio="none" data-tone={tone(c - a)}><path d={`M0 ${16 - a * 1.6}${Array.from({ length: 41 }, (_, i) => `L${i * 3} ${(16 - D.thPath[t]![i * 6]! * 1.6).toFixed(1)}`).join('')}`} fill="none" vectorEffect="non-scaling-stroke" /></svg><Num v={c}>{pc(c, 1)}</Num><small>第 {pm.indexOf(t) + 1}</small><b data-ok={ok}>{ok ? '✓' : '✗'}</b></button></li> })}</ol>
 }
 const NEXT = [{ m: 540, icon: CalendarClock, t: 2, say: '新药数据会', hot: 1 as const }, { m: 555, icon: CalendarClock, t: null, say: '竞价看高标' }, { m: 600, icon: CalendarClock, t: 5, say: '芯片展开幕', hot: 1 as const }, { m: 660, icon: CalendarClock, t: 6, say: '电池量产发布', hot: 1 as const }, { m: 780, icon: CalendarClock, t: 12, say: '汽车销量快报' }, { m: 840, icon: CalendarClock, t: 14, say: '电价听证' }, { m: 900, icon: CalendarClock, t: null, say: '解禁 5 家，64 亿' }]
 
 export function PostDesk({ big, onBig }: { big: string | null; onBig: (a: string | null) => void }) {
-  const p = { big, onBig }, lead = D.THEMES.filter((t) => quadOf(t.i, D.LASTD) === 0).sort((a, b) => D.rot(b.i, D.LASTD)[0] - D.rot(a.i, D.LASTD)[0])[0], rise = D.THEMES.filter((t) => quadOf(t.i, D.LASTD) === 3).length, sure = bestPairs(1).filter((q) => sureOf(q) > 0), go = sure.filter((q) => q.lag > 0 && D.EXT[q.a]! >= 1).length, inst = D.sum(LHB, (r) => D.sum(r.buy.filter((b) => b.name === SEAT[0]), (b) => b.amount) - D.sum(r.sell.filter((b) => b.name === SEAT[0]), (b) => b.amount))
+  const { theme } = useDesk(), only = useOnly(), mineP = (q: D.Pair) => theme === null || q.a === theme || q.b === theme, u = only(D.ups(K)), tiger = LHB.filter((r) => theme === null || r.s.t === theme)
+  const p = { big, onBig }, lead = D.THEMES.filter((t) => quadOf(t.i, D.LASTD) === 0).sort((a, b) => D.rot(b.i, D.LASTD)[0] - D.rot(a.i, D.LASTD)[0])[0], rise = D.THEMES.filter((t) => quadOf(t.i, D.LASTD) === 3).length, sure = bestPairs(1).filter((q) => sureOf(q) > 0 && mineP(q)), go = sure.filter((q) => fired(q)).length, inst = D.sum(tiger, (r) => D.sum(r.buy.filter((b) => b.name === SEAT[0]), (b) => b.amount) - D.sum(r.sell.filter((b) => b.name === SEAT[0]), (b) => b.amount))
   return (
     <div className="desk post">
       <Tile {...p} area="rot" icon={Repeat} tabs={[
@@ -111,14 +112,14 @@ export function PostDesk({ big, onBig }: { big: string | null; onBig: (a: string
         { id: 'h', name: '涨停热度', answer: '数字是涨停只数', body: (x) => <HeatGrid big={x} /> }]} />
       <Tile {...p} area="lead" icon={Route} tabs={[
         { id: 'l', name: '谁带谁', answer: `${sure.filter((q) => sureOf(q) > 1).length} 对靠得住，${sure.filter((q) => sureOf(q) === 1).length} 对像`, body: (b) => <Leads big={b} /> },
-        { id: 't', name: '明天轮到谁', answer: `今天触发 ${go} 对`, body: () => <Tomorrow /> },
+        { id: 't', name: '明天轮到谁', answer: `${go} 对等着明天`, body: () => <Tomorrow /> },
         { id: 'g', name: '总表', answer: '左边带头，上面跟着', body: () => <LeadGrid /> }]} />
       <Tile {...p} area="cyc" icon={HeartPulse} tabs={[
         { id: 'c', name: '情绪周期', answer: D.STAGES.find((s) => s.id === N.stage)!.name, body: (x) => <Cycle big={x} /> },
         { id: 'd', name: '每天汇总', answer: '60 天', body: () => <Days /> }]} />
       <Tile {...p} area="ladder" icon={Trophy} tabs={[
-        { id: 't', name: '梯队', answer: `${N.two} 只两板以上`, body: () => <Tower k={K} /> },
-        { id: 'r', name: '涨停原因', answer: `${N.ups} 只`, body: (x) => <Reasons k={K} big={x} /> },
+        { id: 't', name: '梯队', answer: `${u.filter((s) => s.boards > 1).length} 只两板以上`, body: () => <Tower k={K} /> },
+        { id: 'r', name: '涨停原因', answer: `${u.length} 只`, body: (x) => <Reasons k={K} big={x} /> },
         { id: 'f', name: '明细', body: () => <Table cols={FULL} rows={D.ups(K).map((s) => ({ s, k: K }))} label="今天涨停" sort={{ id: 'seal', desc: true } as never} /> }]} />
       <Tile {...p} area="money" icon={Wallet} tabs={[
         { id: 'n', name: '龙虎榜', answer: `机构净${inst >= 0 ? '买' : '卖'} ${yi(Math.abs(inst))}`, body: (x) => (x ? <Tiger /> : <TigerTable />) },
@@ -128,7 +129,7 @@ export function PostDesk({ big, onBig }: { big: string | null; onBig: (a: string
       <Tile {...p} area="next" icon={ClipboardCheck} tabs={[
         { id: 'c', name: '早上看对了吗', answer: '开盘 → 收盘', body: () => <Check /> },
         { id: 'n', name: '明天几点', answer: '3 件要盯', body: () => <DayPlan plan={NEXT} /> },
-        { id: 'r', name: '强弱榜', answer: `${highs} 只创新高`, body: () => <Table cols={RPS} rows={D.STOCKS.map((s) => ({ s }))} label="强弱榜" sort={{ id: 'r60', desc: true } as never} /> }]} />
+        { id: 'r', name: '强弱榜', answer: `${only(highs).length} 只创新高`, body: () => <Table cols={RPS} rows={D.STOCKS.map((s) => ({ s }))} label="强弱榜" sort={{ id: 'r60', desc: true } as never} /> }]} />
     </div>
   )
 }

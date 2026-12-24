@@ -129,12 +129,14 @@ export function LeadGrid() {
   const rows = useMemo(() => D.THEMES.map((a) => ({ id: String(a.i), label: a.name, cells: D.THEMES.map((b) => { if (a === b) return null; const p = all.find((q) => (q.a === a.i && q.b === b.i) || (q.lag === 0 && q.a === b.i && q.b === a.i)), v = p ? Math.max(4, Math.round((p.rate - p.usual) * 100)) : 0; return p && sureOf(p) > 0 ? { value: v, text: `${p.lag ? `+${p.lag}天` : '当天'}`, reason: `${lagName(p.lag)} ${tenths(p.rate)}更强，平时 ${tenths(p.usual)}，${p.n} 次${sureOf(p) > 1 ? '' : '，只能算像'}` } : { value: 0, text: '', reason: '看不出关系' } }) })), [all])
   return <MatrixHeat columns={D.THEMES.map((t) => ({ id: String(t.i), label: t.name }))} rows={rows} scale="sequential" domain={[0, 32]} labels={HEAT_CELL_LABELS} onSelect={(r) => setTheme(Number(r))} />
 }
-/** 今天谁在大涨，按以往看明天轮到谁。 */
+/** 明天轮到谁：隔 1 天的看今天，隔 2 天的看昨天，隔 3 天的看前天，那天带头的大涨过才算。 */
+const firedOn = (p: Pair) => D.exAt(p.a, D.LASTD + 1 - p.lag), SAY = ['', '今天', '昨天', '前天']
+export const fired = (p: Pair, x = 1) => sureOf(p) > 0 && p.lag > 0 && firedOn(p) >= x
 export function Tomorrow() {
   const { theme, setTheme, setStock } = useDesk(), x = 1, all = bestPairs(x).filter((p) => sureOf(p) > 0 && p.lag > 0)
-  const rows = all.map((p) => ({ p, ex: D.EXT[p.a]!, on: D.EXT[p.a]! >= x })).sort((a, b) => Number(b.on) - Number(a.on) || b.p.rate - a.p.rate)
+  const rows = all.map((p) => ({ p, ex: firedOn(p), on: fired(p, x) })).sort((a, b) => Number(b.on) - Number(a.on) || b.p.rate - a.p.rate)
   return <div className="tomo">{rows.map(({ p, ex, on }) => <article key={`${p.a}-${p.b}`} data-on={on || undefined} data-dim={(theme !== null && p.a !== theme && p.b !== theme) || undefined}>
-    <button type="button" onClick={() => setTheme(p.b)}><span><i data-tone={tone(ex)}><ThemeIcon t={p.a} size={24} /></i>{D.THEMES[p.a]!.name}<small>今天 {pc(ex, 1)}</small></span><em><ArrowRight size={18} /><small>{lagName(p.lag)}</small><Dots p={p} /></em><span><i><ThemeIcon t={p.b} size={24} /></i>{D.THEMES[p.b]!.name}<small>{on ? `${tenths(p.rate)}更强` : '今天没触发'}</small></span></button>
+    <button type="button" onClick={() => setTheme(p.b)}><span><i data-tone={tone(ex)}><ThemeIcon t={p.a} size={24} /></i>{D.THEMES[p.a]!.name}<small>{SAY[p.lag]} {pc(ex, 1)}</small></span><em><ArrowRight size={18} /><small>{lagName(p.lag)}</small><Dots p={p} /></em><span><i><ThemeIcon t={p.b} size={24} /></i>{D.THEMES[p.b]!.name}<small>{on ? `明天 ${tenths(p.rate)}更强` : `${SAY[p.lag]}没触发`}</small></span></button>
     <div>{[...D.inTheme[p.b]!].sort((a, b) => b.boards - a.boards || b.path[240]! - a.path[240]!).slice(0, 4).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}>{s.name}<b data-tone={tone(s.path[240]!)}>{pc(s.path[240]!, 1)}</b></button>)}</div>
   </article>)}</div>
 }

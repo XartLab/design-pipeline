@@ -2,7 +2,7 @@
 // 9:52 以前的涨跌直接取看板的，之后接着编到收盘。随机数用自己的种子，不动看板的。
 type Ev = { m: number; t: number; b: number; x?: 1; n: string }
 type Bars = { o: number[]; h: number[]; l: number[]; c: number[]; v: number[] }
-export type Raw = { n: string; t: number; v: number; e?: Ev; y: number; au: number; fl: number; db: number; hot: number; px: number; bars: Bars; w: number }
+export type Raw = { n: string; t: number; v: number; e?: Ev; y: number; au: number; fl: number; db: number; hot: number; px: number; j: number; bars: Bars; w: number }
 declare const T: [string, number, number, number, number][]
 declare const flat: Raw[]
 declare const chg: (s: Raw, m: number) => number
@@ -11,6 +11,9 @@ declare const EXD: number[][]
 declare const THD: number[][]
 declare const prev: number[]
 declare const S: { t: number[]; u: number[] }[]
+declare const fall: number[]
+declare const idx: [string, number[]][]
+declare const flow: (s: Raw, f: number) => number
 
 const lcg = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
 const r = lcg(20261224)
@@ -47,7 +50,7 @@ export type Stock = {
   bid: number // 9:25 没成交的买单（亿）
   reason: string; tag: string
   candles: Candle[]
-  flow: number // 全天主力净额（亿）
+  flow: number; grow: number // 全天主力净额（亿），是 9:52 的几倍
   hot: number
 }
 
@@ -64,7 +67,7 @@ export const NEWS: Record<string, { text: string; source: string; time: string; 
   军工: { text: '年底集中交付', source: '示例日报', time: '07:55', why: ['合同落地', '重组预案'], kind: 'order' },
   煤炭: { text: '港口库存又上升', source: '示例财经', time: '08:00', why: ['高分红'], kind: 'price' },
   银行: { text: '存款利率再下调', source: '示例日报', time: '昨 18:40', why: ['高分红'], kind: 'policy' },
-  证券: { text: '昨天成交超过 1.3 万亿', source: '示例证券报', time: '昨 17:20', why: ['并购'], kind: 'result' },
+  证券: { text: '昨天成交超过 1.6 万亿', source: '示例证券报', time: '昨 17:20', why: ['并购'], kind: 'result' },
   汽车: { text: '12 月销量预告偏好', source: '示例财经', time: '08:10', why: ['新车订单'], kind: 'result' },
   白酒: { text: '批发价继续走低', source: '示例财经', time: '07:30', why: ['回购'], kind: 'price' },
   电力: { text: '寒潮带来用电高峰', source: '示例日报', time: '07:20', why: ['电价上调'], kind: 'policy' },
@@ -116,16 +119,16 @@ const make = (s: Raw, i: number): Stock => {
   } else {
     const b = bridge(rest, 0, gauss() * 1.1, 0.09); for (let k = OPEN; k < LEN; k++) path[k] = clamp(from * (1 - 0.6 * Math.sqrt((k - OPEN) / rest)) + thLate[s.t]![k - OPEN]! + b[k - OPEN]!, -9.7, 9.7)
   }
-  const name = s.n, theme = T[s.t]![0], prevClose = s.px, day = s.v * (2.6 + r() * 1.3)
+  const name = s.n, theme = T[s.t]![0], prevClose = s.px, day = s.v * (3.2 + r() * 2.1)
   // 竞价：开得越高、昨天板越高，成交越大
   const open = s.au, auAmt = s.v * (0.03 + Math.max(0, open) * 0.012 + s.y * 0.02) * (0.7 + r() * 0.7), auPrev = auAmt / clamp(0.55 + Math.max(0, open) * 0.22 + gauss() * 0.35, 0.3, 4)
   const start = open + (r() < 0.35 ? 3 + r() * 5 : gauss() * 1.4), auPts = Array.from({ length: 11 }, (_, j) => { const q = j < 5 ? start + (open - start) * (j / 9) + gauss() * 0.5 : open + (start - open) * ((10 - j) / 16) + (j < 10 ? gauss() * 0.22 : 0); return { time: `09:${15 + j}`, price: Math.round(prevClose * (1 + clamp(q, -10, 10) / 100) * 100) / 100, volume: Math.round(1000 * (j + 1) ** 1.5 * (0.6 + auAmt)) } })
   const ratio = auAmt / auPrev, bid = open > 9 ? auAmt * (1 + r() * 3) : Math.max(0, open) * auAmt * 0.12
   const auScore = Math.round(clamp(30 + open * 4.2 + (ratio - 1) * 11 + s.y * 6 + Math.min(12, bid * 5), 2, 99))
-  const why = NEWS[theme]!.why, b = s.bars, n = b.c.length
+  const why = NEWS[theme]!.why, b = s.bars, n = b.c.length, grow = 2.1 + r()
   return {
     code: `A${String(101 + i)}`, name, t: s.t, theme, raw: s, boards: s.y ? s.y + 1 : 1, y: s.y, path, seals, down, day, open, auAmt, auPrev, auScore, auPts, prevClose, bid,
-    reason: why[i % why.length]!, tag: why[(i + 1) % why.length]!, flow: s.fl * (2.1 + r()), hot: s.hot,
+    reason: why[i % why.length]!, tag: why[(i + 1) % why.length]!, grow, flow: s.fl * grow, hot: s.hot,
     candles: Array.from({ length: 60 }, (_, j) => { const d = n - 60 + j; return { open: b.o[d]!, high: b.h[d]!, low: b.l[d]!, close: b.c[d]!, volume: b.v[d]!, time: DAY[d]! } }),
   }
 }
@@ -148,38 +151,59 @@ export const last = (s: Stock, k: number) => s.seals.filter((q) => q.at <= k).at
 export const opens = (s: Stock, k: number) => s.seals.filter((q) => q.to <= k).length
 /** 封单（元）：封得早、板高、没开过的大。 */
 export const sealAmt = (s: Stock, k: number) => (isUp(s, k) ? (0.35 + s.boards * 0.38 + (240 - last(s, k)!) / 260) * Math.sqrt(s.day) * 0.42 / (1 + opens(s, k)) * (1 + 0.18 * Math.sin(k / 17 + s.raw.w * 9)) * 1e8 : 0)
-const share = (k: number) => (k <= OPEN ? 0.294 * (k / OPEN) ** 0.84 : 0.294 + 0.706 * (k <= 120 ? 0.52 * ((k - OPEN) / 98) ** 0.93 : 0.52 + 0.48 * ((k - 120) / 120) ** 1.12))
-export const amount = (s: Stock, k: number) => s.day * share(k) * 1e8
+// 成交：9:52 以前取看板的分钟数，之后接着编；今天和昨天的节奏不一样，所以预测会变
+const TOT = 18650, late = (k: number, mid: number, am: number, pm: number) => (k <= 120 ? mid * ((k - OPEN) / 98) ** am : mid + (1 - mid) * ((k - 120) / 120) ** pm)
+export const YTOTAL = 16800e8
+export const total = (k: number) => (k <= OPEN ? S[2]!.t[k]! : S[2]!.t[OPEN]! + (TOT - S[2]!.t[OPEN]!) * late(k, 0.52, 0.93, 1.12)) * 1e8
+export const totalY = (k: number) => (k <= OPEN ? S[2]!.u[k]! : S[2]!.u[OPEN]! + (YTOTAL / 1e8 - S[2]!.u[OPEN]!) * late(k, 0.55, 0.86, 1.03)) * 1e8
+export const forecast = (k: number) => (total(k) / totalY(k)) * YTOTAL
+const share = (k: number) => total(k) / 1e8 / TOT, after = (k: number) => (share(k) - share(OPEN)) / (1 - share(OPEN))
+export const amount = (s: Stock, k: number) => (k <= OPEN ? (s.raw.v * share(k)) / share(OPEN) : s.raw.v + (s.day - s.raw.v) * after(k)) * 1e8
 export const turnoverRate = (s: Stock, k: number) => (2 + s.raw.w * 6) * share(k)
 export const speed = (s: Stock, k: number) => at(s, k) - at(s, Math.max(0, k - 5))
 export const heat = (s: Stock, k: number) => clamp(s.hot + at(s, k) * 1.6 + (isUp(s, k) ? 16 : 0) + 7 * Math.sin(k / 23 + s.raw.w * 5), 1, 160)
-export const flowOf = (s: Stock, k: number) => s.flow * share(k) ** 0.9 * (1 + 0.22 * Math.sin(k / 19 + s.raw.w * 7)) * 1e8
+export const flowOf = (s: Stock, k: number) => (k <= OPEN ? flow(s.raw, k) : s.raw.fl * (1 + (s.grow - 1) * after(k)) * (1 + 0.22 * Math.sin(OPEN * 0.45 + s.raw.j + (k - OPEN) / 19))) * 1e8
+/** 看得出的板数：封住了才算今天的，没封住是 0；盘前只知道昨天的。 */
+export const boardsAt = (s: Stock, k: number, pre = false) => (pre ? s.y : isUp(s, k) ? s.boards : 0)
 
 export const thPath = THEMES.map((t) => { const a = inTheme[t.i]!, w = sum(a, (s) => s.raw.v); return Float64Array.from({ length: LEN }, (_, k) => sum(a, (s) => s.path[k]! * s.raw.v) / w) })
 export const mkPath = Float64Array.from({ length: LEN }, (_, k) => sum(STOCKS, (s) => s.path[k]! * s.raw.v) / sum(STOCKS, (s) => s.raw.v))
-const wob = THEMES.map(() => bridge(LEN, 0, 0, 0.5))
-export const thFlow = THEMES.map((t) => Float64Array.from({ length: LEN }, (_, k) => sum(inTheme[t.i]!, (s) => flowOf(s, k)) + wob[t.i]![k]! * 1e8))
+/** 9:25 开在哪：盘前、盘后都用这一个，权重跟分时的一样。 */
+export const thOpen = THEMES.map((t) => sum(inTheme[t.i]!, (s) => s.open * s.raw.v) / sum(inTheme[t.i]!, (s) => s.raw.v))
+export const INDEX = idx.slice(0, 5).map(([name, a], i) => ({ name, open: a[0]!, path: mkPath.map((v, k) => (k <= OPEN ? a[k]! : a[OPEN]! + (v - mkPath[OPEN]!) * a[OPEN]! * 0.5 + 0.12 * Math.sin(((k - OPEN) / 21) * (1 + i * 0.13)))) }))
+const wob = THEMES.map(() => bridge(LEN - OPEN, 0, 0, 0.5))
+export const thFlow = THEMES.map((t) => Float64Array.from({ length: LEN }, (_, k) => sum(inTheme[t.i]!, (s) => flowOf(s, k)) + (k <= OPEN ? 0 : wob[t.i]![k - OPEN]!) * 1e8))
 export const thUps = (t: number, k: number) => inTheme[t]!.filter((s) => isUp(s, k))
 export const thTop = (t: number, k: number) => Math.max(0, ...thUps(t, k).map((s) => s.boards))
 
 // ---- 全市场 ----
-export const ALL = 5213
+export const ALL = 5368 // 跟看板一样
 const upShare = Float64Array.from({ length: LEN }, (_, k) => (k <= OPEN ? S[1]!.t[k]! : 58.1 + 5.6 * Math.sin((k - OPEN) / 60) - (k - OPEN) * 0.012) / 100)
-export const breadth = (k: number) => { const flatN = Math.round(210 - k * 0.24), up = Math.round((ALL - flatN) * upShare[k]!); return { rising: up, falling: ALL - flatN - up, flat: flatN } }
+export const breadth = (k: number) => { const flatN = Math.round(210 - k * 0.24), up = Math.round(ALL * upShare[k]!); return { rising: up, falling: ALL - flatN - up, flat: flatN } }
+/** 全市场主力净额：9:52 以前跟看板的「资金进出」一样，之后加上各题材的变化。 */
+const named = (k: number) => sum(STOCKS, (s) => flowOf(s, k))
+export const mainNet = (k: number) => (k <= OPEN ? (-14 + 53.2 * (k / 22) ** 0.8) * 1e8 : 39.2e8 + named(k) - named(OPEN))
 export const ups = (k: number) => STOCKS.filter((s) => isUp(s, k))
 export const broken = (k: number) => STOCKS.filter((s) => status(s, k) === 'broken')
 export const downs = (k: number) => STOCKS.filter((s) => status(s, k) === 'limitDown')
+/** 全市场跌停：点得出名字的，加上看板里只有数的那几家。 */
+export const downN = (k: number) => downs(k).length + Math.round(fall[Math.min(k, OPEN)]!)
 export const yest = STOCKS.filter((s) => s.y)
-export const total = (k: number) => 14920 * share(k) * 1e8, totalY = (k: number) => 13190 * (k <= OPEN ? (0.02 + 0.275 * (k / OPEN) ** 0.72) : 0.295 + 0.705 * ((share(k) - 0.294) / 0.706)) * 1e8
-/** 十一档分布：正态切开，两头用真实的涨跌停。 */
+/** 十一档分布：两头就是涨停和跌停的只数，中间按远近分。 */
 export const BINS = ['跌停', '−7', '−5', '−3', '−1', '平', '1', '3', '5', '7', '涨停']
 export const dist = (k: number) => {
-  const { rising, falling, flat: f } = breadth(k), u = ups(k).length, d = downs(k).length, sh = [0.46, 0.31, 0.145, 0.06, 0.025]
+  const { rising, falling, flat: f } = breadth(k), u = ups(k).length, d = downN(k), sh = [0.46, 0.31, 0.145, 0.085]
   const p = sh.map((q) => Math.round((rising - u) * q)), n = sh.map((q) => Math.round((falling - d) * q))
   p[0]! += rising - u - sum(p, (x) => x); n[0]! += falling - d - sum(n, (x) => x)
-  return [d + n[4]!, n[3]!, n[2]!, n[1]!, n[0]!, f, p[0]!, p[1]!, p[2]!, p[3]!, p[4]! + u]
+  return [d, n[3]!, n[2]!, n[1]!, n[0]!, f, p[0]!, p[1]!, p[2]!, p[3]!, u]
 }
-export const score = (k: number) => { const u = ups(k).length, b = broken(k).length; return Math.round(clamp(upShare[k]! * 60 + (u / Math.max(1, u + b)) * 22 + Math.min(20, u * 0.28) - downs(k).length * 1.4 + sum(yest, (s) => at(s, k)) / yest.length, 0, 100)) }
+const EDGE = [[-10, -10], [-9.9, -6], [-6, -4], [-4, -2], [-2, 0], [0, 0], [0, 2], [2, 4], [4, 6], [6, 9.9], [10, 10]] as const
+/** 平均和中位涨跌都从上面这张分布里数出来，跟上涨家数对得上。 */
+export const middle = (k: number) => {
+  const a = dist(k); let left = ALL / 2, median = 0; for (let i = 0; i < 11; i++) { if (left <= a[i]!) { median = EDGE[i]![0] + (EDGE[i]![1] - EDGE[i]![0]) * (left / a[i]!); break } left -= a[i]! }
+  return { median, mean: sum(a, (n, i) => (n * (EDGE[i]![0] + EDGE[i]![1])) / 2) / ALL }
+}
+export const score = (k: number) => { const u = ups(k).length, b = broken(k).length; return Math.round(clamp(upShare[k]! * 60 + (u / Math.max(1, u + b)) * 22 + Math.min(20, u * 0.28) - downN(k) * 1.4 + sum(yest, (s) => at(s, k)) / yest.length, 0, 100)) }
 
 // ---- 往日：上涨家数、题材强弱取看板的 260 天日线；涨停只数是全市场的，按当天题材强弱另编 ----
 const lim = (s: Stock, d: number) => { const c = s.raw.bars.c; return d > 0 && c[d]! / c[d - 1]! - 1 > 0.0985 }
@@ -216,6 +240,8 @@ const RS = EX2.map((a) => { const o = new Float64Array(DAYN + 1); for (let d = 1
 const RM = RS.map((a) => { const o = new Float64Array(DAYN + 1); for (let d = 14; d <= DAYN; d++) o[d] = (a[d]! + a[d - 1]!) / 2 - (a[d - 3]! + a[d - 4]!) / 2; return o })
 export const rot = (t: number, d: number): [number, number] => { const i = Math.floor(d), f = d - i, j = Math.min(DAYN, i + 1); return [RS[t]![i]! * (1 - f) + RS[t]![j]! * f, RM[t]![i]! * (1 - f) + RM[t]![j]! * f] }
 
+/** 第 d 天比平均多涨多少，LASTD 是今天。 */
+export const exAt = (t: number, d: number) => EX2[t]![d]!
 const FROM = 20
 const usual = EX.map((a) => { const b = a.slice(FROM); return b.filter((v) => v > 0).length / b.length })
 export type Pair = { a: number; b: number; lag: number; n: number; hit: number; rate: number; usual: number; z: number; t: number }
@@ -240,3 +266,6 @@ export const PREV = prev
 
 /** 今天的一条，跟往日同一算法的格式，供盘后的汇总表接在最后。 */
 export const TODAYP = (() => { const k = LEN - 1, u = ups(k); return { d: DAYN, day: TODAY, ups: u.length, height: Math.max(...u.map((s) => s.boards)), two: u.filter((s) => s.boards > 1).length, promote: u.filter((s) => s.boards > 1).length / yest.length, next: sum(yest, (s) => at(s, k)) / yest.length, score: score(k), up: breadth(k).rising / ALL, stage: score(k) > 60 ? 'hot' : score(k) < 38 ? 'ice' : 'warm', byTheme: THEMES.map((t) => thUps(t.i, k).length) } as Past })()
+
+/** 昨天的家数，盘中和盘后都从这里取。 */
+export const YDAY = (() => { const p = PAST.at(-1)!, rising = Math.round(ALL * p.up), flat = 195; return { rising, flat, falling: ALL - flat - rising } })()

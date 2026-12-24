@@ -29,4 +29,4 @@ section{position:absolute}section::before{content:"";position:absolute;inset:cal
 #knob p{line-height:1.6;margin:14px 0 0;font-size:12px;color:var(--ink3)}#kon{position:absolute;right:18px;top:142px;z-index:2;display:none}.kshut.kable:not(.athome):not(.carded) #kon{display:block}
 #find{width:100%;box-sizing:border-box;height:32px;padding:0 12px;border:1px solid var(--thumb);border-radius:16px;background:var(--seg);color:var(--ink);font:inherit;font-size:13px;outline-offset:2px}#find::placeholder{color:var(--ink3)}
 /* 顶上那条「盘前 盘中 盘后 开盘半小时」，工作台和这 47 张图共用 */
-#wk{position:absolute;left:0;top:-36px;z-index:9}#wk nav{display:flex;gap:4px}#wk nav button{display:flex;align-items:center;gap:6px;height:32px;padding:0 13px;font-size:13px;color:#a3a3a3}#wk nav button:hover{color:#fff}#wk nav button[aria-current]{background:#ededed;color:#111;font-weight:600}
+#wk{position:absolute;left:0;top:-36px;z-index:9}#wk nav{display:flex;gap:4px}#wk nav button{display:flex;align-items:center;gap:6px;height:32px;padding:0 13px;font-size:13px;color:var(--ink3)}#wk nav button:hover{color:var(--ink)}#wk nav button[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
