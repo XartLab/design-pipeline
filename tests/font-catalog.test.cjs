@@ -11,6 +11,8 @@ const path = require("node:path");
 const zlib = require("node:zlib");
 const { spawnSync } = require("node:child_process");
 const test = require("node:test");
+const { once } = require("node:events");
+const listenForFetch = require("./listen-for-fetch.cjs");
 
 const repoRoot = path.resolve(__dirname, "..");
 const cli = path.join(repoRoot, "skill/scripts/designer-pipeline.cjs");
@@ -277,7 +279,7 @@ test("remote measurement reads by range and refuses a server that ignores Range"
     response.writeHead(206, { "content-range": `bytes ${start}-${end}/${font.length}` });
     response.end(font.subarray(start, end + 1));
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch((port) => once(server.listen(port, "127.0.0.1"), "listening"));
   const url = `http://127.0.0.1:${server.address().port}/f.ttf`;
   try {
     const measured = await measureRemote(url);
@@ -402,7 +404,7 @@ async function withRangeServer(font, mode, body) {
     response.writeHead(206, { ...(range ? { "content-range": range } : {}), "content-length": chunk.length });
     response.end(chunk);
   });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch((port) => once(server.listen(port, "127.0.0.1"), "listening"));
   try {
     return await body(`http://127.0.0.1:${server.address().port}/f.ttf`);
   } finally {
