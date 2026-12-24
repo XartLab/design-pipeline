@@ -12,7 +12,7 @@ const { detectBlockPage, refuseBlockPage, signalsFromHtml } = require("./block-p
 const AGENT_BROWSER_ADAPTER = fs.realpathSync(path.join(__dirname, "..", "adapters", "agent-browser.cjs"));
 
 function parseArgs(argv) {
-  const allowed = new Set(["--project-root", "--adapter-path", "--output-root", "--url", "--width", "--height", "--timeout-ms", "--playwright-module", "--agent-browser", "--agent-browser-state", "--chrome"]);
+  const allowed = new Set(["--project-root", "--adapter-path", "--output-root", "--url", "--width", "--height", "--timeout-ms", "--playwright-module", "--agent-browser", "--agent-browser-state", "--ready-selector", "--chrome"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
@@ -91,6 +91,10 @@ function capture(options) {
   const url = validatedUrl(required(options, "--url"));
   const playwrightModule = optionalProjectTool(projectRoot, options["--playwright-module"], "--playwright-module");
   const agentBrowser = optionalProjectTool(projectRoot, options["--agent-browser"], "--agent-browser");
+  const selector = options["--ready-selector"];
+  if (selector !== undefined && (!selector.trim() || selector.trim().startsWith("-") || !agentBrowser || adapterPath !== AGENT_BROWSER_ADAPTER)) {
+    fail("evidence capture", "--ready-selector needs a CSS selector and the packaged agent-browser adapter with --agent-browser");
+  }
   // Saved browser state (cookies and localStorage from `agent-browser state save`) for pages that only
   // show the surface under review after it is restored. Like the tools, it must resolve inside the
   // project root. Only the packaged agent-browser adapter loads it, so it is refused before any other
@@ -114,12 +118,15 @@ function capture(options) {
       stateSnapshot = fs.mkdtempSync(path.join(os.tmpdir(), "design-pipeline-state-"));
       fs.writeFileSync(path.join(stateSnapshot, path.basename(agentBrowserState)), fs.readFileSync(agentBrowserState), { mode: 0o600 });
     }
-    const request = { schema: "design-pipeline.web-evidence-request.v1", url, viewport: { width, height }, outputRoot: stage };
+    const request = { schema: "design-pipeline.web-evidence-request.v1", url, viewport: { width, height }, outputRoot: stage, ...(selector ? { readySelector: selector } : {}) };
+    // A timed-out Chrome process can still hold its profile open on Windows. Never
+    // publish it with evidence or let its lock mask the original adapter error.
+    const temp = adapterPath === AGENT_BROWSER_ADAPTER ? os.tmpdir() : stage;
     const env = {
       PATH: process.env.PATH || "",
       SYSTEMROOT: process.env.SYSTEMROOT || "",
-      TEMP: stage,
-      TMP: stage,
+      TEMP: temp,
+      TMP: temp,
       DESIGN_PIPELINE_ADAPTER: "1",
       ...(playwrightModule ? { DESIGN_PIPELINE_PLAYWRIGHT_MODULE: playwrightModule } : {}),
       ...(agentBrowser ? { DESIGN_PIPELINE_AGENT_BROWSER: agentBrowser } : {}),

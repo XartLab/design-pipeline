@@ -180,7 +180,7 @@ const KNOWN_OPTIONS = new Set([
   "--action", "--adapter-path", "--page", "--fonts", "--widths", "--network", "--max-cls", "--max-lcp", "--max-font-kb", "--inp", "--max-inp", "--api-version", "--artifact", "--answer", "--approval", "--base", "--capability", "--catalog", "--category", "--change-id", "--change-root", "--fixture", "--context", "--design-system-decision", "--expected-sha256", "--failpoint",
   "--design-file", "--design-foundation", "--effect", "--evidence-root", "--feedback-root", "--graphics-catalog",
   "--framework", "--height", "--installed-evidence", "--inventory", "--kind", "--limit", "--manifest", "--markdown", "--matrix", "--measurements", "--minimum-age-ms",
-  "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--project-root",
+  "--motion-file", "--motion-foundation", "--system-dir", "--observation", "--output", "--output-root", "--phase", "--platform", "--playwright-module", "--agent-browser", "--agent-browser-state", "--ready-selector", "--project-root",
   "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
   "--outcome", "--path", "--plan", "--probe", "--provider", "--provider-cli-path", "--query", "--receipt", "--registry", "--repository", "--request", "--review", "--root", "--route", "--severity", "--sidecar", "--skill",
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
@@ -488,7 +488,7 @@ function publicHelp() {
     "  reconciliation check --change-root <dir> [--project-root <dir>] [--design-foundation DESIGN.md]",
     "  reconciliation measure --change-root <dir> [--project-root <dir>] [--design-foundation DESIGN.md] [--chrome <exe>] [--puppeteer-module <path>]   (measures the built index.html's computed colours and font families at 1440x900 and writes change built-styles.json; reconciliation check compares it with the DESIGN.md front-matter tokens by CIEDE2000)",
     "  feedback record|prepare|reconcile",
-    "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>]] [--chrome <exe>]",
+    "  evidence check --receipt <file> | evidence capture --adapter-path <file> --output-root <dir> --url <url> [--playwright-module <path>] [--agent-browser <path> [--agent-browser-state <file>] [--ready-selector <css>]] [--chrome <exe>]",
     "  evidence refs --project-root <dir> [--chrome <exe>] [--puppeteer-module <path>]   (numbers the built index.html's visible elements at 1440x900 and as an emulated 390x844 phone: writes evidence/refs.json and a badged evidence/refs.png, and evidence/refs-mobile.json and refs-mobile.png with m: references; each current capture is kept, never rewritten; index.html is not changed)",
     "  evidence review-page --project-root <dir>   (writes evidence/review.html: index.html with <base href=\"../\"> and a comment overlay for the owner's current section or final review; needs a current evidence/refs.json; index.html is not changed)",
     "  verify motion|components|audio|composition|interaction|interrupt|shift|film-storyboard|film-timeline|film-render | --gate state-coverage|interaction-states|artifact|plan --artifact <file>",
@@ -1347,7 +1347,7 @@ function evidenceCommand(parsed, root, action) {
     if (!adapterTrusted) fail("cli", "--adapter-path must stay inside the project or built-in adapter directory");
     const outputRoot = contained(projectRoot, requireOption(parsed, "--output-root"), "--output-root", false);
     const args = ["--project-root", projectRoot, "--adapter-path", adapterPath, "--output-root", outputRoot, "--url", requireOption(parsed, "--url")];
-    for (const flag of ["--width", "--height", "--timeout-ms", "--playwright-module", "--agent-browser", "--agent-browser-state", "--chrome"]) {
+    for (const flag of ["--width", "--height", "--timeout-ms", "--playwright-module", "--agent-browser", "--agent-browser-state", "--ready-selector", "--chrome"]) {
       const value = option(parsed, flag);
       if (!value) continue;
       args.push(flag, ["--playwright-module", "--agent-browser", "--agent-browser-state"].includes(flag) ? contained(projectRoot, value, flag) : value);

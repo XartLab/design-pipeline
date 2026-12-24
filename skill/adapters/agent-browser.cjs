@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 
-// Web evidence adapter over vercel-labs/agent-browser (Apache-2.0): one isolated session and one
-// `batch --json` call fill every artifact of the v1 evidence receipt. The executable and the
+// Web evidence adapter over vercel-labs/agent-browser (Apache-2.0): one isolated session
+// supplies every artifact of the v1 evidence receipt. The executable and the
 // browser come only from the host's explicit options, never from ambient discovery: inside the
 // bounded adapter environment agent-browser finds no browser on its own (measured 2026-10-06).
 
@@ -10,7 +10,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
-const { spawnSync } = require("node:child_process");
+const { execFile, spawnSync } = require("node:child_process");
 
 const ARTIFACTS = {
   screenshot: "page.png",
@@ -51,31 +51,138 @@ function withoutLifecycle(result) {
   return rest;
 }
 
-function capture(request, session, chrome, state) {
+async function batch(launch, commands) {
+  // Keep the CDP connection responsive while agent-browser loads frames and workers.
+  const { command, prefix } = tool();
+  const child = await new Promise((resolve, reject) => {
+    const proc = execFile(command, [...prefix, ...launch, "batch", "--json"], { windowsHide: true, maxBuffer: 64 << 20 },
+      (error, stdout, stderr) => {
+        if (error && typeof error.code !== "number") reject(error);
+        else resolve({ status: error?.code ?? 0, stdout, stderr });
+      });
+    proc.stdin.on("error", reject);
+    proc.stdin.end(JSON.stringify(commands));
+  });
+  let results;
+  try { results = JSON.parse(child.stdout); } catch { throw new Error(`agent-browser batch returned no JSON (exit ${child.status}): ${(child.stderr || "").trim()}`); }
+  if (!Array.isArray(results)) throw new Error("agent-browser batch output must be an array");
+  return results;
+}
+
+// Consume Chrome's stream directly. The native trace stop command otherwise
+// parses and re-serializes the entire recording before acknowledging the request.
+async function streamTrace(playwright, endpoint, destination, actions, measureVitals) {
+  const url = new URL(endpoint);
+  if (url.protocol !== "ws:" || !["127.0.0.1", "[::1]"].includes(url.hostname)) throw new Error("expected a local agent-browser CDP endpoint");
+  const browser = await playwright.chromium.connectOverCDP(endpoint);
+  try {
+    const [context] = browser.contexts();
+    const cdp = await context.newCDPSession(context.pages()[0]);
+    await cdp.send("Tracing.start", {
+      // The DevTools performance timeline, including loading, interaction, frames,
+      // JavaScript and paint. An unrestricted Chrome trace also records background
+      // scheduler activity across processes, even on a blank page.
+      traceConfig: {
+        recordMode: "recordUntilFull",
+        includedCategories: [
+          "devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.frame",
+          "blink.user_timing", "blink.console", "v8.execute", "loading", "navigation", "latencyInfo", "rail",
+        ],
+        excludedCategories: ["*"],
+      },
+      transferMode: "ReturnAsStream",
+    });
+    const results = await actions();
+    const complete = new Promise((resolve) => cdp.once("Tracing.tracingComplete", resolve));
+    await cdp.send("Tracing.end");
+    // Vitals reloads the page. Trace the captured navigation once, then collect
+    // the separate reload measurement while Chrome drains the first recording.
+    // Both operations own this session. Do not close it underneath a pending
+    // vitals request when Chrome reports a lost or interrupted recording.
+    const [vitals, trace] = await Promise.allSettled([measureVitals(), saveTrace(cdp, complete, destination)]);
+    if (trace.status === "rejected") throw trace.reason;
+    if (vitals.status === "rejected") throw vitals.reason;
+    return [...results, ...vitals.value];
+  } finally {
+    await browser.close();
+  }
+}
+
+async function saveTrace(cdp, complete, destination) {
+  const { stream, dataLossOccurred } = await complete;
+  if (!stream || dataLossOccurred) throw new Error("Chrome reported an incomplete trace");
+  const check = (text) => {
+    const data = JSON.parse(text);
+    if (!Array.isArray(data.traceEvents) || !data.traceEvents.length) throw new Error("Chrome returned no trace events");
+  };
+  async function* chunks() {
+    // Chrome writes one event per line. Check complete batches and the final envelope
+    // (including metadata) without inflating the gzip or retaining the whole timeline.
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let pending = "";
+    for (;;) {
+      const part = await cdp.send("IO.read", { handle: stream });
+      if (part.data) {
+        const bytes = Buffer.from(part.data, part.base64Encoded ? "base64" : "utf8");
+        pending += decoder.decode(bytes, { stream: true });
+        const boundary = pending.lastIndexOf("},\n{");
+        if (boundary >= 0) {
+          check(pending.slice(0, boundary + 1) + "]}");
+          pending = '{"traceEvents":[' + pending.slice(boundary + 3);
+        }
+        yield bytes;
+      }
+      if (part.eof) break;
+    }
+    check(pending + decoder.decode());
+  }
+  try {
+    const { pipeline } = require("node:stream/promises");
+    await pipeline(chunks(), zlib.createGzip({ level: zlib.constants.Z_BEST_SPEED }), fs.createWriteStream(destination, { flags: "wx" }));
+  } finally {
+    await cdp.send("IO.close", { handle: stream });
+  }
+}
+
+async function capture(request, session, chrome, state) {
   const stage = request.outputRoot;
+  const modulePath = process.env.DESIGN_PIPELINE_PLAYWRIGHT_MODULE;
   const rawTrace = path.join(stage, "trace.json");
-  const steps = [
+  const setup = [
     ["blank", ["open", "about:blank"]],
     ["viewport", ["set", "viewport", String(request.viewport.width), String(request.viewport.height)]],
-    ["traceStart", ["trace", "start"]],
+  ];
+  const steps = [
     ["navigate", ["open", request.url]],
-    ["idle", ["wait", "--load", "networkidle"]],
+    ["ready", request.readySelector ? ["wait", request.readySelector] : ["wait", "--load", "networkidle"]],
     ["screenshot", ["screenshot", path.join(stage, ARTIFACTS.screenshot), "--full"]],
     ["dom", ["eval", "document.documentElement.outerHTML"]],
     ["console", ["console"]],
     ["errors", ["errors"]],
     ["network", ["network", "requests"]],
     ["a11y", ["a11y"]],
-    ["vitals", ["vitals"]],
-    ["traceStop", ["trace", "stop", rawTrace]],
   ];
+  const vitals = ["vitals", ["vitals"]];
   // The host kills the adapter on timeout before `close` can run; the idle timeout then shuts the
   // orphaned daemon and its browser down instead of the default one hour.
-  const launch = ["--session", session, "--idle-timeout", IDLE_TIMEOUT, ...(chrome ? ["--executable-path", chrome] : []), ...(state ? ["--state", state] : [])];
-  const child = run([...launch, "batch", "--json"], JSON.stringify(steps.map(([, command]) => command)));
+  const reuse = ["--session", session, "--idle-timeout", IDLE_TIMEOUT, ...(chrome ? ["--executable-path", chrome] : [])];
+  const launch = [...reuse, ...(state ? ["--state", state] : [])];
+  const commands = (list) => list.map(([, command]) => command);
   let results;
-  try { results = JSON.parse(child.stdout); } catch { throw new Error(`agent-browser batch returned no JSON (exit ${child.status}): ${(child.stderr || "").trim()}`); }
-  if (!Array.isArray(results)) throw new Error("agent-browser batch output must be an array");
+  if (modulePath) {
+    const initial = await batch(launch, [...commands(setup), ["get", "cdp-url"]]);
+    const endpoint = initial.pop();
+    if (!endpoint?.success || !endpoint.result?.cdpUrl) throw new Error("agent-browser did not provide its CDP endpoint");
+    const captured = await streamTrace(require(modulePath), endpoint.result.cdpUrl, path.join(stage, ARTIFACTS.trace),
+      () => batch(reuse, commands(steps)), () => batch(reuse, [vitals[1]]));
+    steps.unshift(...setup);
+    steps.push(vitals);
+    results = [...initial, ...captured];
+  } else {
+    steps.unshift(...setup, ["traceStart", ["trace", "start"]]);
+    steps.push(vitals, ["traceStop", ["trace", "stop", rawTrace]]);
+    results = await batch(launch, commands(steps));
+  }
 
   // Batch results come back in command order; a missing or unsuccessful entry is a failed step.
   const outcome = new Map(steps.map(([id, command], index) => {
@@ -118,13 +225,15 @@ function capture(request, session, chrome, state) {
     artifacts.accessibility = ARTIFACTS.accessibility;
   }
 
-  const vitals = outcome.get("vitals");
-  if (vitals) {
-    write("performance", JSON.stringify(vitals, null, 2));
+  const performance = outcome.get("vitals");
+  if (performance) {
+    write("performance", JSON.stringify(performance, null, 2));
     artifacts.performance = ARTIFACTS.performance;
   }
 
-  if (outcome.get("traceStop") && fs.existsSync(rawTrace)) {
+  if (modulePath) {
+    artifacts.trace = ARTIFACTS.trace;
+  } else if (outcome.get("traceStop") && fs.existsSync(rawTrace)) {
     write("trace", zlib.gzipSync(fs.readFileSync(rawTrace)));
     artifacts.trace = ARTIFACTS.trace;
   }
@@ -132,7 +241,7 @@ function capture(request, session, chrome, state) {
   return { artifacts, failed };
 }
 
-function main() {
+async function main() {
   const request = JSON.parse(fs.readFileSync(0, "utf8"));
   const chrome = process.env.DESIGN_PIPELINE_CHROME || null;
   if (chrome && !path.isAbsolute(chrome)) throw new Error("DESIGN_PIPELINE_CHROME must be an absolute path");
@@ -147,15 +256,17 @@ function main() {
   let outcome;
   let closed = false;
   try {
-    outcome = capture(request, session, chrome, state);
+    outcome = await capture(request, session, chrome, state);
   } finally {
-    closed = run(["--session", session, "close"]).status === 0;
+    closed = run(["--session", session, "--idle-timeout", IDLE_TIMEOUT, "close"]).status === 0;
   }
   const { artifacts, failed } = outcome;
   // A failed close does not change what was captured, so it does not make the receipt partial; the
   // probe message names it, and the session's idle timeout still shuts the browser down.
   const notes = [
     failed.length ? `agent-browser commands failed: ${failed.join(", ")}` : "agent-browser capture completed",
+    request.readySelector ? `ready selector: ${request.readySelector}` : "wait: networkidle",
+    ...(process.env.DESIGN_PIPELINE_PLAYWRIGHT_MODULE ? ["Chrome DevTools performance timeline streamed over CDP"] : []),
     ...(stateNote ? [stateNote] : []),
     ...(closed ? [] : [`close failed; the session shuts down after the ${IDLE_TIMEOUT} idle timeout`]),
   ];
@@ -185,9 +296,7 @@ function main() {
   }));
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   process.stderr.write(error.stack || error.message);
   process.exitCode = 1;
-}
+});

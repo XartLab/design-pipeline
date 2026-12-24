@@ -1,0 +1,1 @@
+- Capture live pages using a ready selector and stream large Chrome traces through an explicitly supplied Playwright module in the same agent-browser session.
