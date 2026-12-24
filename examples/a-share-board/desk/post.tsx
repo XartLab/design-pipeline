@@ -9,7 +9,8 @@ import { CYCLE_LABELS, NET_LABELS } from './labels.ts'
 import { FULL, Reasons, Tower } from './live.tsx'
 import { DayLine, FitGrid, NameCell, None, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
 import { DayPlan } from './pre.tsx'
-import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, Tomorrow, bestPairs, fired, quadOf, sureOf } from './rotate.tsx'
+import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, bestPairs, fired, quadOf, sureOf } from './rotate.tsx'
+import { Tomorrow } from './routes.tsx'
 
 const K = D.LEN - 1, Y = D.PAST.at(-1)!, N = D.TODAYP, ALLP = [...D.PAST.slice(-59), N]
 
@@ -61,7 +62,7 @@ const LHB: Row[] = [...D.ups(K).filter((s) => s.boards > 1 || D.opens(s, K)), ..
 type TR = { s: Stock; r: Row }
 const tCols: Col<TR>[] = [
   { id: 'name', label: '名称', w: 124, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} /> }, { id: 'chg', label: '涨跌', w: 50, type: 'change', value: (r) => r.s.path[K], format: { digits: 1 }, heat: { domain: [-10, 10] } },
-  { id: 'net', label: '净买亿', w: 68, type: 'bar', value: (r) => r.r.net / 1e8, format: { digits: 1 } }, { id: 'in', label: '机构', w: 40, type: 'number', value: (r) => (D.sum(r.r.buy.filter((b) => b.name === SEAT[0]), (b) => b.amount) - D.sum(r.r.sell.filter((b) => b.name === SEAT[0]), (b) => b.amount)) / 1e8 || null, format: { digits: 1 } },
+  { id: 'net', label: '净买亿', w: 68, type: 'bar', value: (r) => r.r.net / 1e8, format: { digits: 1 } }, { id: 'in', label: '机构', w: 48, type: 'number', value: (r) => (D.sum(r.r.buy.filter((b) => b.name === SEAT[0]), (b) => b.amount) - D.sum(r.r.sell.filter((b) => b.name === SEAT[0]), (b) => b.amount)) / 1e8 || null, format: { digits: 1 } },
   { id: 'who', label: '谁在买', w: 96, type: 'custom', value: (r) => r.r.buy[0]!.name, text: (r) => r.r.buy[0]!.name, render: (r) => <span className="whob">{r.r.buy.slice(0, 3).map((b, i) => <i key={i} title={`${b.name} ${yi(b.amount)}`} data-k={TAGS[b.name]!.kind}>{TAGS[b.name]!.label}</i>)}</span> },
 ]
 const TigerTable = () => <Table cols={tCols} rows={LHB.map((r) => ({ s: r.s, r }))} label="龙虎榜" sort={{ id: 'net', desc: true } as never} />
@@ -92,7 +93,7 @@ const rps = [20, 60, 250].map((n) => { const v = D.STOCKS.map((s) => { const c =
 const far = new Map(D.STOCKS.map((s) => { const now = s.raw.bars.c.at(-1)! * (1 + s.path[K]! / 100), hi = Math.max(now, ...s.raw.bars.h); return [s, (now / hi - 1) * 100] }))
 const highs = D.STOCKS.filter((s) => far.get(s)! > -0.05)
 const nm: Col<S> = { id: 'name', label: '名称', w: 126, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} /> }
-const RPS: Col<S>[] = [nm, { id: 'k', label: '走势', w: 66, type: 'spark', value: (r) => r.s.candles.map((c) => c.close) }, ...[20, 60, 250].map((n, i): Col<S> => ({ id: `r${n}`, label: `强 ${n}`, w: 54, type: 'bar', value: (r) => rps[i]!.get(r.s)!.r, format: { barMax: 100, digits: 0 } })), { id: 'v', label: '20 天', w: 50, type: 'change', value: (r) => rps[0]!.get(r.s)!.v, format: { digits: 0 }, heat: { domain: [-60, 60] } }, { id: 'far', label: '离最高', w: 50, type: 'change', value: (r) => far.get(r.s)!, format: { digits: 0 } }]
+const RPS: Col<S>[] = [nm, { id: 'k', label: '走势', w: 46, type: 'spark', value: (r) => r.s.candles.map((c) => c.close) }, ...[20, 60, 250].map((n, i): Col<S> => ({ id: `r${n}`, label: `${n}天强`, w: n > 99 ? 67 : 60, type: 'bar', value: (r) => rps[i]!.get(r.s)!.r, format: { barMax: 100, digits: 0 } })), { id: 'v', label: '20天涨', w: 60, type: 'change', value: (r) => rps[0]!.get(r.s)!.v, format: { digits: 0 }, heat: { domain: [-60, 60] } }, { id: 'far', label: '离最高', w: 60, type: 'change', value: (r) => far.get(r.s)!, format: { digits: 0 } }]
 
 // ---- 早上怎么想的，收盘对不对 ----
 function Check() {
@@ -113,7 +114,7 @@ export function PostDesk({ big, onBig }: { big: string | null; onBig: (a: string
         { id: 'h', name: '涨停热度', answer: '数字是涨停只数', body: (x) => <HeatGrid big={x} /> }]} />
       <Tile {...p} area="lead" icon={Route} tabs={[
         { id: 'l', name: '谁带谁', answer: `${sure.filter((q) => sureOf(q) > 1).length} 对靠得住，${sure.filter((q) => sureOf(q) === 1).length} 对像`, body: (b) => <Leads big={b} /> },
-        { id: 't', name: '明天轮到谁', answer: `${go} 对等着明天`, body: () => <Tomorrow /> },
+        { id: 't', name: '明天轮到谁', answer: `${go} 条明天生效`, body: () => <Tomorrow /> },
         { id: 'g', name: '总表', answer: '左边带头，上面跟着', body: () => <LeadGrid /> }]} />
       <Tile {...p} area="cyc" icon={HeartPulse} tabs={[
         { id: 'c', name: '情绪周期', answer: D.STAGES.find((s) => s.id === N.stage)!.name, body: (x) => <Cycle big={x} /> },

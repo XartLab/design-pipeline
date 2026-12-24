@@ -1,15 +1,16 @@
 // 盘前：昨晚外面怎样、今天看哪几个题材、竞价真不真、昨天涨停的今天开得怎样、公告好坏、今天几点有事。
 import { useMemo, useState, type CSSProperties } from 'react'
 import {
-  Ban, Bell, CalendarClock, ChartLine, CircleDollarSign, FileText, FileWarning, Fuel, Gavel, Globe, HandCoins, Handshake, History, Landmark, Lock, Megaphone, Newspaper, Play, ScissorsLineDashed, ShieldAlert, ShieldCheck, Sparkles, Sun, TrendingUp, TriangleAlert, Cable, Coins, Cpu, type LucideIcon,
+  Ban, Bell, CalendarClock, ChartLine, CircleDollarSign, FileText, FileWarning, Fuel, Gavel, Globe, HandCoins, Handshake, History, Landmark, Megaphone, Newspaper, Play, ScissorsLineDashed, ShieldAlert, ShieldCheck, Sparkles, Sun, TrendingUp, TriangleAlert, Cable, Coins, Cpu, type LucideIcon,
 } from 'lucide-react'
 import { AuctionBarCell, AuctionTierFilter, StreakBadge, auctionTierCounts, auctionTierOf } from '../src/cn/index.ts'
-import { DistributionBars, ThemeHeatMatrix } from '../src/quant/index.ts'
+import { ThemeHeatMatrix } from '../src/quant/index.ts'
 import { MetricCard } from '../src/quotes/index.ts'
 import { DataGrid } from '../src/blocks/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { MATRIX_LABELS } from './labels.ts'
+import { Left, OpenDist, hangN } from './routes.tsx'
 import { StockCloud, Candles, DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, nameCol, pc, tone, useDesk, useOnly, type Col } from './parts.tsx'
 
 const rnd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
@@ -95,7 +96,7 @@ const aCols: Col<AR>[] = [
   { id: 'step', label: '竞价', w: 56, type: 'auctionStep', value: (r) => ({ points: r.s.auPts, prevClose: r.s.prevClose }) },
   { id: 'open', label: '高开', w: 52, type: 'change', value: (r) => r.s.open, format: { digits: 1 }, heat: { domain: [-10, 10] } },
   { id: 'amt', label: '成交/昨天', w: 98, type: 'custom', value: (r) => r.s.auAmt, text: (r) => r.s.auAmt.toFixed(2), sort: (r) => r.s.auAmt, render: (r) => <AuctionBarCell amount={r.s.auAmt * 1e8} previous={r.s.auPrev * 1e8} max={AMAX} time="09:25" /> },
-  { id: 'bid', label: '没买到', w: 54, type: 'number', end: true, value: (r) => r.s.bid, text: (r) => (r.s.bid > 0.05 ? `${r.s.bid.toFixed(1)} 亿` : '—'), sort: (r) => r.s.bid },
+  { id: 'bid', label: '没买到', w: 60, type: 'number', end: true, value: (r) => r.s.bid, text: (r) => (r.s.bid > 0.05 ? `${r.s.bid.toFixed(1)} 亿` : '—'), sort: (r) => r.s.bid },
   { id: 'score', label: '强度', w: 54, type: 'bar', value: (r) => r.s.auScore, format: { barMax: 100, digits: 0 } },
 ]
 function Auction() {
@@ -104,25 +105,10 @@ function Auction() {
   const rows = useMemo(() => D.STOCKS.filter((s) => !tier.length || tier.includes(auctionTierOf(s.auScore, TIERS)!)).map((s) => ({ s })), [tier])
   return <div className="stackf"><div className="bar"><AuctionTierFilter tiers={TIERS} counts={counts} value={tier} onValueChange={setTier} /></div><Table cols={aCols} rows={rows} label="竞价强度" sort={{ id: 'score', desc: true } as never} /></div>
 }
-/** 9:20 以前能撤单，挂在涨停的不算数；之后还在的才是真的。 */
-const limAt = Array.from({ length: 11 }, (_, j) => D.STOCKS.filter((s) => s.auPts[j]!.price / s.prevClose > 1.09).length + (j < 5 ? Math.round((5 - j) * 4.2) + 3 : 0))
-function Left() {
-  const mx = Math.max(...limAt), { setStock } = useDesk(), only = useOnly(), real = D.STOCKS.filter((s) => s.auPts[10]!.price / s.prevClose > 1.09).sort((a, b) => b.bid - a.bid)
-  const bins = [[-99, -7], [-7, -5], [-5, -3], [-3, -1], [-1, 0], [0, 1], [1, 3], [3, 5], [5, 7], [7, 9.5], [9.5, 99]] as const, mean = D.sum(D.STOCKS, (s) => s.open) / D.STOCKS.length
-  const cdf = (x: number) => 1 / (1 + Math.exp(-(x - mean * 0.5) / 0.92))
-  return (
-    <div className="left2">
-      <div className="limbars">{limAt.map((n, j) => <div key={j} data-real={j >= 5 || undefined}><b>{n}</b><i style={{ height: `${(n / mx) * 74}%` }} /><span>{`9:${15 + j}`}</span></div>)}<em><Lock size={12} />9:20 起撤不了</em></div>
-      <div className="realr">{only(real).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}><NameCell s={s} /><small>{s.bid.toFixed(1)} 亿排队</small></button>)}</div>
-      <DistributionBars bins={bins.map(([a, b], i) => ({ key: String(i), label: D.BINS[i]!, count: Math.round(D.ALL * (cdf(Math.min(b, 10.5)) - cdf(Math.max(a, -10.5)))) + (i === 10 ? real.length : 0), tone: i < 5 ? 'down' : i === 5 ? 'muted' : 'up' }))} label="开盘涨跌分布" />
-    </div>
-  )
-}
-
 // ---- 昨天涨停的今天开得怎样 ----
 function YLadder() {
   const { setStock, stock } = useDesk(), only = useOnly(), yest = only(D.yest), lv = [...new Set(yest.map((s) => s.y))].sort((a, b) => b - a)
-  const bg = (v: number) => ({ '--m': `${Math.round(Math.min(1, Math.abs(v) / 9) * 78 + 14)}%` }) as CSSProperties
+  const bg = (v: number) => ({ '--m': `${Math.round(Math.min(1, Math.abs(v) / 9) * 56 + 14)}%` }) as CSSProperties
   if (!yest.length) return <None />
   return <div className="ylad">{lv.map((l) => { const a = yest.filter((s) => s.y === l).sort((x, y) => y.open - x.open); return <div key={l}><u>{l}<small>板</small></u><div>{a.map((s) => <button type="button" key={s.code} data-tone={tone(s.open)} style={bg(s.open)} aria-pressed={s === stock} onClick={() => setStock(s)}><ThemeIcon t={s.t} size={15} /><span>{s.name}</span><b>{pc(s.open, 1)}</b></button>)}</div></div> })}</div>
 }
@@ -176,7 +162,8 @@ export function PreDesk({ big, onBig }: { big: string | null; onBig: (a: string 
         { id: 'y', name: '前几天的题材', answer: '数字是涨停只数', body: () => <YesterdayThemes /> }]} />
       <Tile {...p} area="auct" icon={Gavel} tabs={[
         { id: 'a', name: '竞价强度', answer: `${only(D.STOCKS).filter((s) => s.auScore >= 80).length} 只很强`, body: () => <Auction /> },
-        { id: 'l', name: '涨停还剩几只', answer: `全市场 ${limAt[0]} 只剩 ${limAt[10]} 只`, body: () => <Left /> }]} />
+        { id: 'l', name: '涨停还剩几只', answer: `${hangN[0]} 只剩 ${hangN[10]} 只`, body: () => <Left /> },
+        { id: 'd', name: '开盘涨跌', answer: '全市场', body: () => <OpenDist /> }]} />
       <Tile {...p} area="world" icon={Globe} tabs={[
         { id: 'w', name: '外盘', answer: `${upN} 涨 ${WORLD.length - upN} 跌`, body: () => <World /> },
         { id: 'u', name: '美股带谁', answer: '箭头亮了是跟上了', body: () => <UsMap /> },
