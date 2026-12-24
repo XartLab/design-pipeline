@@ -35,6 +35,21 @@ Project-installed tools must resolve inside `--project-root`.
 | `adapters/agent-browser.cjs` | `--agent-browser <path>` (the agent-browser executable or the npm package's `bin/agent-browser.js`, project-installed); `--agent-browser-state <file>` (optional saved cookies and localStorage, see below); `--chrome <exe>` (needed when agent-browser cannot find a browser inside the bounded adapter environment, as measured on Linux) | all seven: full-page screenshot, gzipped Chrome trace, DOM, console plus uncaught page errors, network requests without headers, axe-core accessibility, Web Vitals |
 | `adapters/playwright.cjs` | `--playwright-module <path>` (project-installed) | screenshot, Playwright trace, DOM, console; accessibility, network and performance stay `unknown` |
 
+### Live pages and large recordings
+
+For a continuously updating page, use `--ready-selector <css>` with the packaged
+agent-browser adapter. Choose a visible result that appears after data arrives.
+The selector replaces the default network-idle wait. A failed wait keeps the
+receipt partial. The probe identifies which condition was used.
+
+Pass `--playwright-module node_modules/playwright` alongside `--agent-browser`
+to stream a gzip Chrome DevTools performance timeline over local CDP from the
+same session. The profile records loading, navigation, JavaScript, frames,
+paint, interaction and user timings. It excludes unrelated browser scheduler
+events. The trace ends before the separate Web Vitals reload, whose result
+goes into the performance artifact. Without the module, agent-browser handles tracing itself. In both
+cases use `evidence check --require-files` and inspect the requested surface.
+
 ### Starting from saved state
 
 Some surfaces only appear after saved state is restored: a saved layout, a chosen account or a

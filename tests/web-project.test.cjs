@@ -185,11 +185,12 @@ test("preview refuses an index.html symlink that points outside the root", async
   } finally { fs.rmSync(dir, { recursive: true, force: true }); fs.rmSync(outside, { force: true }); }
 });
 
-test("the preview server stops when the CLI process that started it is killed", async () => {
+test("the preview server stops when the CLI process that started it is killed", async (t) => {
   const dir = tmp();
   try {
     fs.writeFileSync(path.join(dir, "index.html"), "ok");
     const child = spawn(process.execPath, [cli, "web", "preview", "--root", dir, "--json"], { stdio: ["ignore", "pipe", "pipe"] });
+    t.after(() => { if (child.exitCode === null && !child.killed) child.kill(); });
     let stderr = "";
     const url = await new Promise((resolve, reject) => {
       child.stderr.on("data", (chunk) => { stderr += chunk; const match = /http:\/\/127\.0\.0\.1:\d+\//.exec(stderr); if (match) resolve(match[0]); });

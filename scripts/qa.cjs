@@ -91,7 +91,8 @@ const hermeticEnv = {
   CODEX_SKILLS_DIR: path.join(isolatedHome, ".codex", "skills"),
   HTTP_PROXY: "http://127.0.0.1:9",
   HTTPS_PROXY: "http://127.0.0.1:9",
-  NO_PROXY: "",
+  // Node's environment proxy also catches our in-process HTTP fixtures. Keep external traffic blocked.
+  NO_PROXY: "127.0.0.1,localhost,::1",
   DESIGN_PIPELINE_NOW: "2026-07-23T00:00:00.000Z",
 };
 

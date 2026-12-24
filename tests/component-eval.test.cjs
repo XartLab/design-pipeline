@@ -6,6 +6,7 @@ const { projectEvent } = require("../scripts/component-eval.cjs");
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const { spawn } = require("node:child_process");
 const core = require("../scripts/component-eval.cjs");
+const listenForFetch = require("./listen-for-fetch.cjs");
 
 test("component workbench exposes tool facts and actual model, excluding private content", () => {
   const start = projectEvent({ type: "tool_execution_start", toolCallId: "call-1", toolName: "write", args: { path: "index.html", content: "public code", password: "PRIVATE-CREDENTIAL" } });
@@ -103,7 +104,7 @@ test("badge tasks reach review, preserve rejection, and block hash drift through
   assert.match(current.prompt, /bezel is too wide/);
   assert(geometry.attempts[0].artifactHash);
   assert.equal(detail.run.tasks[2].status, "pending");
-  const url = await bench.listen(0);
+  const url = await listenForFetch((port) => bench.listen(port));
   const headers = { "Content-Type": "application/json", "Origin": url, "X-Workbench-Token": bench.token };
   const denied = await fetch(url + "/api/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ runId: run.id }) });
   assert.equal(denied.status, 403);
@@ -144,7 +145,7 @@ test("each attempt needs its own response; inputs are frozen and the UI has revi
   assert.equal(run.tasks[1].attempts[0].failureCode, "NO_MODEL_RESPONSE");
   assert.equal(run.tasks[1].attempts[0].inputHashes["reference/front.png"], frozen);
   assert.equal(run.tasks[2].status, "pending");
-  const url = await bench.listen(0), page = await fetch(url);
+  const url = await listenForFetch((port) => bench.listen(port)), page = await fetch(url);
   assert.equal(page.status, 200);
   const html = await page.text();
   for (const id of ["model", "treatment", "tasks", "timeline", "feedback", "accept", "reject", "before", "after"]) assert(html.includes(`id="${id}"`), id);

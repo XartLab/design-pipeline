@@ -1775,7 +1775,15 @@ const metaIdleHtml = `<!doctype html><html lang="en" style="background:#fff;colo
 <div class="box" id="settled">Settled</div> <div class="box" id="grows">Grows</div> <div class="box" id="shrinks">Shrinks</div> <div class="box" id="breathes">Breathes</div> <div class="box" id="drifts">Drifts</div>
 <script>
 const grows = document.getElementById("grows"); const shrinks = document.getElementById("shrinks"); const drifts = document.getElementById("drifts"); let drift = 0;
-const measure = () => { grows.style.width = grows.getBoundingClientRect().width + 1 + "px"; shrinks.style.width = Math.max(10, shrinks.getBoundingClientRect().width - 1) + "px"; drift += 0.02; drifts.style.width = 100 + drift + "px"; requestAnimationFrame(measure); };
+// Keep both boxes changing even if the probe starts after 90 frames. The complementary
+// widths also keep the row from wrapping on the narrow viewport.
+const measure = () => {
+  const a = grows.getBoundingClientRect().width, b = shrinks.getBoundingClientRect().width;
+  grows.style.width = (a >= 120 ? 100 : a + 1) + "px";
+  shrinks.style.width = (b <= 80 ? 100 : b - 1) + "px";
+  drift += 0.02; drifts.style.width = 100 + drift + "px";
+  requestAnimationFrame(measure);
+};
 requestAnimationFrame(measure);
 </script></body></html>`;
 

@@ -25,8 +25,10 @@ if (args.includes("close")) { if (config.closeFail) { process.stderr.write("clos
 if (config.crash) { process.stderr.write("daemon failed to start"); process.exit(1); }
 if (args.includes("--state")) fs.writeFileSync(path.join(__dirname, "state-seen.txt"), fs.readFileSync(args[args.indexOf("--state") + 1]));
 const commands = JSON.parse(fs.readFileSync(0, "utf8"));
+fs.appendFileSync(path.join(__dirname, "commands.log"), JSON.stringify(commands) + "\n");
 const lifecycle = { reused: true };
 const payload = {
+  get: () => ({ cdpUrl: "ws://127.0.0.1:1234/devtools/browser/fixture" }),
   open: (c) => ({ url: c[1] }),
   set: () => ({ width: 800, height: 600 }),
   trace: (c) => {
@@ -98,7 +100,73 @@ test("agent-browser fills every artifact and the receipt is complete", () => {
   assert.deepEqual(batch.slice(batch.indexOf("--executable-path"), batch.indexOf("--executable-path") + 2), ["--executable-path", fs.realpathSync(fixture.chrome)]);
   assert.equal(batch[batch.indexOf("--idle-timeout") + 1], "2m");
   const session = batch[batch.indexOf("--session") + 1];
-  assert.deepEqual(log.at(-1), ["--session", session, "close"]);
+  assert.deepEqual(log.at(-1), ["--session", session, "--idle-timeout", "2m", "close"]);
+});
+
+function streamingProject(config = {}) {
+  const fixture = project(config);
+  const modulePath = path.join(fixture.root, "tools", "playwright.cjs");
+  fs.writeFileSync(modulePath, String.raw`
+const config = require("./fake-config.json");
+const { EventEmitter } = require("node:events");
+const cdp = new EventEmitter();
+const payload = Buffer.from('{"traceEvents":[\n{"name":"streamed"},\n{"name":"行情"}\n],"metadata":{}}');
+const split = payload.indexOf("行") + 1;
+const chunks = [payload.subarray(0, 8), payload.subarray(8, split), payload.subarray(split, config.truncated ? -1 : undefined)];
+cdp.send = async (method, params) => {
+  if (method === "Tracing.start" && params.transferMode !== "ReturnAsStream") throw Error("missing stream");
+  if (method === "Tracing.end") cdp.emit("Tracing.tracingComplete", { stream: "trace", dataLossOccurred: config.lost });
+  if (method === "IO.read") {
+    if (config.interrupt && chunks.length === 1) throw Error("interrupted stream");
+    return { base64Encoded: true, data: chunks.shift().toString("base64"), eof: chunks.length === 0 };
+  }
+};
+const context = { pages: () => [{}], newCDPSession: async () => cdp };
+exports.chromium = { connectOverCDP: async () => ({ contexts: () => [context], close: async () => {} }) };
+`);
+  const file = path.join(fixture.root, "state.json");
+  fs.writeFileSync(file, "{}");
+  const extra = ["--agent-browser", fixture.tool, "--playwright-module", modulePath,
+    "--agent-browser-state", file, "--ready-selector", "[data-loaded=true]"];
+  return { fixture, extra };
+}
+
+test("live capture loads state once, waits for the declared element and keeps every trace chunk", () => {
+  const { fixture, extra } = streamingProject();
+  const { status, envelope } = runCapture(fixture, extra);
+  assert.equal(status, 0, JSON.stringify(envelope));
+  const receipt = envelope.receipt;
+  assert.equal(receipt.status, "complete");
+  assert.match(receipt.adapter.probe.message, /ready selector: \[data-loaded=true\]/);
+  const batches = calls(fixture).filter((args) => args.includes("batch"));
+  assert.equal(batches.length, 3);
+  for (const batch of batches.slice(1)) {
+    assert.deepEqual(batches[0].slice(0, 4), batch.slice(0, 4));
+    assert.equal(batch.includes("--state"), false);
+  }
+  const steps = fs.readFileSync(path.join(fixture.root, "tools", "commands.log"), "utf8").trim().split("\n").flatMap(JSON.parse);
+  assert.deepEqual(steps.filter(([cmd]) => cmd === "wait"), [["wait", "[data-loaded=true]"]]);
+  assert.equal(steps.some(([cmd]) => cmd === "trace"), false);
+  const data = fs.readFileSync(path.join(fixture.output, receipt.artifacts.trace));
+  assert.deepEqual(JSON.parse(zlib.gunzipSync(data)), { traceEvents: [{ name: "streamed" }, { name: "行情" }], metadata: {} });
+});
+
+for (const failure of ["lost", "interrupt", "truncated"]) {
+  test(`a ${failure} trace fails closed and closes the session`, () => {
+    const { fixture, extra } = streamingProject({ [failure]: true });
+    assert.equal(runCapture(fixture, extra).status, 1);
+    assert.equal(fs.existsSync(fixture.output), false);
+    assert.equal(calls(fixture).at(-1).includes("close"), true);
+  });
+}
+
+test("readiness cannot be silently ignored or mistaken for a command option", () => {
+  const fixture = project({ fail: ["wait"] });
+  const args = ["--agent-browser", fixture.tool, "--ready-selector", ".loaded"];
+  assert.equal(runCapture(fixture, args, capture).status, 1);
+  assert.equal(runCapture(fixture, [...args.slice(0, -1), "-h"]).status, 1);
+  assert.equal(calls(fixture).length, 0);
+  assert.equal(runCapture(fixture, args).envelope.receipt.status, "partial");
 });
 
 test("a failed command leaves its artifact null and the receipt partial", () => {
