@@ -1,6 +1,6 @@
 // ---- 看法：同一批方块，不同的排法 ----
 const R=(x,y,w,h,o)=>({x,y,w,h,c:0,a:1,row:0,...o});let zoom=null,sel=null,hov=null,view=0,im=-1,pool="涨幅榜";
-const tray=(rest,m)=>rest.forEach((s,i)=>m.set(s,R(WS-10-(i%60)*11,HS-9-Math.floor(i/60)*11,8,8,{c:1,a:.4})));
+const tray=(rest,m)=>rest.forEach((s,i)=>m.set(s,R(WS-10-(i%80)*11,HS-18-Math.floor(i/80)*11,8,8,{c:1,a:.4})));
 const head=(c,s,x,y,al="left")=>txt(c,s,x,y,rgb(P.ink3),12,400,al),vline=(c,x,a,b,k=.6)=>{c.save();c.globalAlpha*=k;c.fillStyle=rgb(P.ink3);c.fillRect(x-.5,a,1,b-a);c.restore()},hline=(c,y,a,b,k=.6)=>{c.save();c.globalAlpha*=k;c.fillStyle=rgb(P.ink3);c.fillRect(a,y-.5,b-a,1);c.restore()};
 const groups=squarify(T.map((t,i)=>({v:t[1],i})).sort((a,b)=>b.v-a.v),0,0,WS,HS);
 function bars(list,m,x0,top,rh,len,fn,f,max,o={}){list.forEach((s,i)=>m.set(s,R(x0,top+i*rh+4,Math.max(3,Math.abs(fn(s,f))/max*len),rh-8,{row:1,...o})))}

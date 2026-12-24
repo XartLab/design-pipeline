@@ -10,6 +10,8 @@ const DATE = (() => { // 从 2026-12-23 往回数交易日，跳过周末和长�
   const market = Array.from({ length: DAYS }, (_, d) => -0.1 + 0.2 * Math.sin(d / 23) + g() * 0.8);
   // 每个题材一年热两三回，每回先涨一段再退
   const theme = T.map(() => { const a = Array.from({ length: DAYS }, () => g() * 0.6); for (let k = 0; k < 3; k++) { const from = Math.floor(r() * 230) + 5, len = 8 + Math.floor(r() * 16), up = 0.4 + r() * 0.8; for (let i = 0; i < len * 2 && from + i < DAYS; i++) a[from + i] += i < len ? up : -up * 0.75; } return a; });
+  // 有几对题材一前一后：前面的涨了，过一两天轮到后面的。[带头的, 跟着的, 隔几天, 多强]
+  const raw = theme.map((a) => [...a]); [["机器人", "半导体", 1, 0.85], ["机器人", "低空经济", 2, 0.7], ["液冷", "电力", 1, 0.8], ["黄金", "煤炭", 1, 0.75], ["证券", "银行", 0, 0.9], ["创新药", "消费电子", 2, 0.6]].forEach(([a, b, lag, k]) => { const i = T.findIndex((t) => t[0] === a), j = T.findIndex((t) => t[0] === b); for (let d = lag; d < DAYS; d++) theme[j][d] += k * raw[i][d - lag]; });
   // 涨停后大约五只里有一只第二天接着封，多半开盘就封死，想买也买不进；用位置算，不动上面的随机数
   const luck = (k, d, n) => { const v = Math.sin(k * 127.1 + d * 311.7 + n * 74.7) * 43758.5453; return v - Math.floor(v); };
   flat.forEach((s, k0) => {

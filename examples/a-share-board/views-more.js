@@ -148,13 +148,13 @@ V.push(
 // 导航按看盘的人在问什么分，不按数据来源分
 const NAV = [
   ["今天能做吗", ["云图", "涨跌分布", "走势", "估值", "全球", "现货涨价", "半年对比", "早报"]],
-  ["哪个题材强", ["题材", "轮动", "日历", "新高"]],
+  ["哪个题材强", ["题材", "板块联动", "事件", "轮动", "日历", "新高"]],
   ["还能接力吗", ["连板", "昨涨停", "接力分时", "连板历史"]],
   ["封得牢吗", ["几点涨停", "怎么封的", "为什么涨", "亏大钱"]],
-  ["钱去哪了", ["资金榜", "资金对涨幅", "题材资金", "资金历史", "成交额"]],
-  ["谁在买", ["席位", "席位战绩", "营业部", "交割单", "期指持仓"]],
-  ["现在谁在动", ["人气", "涨跌速", "竞价", "竞价过程", "竞价异动", "资讯"]],
-  ["挑哪只", ["股票池", "公式选股", "策略回测", "历史牛股", "ETF 和转债"]],
+  ["钱去哪了", ["资金榜", "资金对涨幅", "题材资金", "资金历史", "成交额", "期货热度"]],
+  ["谁在买", ["席位", "席位题材", "席位战绩", "营业部", "交割单", "期指持仓"]],
+  ["现在谁在动", ["人气", "涨跌速", "竞价", "竞价过程", "竞价异动", "资讯", "搜一下"]],
+  ["挑哪只", ["股票池", "公式选股", "策略回测", "历史牛股", "公司底细", "ETF 和转债"]],
 ];
 let viewSeg, subSeg = [];
 const lastIn = NAV.map((g) => g[1][0]);
@@ -165,5 +165,5 @@ function buildNav() {
   NAV.forEach((g, i) => { const e = document.createElement("div"); e.className = "sg sub" + (i ? "" : " on"); e.id = "sub" + i; e.setAttribute("role", "radiogroup"); e.setAttribute("aria-label", g[0]); $("#subs").append(e); seg("#sub" + i, g[1], g[1][0], (n) => setView(V.findIndex((v) => v.n === n))); subSeg.push(segs.at(-1)); });
   $("#pools").innerHTML = Object.entries(POOLS).map(([g, a]) => `<h3>${g}</h3><div>${Object.keys(a).map((n) => `<button aria-pressed="${n === pool}">${n}</button>`).join("")}</div>`).join("");
   $("#pools").onclick = (e) => { if (e.target.tagName !== "BUTTON") return; pool = e.target.textContent; $$("#pools button").forEach((b) => b.setAttribute("aria-pressed", b === e.target)); sel = null; place(); lines(); wake(); };
-  buildPanels();
+  buildPanels(); buildFind();
 }
