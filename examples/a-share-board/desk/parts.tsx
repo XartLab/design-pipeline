@@ -1,10 +1,11 @@
 // 三张工作台共用的部件：格子、表格、右边的股票详情、题材条。图表和表都是 KatanaUI 的件。
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   BatteryCharging, Bot, Building2, Car, ChartCandlestick, Coins, Cpu, Drone, Droplets, Flame, Landmark, Maximize2, Minimize2, Pill, Shield, Smartphone, Wine, Zap, type LucideIcon,
 } from 'lucide-react'
-import { DataGrid, type GridColumn, type SortSpec } from '../src/blocks/index.ts'
+import { DataGrid, type DataGridProps, type GridColumn, type SortSpec } from '../src/blocks/index.ts'
 import { AuctionStep, IntradaySeries, LimitStatus, MiniKline, StreakBadge } from '../src/cn/index.ts'
+import { layoutTreemap } from '../src/quotes/treemap-model.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 
@@ -54,19 +55,35 @@ export function Tile({ area, icon: I, tabs, big, onBig }: { area: string; icon: 
 }
 
 export type Col<R> = GridColumn<R> & { label: string; w: number; end?: boolean }
+/** 从前往后放，放不下的整列跳过，后面窄的还能放；头一列和正在排序的那列一定留着。 */
+export const fitCols = <C extends { id: string; w: number }>(cols: readonly C[], w: number, keep?: string) => { let left = w - 14 - cols.reduce((n, c, i) => n + (i === 0 || c.id === keep ? c.w : 0), 0); return cols.filter((c, i) => i === 0 || c.id === keep || (c.w <= left && ((left -= c.w), true))) }
+/** 小 K 线：填满给它的框，下面带成交量。 */
+export function Candles({ data }: { data: D.Candle[] }) {
+  const [ref, { w, h }] = useSize()
+  const hi = Math.max(...data.map((c) => c.high)), lo = Math.min(...data.map((c) => c.low)), mv = Math.max(...data.map((c) => c.volume)), vh = h * 0.2, y = (v: number) => 2 + ((hi - v) / (hi - lo || 1)) * (h - vh - 6), s = w / data.length, bw = Math.max(1, s * 0.62)
+  return <div ref={ref} className="candles">{w > 0 && h > 0 && <svg width={w} height={h} aria-hidden>{data.map((c, i) => { const x = (i + 0.5) * s, top = y(Math.max(c.open, c.close)); return <g key={c.time} data-tone={c.close >= c.open ? 'up' : 'down'}><path d={`M${x} ${y(c.high)}V${y(c.low)}`} stroke="currentColor" /><rect x={x - bw / 2} y={top} width={bw} height={Math.max(1, y(Math.min(c.open, c.close)) - top)} fill="currentColor" /><rect x={x - bw / 2} y={h - (c.volume / mv) * vh} width={bw} height={(c.volume / mv) * vh} fill="currentColor" opacity={0.45} /></g> })}</svg>}</div>
+}
+/** 近 24 天收盘连成的小线。 */
+const Trend = ({ s, w = 64, h = 18 }: { s: Stock; w?: number; h?: number }) => { const a = s.candles.slice(-24).map((c) => c.close), hi = Math.max(...a), lo = Math.min(...a); return <svg className="dayline" width={w} height={h} data-tone={tone(a.at(-1)! - a[0]!)} aria-hidden><path d={a.map((v, i) => `${i ? 'L' : 'M'}${((i / 23) * w).toFixed(1)} ${(h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join('')} /></svg> }
+
 /** 股票表：点表头排序，点一行右边就换成这一只；选了题材时别的题材变淡。 */
 export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = null }: { cols: readonly Col<R>[]; rows: readonly R[]; label: string; sort?: SortSpec | null }) {
-  const { stock, setStock, theme } = useDesk()
+  const { stock, setStock, theme } = useDesk(), [ref, { w }] = useSize()
   const [sort, setSort] = useState<SortSpec | null>(s0)
-  const layout = useMemo(() => cols.map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, ...(c.end === undefined ? {} : { align: c.end ? ('end' as const) : ('start' as const) }) })), [cols])
+  const layout = useMemo(() => fitCols(cols, w || 9999, sort?.id).map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, ...(c.end === undefined ? {} : { align: c.end ? ('end' as const) : ('start' as const) }) })), [cols, w, sort?.id])
   const shown = useMemo(() => (theme === null ? rows : [...rows].filter((r) => r.s.t === theme)), [rows, theme])
-  if (!shown.length) return <None />
   return (
-    <DataGrid
+    <div ref={ref} className="tbl">{!shown.length ? <None /> : w > 0 && <DataGrid
       columns={cols} layout={layout} rows={shown} rowId={(r) => r.s.code} label={label} sort={sort} onSortChange={setSort} stretch density="compact" locale="zh-CN" ruled={false}
       onOpen={(r) => setStock(r.s)} isOpened={(r) => r.s === stock} collapseColumns={false}
-    />
+    />}</div>
   )
+}
+/** 不是股票的表：last 里的列最后才放，放不下就整列不放。列宽要装得下最长的数字，格子里的字会被切。 */
+export function FitGrid<R extends object>({ cols, last, ...rest }: { cols: readonly { id: string; label: string; w: number; end?: boolean }[]; last: readonly string[] } & Omit<DataGridProps<R>, 'layout'>) {
+  const [ref, { w }] = useSize()
+  const layout = useMemo(() => { const late = (id: string) => last.indexOf(id) + 1, on = new Set(fitCols([...cols].sort((a, b) => late(a.id) - late(b.id)), w)); return cols.filter((c) => on.has(c)).map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, align: c.end ? ('end' as const) : ('start' as const) })) }, [cols, last, w])
+  return <div ref={ref} className="tbl">{w > 0 && <DataGrid {...rest} layout={layout} density="compact" stretch ruled={false} collapseColumns={false} locale="zh-CN" />}</div>
 }
 export const NameCell = ({ s, badge = true }: { s: Stock; badge?: boolean }) => { const { k, pre } = useDesk(), n = D.boardsAt(s, k, pre); return <span className="nm"><i title={s.theme}><ThemeIcon t={s.t} size={13} /></i>{s.name}{badge && n > 1 ? <StreakBadge streak={n} /> : null}</span> }
 export const nameCol = <R extends { s: Stock }>(w = 128, badge = true): Col<R> => ({ id: 'name', label: '名称', w, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={badge} /> })
@@ -101,7 +118,7 @@ export function ThemeBar() {
 /** 右边一直开着的股票详情。 */
 export function Rail() {
   const { stock: s, k, pre, setStock } = useDesk()
-  const now = pre ? s.open : s.path[k]!, price = s.prevClose * (1 + now / 100), st = pre ? null : D.status(s, k), peers = [...D.inTheme[s.t]!].sort((a, b) => (pre ? b.open - a.open : b.path[k]! - a.path[k]!)).slice(0, 9)
+  const now = pre ? s.open : s.path[k]!, price = s.prevClose * (1 + now / 100), st = pre ? null : D.status(s, k), peers = [...D.inTheme[s.t]!].sort((a, b) => (pre ? b.open - a.open : b.path[k]! - a.path[k]!))
   const candles = useMemo(() => {
     if (pre) return s.candles
     const o = s.prevClose * (1 + s.open / 100); let hi = Math.max(o, price), lo = Math.min(o, price); for (let i = 0; i <= k; i++) { const p = s.prevClose * (1 + s.path[i]! / 100); hi = Math.max(hi, p); lo = Math.min(lo, p) }
@@ -124,7 +141,35 @@ export function Rail() {
       </dl>
       <p className="why"><ThemeIcon t={s.t} size={14} />{why.text}<small>{why.source} {why.time}</small></p>
       <h3>同题材<small>{D.inTheme[s.t]!.length} 只</small></h3>
-      <ul className="peers">{peers.map((p) => <li key={p.code}><button type="button" aria-pressed={p === s} onClick={() => setStock(p)}><span>{p.name}</span>{D.boardsAt(p, k, pre) > 1 ? <StreakBadge streak={D.boardsAt(p, k, pre)} /> : <i />}<DayLine s={p} k={pre ? 0 : k} w={64} h={18} /><Num v={pre ? p.open : p.path[k]!}>{pc(pre ? p.open : p.path[k]!, 1)}</Num></button></li>)}</ul>
+      <ul className="peers">{peers.map((p) => <li key={p.code}><button type="button" aria-pressed={p === s} onClick={() => setStock(p)}><span>{p.name}</span>{D.boardsAt(p, k, pre) > 1 ? <StreakBadge streak={D.boardsAt(p, k, pre)} /> : <i />}{pre ? <Trend s={p} /> : <DayLine s={p} k={k} w={64} h={18} />}<Num v={pre ? p.open : p.path[k]!}>{pc(pre ? p.open : p.path[k]!, 1)}</Num></button></li>)}</ul>
     </aside>
+  )
+}
+
+/** 云图：块的大小是成交，颜色是涨跌，铺满格子。写得下全名写全名；在题材里写不下就只写后缀；再小就悬停看。 */
+export type CloudItem = { s: Stock; size: number[]; val: number[] }
+type CloudBy = { name: string; step?: number; digits?: number }
+const textW = (t: string, px = 12) => [...t].reduce((n, c) => n + (c > '\u2e80' ? px : px * 0.62), 0)
+const Pick = ({ label, all, at, set }: { label: string; all: string[]; at: number; set: (i: number) => void }) => <span role="group" aria-label={label}>{all.map((n, i) => <button type="button" key={n} aria-pressed={i === at} onClick={() => set(i)}>{n}</button>)}</span>
+export function StockCloud({ items, sizeBy, colorBy, label }: { items: CloudItem[]; sizeBy: string[]; colorBy: CloudBy[]; label: string }) {
+  const { stock, setStock, theme, setTheme } = useDesk(), [ref, { w, h }] = useSize()
+  const [si, setSi] = useState(0), [ci, setCi] = useState(0), [flat, setFlat] = useState(0)
+  const by = colorBy[ci]!, blocks = useMemo(() => (w > 0 && h > 0 ? layoutTreemap(items.map((d) => ({ data: d, size: d.size[si]!, group: String(d.s.t) })), !flat, { width: w, height: h, head: 17 }) : []), [items, si, flat, w, h])
+  const at = (c: { x0: number; y0: number; x1: number; y1: number }) => ({ left: c.x0, top: c.y0, width: c.x1 - c.x0, height: c.y1 - c.y0 })
+  return (
+    <div className="stackf cloudb">
+      <div className="picks"><Pick label="块的大小" all={sizeBy.map((n) => `按${n}`)} at={si} set={setSi} /><Pick label="块的颜色" all={colorBy.map((c) => c.name)} at={ci} set={setCi} /><Pick label="分组" all={['按题材', '不分']} at={flat} set={setFlat} /></div>
+      <div ref={ref} className="cloud" role="group" aria-label={label}>{blocks.map((b) => {
+        const t = Number(b.name), name = flat ? '' : D.THEMES[t]!.name, bw = b.x1 - b.x0
+        return <Fragment key={b.name}>
+          {!flat && bw >= 14 && <button type="button" className="ch" title={name} aria-pressed={theme === t} onClick={() => setTheme(theme === t ? null : t)} style={{ left: b.x0, top: b.y0, width: bw, height: 17 }}>{(bw >= 17 + textW(name) || bw < textW(name)) && <ThemeIcon t={t} size={12} />}{bw >= textW(name) && name}</button>}
+          {b.cells.map((c) => {
+            const { s, val } = c.data, v = val[ci]!, cw = c.x1 - c.x0, ch = c.y1 - c.y0, num = pc(v, by.digits ?? 1), full = cw >= textW(s.name) + 4 && ch >= 14
+            const tail = !flat && s.name.startsWith(name) ? s.name.slice(name.length) : '', say = full ? s.name : tail && cw >= textW(tail) + 2 && ch >= 13 ? tail : ''
+            return <button type="button" key={s.code} className="cc" data-tone={tone(v)} title={`${s.name} ${num}`} aria-label={`${s.name} ${num}`} aria-pressed={s === stock} onClick={() => setStock(s)} style={{ ...at(c), '--m': `${Math.round(Math.min(1, Math.abs(v) / (by.step ?? 9)) * 74 + 12)}%` } as CSSProperties}>{say && <span>{say}</span>}{say && cw >= textW(num, 11) + 4 && ch >= 29 && <small>{num}</small>}</button>
+          })}
+        </Fragment>
+      })}</div>
+    </div>
   )
 }

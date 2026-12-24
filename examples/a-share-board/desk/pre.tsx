@@ -3,14 +3,14 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import {
   Ban, Bell, CalendarClock, ChartLine, CircleDollarSign, FileText, FileWarning, Fuel, Gavel, Globe, HandCoins, Handshake, History, Landmark, Lock, Megaphone, Newspaper, Play, ScissorsLineDashed, ShieldAlert, ShieldCheck, Sparkles, Sun, TrendingUp, TriangleAlert, Cable, Coins, Cpu, type LucideIcon,
 } from 'lucide-react'
-import { AuctionBarCell, AuctionTierFilter, MiniKline, StreakBadge, auctionTierCounts, auctionTierOf } from '../src/cn/index.ts'
-import { DistributionBars, MarketHeatmap, ThemeHeatMatrix } from '../src/quant/index.ts'
+import { AuctionBarCell, AuctionTierFilter, StreakBadge, auctionTierCounts, auctionTierOf } from '../src/cn/index.ts'
+import { DistributionBars, ThemeHeatMatrix } from '../src/quant/index.ts'
 import { MetricCard } from '../src/quotes/index.ts'
 import { DataGrid } from '../src/blocks/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
-import { HEAT_LABELS, MATRIX_LABELS } from './labels.ts'
-import { DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, nameCol, pc, tone, useDesk, useOnly, type Col } from './parts.tsx'
+import { MATRIX_LABELS } from './labels.ts'
+import { StockCloud, Candles, DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, nameCol, pc, tone, useDesk, useOnly, type Col } from './parts.tsx'
 
 const rnd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
 const line = (seed: number, to: number, n = 40) => { let v = 0; const a = Array.from({ length: n }, (_, i) => (v += (rnd(seed * 97 + i) - 0.5) * Math.max(0.3, Math.abs(to)) * 0.5)); const e = a.at(-1)!; return a.map((x, i) => x + (to - e) * (i / (n - 1))) }
@@ -31,7 +31,7 @@ const worldCols: (import('../src/blocks/index.ts').GridColumn<World>)[] = [
   { id: 't', type: 'text', value: (r) => r.at },
 ]
 const worldLayout = [['n', '', 96], ['s', '走势', 62], ['l', '最新', 58], ['v', '涨跌', 58], ['t', '几点', 46]].map(([id, label, width]) => ({ id: id as string, label: label as string, width: width as number, visible: true, align: (id === 'n' || id === 's' ? 'start' : 'end') as 'start' | 'end' }))
-const World = () => <DataGrid columns={worldCols} layout={worldLayout} rows={WORLD} rowId={(r) => r.id} label="外盘" density="compact" stretch ruled={false} interactive={false} collapseColumns={false} locale="zh-CN" />
+const World = () => <div className="worldb"><DataGrid columns={worldCols} layout={worldLayout} rows={WORLD} rowId={(r) => r.id} label="外盘" density="compact" stretch ruled={false} interactive={false} collapseColumns={false} locale="zh-CN" /><div className="moodm">{MOOD.map(([n, v, u, note, d]) => <div key={n}><small>{n}</small><b>{v}<small>{u}</small></b><span>{note}<Num v={d}>{pc(d, 1)}</Num></span></div>)}</div></div>
 
 // 昨晚美股哪类涨，对应 A 股哪个题材，今天开没开起来
 const US: [string, LucideIcon, number, number][] = [['芯片', Cpu, 1.8, 5], ['数据中心散热', Sparkles, 3.1, 1], ['人形机器人', Megaphone, 2.4, 0], ['减肥药', HandCoins, 1.2, 2], ['空中出租车', Play, 1.6, 3], ['固态电池', TrendingUp, 0.9, 6], ['金矿', Coins, -2.6, 4], ['手机链', ChartLine, -0.8, 7], ['电网', Cable, 0.7, 14], ['券商', Landmark, 0.5, 11]]
@@ -63,17 +63,18 @@ function Look({ big }: { big: boolean }) {
       {RANKED.slice(0, big ? 16 : 8).map((r) => { const q = D.NEWS[D.THEMES[r.t]!.name]!, K = KIND[q.kind]!, lim = D.inTheme[r.t]!.filter((s) => s.open > 9).length; return (
         <article key={r.t} data-on={theme === r.t || undefined} data-dim={(theme !== null && theme !== r.t) || undefined}>
           <button type="button" className="lh" onClick={() => setTheme(theme === r.t ? null : r.t)} aria-pressed={theme === r.t}><i data-tone={tone(r.open)}><ThemeIcon t={r.t} size={30} /></i><b>{D.THEMES[r.t]!.name}</b><Num v={r.open}>{pc(r.open, 1)}</Num></button>
-          <p><K size={12} strokeWidth={1.6} />{q.text}</p>
-          <div className="lb" title={`竞价 ${r.amt.toFixed(1)} 亿，昨天 ${r.prev.toFixed(1)} 亿`}><i style={{ width: `${(r.amt / mx) * 100}%` }} /><s style={{ left: `${Math.min(100, (r.prev / mx) * 100)}%` }} /><em>{r.amt.toFixed(1)} 亿{lim ? ` · 涨停 ${lim}` : ''}</em></div>
-          <div className="lk">{r.top.slice(0, 2).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}><span>{s.name}<Num v={s.open}>{pc(s.open, 1)}</Num></span><div><MiniKline candles={s.candles.slice(-24)} /></div></button>)}</div>
+          <p><K size={12} strokeWidth={1.6} /><span>{q.text}</span>{lim ? <b>涨停 {lim}</b> : null}</p>
+          <div className="lbr"><div className="lb" title={`竞价 ${r.amt.toFixed(1)} 亿，昨天 ${r.prev.toFixed(1)} 亿`}><i style={{ width: `${(r.amt / mx) * 100}%` }} /><s style={{ left: `${Math.min(100, (r.prev / mx) * 100)}%` }} /></div>
+          <em>{r.amt.toFixed(1)} 亿</em></div>
+          <div className="lk">{r.top.slice(0, 2).map((s) => <button type="button" key={s.code} onClick={() => setStock(s)}><span>{s.name}<Num v={s.open}>{pc(s.open, 1)}</Num></span><Candles data={s.candles.slice(-30)} /></button>)}</div>
         </article>) })}
     </div>
   )
 }
 function AuctionMap() {
-  const { setStock, stock } = useDesk(), only = useOnly()
-  const items = useMemo(() => only(D.STOCKS).map((s) => ({ symbol: s.name, name: s.name, group: s.theme, size: { au: s.auAmt }, value: { open: s.open, ratio: (s.auAmt / s.auPrev - 1) * 100 } })), [only])
-  return <MarketHeatmap items={items} sizeBy={[{ key: 'au', label: '竞价成交', format: (v) => `${v.toFixed(2)} 亿` }]} colorBy={[{ key: 'open', label: '高开', unit: '%', step: 3, digits: 1 }, { key: 'ratio', label: '比昨天多', unit: '%', step: 60, digits: 0 }]} labels={{ ...HEAT_LABELS, list: '竞价云图' }} selected={stock.name} onSelect={(c) => setStock(D.BY.get(c)!)} toolbar="segments" />
+  const only = useOnly()
+  const items = useMemo(() => only(D.STOCKS).map((s) => ({ s, size: [s.auAmt], val: [s.open, (s.auAmt / s.auPrev - 1) * 100] })), [only])
+  return <StockCloud label="竞价云图" items={items} sizeBy={['竞价成交']} colorBy={[{ name: '高开' }, { name: '比昨天多', step: 180, digits: 0 }]} />
 }
 const lastDays = D.PAST.slice(-16)
 export const themeRows = (days: D.Past[], today?: number[]) => {
@@ -90,12 +91,12 @@ const TIERS = [{ key: 's', label: '很强', min: 80 }, { key: 'a', label: '强',
 type AR = { s: Stock }
 const AMAX = Math.max(...D.STOCKS.map((s) => Math.max(s.auAmt, s.auPrev))) * 0.75e8
 const aCols: Col<AR>[] = [
-  { id: 'name', label: '名称', w: 116, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <span className="nm"><i title={r.s.theme}><ThemeIcon t={r.s.t} size={13} /></i>{r.s.name}{r.s.y ? <StreakBadge streak={r.s.y} /> : null}</span> },
-  { id: 'step', label: '10 分钟', w: 66, type: 'auctionStep', value: (r) => ({ points: r.s.auPts, prevClose: r.s.prevClose }) },
-  { id: 'open', label: '高开', w: 54, type: 'change', value: (r) => r.s.open, format: { digits: 1 }, heat: { domain: [-10, 10] } },
-  { id: 'amt', label: '成交/昨天', w: 96, type: 'custom', value: (r) => r.s.auAmt, text: (r) => r.s.auAmt.toFixed(2), sort: (r) => r.s.auAmt, render: (r) => <AuctionBarCell amount={r.s.auAmt * 1e8} previous={r.s.auPrev * 1e8} max={AMAX} time="09:25" /> },
-  { id: 'bid', label: '没买到', w: 56, type: 'number', end: true, value: (r) => r.s.bid, text: (r) => (r.s.bid > 0.05 ? `${r.s.bid.toFixed(1)} 亿` : '—'), sort: (r) => r.s.bid },
-  { id: 'score', label: '强度', w: 62, type: 'bar', value: (r) => r.s.auScore, format: { barMax: 100, digits: 0 } },
+  { id: 'name', label: '名称', w: 126, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <span className="nm"><i title={r.s.theme}><ThemeIcon t={r.s.t} size={13} /></i>{r.s.name}{r.s.y ? <StreakBadge streak={r.s.y} /> : null}</span> },
+  { id: 'step', label: '竞价', w: 56, type: 'auctionStep', value: (r) => ({ points: r.s.auPts, prevClose: r.s.prevClose }) },
+  { id: 'open', label: '高开', w: 52, type: 'change', value: (r) => r.s.open, format: { digits: 1 }, heat: { domain: [-10, 10] } },
+  { id: 'amt', label: '成交/昨天', w: 98, type: 'custom', value: (r) => r.s.auAmt, text: (r) => r.s.auAmt.toFixed(2), sort: (r) => r.s.auAmt, render: (r) => <AuctionBarCell amount={r.s.auAmt * 1e8} previous={r.s.auPrev * 1e8} max={AMAX} time="09:25" /> },
+  { id: 'bid', label: '没买到', w: 54, type: 'number', end: true, value: (r) => r.s.bid, text: (r) => (r.s.bid > 0.05 ? `${r.s.bid.toFixed(1)} 亿` : '—'), sort: (r) => r.s.bid },
+  { id: 'score', label: '强度', w: 54, type: 'bar', value: (r) => r.s.auScore, format: { barMax: 100, digits: 0 } },
 ]
 function Auction() {
   const [tier, setTier] = useState<string[]>([]), { theme } = useDesk()
@@ -126,12 +127,12 @@ function YLadder() {
   return <div className="ylad">{lv.map((l) => { const a = yest.filter((s) => s.y === l).sort((x, y) => y.open - x.open); return <div key={l}><u>{l}<small>板</small></u><div>{a.map((s) => <button type="button" key={s.code} data-tone={tone(s.open)} style={bg(s.open)} aria-pressed={s === stock} onClick={() => setStock(s)}><ThemeIcon t={s.t} size={15} /><span>{s.name}</span><b>{pc(s.open, 1)}</b></button>)}</div></div> })}</div>
 }
 const yCols: Col<AR>[] = [
-  { id: 'name', label: '名称', w: 124, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={false} /> },
+  { id: 'name', label: '名称', w: 104, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={false} /> },
   { id: 'y', label: '昨天', w: 54, type: 'streak', value: (r) => r.s.y },
   { id: 'k', label: '近 24 天', w: 84, type: 'spark', value: (r) => r.s.candles.slice(-24).map((c) => c.close) },
   { id: 'open', label: '高开', w: 62, type: 'change', value: (r) => r.s.open, format: { digits: 1 }, heat: { domain: [-10, 10] } },
   { id: 'ratio', label: '量比', w: 50, type: 'number', value: (r) => r.s.auAmt / r.s.auPrev, format: { digits: 1 } },
-  { id: 'why', label: '原因', w: 74, type: 'text', value: (r) => r.s.reason },
+  { id: 'why', label: '原因', w: 78, type: 'text', value: (r) => r.s.reason },
 ]
 
 // ---- 公告、提醒、快讯 ----
@@ -162,7 +163,7 @@ export function DayPlan({ plan = PLAN }: { plan?: Do[] }) {
   return <ol className="plan">{plan.map((p) => <li key={p.m + p.say} data-hot={p.hot} data-dim={(theme !== null && p.t !== theme) || undefined}><time>{`${Math.floor(p.m / 60)}:${String(p.m % 60).padStart(2, '0')}`}</time><i>{p.t === null ? <p.icon size={16} strokeWidth={1.6} /> : <ThemeIcon t={p.t} size={16} />}</i><button type="button" disabled={p.t === null} onClick={() => setTheme(theme === p.t ? null : p.t)}>{p.say}</button></li>)}</ol>
 }
 const WEEK: [string, [LucideIcon, string, number][]][] = [['四 24', [[Megaphone, '大会', 2], [ScissorsLineDashed, '解禁 3 家', 18], [Handshake, '新股', 1]]], ['五 25', [[ScissorsLineDashed, '解禁 5 家', 64], [HandCoins, '分红', 4], [ChartLine, '公布数据', 1]]], ['一 28', [[ScissorsLineDashed, '解禁 9 家', 142], [Handshake, '新股', 2]]], ['二 29', [[ChartLine, '业绩预告', 6], [ScissorsLineDashed, '解禁 2 家', 7]]], ['三 30', [[Landmark, 'PMI', 1], [HandCoins, '分红', 3]]]]
-const Week = () => <div className="week">{WEEK.map(([d, a]) => <div key={d}><b>{d}</b>{a.map(([I, n, v]) => <div key={n} title={n}><I size={16} strokeWidth={1.5} /><span>{n}</span>{n.startsWith('解禁') ? <em><i style={{ width: `${Math.min(100, v / 1.42)}%` }} /><s>{v} 亿</s></em> : null}</div>)}</div>)}</div>
+const Week = () => { const most = Math.max(...WEEK.flatMap(([, a]) => a.map(([I, , v]) => (I === ScissorsLineDashed ? v : 0)))); return <div className="week">{WEEK.map(([d, a]) => { const out = a.find(([I]) => I === ScissorsLineDashed); return <div key={d}><b>{d}</b><ul>{a.filter((q) => q !== out).map(([I, n]) => <li key={n}><I size={15} strokeWidth={1.5} />{n}</li>)}</ul><div className="un">{out ? <><b>{out[2]} 亿</b><i style={{ flexGrow: out[2] / most }} data-most={out[2] === most || undefined} /></> : null}</div><span>{out ? <><ScissorsLineDashed size={13} strokeWidth={1.5} />{out[1]}</> : '没有解禁'}</span></div> })}</div> }
 
 export function PreDesk({ big, onBig }: { big: string | null; onBig: (a: string | null) => void }) {
   const only = useOnly(), { theme } = useDesk(), yest = only(D.yest), note = NOTICE.filter((n) => theme === null || n.s.t === theme), good = note.filter((n) => n.c.good > 0).length, bad = note.filter((n) => n.c.good < 0).length
