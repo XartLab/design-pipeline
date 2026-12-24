@@ -3,7 +3,7 @@ import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useSta
 import {
   BatteryCharging, Bot, Building2, Car, ChartCandlestick, Coins, Cpu, Drone, Droplets, Flame, Landmark, Maximize2, Minimize2, Pill, Shield, Smartphone, Wine, Zap, type LucideIcon,
 } from 'lucide-react'
-import { DataGrid, type GridColumn, type SortSpec } from '../src/blocks/index.ts'
+import { DataGrid, type DataGridProps, type GridColumn, type SortSpec } from '../src/blocks/index.ts'
 import { AuctionStep, IntradaySeries, LimitStatus, MiniKline, StreakBadge } from '../src/cn/index.ts'
 import { layoutTreemap } from '../src/quotes/treemap-model.ts'
 import * as D from './data.ts'
@@ -55,8 +55,8 @@ export function Tile({ area, icon: I, tabs, big, onBig }: { area: string; icon: 
 }
 
 export type Col<R> = GridColumn<R> & { label: string; w: number; end?: boolean }
-/** 列按先后排轻重，放不下的整列不放，不切半列；正在排序的那列一定留着。放大以后全都在。 */
-export const fitCols = <C extends { id: string; w: number }>(cols: readonly C[], w: number, keep?: string) => { let left = w - 14 - (cols.find((c) => c.id === keep)?.w ?? 0); return cols.filter((c) => c.id === keep || (c.w <= left && ((left -= c.w), true))) }
+/** 从前往后放，放不下的整列跳过，后面窄的还能放；头一列和正在排序的那列一定留着。 */
+export const fitCols = <C extends { id: string; w: number }>(cols: readonly C[], w: number, keep?: string) => { let left = w - 14 - cols.reduce((n, c, i) => n + (i === 0 || c.id === keep ? c.w : 0), 0); return cols.filter((c, i) => i === 0 || c.id === keep || (c.w <= left && ((left -= c.w), true))) }
 /** 小 K 线：填满给它的框，下面带成交量。 */
 export function Candles({ data }: { data: D.Candle[] }) {
   const [ref, { w, h }] = useSize()
@@ -78,6 +78,12 @@ export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = nu
       onOpen={(r) => setStock(r.s)} isOpened={(r) => r.s === stock} collapseColumns={false}
     />}</div>
   )
+}
+/** 不是股票的表：last 里的列最后才放，放不下就整列不放。列宽要装得下最长的数字，格子里的字会被切。 */
+export function FitGrid<R extends object>({ cols, last, ...rest }: { cols: readonly { id: string; label: string; w: number; end?: boolean }[]; last: readonly string[] } & Omit<DataGridProps<R>, 'layout'>) {
+  const [ref, { w }] = useSize()
+  const layout = useMemo(() => { const late = (id: string) => last.indexOf(id) + 1, on = new Set(fitCols([...cols].sort((a, b) => late(a.id) - late(b.id)), w)); return cols.filter((c) => on.has(c)).map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, align: c.end ? ('end' as const) : ('start' as const) })) }, [cols, last, w])
+  return <div ref={ref} className="tbl">{w > 0 && <DataGrid {...rest} layout={layout} density="compact" stretch ruled={false} collapseColumns={false} locale="zh-CN" />}</div>
 }
 export const NameCell = ({ s, badge = true }: { s: Stock; badge?: boolean }) => { const { k, pre } = useDesk(), n = D.boardsAt(s, k, pre); return <span className="nm"><i title={s.theme}><ThemeIcon t={s.t} size={13} /></i>{s.name}{badge && n > 1 ? <StreakBadge streak={n} /> : null}</span> }
 export const nameCol = <R extends { s: Stock }>(w = 128, badge = true): Col<R> => ({ id: 'name', label: '名称', w, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={badge} /> })

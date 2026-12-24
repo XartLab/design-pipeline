@@ -1,13 +1,13 @@
 // 盘后：今天跟昨天比怎样、钱转到哪、谁带谁、梯队还剩谁、谁在买、明天盯什么。
 import { useMemo, useState } from 'react'
 import { CalendarClock, ClipboardCheck, HeartPulse, Repeat, Route, Trophy, Wallet } from 'lucide-react'
-import { DataGrid, NetBuyBar, SentimentCycle, type GridColumn } from '../src/blocks/index.ts'
+import { NetBuyBar, SentimentCycle, type GridColumn } from '../src/blocks/index.ts'
 import { SeatTable } from '../src/cn/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { CYCLE_LABELS, NET_LABELS } from './labels.ts'
 import { FULL, Reasons, Tower } from './live.tsx'
-import { DayLine, NameCell, None, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
+import { DayLine, FitGrid, NameCell, None, Num, Table, ThemeIcon, Tile, pc, tone, useDesk, useOnly, yi, type Col } from './parts.tsx'
 import { DayPlan } from './pre.tsx'
 import { HeatGrid, LeadGrid, Leads, RankLines, Rotation, Tomorrow, bestPairs, fired, quadOf, sureOf } from './rotate.tsx'
 
@@ -45,9 +45,9 @@ const dCols: GridColumn<D.Past>[] = [
   { id: 'h', type: 'streak', value: (r) => r.height }, { id: 'two', type: 'number', value: (r) => r.two, format: { digits: 0 } }, { id: 'nx', type: 'change', value: (r) => r.next, format: { digits: 1 }, heat: { domain: [-6, 6] } },
   { id: 'top', type: 'custom', value: (r) => Math.max(...r.byTheme), text: (r) => String(Math.max(...r.byTheme)), render: (r) => <span className="tops">{D.THEMES.map((t) => t.i).sort((a, b) => r.byTheme[b]! - r.byTheme[a]!).slice(0, 3).filter((t) => r.byTheme[t]).map((t) => <i key={t} title={`${D.THEMES[t]!.name} ${r.byTheme[t]} 只`}><ThemeIcon t={t} size={13} />{r.byTheme[t]}</i>)}</span> },
 ]
-const dLay = ([['day', '日期', 46], ['st', '阶段', 44], ['score', '情绪', 58], ['ups', '涨停', 56], ['h', '最高', 48], ['two', '两板+', 42], ['nx', '昨涨停', 50], ['top', '最多的题材', 78]] as const).map(([id, label, width]) => ({ id, label, width, visible: true, align: (['number', 'change'].includes(dCols.find((c) => c.id === id)!.type as string) ? 'end' : 'start') as 'start' | 'end' }))
+const dLay = [{ id: 'day', label: '日期', w: 46 }, { id: 'st', label: '阶段', w: 44 }, { id: 'score', label: '情绪', w: 70 }, { id: 'ups', label: '涨停', w: 70 }, { id: 'h', label: '最高', w: 48 }, { id: 'two', label: '两板+', w: 42, end: true }, { id: 'nx', label: '昨涨停', w: 50, end: true }, { id: 'top', label: '最多的题材', w: 90 }], dLast = ['two', 'st']
 const dRows = [...ALLP].reverse()
-const Days = () => <DataGrid columns={dCols} layout={dLay} rows={dRows} rowId={(r) => r.day} label="每天汇总" density="compact" stretch ruled={false} interactive={false} collapseColumns={false} locale="zh-CN" />
+const Days = () => <FitGrid columns={dCols} cols={dLay} last={dLast} rows={dRows} rowId={(r) => r.day} label="每天汇总" interactive={false} />
 
 // ---- 龙虎榜 ----
 const SEAT = ['机构专用', '示例一号 · 打板', '示例二号 · 隔夜', '示例三号 · 量化', '示例四号 · 波段', '示例五号 · 低吸', '北向专用', '示例六号 · 打板', '示例七号 · 普通']
@@ -91,8 +91,8 @@ type S = { s: Stock }
 const rps = [20, 60, 250].map((n) => { const v = D.STOCKS.map((s) => { const c = s.raw.bars.c; return (c.at(-1)! * (1 + s.path[K]! / 100)) / c[Math.max(0, c.length - n)]! - 1 }), o = [...v].sort((a, b) => a - b); return new Map(D.STOCKS.map((s, i) => [s, { v: v[i]! * 100, r: Math.round((o.indexOf(v[i]!) / (v.length - 1)) * 100) }])) })
 const far = new Map(D.STOCKS.map((s) => { const now = s.raw.bars.c.at(-1)! * (1 + s.path[K]! / 100), hi = Math.max(now, ...s.raw.bars.h); return [s, (now / hi - 1) * 100] }))
 const highs = D.STOCKS.filter((s) => far.get(s)! > -0.05)
-const nm: Col<S> = { id: 'name', label: '名称', w: 104, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} /> }
-const RPS: Col<S>[] = [nm, { id: 'k', label: '走势', w: 66, type: 'spark', value: (r) => r.s.candles.map((c) => c.close) }, ...[20, 60, 250].map((n, i): Col<S> => ({ id: `r${n}`, label: `${n} 天强`, w: 54, type: 'bar', value: (r) => rps[i]!.get(r.s)!.r, format: { barMax: 100, digits: 0 } })), { id: 'v', label: '20 天', w: 50, type: 'change', value: (r) => rps[0]!.get(r.s)!.v, format: { digits: 0 }, heat: { domain: [-60, 60] } }, { id: 'far', label: '离最高', w: 50, type: 'change', value: (r) => far.get(r.s)!, format: { digits: 0 } }]
+const nm: Col<S> = { id: 'name', label: '名称', w: 126, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} /> }
+const RPS: Col<S>[] = [nm, { id: 'k', label: '走势', w: 66, type: 'spark', value: (r) => r.s.candles.map((c) => c.close) }, ...[20, 60, 250].map((n, i): Col<S> => ({ id: `r${n}`, label: `强 ${n}`, w: 54, type: 'bar', value: (r) => rps[i]!.get(r.s)!.r, format: { barMax: 100, digits: 0 } })), { id: 'v', label: '20 天', w: 50, type: 'change', value: (r) => rps[0]!.get(r.s)!.v, format: { digits: 0 }, heat: { domain: [-60, 60] } }, { id: 'far', label: '离最高', w: 50, type: 'change', value: (r) => far.get(r.s)!, format: { digits: 0 } }]
 
 // ---- 早上怎么想的，收盘对不对 ----
 function Check() {

@@ -1,13 +1,13 @@
 // 盘中：钱在往哪走、哪个题材在涨停、梯队断没断、几点封的、谁刚动、哪些在亏钱、量够不够。
 import { useMemo, useState } from 'react'
 import { Activity, ArrowLeftRight, ChartColumn, Flame, Layers, Timer, TrendingDown, TriangleAlert, Trophy } from 'lucide-react'
-import { DataGrid, ReasonGroupList, type GridColumn } from '../src/blocks/index.ts'
+import { ReasonGroupList, type GridColumn } from '../src/blocks/index.ts'
 import { FlowRace, IntradaySeries, LimitUpSealChart, LimitUpTimeline, LimitUpWaterfall, MarketPulse, MoveFeed, SentimentGauge, ThemeCards, TurnoverForecast, type MoveItem } from '../src/cn/index.ts'
 import { HorizonChart, LimitLadder } from '../src/quant/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
 import { LADDER_LABELS, REASON_LABELS, VIEW_LABELS } from './labels.ts'
-import { StockCloud, DayLine, Fit, NameCell, None, Num, Table, ThemeIcon, Tile, pc, useDesk, useOnly, yi, type Col } from './parts.tsx'
+import { StockCloud, DayLine, Fit, FitGrid, NameCell, None, Num, Table, ThemeIcon, Tile, pc, useDesk, useOnly, yi, type Col } from './parts.tsx'
 
 const clk = (k: number | undefined) => (k === undefined ? undefined : D.clock(k))
 const every = (k: number, step: number) => { const a: number[] = []; for (let i = 0; i <= k; i += step) a.push(i); if (a.at(-1) !== k) a.push(k); return a }
@@ -44,11 +44,11 @@ const rkCols: GridColumn<Rk>[] = [
   { id: 'name', type: 'custom', value: (r) => D.THEMES[r.t]!.name, text: (r) => D.THEMES[r.t]!.name, render: (r) => <span className="nm"><i><ThemeIcon t={r.t} size={13} /></i>{D.THEMES[r.t]!.name}</span> },
   { id: 'ser', type: 'spark', value: (r) => r.ser }, { id: 'chg', type: 'change', value: (r) => r.chg, format: { digits: 1 }, heat: { domain: [-8, 8] } }, { id: 'ups', type: 'number', value: (r) => r.ups, format: { digits: 0 } }, { id: 'flow', type: 'bar', value: (r) => r.flow / 1e8, format: { digits: 0 } },
 ]
-const rkLay = ([['rank', '名次', 40], ['name', '题材', 76], ['ser', '走势', 40], ['chg', '涨跌', 50], ['ups', '涨停', 32], ['flow', '主力亿', 68]] as const).map(([id, label, width]) => ({ id, label, width, visible: true, align: (['chg', 'ups'].includes(id) ? 'end' : 'start') as 'start' | 'end' }))
+const rkLay = [{ id: 'rank', label: '名次', w: 40 }, { id: 'name', label: '题材', w: 76 }, { id: 'ser', label: '走势', w: 40 }, { id: 'chg', label: '涨跌', w: 50, end: true }, { id: 'ups', label: '涨停', w: 32, end: true }, { id: 'flow', label: '主力亿', w: 82 }], rkLast = ['ser']
 function Rank({ k }: { k: number }) {
   const { theme, setTheme } = useDesk()
   const rows = useMemo(() => { const st = (t: number, i: number) => D.thPath[t]![i]! * 8 + D.thUps(t, i).length * 4 + D.thFlow[t]![i]! / 1e9 + 20, ord = (i: number) => D.THEMES.map((t) => t.i).sort((a, b) => st(b, i) - st(a, i)), now = ord(k), was = ord(Math.max(0, k - 20)); return now.map((t, i): Rk => ({ t, rank: i + 1, mv: was.indexOf(t) - i, st: st(t, k), ser: Array.from({ length: 25 }, (_, j) => D.thPath[t]![Math.max(0, k - (24 - j) * 5)]!), ups: D.thUps(t, k).length, chg: D.thPath[t]![k]!, flow: D.thFlow[t]![k]! })) }, [k])
-  return <DataGrid columns={rkCols} layout={rkLay} rows={rows} rowId={(r) => String(r.t)} label="板块榜" density="compact" stretch ruled={false} collapseColumns={false} locale="zh-CN" onOpen={(r) => setTheme(theme === r.t ? null : r.t)} isOpened={(r) => r.t === theme} />
+  return <FitGrid columns={rkCols} cols={rkLay} last={rkLast} rows={rows} rowId={(r) => String(r.t)} label="板块榜" onOpen={(r) => setTheme(theme === r.t ? null : r.t)} isOpened={(r) => r.t === theme} />
 }
 
 function Themes({ k }: { k: number }) {
@@ -60,7 +60,7 @@ function Themes({ k }: { k: number }) {
 function Cloud({ k }: { k: number }) {
   const { theme } = useDesk()
   const items = useMemo(() => D.STOCKS.filter((s) => theme === null || s.t === theme).map((s) => ({ s, size: [D.amount(s, k) + 1, Math.abs(D.flowOf(s, k)) + 1], val: [s.path[k]!, D.speed(s, k)] })), [k, theme])
-  return <StockCloud label="大盘云图" items={items} sizeBy={['成交', '主力净额']} colorBy={[{ name: '涨跌' }, { name: '5 分钟', step: 1.5 }]} />
+  return <StockCloud label="大盘云图" items={items} sizeBy={['成交', '主力进出']} colorBy={[{ name: '涨跌' }, { name: '5 分钟', step: 1.5 }]} />
 }
 type R = { s: Stock; k: number }
 const rowsOf = (a: Stock[], k: number): R[] => a.map((s) => ({ s, k }))
