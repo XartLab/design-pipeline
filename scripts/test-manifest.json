@@ -3,6 +3,7 @@
   "tests": [
     "ui-task-review.test.cjs",
     "changelog.test.cjs",
+    "a-share-board-formula.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
     "sources-lock.test.cjs",

@@ -21,11 +21,11 @@ function solve() {
 solve();
 for (let d = LASTD - 20; d > FROM; d--) if (BARS.filter((_, i) => RULE.sig[i][d]).length >= 6) { RULE.day = d; break; }
 const hits = (d) => flat.filter((s, i) => RULE.sig[i][d]).sort((a, b) => b.bars.c[d] * b.bars.v[d] - a.bars.c[d] * a.bars.v[d]);
-// 这条公式过去 9 个月出现过的所有时候，五天后怎么样；和随便挑一天比
+// 这条公式过去 9 个月出现过的所有时候：第二天开盘买，拿到第五天收盘。开盘就涨停的买不进，不算。和随便挑一天比
 function record() {
   if (RULE.sum) return RULE.sum;
   let n = 0, up = 0, tot = 0, n0 = 0, up0 = 0;
-  flat.forEach((s, i) => { for (let d = FROM; d <= LASTD - 5; d++) { const g = gain(s, d, d + 5); n0++; if (g > 0) up0++; if (RULE.sig[i][d]) { n++; tot += g; if (g > 0) up++; } } });
+  flat.forEach((s, i) => { for (let d = FROM; d <= LASTD - 5; d++) { const o = s.bars.o[d + 1]; if (o >= s.bars.c[d] * 1.0995) continue; const g = (s.bars.c[d + 5] / o - 1) * 100; n0++; if (g > 0) up0++; if (RULE.sig[i][d]) { n++; tot += g; if (g > 0) up++; } } });
   return (RULE.sum = { n, up: n ? (up / n) * 100 : 0, avg: n ? tot / n : 0, up0: (up0 / n0) * 100 });
 }
 function test() {
@@ -66,7 +66,7 @@ const callNow = (t, f) => { const v = thChg(t, f), all = sum(flat, (s) => chg(s,
 
 V.push(
 { n: "公式选股", own: (s) => [gain(s, RULE.day - 1, RULE.day), ""],
-  say() { if (RULE.err) return [RULE.err, "左边改好后，这里会接着算"]; const a = hits(RULE.day), left = LASTD - RULE.day, r = record(), k = Math.min(5, left), g = k ? a.map((s) => gain(s, RULE.day, RULE.day + k)) : []; return [`${DATE[RULE.day]}收盘，${a.length} 只符合${a.length && k ? `；${k} 天后 ${g.filter((v) => v > 0).length} 只涨，平均 ${signed(sum(g, (v) => v) / g.length, 1)}` : ""}`, r.n ? `9 个月里出现 ${r.n.toLocaleString("en-US")} 次，5 天后涨的占 ${r.up.toFixed(0)}%；随便挑一天是 ${r.up0.toFixed(0)}%` : "9 个月里一次都没出现过"]; },
+  say() { if (RULE.err) return [RULE.err, "左边改好后，这里会接着算"]; const a = hits(RULE.day), left = LASTD - RULE.day, r = record(), k = Math.min(5, left), g = k ? a.map((s) => gain(s, RULE.day, RULE.day + k)) : []; return [`${DATE[RULE.day]}收盘，${a.length} 只符合${a.length && k ? `；${k} 天后 ${g.filter((v) => v > 0).length} 只涨，平均 ${signed(sum(g, (v) => v) / g.length, 1)}` : ""}`, r.n ? `9 个月里第二天开盘买得进的有 ${r.n.toLocaleString("en-US")} 次，拿 5 天赚的占 ${r.up.toFixed(0)}%；随便挑一天是 ${r.up0.toFixed(0)}%` : "9 个月里一次能买进的都没有"]; },
   lay() { const m = new Map(); if (!RULE.err) rowsAt(hits(RULE.day).slice(0, 14), m, 310, 32, 41); return rest(m); },
   draw(c) {
     if (RULE.err) return; const d = RULE.day, a = hits(d);
@@ -75,7 +75,7 @@ V.push(
     if (!a.length) list(c, "这一天没有符合的。拖左边的日期换一天看看", 620, 200, P.ink3, 14, 400, "center"); else if (a.length > 14) head(c, `还有 ${a.length - 14} 只`, 310, 606);
   } },
 { n: "策略回测", own(s) { const g = this.by?.get(s); return g === undefined ? null : [g > 0 ? 3.2 : -2.6, (g > 0 ? "+" : "") + (g / 1e4).toFixed(1) + " 万"]; },
-  say() { if (RULE.err) return [RULE.err, "左边改好后，这里会接着算"]; if (!RULE.sells.size) return ["还没说什么时候卖", "左边至少选一个卖出条件"]; const r = test(); return [r.trades.length ? `9 个月${r.ret >= 0 ? "赚" : "亏"} ${Math.abs(r.ret).toFixed(1)}%，${r.ret >= r.base ? "比" : "不如"}一直拿着不动${r.ret >= r.base ? "多赚" : "，少赚"} ${Math.abs(r.ret - r.base).toFixed(1)}%，中间从高点最多掉下来 ${r.dd.toFixed(1)}%` : "9 个月里一笔都没成交", r.trades.length < 30 ? `只有 ${r.trades.length} 笔，太少，靠不住` : "收盘看信号，第二天开盘买卖；已扣佣金和印花税"]; },
+  say() { if (RULE.err) return [RULE.err, "左边改好后，这里会接着算"]; if (!RULE.sells.size) return ["还没说什么时候卖", "左边至少选一个卖出条件"]; const r = test(); return [r.count ? `9 个月${r.ret >= 0 ? "赚" : "亏"} ${Math.abs(r.ret).toFixed(1)}%，${r.ret >= r.base ? "比" : "不如"}一直拿着不动${r.ret >= r.base ? "多赚" : "，少赚"} ${Math.abs(r.ret - r.base).toFixed(1)}%，中间从高点最多掉下来 ${r.dd.toFixed(1)}%` : "9 个月里一笔都没成交", r.count < 30 ? `只有 ${r.count} 笔，太少，靠不住` : "收盘看信号，第二天开盘买卖；已扣佣金和印花税"]; },
   lay() { const m = new Map(); if (RULE.err || !RULE.sells.size) return rest(m); const by = new Map(); for (const t of test().trades) by.set(t.k, (by.get(t.k) || 0) + t.gain); this.by = new Map([...by].map(([k, g]) => [flat[k], g])); const a = [...this.by].sort((p, q) => Math.abs(q[1]) - Math.abs(p[1])), big = Math.max(1, sum(a, (q) => Math.max(0, q[1])), sum(a, (q) => Math.max(0, -q[1]))); let x = [300, 300]; for (const [s, g] of a) { const i = g > 0 ? 0 : 1, w = Math.max(2, (Math.abs(g) / big) * 700); m.set(s, R(x[i], 424 + i * 46, w, 36)); x[i] += w; } return rest(m); },
   draw(c) {
     if (RULE.err || !RULE.sells.size) return; const r = test(), n = r.equity.length, p = grow("策略回测"), all = [...r.equity, ...r.bench], lo = Math.min(...all), hi = Math.max(...all), x = (i) => 240 + (i / (n - 1)) * 690, y = (v) => 290 - ((v - lo) / (hi - lo)) * 250, show = (n - 1) * p;
@@ -83,7 +83,7 @@ V.push(
     const col = r.ret >= 0 ? P.up : P.dn; curve(c, r.equity, show, x, y); c.strokeStyle = rgb(col); c.lineWidth = 2.5; c.stroke(); c.fillStyle = rgb(col); c.beginPath(); c.arc(x(show), y(at0(r.equity, show)), 4.5, 0, 7); c.fill();
     if (p > 0.96) { let a = y(r.equity.at(-1)), b = y(r.bench.at(-1)); if (Math.abs(a - b) < 16) b = a + (b >= a ? 16 : -16); list(c, "这条策略", 940, a + 4, col, 12, 600); list(c, "拿着不动", 940, b + 4, P.ink3, 12); }
     head(c, DATE[FROM + 1], 240, 312); head(c, DATE[TO], 930, 312, "right");
-    [["买卖", r.trades.length + " 笔"], ["赢的", r.win.toFixed(0) + "%"], ["赢时平均", signed(r.up, 1)], ["亏时平均", signed(r.down, 1)], ["平均拿", r.days.toFixed(1) + " 天"], ["涨停没买进", r.missed + " 次"]].forEach(([k, v], i) => { head(c, k, 240 + i * 130, 344); list(c, v, 240 + i * 130, 370, P.ink, 18, 600); });
+    [["买过", r.count + " 笔"], ["还没卖", r.open.length + " 笔"], ["赢的", r.win.toFixed(0) + "%"], ["赢时平均", signed(r.up, 1)], ["亏时平均", signed(r.down, 1)], ["平均拿", r.days.toFixed(1) + " 天"], ["涨停没买进", r.missed + " 次"]].forEach(([k, v], i) => { head(c, k, 240 + i * 112, 344); list(c, v, 240 + i * 112, 370, P.ink, 18, 600); });
     head(c, "钱是在谁身上赚的、亏的", 240, 410); list(c, "赚", 262, 447, P.up, 13, 600); list(c, "亏", 262, 493, P.dn, 13, 600);
     head(c, "最近几笔", 240, 540); r.trades.slice(-6).reverse().forEach((t, i) => { const bx = 240 + (i % 2) * 390, by = 562 + Math.floor(i / 2) * 20; list(c, flat[t.k].n, bx, by, P.ink, 12, 600); list(c, `${DATE[t.in]}买，拿 ${t.days} 天`, bx + 84, by, P.ink2, 12); list(c, signed(t.pct, 1), bx + 340, by, t.gain > 0 ? P.up : P.dn, 12, 600, "right"); });
   } },
@@ -92,7 +92,7 @@ V.push(
   lay() { const m = new Map(); best(span).forEach((q, i) => m.set(q.s, R(236 + (i % 3) * 262, Math.floor(i / 3) * 152 + 4, 78, 26))); return rest(m); },
   draw(c) { const p = grow("历史牛股"); best(span).forEach((q, i) => { const x = 236 + (i % 3) * 262, y = Math.floor(i / 3) * 152, end = q.from + span; list(c, "+" + q.g.toFixed(0) + "%", x + 246, y + 23, P.up, 15, 600, "right"); const xx = kline(c, q.s, q.from - 20, q.from - 20 + Math.round((span + 30) * p), x, y + 38, 246 * Math.max(0.05, p), 74, end); if (p > 0.95) vline(c, xx(q.from) + 2, y + 34, y + 114, 0.7); head(c, `${DATE[q.from + 1]}起，${q.mates ? `同题材 ${q.mates} 只一起` : "只有它自己"}，量 ${q.vol.toFixed(1)} 倍`, x, y + 130); }); } },
 { n: "交割单", own(s) { const t = this.a?.find((t) => flat[t.k] === s); return t ? [t.pct, ""] : null; },
-  say() { const q = slip(), r = q.r; return [`${q.n}${q.how}：${r.trades.length} 笔赢 ${r.win.toFixed(0)}%，赢时 ${signed(r.up, 1)}，亏时 ${signed(r.down, 1)}`, `平均拿 ${r.days.toFixed(1)} 天，9 个月${r.ret >= 0 ? "赚" : "亏"} ${Math.abs(r.ret).toFixed(1)}%。点图上的买卖点对照看`]; },
+  say() { const q = slip(), r = q.r; return [`${q.n}${q.how}：${r.count} 笔赢 ${r.win.toFixed(0)}%，赢时 ${signed(r.up, 1)}，亏时 ${signed(r.down, 1)}`, `平均拿 ${r.days.toFixed(1)} 天，9 个月${r.ret >= 0 ? "赚" : "亏"} ${Math.abs(r.ret).toFixed(1)}%。点图上的买卖点对照看`]; },
   lay() { const m = new Map(), seen = new Set(); this.a = [...slip().r.trades].reverse().filter((t) => !seen.has(t.k) && seen.add(t.k)).slice(0, 11); rowsAt(this.a.map((t) => flat[t.k]), m, 310, 40, 52, 32); return rest(m); },
   draw(c) { [["买卖前后", 372, "left"], ["买入", 700, "right"], ["卖出", 790, "right"], ["拿了", 880, "right"], ["赚亏", 1000, "right"]].forEach(([n, x, al]) => head(c, n, x, 20, al)); (this.a || []).forEach((t) => { const s = flat[t.k], y = s.p.y.x, al = clamp(s.row.x, 0, 1); if (al < 0.05) return; c.save(); c.globalAlpha *= al; kline(c, s, t.in - 22, t.out + 12, 372, y - 4, 250, 40, t.out, [[t.in, P.ink, t.buy], [t.out, t.gain > 0 ? P.up : P.dn, t.sell]]); list(c, t.buy.toFixed(2), 700, y + 15, P.ink, 12, 500, "right"); head(c, DATE[t.in], 700, y + 31, "right"); list(c, t.sell.toFixed(2), 790, y + 15, P.ink, 12, 500, "right"); head(c, DATE[t.out], 790, y + 31, "right"); list(c, t.days + " 天", 880, y + 20, P.ink2, 12, 400, "right"); list(c, signed(t.pct, 1), 1000, y + 20, t.gain > 0 ? P.up : P.dn, 14, 600, "right"); c.restore(); }); } },
 { n: "期指持仓", lay: onlyTray,

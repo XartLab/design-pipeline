@@ -19,14 +19,23 @@ test("moving averages, references and crosses only look backwards", () => {
 test("operator precedence and case follow the usual formula syntax", () => {
   assert.deepEqual(run("c>1+1*2 and not c>5 or c=1", [1, 3, 4, 6]), [1, 0, 1, 0]);
   assert.deepEqual(run("-C+10>5", [4, 6]), [1, 0]);
+  assert.deepEqual(run("NOT(C>10)+1", [9, 11]), [2, 1]);
+  assert.deepEqual(run("NOT (C>10) AND C>5", [9, 11, 4]), [1, 0, 0]);
+  assert.deepEqual(run("REF(C,0)", [5, 6]), [5, 6]);
 });
 
 test("unknown history never counts as a match", () => {
-  assert.deepEqual(run("C>MA(C,3)", [9, 9, 9, 10]), [0, 0, 0, 1]);
+  const matches = (src, c) => run(src, c).map((v) => (v ? 1 : 0));
+  assert.deepEqual(matches("C>MA(C,3)", [9, 9, 9, 10]), [0, 0, 0, 1]);
+  assert.deepEqual(matches("NOT C>MA(C,3)", [9, 9, 9, 10, 9]), [0, 0, 1, 0, 1]);
+  assert.deepEqual(matches("C<>REF(C,1)", [9, 9, 10]), [0, 0, 1]);
+  assert.deepEqual(matches("NOT(C>REF(C,1) AND C>1)", [9, 9, 10]), [0, 1, 0]);
+  assert.deepEqual(matches("C>REF(C,1) OR C>8", [9, 9]), [1, 1]);
+  assert.ok(Number.isNaN(run("HHV(REF(C,1),3)", [1, 2, 3, 4])[2]));
 });
 
 test("mistakes are reported in words", () => {
-  for (const [src, message] of [["C>MA(C,5", /右括号/], ["C>XYZ", /不认识/], ["FOO(C)", /没有/], ["MA(C)", /2 个参数/], ["REF(C,0)", /整数/], ["REF(C,-1)>C", /整数/], ["C>1 C>2", /AND/], ["A:=C;", /条件/], ["C:=1;C>0", /固定/], ["", /条件/], ["C>#", /看不懂/]]) assert.throws(() => compile(src), message, src);
+  for (const [src, message] of [["C>MA(C,5", /右括号/], ["C>XYZ", /不认识/], ["FOO(C)", /没有/], ["MA(C)", /2 个参数/], ["MA(C,0)", /整数/], ["REF(C,-1)>C", /整数/], ["C>1 C>2", /AND/], ["A:=C;", /条件/], ["C:=1;C>0", /固定/], ["", /条件/], ["C>#", /看不懂/]]) assert.throws(() => compile(src), message, src);
 });
 
 const list = (o, c) => [{ o, c, h: c, l: o, v: o.map(() => 1000) }];
@@ -47,6 +56,17 @@ test("a stock that opens at its limit cannot be bought, and one at its floor can
   assert.deepEqual([up.trades.length, up.missed, up.open.length], [0, 1, 0]);
   const down = backtest({ ...base, list: list([10, 10, 10, 9, 8.5, 8.5], [10, 10, 10, 9, 8.5, 8.5]), buy: [[0, 1, 0, 0, 0, 0]], hold: 1 });
   assert.equal(down.trades[0].out, 4);
+});
+
+test("positions still held count towards the win rate", () => {
+  const r = backtest({ ...base, list: list([10, 10, 10, 11, 12, 12], [10, 10, 11, 12, 12, 13]), buy: [[0, 1, 0, 0, 0, 0]], stop: 0.08 });
+  assert.deepEqual([r.trades.length, r.open.length, r.count, r.win], [0, 1, 1, 100]);
+  assert.ok(r.up > 25);
+});
+
+test("a signal on the day before the window opens is traded on its first day", () => {
+  const r = backtest({ ...base, list: list([10, 10, 10, 10, 10, 10], [10, 10, 10, 10, 10, 10]), buy: [[1, 0, 0, 0, 0, 0]] });
+  assert.equal(r.open[0].in, 1);
 });
 
 test("money and drawdown add up", () => {
