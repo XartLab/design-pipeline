@@ -5,7 +5,6 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { pathToFileURL } = require("node:url");
 const test = require("node:test");
 const { allowedRoutes, allowedStates, knownJobs, loadManifest, validateEvals } = require("../skill/scripts/validate-evals.cjs");
 
@@ -148,8 +147,18 @@ test("quick Chinese page eval checks browser behavior and the public workflow", 
     const page = await browser.newPage({ locale: "zh-CN", reducedMotion: "reduce" });
     const errors = [], externalRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("request", (request) => { if (/^https?:/.test(request.url())) externalRequests.push(request.url()); });
-    await page.goto(pathToFileURL(path.join(root, "index.html")).href);
+    // The reload check needs a stable storage origin. Serve only the frozen document
+    // in Playwright, with no dependency on file: storage or an external server.
+    const profileUrl = "https://profile.test/index.html";
+    await page.route("**/*", (route) => {
+      const request = route.request();
+      if (request.isNavigationRequest() && request.url() === profileUrl) {
+        return route.fulfill({ path: path.join(root, "index.html"), contentType: "text/html; charset=utf-8" });
+      }
+      externalRequests.push(request.url());
+      return route.abort();
+    });
+    await page.goto(profileUrl);
     const name = page.getByRole("textbox", { name: "姓名", exact: true });
     const email = page.getByRole("textbox", { name: "邮箱", exact: true });
     const toggle = page.getByRole("switch", { name: "接收通知" });
@@ -177,9 +186,13 @@ test("quick Chinese page eval checks browser behavior and the public workflow", 
     await page.keyboard.press("Enter");
     const success = await page.getByRole("status").innerText();
     assert.equal(success, "资料已保存。");
+    const expected = { name: "林晓雨", email: "xiaoyu@example.com", notifications: false };
+    const persisted = () => page.evaluate(() => JSON.parse(localStorage.getItem("account-profile-settings-v1")));
+    assert.deepEqual(await persisted(), expected);
     await page.reload();
+    assert.deepEqual(await persisted(), expected);
     const saved = { name: await name.inputValue(), email: await email.inputValue(), notifications: await toggle.isChecked() };
-    assert.deepEqual(saved, { name: "林晓雨", email: "xiaoyu@example.com", notifications: false });
+    assert.deepEqual(saved, expected);
     await page.setViewportSize({ width: 320, height: 900 });
     const size = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     assert.deepEqual(size, [320, 320]);
