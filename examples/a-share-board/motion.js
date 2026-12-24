@@ -17,7 +17,7 @@ function blend(){const b=LOOK[look],p=lookP.x;P={};for(const k in b)P[k]=Array.i
 // ---- 画布 ----
 const F='"Segoe UI Variable Text","Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei UI",sans-serif',cv={};let zoomK=1;
 function mkc(id,w,h){const e=$("#"+id),c=e.getContext("2d");cv[id]={e,c,w,h};e.style.width=w+"px";e.style.height=h+"px"}
-function fit(){zoomK=Math.min(1.8,innerWidth/1440,innerHeight/900);body.style.zoom=zoomK;const s=zoomK*devicePixelRatio;for(const k in cv){const q=cv[k];q.s=s;q.e.width=Math.round(q.w*s);q.e.height=Math.round(q.h*s)}wake()}
+function fit(){const bar=document.documentElement.dataset.mode==="half"?38:0;zoomK=Math.min(1.8,innerWidth/1440,innerHeight/(900+bar));body.style.marginTop=bar+"px";body.style.zoom=zoomK;const s=zoomK*devicePixelRatio;for(const k in cv){const q=cv[k];q.s=s;q.e.width=Math.round(q.w*s);q.e.height=Math.round(q.h*s)}wake()}
 const begin=id=>{const q=cv[id],c=q.c;c.setTransform(q.s,0,0,q.s,0,0);c.globalAlpha=1;c.clearRect(0,0,q.w,q.h);return c};
 const txt=(c,s,x,y,col,size=11,w=400,al="left")=>{c.font=`${w} ${size}px ${F}`;c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y)};
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,Math.max(0,w),Math.max(0,h),Math.max(0,Math.min(r,w/2,h/2)))};

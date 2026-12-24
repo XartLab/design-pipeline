@@ -14,6 +14,11 @@ read "33 of 44 high openers held" but could not ask from which opening gain that
 - A cover with one card per question (`home.js`).
 - `EVERY`, `EXIST`, `COUNT` and `CROSS` keep unknown history unknown, so `NOT` cannot turn it into a match.
 
+- Three workspaces (before, during and after the session) in front of the existing views, built from
+  KatanaUI parts in `desk/` and shipped as `desk.js` and `desk.css`. They read the same stocks, themes
+  and daily bars as the 47 views, and the first 22 minutes of the day are identical.
+- Sector rotation with a date slider, and a leader/follower table with a threshold slider.
+
 ## Impact
 
 - `examples/a-share-board/`, `docs/research/a-share-data-questions.md`, `tests/a-share-board-formula.test.cjs`.
