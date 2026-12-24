@@ -257,6 +257,16 @@ function drawBadges(refs) {
   }
 }
 
+// Scroll events and lazy loading run with a drawn frame, not with the clock: a step left before the
+// browser drew it starts neither, and nothing brings the page back there. Bounded, so a page that
+// never draws ends in the resource check's own failure.
+async function painted(page) {
+  await page.evaluate(() => Promise.race([
+    new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    new Promise((done) => setTimeout(done, 5000)),
+  ]));
+}
+
 // Scroll to the bottom in viewport steps and back so scroll-reveal content settles, then wait for
 // fonts and transitions. Each step scrolls and waits before it re-reads the height, so content that
 // loads or reveals on scroll lengthens the walk (bounded, for pages that grow without end).
@@ -269,6 +279,7 @@ async function settle(page) {
   const positions = [];
   for (let y = 0, guard = 0; guard < 200; guard += 1) {
     await scrollToY(page, y);
+    await painted(page);
     await sleep(120);
     positions.push(y);
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -277,6 +288,7 @@ async function settle(page) {
   }
   for (const y of [...positions.slice(0, -1).reverse(), 0]) {
     await scrollToY(page, y);
+    await painted(page);
     await sleep(120);
   }
   await sleep(600);

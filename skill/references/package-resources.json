@@ -175,6 +175,7 @@
     "scripts/interaction/keyboard-walk.cjs",
     "scripts/interaction/a11y-tree.cjs",
     "scripts/interaction/layout-shift.cjs",
+    "scripts/interaction/views.cjs",
     "scripts/interaction-capture-core.cjs",
     "scripts/capture-interaction.cjs",
     "scripts/interaction/scroll.cjs",

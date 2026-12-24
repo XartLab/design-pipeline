@@ -38,6 +38,10 @@ Add one entry with `"kind": "audit"` to the `probes` of `interaction.json`
 thresholds from the project `DESIGN.md` tokens; a list replaces its default rather than merging.
 A token may raise a floor, never lower it below the WCAG values (24px targets, 4.5:1 and 3:1).
 
+The table lists the 50 codes read on the page at rest. The audit then opens every tab and scrolls
+every list, reads the four overflow codes again there, and on a board also reads `audit.blank-area`
+and `audit.cut-item` over the declared tiles; see `views` in [workflow-web.md](workflow-web.md).
+
 | Code | Measures on every audited viewport | Default | Override (`DESIGN.md` token → probe input) | Sources |
 | --- | --- | --- | --- | --- |
 | `audit.font-family` | First computed family of visible text (code excluded) is a declared family | none; `thresholds.fonts` is required | `typography` families → `thresholds.fonts` | LA `font-family`; `ID/better-typography/choosing-fonts.md`, `MI/typography.md` |

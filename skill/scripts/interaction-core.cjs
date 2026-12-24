@@ -9,6 +9,7 @@ const { assertEnum, assertKeys, assertObject, assertString, fail, isObject } = r
 const { AUDIT_CODES, EXTERNAL_FIX, OPTIONAL_CODES, auditViewports, bindable, summarizeAudit, validateAuditProbe } = require("./interaction-audit.cjs");
 const { stressCoverageFailure } = require("./interaction/stress.cjs");
 const { layoutShiftCoverageFailure } = require("./interaction/layout-shift.cjs");
+const { viewsCoverageFailure } = require("./interaction/views.cjs");
 const { HINTS: SCROLL_HINTS, evaluateScroll, scrollResultFailure, validateScrollProbe } = require("./interaction/scroll.cjs");
 
 const SCHEMA = "design-pipeline.interaction-probe.v1";
@@ -579,6 +580,8 @@ function auditResultFailure(probe, row) {
     if (stressFailure) return `${label} at ${viewport.width}x${viewport.height} ${stressFailure}.`;
     const layoutShiftFailure = probe.layoutShift ? layoutShiftCoverageFailure(entry) : null;
     if (layoutShiftFailure) return `${label} at ${viewport.width}x${viewport.height} ${layoutShiftFailure}.`;
+    const viewsFailure = viewsCoverageFailure(entry, probe);
+    if (viewsFailure) return `${label} at ${viewport.width}x${viewport.height} ${viewsFailure}.`;
   }
   return null;
 }
@@ -592,7 +595,7 @@ function evaluateAudit(probe, shot, project) {
     const recorded = shot.viewports[index]?.viewport;
     if (recorded?.width !== viewport.width || recorded?.height !== viewport.height) fail(SCOPE, `capture ${probe.id} audit viewport ${index} is missing or reordered`);
   });
-  const summary = summarizeAudit(probe.id, shot.viewports, project, shot.requests, { stress: Boolean(probe.stress), layoutShift: Boolean(probe.layoutShift) });
+  const summary = summarizeAudit(probe.id, shot.viewports, project, shot.requests, { stress: Boolean(probe.stress), layoutShift: Boolean(probe.layoutShift), views: probe.views });
   if (summary.contractErrors.length) fail(SCOPE, `probe ${probe.id}: ${summary.contractErrors.join("; ")}. Fix: correct the selector in the audit probe, then rerun`, { code: "AUDIT_SELECTOR_INVALID" });
   return { id: probe.id, kind: "audit", status: summary.status, coverage: summary.coverage, findings: summary.findings };
 }

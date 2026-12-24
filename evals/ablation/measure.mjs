@@ -358,7 +358,7 @@ export async function render(file, { width, height, minFontPx, captureDir }) {
 		await still.evaluate(settle);
 		const stillFacts = await still.evaluate(pageFacts);
 
-		const summary = summarizeAudit("ablation", [{ viewport: { width, height }, result: audit, requests: loadRequests }], page, loadRequests);
+		const summary = summarizeAudit("ablation", [{ viewport: { width, height }, result: audit, requests: loadRequests }], page, loadRequests, { views: false });
 		return { png, elements, audit: summary, facts, stillJoined: stillFacts.joined, requests: loadRequests.filter((entry) => entry !== url), source };
 	} finally {
 		await browser.close();

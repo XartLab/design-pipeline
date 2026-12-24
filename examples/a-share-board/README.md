@@ -66,3 +66,7 @@ cp ashare-desk/out/desk.{js,css} <design-pipeline>/examples/a-share-board/
 - 历史不够长、算不出来的日子一律不算符合，前面加 `NOT` 也一样。
 
 每个问题要什么数据，见 [A 股看盘：每个问题用什么数据回答](../../docs/research/a-share-data-questions.md)。
+
+## 改完先量排版
+
+`interaction.json` 会点开三张工作台的每个页签、滚动每个列表，查文字被切、半列、大片空白和点不开的页签。CI 用同一份配置跑：`node --test tests/a-share-board-layout.test.cjs`。

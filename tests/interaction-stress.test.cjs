@@ -14,6 +14,7 @@ const audit = require("../skill/scripts/interaction-audit.cjs");
 const stress = require("../skill/scripts/interaction/stress.cjs");
 const { APPLICABLE_STATES } = require("../skill/scripts/gate-core.cjs");
 const { SCHEMA, auditResultFailure, evaluateProbeFile, validateProbeFile } = require("../skill/scripts/interaction-core.cjs");
+const { restingViews, settledViews } = require("./helpers/audit-views.cjs");
 const { captureInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
@@ -126,7 +127,7 @@ test("the summary reports only what the stress newly breaks, passes reachable tr
   const baseline = measurement({ [clip]: [item(clip, "#already")] });
   const stressed = measurement({ [clip]: [item(clip, "#already"), item(clip, "#name"), item(clip, "#role", { related: "#role" }), item(clip, "#titled")], "audit.horizontal-overflow": [item("audit.horizontal-overflow", "html", { message: "the page scrolls sideways" })] });
   const viewport = {
-    viewport: VIEWPORTS[0], requests: [], result: baseline, stress: {
+    viewport: VIEWPORTS[0], requests: [], views: restingViews(), result: baseline, stress: {
       applied: applied(), result: stressed, reverted: 0, truncation: [
         { selector: "#name", truncation: false, wayBack: false },
         { selector: "#role", truncation: true, wayBack: false },
@@ -167,12 +168,12 @@ test("the summary reports only what the stress newly breaks, passes reachable tr
 
 test("a stress pass with nothing to lengthen is not-applicable, a missing record fails and a page-rejected scope is a contract error", (t) => {
   const project = tmp(t);
-  const empty = audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], result: measurement(), stress: { applied: applied({ changed: 0, lengthened: 0, unbroken: 0, numbers: 0 }) } }], project, [], { stress: true });
+  const empty = audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], views: restingViews(), result: measurement(), stress: { applied: applied({ changed: 0, lengthened: 0, unbroken: 0, numbers: 0 }) } }], project, [], { stress: true });
   assert.equal(empty.status, "passed");
   assert.equal(empty.coverage[0].stress.status, "not-applicable");
   assert.match(empty.coverage[0].stress.hint, /no visible text to lengthen/);
-  assert.throws(() => audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], result: measurement() }], project, [], { stress: true }), /declares stress but has no stress measurement/);
-  const rejected = audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], result: measurement(), stress: { applied: applied({ contractErrors: ["stress.scope[0] \".nope\" matches no element on the page"], changed: 0 }) } }], project, [], { stress: true });
+  assert.throws(() => audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], views: restingViews(), result: measurement() }], project, [], { stress: true }), /declares stress but has no stress measurement/);
+  const rejected = audit.summarizeAudit("page-audit", [{ viewport: VIEWPORTS[0], requests: [], views: restingViews(), result: measurement(), stress: { applied: applied({ contractErrors: ["stress.scope[0] \".nope\" matches no element on the page"], changed: 0 }) } }], project, [], { stress: true });
   assert.deepEqual(rejected.contractErrors, ["stress.scope[0] \".nope\" matches no element on the page"]);
   assert.equal(rejected.status, "failed");
 });
@@ -181,7 +182,7 @@ test("native completion needs a settled stress record at every viewport when the
   const probe = validateProbeFile(probeDoc("done", auditProbe())).probes[0];
   const checks = audit.AUDIT_CODES.map((code) => ({ code, status: audit.OPTIONAL_CODES.includes(code) ? "not-declared" : "passed", checked: audit.OPTIONAL_CODES.includes(code) ? 0 : 3 }));
   const stressed = { textScale: 2.5, changedTexts: 4, reverted: 0, states: ["long-content", "overflow"], status: "passed", checks: stress.STRESS_CODES.map((code) => ({ code, status: code === "audit.content-overflow" ? "not-declared" : "passed", checked: code === "audit.content-overflow" ? 0 : 2 })) };
-  const row = (entry) => ({ id: "page-audit", kind: "audit", status: "passed", findings: [], coverage: VIEWPORTS.map((viewport) => ({ viewport, checks, ...entry })) });
+  const row = (entry) => ({ id: "page-audit", kind: "audit", status: "passed", findings: [], coverage: VIEWPORTS.map((viewport) => ({ viewport, checks, views: settledViews(), ...entry })) });
   assert.equal(auditResultFailure(probe, row({ stress: stressed })), null);
   assert.match(auditResultFailure(probe, row({})), /1280x800 has no passing stress coverage/);
   assert.match(auditResultFailure(probe, row({ stress: { ...stressed, status: "failed" } })), /has no passing stress coverage/);

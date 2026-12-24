@@ -731,6 +731,9 @@ test("the selection tracks keys immediately and keeps the same result without mo
   await page.keyboard.press("ArrowUp");
   assert.deepEqual(await selection(), ["SOL", "SOL"]);
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  // The page answers the setting's change event, which comes with a later frame: replaying before it
+  // lets that answer overwrite the last reading.
+  await page.waitForFunction(() => [...document.querySelectorAll(".ab-reading")].every((node) => node.textContent === "选中 SOL"));
   await trigger(page);
   await page.waitForFunction(() => document.querySelector(".after [aria-selected=true] span")?.textContent === "AVAX");
   assert.deepEqual(await selection(), ["AVAX", "AVAX"]);

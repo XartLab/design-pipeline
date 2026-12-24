@@ -18,6 +18,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const audit = require("../skill/scripts/interaction-audit.cjs");
 const { SCHEMA, auditResultFailure, evaluateProbeFile, validateProbeFile } = require("../skill/scripts/interaction-core.cjs");
+const { restingViews } = require("./helpers/audit-views.cjs");
 const { captureInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
 const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
 const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
@@ -399,7 +400,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   const fileUrl = (...parts) => require("node:url").pathToFileURL(path.join(...parts)).href;
   const check = (extra = {}) => ({ declared: true, checked: 1, failedCount: 0, indeterminateCount: 0, failed: [], indeterminate: [], ...extra });
   const viewport = { width: 1280, height: 800 };
-  const entry = (checks, requests = [fileUrl(project, "index.html")]) => ({ viewport, requests, result: { viewport, elements: 10, checks, contractErrors: [] } });
+  const entry = (checks, requests = [fileUrl(project, "index.html")]) => ({ viewport, views: restingViews(), requests, result: { viewport, elements: 10, checks, contractErrors: [] } });
   const passing = () => Object.fromEntries(audit.AUDIT_CODES.map((code) => [code, check()]));
   const statusOf = (summary) => Object.fromEntries(summary.coverage[0].checks.map((item) => [item.code, item.status]));
 

@@ -809,6 +809,21 @@ the browser starts.
   `contentBoxes` and `bodyText` (running text: article
   paragraphs, descriptions, long list items; not labels, captions or table cells). A declared
   selector that matches nothing fails, so a typo cannot pass.
+- `views` (optional declaration of a pass that always runs): after the resting audit the page is
+  loaded again, every `role="tab"` is pressed (nested tabs too), every scroll region of what opened
+  is scrolled in up to 6 stops, and `audit.horizontal-overflow`, `audit.viewport-bounds`,
+  `audit.content-clipping` and `audit.content-overflow` are read again at each stop. What the
+  resting audit already reported is not repeated; new items carry `"pass": "views"` and name the tab
+  and the scroll stop. `{ "switches": ["nav button"], "tiles": [{ "selector": ".tile .body",
+  "maxBlank": 0.25, "empty": ".empty-message", "items": [".card"] }] }`: `switches` are controls
+  that change the view without `role="tab"`; `tiles` are the boxes a board is made of. In each tile
+  `audit.blank-area` fails when an empty rectangle against one corner takes more than `maxBlank` of
+  it (default 0.25, at most 0.5; a tile showing its `empty` message is exempt), and
+  `audit.cut-item` fails when a column header or one of `items` is only partly shown. A page with
+  two or more tab lists side by side on one screen is a board (nested lists do not count): without `tiles` it fails with `audit.board-tiles`.
+  A tab that does not open, or is a link to another page, fails with `audit.view-unreached`; one audit opens at most 150 views.
+  Not seen: menus, dialogs and other controls that are neither tabs nor `switches`, sideways
+  scrolling, blank space inside a chart, and gaps that touch no corner.
 - `stress` (optional): `{}` or `{ "textScale": 2.5, "scope": [".orders"] }`. After the normal audit
   at each viewport, the loaded page's visible text inside `scope` (default `body`) is lengthened
   `textScale` times (default 2.5, above 1 and at most 10), every fourth table-cell or list text becomes
