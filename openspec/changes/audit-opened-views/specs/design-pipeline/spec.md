@@ -15,7 +15,7 @@ again at each stop. It SHALL report only what the resting audit did not, marked 
 
 #### Scenario: A tab does not open
 
-- **WHEN** a tab stays unselected after a press, or the page has more views than one audit opens
+- **WHEN** a tab stays unselected after a press, is a link to another page, or the page has more views than one audit opens
 - **THEN** the pass SHALL fail with `audit.view-unreached` and name it.
 
 #### Scenario: Nothing to open
@@ -36,7 +36,8 @@ browser has drawn it, so content that loads or is added on scroll is present in 
 
 ### Requirement: A board declares its tiles and they are filled
 
-A page with two or more tab lists on one screen SHALL be treated as a board. Its audit probe SHALL
+A page with two or more tab lists side by side on one screen SHALL be treated as a board; a list
+inside another list's panel, or further away than one screen, SHALL NOT count. Its audit probe SHALL
 declare `views.tiles`, and each tile SHALL be read for empty space and cut items in every view.
 
 #### Scenario: Board without tiles

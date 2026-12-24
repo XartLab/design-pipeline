@@ -481,15 +481,16 @@ async function auditPage(options, pass) {
       if (styleOf(node).position === "fixed") break;
       containingBlock = styleOf(node).position === "absolute" ? node.offsetParent ?? root : null;
     }
-    // CSS hands the body's overflow to the viewport while html keeps the default, so the body itself
-    // clips nothing then; the viewport is audit.viewport-bounds' to judge.
+    // CSS hands the body's overflow to the viewport while html keeps the default: the clip edge is
+    // then the viewport, or the body where its box reaches further.
     const handedOver = styleOf(root).overflowX === "visible" && styleOf(root).overflowY === "visible" ? document.body : null;
     const clips = ancestors
-      .filter((node) => node !== handedOver && node instanceof HTMLElement && !["inline", "contents"].includes(styleOf(node).display))
+      .filter((node) => node instanceof HTMLElement && !["inline", "contents"].includes(styleOf(node).display))
       .map((node) => ({ element: node, x: /^(hidden|clip)$/.test(styleOf(node).overflowX), y: /^(hidden|clip)$/.test(styleOf(node).overflowY) }))
       .filter((clip) => clip.x || clip.y)
       .map((clip) => ({ ...clip, bounds: clientBounds(clip.element) }))
-      .filter((clip) => clip.bounds);
+      .filter((clip) => clip.bounds)
+      .map((clip) => clip.element !== handedOver ? clip : { ...clip, bounds: { left: Math.min(0, clip.bounds.left), top: Math.min(0, clip.bounds.top), right: Math.max(root.clientWidth, clip.bounds.right), bottom: Math.max(root.clientHeight, clip.bounds.bottom) } });
     const page = (node) => node === document.body || node === root;
     return {
       ancestors, clips, overlay,
@@ -632,12 +633,12 @@ async function auditPage(options, pass) {
         const inside = elements.filter((node) => node !== el && el.contains(node));
         if (tile.empty && inside.some((node) => node.matches(tile.empty))) blank.empty += 1;
         else {
-          const rects = inside.flatMap((node) => {
+          const rects = [...textRectsOf(el), ...inside.flatMap((node) => {
             const own = REPLACED.has(node.localName) || node.matches(CONTROL) || (!node.ownerSVGElement && paints(node)) ? [rectOf(node)] : [];
             // A painted wrapper that spans most of the tile is its surface, not its content.
             const boxes = REPLACED.has(node.localName) ? own : own.filter((rect) => rect.width * rect.height <= area / 2);
             return [...boxes, ...textRectsOf(node)];
-          }).map((rect) => overlap(rect, box)).filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
+          })].map((rect) => overlap(rect, box)).filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
           const worst = cornerBlank(box, rects);
           blank.checked += 1;
           if (worst.share > tile.maxBlank) add(blank, "audit.blank-area", el, { expected: `no empty rectangle above ${Math.round(tile.maxBlank * 100)}% of the tile`, actual: `${Math.round(worst.share * 100)}% empty at the ${worst.corner} (${Math.round(worst.width)}x${Math.round(worst.height)}px)`, message: "a large part of the tile is empty", fix: FIX.blankArea });

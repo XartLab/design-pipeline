@@ -820,8 +820,8 @@ the browser starts.
   `audit.blank-area` fails when an empty rectangle against one corner takes more than `maxBlank` of
   it (default 0.25, at most 0.5; a tile showing its `empty` message is exempt), and
   `audit.cut-item` fails when a column header or one of `items` is only partly shown. A page with
-  two or more tab lists on one screen is a board: without `tiles` it fails with `audit.board-tiles`.
-  A tab that does not open fails with `audit.view-unreached`; one audit opens at most 150 views.
+  two or more tab lists side by side on one screen is a board (nested lists do not count): without `tiles` it fails with `audit.board-tiles`.
+  A tab that does not open, or is a link to another page, fails with `audit.view-unreached`; one audit opens at most 150 views.
   Not seen: menus, dialogs and other controls that are neither tabs nor `switches`, sideways
   scrolling, blank space inside a chart, and gaps that touch no corner.
 - `stress` (optional): `{}` or `{ "textScale": 2.5, "scope": [".orders"] }`. After the normal audit

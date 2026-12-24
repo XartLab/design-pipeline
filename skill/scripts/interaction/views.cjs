@@ -104,7 +104,7 @@ function findControls({ switches, tiles }) {
     seen.add(el);
     const text = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40);
     const selected = kind === "tab" ? el.getAttribute("aria-selected") === "true" : false;
-    controls.push({ selector: selectorOf(el), text, group, kind, depth: depthOf(el), selected });
+    controls.push({ selector: selectorOf(el), text, name: text.replace(/[\d.,:%+\-\u2212\s]+/g, "#"), group, kind, depth: depthOf(el), selected });
   };
   for (const el of document.querySelectorAll('[role="tab"]')) {
     const list = el.closest('[role="tablist"]') || el.parentElement;
@@ -112,18 +112,39 @@ function findControls({ switches, tiles }) {
     add(el, selectorOf(list), "tab");
   }
   switches.forEach((selector, index) => { for (const el of document.querySelectorAll(selector)) add(el, `switch ${index}`, "switch"); });
+  // Tab lists a reader sees side by side: in the same panel (tabs inside a tab are one path, not two
+  // tiles) and close enough to be on one screen together.
+  const panels = new Map();
+  for (const [list, count] of lists) {
+    if (count < 2) continue;
+    const panel = list.parentElement?.closest('[role="tabpanel"]') ?? null;
+    panels.set(panel, [...(panels.get(panel) || []), list.getBoundingClientRect()]);
+  }
+  const together = [...panels.values()].flatMap((boxes) => boxes.map((first) => boxes.filter((box) => box.top >= first.top && box.bottom <= first.top + window.innerHeight).length));
   return {
     contractErrors, controls,
-    tablists: [...lists.values()].filter((count) => count > 1).length,
+    tablists: Math.max(0, ...together),
     unmatched: switches.filter((selector) => !document.querySelector(selector)),
   };
 }
 
 // The event order of a real press, because a tab may act on pointerdown, mousedown, focus or click.
-function pressControl({ selector, text }) {
+// Answers why it could not be pressed, or null. Numbers in the label may change between the scan and
+// the press (a live count), so the label is compared without them.
+function pressControl({ selector, name }) {
   const el = document.querySelector(selector);
-  const label = el ? (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40) : null;
-  if (!el || label !== text || !el.checkVisibility({ checkVisibilityCSS: true })) return false;
+  const label = el ? (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 40).replace(/[\d.,:%+\-\u2212\s]+/g, "#") : null;
+  if (!el || label !== name || !el.checkVisibility({ checkVisibilityCSS: true })) return "it was gone or renamed when it was to be pressed";
+  // A link nobody handled would load another page and end the audit; a router that handles its own
+  // links has cancelled the event before it reaches the window.
+  let left = false;
+  const stay = (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || event.defaultPrevented || link.href.split("#")[0] === location.href.split("#")[0]) return;
+    event.preventDefault();
+    left = true;
+  };
+  window.addEventListener("click", stay);
   const init = { bubbles: true, cancelable: true, composed: true, button: 0, view: window };
   el.dispatchEvent(new PointerEvent("pointerdown", { ...init, pointerId: 1, isPrimary: true, buttons: 1 }));
   el.dispatchEvent(new MouseEvent("mousedown", { ...init, buttons: 1 }));
@@ -131,7 +152,8 @@ function pressControl({ selector, text }) {
   el.dispatchEvent(new PointerEvent("pointerup", { ...init, pointerId: 1, isPrimary: true }));
   el.dispatchEvent(new MouseEvent("mouseup", init));
   el.click();
-  return true;
+  window.removeEventListener("click", stay);
+  return left ? "it is a link to another page" : null;
 }
 
 // Whether a pressed tab says it is open, and the panel it names (null: read the whole page).
@@ -176,7 +198,8 @@ function scrollRegions({ panel, stop, stops, restore, maxStops }) {
 
 // ---------- driver ----------
 
-const keyOf = (control) => `${control.selector}|${control.text}`;
+const keyOf = (control) => `${control.selector}|${control.name}`;
+const PAGE_LEFT = /Execution context was destroyed|Cannot find (execution )?context|detached/i;
 
 // `measure(tiles)` runs the audit's view pass; it comes from interaction-capture-core.cjs, which owns
 // the page. The result is evidence only.
@@ -208,11 +231,12 @@ async function recordViews(page, options, { measure, assertLocalTarget }) {
     await page.evaluate(scrollRegions, { panel, stop: 0, stops: 1, restore: true, maxStops: MAX_SCROLL_STOPS });
   };
   const open = async (control) => {
-    if (!await page.evaluate(pressControl, control)) return null;
+    const refused = await page.evaluate(pressControl, control);
+    if (refused) return { refused };
     assertLocalTarget();
     await quiet();
     const opened = await page.evaluate(openedPanel, control);
-    if (!opened.open) return null;
+    if (!opened.open) return { refused: "pressing it did not open it" };
     route.delete(control.group);
     route.set(control.group, control);
     return opened;
@@ -225,18 +249,26 @@ async function recordViews(page, options, { measure, assertLocalTarget }) {
   for (;;) {
     const pending = [...known.values()].filter((control) => !done.has(keyOf(control)));
     if (!pending.length) break;
-    if (record.opened.length >= MAX_VIEWS) { record.unreached.push(...pending.map(({ selector, text }) => ({ selector, text, reason: `over the ${MAX_VIEWS} views one audit opens` }))); break; }
+    // Every attempt counts, so a page that keeps renaming its tabs ends too.
+    if (record.opened.length + record.unreached.length >= MAX_VIEWS) { record.unreached.push(...pending.slice(0, MAX_LISTED).map(({ selector, text }) => ({ selector, text, reason: `over the ${MAX_VIEWS} views one audit opens` }))); break; }
     const visible = new Set((await scan()).controls.map(keyOf));
     // Tabs before switches and inner tabs before outer ones, so a view is finished before it is left.
     const here = pending.filter((control) => visible.has(keyOf(control))).sort((a, b) => (a.kind === "switch") - (b.kind === "switch") || b.depth - a.depth);
     const next = here[0] ?? pending[0];
-    if (!here.length) for (const step of next.route) await open(step);
     done.add(keyOf(next));
-    const opened = await open(next);
-    if (!opened) { record.unreached.push({ selector: next.selector, text: next.text, reason: "pressing it did not open it" }); continue; }
-    record.opened.push(next.text || next.selector);
-    await read(next.text || next.selector, opened.panel);
-    await scan();
+    try {
+      if (!here.length) for (const step of next.route) await open(step);
+      const opened = await open(next);
+      if (opened.refused) { record.unreached.push({ selector: next.selector, text: next.text, reason: opened.refused }); continue; }
+      record.opened.push(next.text || next.selector);
+      await read(next.text || next.selector, opened.panel);
+      await scan();
+    } catch (error) {
+      // A script sent the browser elsewhere: nothing more can be read here, and the pass fails.
+      if (!PAGE_LEFT.test(error.message)) throw error;
+      record.unreached.push({ selector: next.selector, text: next.text, reason: "pressing it left the page, so the views after it were not measured either" });
+      break;
+    }
   }
   return record;
 }
@@ -274,7 +306,7 @@ function summarizeViews(probeId, where, baseline, views, declared) {
     }
     if (!result.tiles) continue;
     for (const [code, check] of [["audit.blank-area", result.tiles.blank], ["audit.cut-item", result.tiles.cutItems]]) {
-      totals[code].checked += check.checked;
+      totals[code].checked += check.checked + (check.empty || 0);
       report(code, label, check.failed);
     }
     declared.tiles.forEach((tile) => { if (!result.tiles.unmatched.includes(tile.selector)) matched.add(tile.selector); });
@@ -287,6 +319,8 @@ function summarizeViews(probeId, where, baseline, views, declared) {
   if (board) totals["audit.board-tiles"].checked = 1;
   if (board && !declared.tiles.length) problem("audit.board-tiles", { selector: "body", expected: "views.tiles in the audit probe of a board", actual: `${views.tablists} tab lists on one screen and no declared tiles`, message: `${where}: this page is a board, and its empty space and cut cards were not measured`, fix: TILES_FIX });
   for (const tile of declared.tiles) if (!matched.has(tile.selector)) problem("audit.board-tiles", { selector: tile.selector, expected: "views.tiles to match at least one element", actual: "no element matches in any view", message: `${where}: views.tiles ${tile.selector} matches no element on the page`, fix: "Correct the selector so it names elements on the page, or remove the declaration." });
+  if (matched.size && !totals["audit.blank-area"].checked) problem("audit.board-tiles", { selector: [...matched].join(", "), expected: "tiles of at least 40x40px", actual: "every matched tile is smaller", message: `${where}: views.tiles names no box large enough to be a tile`, fix: "Name the boxes the content sits in, not something inside them." });
+  if (declared.switches.length && !views.opened.length && !views.unreached.length && !views.unmatched.length) problem("audit.view-unreached", { selector: declared.switches.join(", "), expected: "a declared switch that can be pressed", actual: "every match is hidden or disabled", message: `${where}: no declared switch could be pressed`, fix: UNREACHED_FIX });
 
   const applicable = views.opened.length > 0 || views.stops.length > 1 || views.unreached.length > 0 || views.unmatched.length > 0 || declared.tiles.length > 0;
   const checks = ALL_CODES.map((code) => ({ code, status: totals[code].failed ? "failed" : applicable && totals[code].checked ? "passed" : "not-applicable", ...totals[code] }));
@@ -300,7 +334,11 @@ function viewsCoverageFailure(entry, probe) {
   if (!isObject(views) || !PASSING.includes(views.status) || !Array.isArray(views.checks) || !Array.isArray(views.opened)) return "has no passing view coverage";
   if (views.checks.map((check) => check?.code).join() !== ALL_CODES.join()) return "does not cover every view check";
   if (views.checks.some((check) => !PASSING.includes(check.status) || check.failed !== 0 || !Number.isInteger(check.checked))) return "has a view check without a passing status";
-  if (views.tablists >= BOARD_TABLISTS && !viewOptions(probe).tiles.length) return "is a board without declared tiles";
+  const { switches, tiles } = viewOptions(probe);
+  if (!Number.isInteger(views.tablists)) return "does not count its tab lists";
+  if (views.tablists >= BOARD_TABLISTS && !tiles.length) return "is a board without declared tiles";
+  if (tiles.length && !views.checks.find((check) => check.code === "audit.blank-area").checked) return "declares tiles and measured none";
+  if (switches.length && !views.opened.length) return "declares switches and opened none";
   return null;
 }
 

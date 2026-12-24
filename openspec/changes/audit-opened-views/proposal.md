@@ -19,7 +19,8 @@ board has to be audited (#553).
   (`audit.board-tiles`); a tab that does not open fails (`audit.view-unreached`). Native completion
   needs a settled view record at every viewport.
 - Two false alarms of the overflow checks are fixed: a font box taller than a tight line is not
-  clipped text, and a body whose overflow the viewport takes over clips nothing. The element limit
+  clipped text, and a body whose overflow the viewport takes over clips at the
+  viewport, not at its own zoomed box. The element limit
   is 15,000.
 - `evidence refs` waits for two drawn frames at each step of its scroll walk. It waited a fixed time,
   so a slow frame lost lazy images and appended content; its own test failed 6 of 7 runs on
