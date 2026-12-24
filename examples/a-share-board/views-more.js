@@ -39,7 +39,8 @@ const poolSort = { 跌幅榜: (s, f) => -chg(s, f), "5 分钟涨得快": speed, 
 const poolList = (f) => flat.filter((s) => poolTest(pool)(s, f)).sort((a, b) => { const k = poolSort[pool] || chg; return k(b, f) - k(a, f); });
 
 const SEAT = ["机构专用", "北向资金", "游资甲", "游资乙", "游资丙", "游资丁", "量化席位", "散户大本营"].map((n) => ({ n, list: [] }));
-[...flat].sort((a, b) => Math.abs(b.fl) - Math.abs(a.fl)).slice(0, 56).forEach((s, i) => { s.seat = (i * 5 + (s.k % 3)) % 8; });
+// 上不上榜和今天的涨跌无关
+[...flat].sort((a, b) => Math.sin(a.k * 53.3) - Math.sin(b.k * 53.3)).slice(0, 56).forEach((s, i) => { s.seat = (i * 5 + (s.k % 3)) % 8; });
 const DESK = Array.from({ length: 14 }, (_, i) => ({ n: `营业部 ${"ABCDEFGHIJKLMN"[i]}`, times: 34 - i * 2 + pick(3), sum: 46 - i * 2.7 + rnd() * 3, win: 38 + rnd() * 30, ret: -1.8 + rnd() * 6 }));
 
 // 近 10 天题材名次；最后一天跟着今天的盘面走
@@ -67,8 +68,10 @@ const WORLD = [["全球指数", ["恒生指数", "恒生科技", "日经 225", "
 const IPO = [["新股 A", "申购价 18.60 元"], ["新股 B", "申购价 42.35 元"], ["新债 A", "申购价 100 元"]];
 const VALUE = [["A 股", ["上证", "深成", "创业板"]], ["港股", ["恒生", "恒生科技", "国企"]], ["美股", ["道琼斯", "纳斯达克", "标普 500"]]].flatMap(([g, a]) => a.map((n) => { let v = 40 + rnd() * 25; return { g, n, t: Array.from({ length: 120 }, () => (v = clamp(v + (rnd() - 0.48) * 6, 6, 96))) }; }));
 
-const say4 = { 快讯: ["液冷招标量比上月翻倍", "机器人关节价格下调", "两部门发文支持低空经济", "黄金夜盘冲高回落", "央行今日净投放", "创新药出海签下大单", "芯片设备国产订单增加", "煤炭港口库存上升", "新能源车周销量公布", "券商获准新业务"], 公告: ["机器人甲：签下大额合同", "液冷乙：股东拟减持 1%", "军工甲：中标项目", "创新药丙：新药获批", "半导体丁：回购进展", "证券 A：业绩快报", "固态电池甲：扩产", "煤炭 C：分红方案"], 研报: ["液冷：需求比预期来得早", "机器人：看好关节和丝杠", "创新药：出海是主线", "消费电子：等新品", "银行：息差见底", "半导体：设备先行"], 问答: ["机器人辛：有没有量产时间？", "液冷甲：产能利用率多少？", "低空经济甲：航线何时批？", "固态电池丁：样品送了谁？", "军工乙：订单排到何时？", "汽车 D：海外卖得怎样？"] };
-const NEWS = Object.entries(say4).map(([n, a]) => ({ n, a: a.map((s, i) => ({ s, m: Math.max(0, Math.round(22 - (i * 23) / a.length - rnd() * 1.6)) })).sort((x, y) => x.m - y.m) }));
+const say4 = { 快讯: ["液冷招标量比上月翻倍", "机器人大会放出新机型", "两部门发文支持低空经济", "黄金夜盘冲高回落", "消费电子预售比去年少", "创新药出海签下大单", "半导体设备国产订单增加", "煤炭港口库存上升", "固态电池装车时间提前", "券商获准新业务"], 公告: ["机器人甲：签下大额合同", "液冷乙：股东拟减持 1%", "军工甲：中标项目", "创新药丙：新药获批", "半导体丁：回购进展", "证券 A：业绩快报", "固态电池甲：扩产", "煤炭 C：分红方案"], 研报: ["液冷：需求比预期来得早", "机器人：看好关节和丝杠", "创新药：出海是主线", "消费电子：等新品", "银行：息差见底", "半导体：设备先行"], 问答: ["机器人辛：有没有量产时间？", "液冷甲：产能利用率多少？", "低空经济甲：航线何时批？", "固态电池丁：样品送了谁？", "军工乙：订单排到何时？", "汽车 D：海外卖得怎样？"] };
+// 事件看法要看消息出来以后的反应，这几条的时间直接写定，所有看法用同一个时间
+const WHEN = { 创新药出海签下大单: 2, 机器人大会放出新机型: 3, 液冷招标量比上月翻倍: 4, 固态电池装车时间提前: 5, 半导体设备国产订单增加: 6, 消费电子预售比去年少: 7, 黄金夜盘冲高回落: 8, 两部门发文支持低空经济: 9 };
+const NEWS = Object.entries(say4).map(([n, a]) => ({ n, a: a.map((s, i) => { const m = Math.max(0, Math.round(22 - (i * 23) / a.length - rnd() * 1.6)); return { s, m: WHEN[s] ?? m }; }).sort((x, y) => x.m - y.m) }));
 
 const three = (fn, f, len) => { const m = new Map(), a = [...flat].sort((x, y) => fn(y, f) - fn(x, f)).slice(0, 48), top = fn(a[0], f); a.forEach((s, i) => m.set(s, R(Math.floor(i / 16) * 342 + 118, (i % 16) * 37 + 6, Math.max(4, (fn(s, f) / top) * len), 25, { row: 1 }))); tray(flat.filter((s) => !m.has(s)), m); return m; };
 const curve = (c, a, n, x, y) => { c.beginPath(); for (let i = 0; i <= Math.floor(n); i++) c.lineTo(x(i), y(a[i])); if (n > Math.floor(n)) c.lineTo(x(n), y(at0(a, n))); };
@@ -135,8 +138,8 @@ V.push(
 { n: "新高", say(f) { this.lay(f); const d = this.d, n = d.reduce((a, q) => a + q.list.length, 0); return [n ? `${n} 只创百日新高，${d[0].n}最多，占 ${d[0].list.length} 只` : "还没有创百日新高的", "按题材分开，看新高是集中在一处还是到处开花"]; },
   lay(f) { const h = flat.filter((s) => s.hi && chg(s, f) > 1.2); this.d = T.map((t, i) => ({ n: t[0], list: h.filter((s) => s.t === i) })).filter((d) => d.list.length).sort((a, b) => b.list.length - a.list.length).slice(0, 12); return cells(this.d, 4, 142, 176); },
   draw(c) { cellHeads(c, this.d || []); const p = clamp(O[IV("新高")].x, 0, 1); head(c, "近 60 天，每天多少家创新高", 0, 14); HIGHDAY.forEach((v, i) => { const h = v * 0.95 * clamp(p * 3 - i / 30, 0, 1); c.fillStyle = rgb(i === 59 ? P.lim : mixc(P.panel, P.lim, 0.5)); rr(c, i * 17, 156 - h, 13, h, 2); c.fill(); }); } },
-{ n: "席位", cont: true, say: () => { const v = SEAT.map((q, i) => [q.n, flat.reduce((a, s) => a + (s.seat === i ? s.fl : 0), 0)]).sort((a, b) => b[1] - a[1]); return [`昨天买得最多的是${v[0][0]}，净买 ${v[0][1].toFixed(1)} 亿`, "一格一个席位；每只只归到出手最重的那个"]; },
-  lay(f) { SEAT.forEach((q, i) => { q.list = flat.filter((s) => s.seat === i).sort((a, b) => b.fl - a.fl); const v = q.list.reduce((a, s) => a + s.fl, 0); q.note = (v >= 0 ? "净买 " : "净卖 ") + Math.abs(v).toFixed(1) + " 亿"; }); return cells(SEAT, 4, 300); }, draw(c) { cellHeads(c, SEAT); } },
+{ n: "席位", cont: true, say: () => { const v = SEAT.map((q, i) => [q.n, flat.reduce((a, s) => a + (s.seat === i ? s.db : 0), 0)]).sort((a, b) => b[1] - a[1]); return [`昨天买得最多的是${v[0][0]}，净买 ${v[0][1].toFixed(1)} 亿`, "一格一个席位；每只只归到出手最重的那个"]; },
+  lay(f) { SEAT.forEach((q, i) => { q.list = flat.filter((s) => s.seat === i).sort((a, b) => b.db - a.db); const v = q.list.reduce((a, s) => a + s.db, 0); q.note = (v >= 0 ? "净买 " : "净卖 ") + Math.abs(v).toFixed(1) + " 亿"; }); return cells(SEAT, 4, 300); }, draw(c) { cellHeads(c, SEAT); } },
 { n: "营业部", lay: onlyTray, say: () => { const b = [...DESK].sort((x, y) => y.win - x.win)[0]; return [`跟着${b.n}买，赢的次数最多：${b.win.toFixed(0)}%`, "长条是跟买的胜率，过了中线才算赚多亏少"]; },
   draw(c) { const p = clamp(O[IV("营业部")].x, 0, 1); [["上榜次数", 210], ["买卖总额", 330], ["跟买胜率", 400], ["平均赚", 1010]].forEach(([n, x]) => head(c, n, x, 16, n === "跟买胜率" ? "left" : "right")); DESK.forEach((d, i) => { const y = 34 + i * 41; list(c, d.n, 0, y + 20, P.ink, 13, 600); list(c, d.times + " 次", 210, y + 20, P.ink2, 13, 400, "right"); list(c, d.sum.toFixed(1) + " 亿", 330, y + 20, P.ink2, 13, 400, "right"); c.fillStyle = rgb(d.win >= 50 ? P.up : P.dn); const w = d.win * 4.6 * clamp(p * 2 - i / 16, 0, 1); rr(c, 400, y + 4, w, 22, P.tr); c.fill(); list(c, d.win.toFixed(0) + "%", 408 + w, y + 20, P.ink, 13, 600); list(c, signed(d.ret, 1), 1010, y + 20, d.ret >= 0 ? P.up : P.dn, 13, 600, "right"); hline(c, y + 36, 0, WS, 0.12); }); vline(c, 630, 26, 606, 0.7); } },
 { n: "全球", lay: onlyTray, say: (f) => { const a = WORLD.flatMap((g) => g.a), k = a.filter((q) => at0(q.t, f) > 0).length; return [`外面${k > a.length * 0.6 ? "偏强" : k < a.length * 0.4 ? "偏弱" : "涨跌各半"}，${a.length} 个品种里 ${k} 个在涨`, "指数、期货、商品、外汇、港美股、ETF、可转债、打新"]; },

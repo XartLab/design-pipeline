@@ -9,7 +9,9 @@ flat.forEach((s) => {
   s.why = (s.k * 5 + s.t * 2) % 6;
   s.pe = 9 + rnd() * 80; s.holders = 2 + rnd() * 12; s.grow = -18 + rnd() * 70;
   s.book = Array.from({ length: 5 }, () => [200 + pick(4200), 200 + pick(4200)]);
-  s.desk = [["机构专用", 0.5 + rnd() * 2], ["游资乙", 0.2 + rnd() * 1.4], ["散户大本营", -0.2 - rnd()]];
+  const a = 0.2 + rnd() * 0.8, b = 0.1 + rnd() * 0.5, g = s.db < 0 ? -1 : 1, more = SEAT.filter((_, i) => i !== s.seat); rnd();
+  // 三家加起来正好是昨天的净买额
+  s.desk = s.seat === undefined ? [] : [[SEAT[s.seat].n, s.db + g * (a + b)], [more[s.k % 7].n, -g * a], [more[(s.k + 3) % 7].n, -g * b]];
 });
 function drawMore(c, s, x, y, f) {
   const v = chg(s, f), up = isUp(s, f), rx = x + 484, rw = 390, days = [...s.days, [s.days[39][1] * (1 + s.au / 100), s.days[39][1] * (1 + v / 100), 0, 0]];
@@ -24,7 +26,7 @@ function drawMore(c, s, x, y, f) {
   const col = (i) => x + 22 + i * 220, net = sum(s.desk, (d) => d[1]);
   list(c, v >= 0 ? `因为${WHY[s.why]}` : "今天没有利好", col(0), y + 462, P.ink, 13, 600); [`${T[s.t][0]}里今天有 ${thUp(s.t, f)} 只涨停`, `竞价${s.au >= 0 ? "高开" : "低开"} ${Math.abs(s.au).toFixed(1)}%`, `资金${flow(s, f) >= 0 ? "流进" : "流出"} ${Math.abs(flow(s, f)).toFixed(1)} 亿`].forEach((t, i) => list(c, t, col(0), y + 490 + i * 26, P.ink2, 12));
   list(c, s.pe > 60 ? "不便宜" : s.pe < 20 ? "算便宜" : "价格适中", col(1), y + 462, P.ink, 13, 600); [["市盈率", s.pe.toFixed(0) + " 倍"], ["市值", s.cap.toFixed(0) + " 亿"], ["利润比去年", signed(s.grow, 0)], ["股东户数", s.holders.toFixed(1) + " 万"]].forEach(([a, b], i) => { list(c, a, col(1), y + 490 + i * 26, P.ink2, 12); list(c, b, col(1) + 176, y + 490 + i * 26, P.ink, 12, 600, "right"); });
-  list(c, `昨天大席位净${net >= 0 ? "买" : "卖"} ${Math.abs(net).toFixed(1)} 亿`, col(2), y + 462, P.ink, 13, 600); s.desk.forEach(([a, b], i) => { list(c, a, col(2), y + 490 + i * 26, P.ink2, 12); list(c, yi(b), col(2) + 176, y + 490 + i * 26, b >= 0 ? P.up : P.dn, 12, 600, "right"); });
+  list(c, s.desk.length ? `昨天大席位净${net >= 0 ? "买" : "卖"} ${Math.abs(net).toFixed(1)} 亿` : "昨天没上龙虎榜", col(2), y + 462, P.ink, 13, 600); s.desk.forEach(([a, b], i) => { list(c, a, col(2), y + 490 + i * 26, P.ink2, 12); list(c, yi(b), col(2) + 176, y + 490 + i * 26, b >= 0 ? P.up : P.dn, 12, 600, "right"); });
   const mine = NEWS.flatMap((g) => g.a.filter((q) => q.m <= f && q.s.includes(T[s.t][0])).map((q) => [g.n, q])).slice(0, 2);
   list(c, mine.length ? "刚出的消息" : "开盘后还没有消息", col(3), y + 462, P.ink, 13, 600); mine.forEach(([g, q], i) => { head(c, at(q.m) + " " + g, col(3), y + 488 + i * 44); list(c, q.s, col(3), y + 506 + i * 44, P.ink, 12); });
 }

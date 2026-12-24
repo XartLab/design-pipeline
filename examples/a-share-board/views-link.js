@@ -17,17 +17,20 @@ const follow = (a, t, l, x) => { let n = 0, k = 0; for (let d = FROM; d + l < DA
 const linkTable = (x) => { const key = LNK.a + "|" + x.toFixed(2); if (!LNK.memo.has(key)) LNK.memo.set(key, T.map((_, t) => (t === LNK.a ? null : [0, 1, 2, 3].map((l) => { const [n, r] = follow(LNK.a, t, l, x), b = usually[t]; return { t, l, n, r, up: r === null ? 0 : r - b, z: n < 10 ? 0 : (r - b) / Math.sqrt((b * (1 - b)) / n) }; })))); return LNK.memo.get(key); };
 const linkX = () => LINKNOBS.板块联动.at;
 const linkBest = () => { const a = linkTable(linkX()).flat().filter(Boolean); if (LNK.b !== null && LNK.b !== LNK.a) return a.find((q) => q.t === LNK.b && q.l === LNK.l); return a.reduce((p, q) => (q.z > p.z ? q : p)); };
-const SURE = 2.6; // 一共看 60 个格子，门槛定高一点，不然总有几个是碰巧
+const SURE = 3.3; // 一共看 60 个格子，全是碰巧时也只有大约 3% 的机会冒出一个
 const linkOrder = () => { const m = linkTable(linkX()); return T.map((_, t) => t).sort((p, q) => (q === LNK.a) - (p === LNK.a) || Math.max(...(m[q] || []).map((z) => z.z), -9) - Math.max(...(m[p] || []).map((z) => z.z), -9)); };
 const later = (l) => (l ? `隔 ${l} 天` : "当天");
 const BX = (m) => 92 + (m / 22) * 500, LX4 = (l) => 676 + l * 98;
 const HOTM = THM.map((_, t) => MIN.map((m) => m > 0 && over(t, Math.max(0, m - 3), m) > 0.12));
 flat.forEach((s) => { s.cross = MIN.find((m) => chg(s, m) > 3) ?? null; });
 
+// 用词偏好还是偏坏
+const PLUS = ["翻倍", "大单", "大额", "支持", "获批", "中标", "扩产", "回购", "增加", "分红", "利好", "新产品", "大订单", "涨价", "业绩", "看好", "主线", "先行", "来得早", "提前", "新机型"], MINUS = ["减持", "下调", "回落", "库存上升", "比去年少"];
+const lean = (s) => { const a = PLUS.find((w) => s.includes(w)), b = MINUS.find((w) => s.includes(w)); return b ? [-1, b] : a ? [1, a] : [0, ""]; };
+
 // ---- 事件：消息出来以后，题材真的动了吗 ----
-// 写了时间的几条，出来以后动不动全看行情；没写的放在题材真动起来之前，这样有灵的也有不灵的
-const EVT = [["机器人", "大会现场放出新机型", 1], ["液冷", "招标量比上月翻倍", 1], ["低空经济", "两部门发文支持", 1, 9], ["创新药", "出海签下大单", 1], ["半导体", "设备国产订单增加", 1], ["固态电池", "装车时间提前", 1, 5], ["黄金", "夜盘冲高回落", 0], ["消费电子", "新品预售比去年少", 0, 7]]
-  .map(([n, s, good, when]) => { const t = tidx(n); let m = when ?? 1; if (when === undefined) for (let q = 1; q <= 13; q++) if (good ? over(t, q, q + 6) > over(t, m, m + 6) : over(t, q, q + 6) < over(t, m, m + 6)) m = q; return { t, s, m, good }; }).sort((a, b) => a.m - b.m);
+// 时间和资讯里的是同一个，先定好再看反应，不挑动得最猛的那一刻
+const EVT = Object.entries(WHEN).map(([full, m]) => { const t = T.findIndex((q) => full.includes(q[0])); return { t, m, s: full.replace(T[t][0], ""), good: lean(full)[0] >= 0 }; }).sort((a, b) => a.m - b.m);
 const evtMove = (e, k, f) => (e.m + k <= f ? over(e.t, e.m, e.m + k) : null), EK = (k) => 330 + (k + 4) * 20;
 const evtWent = (e, v) => (e.good ? v > 0.2 : v < -0.2);
 
@@ -41,8 +44,6 @@ const DOCS = [...NEWS.flatMap((g) => g.a.map((q) => ({ k: g.n, s: q.s, m: q.m })
 const WORDS = [["液冷", 98], ["机器人", 91], ["业绩好", 64], ["低空经济", 58], ["减持", 47], ["创新药", 44], ["大订单", 38], ["固态电池", 33], ["黄金", 27], ["涨价", 21]].map(([w, v], i) => ({ w, t: mk(v * (0.3 + ((i * 7) % 10) / 11), v, N, 0.8, 5), y: new Sp(30 + i * 56, { r: 0.36 }) }));
 const FIND = { q: "", at: null };
 const found = (f) => { const q = FIND.q.trim(); return DOCS.filter((d) => d.m <= f && (!q || d.s.includes(q) || d.k.includes(q))).sort((a, b) => b.m - a.m); };
-const PLUS = ["翻倍", "大单", "大额", "支持", "获批", "中标", "扩产", "回购", "增加", "分红", "利好", "新产品", "大订单", "涨价", "业绩", "看好", "主线", "先行", "来得早"], MINUS = ["减持", "下调", "回落", "库存上升"];
-const lean = (s) => { const a = PLUS.find((w) => s.includes(w)), b = MINUS.find((w) => s.includes(w)); return b ? [-1, b] : a ? [1, a] : [0, ""]; };
 // 解读按规则写：用词偏好还是偏坏，出来以后题材动没动，两样对不对得上
 function readDoc(d, f) {
   const [g, w] = lean(d.s), f0 = Math.floor(f + 1e-4), mv = d.t >= 0 && d.m < f0 ? over(d.t, d.m, f0) : null, n = d.t >= 0 ? T[d.t][0] : null;
@@ -67,12 +68,12 @@ const PEX = (d) => 220 + ((d - 20) / (DAYS - 21)) * 780;
 
 const LINKNOBS = {
   板块联动: { ask: "它大涨以后，谁会跟着强", label: "那天比大盘多涨", min: 0.2, max: 2.5, step: 0.1, v0: 1, fmt: (x) => x.toFixed(1) + "%", pre: [["0.5%", 0.5], ["1%", 1], ["2%", 2]], few: 10, vs: "和平时比", key: () => { const q = linkBest(); return [LNK.a, q.t, q.l].join(); }, note: "曲线是门槛放在每个位置时，跟着强的比例；横虚线是它平时的比例。不到 10 天的画成点线",
-    rate: (x) => { const q = linkBest(); return follow(LNK.a, q.t, q.l, x); }, all: () => usually[linkBest().t], at3: (x) => { const q = linkBest(), [n, r] = follow(LNK.a, q.t, q.l, x); return [["这样的日子", n + " 天"], [later(q.l) + T[q.t][0] + "更强", r === null ? "—" : pct(r)], null]; } },
+    rate: (x) => { const q = linkBest(); return follow(LNK.a, q.t, q.l, x); }, all: () => usually[linkBest().t], at3: (x) => { const q = linkBest(), [n, r] = follow(LNK.a, q.t, q.l, x); return [["这样的日子", n + " 天"], [later(q.l) + T[q.t][0] + "更强", r === null ? "—" : pct(r)], Math.abs(q.z) < SURE ? ["和平时比", n < 10 ? "太少，别当真" : "可能是碰巧", ""] : null]; } },
   事件: { ask: "等几分钟，能看出真假", label: "消息出来后", min: 1, max: 12, step: 1, v0: 5, fmt: (x) => Math.round(x) + " 分钟", pre: [["2 分钟", 2], ["5 分钟", 5], ["10 分钟", 10]], few: 4, vs: "和随便一刻比", line: (k) => [EK(k), 22, 606], note: "曲线是等这么久时，题材按消息方向动了的比例；横虚线是随便挑一刻也会动的比例",
     rate: (x, f) => { const a = EVT.map((e) => [e, evtMove(e, Math.round(x), f)]).filter((q) => q[1] !== null); return [a.length, a.length ? a.filter(([e, v]) => evtWent(e, v)).length / a.length : null]; },
     all: (f, x) => { let n = 0, k = 0; const w = Math.round(x); for (const e of EVT) for (let m = 1; m + w <= f; m++) { n++; if (evtWent(e, over(e.t, m, m + w))) k++; } return n ? k / n : null; },
     at3: (x, f) => { const [n, r] = LINKNOBS.事件.rate(x, f); return [["看得到的", n + " 条"], ["真动了的", r === null ? "—" : pct(r)], null]; } },
-  席位题材: { ask: "大席位重仓的，今天真的更强吗", label: "昨天净买至少", min: 1, max: 3.6, step: 0.1, v0: 2, fmt: (x) => x.toFixed(1) + " 亿", pre: [["全看", 1], ["2 亿", 2], ["3 亿", 3]], vs: "和没上榜的比", note: "曲线是停在每个位置的结果，横虚线是没上榜的那些股票", all: (f) => { const a = flat.filter((s) => s.seat === undefined); return a.filter((s) => chg(s, f) > s.au).length / a.length; }, pool: () => flat.filter((s) => s.seat !== undefined && s.fl > 0), only: (s) => s.seat !== undefined && s.fl > 0, keep: (s, x) => s.fl >= x, hit: (s, f) => chg(s, f) > s.au, good: "今天比开盘高" },
+  席位题材: { ask: "大席位重仓的，今天真的更强吗", label: "昨天净买至少", min: 0, max: 3.6, step: 0.1, v0: 2, fmt: (x) => x.toFixed(1) + " 亿", pre: [["全看", 0], ["2 亿", 2], ["3 亿", 3]], vs: "和没上榜的比", note: "曲线是停在每个位置的结果，横虚线是没上榜的那些股票", all: (f) => { const a = flat.filter((s) => s.seat === undefined); return a.filter((s) => chg(s, f) > s.au).length / a.length; }, pool: () => flat.filter((s) => s.seat !== undefined && s.db > 0), only: (s) => s.seat !== undefined && s.db > 0, keep: (s, x) => s.db >= x, hit: (s, f) => chg(s, f) > s.au, good: "今天比开盘高" },
   期货热度: { ask: "热在成交，还是热在涨跌", label: "看重涨跌", min: 0, max: 100, step: 5, v0: 40, fmt: (x) => Math.round(x) + "%", pre: [["只看成交", 0], ["一半一半", 50], ["只看涨跌", 100]], few: 0, note: "曲线是第一名领先第二名多少，越高越没争议",
     rate: (x, f) => { const a = heatOf(x, f); return [12, clamp(a[0].h - a[1].h, 0, 1)]; }, all: () => null, at3: (x, f) => { const a = heatOf(x, f), b = heatOf(0, f), d = b.findIndex((q) => q.q === a[0].q); return [["第一名", a[0].q.n], ["领先第二名", pct(a[0].h - a[1].h)], ["只看成交时", d ? "排第 " + (d + 1) : "也是第一", ""]]; } },
   公司底细: { ask: "你愿意付几倍", label: "市盈率不超过", get min() { return company(comOf()).lo; }, get max() { return company(comOf()).hi; }, step: 1, v0: 30, fmt: (x) => Math.round(x) + " 倍", get pre() { const q = [...company(comOf()).pe.slice(20)].sort((a, b) => a - b); return [["偏低", Math.round(q[48])], ["中间", Math.round(q[120])], ["偏高", Math.round(q[192])]]; }, few: 10, vs: "和随便买比", line: (x) => [PEY(x), 220, 1000], axis: "y", key: () => comOf().k, note: "曲线是在这个价以下买、拿 20 天赚钱的比例；横虚线是随便哪天买的比例",
@@ -83,7 +84,7 @@ const LINKNOBS = {
 
 V.push(
 { n: "板块联动", cont: true,
-  say() { const q = linkBest(), a = T[LNK.a][0]; return [q.z >= SURE || LNK.b !== null ? `${a}大涨，${later(q.l)}${T[q.t][0]}更强的有 ${pct(q.r ?? 0)}，平时是 ${pct(usually[q.t])}` : `${a}大涨以后，没有哪个板块明显跟着`, "点左边换带头的，点右边的圆看那一对。左边是今天谁先动，右边是过去 9 个月"]; },
+  say() { const q = linkBest(), a = T[LNK.a][0]; return [q.z >= SURE || LNK.b !== null ? `${a}大涨，${later(q.l)}${T[q.t][0]}更强的有 ${pct(q.r ?? 0)}，平时是 ${pct(usually[q.t])}${Math.abs(q.z) < SURE ? "，可能是碰巧" : ""}` : `${a}大涨以后，没有哪个板块明显跟着`, "点左边换带头的，点右边的圆看那一对。左边是今天谁先动，右边是过去 9 个月"]; },
   lay(f) { const m = new Map(), o = linkOrder(); o.forEach((t, r) => { const y = 30 + r * 36; if (LNK.y[t].t !== y) LNK.y[t].to(y); const seen = {}; stocks[t].forEach((s) => { if (s.cross === null || s.cross > f) return; const k = (seen[s.cross] = (seen[s.cross] || 0) + 1) - 1; if (k < 3) m.set(s, R(BX(s.cross) - 5, y + 18 - k * 9, 9, 9, { c: 1 })); }); }); return rest(m); },
   draw(c, f) {
     const m = linkTable(linkX()), q0 = linkBest(), p = grow("板块联动"), n = Math.floor(f + 1e-4);
@@ -102,7 +103,7 @@ V.push(
   tap(x, y) { const t = T.findIndex((_, i) => y >= LNK.y[i].t - 3 && y < LNK.y[i].t + 33); if (t < 0) return true; if (x < 626) { LNK.a = t; LNK.b = null; } else if (t !== LNK.a) { const l = clamp(Math.round((x - 676) / 98), 0, 3); if (LNK.b === t && LNK.l === l) LNK.b = null; else { LNK.b = t; LNK.l = l; } } return true; } },
 
 { n: "事件", cont: true, own(s, f) { const e = this.of?.get(s); if (!e) return null; const v = chg(s, f) - chg(s, e.m); return [v, signed(v, 1)]; },
-  say(f) { const a = EVT.map((e) => [e, evtMove(e, LINKNOBS.事件.at, Math.floor(f + 1e-4))]).filter((q) => q[1] !== null).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1])); return [a.length ? `反应最大的是${T[a[0][0].t][0]}：${a[0][0].s}，${Math.round(LINKNOBS.事件.at)} 分钟比全场${a[0][1] >= 0 ? "多涨" : "少涨"} ${Math.abs(a[0][1]).toFixed(1)}%` : "消息刚出来，还看不出反应", "线从消息出来那一刻对齐。右边是跟得最紧的 4 只"]; },
+  say(f) { const a = EVT.map((e) => [e, evtMove(e, LINKNOBS.事件.at, Math.floor(f + 1e-4))]).filter((q) => q[1] !== null).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1])); return [a.length ? `反应最大的是${T[a[0][0].t][0]}：${a[0][0].s}，${Math.round(LINKNOBS.事件.at)} 分钟比全场${a[0][1] >= 0 ? "多涨" : "少涨"} ${Math.abs(a[0][1]).toFixed(1)}%` : f < EVT[0].m ? "还没有消息" : "消息刚出来，还看不出反应", "线从消息出来那一刻对齐。右边是跟得最紧的 4 只"]; },
   lay(f) { const m = new Map(); this.of = new Map(); EVT.forEach((e, i) => { if (f < e.m) return; [...stocks[e.t]].sort((a, b) => (e.good ? 1 : -1) * (chg(b, f) - chg(b, e.m) - chg(a, f) + chg(a, e.m))).slice(0, 4).forEach((s, k) => { this.of.set(s, e); m.set(s, R(764 + k * 63, i * 72 + 36, 60, 40)); }); }); return rest(m); },
   draw(c, f) {
     const p = grow("事件"); head(c, "消息出来", EK(0), 14, "center"); head(c, "12 分钟后", EK(12), 14, "center"); vline(c, EK(0), 22, 606, 0.5); head(c, "比全场", 744, 14, "right"); const k = LINKNOBS.事件.x.x;
@@ -113,11 +114,11 @@ V.push(
       c.restore(); if (i) hline(c, y - 36, 0, WS, 0.1); });
   } },
 
-{ n: "席位题材", cont: true, own: (s, f) => [chg(s, f), s.seat === undefined ? "" : s.fl.toFixed(1) + " 亿"],
-  rows() { const x = LINKNOBS.席位题材.at; return T.map((t, i) => ({ t: i, a: stocks[i].filter((s) => s.seat !== undefined && s.fl > 0).sort((p, q) => q.fl - p.fl) })).map((r) => ({ ...r, v: sum(r.a, (s) => (s.fl >= x ? s.fl : 0)) })).filter((r) => r.a.length).sort((p, q) => q.v - p.v).slice(0, 12); },
+{ n: "席位题材", cont: true, own: (s, f) => [chg(s, f), s.seat === undefined ? "" : s.db.toFixed(1) + " 亿"],
+  rows() { const x = LINKNOBS.席位题材.at; return T.map((t, i) => ({ t: i, a: stocks[i].filter((s) => s.seat !== undefined && s.db > 0).sort((p, q) => q.db - p.db) })).map((r) => ({ ...r, v: sum(r.a, (s) => (s.db >= x ? s.db : 0)) })).filter((r) => r.a.length).sort((p, q) => q.v - p.v).slice(0, 12); },
   gap: (r) => Math.min(72, 580 / r.length),
   say() { const r = this.rows(), all = sum(r, (q) => q.v); return [all ? `大席位的钱 ${pct(r[0].v / all)} 压在${T[r[0].t][0]}，净买 ${r[0].v.toFixed(1)} 亿` : "没有净买这么多的", "按题材汇总昨天的龙虎榜。一块是一只，越宽买得越多；颜色是今天涨跌"]; },
-  lay() { const m = new Map(), rows = this.rows(), top = Math.max(1, ...rows.map((r) => sum(r.a, (s) => s.fl))); const g = this.gap(rows); rows.forEach((r, i) => { let x = 180; r.a.forEach((s) => { const w = Math.max(6, (s.fl / top) * 740); m.set(s, R(x, i * g + 24, w, g - 8)); x += w; }); }); return rest(m); },
+  lay() { const m = new Map(), rows = this.rows(), top = Math.max(1, ...rows.map((r) => sum(r.a, (s) => s.db))); const g = this.gap(rows); rows.forEach((r, i) => { let x = 180; r.a.forEach((s) => { const w = Math.max(6, (s.db / top) * 740); m.set(s, R(x, i * g + 24, w, g - 8)); x += w; }); }); return rest(m); },
   draw(c) { head(c, "昨天净买", 164, 14, "right"); const p = grow("席位题材"), a = this.rows(), g = this.gap(a); a.forEach((r, i) => { const y = i * g + 25 + g / 2; list(c, T[r.t][0], 0, y, P.ink, 13, 600); list(c, (r.v * p).toFixed(1) + " 亿", 164, y, r.v ? P.up : P.ink3, 14, 600, "right"); }); } },
 
 { n: "期货热度", cont: true,

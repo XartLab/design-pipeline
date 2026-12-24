@@ -12,25 +12,25 @@ const KNOBS = {
   几点涨停: { ask: "早封的，是不是更牢", label: "几点前封板", min: 0, max: 22, step: 1, v0: 5, fmt: (x) => at(Math.round(x)), pre: [["开盘 3 分钟", 2], ["前 10 分钟", 10], ["到现在", 22]],
     pool: (f) => flat.filter((s) => s.e && s.e.m <= f), keep: (s, x) => !s.e || s.e.m <= x, hit: (s) => !s.e.x, good: "封住没炸", line: (x) => [98 + x * 39.5 + 37, 0, 592], side: -1, from: 98 },
   资金对涨幅: { ask: "只看大成交，涨的是真有人买吗", label: "成交至少", min: 0, max: 70, step: 1, v0: 20, fmt: (x) => Math.round(x) + " 亿", pre: [["全看", 0], ["20 亿", 20], ["50 亿", 50]],
-    pool: (f) => flat.filter((s) => chg(s, f) > 0), only: (s, f) => chg(s, f) > 0, keep: (s, x) => s.v >= x, hit: (s, f) => flow(s, f) > 0, good: "涨着，钱也在进" },
+    pool: (f) => flat.filter((s) => chg(s, f) > 0), only: (s, f) => chg(s, f) > 0, keep: (s, x, f) => turn(s, f) >= x, hit: (s, f) => flow(s, f) > 0, good: "涨着，钱也在进" },
   昨涨停: { ask: "昨天板越高，今天越难接吗", label: "昨天至少", min: 1, max: 4, step: 1, v0: 1, fmt: (x) => Math.round(x) + " 板", pre: [["全看", 1], ["2 板以上", 2], ["3 板以上", 3]],
     pool: () => flat.filter((s) => s.y), only: (s) => s.y > 0, keep: (s, x) => s.y >= x, hit: (s, f) => chg(s, f) > 0, good: "今天还在涨" },
   亏大钱: { ask: "亏钱的日子，会不会连着来", label: "超过这么多只算危险", min: 5, max: 30, step: 1, v0: 20, fmt: (x) => Math.round(x) + " 只", pre: [["10 只", 10], ["20 只", 20], ["25 只", 25]], vs: "和平时比", note: "曲线是今天危险、明天还危险的比例；横虚线是随便哪天危险的比例",
     rate: (x) => { let n = 0, k = 0; for (let i = 0; i < 239; i++) if (YEAR[i] > x) { n++; if (YEAR[i + 1] > x) k++; } return [n, n ? k / n : null]; }, all: (f, x) => YEAR.filter((v) => v > x).length / 240,
     at3: (x) => { const [n, r] = KNOBS.亏大钱.rate(x); return [["这样的日子", n + " 天"], ["第二天还是这样", r === null ? "—" : pct(r)], null]; }, line: (x) => [560 - x * 13, 0, WS], axis: "y" },
   人气: { ask: "越热闹，钱越真吗", label: "人气至少", min: 0, max: 100, step: 1, v0: 60, fmt: (x) => Math.round(x) + "", pre: [["全看", 0], ["60", 60], ["80", 80]],
-    pool: () => flat, keep: (s, x) => heat(s, tm.x) >= x, hit: (s, f) => flow(s, f) > 0, good: "钱在进" },
+    pool: () => flat, keep: (s, x, f) => heat(s, f) >= x, hit: (s, f) => flow(s, f) > 0, good: "钱在进" },
   ...LINKNOBS,
 };
 const KW = 364, KH = 230; mkc("kcv", KW, KH);
 let kv = null, kOff = false;
-const kPool = (k, x, f) => { const a = k.pool(f).filter((s) => k.keep(s, x)); return [a.length, a.length ? a.filter((s) => k.hit(s, f)).length / a.length : null]; };
+const kPool = (k, x, f) => { const a = k.pool(f).filter((s) => k.keep(s, x, f)); return [a.length, a.length ? a.filter((s) => k.hit(s, f)).length / a.length : null]; };
 const kStat = (k, x, f) => (k.rate ? k.rate(x, f) : kPool(k, x, f));
 const kAll = (k, f, x) => { if (k.all) return k.all(f, x); const a = k.pool(f); return a.length ? a.filter((s) => k.hit(s, f)).length / a.length : null; };
 for (const n in KNOBS) {
   const v = V.find((v) => v.n === n), k = (v.knob = KNOBS[n]), lay = v.lay, draw = v.draw; k.at = k.v0; k.x = new Sp(k.v0, { r: 0.22 }); k.y = new Sp(0.5, { r: 0.3 });
-  if (k.keep) v.lay = function (f) { const m = lay.call(this, f); if (!kOff) for (const [s, r] of m) if (!k.keep(s, k.at) || (k.only && !k.only(s, f))) r.a *= 0.13; return m; };
-  if (v.top) { const top = v.top; v.top = function (f) { const a = top.call(this, f); return kOff ? a : a.filter((s) => k.keep(s, k.at) && (!k.only || k.only(s, f))); }; }
+  if (k.keep) v.lay = function (f) { const m = lay.call(this, f); if (!kOff) for (const [s, r] of m) if (!k.keep(s, k.at, Math.floor(f + 1e-4)) || (k.only && !k.only(s, f))) r.a *= 0.13; return m; };
+  if (v.top) { const top = v.top; v.top = function (f) { const a = top.call(this, f); return kOff ? a : a.filter((s) => k.keep(s, k.at, Math.floor(f + 1e-4)) && (!k.only || k.only(s, f))); }; }
   if (k.line) v.draw = function (c, f) {
     draw.call(this, c, f); if (kOff) return; const [p, a, b] = k.line(k.x.x); c.save(); c.fillStyle = rgb(P.ink);
     if (k.axis === "y") { c.fillRect(a, p - 1, b - a, 2); c.beginPath(); c.arc(b - 6, p, 6, 0, 7); c.fill(); }
@@ -66,10 +66,10 @@ function buildKnob() {
   $("#krange").oninput = (e) => kv && kSet(kv, +e.target.value); $("#kpre").onclick = (e) => { const i = [...$("#kpre").children].indexOf(e.target); if (i >= 0 && kv) kSet(kv, kv.pre[i][1], true); };
   $("#koff").onclick = () => { kOff = true; body.classList.add("kshut"); place(); wake(); }; $("#kon").onclick = () => { kOff = false; body.classList.remove("kshut"); place(); wake(); };
   // 图上的那根线也能直接拖
-  const e = cv.stage.e, pos = (q) => { const [x, y] = loc("stage", q); return kv.axis === "y" ? [y, x] : [x, y]; }; let drag = false;
+  const e = cv.stage.e, pos = (q) => { const [x, y] = loc("stage", q); return kv.axis === "y" ? [y, x] : [x, y]; }; let drag = null;
   const near = (q) => { if (!kv?.line || homeOpen) return false; const [p, o] = pos(q), [l, a, b] = kv.line(kv.x.x); return Math.abs(p - l) < 9 && o >= a - 4 && o <= b + 4; };
   const inv = (p) => { const k = kv, a = k.line(k.min)[0], b = k.line(k.max)[0]; return Math.round((k.min + ((p - a) / (b - a)) * (k.max - k.min)) / k.step) * k.step; };
-  e.addEventListener("pointerdown", (q) => { if (!near(q)) return; drag = true; e.setPointerCapture(q.pointerId); q.stopImmediatePropagation(); }, true);
-  e.addEventListener("pointermove", (q) => { if (drag) { q.stopImmediatePropagation(); kSet(kv, inv(pos(q)[0])); } else if (near(q)) { q.stopImmediatePropagation(); e.style.cursor = kv.axis === "y" ? "ns-resize" : "ew-resize"; } }, true);
-  for (const t of ["pointerup", "pointercancel"]) e.addEventListener(t, (q) => { if (drag) { drag = false; q.stopImmediatePropagation(); } }, true);
+  e.addEventListener("pointerdown", (q) => { if (!near(q)) return; drag = kv; e.setPointerCapture(q.pointerId); q.stopImmediatePropagation(); }, true);
+  e.addEventListener("pointermove", (q) => { if (drag && drag !== kv) drag = null; if (drag) { q.stopImmediatePropagation(); kSet(kv, inv(pos(q)[0])); } else if (near(q)) { q.stopImmediatePropagation(); e.style.cursor = kv.axis === "y" ? "ns-resize" : "ew-resize"; } }, true);
+  for (const t of ["pointerup", "pointercancel"]) e.addEventListener(t, (q) => { if (drag) { drag = null; q.stopImmediatePropagation(); } }, true);
 }
