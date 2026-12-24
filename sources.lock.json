@@ -827,6 +827,21 @@
       "treeSha256": "c39154989f539bbc64c5df172e6316f7f23c02cc32053d1a04ade00474f0f5fc"
     },
     {
+      "id": "katana-ui",
+      "kind": "adapted-reference",
+      "repo": "https://github.com/XartLab/KatanaUI",
+      "revision": "0a7c496320d7f3825c9ec6474a6b4d33807aa7ec",
+      "reviewedAt": "2026-12-24",
+      "documents": [
+        "examples/a-share-board/README.md"
+      ],
+      "committedAt": "2026-12-20T21:20:52+08:00",
+      "held": {
+        "reason": "examples/a-share-board/desk.js and desk.css are built from this revision; sources:update never runs upstream code, so it cannot rebuild them.",
+        "issue": "https://github.com/2233admin/design-pipeline/issues/557"
+      }
+    },
+    {
       "id": "lieflat-charts-reference-skill",
       "kind": "adapted-reference",
       "repo": "https://github.com/larashero3-dotcom/lieflat-charts",

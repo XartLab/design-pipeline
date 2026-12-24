@@ -39,3 +39,22 @@ A formula SHALL NOT select a day whose result depends on history that is not ava
 #### Scenario: Negated window
 - **WHEN** `NOT EVERY(C>REF(C,1),2)` is evaluated on a day whose window reaches before the first bar and no known day in it fails
 - **THEN** that day is not selected
+
+### Requirement: One minute, one theme and one stock across a workspace
+
+Every tile of the during-session workspace SHALL show the minute chosen on the time bar and nothing
+later. Choosing a theme SHALL limit the stock lists of every tile to it, and choosing a stock SHALL
+show that stock in the detail column.
+
+#### Scenario: Going back to the morning
+- **WHEN** the time bar is moved to 09:58
+- **THEN** seals, breaks, moves, flows and turnover later than 09:58 are absent from every tile
+
+### Requirement: Leader and follower evidence is graded
+
+The leader/follower views SHALL grade a pair by its correlation over all days and lags compared, SHALL
+show the grade next to the follow rate, and SHALL NOT use an ungraded pair to name tomorrow's themes.
+
+#### Scenario: A pair without evidence
+- **WHEN** a pair's correlation does not pass the lower cut-off
+- **THEN** it is dimmed, described as possibly chance and absent from the list for tomorrow

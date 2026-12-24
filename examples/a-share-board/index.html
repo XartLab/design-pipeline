@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>A 股看盘</title>
-<link rel="stylesheet" href="board.css"><body>
+<link rel="stylesheet" href="board.css" id="css-board"><link rel="stylesheet" href="desk.css" id="css-desk"><body>
 <section id="s0"><span id="clock"></span><span id="ix"></span><button id="gohome" class="pill">‹ 全部问题</button><button id="back" class="pill">回到现在</button><div class="r"><span>数据是编的</span><div class="sg" id="look" role="radiogroup" aria-label="风格"></div><button id="play" class="pill">重放开盘</button><button id="calm" class="pill">关掉动效</button></div></section>
 <section id="s1"><div class="sg" id="view" role="radiogroup" aria-label="换个看法"></div><div id="subs"></div><div id="pools" class="side" data-v="股票池"></div>
 <div id="fx" class="side" data-v="公式选股|策略回测"><div id="fxlist"></div><textarea id="fxtext" rows="4" spellcheck="false" aria-label="选股公式，一行一个条件" aria-describedby="fxmsg"></textarea><p id="fxmsg" role="status"></p></div>
@@ -23,4 +23,5 @@
 <script src="knobs.js"></script>
 <script src="home.js"></script>
 <script src="app.js"></script>
+<script src="desk.js"></script>
 </body></html>
