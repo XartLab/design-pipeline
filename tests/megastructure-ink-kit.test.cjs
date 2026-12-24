@@ -107,7 +107,8 @@ test("the structure plates draw deterministically and fill their slots (no figur
   const puppeteer = require(require.resolve("puppeteer-core", { paths: [REPO] }));
   const resolved = require("../skill/scripts/browser-locate.cjs").resolveBrowser();
   const executablePath = typeof resolved === "string" ? resolved : resolved.executablePath || resolved.path;
-  const args = typeof process.getuid === "function" && process.getuid() === 0 ? ["--no-sandbox"] : [];
+  // A GPU canvas anti-aliases differently on every load; the software canvas shows whether the drawing itself repeats.
+  const args = ["--disable-accelerated-2d-canvas"].concat(typeof process.getuid === "function" && process.getuid() === 0 ? ["--no-sandbox"] : []);
   const browser = await puppeteer.launch({ executablePath, headless: true, args, timeout: 120000 });
   try {
     const page = await browser.newPage();

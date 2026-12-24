@@ -183,7 +183,8 @@ test("an unsized image that arrives late pushes the button: found at both viewpo
   const findings = row.findings.filter((finding) => finding.code === "audit.layout-shift");
   assert.ok(findings.length >= 2, "at least one per viewport");
   assert.ok(findings.some((finding) => /button/.test(finding.selector) && /it is a control/.test(finding.actual)), "the pushed button is named");
-  assert.ok(findings.some((finding) => /unsized-media|late-insert|pushed/.test(finding.actual)), "each carries a likely cause");
+  const button = findings.filter((finding) => /button/.test(finding.selector));
+  assert.ok(button.length >= 2 && button.every((finding) => /likely cause: pushed/.test(finding.actual)), `the button was pushed, even when its own text also changed width with the web font: ${button.map((finding) => finding.actual).join(" | ")}`);
   assert.ok(findings.every((finding) => !/Office|Team|Save/.test(`${finding.selector} ${finding.actual}`)), "selectors never carry page text");
 });
 

@@ -55,7 +55,7 @@ test("the two motion-recipe specimens report no target-size finding for their re
 test("a prose link that is the only content of its paragraph is exempt from target size", { skip: tools.skip }, async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "issue-190-prose-link-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><body style="margin:0;padding:32px">
+  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 Arial,'Liberation Sans',sans-serif"><body style="margin:0;padding:32px">
 <p><a id="recipe" href="#recipe">Recipe, tuning and source evidence</a></p>
 <p><a id="after-break" href="#next">Next</a><br>then more</p>
 <p>Some text <a id="in-sentence" href="#terms">terms</a> here.</p>

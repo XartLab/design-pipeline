@@ -32,6 +32,11 @@ export function layerOf(variant) {
 export function packagedFiles(repo = REPO) {
 	const listed = spawnSync("git", ["ls-files", "-z", "--", "skill"], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 });
 	if (listed.status !== 0) throw new Error(`git ls-files 失败：${listed.stderr}`);
+	// 还没 git add 的新文件不会进打包内容，后面只会报出看不懂的错；在这里点名
+	const untracked = spawnSync("git", ["ls-files", "-z", "--others", "--exclude-standard", "--", "skill"], { cwd: repo, encoding: "utf8", maxBuffer: 64 << 20 });
+	if (untracked.status !== 0) throw new Error(`git ls-files 失败：${untracked.stderr}`);
+	const missing = untracked.stdout.split("\0").filter(Boolean);
+	if (missing.length) throw new Error(`skill/ 下有 ${missing.length} 个文件还没被 git 跟踪，打包内容里不会有它们：${missing.slice(0, 5).join("、")}${missing.length > 5 ? " 等" : ""}。先 git add（要排除就写进 .gitignore）再跑`);
 	const { WHOLE_BUNDLES } = require(join(repo, "skill/scripts/vendor-cache.cjs"));
 	const onDemand = WHOLE_BUNDLES.map((bundle) => `vendor/${bundle}/upstream/`);
 	return listed.stdout

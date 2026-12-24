@@ -164,6 +164,16 @@ test("markdown pruning deletes the smallest unit that points at removed content"
   ].join("\n"));
 });
 
+test("a new skill file git does not track yet is named instead of silently left out of the variants", async (t) => {
+  const { packagedFiles } = await load("variants.mjs");
+  const repo = tmp(t, "ablation-untracked-");
+  fs.mkdirSync(path.join(repo, "skill/references"), { recursive: true });
+  fs.writeFileSync(path.join(repo, "skill/references/new-guide.md"), "# New\n");
+  fs.writeFileSync(path.join(repo, "outside.md"), "not part of the package\n");
+  assert.equal(spawnSync("git", ["init", "-q"], { cwd: repo }).status, 0);
+  assert.throws(() => packagedFiles(repo), (error) => /1 个文件还没被 git 跟踪.*skill\/references\/new-guide\.md.*git add/.test(error.message) && !/outside/.test(error.message));
+});
+
 test("each variant differs from full only in its declared files and reported lines, each change points at removed content, and the CLI still works", async (t) => {
   const { LAYERS, VARIANTS, buildVariants, mentionFinder, packagedFiles } = await load("variants.mjs");
   const out = tmp(t, "ablation-variants-");

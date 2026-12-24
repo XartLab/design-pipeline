@@ -101,6 +101,10 @@ function loadInputs(root, spec, specFile) {
   return { assets, fonts, files };
 }
 
+// A GPU canvas anti-aliases the same drawing differently from one draw to the next, so the
+// reproducibility check below would reject a correct drawing. The software canvas repeats exactly.
+const RENDER_ARGS = Object.freeze(["--disable-accelerated-2d-canvas"]);
+
 async function render(root, options) {
   root = path.resolve(root);
   const specFile = resolveInside(root, options.spec, "spec", { mustExist: true });
@@ -118,7 +122,7 @@ async function render(root, options) {
   const runtime = fs.readFileSync(RUNTIME);
   const puppeteer = resolvePuppeteer(root, options.puppeteerModule);
   const executablePath = resolveBrowser(options.chrome);
-  const browser = await puppeteer.launch({ executablePath, headless: true });
+  const browser = await puppeteer.launch({ executablePath, headless: true, args: [...RENDER_ARGS] });
   let encoder, encoded, encoderError = "", closed = false;
   try {
     const page = await browser.newPage(), errors = [], warnings = [];
@@ -208,4 +212,4 @@ async function render(root, options) {
   }
 }
 
-module.exports = { validateSpec, loadInputs, render };
+module.exports = { validateSpec, loadInputs, render, RENDER_ARGS };

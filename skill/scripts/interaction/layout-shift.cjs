@@ -104,6 +104,9 @@ function observeLayoutShifts() {
     const dh = Math.abs(after.height - before.height);
     if (dw < 1 && dh < 1) return "pushed";
     if (MEDIA.has(el.tagName.toUpperCase()) && !(el.getAttribute("width") && el.getAttribute("height")) && getComputedStyle(el).aspectRatio === "auto") return "unsized-media";
+    // An element that travelled further than it grew was pushed by something else, even if its own
+    // text also changed width when the web font arrived.
+    if (Math.max(Math.abs(after.x - before.x), Math.abs(after.y - before.y)) > dw + dh) return "pushed";
     if ((el.textContent || "").trim().length > 0) return "text-resize";
     return "resized";
   };
