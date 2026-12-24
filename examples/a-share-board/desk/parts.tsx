@@ -23,8 +23,8 @@ export const Num = ({ v, children }: { v: number; children?: ReactNode }) => <sp
 
 /** 图跟着格子的大小走。 */
 export function useSize() {
-  const ref = useRef<HTMLDivElement>(null), [s, set] = useState({ w: 0, h: 0 })
-  useEffect(() => { const o = new ResizeObserver(([e]) => set({ w: Math.floor(e!.contentRect.width), h: Math.floor(e!.contentRect.height) })); o.observe(ref.current!); return () => o.disconnect() }, [])
+  const [el, ref] = useState<HTMLDivElement | null>(null), [s, set] = useState({ w: 0, h: 0 }) // 空的时候盒子不在，回来了再接着量
+  useEffect(() => { if (!el) return; const o = new ResizeObserver(([e]) => set({ w: Math.floor(e!.contentRect.width), h: Math.floor(e!.contentRect.height) })); o.observe(el); return () => o.disconnect() }, [el])
   return [ref, s] as const
 }
 export const Fit = ({ children }: { children: (h: number) => ReactNode }) => { const [ref, { h }] = useSize(); return <div ref={ref} className="fit">{h > 0 && children(h)}</div> }

@@ -162,7 +162,7 @@ export function LiveDesk({ k, big, onBig }: { k: number; big: string | null; onB
         { id: 'l', name: '连板梯队', answer: cand ? `昨天 ${cand} 只，接上 ${done} 只` : '昨天没有涨停', body: (x) => (x ? <Ladder k={k} /> : <Tower k={k} />) },
         { id: 'r', name: '涨停原因', answer: `${u.length} 只`, body: (x) => <Reasons k={k} big={x} /> }]} />
       <Tile {...p} area="when" icon={Timer} tabs={[
-        { id: 's', name: '封得牢吗', answer: bad ? `${bad} 只不稳` : '都封得住', body: () => <Hold k={k} thr={thr} setThr={setThr} /> },
+        { id: 's', name: '封得牢吗', answer: bad ? `${bad} 只不稳` : all.some((s) => D.isUp(s, k)) ? '都封得住' : '没有封单', body: () => <Hold k={k} thr={thr} setThr={setThr} /> },
         { id: 'w', name: '几点涨停', answer: `现在 ${u.length} 只在板上`, body: (x) => <When k={k} big={x} /> },
         { id: 'f', name: '涨停明细', answer: '点表头排序', body: () => <Table cols={FULL} rows={rowsOf([...u, ...b], k)} label="涨停明细" sort={{ id: 'seal', desc: true } as never} /> }]} />
       <Tile {...p} area="move" icon={Activity} tabs={[
