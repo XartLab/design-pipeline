@@ -29,14 +29,20 @@ function browserTools() {
 }
 const tools = browserTools();
 
-test("every tab of the three desks shows whole text, whole columns and filled tiles", { skip: tools.skip, timeout: 600000 }, async () => {
-  const file = path.join(board, "interaction.json");
-  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-  const recorded = await captureInteraction(file, { doc: validateProbeFile(doc), chrome: tools.chrome, puppeteerModule: tools.puppeteerModule });
-  const row = evaluateProbeFile(doc, recorded, { project: board }).probes[0];
-  assert.deepEqual(row.findings.filter((finding) => finding.pass === "views").map((finding) => `${finding.message} | ${finding.actual} | ${finding.selector}`), []);
-  for (const { viewport, views } of row.coverage) {
-    assert.equal(views.status, "passed", `${viewport.width}x${viewport.height}`);
-    assert.ok(views.opened.length >= 30, `only ${views.opened.length} tabs opened at ${viewport.width}x${viewport.height}`);
-  }
-});
+const file = path.join(board, "interaction.json");
+const declared = JSON.parse(fs.readFileSync(file, "utf8"));
+const audit = declared.probes.find((probe) => probe.kind === "audit");
+
+// One browser per window size: each takes about a minute, and a failure names its size.
+for (const viewport of audit.viewports) {
+  const size = `${viewport.width}x${viewport.height}`;
+  test(`every tab of the three desks shows whole text, whole columns and filled tiles at ${size}`, { skip: tools.skip, timeout: 600000 }, async () => {
+    const doc = { ...declared, probes: [{ ...audit, viewports: [viewport] }] };
+    const recorded = await captureInteraction(file, { doc: validateProbeFile(doc), chrome: tools.chrome, puppeteerModule: tools.puppeteerModule });
+    const row = evaluateProbeFile(doc, recorded, { project: board }).probes[0];
+    assert.deepEqual(row.findings.filter((finding) => finding.pass === "views").map((finding) => `${finding.message} | ${finding.actual} | ${finding.selector}`), []);
+    const [{ views }] = row.coverage;
+    assert.equal(views.status, "passed");
+    assert.ok(views.opened.length >= 30, `only ${views.opened.length} tabs opened`);
+  });
+}
