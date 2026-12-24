@@ -1,5 +1,5 @@
 // 三张工作台共用的部件：格子、表格、右边的股票详情、题材条。图表和表都是 KatanaUI 的件。
-import { Fragment, createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   BatteryCharging, Bot, Building2, Car, ChartCandlestick, Coins, Cpu, Drone, Droplets, Flame, Landmark, Maximize2, Minimize2, Pill, Shield, Smartphone, Wine, Zap, type LucideIcon,
 } from 'lucide-react'
@@ -28,6 +28,45 @@ export function useSize() {
   return [ref, s] as const
 }
 export const Fit = ({ children }: { children: (h: number) => ReactNode }) => { const [ref, { h }] = useSize(); return <div ref={ref} className="fit">{h > 0 && children(h)}</div> }
+
+// ---- 动画 ----
+const still = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches
+/** 一组数慢慢走到新的值：拖的时候图是滑过去的，不是跳过去的。 */
+export function useGlide(to: Record<string, number>) {
+  const cur = useRef(to), goal = useRef(to), [, tick] = useState(0), sig = JSON.stringify(to)
+  goal.current = to
+  useEffect(() => {
+    if (still()) { cur.current = goal.current; tick((n) => n + 1); return }
+    let id = 0, t0 = 0
+    const go = (t: number) => {
+      const f = 1 - Math.exp(-(t0 ? Math.min(0.05, (t - t0) / 1000) : 0.016) * 13), next: Record<string, number> = {}; let far = 0; t0 = t
+      for (const [key, g] of Object.entries(goal.current)) { const c = cur.current[key] ?? g; next[key] = c + (g - c) * f; far = Math.max(far, Math.abs(g - next[key]!)) }
+      cur.current = far > 0.3 ? next : goal.current; tick((n) => n + 1); if (far > 0.3) id = requestAnimationFrame(go)
+    }
+    id = requestAnimationFrame(go); return () => cancelAnimationFrame(id)
+  }, [sig])
+  return (key: string) => cur.current[key] ?? to[key]!
+}
+/** 整数一格一格地变过去。 */
+export const Roll = ({ v }: { v: number }) => <>{Math.round(useGlide({ v })('v'))}</>
+/** 换了位置的格子飞过去，新来的弹出来。里面要动的元素写 data-fly。 */
+export function useFly(sig: string) {
+  const ref = useRef<HTMLDivElement>(null), was = useRef(new Map<string, { x: number; y: number }>())
+  useLayoutEffect(() => {
+    const box = ref.current; if (!box) return
+    const z = box.getBoundingClientRect().width / box.offsetWidth || 1, o = box.getBoundingClientRect(), now = new Map<string, { x: number; y: number }>(), quiet = still() || !was.current.size
+    for (const e of box.querySelectorAll<HTMLElement>('[data-fly]')) {
+      const id = e.dataset.fly!, p = was.current.get(id), r = e.getBoundingClientRect(), seen = { x: (r.left - o.left) / z, y: (r.top - o.top) / z }
+      e.getAnimations().forEach((a) => { if (a.id === 'fly') a.cancel() }); const q = e.getBoundingClientRect(), to = { x: (q.left - o.left) / z, y: (q.top - o.top) / z }; now.set(id, to)
+      if (quiet) continue
+      const from = p && Math.hypot(seen.x - to.x, seen.y - to.y) > 1 ? seen : p
+      if (!p) e.animate([{ transform: 'scale(0.5)', opacity: 0, filter: 'brightness(2.4)' }, { transform: 'scale(1.06)', opacity: 1, filter: 'brightness(1.6)', offset: 0.55 }, { transform: 'none', filter: 'none' }], { duration: 460, easing: 'ease-out', id: 'pop' })
+      else if (from && Math.hypot(from.x - to.x, from.y - to.y) > 1) e.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', id: 'fly' })
+    }
+    was.current = now
+  }, [sig])
+  return ref
+}
 
 /** 只看一个题材时，股票、只数和标题都从这里筛。 */
 export const useOnly = () => { const { theme } = useDesk(); return useMemo(() => (a: readonly Stock[]) => (theme === null ? [...a] : a.filter((s) => s.t === theme)), [theme]) }
@@ -66,9 +105,13 @@ export function Candles({ data }: { data: D.Candle[] }) {
 /** 近 24 天收盘连成的小线。 */
 const Trend = ({ s, w = 64, h = 18 }: { s: Stock; w?: number; h?: number }) => { const a = s.candles.slice(-24).map((c) => c.close), hi = Math.max(...a), lo = Math.min(...a); return <svg className="dayline" width={w} height={h} data-tone={tone(a.at(-1)! - a[0]!)} aria-hidden><path d={a.map((v, i) => `${i ? 'L' : 'M'}${((i / 23) * w).toFixed(1)} ${(h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join('')} /></svg> }
 
+/** 表自己滚、表头不动，滚动条的位置一直留着，算列宽时先扣掉它。 */
+let bar = -1
+const inner = (w: number) => { if (bar < 0) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:60px;height:20px;overflow-y:scroll;scrollbar-width:thin'; document.body.append(d); bar = d.offsetWidth - d.clientWidth || 0; d.remove() } return Math.max(0, w - bar) }
+
 /** 股票表：点表头排序，点一行右边就换成这一只；选了题材时别的题材变淡。 */
 export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = null }: { cols: readonly Col<R>[]; rows: readonly R[]; label: string; sort?: SortSpec | null }) {
-  const { stock, setStock, theme } = useDesk(), [ref, { w }] = useSize()
+  const { stock, setStock, theme } = useDesk(), [ref, size] = useSize(), w = inner(size.w)
   const [sort, setSort] = useState<SortSpec | null>(s0)
   const layout = useMemo(() => fitCols(cols, w || 9999, sort?.id).map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, ...(c.end === undefined ? {} : { align: c.end ? ('end' as const) : ('start' as const) }) })), [cols, w, sort?.id])
   const shown = useMemo(() => (theme === null ? rows : [...rows].filter((r) => r.s.t === theme)), [rows, theme])
@@ -81,7 +124,7 @@ export function Table<R extends { s: Stock }>({ cols, rows, label, sort: s0 = nu
 }
 /** 不是股票的表：last 里的列最后才放，放不下就整列不放。列宽要装得下最长的数字，格子里的字会被切。 */
 export function FitGrid<R extends object>({ cols, last, ...rest }: { cols: readonly { id: string; label: string; w: number; end?: boolean }[]; last: readonly string[] } & Omit<DataGridProps<R>, 'layout'>) {
-  const [ref, { w }] = useSize()
+  const [ref, size] = useSize(), w = inner(size.w)
   const layout = useMemo(() => { const late = (id: string) => last.indexOf(id) + 1, on = new Set(fitCols([...cols].sort((a, b) => late(a.id) - late(b.id)), w)); return cols.filter((c) => on.has(c)).map((c) => ({ id: c.id, label: c.label, width: c.w, visible: true, align: c.end ? ('end' as const) : ('start' as const) })) }, [cols, last, w])
   return <div ref={ref} className="tbl">{w > 0 && <DataGrid {...rest} layout={layout} density="compact" stretch ruled={false} collapseColumns={false} locale="zh-CN" />}</div>
 }
@@ -166,7 +209,7 @@ export function StockCloud({ items, sizeBy, colorBy, label }: { items: CloudItem
           {b.cells.map((c) => {
             const { s, val } = c.data, v = val[ci]!, cw = c.x1 - c.x0, ch = c.y1 - c.y0, num = pc(v, by.digits ?? 1), full = cw >= textW(s.name) + 4 && ch >= 14
             const tail = !flat && s.name.startsWith(name) ? s.name.slice(name.length) : '', say = full ? s.name : tail && cw >= textW(tail) + 2 && ch >= 13 ? tail : ''
-            return <button type="button" key={s.code} className="cc" data-tone={tone(v)} title={`${s.name} ${num}`} aria-label={`${s.name} ${num}`} aria-pressed={s === stock} onClick={() => setStock(s)} style={{ ...at(c), '--m': `${Math.round(Math.min(1, Math.abs(v) / (by.step ?? 9)) * 74 + 12)}%` } as CSSProperties}>{say && <span>{say}</span>}{say && cw >= textW(num, 11) + 4 && ch >= 29 && <small>{num}</small>}</button>
+            return <button type="button" key={s.code} className="cc" data-tone={tone(v)} title={`${s.name} ${num}`} aria-label={`${s.name} ${num}`} aria-pressed={s === stock} onClick={() => setStock(s)} style={{ ...at(c), '--m': `${Math.round(Math.min(1, Math.abs(v) / (by.step ?? 9)) * 58 + 12)}%` } as CSSProperties}>{say && <span>{say}</span>}{say && cw >= textW(num, 11) + 4 && ch >= 29 && <small>{num}</small>}</button>
           })}
         </Fragment>
       })}</div>

@@ -133,6 +133,21 @@ const make = (s: Raw, i: number): Stock => {
   }
 }
 export const STOCKS: Stock[] = flat.map(make)
+
+// ---- 竞价挂在涨停上的：9:20 以前能撤，撤了的价格就掉回去 ----
+export type Hang = { s: Stock; from: number; gone: number | null; amt: number } // 第几分钟挂上、第几分钟撤（null 是一直在）、挂了多少亿
+export const HANG: Hang[] = (() => {
+  const q = lcg(9150), lim = (s: Stock) => Math.round(s.prevClose * 110) / 100, real = STOCKS.filter((s) => s.open > 9)
+  const fake = STOCKS.filter((s) => s.open <= 9).map((s) => ({ s, w: q() * 3 + Math.max(0, s.open) * 0.5 })).sort((a, b) => b.w - a.w).slice(0, 30).map((x) => x.s)
+  const out: Hang[] = [...real.map((s, i) => ({ s, from: i === 2 ? 7 : 0, gone: null, amt: s.bid })), ...fake.map((s, i) => ({ s, from: 0, gone: i < 5 ? 1 : i < 9 ? 2 : i < 17 ? 3 : i < 23 ? 4 : 5, amt: s.auAmt * (0.8 + q() * 5) }))]
+  for (const { s, from, gone } of out) s.auPts.forEach((p, j) => {
+    const end = s.prevClose * (1 + s.open / 100), up = gone === null ? j >= from : j < gone
+    if (up) p.price = gone === null && j === 10 ? Math.round(end * 100) / 100 : lim(s)
+    else if (gone !== null) p.price = Math.round((end + (lim(s) - end) * 0.45 * 0.5 ** (j - gone)) * 100) / 100
+    else p.price = Math.min(p.price, Math.round(s.prevClose * 108.5) / 100)
+  })
+  return out
+})()
 if (usedEv.length !== 50) throw Error('事件只数变了')
 export const BY = new Map(STOCKS.flatMap((s) => [[s.code, s], [s.name, s]] as [string, Stock][]))
 export const inTheme = THEMES.map((t) => STOCKS.filter((s) => s.t === t.i))
@@ -149,20 +164,25 @@ export const isUp = (s: Stock, k: number) => { const q = status(s, k); return q 
 export const first = (s: Stock) => s.seals[0]?.at
 export const last = (s: Stock, k: number) => s.seals.filter((q) => q.at <= k).at(-1)?.at
 export const opens = (s: Stock, k: number) => s.seals.filter((q) => q.to <= k).length
+/** 封单会变薄：有的越封越薄，要开板的在开板前十几分钟薄得最快。 */
+const thin = (s: Stock, k: number) => {
+  const q = s.seals.filter((x) => x.at <= k).at(-1)!, f = (s.raw.w * 97.3) % 1, fade = f > 0.74 ? 0.42 + (f - 0.74) * 1.5 : f * 0.2, run = (k - q.at) / Math.max(30, 240 - q.at)
+  const near = q.to < LEN ? clamp(1 - (q.to - k) / 14, 0, 1) : 0; return (1 - fade * run ** 1.4) * (1 - near * 0.82)
+}
 /** 封单（元）：封得早、板高、没开过的大。 */
-export const sealAmt = (s: Stock, k: number) => (isUp(s, k) ? (0.35 + s.boards * 0.38 + (240 - last(s, k)!) / 260) * Math.sqrt(s.day) * 0.42 / (1 + opens(s, k)) * (1 + 0.18 * Math.sin(k / 17 + s.raw.w * 9)) * 1e8 : 0)
+export const sealAmt = (s: Stock, k: number) => (isUp(s, k) ? thin(s, k) * (0.35 + s.boards * 0.38 + (240 - last(s, k)!) / 260) * Math.sqrt(s.day) * 0.42 / (1 + opens(s, k)) * (1 + 0.08 * Math.sin(k / 17 + s.raw.w * 9)) * 1e8 : 0)
 // 成交：9:52 以前取看板的分钟数，之后接着编；今天和昨天的节奏不一样，所以预测会变
 const TOT = 18650, late = (k: number, mid: number, am: number, pm: number) => (k <= 120 ? mid * ((k - OPEN) / 98) ** am : mid + (1 - mid) * ((k - 120) / 120) ** pm)
 export const YTOTAL = 16800e8
 export const total = (k: number) => (k <= OPEN ? S[2]!.t[k]! : S[2]!.t[OPEN]! + (TOT - S[2]!.t[OPEN]!) * late(k, 0.52, 0.93, 1.12)) * 1e8
 export const totalY = (k: number) => (k <= OPEN ? S[2]!.u[k]! : S[2]!.u[OPEN]! + (YTOTAL / 1e8 - S[2]!.u[OPEN]!) * late(k, 0.55, 0.86, 1.03)) * 1e8
 export const forecast = (k: number) => (total(k) / totalY(k)) * YTOTAL
-const share = (k: number) => total(k) / 1e8 / TOT, after = (k: number) => (share(k) - share(OPEN)) / (1 - share(OPEN))
-export const amount = (s: Stock, k: number) => (k <= OPEN ? (s.raw.v * share(k)) / share(OPEN) : s.raw.v + (s.day - s.raw.v) * after(k)) * 1e8
+const share = (k: number) => total(k) / 1e8 / TOT, afterOpen = (k: number) => (share(k) - share(OPEN)) / (1 - share(OPEN))
+export const amount = (s: Stock, k: number) => (k <= OPEN ? (s.raw.v * share(k)) / share(OPEN) : s.raw.v + (s.day - s.raw.v) * afterOpen(k)) * 1e8
 export const turnoverRate = (s: Stock, k: number) => (2 + s.raw.w * 6) * share(k)
 export const speed = (s: Stock, k: number) => at(s, k) - at(s, Math.max(0, k - 5))
 export const heat = (s: Stock, k: number) => clamp(s.hot + at(s, k) * 1.6 + (isUp(s, k) ? 16 : 0) + 7 * Math.sin(k / 23 + s.raw.w * 5), 1, 160)
-export const flowOf = (s: Stock, k: number) => (k <= OPEN ? flow(s.raw, k) : s.raw.fl * (1 + (s.grow - 1) * after(k)) * (1 + 0.22 * Math.sin(OPEN * 0.45 + s.raw.j + (k - OPEN) / 19))) * 1e8
+export const flowOf = (s: Stock, k: number) => (k <= OPEN ? flow(s.raw, k) : s.raw.fl * (1 + (s.grow - 1) * afterOpen(k)) * (1 + 0.22 * Math.sin(OPEN * 0.45 + s.raw.j + (k - OPEN) / 19))) * 1e8
 /** 看得出的板数：封住了才算今天的，没封住是 0；盘前只知道昨天的。 */
 export const boardsAt = (s: Stock, k: number, pre = false) => (pre ? s.y : isUp(s, k) ? s.boards : 0)
 
@@ -257,6 +277,8 @@ export const pair = (a: number, b: number, lag: number, x: number): Pair => {
   let n = 0, hit = 0; for (let d = FROM; d + lag < DAYN; d++) if (EX[a]![d]! >= x) { n++; if (EX[b]![d + lag]! > 0) hit++ }
   const u = usual[b]!, rate = n ? hit / n : 0; return { a, b, lag, n, hit, rate, usual: u, t: link(a, b, lag), z: n < 10 ? 0 : (rate - u) / Math.sqrt((u * (1 - u)) / n) }
 }
+/** 带头的 a 大涨以后，隔 lag 天 b 比大盘多涨多少，一次一个数。 */
+export const after = (a: number, b: number, lag: number, x: number) => { const o: number[] = []; for (let d = FROM; d + lag < DAYN; d++) if (EX[a]![d]! >= x) o.push(EX[b]![d + lag]!); return o }
 /** 一共看 16×15×4 格。全是碰巧时，几乎不会有一格超过 4；2.9 以上的只算像。 */
 export const SURE = 4, MAYBE = 2.9
 export const eventsOf = (a: number, x: number) => { const o: number[] = []; for (let d = FROM; d + 5 < DAYN; d++) if (EX[a]![d]! >= x) o.push(d); return o }
