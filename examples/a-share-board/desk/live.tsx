@@ -3,11 +3,11 @@ import { useMemo, useState } from 'react'
 import { Activity, ArrowLeftRight, ChartColumn, Flame, Layers, Timer, TrendingDown, TriangleAlert, Trophy } from 'lucide-react'
 import { DataGrid, ReasonGroupList, type GridColumn } from '../src/blocks/index.ts'
 import { FlowRace, IntradaySeries, LimitUpSealChart, LimitUpTimeline, LimitUpWaterfall, MarketPulse, MoveFeed, SentimentGauge, ThemeCards, TurnoverForecast, type MoveItem } from '../src/cn/index.ts'
-import { HorizonChart, LimitLadder, MarketHeatmap } from '../src/quant/index.ts'
+import { HorizonChart, LimitLadder } from '../src/quant/index.ts'
 import * as D from './data.ts'
 import type { Stock } from './data.ts'
-import { HEAT_LABELS, LADDER_LABELS, REASON_LABELS, VIEW_LABELS } from './labels.ts'
-import { DayLine, Fit, NameCell, None, Num, Table, ThemeIcon, Tile, pc, useDesk, useOnly, yi, type Col } from './parts.tsx'
+import { LADDER_LABELS, REASON_LABELS, VIEW_LABELS } from './labels.ts'
+import { StockCloud, DayLine, Fit, NameCell, None, Num, Table, ThemeIcon, Tile, pc, useDesk, useOnly, yi, type Col } from './parts.tsx'
 
 const clk = (k: number | undefined) => (k === undefined ? undefined : D.clock(k))
 const every = (k: number, step: number) => { const a: number[] = []; for (let i = 0; i <= k; i += step) a.push(i); if (a.at(-1) !== k) a.push(k); return a }
@@ -44,7 +44,7 @@ const rkCols: GridColumn<Rk>[] = [
   { id: 'name', type: 'custom', value: (r) => D.THEMES[r.t]!.name, text: (r) => D.THEMES[r.t]!.name, render: (r) => <span className="nm"><i><ThemeIcon t={r.t} size={13} /></i>{D.THEMES[r.t]!.name}</span> },
   { id: 'ser', type: 'spark', value: (r) => r.ser }, { id: 'chg', type: 'change', value: (r) => r.chg, format: { digits: 1 }, heat: { domain: [-8, 8] } }, { id: 'ups', type: 'number', value: (r) => r.ups, format: { digits: 0 } }, { id: 'flow', type: 'bar', value: (r) => r.flow / 1e8, format: { digits: 0 } },
 ]
-const rkLay = ([['rank', '名次', 44], ['name', '题材', 80], ['ser', '两小时', 48], ['chg', '涨跌', 50], ['ups', '涨停', 34], ['flow', '主力', 72]] as const).map(([id, label, width]) => ({ id, label, width, visible: true, align: (['chg', 'ups'].includes(id) ? 'end' : 'start') as 'start' | 'end' }))
+const rkLay = ([['rank', '名次', 40], ['name', '题材', 76], ['ser', '走势', 40], ['chg', '涨跌', 50], ['ups', '涨停', 32], ['flow', '主力亿', 68]] as const).map(([id, label, width]) => ({ id, label, width, visible: true, align: (['chg', 'ups'].includes(id) ? 'end' : 'start') as 'start' | 'end' }))
 function Rank({ k }: { k: number }) {
   const { theme, setTheme } = useDesk()
   const rows = useMemo(() => { const st = (t: number, i: number) => D.thPath[t]![i]! * 8 + D.thUps(t, i).length * 4 + D.thFlow[t]![i]! / 1e9 + 20, ord = (i: number) => D.THEMES.map((t) => t.i).sort((a, b) => st(b, i) - st(a, i)), now = ord(k), was = ord(Math.max(0, k - 20)); return now.map((t, i): Rk => ({ t, rank: i + 1, mv: was.indexOf(t) - i, st: st(t, k), ser: Array.from({ length: 25 }, (_, j) => D.thPath[t]![Math.max(0, k - (24 - j) * 5)]!), ups: D.thUps(t, k).length, chg: D.thPath[t]![k]!, flow: D.thFlow[t]![k]! })) }, [k])
@@ -58,20 +58,20 @@ function Themes({ k }: { k: number }) {
   return <ThemeCards themes={list.map(({ t, u }) => { const n = D.THEMES[t]!.name, q = D.NEWS[n]!; return { key: String(t), name: n, limitUpCount: u.length, firstBoardCount: u.filter((s) => s.boards === 1).length, brokenCount: D.inTheme[t]!.filter((s) => D.status(s, k) === 'broken').length, highestBoard: u[0]!.boards, amount: D.sum(u, (s) => D.amount(s, k)), catalyst: { text: q.text, source: q.source, time: q.time }, members: u.map((s) => ({ code: s.code, name: s.name, time: clk(D.first(s)), lastSeal: clk(D.last(s, k)), openCount: D.opens(s, k), sealAmount: D.sealAmt(s, k), streak: s.boards, reason: s.reason, spark: every(k, 6).map((i) => s.path[i]!) })) } })} selectedKey={theme === null ? null : String(theme)} onSelect={(key) => setTheme(theme === Number(key) ? null : Number(key))} onSelectMember={(m) => setStock(D.BY.get(m.code)!)} />
 }
 function Cloud({ k }: { k: number }) {
-  const { stock, setStock, theme } = useDesk()
-  const items = useMemo(() => D.STOCKS.filter((s) => theme === null || s.t === theme).map((s) => ({ symbol: s.name, name: s.name, group: s.theme, price: s.prevClose * (1 + s.path[k]! / 100), size: { amt: D.amount(s, k) + 1, flow: Math.abs(D.flowOf(s, k)) + 1 }, value: { day: s.path[k]!, sp: D.speed(s, k) } })), [k, theme])
-  return <MarketHeatmap items={items} sizeBy={[{ key: 'amt', label: '成交', format: (v) => yi(v) }, { key: 'flow', label: '主力净额', format: (v) => yi(v) }]} colorBy={[{ key: 'day', label: '涨跌', unit: '%', step: 3, digits: 1 }, { key: 'sp', label: '5 分钟', unit: '%', step: 0.5, digits: 1 }]} labels={HEAT_LABELS} toolbar="segments" selected={stock.name} onSelect={(c) => setStock(D.BY.get(c)!)} />
+  const { theme } = useDesk()
+  const items = useMemo(() => D.STOCKS.filter((s) => theme === null || s.t === theme).map((s) => ({ s, size: [D.amount(s, k) + 1, Math.abs(D.flowOf(s, k)) + 1], val: [s.path[k]!, D.speed(s, k)] })), [k, theme])
+  return <StockCloud label="大盘云图" items={items} sizeBy={['成交', '主力净额']} colorBy={[{ name: '涨跌' }, { name: '5 分钟', step: 1.5 }]} />
 }
 type R = { s: Stock; k: number }
 const rowsOf = (a: Stock[], k: number): R[] => a.map((s) => ({ s, k }))
-const cName: Col<R> = { id: 'name', label: '名称', w: 132, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={D.isUp(r.s, r.k)} /> }
-const cLine: Col<R> = { id: 'line', label: '今天', w: 80, type: 'custom', value: (r) => r.s.path[r.k], text: () => '', render: (r) => <DayLine s={r.s} k={r.k} /> }
+const cName: Col<R> = { id: 'name', label: '名称', w: 126, type: 'custom', value: (r) => r.s.name, text: (r) => r.s.name, sort: (r) => r.s.name, render: (r) => <NameCell s={r.s} badge={D.isUp(r.s, r.k)} /> }
+const cLine: Col<R> = { id: 'line', label: '今天', w: 72, type: 'custom', value: (r) => r.s.path[r.k], text: () => '', render: (r) => <DayLine s={r.s} k={r.k} w={64} /> }
 const cChg: Col<R> = { id: 'chg', label: '涨跌', w: 62, type: 'change', value: (r) => r.s.path[r.k], format: { digits: 1 }, heat: { domain: [-10, 10] } }
 const cSpeed: Col<R> = { id: 'sp', label: '5 分钟', w: 62, type: 'change', value: (r) => D.speed(r.s, r.k), format: { digits: 1 }, heat: { domain: [-2.5, 2.5] } }
 const cAmt: Col<R> = { id: 'amt', label: '成交', w: 64, type: 'cnAmount', value: (r) => D.amount(r.s, r.k) }
 const cFlow: Col<R> = { id: 'flow', label: '主力', w: 84, type: 'bar', value: (r) => D.flowOf(r.s, r.k) / 1e8, format: { digits: 1 } }
 const cHeat: Col<R> = { id: 'heat', label: '热度', w: 74, type: 'bar', value: (r) => D.heat(r.s, r.k), sort: (r) => D.heat(r.s, r.k), format: { barMax: 160, digits: 0 } }
-const cWhy: Col<R> = { id: 'why', label: '原因', w: 66, type: 'text', value: (r) => r.s.reason }
+const cWhy: Col<R> = { id: 'why', label: '原因', w: 78, type: 'text', value: (r) => r.s.reason }
 const cFirst: Col<R> = { id: 'first', label: '首封', w: 50, type: 'text', end: true, value: (r) => clk(D.first(r.s)), sort: (r) => D.first(r.s) }
 const cOpens: Col<R> = { id: 'opens', label: '开板', w: 44, type: 'number', value: (r) => D.opens(r.s, r.k) }
 const cFall: Col<R> = { id: 'fall', label: '比板价低', w: 78, type: 'change', value: (r) => r.s.path[r.k]! - 10, format: { digits: 1 }, heat: { domain: [-8, 8] } }
@@ -80,7 +80,7 @@ const cStreak: Col<R> = { id: 'y', label: '昨天', w: 62, type: 'streak', value
 const cSeal: Col<R> = { id: 'seal', label: '封单', w: 66, type: 'cnAmount', value: (r) => D.sealAmt(r.s, r.k) || null }
 const cRate: Col<R> = { id: 'rate', label: '换手', w: 52, type: 'number', value: (r) => D.turnoverRate(r.s, r.k), format: { digits: 1 } }
 const cHead: Col<R> = { ...cName, id: 'name' }
-export const HOT = [cHead, cHeat, cLine, cChg, cSpeed, cAmt, cFlow, cWhy], BROKE = [cHead, cLine, cFall, cFirst, cOpens, cFlow, cWhy], DOWN = [cHead, cLine, cChg, cFlow, cAmt], YES = [cHead, cStreak, cStatus, cLine, cChg, cAmt], FAST = [cHead, cSpeed, cLine, cChg, cFlow]
+export const HOT = [cHead, cHeat, cLine, cChg, cSpeed, cAmt, cFlow, cWhy], BROKE = [cHead, cFall, cLine, cFirst, cOpens, cFlow, cWhy], DOWN = [cHead, cChg, cLine, cAmt, cFlow], YES = [cHead, cStreak, cChg, cLine, cStatus, cAmt], FAST = [cHead, cSpeed, cLine, cChg, cFlow]
 export const FULL = [cHead, cStatus, cChg, cLine, cFirst, cOpens, cSeal, cAmt, cRate, cFlow, cHeat, cWhy]
 
 export const ladderOf = (k: number, theme: number | null) => {
@@ -161,11 +161,11 @@ export function LiveDesk({ k, big, onBig }: { k: number; big: string | null; onB
     <div className="desk live">
       <Tile {...p} area="race" icon={ArrowLeftRight} tabs={[
         { id: 'r', name: '钱往哪走', answer: <><ThemeIcon t={f[0]!.t} />{D.THEMES[f[0]!.t]!.name} {yi(f[0]!.v, true)}</>, body: (x) => <Fit>{(h) => <Race k={k} big={x} h={h} />}</Fit> },
-        { id: 'w', name: '轮到谁', answer: '颜色越深越比大盘强', body: (x) => <Waves k={k} big={x} /> },
+        { id: 'w', name: '轮到谁', answer: '越深越强', body: (x) => <Waves k={k} big={x} /> },
         { id: 'k', name: '板块榜', answer: '比 20 分钟前', body: () => <Rank k={k} /> }]} />
       <Tile {...p} area="theme" icon={Flame} tabs={[
         { id: 't', name: '题材涨停', answer: <><ThemeIcon t={tops[0]![0]} />{D.THEMES[tops[0]![0]]!.name} {tops[0]![1]} 只</>, body: () => <Themes k={k} /> },
-        { id: 'c', name: '大盘云图', answer: '块越大成交越多', body: () => <Cloud k={k} /> },
+        { id: 'c', name: '大盘云图', answer: '块越大钱越多', body: () => <Cloud k={k} /> },
         { id: 'h', name: '人气榜', answer: `${hot[0]!.name}最热`, body: () => <Table cols={HOT} rows={rowsOf(D.STOCKS, k)} label="人气榜" sort={{ id: 'heat', desc: true } as never} /> }]} />
       <Tile {...p} area="ladder" icon={Trophy} tabs={[
         { id: 'l', name: '连板梯队', answer: cand ? `昨天 ${cand} 只，接上 ${done} 只` : '昨天没有涨停', body: (x) => (x ? <Ladder k={k} /> : <Tower k={k} />) },
@@ -180,7 +180,7 @@ export function LiveDesk({ k, big, onBig }: { k: number; big: string | null; onB
         { id: 'd', name: '跌得快', body: () => <Table cols={FAST} rows={rowsOf(D.STOCKS, k)} label="跌速" sort={{ id: 'sp', desc: false } as never} /> }]} />
       <Tile {...p} area="pool" icon={TriangleAlert} tabs={[
         { id: 'b', name: '炸板', answer: `${b.length} 只，回封 ${u.filter((s) => D.opens(s, k)).length}`, body: () => <Table cols={BROKE} rows={rowsOf(b, k)} label="炸板" sort={{ id: 'fall', desc: false } as never} /> },
-        { id: 'd', name: '跌停', answer: theme === null ? `全市场 ${D.downN(k)} 只，下面按跌幅排` : `${down} 只跌停，下面按跌幅排`, body: () => <Table cols={DOWN} rows={rowsOf([...all].sort((x, y) => x.path[k]! - y.path[k]!).slice(0, 24), k)} label="跌得最多" sort={{ id: 'chg', desc: false } as never} /> },
+        { id: 'd', name: '跌停', answer: theme === null ? `全市场 ${D.downN(k)} 只` : `${down} 只跌停`, body: () => <Table cols={DOWN} rows={rowsOf([...all].sort((x, y) => x.path[k]! - y.path[k]!).slice(0, 24), k)} label="跌得最多" sort={{ id: 'chg', desc: false } as never} /> },
         { id: 'y', name: '昨天涨停的', answer: `${yest.filter((s) => s.path[k]! > 0).length}/${cand} 还红着`, body: () => <Table cols={YES} rows={rowsOf(yest, k)} label="昨天涨停今天" sort={{ id: 'y', desc: true } as never} /> }]} />
       <Tile {...p} area="vol" icon={ChartColumn} tabs={[
         { id: 'v', name: '量够不够', answer: `比昨天${more >= 0 ? '多' : '少'} ${Math.abs(more).toFixed(0)}%`, body: () => <Volume k={k} /> },

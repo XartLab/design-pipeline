@@ -1,10 +1,6 @@
 // KatanaUI 里图表和表的文字由调用方给，这里是看板用的一套。
-import type { MarketHeatmapLabels, LimitLadderLabels } from '../src/quant/index.ts'
+import type { LimitLadderLabels } from '../src/quant/index.ts'
 
-export const HEAT_LABELS: MarketHeatmapLabels = {
-  sizeBy: '大小', colorBy: '颜色', view: '视图', grouped: '按题材', flat: '不分', all: '全部', other: '其他', price: '价格', group: '题材', summary: { count: '只数', up: '上涨', down: '下跌' },
-  segment: (range) => `隐藏或显示 ${range} 的格子`, list: '云图', empty: '没有数据',
-}
 export const LADDER_LABELS: LimitLadderLabels = {
   board: '板', promoted: (done, total) => `晋级 ${done}/${total}`, count: (n) => `${n} 只`, status: { sealed: '封住', broken: '炸板', down: '跌停', none: '没涨停' },
   columns: { name: '名称', change: '涨跌', firstSeal: '首封', sealAmount: '封单', opens: '开板', industry: '题材' },
