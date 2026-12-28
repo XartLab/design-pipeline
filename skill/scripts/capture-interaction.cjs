@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -19,6 +19,11 @@ function parseArgs(argv) {
     const value = argv[index + 1];
     if (!value || value.startsWith("--")) fail(SCOPE, `${name} requires a value`);
     result[name] = value;
+  }
+  if (result["--isolate"] || result["--adapter"]) {
+    if (!result["--isolate"] || !result["--adapter"] || argv.length !== 4)
+      fail(SCOPE, "use --isolate <project> --adapter <trusted.cjs> alone");
+    return result;
   }
   if (result["--explore"]) {
     if (result["--probe"] || result["--frames-dir"] || result["--timeout-ms"]) fail(SCOPE, "exploration cannot be combined with capture options");
@@ -32,6 +37,12 @@ function parseArgs(argv) {
 (async () => {
   try {
     const options = parseArgs(process.argv.slice(2));
+    if (options["--isolate"]) {
+      const { isolate } = require("./interaction/isolate.cjs");
+      const isolation = await isolate(options["--isolate"], options["--adapter"]);
+      process.stdout.write(JSON.stringify(jsonResult(true, { status: "observed", isolation })) + "\n");
+      return;
+    }
     if (options["--explore"]) {
       const exploration = await exploreInteraction(options["--explore"], {
         chrome: options["--chrome"], puppeteerModule: options["--puppeteer-module"],

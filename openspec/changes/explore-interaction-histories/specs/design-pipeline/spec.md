@@ -37,3 +37,18 @@ Exploration SHALL report Web Storage operations and net changed paths without se
 #### Scenario: Invalid limits
 - **WHEN** the restart budget exceeds 30 or the observation window exceeds 2000 milliseconds
 - **THEN** the command rejects the request before opening a browser
+
+### Requirement: Disposable recovery observations
+The capture kernel SHALL require explicit trusted adapter selection for isolated service runs, separate private data from the checkout, clean up after success or failure and keep observations outside verification receipts.
+
+#### Scenario: Managed service
+- **WHEN** a managed backend is exercised
+- **THEN** the kernel waits for loopback readiness, observes the seeded state, reopens twice after forced exits and checks a fresh directory
+
+#### Scenario: Native project lifecycle
+- **WHEN** project tests already own their temporary stores and service restart
+- **THEN** the adapter can reuse those tests and missing observations fail the run
+
+#### Scenario: Incompatible modes
+- **WHEN** an isolation adapter is combined with browser capture or exploration
+- **THEN** the kernel rejects the arguments before module loading

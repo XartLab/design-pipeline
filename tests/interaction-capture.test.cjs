@@ -671,3 +671,40 @@ test("cold replay opens a collapsed preference without repeating its write", { s
   assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");
   assert.equal(report.paths[2].probe.probes[0].steps[1].assertions[0].selector, "#setting option:checked");
 });
+
+test("isolated recovery preserves writes across crashes and discards them on reset", async t => {
+  const { isolate } = require("../skill/scripts/interaction/isolate.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "isolation-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const adapter = path.join(root, "adapter.cjs");
+  fs.writeFileSync(path.join(root, "server.cjs"), `
+    const fs = require("node:fs");
+    const file = process.env.DATA_DIR + "/state";
+    if (process.env.DP_PHASE === "seed") fs.writeFileSync(file, "one");
+    const server = require("node:http").createServer((req, res) => {
+      res.end(JSON.stringify({ saved: fs.existsSync(file), home: process.env.HOME }));
+    });
+    server.listen(0, "127.0.0.1", () => console.log("DP_READY", server.address().port));
+  `);
+  fs.writeFileSync(adapter, `
+    exports.prepare = ({ root }) => ({ server: { command: process.execPath, args: [root + "/server.cjs"] } });
+    exports.check = ({ request }) => request("/");
+  `);
+  const rows = await isolate(root, adapter);
+  assert.deepEqual(rows.map(x => x.state.saved), [true, true, true, false]);
+  assert.equal(new Set(rows.map(x => x.pid)).size, 4);
+  assert.equal(fs.existsSync(rows[0].state.home), false);
+  const impl = require(adapter);
+  impl.check = ({ request }) => request("//example.invalid/");
+  await assert.rejects(isolate(root, adapter), /external URL/);
+  impl.check = () => ({ reachable: true });
+  await assert.rejects(isolate(root, adapter), /missing observations/);
+  impl.prepare = () => ({ server: { command: process.execPath, args: ["-e", "process.exit(1)"] } });
+  await assert.rejects(isolate(root, adapter), /exited before ready/);
+  impl.prepare = () => ({ native: () => [] });
+  await assert.rejects(isolate(root, adapter), /missing native observations/);
+  const result = require("node:child_process").spawnSync(process.execPath,
+    [path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs"), "--isolate", root, "--adapter", adapter, "--explore", root]);
+  assert.equal(result.status, 1);
+  assert.match(String(result.stderr), /alone/);
+});

@@ -21,3 +21,9 @@ The exploration helper installs a Web Storage observer before startup. It sample
 A bounded optional replay runs with a temporary Chromium profile per history. Close the writer process and launch a new one with the same profile. Read persisted state before scripts and after mount, compare changed control projections, then omit the surviving changed local keys together before a separate launch. Remove the temporary profile in finally. No live profile, user path or general process command is accepted.
 
 Reads via property syntax lack a method trace. Writes between samples may cancel out. The observer cannot establish server durability, transactional integrity or business intent. An observation window is configurable for debounced persistence. Compare against the existing product tests and independent cold runs before accepting a hypothesis.
+
+## Disposable service data
+
+Use a separate opt-in kernel mode with trusted adapters selected by the operator. Never load a program from a probe. Run project-owned suites in a temporary workspace when they already implement fault injection. Otherwise start a direct loopback child on an ephemeral port, wait for readiness, run assertions and force termination before reopening twice. A different empty directory controls for accidental reseeding. A separate database writer can be interrupted before commit. The adapter must inspect the reopened database independently.
+
+The adapter executes with host privileges. Environment minimization, private storage and loopback checks do not contain malicious projects. Use a disposable offline host for reviewed code only. Project packages and source snapshots stay outside the skill. Existing verification and visual review remain independent.

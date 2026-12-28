@@ -20,3 +20,7 @@ The packaged capture kernel, its resource list, interaction reference and captur
 ## Write discovery and restart follow-up
 
 A saved key can survive while the mounted control returns to a default. Trace Web Storage in the existing offline exploration pass, locate changed fields and compare a fresh process with and without the observed writes. Keep the output diagnostic and route DOM claims through the same v1 journey gate.
+
+## Isolated service recovery
+
+Reuse reviewed project test assemblies from the same kernel. Keep browser exploration offline. Distinguish partial service coverage, process recovery and missing reference capabilities.

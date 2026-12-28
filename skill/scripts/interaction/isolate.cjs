@@ -1,0 +1,92 @@
+"use strict";
+
+// Only reviewed local adapters. Process/data isolation is not a sandbox for untrusted code.
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const { spawn } = require("node:child_process");
+const { createInterface } = require("node:readline");
+
+async function withChild(spec, env, database, visit) {
+  const child = spawn(spec.command, spec.args, {
+    cwd: env.HOME, env: { ...spec.env, ...env }, shell: false, stdio: ["ignore", "pipe", "pipe"],
+  });
+  const closed = new Promise(resolve => child.once("close", resolve));
+  let timer, tail = "";
+  child.stderr.on("data", chunk => { tail = (tail + chunk).slice(-1500); });
+  const lines = createInterface({ input: child.stdout });
+  try {
+    const port = await new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(Error("readiness timeout")), 30000);
+      child.once("error", reject);
+      child.once("close", () => reject(Error("exited before ready: " + tail)));
+      lines.on("line", line => {
+        const match = /^DP_READY (\d{1,5})$/.exec(line);
+        if (match) resolve(Number(match[1]));
+      });
+    });
+    clearTimeout(timer);
+    if (port > 65535 || (port === 0) !== database) throw Error("invalid readiness port");
+    const result = await visit(child.pid, port);
+    if (child.exitCode !== null || child.signalCode !== null) throw Error("unexpected exit: " + tail);
+    return result;
+  } finally {
+    clearTimeout(timer);
+    lines.close();
+    child.kill("SIGKILL");
+    await closed;
+  }
+}
+
+async function isolate(project, adapter) {
+  const root = fs.realpathSync(project);
+  const { prepare, check } = require(fs.realpathSync(adapter));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-isolate-"));
+  const phases = [];
+  let phase = "prepare";
+  try {
+    const base = { HOME: work, TMPDIR: work, TEMP: work, TMP: work, PATH: process.env.PATH,
+      SystemRoot: process.env.SystemRoot };
+    const { server, database, native } = await prepare({ root, work });
+    // Prefer projects' own test lifecycles where they own the fault injection and assertions.
+    if (native) {
+      phase = "native";
+      const observations = await native({ env: base });
+      if (!Array.isArray(observations) || !observations.length) throw Error("missing native observations");
+      return observations;
+    }
+    for (phase of ["seed", "restart", "repeat", "reset"]) {
+      const data = path.join(work, phase === "reset" ? "empty" : "data");
+      if (phase === "seed" || phase === "reset") fs.mkdirSync(data);
+      const env = { ...base, DATA_DIR: data, DP_PHASE: phase };
+      await withChild(server, env, false, async (pid, port) => {
+        const origin = "http://127.0.0.1:" + port;
+        const requests = [];
+        async function request(route, expected = 200, method = "GET") {
+          const url = new URL(route, origin);
+          if (url.origin !== origin) throw Error("external URL");
+          const response = await fetch(url, { method, redirect: "error", signal: AbortSignal.timeout(5000) });
+          requests.push([method, route, response.status]);
+          if (response.status !== expected) throw Error(method + " " + route + " returned " + response.status);
+          return response.status === 304 || response.status === 204 ? null : response.json();
+        }
+        const row = { phase, pid, requests };
+        if (phase === "seed" && database) {
+          await withChild(database.hold, env, true, dbPid => { row.writerPid = dbPid; });
+          row.database = await database.reopen({ env });
+          if (!row.database) throw Error("missing database recovery evidence");
+        }
+        row.state = await check({ phase, data, request, previous: phases.at(-1)?.state });
+        if (!requests.length || !row.state || !Object.keys(row.state).length) throw Error("missing observations");
+        phases.push(row);
+      });
+    }
+    return phases;
+  } catch (error) {
+    throw Error(phase + ": " + error.message, { cause: error });
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+}
+
+module.exports = { isolate };

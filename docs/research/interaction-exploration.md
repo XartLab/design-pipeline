@@ -50,3 +50,32 @@ TSP 选活跃度后发出的离线请求包含 sort_by=activity。关闭原浏�
 KV 重启恢复概念、涨跌幅、领涨侧和创业板指，局部榜单排序从综合回到活跃。再切「轮到谁」、近 10 分、选择板块后重启，窗口和板块保留。切行业会清空 board，但联动 sector 仍是原板块。是否应清理联动由产品决定。KV 的局部排序与 TSP 的查询来源影响范围不同。
 
 上游 TSP 15 例、KV 26 例通过。KV 测试在临时运行环境中替换测试入口和基础控件。未提交第三方源码或应用夹具。需要 Agent 继续从调用方装配离线入口、解释数据边界、补全输入操作、对照请求与产品语义。浏览器进程重启不代表服务器或整机重启。
+
+## 可复跑的服务对照（#563）
+
+KatanaView 优先参考 [Talos RFQ](https://www.talos.com/our-solutions/rfq-platform)。页面标示 Coming Soon 并提到客户限制，只能用于提出需求。报价失效、重放和未知状态的断言来自项目工单。没有接入真实 LP，也没有 Talos 客户端操作轨迹。TSP 用来检验跨项目装配能力。
+
+### 复跑
+
+从 design-pipeline 仓库根目录执行。使用经过审查的干净检出、Linux、Node 24、npm 11。示例适配器随仓库提供，只有通用内核进入技能包。项目目录和适配器由操作者指定，网页不能指定要执行的模块。
+
+```sh
+node skill/scripts/capture-interaction.cjs --isolate "$KV" --adapter examples/interaction-isolation/katanaview.cjs
+node skill/scripts/capture-interaction.cjs --isolate "$TSP" --adapter examples/interaction-isolation/tsp.cjs
+```
+
+- KV d951f4d。递归读取 service 的 workspace 依赖，只复制包清单与 src。在私有目录内用 npm 缓存组装，禁安装脚本，映射 vite-plus/test 到 Vitest 5.1.2。冷缓存可在允许获取依赖的测试机上给第一条命令前置 DP_WARM_NPM_CACHE=1。随后去掉该变量离线复跑。按包清单解析，不能保证与完整 pnpm 锁一致。实际服务、数据、模拟场所、断点、时钟和清理由原测试管理。缺失文件、跳过、空结果、关键测试名变更都需复核。
+- TSP da4588d。先在独立检出的 backend 下用 uv run --frozen --with pytest python -V 准备 Python 3.12 环境和缓存。复跑不重新同步依赖。只挂测试 FastAPI、生产读取路由和测试数据的单条告警删除，不启动调度器。复用 test_alerts_query_bounds 的 _client 与 _seed，test_engine_job_store 的 plan 和真实 JobStore。四个进程依次写入、同目录重开两次、空目录反证。另杀持有未提交事务的 SQLite 写进程，新连接检查锁、行数与完整性。SQLite 嵌在进程中，本轮没有独立数据库守护进程。
+- 新项目先查现有测试入口和数据所有者。若测试自己负责强杀与重建，保留完整套件并核对关键断言。否则一次性提供 prepare 和 check，按同一生命周期复用。输出仅为 observed，退出成功只表示列出的检查通过。缺少对应端点须留为缺口。临时目录和最小环境变量不能替代操作系统沙箱。
+
+### 验收证据与差距
+
+| 对照项 | 已运行 | 仍未证明 |
+| --- | --- | --- |
+| Talos 多方询价与定盘 | KV order-trace 6、slippage 13、fill-audit 9。缺失基准、费用、跨币种差异有测试 | #2629 三方有效报价筛选、定盘前未知、公布后追加估值、撤价和过期 |
+| 成交与恢复 | KV store-rollback 2、trading-storage 8、trading-process 2。SIM1 强杀重开 trading.sqlite，锁、待核实和冷却恢复，重试同一 cid 零重发，第二进程不可写 | #2445 单腿拒绝与剩余量、#2627 报价到逐腿成交成本、#2043 结算回执。普通订单恢复不能替代 RFQ 回执 |
+| 历史告警 | TSP 3 条删最新一条，重复删 404，两次重启保留 r1、r2。KV monitor 23，原测试覆盖停机补发一次再零次 | KV 告警镜像与 TSP 按天、类型筛选和按时间戳删除有差距 |
+| 后台任务记录 | TSP running → failed，活动指针清空，同 ID 不重复。KV close-pipeline 16，原用例构造未完成记录后重开，标中断 | 盘后管道仅为相邻能力，测试内重建服务与独立进程强杀分开统计 |
+| 研究引擎作业 | TSP 提交三个计划含重复键，保留两条，校验截断、详情、越界、未提交删除回滚和空目录重置 | KV 未找到同义研究作业列表，不能用交易库代替 |
+
+三名探索 Agent 各只收到功能入口与隔离约束。适配器选择、语义映射和断言由主 Agent 核对后编写。后续同项目复用现成装配。换产品仍需审查依赖、测试边界、失败含义与参考产品可用性。没有新增视觉验收或交易授权。

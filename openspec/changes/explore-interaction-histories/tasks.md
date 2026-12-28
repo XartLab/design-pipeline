@@ -11,3 +11,8 @@
 - [x] 3.1 Trace Web Storage calls and field differences in the existing offline explorer.
 - [x] 3.2 Reopen isolated profiles in new processes and compare a key removal control.
 - [x] 3.3 Test storage drift, control drift, nested archives and equal-screen writes in interaction-capture.test.cjs.
+
+## 4. Backend recovery
+- [x] 4.1 Add mutually exclusive trusted isolation mode and package the helper.
+- [x] 4.2 Exercise process restart, rollback, reset and original simulator suites.
+- [x] 4.3 Cover failure paths and document cross-product gaps separately.
