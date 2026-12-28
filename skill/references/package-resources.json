@@ -174,6 +174,7 @@
     "scripts/interaction/stress.cjs",
     "scripts/interaction/explore.cjs",
     "scripts/interaction/isolate.cjs",
+    "scripts/interaction/semantic.cjs",
     "scripts/interaction/storage.cjs",
     "scripts/interaction/keyboard-walk.cjs",
     "scripts/interaction/a11y-tree.cjs",

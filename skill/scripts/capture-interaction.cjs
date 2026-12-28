@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -19,6 +19,11 @@ function parseArgs(argv) {
     const value = argv[index + 1];
     if (!value || value.startsWith("--")) fail(SCOPE, `${name} requires a value`);
     result[name] = value;
+  }
+  if (result["--map"]) {
+    if (!result["--isolate"] || argv.length !== (result["--adapter"] ? 6 : 4))
+      fail(SCOPE, "use --map <rules.json> --isolate <project> [--adapter <trusted.cjs>]");
+    return result;
   }
   if (result["--isolate"] || result["--adapter"]) {
     if (!result["--isolate"] || !result["--adapter"] || argv.length !== 4)
@@ -39,6 +44,16 @@ function parseArgs(argv) {
     const options = parseArgs(process.argv.slice(2));
     if (options["--isolate"]) {
       const { isolate } = require("./interaction/isolate.cjs");
+      if (options["--map"]) {
+        const { discover, compare } = require("./interaction/semantic.cjs");
+        const index = discover(options["--isolate"], options["--map"]);
+        const isolation = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true }) : [];
+        const mapping = compare(index, isolation);
+        process.stdout.write(JSON.stringify(jsonResult(true, {
+          status: isolation.length ? "observed" : "candidates", mapping, isolation,
+        })) + "\n");
+        return;
+      }
       const isolation = await isolate(options["--isolate"], options["--adapter"]);
       process.stdout.write(JSON.stringify(jsonResult(true, { status: "observed", isolation })) + "\n");
       return;

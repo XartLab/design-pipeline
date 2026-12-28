@@ -1,3 +1,4 @@
 - Explore a disposable local interaction fixture from its entry point and export candidate journeys, divergent histories and coverage limits for review.
 - Trace Web Storage writes during interaction exploration and compare control recovery across isolated browser restarts and key removal.
 - Reuse trusted project tests in disposable backend recovery runs and report observations separately from browser verification.
+- Map qualified product claims to candidate code and same-case observations from isolated tests, with identity checks and counterexamples.

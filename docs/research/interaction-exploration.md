@@ -79,3 +79,32 @@ node skill/scripts/capture-interaction.cjs --isolate "$TSP" --adapter examples/i
 | 研究引擎作业 | TSP 提交三个计划含重复键，保留两条，校验截断、详情、越界、未提交删除回滚和空目录重置 | KV 未找到同义研究作业列表，不能用交易库代替 |
 
 三名探索 Agent 各只收到功能入口与隔离约束。适配器选择、语义映射和断言由主 Agent 核对后编写。后续同项目复用现成装配。换产品仍需审查依赖、测试边界、失败含义与参考产品可用性。没有新增视觉验收或交易授权。
+
+## 只给官网入口的跨产品对照（2026-12-29）
+
+独立 Agent 只收到 [Talos 官网](https://www.talos.com/)、目标产品名和隔离约束。它沿 Solutions 找到 [RFQ Platform](https://www.talos.com/our-solutions/rfq-platform)，选取单次现货多方询价。在读取目标仓库和工单前保留了原始记录 [talos.freeze.json](../../examples/interaction-isolation/talos.freeze.json)。页面的 Coming Soon 标志与客户可用性限制保留在范围说明内，无法从公开材料判断具体账户的可用功能。没有操作 Talos 客户端。
+
+### 复跑与迁移
+
+沿用上节 KV 测试环境。从仓库根目录执行第一条只找候选，第二条自动装配并运行原生套件和一个对照实验。
+
+```sh
+EX=examples/interaction-isolation
+node skill/scripts/capture-interaction.cjs --map "$EX/talos.json" --isolate "$KV"
+node skill/scripts/capture-interaction.cjs --map "$EX/talos.json" --isolate "$KV" --adapter "$EX/katanaview-orders.cjs"
+```
+
+[通用规则](../../skill/references/interaction-state-contract.md#cross-product-semantic-mapping)和[匹配代码](../../skill/scripts/interaction/semantic.cjs)不含金融词表。换参考产品时由 Agent 重新研究官网、冻结证据，生成同义词、对象、条件和可观察结果。换目标时先审查自动检索的读写路径和现有测试，必要时扩展目标的观察代码。项目侧只需输出实际事件，不能把输入的期望写进结果。文档检索和语义判断由 Agent 完成。命令本身离线读取已冻结材料，不能凭网址推导业务事实。
+
+### 结果
+
+KV d951f4d，扫描 4982 个支持的源文件，跳过隐藏目录、依赖、生成物及符号链接。10 个文件含冲突上下文。src/execution/client.ts 的 quoteVersion 是 account.quote.watch 的刷新计数，关联面板订阅了该计数。首轮检索还混入光标 Spot、百分比价格轴等，复核后缩窄了检索词。没有发现可以证明 RFQ 的同义实现。
+
+| 证据性质 | 检查 | 本次结果 |
+|---|---|---|
+| 官网能力 | 同一请求向多个提供方询价、比较、执行、追溯报价与成交 | 4 条均未观察到，第一个缺失事件是现货多方请求。四条共享前置条件 |
+| 工程假设 | 只换提供方身份，订单追踪投影应变化 | 反例。对合成意图附加未声明的扩展字段，A/B 换为 X/Y，完整追踪值相同 |
+| 阳性对照 | 固定询价输入，仅改模拟成交价格 101 → 102 | 投影变化 |
+| 阳性对照 | 同一普通订单的成交和入账 | 1 笔成交、数量 1，入账可见 |
+
+沿用 79 项原生测试，在临时副本的 order-trace.test.ts 内再运行 1 项诊断，沿用原 order、intent、trade 工厂和 traceOrder。诊断通过只表示实验可执行。扩展字段不属于产品契约，不能据此断言系统丢弃了已支持的报价。公开资料未规定必须选择最优价，两个模拟提供方任一被选都可以作为样例。匹配器回归覆盖选 A、选 B、成交错绑、跨请求拼接、重复主体、旧快照、混用不同用例，以及另一领域的双人审批。还需核实客户可用性、真实协议、授权、定盘规则和 UI。原生重启测试覆盖普通订单，RFQ 重启仍缺起始状态。

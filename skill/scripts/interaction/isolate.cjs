@@ -38,7 +38,7 @@ async function withChild(spec, env, database, visit) {
   }
 }
 
-async function isolate(project, adapter) {
+async function isolate(project, adapter, { trace = false } = {}) {
   const root = fs.realpathSync(project);
   const { prepare, check } = require(fs.realpathSync(adapter));
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-isolate-"));
@@ -47,7 +47,7 @@ async function isolate(project, adapter) {
   try {
     const base = { HOME: work, TMPDIR: work, TEMP: work, TMP: work, PATH: process.env.PATH,
       SystemRoot: process.env.SystemRoot };
-    const { server, database, native } = await prepare({ root, work });
+    const { server, database, native } = await prepare({ root, work, trace });
     // Prefer projects' own test lifecycles where they own the fault injection and assertions.
     if (native) {
       phase = "native";

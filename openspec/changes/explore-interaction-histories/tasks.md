@@ -16,3 +16,8 @@
 - [x] 4.1 Add mutually exclusive trusted isolation mode and package the helper.
 - [x] 4.2 Exercise process restart, rollback, reset and original simulator suites.
 - [x] 4.3 Cover failure paths and document cross-product gaps separately.
+
+## 5. Semantic comparison
+- [x] 5.1 Route homepage-only research to frozen claims and bounded target discovery.
+- [x] 5.2 Bind isolated observations to an executed case and preserve identity through choices.
+- [x] 5.3 Exercise Talos against a disposable KatanaView copy and test counterexamples and a second domain.

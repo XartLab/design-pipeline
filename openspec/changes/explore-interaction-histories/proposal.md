@@ -24,3 +24,7 @@ A saved key can survive while the mounted control returns to a default. Trace We
 ## Isolated service recovery
 
 Reuse reviewed project test assemblies from the same kernel. Keep browser exploration offline. Distinguish partial service coverage, process recovery and missing reference capabilities.
+
+## Cross-product comparison
+
+Give an agent starting at a public homepage a repeatable route from qualified product claims to code candidates, isolated target observations and unresolved gaps. Reuse the capture command and project adapters. Keep undocumented assumptions and positive controls out of product coverage.

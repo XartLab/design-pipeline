@@ -52,3 +52,22 @@ The capture kernel SHALL require explicit trusted adapter selection for isolated
 #### Scenario: Incompatible modes
 - **WHEN** an isolation adapter is combined with browser capture or exploration
 - **THEN** the kernel rejects the arguments before module loading
+
+### Requirement: Qualified cross-product evidence
+The capture kernel SHALL distinguish reference claims, hypotheses and controls, preserve missing evidence and compare ordered observations within one isolated test. Candidate source text SHALL NOT grant verification.
+
+#### Scenario: A changed frozen claim
+- **WHEN** a bound source snapshot or its documented claim list changes
+- **THEN** discovery fails before target execution
+
+#### Scenario: Same words in different products
+- **WHEN** a contextual exclusion identifies a conflicting use
+- **THEN** discovery reports the conflict and suppresses that term for the affected file
+
+#### Scenario: Different decisions in the same request
+- **WHEN** one of several valid identifier pairs is selected
+- **THEN** matching accepts that pair and requires consistent identities through subsequent events
+
+#### Scenario: Evidence missing or contrary
+- **WHEN** only static candidates exist or an experiment measures the specified opposite
+- **THEN** the result distinguishes unmeasured evidence from a counterexample and requires review

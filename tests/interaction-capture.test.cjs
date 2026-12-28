@@ -708,3 +708,76 @@ test("isolated recovery preserves writes across crashes and discards them on res
   assert.equal(result.status, 1);
   assert.match(String(result.stderr), /alone/);
 });
+
+test("product semantics require same-case identity, order and separate actors", () => {
+  const { compare, validate } = require("../skill/scripts/interaction/semantic.cjs");
+  const rule = { id: "review", basis: "documented", source: "https://example.org/help", section: "reviews",
+    claim: "two reviewers approve one document", scope: "team", terms: [["review", "审批"]],
+    events: [{ kind: "draft", doc: "$id" }, { kind: "approve", doc: "$id", by: "$a" },
+      { kind: "approve", doc: "$id", by: "$b" }], distinct: [["$a", "$b"]] };
+  const doc = { entry: "https://example.org/", rules: [rule] };
+  validate(doc);
+  assert.throws(() => validate({ ...doc, rules: [rule, rule] }), /duplicate/);
+  assert.throws(() => validate({ ...doc, rules: [{ ...rule, source: "file:///tmp/x" }] }), /provenance/);
+  const index = { rows: [{ rule, tests: [], code: [] }] };
+  const draft = { kind: "draft", doc: "x" };
+  const first = { kind: "approve", doc: "x", by: "Joe" };
+  const second = { ...first, by: "Sam" };
+  const run = (...cases) => compare(index, cases.map(events => ({
+    file: "review.test.js", passed: 1, checks: ["two reviewers approve one document"],
+    traces: [{ check: "two reviewers approve one document", events }],
+  }))).rows[0];
+  assert.equal(run().status, "unmeasured");
+  assert.equal(run([draft, first], [second]).status, "partial");
+  assert.equal(run([second, first, draft]).status, "partial");
+  assert.equal(run([draft, first, first]).status, "partial");
+  assert.equal(run([draft, first, { ...second, doc: "y" }]).status, "partial");
+  assert.equal(run([draft, first, { ...second, by: "unknown" }]).status, "partial");
+  assert.equal(run([{ ...draft, doc: "z" }, draft, first, first, second]).status, "observed");
+  assert.throws(() => compare(index, [{ file: "x", passed: 0, checks: [],
+    traces: [{ check: "unrun", events: [draft] }] }]), /passing test/);
+});
+
+test("mapping distinguishes name collisions, frozen claims and measured counterexamples", t => {
+  const { compare, discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "map-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const example = path.resolve(__dirname, "../examples/interaction-isolation");
+  for (const name of ["talos.json", "talos.freeze.json"]) fs.copyFileSync(path.join(example, name), path.join(root, name));
+  fs.writeFileSync(path.join(root, "watch.ts"), "// account.quote.watch quoteVersion order.place");
+  fs.writeFileSync(path.join(root, "trace.test.ts"), "// traceOrder tradeId ledger");
+  const file = path.join(root, "talos.json");
+  const index = discover(root, file);
+  assert.equal(index.conflicts.length, 1);
+  assert.equal(index.rows.find(row => row.rule.id === "execute").code[0].matched.length, 1);
+  assert.equal(index.rows.at(-1).tests[0].file, "trace.test.ts");
+  const report = compare(index, [{ file: "trace.test.ts", checks: ["probe"], passed: 1, traces: [{
+    check: "probe", events: [{ kind: "contrast", input: "provider-extension", changed: false }],
+  }] }]);
+  assert.equal(report.rows.find(row => row.rule.id === "identity").status, "counterexample");
+  assert.equal(report.rows.find(row => row.rule.id === "audit").status, "unobserved");
+  assert.equal(report.reviewRequired, true);
+  fs.appendFileSync(path.join(root, "talos.freeze.json"), " ");
+  assert.throws(() => discover(root, file), /frozen/);
+});
+
+test("either quote can be chosen but provider, request, quote and fill cannot drift", () => {
+  const { match } = require("../skill/scripts/interaction/semantic.cjs");
+  const rule = require("../examples/interaction-isolation/talos.json").rules.find(x => x.id === "audit");
+  const start = [
+    { kind: "request", product: "spot", request: "r", multipleProviders: true },
+    { kind: "quote", request: "r", provider: "A", quote: "1" },
+    { kind: "quote", request: "r", provider: "B", quote: "2" },
+    { kind: "compare", request: "r", first: "1", second: "2" },
+  ];
+  for (const [quote, provider] of [["1", "A"], ["2", "B"]]) {
+    const selected = { request: "r", quote, provider };
+    const events = [...start, { kind: "execute", ...selected }, { kind: "fill", ...selected, fill: "t" },
+      { kind: "audit", ...selected, fill: "t" }];
+    assert.equal(match(rule, events).complete, true);
+    for (const [step, change] of [[4, { quote: "3" }], [5, { request: "s" }], [6, { fill: "u" }],
+      [5, { provider: provider === "A" ? "B" : "A" }], [6, { provider: "C" }]]) {
+      assert.equal(match(rule, events.with(step, { ...events[step], ...change })).complete, false);
+    }
+  }
+});

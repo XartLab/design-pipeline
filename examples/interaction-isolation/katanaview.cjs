@@ -50,7 +50,7 @@ function stage(root, work, env) {
   }
 }
 
-exports.prepare = ({ root: source, work }) => {
+exports.prepare = ({ root: source, work, instrument }) => {
   const root = work;
   const vitest = path.join(work, "node_modules/vitest");
   const config = path.join(work, "config.mjs");
@@ -60,6 +60,7 @@ exports.prepare = ({ root: source, work }) => {
   fs.writeFileSync(config, "export default " + JSON.stringify(options));
   return { native({ env }) {
     stage(source, work, env);
+    const attach = instrument?.(work);
     try {
       execFileSync(process.execPath, [path.join(vitest, "vitest.mjs"), "run", "--config", config,
         "--configLoader", "native", "--reporter=json", "--outputFile", output,
@@ -84,6 +85,7 @@ exports.prepare = ({ root: source, work }) => {
       "停机期间三条", "没跑完的记成中断"]) {
       if (!checks.some(title => title.includes(marker))) throw Error("review changed coverage: " + marker);
     }
+    attach?.(observations);
     return observations;
   } };
 };

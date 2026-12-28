@@ -27,3 +27,9 @@ Reads via property syntax lack a method trace. Writes between samples may cancel
 Use a separate opt-in kernel mode with trusted adapters selected by the operator. Never load a program from a probe. Run project-owned suites in a temporary workspace when they already implement fault injection. Otherwise start a direct loopback child on an ephemeral port, wait for readiness, run assertions and force termination before reopening twice. A different empty directory controls for accidental reseeding. A separate database writer can be interrupted before commit. The adapter must inspect the reopened database independently.
 
 The adapter executes with host privileges. Environment minimization, private storage and loopback checks do not contain malicious projects. Use a disposable offline host for reviewed code only. Project packages and source snapshots stay outside the skill. Existing verification and visual review remain independent.
+
+## Mapping reference claims
+
+An agent records the official navigation and freezes claims before reading target sources. Rules name a source, section, scope, basis, search concepts and an ordered witness. A freeze digest binds the original single-source claim list. Discovery cannot execute code from the reference. The bounded scan indexes regular source files, ignores symlinks, retains candidate file hashes and records contextual homonyms. File matches never satisfy a rule.
+
+Comparison runs the reviewed adapter anew. A trace belongs to one named passing test. Match ordered events with repeated variables, distinct identities and alternative correlated choices. Track missing observations and explicit opposite results. The ordering encodes a sufficient example, not every possible implementation. Review unobserved and truncated results manually. This diagnostic does not change interaction receipt or approval semantics.

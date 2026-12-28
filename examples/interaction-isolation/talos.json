@@ -1,0 +1,88 @@
+{
+  "entry": "https://www.talos.com/",
+  "path": "Solutions > RFQ Platform",
+  "freeze": "a38cd7f06e96709b54199805d3e023532963995315aca2cb494b252318b5b624",
+  "conflicts": [
+    {"term": "quoteVersion", "context": "execution.store", "reason": "Read-side subscription to the account market refresh counter."},
+    {"term": "quoteVersion", "context": "account.quote.watch", "reason": "Market-price subscription refresh counter, not an LP offer revision."},
+    {"term": "quoteVersion", "context": "book.quote.subscribe", "reason": "Price subscription in the design example."}
+  ],
+  "rules": [
+    {
+      "id": "request",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Benefits / Spot RFQs",
+      "claim": "request spot quotes from multiple LPs",
+      "scope": "Spot, eligible clients only. Page marked Coming Soon. IDs and event names are test conventions.",
+      "terms": [["RFQ", "询价", "requestForQuote", "quoteRequest"], ["liquidityProvider", "流动性提供方", "dealerQuote", "报价方"], ["spotRFQ", "现货询价", "spotQuote"]],
+      "events": [{"kind": "request", "product": "spot", "request": "$r", "multipleProviders": true}]
+    },
+    {
+      "id": "compare",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Simplicity",
+      "claim": "compare quotes within one RFQ",
+      "scope": "Spot, eligible clients only. Page marked Coming Soon. IDs and event names are test conventions.",
+      "terms": [["RFQ", "询价", "requestForQuote", "quoteRequest"], ["liquidityProvider", "流动性提供方", "dealerQuote", "报价方"], ["quoteId", "报价编号", "quoteVersion"], ["多方比价", "比较报价", "compareQuotes"]],
+      "events": [{"kind": "request", "product": "spot", "request": "$r", "multipleProviders": true}, {"kind": "quote", "request": "$r", "provider": "$a", "quote": "$q1"}, {"kind": "quote", "request": "$r", "provider": "$b", "quote": "$q2"}, {"kind": "compare", "request": "$r", "first": "$q1", "second": "$q2"}],
+      "distinct": [["$a", "$b"], ["$q1", "$q2"]]
+    },
+    {
+      "id": "execute",
+      "oneOf": [{"$chosen": "$q1", "$lp": "$a"}, {"$chosen": "$q2", "$lp": "$b"}],
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Benefits",
+      "claim": "execute a quote",
+      "scope": "Spot, eligible clients only. Page marked Coming Soon. IDs and event names are test conventions.",
+      "terms": [["RFQ", "询价", "requestForQuote", "quoteRequest"], ["quoteId", "报价编号", "quoteVersion"], ["acceptQuote", "执行报价", "order.place"]],
+      "events": [{"kind": "request", "product": "spot", "request": "$r", "multipleProviders": true}, {"kind": "quote", "request": "$r", "provider": "$a", "quote": "$q1"}, {"kind": "quote", "request": "$r", "provider": "$b", "quote": "$q2"}, {"kind": "compare", "request": "$r", "first": "$q1", "second": "$q2"}, {"kind": "execute", "request": "$r", "quote": "$chosen", "provider": "$lp"}],
+      "distinct": [["$a", "$b"], ["$q1", "$q2"]]
+    },
+    {
+      "id": "audit",
+      "oneOf": [{"$chosen": "$q1", "$lp": "$a"}, {"$chosen": "$q2", "$lp": "$b"}],
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Transparency",
+      "claim": "trace quotes and resulting fill for audit",
+      "scope": "Spot, eligible clients only. Page marked Coming Soon. IDs and event names are test conventions.",
+      "terms": [["RFQ", "询价", "requestForQuote", "quoteRequest"], ["quoteId", "报价编号", "quoteVersion"], ["traceOrder", "逐笔成交", "fillAudit"], ["orderId", "tradeId"]],
+      "events": [{"kind": "request", "product": "spot", "request": "$r", "multipleProviders": true}, {"kind": "quote", "request": "$r", "provider": "$a", "quote": "$q1"}, {"kind": "quote", "request": "$r", "provider": "$b", "quote": "$q2"}, {"kind": "compare", "request": "$r", "first": "$q1", "second": "$q2"}, {"kind": "execute", "request": "$r", "quote": "$chosen", "provider": "$lp"}, {"kind": "fill", "request": "$r", "quote": "$chosen", "provider": "$lp", "fill": "$f"}, {"kind": "audit", "request": "$r", "quote": "$chosen", "provider": "$lp", "fill": "$f"}],
+      "distinct": [["$a", "$b"], ["$q1", "$q2"]]
+    },
+    {
+      "id": "identity",
+      "opposite": "changed",
+      "basis": "hypothesis",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Transparency",
+      "claim": "Changing only hypothetical provider identities changes the projected order trace",
+      "scope": "Local diagnostic only. Synthetic intent extension, no provider connection.",
+      "terms": [["liquidityProvider", "流动性提供方", "dealerQuote", "报价方"], ["traceOrder", "逐笔成交", "fillAudit"], ["intentId", "意图"]],
+      "events": [{"kind": "contrast", "input": "provider-extension", "changed": true}]
+    },
+    {
+      "id": "price",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Transparency",
+      "claim": "Changing fill price changes the projected trace",
+      "scope": "Local diagnostic only. Synthetic intent extension, no provider connection.",
+      "terms": [["traceOrder", "逐笔成交", "fillAudit"], ["slippage", "滑点"]],
+      "events": [{"kind": "contrast", "input": "fill-price", "changed": true}]
+    },
+    {
+      "id": "booking",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/rfq-platform",
+      "section": "Transparency",
+      "claim": "Ordinary order fill and ledger entry are visible together",
+      "scope": "Local diagnostic only. Synthetic intent extension, no provider connection.",
+      "terms": [["traceOrder", "逐笔成交", "fillAudit"], ["tradeId", "成交编号"], ["ledger", "入账"]],
+      "events": [{"kind": "fill", "order": "$order", "price": "101"}, {"kind": "ledger", "order": "$order", "count": 1, "qty": "1"}]
+    }
+  ]
+}
