@@ -628,4 +628,8 @@ async function captureInteraction(probeFile, options = {}) {
   }
 }
 
-module.exports = { captureInteraction, resolvePageUrl };
+function exploreInteraction(file, options = {}) {
+  return require("./interaction/explore.cjs").explore(file, options, { interactionPuppeteer, resolveBrowser, recordJourney });
+}
+
+module.exports = { captureInteraction, exploreInteraction, resolvePageUrl };

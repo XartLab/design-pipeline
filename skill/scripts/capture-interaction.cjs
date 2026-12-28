@@ -4,14 +4,14 @@
 // Kernel for `verify interaction`: the browser capture is async, so it runs in its own process the
 // way the film capture does and hands the recording back to the synchronous CLI as JSON on stdout.
 
-const { captureInteraction } = require("./interaction-capture-core.cjs");
+const { captureInteraction, exploreInteraction } = require("./interaction-capture-core.cjs");
 const { validateProbeFile } = require("./interaction-core.cjs");
 const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -20,6 +20,11 @@ function parseArgs(argv) {
     if (!value || value.startsWith("--")) fail(SCOPE, `${name} requires a value`);
     result[name] = value;
   }
+  if (result["--explore"]) {
+    if (result["--probe"] || result["--frames-dir"] || result["--timeout-ms"]) fail(SCOPE, "exploration cannot be combined with capture options");
+    return result;
+  }
+  if (result["--depth"] || result["--budget"]) fail(SCOPE, "depth and budget require --explore");
   if (!result["--probe"]) fail(SCOPE, "--probe <interaction.json> is required");
   return result;
 }
@@ -27,6 +32,20 @@ function parseArgs(argv) {
 (async () => {
   try {
     const options = parseArgs(process.argv.slice(2));
+    if (options["--explore"]) {
+      const exploration = await exploreInteraction(options["--explore"], {
+        chrome: options["--chrome"], puppeteerModule: options["--puppeteer-module"],
+        depth: Number(options["--depth"] ?? 3), budget: Number(options["--budget"] ?? 100),
+      });
+      const candidates = exploration.paths.filter(row => row.probe);
+      const observed = candidates.filter(row => !row.weak.length).length;
+      const report = candidates.length
+        ? jsonResult(true, { status: "candidates", observed, exploration })
+        : jsonResult(false, {}, { code: "EXPLORATION_BLOCKED", message: "No action path completed", details: exploration });
+      process.stdout.write(JSON.stringify(report) + "\n");
+      if (!report.ok) process.exitCode = 1;
+      return;
+    }
     const probeFile = options["--probe"];
     // Validating here as well as in the CLI keeps the kernel usable on its own and guarantees the
     // capture layer only ever sees a normalized document.

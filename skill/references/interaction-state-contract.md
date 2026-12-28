@@ -74,3 +74,19 @@ have the converter.
 
 `--motion-table` prints the *State Machine And Interruption* rows for `motion.md`. Effects on each
 transition resolve through `effect-runtime.cjs` (see `effect-catalog.md`).
+
+## Discover candidate journeys before writing the matrix
+
+For a feature-only request, locate the entry from navigation and its callers. Keep the target implementation and regression tests out of discovery until the first hypotheses are recorded. Mount the original component with synthetic data in a disposable, trusted, single HTML file with inline assets and simulated writes. Never connect an account, broker or live service.
+
+Run from the package root with the existing Chrome and Puppeteer prerequisites.
+
+```sh
+node scripts/capture-interaction.cjs --explore /absolute/path/fixture.html --depth 3 --budget 100 > exploration.json
+```
+
+Depth accepts 1–6 and the total path budget accepts 1–300 including the empty history. Each history starts in a fresh offline context. The walker clicks visible controls and changes native selects. It records observed text and control attributes. It does not fill arbitrary fields, upload files, infer server state or prove persistence. Only use trusted fixtures, even offline.
+
+The `observed` count excludes any path with a weak step. If no action completes, read `error.details` for the blocked exploration. Read `exploration.paths` by ID. For each pair in `differences`, compare the two histories and replay both from clean state twice. Save each selected `path.probe` beside the fixture and use the existing interaction capture and verification workflow. A weak step has only a wrapper visibility check. Replace it with a meaningful assertion before claiming coverage. Inspect `blocked`, `unsupported`, `omitted` (immediate branches only), `depthStops` and `truncated`. A zero difference count is inconclusive.
+
+Freeze the candidate list before consulting tests. Record missed rules separately. Map each supported transition to the target's controls and domain outputs, then replay with a reversed expectation as a negative control. Record unsupported mappings in the existing state matrix. Keep restart evidence separate. Discovery never issues a receipt or changes visual acceptance.

@@ -514,3 +514,64 @@ test("a local page redirecting to a remote page is rejected while legacy remote 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("exploration keeps equal observations with distinct histories and emits replayable journeys", { skip }, async t => {
+  const { exploreInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
+  const { evaluateProbeFile, validateProbeFile } = require("../skill/scripts/interaction-core.cjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "explore-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "fixture.html");
+  fs.writeFileSync(file, '<!doctype html><head><script>let flag=false</script></head><body><button id="a" onclick="flag=true">remember</button><button id="b" onclick="this.textContent=flag?1:0">show</button></body>');
+  const options = { depth: 2, budget: 7, puppeteerModule: PUPPETEER_MODULE };
+  const run = await exploreInteraction(file, options);
+  assert.deepEqual(run.blocked, []);
+  assert.equal(run.paths.length, 7);
+  assert.equal(run.truncated, true);
+  assert.deepEqual(run.differences, [{ first: 2, second: 5 }]);
+  const row = run.paths.find(item => item.id === run.differences[0].second);
+  assert.deepEqual(row.weak, ["s0"]);
+  const doc = validateProbeFile(row.probe);
+  const raw = await captureInteraction(path.join(dir, "probe.json"), { doc, puppeteerModule: PUPPETEER_MODULE });
+  assert.equal(evaluateProbeFile(doc, raw).status, "passed");
+  doc.probes[0].steps[1].assertions[0].equals = "0";
+  assert.equal(evaluateProbeFile(doc, raw).status, "failed");
+  fs.writeFileSync(file, '<button>ok</button><script src="./other.js"></script>');
+  assert.equal((await exploreInteraction(file, options)).blocked.length, 1);
+});
+
+test("exploration bounds, blocked histories and unsupported controls are explicit", async () => {
+  const { walk } = require("../skill/scripts/interaction/explore.cjs");
+  for (const options of [{ depth: 0 }, { depth: 7 }, { budget: 301 }, { budget: 2.5 }]) {
+    await assert.rejects(walk(null, options), /must be an integer/);
+  }
+  const result = await walk(async history => {
+    if (history.length) throw Error("lost control");
+    return { actions: [{ input: { selector: "a" } }, { input: { selector: "b" } }], skipped: ["file"] };
+  }, { budget: 2 });
+  assert.deepEqual(result.unsupported, ["file"]);
+  assert.equal(result.omitted, 1);
+  assert.equal(result.blocked[0].reason, "lost control");
+  assert.equal(result.truncated, true);
+});
+
+test("wide fixtures rotate between histories before expanding siblings", () => {
+  const { schedule } = require("../skill/scripts/interaction/explore.cjs");
+  const actions = ["a", "b", "c"].map(selector => ({ input: { selector } }));
+  const { queue, omitted } = schedule(actions.map(action => ({ history: [action], actions })), 4);
+  assert.equal(omitted, 5);
+  assert.deepEqual(queue.map(h => h.map(a => a.input.selector).join("")), ["aa", "bb", "cc", "ab"]);
+});
+
+test("exploration kernel rejects mixed modes and remote entries before launch", () => {
+  const kernel = path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs");
+  const { spawnSync } = require("node:child_process");
+  for (const [args, error] of [
+    [["--explore", "x.html", "--probe", "x.json"], /cannot be combined/],
+    [["--explore", "https://example.invalid/"], /local HTML/],
+    [["--explore", "x.html", "--budget", "0"], /budget must be/],
+  ]) {
+    const child = spawnSync(process.execPath, [kernel, ...args], { encoding: "utf8" });
+    assert.equal(child.status, 1);
+    assert.match(child.stderr, error);
+  }
+});

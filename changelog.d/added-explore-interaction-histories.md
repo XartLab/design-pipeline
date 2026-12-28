@@ -1,0 +1,1 @@
+- Explore a disposable local interaction fixture from its entry point and export candidate journeys, divergent histories and coverage limits for review.
