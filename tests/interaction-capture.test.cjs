@@ -569,9 +569,105 @@ test("exploration kernel rejects mixed modes and remote entries before launch", 
     [["--explore", "x.html", "--probe", "x.json"], /cannot be combined/],
     [["--explore", "https://example.invalid/"], /local HTML/],
     [["--explore", "x.html", "--budget", "0"], /budget must be/],
+    [["--explore", "x.html", "--restart-budget", "31"], /restart budget/],
+    [["--explore", "x.html", "--settle-ms", "2001"], /settle/],
   ]) {
     const child = spawnSync(process.execPath, [kernel, ...args], { encoding: "utf8" });
     assert.equal(child.status, 1);
     assert.match(child.stderr, error);
   }
+});
+
+test("storage discovery distinguishes nested changes, removals and stable values", () => {
+  const { changes } = require("../skill/scripts/interaction/storage.cjs");
+  const row = value => [{ store: "localStorage", key: "prefs", value }];
+  assert.deepEqual(changes(row("same"), row("same")), []);
+  assert.deepEqual(changes(row('{"a/b":{"~flag":1}}'), row('{"a/b":{"~flag":2}}'))[0].fields, ["/a~1b/~0flag"]);
+  assert.equal(changes(row("null"), [])[0].change, "delete");
+  assert.equal(changes([], row("null"))[0].change, "create");
+});
+
+test("cold profiles separate stored data from visible restoration without supplying keys", { skip }, async t => {
+  const { exploreInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cold-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "cold.html");
+  fs.writeFileSync(file, `<!doctype html><button id="set">base</button>
+    <button id="broken">off</button><script>
+    const a = document.querySelector('#set'), b = document.querySelector('#broken');
+    if (localStorage.getItem('pref')) a.textContent = 'chosen';
+    localStorage.getItem('ignored');
+    a.onclick = () => {
+      a.textContent = 'chosen';
+      localStorage.setItem('pref',JSON.stringify({hidden:'do-not-publish'}));
+      sessionStorage.setItem('session','transient');
+    };
+    b.onclick = () => { b.textContent = 'on'; localStorage.setItem('ignored','stale'); };
+    </script>`);
+  const run = await exploreInteraction(file, { depth: 1, budget: 3, restartBudget: 2, puppeteerModule: PUPPETEER_MODULE });
+  assert.deepEqual(run.blocked, []);
+  assert.equal(run.restarts.length, 2);
+  const [good, broken] = run.restarts;
+  assert.equal(good.reproduced, true);
+  assert.equal(good.signal, "storage-dependent");
+  assert.equal(broken.signal, "control-drift");
+  assert.deepEqual(good.controls, [{ selector: "#set", status: "retained" }]);
+  assert.equal(good.keys.find(k => k.key === "session").atBoot, false);
+  const key = good.keys.find(k => k.key === "pref");
+  assert.ok(key.atBoot && key.readOnBoot && key.afterMount);
+  assert.deepEqual(key.fields, ["/hidden"]);
+  assert.equal(good.withoutWrites.controls[0].status, "reverted");
+  assert.equal(good.withoutWrites.keys.find(k => k.key === "pref").atBoot, false);
+  assert.equal(broken.keys.length, 1);
+  assert.ok(broken.keys[0].atBoot && broken.keys[0].readOnBoot);
+  assert.equal(broken.controls[0].status, "reverted");
+  assert.ok(run.paths[1].trace[1].events.some(e => e.operation === "setItem" && e.key === "pref"));
+  assert.equal(JSON.stringify(run).includes("do-not-publish"), false);
+});
+
+test("same UI and action can have different serialized business outcomes", async () => {
+  const { walk } = require("../skill/scripts/interaction/explore.cjs");
+  const { changes } = require("../skill/scripts/interaction/storage.cjs");
+  const actions = ["toggle", "save"].map(label => ({ label, input: { kind: "click", selector: "#" + label } }));
+  const report = await walk(async history => {
+    const current = history.at(-1)?.label === "save" ? [{
+      store: "localStorage", key: "workspace", value: JSON.stringify({ config: { params: JSON.stringify({ active: history[0].label === "toggle" }) } }),
+    }] : [];
+    const steps = history.map(({ input }, i) => ({ id: "s" + i, input, assertions: [{ kind: "visible", selector: "body", equals: true }] }));
+    return { before: 0, after: 0, actions, steps, weak: [], skipped: [], last: { current }, trace: [{ changes: changes([], current) }] };
+  }, { url: "test.html", budget: 7, depth: 2 });
+  assert.deepEqual(report.differences, []);
+  assert.equal(report.writeDifferences.length, 1);
+  assert.deepEqual(report.writeDifferences[0].delta[0].fields, ["/config/params/active"]);
+  assert.equal(JSON.stringify(report).includes('"active":true'), false);
+});
+
+test("restart signals keep missing evidence and session state separate", () => {
+  const { classify } = require("../skill/scripts/interaction/storage.cjs");
+  assert.equal(classify({ reproduced: false }), "inconclusive");
+  assert.equal(classify({ reproduced: true, keys: [{ store: "sessionStorage" }] }), "no-local-delta");
+  assert.equal(classify({ reproduced: true, keys: [{ store: "localStorage", atBoot: false }] }), "storage-drift");
+});
+
+test("cold replay opens a collapsed preference without repeating its write", { skip }, async t => {
+  const { exploreInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nested-pref-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "nested.html");
+  fs.writeFileSync(file, `<!doctype html><button id="open">more</button><select hidden id="setting">
+    <option value="a">alpha</option><option value="b">beta</option></select>
+    <script>
+    const menu = document.querySelector("select");
+    document.querySelector("button").onclick = () => {
+      menu.hidden = false;
+      menu.value = localStorage.getItem("mode") || "a";
+    };
+    menu.onchange = () => localStorage.setItem("mode", menu.value);
+    </script>`);
+  const report = await exploreInteraction(file, { depth: 2, budget: 3, restartBudget: 1, puppeteerModule: PUPPETEER_MODULE });
+  assert.equal(report.restarts[0].opened, 1);
+  assert.equal(report.restarts[0].signal, "storage-dependent");
+  assert.equal(report.restarts[0].controls[0].observedOption, "beta");
+  assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");
+  assert.equal(report.paths[2].probe.probes[0].steps[1].assertions[0].selector, "#setting option:checked");
 });

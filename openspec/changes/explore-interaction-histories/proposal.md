@@ -16,3 +16,7 @@ A journey author can miss a rule when two operation histories leave the same scr
 ## Impact
 
 The packaged capture kernel, its resource list, interaction reference and capture tests change. No new gate, runtime dependency or receipt.
+
+## Write discovery and restart follow-up
+
+A saved key can survive while the mounted control returns to a default. Trace Web Storage in the existing offline exploration pass, locate changed fields and compare a fresh process with and without the observed writes. Keep the output diagnostic and route DOM claims through the same v1 journey gate.

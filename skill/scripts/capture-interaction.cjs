@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -24,7 +24,7 @@ function parseArgs(argv) {
     if (result["--probe"] || result["--frames-dir"] || result["--timeout-ms"]) fail(SCOPE, "exploration cannot be combined with capture options");
     return result;
   }
-  if (result["--depth"] || result["--budget"]) fail(SCOPE, "depth and budget require --explore");
+  if (result["--restart-budget"] || result["--settle-ms"] || result["--depth"] || result["--budget"]) fail(SCOPE, "exploration limits require --explore");
   if (!result["--probe"]) fail(SCOPE, "--probe <interaction.json> is required");
   return result;
 }
@@ -35,6 +35,7 @@ function parseArgs(argv) {
     if (options["--explore"]) {
       const exploration = await exploreInteraction(options["--explore"], {
         chrome: options["--chrome"], puppeteerModule: options["--puppeteer-module"],
+        restartBudget: Number(options["--restart-budget"] ?? 0), settleMs: Number(options["--settle-ms"] ?? 180),
         depth: Number(options["--depth"] ?? 3), budget: Number(options["--budget"] ?? 100),
       });
       const candidates = exploration.paths.filter(row => row.probe);

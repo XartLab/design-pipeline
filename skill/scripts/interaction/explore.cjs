@@ -1,6 +1,8 @@
 "use strict";
 
 const fs = require("node:fs");
+const os = require("node:os");
+const { installTrace, changes: storageChanges, compare, classify } = require("./storage.cjs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { SCHEMA, validateProbeFile } = require("../interaction-core.cjs");
@@ -29,7 +31,7 @@ function inspect(attrs) {
     const checked = el.matches(":checked");
 
     const values = attrs.map(name => el.getAttribute(name));
-    facts.push([key, label, disabled, checked, values, el instanceof HTMLSelectElement ? el.selectedIndex : null]);
+    facts.push([key, label, disabled, checked, values, el instanceof HTMLSelectElement ? el.selectedIndex : null, el.getAttribute("class"), el instanceof HTMLSelectElement ? el.selectedOptions[0]?.text : null]);
     if (disabled) continue;
     if (el instanceof HTMLSelectElement) {
       for (const option of el.options) {
@@ -53,9 +55,12 @@ function inspect(attrs) {
 function assertions(before, after) {
   const out = [];
   const prev = new Map(before.facts.map(row => [row[0], row]));
-  for (const [selector, , , checked, values] of after.facts) {
+  for (const [selector, , , checked, values, index, , option] of after.facts) {
     const old = prev.get(selector);
     if (!old) continue;
+    if (index !== null && index !== old[5] && option) {
+      out.push({ selector: selector + " option:checked", kind: "text", equals: option.trim() });
+    }
     if (old[3] !== checked) out.push({ selector: selector + (checked ? ":checked" : ":not(:checked)"), kind: "visible", equals: true });
     ATTRIBUTES.forEach((name, i) => {
       if (old[4][i] !== values[i]) out.push({ selector, kind: "attribute", name, equals: values[i] });
@@ -79,9 +84,10 @@ function limits(depth = 3, budget = 100) {
 // second sibling, and try reversing the last choice before unrelated actions.
 function schedule(parents, capacity) {
   const queue = [];
-  const groups = parents.map(({ history, actions }) => {
+  const groups = parents.map(({ history, actions, revealed = [] }) => {
     const last = history.at(-1)?.input.selector;
-    const ordered = actions.slice().sort((a, b) => Number(b.input.selector === last) - Number(a.input.selector === last));
+    const priority = action => revealed.includes(action.input.selector) ? 2 : Number(action.input.selector === last);
+    const ordered = actions.slice().sort((a, b) => priority(b) - priority(a));
     return { history, ordered };
   });
   const total = groups.reduce((n, group) => n + group.ordered.length, 0);
@@ -99,7 +105,7 @@ async function walk(run, options) {
   const { depth, budget } = limits(options.depth, options.budget);
   let queue = [[]];
   const paths = [], differences = [], blocked = [], unsupported = new Set();
-  const transitions = new Map();
+  const transitions = new Map(), firstWrites = new Map(), writeDifferences = [];
   let omitted = 0, depthStops = 0;
   for (let level = 0; queue.length; level++) {
     const parents = [];
@@ -111,18 +117,35 @@ async function walk(run, options) {
       const { before, after, actions, steps, weak, skipped } = result;
       for (const label of skipped) unsupported.add(label);
       const row = { id, history, state: after, weak };
+      if (result.trace) row.trace = result.trace;
+      // A first write can create a whole workspace. Contrast two outputs of
+      // the same storage key to locate the variable fields in that archive.
+      if (history.length && result.last) {
+        for (const change of result.trace.at(-1).changes) {
+          if (change.change !== "create") continue;
+          const ref = JSON.stringify([change.store, change.key]);
+          const item = result.last.current.find(entry => entry.key === change.key && entry.store === change.store);
+          const prior = firstWrites.get(ref);
+          if (!prior) firstWrites.set(ref, { id, item });
+          else change.contrast = { id: prior.id, fields: storageChanges([prior.item], [item])[0]?.fields ?? [] };
+        }
+      }
       if (history.length) {
         const key = JSON.stringify([before, history.at(-1)]);
         const prior = transitions.get(key);
         if (prior && prior.state !== after) differences.push({ first: prior.id, second: id });
-        if (!prior) transitions.set(key, row);
+        if (prior && result.last && prior.saved) {
+          const delta = storageChanges(prior.saved, result.last.current);
+          if (delta.length) writeDifferences.push({ first: prior.id, second: id, delta });
+        }
+        if (!prior) transitions.set(key, { id, state: after, saved: result.last?.current });
         const doc = { schema: SCHEMA, id: "path-" + id, url: options.url, viewport: options.viewport, probes: [{ id: "journey", target: "body", steps }] };
         validateProbeFile(doc);
         row.probe = doc;
       }
       paths.push(row);
       if (history.length === depth) { if (actions.length) depthStops++; continue; }
-      parents.push({ history, actions });
+      parents.push({ history, actions, revealed: result.revealed });
     }
     if (level === depth) break;
     const remaining = budget - paths.length - blocked.length;
@@ -130,68 +153,148 @@ async function walk(run, options) {
     omitted += batch.omitted;
     queue = batch.queue;
   }
-  return { paths, differences, blocked, unsupported: [...unsupported], depth, budget, omitted, depthStops, truncated: omitted > 0 || depthStops > 0 };
+  return { paths, differences, writeDifferences, blocked, unsupported: [...unsupported], depth, budget, omitted, depthStops, truncated: omitted > 0 || depthStops > 0 };
 }
 
 async function explore(file, options, { interactionPuppeteer, resolveBrowser, recordJourney }) {
   limits(options.depth, options.budget);
+  const { restartBudget = 0, settleMs = 180 } = options;
+  if (!Number.isInteger(restartBudget) || restartBudget < 0 || restartBudget > 30) throw Error("restart budget must be 0..30");
+  if (!Number.isInteger(settleMs) || settleMs < 1 || settleMs > 2000) throw Error("settle must be 1..2000 ms");
   if (file.includes("://") || /^[\\/]{2}/.test(file) || !/\.html?$/i.test(file) || !fs.statSync(file).isFile()) throw Error("Pass a trusted self-contained local HTML fixture");
   const url = pathToFileURL(path.resolve(file)).href;
   const viewport = { width: 1280, height: 900 };
   const puppeteer = interactionPuppeteer(path.dirname(path.resolve(file)), options.puppeteerModule);
-  const browser = await puppeteer.launch({ executablePath: resolveBrowser(options.chrome), headless: true });
+  const launch = userDataDir => puppeteer.launch({ executablePath: resolveBrowser(options.chrome), headless: true, userDataDir });
+  const browser = await launch();
   const states = new Map();
   function state(snapshot) {
     const key = JSON.stringify([snapshot.text, snapshot.facts]);
     if (!states.has(key)) states.set(key, states.size);
     return states.get(key);
   }
+  async function sample(context, history, omit = []) {
+    const page = await context.newPage();
+    await page.setViewport(viewport);
+    await page.evaluateOnNewDocument(installTrace, omit);
+    const storage = () => page.evaluate(() => window.__dpStateSample());
+    await page.setOfflineMode(true);
+    await page.setRequestInterception(true);
+    let error;
+    page.on("pageerror", e => { error = e; });
+    page.on("dialog", async dialog => { error = Error("native dialog"); await dialog.dismiss(); });
+    page.on("request", request => {
+      if (request.url() === url || /^(data|blob):/.test(request.url())) return request.continue();
+      error = Error("fixture requested another resource");
+      return request.abort();
+    });
+    const check = () => {
+      if (error) throw error;
+      if (page.url() !== url) throw Error("fixture navigated");
+    };
+    await page.goto(url, { timeout: 10000 });
+    await new Promise(resolve => setTimeout(resolve, Math.max(200, settleMs)));
+    check();
+    let snapshot = await page.evaluate(inspect, ATTRIBUTES), before = state(snapshot);
+    const start = snapshot, initial = await storage();
+    let last = initial;
+    const trace = [{ step: "boot", events: initial.events, dropped: initial.dropped, changes: storageChanges(initial.boot, initial.current) }];
+    const steps = [], weak = [];
+    let revealed = [], prior;
+    for (const action of history) {
+      if (!snapshot.actions.some(item => JSON.stringify(item) === JSON.stringify(action))) throw Error("action changed on replay");
+      prior = snapshot;
+      before = state(snapshot);
+      const step = { id: "s" + steps.length, input: action.input, timeoutMs: settleMs, assertions: [{ selector: "body", kind: "visible", equals: true }] };
+      const sample = await recordJourney(page, { id: "explore", target: "body", steps: [step] }, [], 0, check);
+      const next = await page.evaluate(inspect, ATTRIBUTES);
+      const saved = await storage();
+      trace.push({ step: step.id, events: saved.events, dropped: saved.dropped, changes: storageChanges(last.current, saved.current) });
+      last = saved;
+      const changes = assertions(snapshot, next);
+      if (changes.length) step.assertions = changes;
+      else {
+        // Fixed-position portals can leave body at zero height.
+        step.assertions[0].equals = sample.steps[0].observations[0].actual;
+        weak.push(step.id);
+      }
+      const previous = new Set(snapshot.actions.map(item => item.input.selector));
+      revealed = next.actions.map(item => item.input.selector).filter(selector => !previous.has(selector));
+      steps.push(step);
+      snapshot = next;
+    }
+    check();
+    return { before, after: state(snapshot), actions: snapshot.actions, steps, weak, skipped: snapshot.unsupported,
+      trace, initial, last, start, end: snapshot, revealed, prior };
+  }
+  async function boot(profile, history, omit) {
+    const instance = await launch(profile);
+    try { return await sample(instance.defaultBrowserContext(), history, omit); }
+    finally { await instance.close(); }
+  }
+  let report;
   try {
-    return await walk(async history => {
+    report = await walk(async history => {
       const context = await browser.createBrowserContext();
-      try {
-        const page = await context.newPage();
-        await page.setViewport(viewport);
-        await page.setOfflineMode(true);
-        await page.setRequestInterception(true);
-        let error;
-        page.on("pageerror", e => { error = e; });
-        page.on("dialog", async dialog => { error = Error("native dialog"); await dialog.dismiss(); });
-        page.on("request", request => {
-          if (request.url() === url || /^(data|blob):/.test(request.url())) return request.continue();
-          error = Error("fixture requested another resource");
-          return request.abort();
-        });
-        const check = () => {
-          if (error) throw error;
-          if (page.url() !== url) throw Error("fixture navigated");
-        };
-        await page.goto(url, { timeout: 10000 });
-        await new Promise(resolve => setTimeout(resolve, 200));
-        check();
-        let snapshot = await page.evaluate(inspect, ATTRIBUTES), before = state(snapshot);
-        const steps = [], weak = [];
-        for (const action of history) {
-          if (!snapshot.actions.some(item => JSON.stringify(item) === JSON.stringify(action))) throw Error("action changed on replay");
-          before = state(snapshot);
-          const step = { id: "s" + steps.length, input: action.input, timeoutMs: 180, assertions: [{ selector: "body", kind: "visible", equals: true }] };
-          const sample = await recordJourney(page, { id: "explore", target: "body", steps: [step] }, [], 0, check);
-          const next = await page.evaluate(inspect, ATTRIBUTES);
-          const changes = assertions(snapshot, next);
-          if (changes.length) step.assertions = changes;
-          else {
-            // Fixed-position portals can leave body at zero height.
-            step.assertions[0].equals = sample.steps[0].observations[0].actual;
-            weak.push(step.id);
-          }
-          steps.push(step);
-          snapshot = next;
-        }
-        check();
-        return { before, after: state(snapshot), actions: snapshot.actions, steps, weak, skipped: snapshot.unsupported };
-      } finally { await context.close(); }
+      try { return await sample(context, history); }
+      finally { await context.close(); }
     }, { ...options, url: path.basename(file), viewport });
   } finally { await browser.close(); }
+
+  if (restartBudget) {
+    const candidates = report.paths.filter(row => row.history.length);
+    // Prefer independently changed stores, then exercise transient UI actions.
+    const seen = new Set(), priority = new Map();
+    for (const row of candidates) {
+      const writes = row.trace.at(-1).changes;
+      const names = writes.map(change => JSON.stringify([change.store, change.key]));
+      priority.set(row, names.some(name => !seen.has(name)) ? 2 : Number(names.length > 0));
+      names.forEach(name => seen.add(name));
+    }
+    candidates.sort((a, b) => priority.get(b) - priority.get(a));
+    report.restarts = [];
+    report.restartOmitted = Math.max(0, candidates.length - restartBudget);
+    for (const row of candidates.slice(0, restartBudget)) {
+      const profile = fs.mkdtempSync(path.join(os.tmpdir(), "dp-restart-"));
+      try {
+        const first = await boot(profile, row.history);
+        // Reveal a nested control again only if its original prefix was
+        // write-free. Check the cold read before replaying any opener.
+        const target = row.history.at(-1).input.selector;
+        const hasTarget = screen => screen.facts.some(([selector]) => selector === target);
+        const writes = step => step.dropped || step.changes.length || step.events.some(e => e.operation !== "getItem");
+        const reopen = !hasTarget(first.start) && !first.trace.slice(1, -1).some(writes) ? row.history.slice(0, -1) : [];
+        const second = await boot(profile, reopen);
+        const inspectCold = cold => {
+          const result = compare(first, cold);
+          if (reopen.length) {
+            result.opened = reopen.length;
+            result.mountControls = result.controls;
+            result.controls = compare({ ...first, start: first.prior }, { ...cold, start: cold.end }).controls;
+            if (cold.trace.slice(1).some(writes)) result.openerWrote = true;
+          }
+          return result;
+        };
+        const signature = trace => JSON.stringify(trace.map(step => step.changes.map(({ store, key, change, fields }) =>
+          [store, key, change, fields])));
+        const reproduced = row.state === first.after && signature(row.trace) === signature(first.trace) &&
+          !row.trace.some(step => step.dropped) && !first.trace.some(step => step.dropped);
+        const evidence = { id: row.id, reproduced, ...inspectCold(second) };
+        // Remove the discovered writes together, only after observing the real
+        // cold boot. This cannot attribute a multi-key effect to one key alone.
+        const omit = evidence.keys.filter(k => k.store === "localStorage" && k.change !== "delete" && k.atBoot && k.afterMount);
+        if (omit.length && reproduced) {
+          try {
+            const control = await boot(profile, reopen, omit);
+            evidence.withoutWrites = inspectCold(control);
+          } catch (error) { evidence.withoutWrites = { blocked: error.message }; }
+        }
+        report.restarts.push({ ...evidence, signal: classify(evidence) });
+      } catch (error) { report.restarts.push({ id: row.id, blocked: error.message, signal: "inconclusive" }); }
+      finally { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 }); }
+    }
+  }
+  return report;
 }
 
 module.exports = { explore, walk, schedule };

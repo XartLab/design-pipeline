@@ -1,1 +1,2 @@
 - Explore a disposable local interaction fixture from its entry point and export candidate journeys, divergent histories and coverage limits for review.
+- Trace Web Storage writes during interaction exploration and compare control recovery across isolated browser restarts and key removal.

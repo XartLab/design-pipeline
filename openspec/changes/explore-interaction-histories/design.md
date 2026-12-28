@@ -13,3 +13,11 @@ The existing capture kernel owns browser resolution and journey input. Its explo
 ## Risks / Trade-offs
 
 Fixed waits and changing DOM order can make observations unstable. Structural selectors are local to one build. Weak steps, budget stops and unsupported fields require review. Use only a disposable fixture with simulated side effects. Network blocking is defense in depth, not a sandbox for untrusted code.
+
+## Storage observations
+
+The exploration helper installs a Web Storage observer before startup. It samples both stores at boot and after each existing journey action. The report retains operation names, key names, source locations and changed field paths. Raw stored values stay in memory. Visible labels and option text can appear in probes. Use synthetic inputs only.
+
+A bounded optional replay runs with a temporary Chromium profile per history. Close the writer process and launch a new one with the same profile. Read persisted state before scripts and after mount, compare changed control projections, then omit the surviving changed local keys together before a separate launch. Remove the temporary profile in finally. No live profile, user path or general process command is accepted.
+
+Reads via property syntax lack a method trace. Writes between samples may cancel out. The observer cannot establish server durability, transactional integrity or business intent. An observation window is configurable for debounced persistence. Compare against the existing product tests and independent cold runs before accepting a hypothesis.

@@ -6,3 +6,8 @@
 ## 2. Verification
 - [x] 2.1 Exercise tests/interaction-capture.test.cjs with real Chromium and a reversed expectation.
 - [ ] 2.2 Check strict specs, change record, packaged installation and npm test.
+
+## 3. Write discovery
+- [x] 3.1 Trace Web Storage calls and field differences in the existing offline explorer.
+- [x] 3.2 Reopen isolated profiles in new processes and compare a key removal control.
+- [x] 3.3 Test storage drift, control drift, nested archives and equal-screen writes in interaction-capture.test.cjs.

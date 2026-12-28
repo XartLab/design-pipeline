@@ -25,3 +25,28 @@
 [目标 d951f4d](https://github.com/XartLab/KATANAview/tree/d951f4dae4a677dc7e2d140ba0a442463f0f5e22/src/panels) 挂原 IndicatorDialog 和 addLayer，替代宿主及持久化，未加载脚本目录。Agent 重写控件映射和断言，搜索 RSI、点击一次、再点一次，现有验证器读出图上 1 和 2。反转第二次计数应为 1 时被拒。收藏不会添加图层。连续添加至 64 后第 65 次被拒。定义库、栏位、图层是三个不同计数，不能直接比较上限。
 
 入口定位、夹具构建和跨产品语义映射由 Agent 完成。内核负责有界探索和候选探针，既有验证器负责技术回放。没有完成跨产品编辑器等价、真实保存、进程重启或视觉验收。需要产品方决定哪些操作有共同业务含义。
+
+## 第二次实验 · 板块轮动卡片的写入与恢复
+
+独立发现者只收到 TSP「板块轮动卡片」这一功能入口及隔离要求。冻结生产代码假设后再读测试、搜索目标。已有对照表 L16 记录过功能。本轮留出的是写入、重启和移除存储键的实验，按组件名和键检索没有发现相同验收记录。
+
+### 从哪里追到写入
+
+- [TSP da4588d](https://github.com/shy3130/tick-stock-panel/blob/da4588d36511c8271aaf1e83287cade9882f73b1/frontend/src/components/SectorRotationCard.tsx) 的交互处理函数直接更新状态和按板块类型拆开的 localStorage 键。挂原卡片，使用静态分钟数据和模拟 fetch，保留 API 客户端的参数序列化，ECharts 只记录配置。
+- [KatanaView d951f4d](https://github.com/XartLab/KATANAview/blob/d951f4dae4a677dc7e2d140ba0a442463f0f5e22/src/analysis/board-rotation-catalog.tsx) 的参数经 AnalysisSurface 订阅、AnalysisBody.saveParams、store 的设置更新与 persist 写到 katana.console.workspace.v1。localArchive 归档，loadWorkspaceState 重读，parseSaved 和 mergeParams 还原参数。临时宿主使用原目录、两种视图、工作区模型和上述保存恢复函数的生产源码片段。替代 A2UI 转交、基础控件、单窗宿主和数据源。跨窗口合并、完整产品装载和真实服务均未验证。
+
+### 浏览器自动发现
+
+两个入口各打成一个离线 HTML，以 1280 × 900 运行。工具没有收到存储键和目标字段。Web Storage 跟踪和对照属于候选证据，独立进程复验另计。
+
+- TSP 以深度 2、预算 42、观察 500 ms、重启预算 12 运行。除起点共 41 条路径，122 个直接分支未展开。自动定位来源、显示、行数、排除名单和指数五类键。12 条重启中，10 条在保留键时恢复、移除后回退，1 条活跃度出现控件漂移，1 条点击已选走势线仅创建默认键。未自动覆盖的资金列、自定义名单由 Agent 另测。初版在 240 ms 下现涨幅有一次未落盘，350 ms 和 500 ms 复测恢复，原因未定。指数与排除列表需要先重新展开临时面板。改为只重放未观察到写入的展开步骤后，深证成指恢复，去键对照回上证指数。
+- KV 以深度 1、预算 30、观察 300 ms、重启预算 20 运行。18 个动作全部重启。8 个动作出现可用移除对照的恢复证据，其余 10 个没有净本地变化，其中包含点击已选值。首次写入整份工作区。对比不同操作的归档，定位到 workspaces/0/layout/panes/0/widgets/0/config/settings/params 下的 type、view、metric、side、index。openedAt 也有变化，未经控制不能归因给操作。
+- 两侧自动生成的「创业板指」探针经打包后的 verify interaction 独立运行，源端两步、目标一步均退出 0。分别改成期望「上证指数」后均退出 2。语义配对由 Agent 完成。单个即时探针不能证明重启成功。
+
+### 独立验收和未覆盖处
+
+TSP 选活跃度后发出的离线请求包含 sort_by=activity。关闭原浏览器进程再用同一临时 profile 启动，sector_rotation_rows_concept 仍是 activity，界面和请求却变成 momentum。parseSectorSource 未接纳 activity。源码注释提到旧默认值，需确认迁移意图，不能直接推定为目标要求。对照项前 15、热力图、创业板指和 19 个自选板块恢复，分钟桶从 15 回 5。另测清除资金列的回退、过滤空数组与删键、监控第 21 项和排除第 101 项拒绝、畸形名单回退。
+
+KV 重启恢复概念、涨跌幅、领涨侧和创业板指，局部榜单排序从综合回到活跃。再切「轮到谁」、近 10 分、选择板块后重启，窗口和板块保留。切行业会清空 board，但联动 sector 仍是原板块。是否应清理联动由产品决定。KV 的局部排序与 TSP 的查询来源影响范围不同。
+
+上游 TSP 15 例、KV 26 例通过。KV 测试在临时运行环境中替换测试入口和基础控件。未提交第三方源码或应用夹具。需要 Agent 继续从调用方装配离线入口、解释数据边界、补全输入操作、对照请求与产品语义。浏览器进程重启不代表服务器或整机重启。
