@@ -30,6 +30,7 @@ function validate(doc) {
         !/^[a-f0-9]{64}$/.test(rule.from.source))) invalid("invalid case binding");
     if (!list(rule.terms, 8) || !rule.terms.every(group => list(group, 8) &&
       group.every(term => text(term) && normalize(term).length >= 2))) invalid("invalid search concepts");
+    if (rule.draft !== undefined && rule.draft !== true) invalid("draft is true or absent");
     if (!list(rule.events, 24)) invalid("expected ordered observations");
     const vars = new Set();
     for (const event of rule.events) {
@@ -174,7 +175,8 @@ function compare(index, isolation) {
     const opposite = rule.opposite && { ...rule, events: [...rule.events.slice(0, -1),
       { ...rule.events.at(-1), [rule.opposite]: !rule.events.at(-1)[rule.opposite] }] };
     const counter = opposite && scoped.find(trace => match(opposite, trace.events).complete);
-    const status = counter ? "counterexample" : !scoped.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
+    // A drafted rule nominates files; nobody has decided yet what would prove it.
+    const status = rule.draft ? "unreviewed" : counter ? "counterexample" : !scoped.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
     return { ...row, tests: candidates, status, witness: count ? best : null,
       counter: counter ? { file: counter.file, check: counter.check } : null,
       next: rule.events[count] || null, truncated: results.some(result => result.truncated) };

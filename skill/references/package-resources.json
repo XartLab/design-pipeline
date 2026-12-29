@@ -1447,6 +1447,8 @@
     "scripts/reference-extract-core.cjs",
     "scripts/reference-refine-core.cjs",
     "scripts/extract-reference.cjs",
+    "scripts/crawl-reference.cjs",
+    "scripts/feature-tree-core.cjs",
     "scripts/design-system-package-core.cjs",
     "references/design-system-package.md",
     "scripts/workflows/ui.cjs",

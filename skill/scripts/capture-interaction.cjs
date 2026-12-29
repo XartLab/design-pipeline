@@ -49,6 +49,8 @@ function parseArgs(argv) {
       if (options["--map"]) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
+        const drafts = options["--adapter"] ? index.rows.filter(({ rule }) => rule.draft).map(({ rule }) => rule.id) : [];
+        if (drafts.length) fail(SCOPE, `rules ${drafts.join(", ")} are unreviewed drafts. Fix: set scope, terms and events for each and remove draft, or run without --adapter to look for candidates`);
         index.authority = require("./interaction/authority.cjs").discoverAuthority(options["--isolate"], index);
         const result = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
         const blocked = options["--observe"] && result.status === "unsupported";
