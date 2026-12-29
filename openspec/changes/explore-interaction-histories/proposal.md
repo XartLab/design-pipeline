@@ -6,6 +6,7 @@ A journey author can miss a rule when two operation histories leave the same scr
 
 - Extend the existing interaction capture kernel with offline exploration of disposable component fixtures.
 - Generate reviewable v1 journeys and report incomplete paths, preserving the existing evaluator and receipt lineage.
+- Preserve source candidates, search limits and the next missing event when a trusted observation profile finds no eligible suite or unique route. A diagnostic written only to stderr previously lost this evidence.
 
 ## Capabilities
 

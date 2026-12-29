@@ -50,9 +50,18 @@ function parseArgs(argv) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
         index.authority = require("./interaction/authority.cjs").discoverAuthority(options["--isolate"], index);
-        const isolation = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
+        const result = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
+        const blocked = options["--observe"] && result.status === "unsupported";
+        const isolation = blocked ? [] : result;
         const mapping = compare(index, isolation);
         if (options["--observe"]) require("./interaction/binding.cjs").bind(options["--isolate"], mapping, isolation);
+        if (blocked) {
+          const report = jsonResult(false, {}, { code: "EXPLORATION_BLOCKED", message: result.reason,
+            details: { ...result, mapping, isolation } });
+          process.stdout.write(JSON.stringify(report) + "\n");
+          process.exitCode = 1;
+          return;
+        }
         process.stdout.write(JSON.stringify(jsonResult(true, {
           status: isolation.length ? "observed" : "candidates", mapping, isolation,
         })) + "\n");

@@ -54,6 +54,14 @@ async function isolate(project, adapter, { trace = false, index } = {}) {
       const replay = require("./replay.cjs");
       const { intervene } = require("./ports.cjs");
       const rows = await observe({ root, work, env: base, index, generate, withChild, replay, intervene });
+      // A reviewed profile can stop at discovery. Keep this separate from executed
+      // suites and never infer it from an exception, empty array or failed control.
+      if (!Array.isArray(rows) && rows?.status === "unsupported" &&
+          Object.keys(rows).length === 3 && typeof rows.reason === "string" && rows.reason.trim() &&
+          rows.counts && typeof rows.counts === "object" && !Array.isArray(rows.counts) &&
+          Object.keys(rows.counts).length && Object.entries(rows.counts).every(([key, value]) =>
+            key === "truncated" ? typeof value === "boolean" : Number.isSafeInteger(value) && value >= 0))
+        return { status: rows.status, reason: rows.reason, counts: rows.counts };
       if (!Array.isArray(rows) || !rows.length || rows.some(row => !row.generator?.negative?.rejected || !row.traces?.length))
         throw Error("missing validated observations");
       return rows;

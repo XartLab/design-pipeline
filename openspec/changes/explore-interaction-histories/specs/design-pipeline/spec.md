@@ -118,6 +118,15 @@ The capture kernel SHALL keep input sensitivity, visible choices and cold recove
 - **WHEN** the restored panel lacks the control
 - **THEN** the report records the cold observation before any optional reconnect and never counts a subsequent selection as cold recovery
 
+#### Scenario: No approved path or matching suite
+- **WHEN** the approved observation profile explicitly reports unsupported discovery
+- **THEN** the kernel exits nonzero with EXPLORATION_BLOCKED, the reason, counts and original candidates
+- **AND** every rule remains unmeasured with its next event and zero traces, without trying another profile or permitting writes
+
+#### Scenario: An observer fails during execution
+- **WHEN** the observer throws an exception or returns invalid evidence
+- **THEN** the kernel preserves the failure and never treats it as an unsupported discovery result
+
 ### Requirement: Operation-scoped recovery evidence
 The capture kernel SHALL keep simulated outcomes scoped to one isolated execution. It SHALL require trusted project permissions for synthetic writes and correlate dispatch, receipts, restored storage and UI independently. An incomplete or contradictory chain SHALL NOT be treated as a complete observation.
 

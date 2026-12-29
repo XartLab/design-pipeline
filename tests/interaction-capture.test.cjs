@@ -835,6 +835,56 @@ test("automatic observation requires an explicit trusted profile", async t => {
   await assert.rejects(isolate(root, file, { index: {} }), /no reviewed/);
   require(file).observe = async () => [{ traces: [{}] }];
   await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
+  const unsupported = { status: "unsupported", reason: "ambiguous replay", counts: { paths: 2, truncated: false } };
+  for (const result of [[], { ...unsupported, counts: { paths: -1 } }, { ...unsupported, traces: [{}] }]) {
+    require(file).observe = async () => result;
+    await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
+  }
+  require(file).observe = async () => { throw Error("no supported replay"); };
+  await assert.rejects(isolate(root, file, { index: {} }), /observe: no supported replay/);
+});
+
+test("blocked observation retains candidates and unmeasured claims without running another profile", t => {
+  const { spawnSync } = require("node:child_process");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "no-replay-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const kernel = path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs");
+  const adapter = path.resolve(__dirname, "../examples/interaction-isolation/katanaview.cjs");
+  const file = path.join(root, "rules.json");
+  const rule = { id: "shipping", claim: "delivery scheduled", scope: "one shipment",
+    source: "https://example.org/help", section: "Delivery", basis: "documented",
+    terms: [["delivery"]], events: [{ kind: "scheduled", id: "$shipment" }] };
+  fs.writeFileSync(file, JSON.stringify({ entry: "https://example.org", rules: [rule] }));
+  fs.mkdirSync(path.join(root, "e2e/journeys"), { recursive: true });
+  for (const name of ["app.ts", "okx.ts", "delivery.spec.ts"])
+    fs.writeFileSync(path.join(root, "e2e/journeys", name), 'throw Error("delivery must never execute")');
+  fs.writeFileSync(path.join(root, "delivery.ts"), 'throw Error("delivery must never execute")');
+  for (const profile of ["auto", "simulate", ""]) {
+    const child = spawnSync(process.execPath, [kernel, "--isolate", root, "--map", file,
+      "--adapter", adapter, "--observe", "auto"], { encoding: "utf8", env: { ...process.env, DP_KV_UI: profile } });
+    assert.equal(child.status, 1);
+    assert.equal(child.stderr, "");
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.schema, "design-pipeline.cli-result.v1");
+    assert.equal(report.ok, false);
+    assert.equal(report.error.code, "EXPLORATION_BLOCKED");
+    const { status, reason, counts, mapping, isolation } = report.error.details;
+    assert.equal(status, "unsupported");
+    assert.equal(reason, profile ? "no supported replay" : "no matching reviewed tests");
+    assert.deepEqual(counts, profile ? { units: 0, specs: 1, paths: 0, truncated: false } : { selected: 0 });
+    assert.deepEqual(isolation, []);
+    assert.equal(mapping.traces, 0);
+    assert.equal(mapping.reviewRequired, true);
+    assert.equal(mapping.authority.status, "candidates");
+    const [row] = mapping.rows;
+    assert.equal(row.code[0].file, "delivery.ts");
+    assert.equal(row.tests[0].executed, 0);
+    assert.equal(row.status, "unmeasured");
+    assert.equal(row.witness, null);
+    assert.equal(row.counter, null);
+    assert.deepEqual(row.next, rule.events[0]);
+    assert.equal(row.binding.uiStatus, "unbound");
+  }
 });
 
 test("authority discovery links only stable store keys, keeps competing origins and filters non-production evidence", t => {

@@ -72,6 +72,8 @@ Use `passive-transfer.json` to change the reference without changing the target.
 
 Read `isolation[].replay` for the model contrast, original source locations, helper sequence, visible values and two database snapshots. `mapping.rows[].probes` points to independent evidence. `mapping.rows[].status` still requires the claimed events. A successful command only means the experiment ran. A missing cold control or inconclusive reconnect needs review.
 
+Keep stdout on failure. If the adapter finds no unique supported route, the command exits 1 with `error.code` set to `EXPLORATION_BLOCKED`. Read `error.details.counts` for the scanned inputs, specs and paths, then inspect `error.details.mapping.rows` for the candidates and first missing event per rule. No alternative test or UI operation runs. A blocked search leaves the product behavior unknown.
+
 ## Follow a local synthetic order
 
 Keep the same Node 24 worker, trusted checkout, installed dependencies and external network isolation as above. Use a KatanaView test checkout with [per-instrument matching quotes and private fill redelivery](https://github.com/XartLab/KATANAview/commit/8f75b004580a5091816a7744a0151968e23f0ba9). The default automatic profile still denies order writes. A separate opt-in allows a bounded demo sample. No credential, URL, selector or action can be supplied by a research map.
