@@ -174,3 +174,25 @@ DP_KV_UI=1 node skill/scripts/capture-interaction.cjs \
 A. 研究 Agent 先冻结出处和限定语，再由现有命令找实现、测试与数据来源。目标产品未变时可复用可信测试清单、服务生命周期、启动助手、合成源、存储差分和浏览器重启。改变参考站点不需要在内核添加品牌分支。断言采集、独立扰动、故障重放、字段去歧义均有独立的库存汇总回归。
 
 B. 新的输入协议、控件和故障边界需要审核项目适配器。本轮 Agent 编写了场景操作、数据端口与可比较单位，运行器自动选套件、采集、匹配和验证。尚不能仅凭网址安全执行陌生项目。缺失归属、计价转换、跨账号权限、延迟容忍和未公开的参考行为要保留给产品负责人裁定。正式验收沿用原有交互验证流程。
+
+## 由现有测试提取输入和页面路径（#483，#563）
+
+### 仅给研究 Agent 官网入口
+
+这次从 [Talos 首页](https://www.talos.com/) 沿交易平台查到[买方产品页](https://www.talos.com/pages/buyside)。先固定[原文与范围](../../examples/interaction-isolation/passive.freeze.json)，再搜索目标代码。Post-Only 约束是不得主动吃掉对手流动性，发生的成交只能是 maker。没有规定遇到可成交价格时要撤单、拒单还是重定价。公开文档没有提供可回放的 Talos 登录界面。
+
+[复跑命令](../../examples/interaction-isolation/ui/README.md#discover-the-journey-from-existing-tests)仍走 capture-interaction。研究 Agent 生成的[概念与观察目标](../../examples/interaction-isolation/passive.json)没有文件、字段路径、目标测试或点击步骤。测试和界面来自已审核的 KatanaView 项目环境。本次目标版本为 [ffbe6b9](https://github.com/XartLab/KATANAview/tree/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7)。使用已有前端依赖环境和锁定的组件库，重新构建 E2E 应用。未连真实账户。
+
+| 层次 | 实测与边界 |
+| --- | --- |
+| 选择 | 在 96 份端到端测试文件里获得一条支持的导航前缀。枚举字面值命中[原单测](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/src/panels/kit/order/order-ticket-model.test.ts#L34-L44)。从 describe 标题取得面板名，命中[数量单位测试的第 18–20 行](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/e2e/journeys/order-qty-unit.spec.ts#L17-L25)。只执行已批准的导航助手。控件切换由程序在运行时发现。 |
+| 模型反向验证 | 原套件 13 项通过，12 条可观测轨迹。复制后只改第 38 行 draft.tif，取同用例第 37 行的 IOC。ticketRequest.tif 从 post_only 变成 IOC，第 38 行原断言失败，恢复后重新通过。另有独立的观察器故障测试。 |
+| 真实工作台 | 在本机假场所的只读账户下，唯一同时列出两项的控件显示 GTC → 只做 Maker（post-only）→ IOC → 只做 Maker（post-only）。这证明可逆选项，模型输出在另一实验里观察，缺少同一次点击抵达场所的事件。 |
+| 重启 | 关闭浏览器和服务，保留用户目录和同一 SQLite 文件，重启服务和浏览器，不重新初始化工作区。两次停服后完整性均为 ok。账户记录仍在，面板存在，没有可操作账户，有效期控件不可读。重试首次连接助手未恢复。开发服务[使用内存保险箱](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/packages/service/src/dev/run.ts#L296-L310)，[原生测试](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/packages/service/src/exchanges/okx/account/manager.test.ts#L224-L235)有同一连接重新配置的服务层分支。不能据此判定草稿丢失或恢复。 |
+| 业务结果 | 两条 Talos 规则均未观测到。假场所交易写入、拦截的交易请求、订单和成交均为零。[模拟器](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/packages/service/src/dev/fake-okx-account.ts#L570-L612)用最新价近似可成交性，且补录成交的角色默认 T。需要独立盘口、同一订单的真实模拟回报和重启后去重对账才能验收。 |
+
+### 换参考方和业务域
+
+另做一次迁移对照，替换为 [Coinbase 官方规则](https://help.coinbase.com/en-ca/coinbase/trading-and-funding/advanced-trade/order-types)和[独立映射](../../examples/interaction-isolation/passive-transfer.json)。同一目标自动选出同一套件、操作前缀与控件，重复得到一样的可逆读数和冷启动断点。Coinbase 明确要求任一部分能立即执行时拒绝整笔订单，本次未观测到该结果。不得把这条规则带入 Talos。该对照复用了已选概念，未再做一次盲选。
+
+另用物流配送、重量与温度的独立回归验证导入别名、语义值命中、数值干预、歧义和源漂移。当前自动 UI 路径只覆盖已批准测试环境里的直线助手调用、同名面板和可逆枚举控件。缺少恢复助手、依赖复杂分支或需产生业务写入时保留断点。更换目标项目仍须审核测试范围、隔离环境及可执行动作。

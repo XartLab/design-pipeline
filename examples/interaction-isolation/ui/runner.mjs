@@ -20,6 +20,7 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { fakeFeeds } from "./fake-feeds.mjs";
+import { startJourneyRig } from "./journey-helpers.mjs";
 
 const asURL = (file) => pathToFileURL(resolve(file)).href;
 const live = (child) => child && child.exitCode === null && child.signalCode === null;
@@ -82,6 +83,8 @@ function snapshot(file) {
 
 export async function runKatanaUI(options, visit) {
   if (process.platform === "win32") throw Error("Use a POSIX runner for process group cleanup");
+  if (options.fixture !== undefined && (options.fixture !== "rig" || options.fakeBook))
+    throw Error("unknown or conflicting journey fixture");
   const root = realpathSync(options.root || process.cwd());
   const load = (file) => import(asURL(join(root, file)));
   const { chromium } = createRequire(join(root, "package.json"))("playwright");
@@ -116,7 +119,7 @@ export async function runKatanaUI(options, visit) {
   const vp = join(root, "node_modules/vite-plus/bin/vp");
   const config = ["--config", "e2e/vite.app.config.ts", "--outDir", outDir];
   const events = [];
-  let server, preview, context, feeds, fileId;
+  let server, preview, context, feeds, rig, fileId;
   const emit = (event) => {
     events.push({ at: new Date().toISOString(), ...event });
     writeFileSync(join(data, "restart.json"), JSON.stringify(events, null, 2));
@@ -154,6 +157,7 @@ export async function runKatanaUI(options, visit) {
       ],
       {
         ...source,
+        ...rig?.environment,
         KATANA_DATA_DIR: dbDir,
         KATANA_SERVICE_PORT: String(servicePort),
         KATANA_SERVICE_ORIGINS: origin,
@@ -174,7 +178,7 @@ export async function runKatanaUI(options, visit) {
       executablePath: options.chromium && resolve(options.chromium),
       env: environment,
       headless: true,
-      viewport: { width: 1600, height: 980 },
+      viewport: { width: 1600, height: rig ? 1200 : 980 },
       locale: "zh-CN",
       timezoneId: "UTC",
       baseURL: origin,
@@ -188,9 +192,10 @@ export async function runKatanaUI(options, visit) {
     await context.route("**/*", (route) =>
       allow.has(new URL(route.request().url()).host) ? route.continue() : route.abort(),
     );
-    await context.routeWebSocket("**/*", (socket) =>
-      allow.has(new URL(socket.url()).host) ? socket.connectToServer() : socket.close(),
-    );
+    await context.routeWebSocket("**/*", (socket) => {
+      if (!allow.has(new URL(socket.url()).host)) return socket.close();
+      return rig ? rig.route(socket) : socket.connectToServer();
+    });
     const page = context.pages()[0] || (await context.newPage());
     page.on("pageerror", (error) => emit({ phase: "page-error", name: error.name }));
     if (reopened) {
@@ -212,6 +217,7 @@ export async function runKatanaUI(options, visit) {
       origin,
       service,
       feeds,
+      ...(rig && { helpers: rig.helpers(page, origin) }),
     };
   }
 
@@ -225,7 +231,10 @@ export async function runKatanaUI(options, visit) {
       await stop(child);
     }
     const db = snapshot(join(dbDir, "trading.sqlite"));
-    emit({ phase, pid: child.pid, ...db });
+    const evidence = rig?.evidence();
+    emit({ phase, pid: child.pid, ...db, ...evidence });
+    if (evidence && (evidence.writes !== 0 || evidence.blocked !== 0))
+      throw Error("read-only fixture recorded a prohibited request");
     if (fileId && fileId !== db.fileId) throw Error("SQLite file replaced during restart");
     fileId = db.fileId;
   }
@@ -243,6 +252,7 @@ export async function runKatanaUI(options, visit) {
     }
     if (!existsSync(join(outDir, "index.html"))) throw Error("missing e2e app build");
     if (options.fakeBook) feeds = await fakeFeeds(load);
+    if (options.fixture === "rig") rig = await startJourneyRig(root, load);
     preview = launch("app", [vp, "preview", ...config]);
     const initial = await boot(false);
     const result = await visit(initial);
@@ -252,7 +262,7 @@ export async function runKatanaUI(options, visit) {
     try {
       await shutdown("final-after-stop");
     } finally {
-      await Promise.all([stop(preview), feeds?.close()]);
+      await Promise.all([stop(preview), feeds?.close(), rig?.close()]);
     }
   }
 }
@@ -263,6 +273,7 @@ if (process.argv[1] && asURL(process.argv[1]) === import.meta.url) {
     KV_RUN,
     KV_APP_BUILD,
     KV_FAKE_BOOK,
+    KV_FIXTURE,
     KV_CHROMIUM,
     E2E_APP_PORT,
     E2E_SERVICE_PORT,
@@ -279,6 +290,7 @@ if (process.argv[1] && asURL(process.argv[1]) === import.meta.url) {
       build: KV_APP_BUILD,
       chromium: KV_CHROMIUM,
       fakeBook: KV_FAKE_BOOK === "1",
+      fixture: KV_FIXTURE,
       appPort: E2E_APP_PORT,
       servicePort: E2E_SERVICE_PORT,
     },

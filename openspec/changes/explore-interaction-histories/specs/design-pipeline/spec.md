@@ -106,3 +106,14 @@ The capture kernel SHALL keep candidate origins, measured numeric relationships,
 - **WHEN** a reviewed adapter provides a separate restored UI sequence
 - **THEN** only cells consistent with that case's own identities, live inputs, independent interventions and changed values across restart can count as visible numeric evidence
 - **AND** the original ordered event result and verification receipt remain unchanged
+
+### Requirement: Scoped test-derived replay
+The capture kernel SHALL keep input sensitivity, visible choices and cold recovery separate from business rule completion. It SHALL limit execution to a trusted project profile, reject ambiguous or stale replay paths, and require an original failing assertion, a changed actual and successful restoration for a sensitive input.
+
+#### Scenario: Distinct sibling inputs in a reviewed case
+- **WHEN** a supported case has two literals for the same input and a unique approved path
+- **THEN** the experiment may observe the matching control in isolation and record the result separately from the input contrast
+
+#### Scenario: Missing control after restart
+- **WHEN** the restored panel lacks the control
+- **THEN** the report records the cold observation before any optional reconnect and never counts a subsequent selection as cold recovery

@@ -57,3 +57,17 @@ DP_KV_UI=1 node skill/scripts/capture-interaction.cjs \
 ```
 
 The integrated run always builds the checkout. Each scenario owns its profile, service and database. The ephemeral workspace is deleted at exit. Inspect the returned isolation suite's ui array for individual steps, upstream digests, visible values and process evidence. The standalone runner above can retain local diagnostics in a fresh KV_RUN directory. Keep generated data out of version control.
+
+## Discover the journey from existing tests
+
+Use Node 24 and run `npm ci` in the design-pipeline checkout. Supply the trusted target checkout as above. This mode reuses its installed packages, real Lingui macros, locale setup and Vite test runner. The target's panel model tests, imported dependencies and helper modules must be trusted. Run in a fresh worker with no real credentials. No generated spec or feature-specific visitor is needed.
+
+```sh
+cases=examples/interaction-isolation
+DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
+  --map "$cases/passive.json" --adapter "$cases/katanaview.cjs" --observe auto
+```
+
+Use `passive-transfer.json` to change the reference without changing the target. A map supplies research claims and terms. It cannot specify a test, action or selector in this mode. The fixture uses loopback, fake credentials, read-only account permissions and a write barrier. Reconnection can repeat only a reviewed fixture helper present on the extracted path.
+
+Read `isolation[].replay` for the model contrast, original source locations, helper sequence, visible values and two database snapshots. `mapping.rows[].probes` points to independent evidence. `mapping.rows[].status` still requires the claimed events. A successful command only means the experiment ran. A missing cold control or inconclusive reconnect needs review.

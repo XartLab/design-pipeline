@@ -178,6 +178,8 @@
     "scripts/interaction/observe.cjs",
     "scripts/interaction/authority.cjs",
     "scripts/interaction/binding.cjs",
+    "scripts/interaction/ports.cjs",
+    "scripts/interaction/replay.cjs",
     "scripts/interaction/storage.cjs",
     "scripts/interaction/keyboard-walk.cjs",
     "scripts/interaction/a11y-tree.cjs",

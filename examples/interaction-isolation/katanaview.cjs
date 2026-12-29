@@ -132,12 +132,53 @@ function selectReviewed(root, index) {
 }
 exports.selectReviewed = selectReviewed;
 
-exports.observe = async ({ root, work, env, index, generate, withChild }) => {
-  const {files, contrast} = selectReviewed(root, index);
+// Same installed checkout as the E2E app. Only copies are instrumented.
+// Reuse the project's real locale catalogs, macros and unit-test initialization.
+function stagePanels(root, work) {
+  fs.symlinkSync(path.join(root, "node_modules"), path.join(work, "node_modules"), "dir");
+  for (const file of ["src", "lingui.config.ts", "scripts/message-classes-plugin.ts", "scripts/test-html-element.ts"])
+    fs.cpSync(path.join(root, file), path.join(work, file), {recursive:true});
+  fs.writeFileSync(path.join(work, "package.json"), JSON.stringify({ private:true, type:"module" }));
+  return `import {lingui} from "@lingui/vite-plugin";
+    import {messageClassesPlugin} from "./scripts/message-classes-plugin.ts";
+    export default {cacheDir:".cache", plugins:[lingui({macroTransform:true}), messageClassesPlugin()],
+      resolve:{alias:{"vite-plus/test":"vitest"}},
+      test:{cache:false,setupFiles:["scripts/test-html-element.ts","src/i18n/test-locale.ts"]}}`;
+}
+
+async function panelReplay(root, ts, index, replay) {
+  if (index.rows.some(row => row.rule.from)) throw Error("auto replay requires unpinned cases");
+  const { JOURNEY_HELPERS } = await import("./ui/journey-helpers.mjs");
+  const selection = replay.discoverReplay(ts, root, index, {
+    modules:JOURNEY_HELPERS, fixture:"e2e/journeys/okx.ts", key:"rig", boot:"openApp",
+    unit:name => /^src\/panels\/.*[-.]model\.test\.ts$/.test(name),
+    spec:name => /^e2e\/.*\.spec\.ts$/.test(name),
+  });
+  if (selection.status !== "candidate") throw Error(selection.reason + " " + JSON.stringify(selection.counts));
+  replay.verifySources(root, selection);
+  return selection;
+}
+
+function validateRestart(events, rig = false) {
+  const sessions = events.filter(e => e.phase === "workspace-ready");
+  const checks = events.filter(e => e.integrity);
+  if (events.some(e => e.phase === "page-error") ||
+      sessions.length !== 2 || sessions[0].pid === sessions[1].pid || checks.length !== 2 ||
+      !checks[0].fileId || checks[0].fileId !== checks[1].fileId ||
+      checks.some((e,i) => e.pid !== sessions[i].pid || e.integrity.length !== 1 || e.integrity[0] !== "ok" ||
+        (rig && (e.fixture !== "rig" || e.blocked !== 0 || e.writes !== 0))))
+    throw Error("incomplete UI recovery evidence");
+}
+
+exports.observe = async ({ root, work, env, index, generate, withChild, replay, intervene }) => {
+  const auto = process.env.DP_KV_UI === "auto";
+  const selection = auto ? await panelReplay(root, require("typescript"), index, replay) : null;
+  const {files, contrast} = selection ? {files:[selection.file]} : selectReviewed(root, index);
   if (process.env.DP_KV_UI === "1" && !contrast) throw Error("no reviewed full UI case for the selected suites");
   if (!files.length) throw Error("no matching reviewed tests");
-  stage(root, work, env, { typescript: "5.9.3", "fast-check": "4.11.1" });
-  for (const file of files.filter(name => name.startsWith("src/"))) {
+  const panelConfig = auto && stagePanels(root, work);
+  if (!auto) stage(root, work, env, { typescript: "5.9.3", "fast-check": "4.11.1" });
+  for (const file of files.filter(name => !auto && name.startsWith("src/"))) {
     fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
     for (const name of [file, file.replace(".test.ts", ".ts")])
       fs.copyFileSync(path.join(root, name), path.join(work, name));
@@ -151,9 +192,9 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
       fs.copyFileSync(path.join(root, file), path.join(work, file));
     }
   }
-  const ts = require(path.join(work, "node_modules/typescript"));
+  const ts = auto ? require("typescript") : require(path.join(work, "node_modules/typescript"));
   const config = path.join(work, "config.mjs");
-  fs.writeFileSync(config, 'export default {resolve:{alias:{"vite-plus/test":"vitest"}},test:{cache:false}}');
+  fs.writeFileSync(config, panelConfig || 'export default {resolve:{alias:{"vite-plus/test":"vitest"}},test:{cache:false}}');
   function run(selected, negative = false) {
     const output = path.join(work, "report.json");
     fs.rmSync(output, { force: true });
@@ -183,6 +224,26 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
     return rows.flat();
   }
   const rows = generate({ work, ts, files, run });
+  if (selection) {
+    const [suite] = rows;
+    if (suite.generator.source !== selection.source) throw Error("changed staged source");
+    const intervention = intervene({ts, work, file:selection.file, terms:[selection.port.value],
+      start:selection.port.start, run});
+    if (intervention.status !== "sensitive" || intervention.source !== selection.source ||
+        intervention.port.replacement !== selection.port.replacement ||
+        !intervention.changes.some(c => c.before === selection.port.value && c.after === selection.port.replacement))
+      throw Error(intervention.reason || "input intervention unconfirmed");
+    replay.verifySources(root, selection);
+    const { runKatanaUI } = await import("./ui/runner.mjs");
+    const { RECONNECT } = await import("./ui/journey-helpers.mjs");
+    const {result, events} = await runKatanaUI({root, data:path.join(work, "journey"),
+      fixture:"rig", chromium:process.env.KV_CHROMIUM}, session => replay.exercise(session, selection, RECONNECT));
+    validateRestart(events, true);
+    replay.verifySources(root, selection);
+    suite.replay = {scope:"independent model and UI probes", counts:selection.counts,
+      intervention, route:selection.route, result, events};
+    return rows;
+  }
   const book = rows.find(x => x.file === aggregate);
   if (book && contrast) {
     // Reuse wireFeed, depth callbacks and the existing test runner. Count the
@@ -205,13 +266,8 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
         ...setup, fakeBook, data:path.join(work, fakeBook ? "dual" : "sim"),
         build:fakeBook ? undefined : path.join(work, "dual/app"),
       }, fakeBook ? require("./ui/bbo-dual.cjs") : require("./ui/bbo-ui.cjs"));
-      const sessions = events.filter(e => e.phase === "workspace-ready");
-      const checks = events.filter(e => e.integrity);
-      if (!result?.passed || events.some(e => e.phase === "page-error") ||
-          sessions.length !== 2 || sessions[0].pid === sessions[1].pid || checks.length !== 2 ||
-          checks[0].fileId !== checks[1].fileId || checks.some((e,i) => e.pid !== sessions[i].pid ||
-            e.integrity.length !== 1 || e.integrity[0] !== "ok"))
-        throw Error("incomplete UI recovery evidence");
+      if (!result?.passed) throw Error("incomplete UI evidence");
+      validateRestart(events);
       book.ui.push({mode:fakeBook ? "dual" : "sim", result, events});
       if (fakeBook) {
         book.visible = [];

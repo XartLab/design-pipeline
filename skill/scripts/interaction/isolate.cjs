@@ -51,7 +51,9 @@ async function isolate(project, adapter, { trace = false, index } = {}) {
     if (index) {
       phase = "observe";
       const { generate } = require("./observe.cjs");
-      const rows = await observe({ root, work, env: base, index, generate, withChild });
+      const replay = require("./replay.cjs");
+      const { intervene } = require("./ports.cjs");
+      const rows = await observe({ root, work, env: base, index, generate, withChild, replay, intervene });
       if (!Array.isArray(rows) || !rows.length || rows.some(row => !row.generator?.negative?.rejected || !row.traces?.length))
         throw Error("missing validated observations");
       return rows;

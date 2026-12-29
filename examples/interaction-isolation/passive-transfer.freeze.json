@@ -1,0 +1,8 @@
+{
+  "entry": "https://help.coinbase.com/",
+  "source": "https://help.coinbase.com/en-ca/coinbase/trading-and-funding/advanced-trade/order-types",
+  "rules": [
+    "若 Post Only 限价单到达撮合引擎时能按其价格立即成交任何部分，则整笔拒绝。"
+  ],
+  "scope": "复用对照。仅限 Coinbase Advanced，不能用来解释其他参考产品。"
+}

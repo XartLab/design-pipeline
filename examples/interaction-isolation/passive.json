@@ -1,0 +1,37 @@
+{
+  "entry": "https://www.talos.com/",
+  "path": "Trading Platform → Execution algorithms → Talos 官网内检索 → Digital Asset PMS+OEMS for Hedge Funds",
+  "freeze": "761023c8be5296fb5166a8df9fb5a47de7d9edd2cad52605a5c86d14d9e26b8b",
+  "rules": [
+    {
+      "id": "no-crossing",
+      "basis": "documented",
+      "source": "https://www.talos.com/pages/buyside",
+      "section": "Which algorithms are supported by Talos? / Smart Order Router Strategies / Post-Only",
+      "claim": "启用 Post-Only 的订单不得主动穿越买卖价差、吃掉簿上已有的对手流动性。",
+      "scope": "须能观察到 Post-Only 委托面临可立即成交的流动性时未主动吃单。拒绝、撤销和重新定价是可能的实现方式，未指定必须采用哪一种。",
+      "terms": [
+        ["Post-Only", "post only", "只做 Maker", "maker only"],
+        ["marketable", "cross the spread", "穿越价差", "吃单", "立即成交"],
+        ["限价单", "limit order", "限价委托"],
+        ["有效期", "time in force", "timeInForce"]
+      ],
+      "events": [{"kind": "marketablePostOnlyPreventedFromTakingLiquidity"}]
+    },
+    {
+      "id": "passive-fills",
+      "basis": "documented",
+      "source": "https://www.talos.com/pages/buyside",
+      "section": "Which algorithms are supported by Talos? / Algorithmic Execution Strategies / Post-Only",
+      "claim": "Post-Only 订单若发生任何成交，须由该订单提供流动性（maker），不得产生 taker 成交。",
+      "scope": "同一 Post-Only 委托的实际成交须能确认流动性角色。未成交或只有委托标记无法证明这一点。单个正例只支持该样本。",
+      "terms": [
+        ["Post-Only", "post only", "只做 Maker", "maker only"],
+        ["maker", "提供流动性", "被动成交"],
+        ["taker", "消耗流动性", "吃单"],
+        ["fill", "成交"]
+      ],
+      "events": [{"kind": "postOnlyOrderFilledExclusivelyAsMaker"}]
+    }
+  ]
+}

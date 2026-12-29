@@ -173,6 +173,7 @@ function compareVisible(frames, {concept, operation}) {
 }
 
 function bind(root, mapping, isolation) {
+  require("./replay.cjs").linkProbes(root, mapping, isolation);
   const experiments = isolation.filter(row => row.contrast);
   for (const row of experiments) {
     if (!row.generator?.negative?.rejected || !row.traces?.length ||

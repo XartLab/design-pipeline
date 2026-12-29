@@ -49,3 +49,9 @@ For an unbound rule the reviewed adapter can return repeated samples of raw nume
 An optional second experiment reads visible cells from a full app. Use a new profile and private database, restore that profile without reseeding, then compare fresh upstream samples with actual UI values. Re-evaluate each entity and unit inside its own case. No inferred correspondence completes an event sequence or creates a verification receipt.
 
 A cold browser test can race storage shutdown under concurrent load. Keep the writing page open for six seconds only for persistent histories that changed local storage. Reject late writes and dropped events before closing the page and host. Do not inject captured values into a new profile or retry on drift. Compare the subsequent cold boot and the control independently. This models an orderly shutdown. Abrupt process tests remain separate.
+
+## Reusing existing input contrasts and navigation
+
+Select literal alternatives by case, call, argument and field in the TypeScript syntax tree. Use a supported original assertion, change one input in a disposable copy, capture the changed actual at the rejecting assertion and reproduce the baseline after restoring it. Record the source digest and offsets.
+
+For enum probes, join the unit scope to a literal panel name in an approved fixture. Resolve named imports against a project policy. Accept a bounded, straight-line prefix ending at that panel. Stop at computed values, branches or unknown actions. Do not load the spec. Collapse identical paths, reject competitors and recheck the model test, spec and helper digests. In a read-only environment, use both enum values to disambiguate an accessible combobox. Observe a reversible sequence and separately read the cold view before any optional fixture reconnect. A matching pair on two surfaces does not establish delivery of a request or a persisted outcome.

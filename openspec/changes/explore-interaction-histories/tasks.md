@@ -32,3 +32,8 @@
 - [x] 7.2 Correlate an observed origin with its digest, infer scoped numeric relations and exercise lost-input and delayed-projection controls.
 - [x] 7.3 Verify another domain and reject ambiguity, unit mismatch, changed identity and incomplete controls.
 - [x] 7.4 Reuse the target app, synthetic services and existing startup helpers for full UI and restart checks. Report residual limitations separately.
+
+## 8. Test-derived input and UI evidence
+- [x] 8.1 Extract sibling inputs and check rejection, changed actuals, restoration and source identity.
+- [x] 8.2 Resolve approved navigation prefixes and reversible controls with ambiguity and drift tests in a second domain.
+- [x] 8.3 Exercise the synthetic journey fixture across browser and service restarts and distinguish a cold read from reconnection.

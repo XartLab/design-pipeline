@@ -36,3 +36,7 @@ A product comparison should not require a hand-coded recorder for every function
 ## Evidence for semantic binding
 
 A name match can select a stale mirror, an unrelated writer or the wrong unit. Extend the same map and observation path to narrow candidate sources, test numeric interpretations against independent interventions and distinguish model, visible and restart evidence. Keep reference research and execution approval separate.
+
+## Extract test inputs and UI paths
+
+An approved project can offer a test family, a synthetic environment and navigation helpers once. Use the existing observation pass to find individual cases, literal contrasts and matching UI navigation. Keep the raw rule result separate from these experiments. TypeScript is a development dependency for the extraction tests and local example.

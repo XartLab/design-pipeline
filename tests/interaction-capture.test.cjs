@@ -1082,3 +1082,190 @@ test("reviewed suite routing keeps pinned cases narrow and refuses keyword-only 
   assert.deepEqual(selectReviewed(__dirname,{rows:[complete]}),{files:[file],contrast:true});
   assert.throws(() => selectReviewed(__dirname,{rows:[{rule:{from:{file:"unknown"}}}]}),/outside reviewed/);
 });
+
+test("input ports pair only reviewed literals in the same case, call, argument and field", () => {
+  const ts = require("typescript");
+  const { ports } = require("../skill/scripts/interaction/ports.cjs");
+  const source = `test("dispatch", () => {
+    const a = sample({ units:2, hidden:{token:1}, other:{units:8} })
+    const b = sample({ units:11, hidden:{token:2} })
+    const expected = sample({ units:500 })
+    other({ units:7 })
+    sample({}, { units:80 })
+    expect(a).toEqual(expected)
+    expect(b).toEqual(sample({units:101}))
+    page.evaluate({units:6})
+    page.evaluate({units:9})
+    for (const i of [1]) sample({ units:100 })
+    setTimeout(() => sample({ units:105 }))
+  })
+  test("receipt", () => { sample({units:13}) })`;
+  const values = ports(ts, source, ["units", "token"]);
+  assert.deepEqual(values.map(p => [p.call, p.field, p.line, p.value, p.siblingLine, p.replacement]), [
+    ["sample", "units", 2, 2, 3, 11], ["sample", "units", 3, 11, 2, 2],
+  ]);
+  assert.deepEqual(ports(ts, source, ["units;run()"]), []);
+  const stages = `it("availability", () => {
+    const rows = [stage({units:2, code:"idle"}), stage({units:8, code:"in_transit"})]
+    expect(rows).toHaveLength(2)
+  })`;
+  const hits = ports(ts, stages, ["units", "In transit"]);
+  assert.deepEqual(hits.map(p => [p.matchedBy,p.value,p.replacement]), [
+    ["value","in_transit","idle"], ["field",2,8], ["field",8,2],
+  ]);
+  assert.deepEqual(ports(ts, stages, ["transit"]), []);
+});
+
+test("a sibling input changes an actual at a failing original assertion and recovers across domains", t => {
+  const ts = require("typescript");
+  const { spawnSync } = require("node:child_process");
+  const { intervene } = require("../skill/scripts/interaction/ports.cjs");
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "ports-"));
+  t.after(() => fs.rmSync(work, { recursive:true, force:true }));
+  const file = "suite.mjs", name = path.join(work, file);
+  const harness = `import assert from 'node:assert/strict'
+    const expect = value => ({toBe: expected => assert.equal(value,expected)})
+    function it(check, fn) {
+      try { fn(); console.log(JSON.stringify({check})) }
+      catch (e) { process.exitCode = 1; console.log(JSON.stringify({check,message:e.message})) }
+    }
+    it("unrelated", () => { expect(Math.floor(2)).toBe(2) })
+  `;
+  function run(selected, negative = false) {
+    assert.deepEqual(selected, [file]);
+    const p = spawnSync(process.execPath, [file], { cwd:work, encoding:"utf8" });
+    assert.equal(p.status, Number(negative), p.stderr);
+    const rows = p.stdout.trim().split("\n").map(line => JSON.parse(line));
+    if (negative) return rows.filter(x => x.message).map(x => ({ ...x, file }));
+    return [{file, passed:rows.length, checks:rows.map(x => x.check)}];
+  }
+  function sample(source, term, runner = run, start) {
+    fs.writeFileSync(name, harness + source);
+    const result = intervene({ ts, work, file, terms:[term], run:runner, start });
+    assert.equal(fs.readFileSync(name, "utf8"), harness + source);
+    assert.deepEqual(fs.readdirSync(work), [file]);
+    return result;
+  }
+  const shipment = `it("shipping", () => {
+    const weigh = items => items.reduce((sum,x) => sum + Number(x.mass),0)
+    const kg = weigh([{mass:"2"}, {mass:"11"}])
+    expect(kg).toBe(13)
+  })`;
+  const weather = `it("weather", () => {
+    const read = degrees => degrees
+    const a = read(-4)
+    const b = read(10)
+    const mean = (a + b) / 2
+    expect(mean).toBe(3)
+  })`;
+  for (const [body, term, field, before, after] of [
+    [shipment,"mass","kg",13,22], [weather,"degrees","mean",3,10],
+  ]) {
+    const result = sample(body, term);
+    assert.equal(result.status, "sensitive", JSON.stringify(result));
+    assert.equal(result.restored, true);
+    assert.equal(result.negative.rejected, true);
+    assert.deepEqual(result.changes, [{ line:result.negative.line, field, before, after }]);
+  }
+  assert.equal(sample(shipment, "missing", () => assert.fail("unsupported suite ran")).status, "unsupported");
+  const start = (harness + shipment).indexOf('"11"');
+  const second = sample(shipment, "mass", run, start);
+  assert.equal(second.status, "sensitive");
+  assert.equal(second.port.start, start);
+  assert.equal(second.changes[0].after, 4);
+  let calls = 0;
+  const stale = sample(shipment, "mass", () => { calls++; }, start + 1);
+  assert.equal(stale.status, "unsupported");
+  assert.equal(calls, 0);
+  const noEffect = shipment.replace("expect(kg)", "expect(Math.min(kg,13))");
+  assert.equal(sample(noEffect, "mass").status, "inconclusive");
+  const unrelated = shipment.replace("expect(kg).toBe(13)", "expect(Math.min(kg,13)).toBe(13); if (kg > 20) assert.fail('later')");
+  assert.equal(sample(unrelated, "mass").status, "inconclusive");
+  const duplicate = sample(weather, "degrees", (files, neg) => {
+    const rows = run(files, neg);
+    return neg ? [...rows, ...rows] : rows;
+  });
+  assert.equal(duplicate.status, "inconclusive");
+  const drift = sample(shipment, "mass", (files, neg) => {
+    if (!fs.readFileSync(name, "utf8").includes("__dpActual")) throw Error("restored runner failed");
+    return run(files, neg);
+  });
+  assert.equal(drift.status, "inconclusive");
+  assert.equal(drift.restored, false);
+});
+
+test("a second product yields a unique reversible enum and an imported navigation prefix", t => {
+  const ts = require("typescript");
+  const { discoverReplay, verifySources, optionPair, linkProbes } = require("../skill/scripts/interaction/replay.cjs");
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "dp-path-")));
+  t.after(() => fs.rmSync(root, {recursive:true,force:true}));
+  const unit = 'describe("Shipping: schedule",()=>{it("slot",()=>{' +
+    'expect(prepare({mode:"standard"})).toEqual({speed:1});' +
+    'expect(prepare({mode:"next_day"})).toEqual({speed:2})})})';
+  const spec = `import {test,home,open as navigate,select} from "./kit"
+    test("another task", async ({page, demo})=>{
+      const dangerous = () => process.exit()
+      await home(page)
+      await navigate(page)
+      await select(page, "Shipping")
+      await dangerous()
+    })`;
+  const policy = { modules:{"kit.ts":{open:0,select:1}}, fixture:"kit.ts", boot:"home",key:"demo",
+    unit:f=>f.endsWith(".test.ts"), spec:f=>f.endsWith(".spec.ts") };
+  const index = {rows:[{rule:{terms:[["next day"]]}}]};
+  const scan = () => discoverReplay(ts, root, index, policy);
+  const file = path.join(root, "one.spec.ts");
+  fs.writeFileSync(path.join(root,"kit.ts"), "throw new Error('do not import at discovery')");
+  fs.writeFileSync(path.join(root,"shipping.test.ts"), unit);
+  fs.writeFileSync(file, spec);
+  const found = scan();
+  verifySources(root, found);
+  assert.deepEqual(found.route.steps.map(s=>[s.name,s.args]), [["open",[]],["select",["Shipping"]]]);
+  assert.equal(found.port.field, "mode");
+  assert.equal(found.port.replacement, "standard");
+  const options = ["Standard", "Express (next-day)"];
+  assert.deepEqual(optionPair(options,found.port), [...options].reverse());
+  assert.equal(optionPair([...options,"next day"],found.port),null);
+  assert.equal(optionPair(["Standard","Not next day"],found.port),null);
+  assert.equal(optionPair(["Standard"],found.port),null);
+  const {file:unitFile, source, route, port} = found;
+  const observation = {line:port.line, field:"prepare.mode", value:port.value};
+  const sample = {file:unitFile, generator:{source}, traces:[{check:port.check, events:[observation]}],
+    replay:{route, intervention:{
+      status:"sensitive", restored:true, file:unitFile, source, port,
+      changes:[{line:port.line, field:observation.field, before:port.value, after:port.replacement}],
+      negative:{line:port.line, check:port.check, rejected:true}},
+      result:{status:"reversible", observed:["Standard",options[1],"Standard",options[1]], control:"Priority",
+        recovery:"control-unavailable",completed:route.steps.map(x=>x.line)}}};
+  const report = {rows:[{...index.rows[0],status:"unobserved"},{rule:{terms:[["refund"]]}}]};
+  linkProbes(root, report, [sample]);
+  assert.equal(report.rows[0].status,"unobserved");
+  assert.equal(report.rows[0].probes[0].cold,"control-unavailable");
+  assert.equal(report.rows[1].probes,undefined);
+  for (const corrupt of [
+    r => { r.intervention.restored = false; }, r => { r.intervention.negative.line++; },
+    r => { r.result.observed[2] = options[1]; }, r => { r.result.recovery = "retained"; },
+    r => { r.result.completed.pop(); },
+  ]) {
+    const bad = structuredClone(sample);
+    corrupt(bad.replay);
+    assert.throws(()=>linkProbes(root,report,[bad]), /unconfirmed/);
+  }
+  for (const invalid of [spec.replace("./kit","./decoy"), spec.replace("await navigate","await dangerous(); await navigate"),
+    spec.replace('"Shipping"', "dynamic()"),spec.replace("await navigate","if (active) await navigate"),
+    spec.replace("demo","other"),spec.replace("await navigate","await page.evaluate(payload);await navigate")]) {
+    fs.writeFileSync(file, invalid);
+    assert.equal(scan().status, "unsupported");
+    assert.throws(() => verifySources(root,found),/changed replay source/);
+  }
+  fs.writeFileSync(file, spec);
+  fs.writeFileSync(path.join(root,"two.spec.ts"), spec.replace("await navigate(page)",""));
+  assert.equal(scan().reason,"ambiguous replay");
+  fs.writeFileSync(path.join(root,"two.spec.ts"),spec);
+  assert.equal(scan().status,"candidate");
+  fs.appendFileSync(path.join(root,"kit.ts"),"\n");
+  assert.throws(() => verifySources(root,found),/changed replay source/);
+  const next = scan();
+  fs.appendFileSync(path.join(root,"shipping.test.ts"),"\n");
+  assert.throws(() => verifySources(root,next),/changed replay source/);
+});
