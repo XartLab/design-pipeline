@@ -159,19 +159,20 @@ async function panelReplay(root, ts, index, replay) {
   return selection;
 }
 
-function validateRestart(events, rig = false) {
+function validateRestart(events, rig = false, writes = 0) {
   const sessions = events.filter(e => e.phase === "workspace-ready");
   const checks = events.filter(e => e.integrity);
   if (events.some(e => e.phase === "page-error") ||
       sessions.length !== 2 || sessions[0].pid === sessions[1].pid || checks.length !== 2 ||
       !checks[0].fileId || checks[0].fileId !== checks[1].fileId ||
       checks.some((e,i) => e.pid !== sessions[i].pid || e.integrity.length !== 1 || e.integrity[0] !== "ok" ||
-        (rig && (e.fixture !== "rig" || e.blocked !== 0 || e.writes !== 0))))
+        (rig && (e.fixture !== "rig" || e.blocked !== 0 || e.writes !== writes))))
     throw Error("incomplete UI recovery evidence");
 }
 
 exports.observe = async ({ root, work, env, index, generate, withChild, replay, intervene }) => {
-  const auto = process.env.DP_KV_UI === "auto";
+  const simulate = process.env.DP_KV_UI === "simulate";
+  const auto = simulate || process.env.DP_KV_UI === "auto";
   const selection = auto ? await panelReplay(root, require("typescript"), index, replay) : null;
   const {files, contrast} = selection ? {files:[selection.file]} : selectReviewed(root, index);
   if (process.env.DP_KV_UI === "1" && !contrast) throw Error("no reviewed full UI case for the selected suites");
@@ -236,12 +237,30 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
     replay.verifySources(root, selection);
     const { runKatanaUI } = await import("./ui/runner.mjs");
     const { RECONNECT } = await import("./ui/journey-helpers.mjs");
+    let experiment, assess;
+    if (simulate) {
+      const form = replay.formInputs(ts, root, selection, {
+        spec:name => /^e2e\/journeys\/.*\.spec\.ts$/.test(name), params:["price","quantity","coins"],
+      });
+      selection.route.helpers.push({file:form.file,source:form.source});
+      replay.verifySources(root, selection);
+      const flow = await import("./ui/order-flow.mjs");
+      experiment = flow.createOrderFlow(selection, form);
+      assess = flow.assess;
+    }
     const {result, events} = await runKatanaUI({root, data:path.join(work, "journey"),
-      fixture:"rig", chromium:process.env.KV_CHROMIUM}, session => replay.exercise(session, selection, RECONNECT));
-    validateRestart(events, true);
+      fixture:"rig", experiment, chromium:process.env.KV_CHROMIUM},
+      session => replay.exercise(session, selection, RECONNECT, experiment));
+    validateRestart(events, true, experiment?.expectedWrites());
+    const [first, last] = events.filter(e=>e.integrity).map(e=>e.session);
+    if (result.reconnected?.helperCompleted && (!first?.connection || !first.account ||
+        first.reauthenticated !== false || !last?.reauthenticated ||
+        first.account !== last.account || first.connection !== last.connection))
+      throw Error("reconnected identity changed");
     replay.verifySources(root, selection);
     suite.replay = {scope:"independent model and UI probes", counts:selection.counts,
       intervention, route:selection.route, result, events};
+    if (experiment) suite.replay.outcome = assess(experiment.data, events, result, replay.correlate);
     return rows;
   }
   const book = rows.find(x => x.file === aggregate);

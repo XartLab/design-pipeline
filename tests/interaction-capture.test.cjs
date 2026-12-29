@@ -1269,3 +1269,332 @@ test("a second product yields a unique reversible enum and an imported navigatio
   fs.appendFileSync(path.join(root,"shipping.test.ts"),"\n");
   assert.throws(() => verifySources(root,next),/changed replay source/);
 });
+
+test("operation evidence links every receipt independently across a restart and negative controls", () => {
+  const { correlate } = require("../skill/scripts/interaction/outcome.cjs");
+  const intent = {owner:"supplier",entity:"item",operation:"dispatch",qty:"0.30"};
+  const sent = [{...intent, id:"parcel", qty:"0.3"}];
+  const receipts = ["0.1","0.2"].map((qty, i) => ({id:"parcel",receipt:"part-" + i,qty,role:"carrier"}));
+  const saved = () => receipts.map(row => ({...row,owner:"supplier",entity:"item"})).reverse();
+  const sample = {intent, sent, receipts, ledger:saved(), cold:saved(), restored:saved(),
+    duplicate:saved(), ui:structuredClone(receipts), empty:[], foreign:[], resent:[],
+    expectedRole:"carrier",store:[1,2].map(pid => ({pid,fileId:"original",integrity:["ok"]}))};
+  const original = structuredClone(sample);
+  const proof = correlate(sample);
+  assert.equal(proof.status,"observed");
+  assert.equal(proof.receipts,2);
+  assert.equal(proof.negative.length,7);
+  assert.deepEqual(sample,original);
+
+  for (const corrupt of [
+    x => { x.sent[0].operation = "cancel"; }, x => { x.sent[0].qty = "0.30000000000000000001"; },
+    x => { x.sent.push(x.sent[0]); }, x => { x.receipts[1].role = "seller"; },
+    x => { x.expectedRole = "agent"; }, x => { x.receipts[1].id = "another"; },
+    x => { x.ledger[0].owner = "other"; }, x => { x.cold[0].entity = "other"; },
+    x => { x.cold[0].qty = "0.1"; x.cold[1].qty = "0.2"; },
+    x => { x.restored[0].receipt = x.restored[1].receipt; },
+    x => { x.restored = []; }, x => { x.ui[0].receipt = "unrelated"; },
+    x => { x.duplicate.push(x.duplicate[0]); }, x => { x.empty = saved(); },
+    x => { x.resent = x.sent; }, x => { x.foreign = saved(); },
+    x => { x.store[1].fileId = "replacement"; }, x => { x.store[1].pid = 1; },
+    x => { x.store[0].integrity = ["failed"]; },
+  ]) {
+    const copy = structuredClone(sample);
+    corrupt(copy);
+    assert.equal(correlate(copy).status,"counterexample",String(corrupt));
+  }
+  const hidden = correlate({...sample,ui:receipts.map(({receipt}) => ({receipt}))});
+  assert.equal(hidden.status,"partial");
+  assert.equal(hidden.native,"observed");
+  assert.equal(hidden.ui,"partial");
+  assert.equal(correlate({...sample,foreign:undefined}).controls,"partial");
+  for (const missing of Object.keys(sample).filter(name => name !== "expectedRole"))
+    assert.equal(correlate({...sample,[missing]:undefined}).status,"partial",missing);
+  assert.equal(correlate({}).status,"unmeasured");
+  assert.equal(correlate({...sample,receipts:[],ledger:[],cold:[],ui:[],duplicate:[],restored:[]}).status,"partial");
+  assert.equal(correlate({...sample,receipts:[{...receipts[0],role:"unknown"},receipts[1]]}).native,"partial");
+});
+
+
+test("the local venue judges bid and ask independently of last trades and request flags", async () => {
+  const {atBook, inspectOrder} = await import("../examples/interaction-isolation/ui/market-rig.mjs");
+  const quote = {instId:"A-B-SWAP",bid:99,bidSize:4,ask:101,askSize:2,last:200};
+  const request = {instId:quote.instId,clOrdId:"C",ordType:"limit",side:"buy",sz:"3",px:"101"};
+  assert.deepEqual(atBook(request,quote), {available:2,marketability:"partial"});
+  assert.deepEqual(atBook({...request,px:"100"}, {...quote,last:80}), {available:0,marketability:"none"});
+  assert.deepEqual(atBook({...request,side:"sell",px:"99"},quote), {available:3,marketability:"full"});
+  assert.deepEqual(atBook({...request,side:"sell",px:"100"},quote), {available:0,marketability:"none"});
+  assert.throws(() => atBook(request,{...quote,bid:101}), /unscoped/);
+  const order = {...request,ordId:"V",cTime:"10",state:"filled",accFillSz:"3"};
+  const fill = {ordId:"V",tradeId:"T1",clOrdId:"C",instId:request.instId,side:"buy",
+    ts:"11",fillSz:"3",fillPx:"200",execType:"T"};
+  const check = fills => inspectOrder({request,order,quote,fills,arrivals:[]});
+  assert.deepEqual(check([fill]).issues,["price outside public depth","insufficient public depth"]);
+  assert.equal(check([fill]).roles[0].expected,"T");
+  assert.throws(()=>check([{...fill,ordId:"decoy"}]),/invalid or repeated/);
+  assert.throws(()=>check([fill,fill]),/invalid or repeated/);
+  assert.throws(()=>check([]),/quantity/);
+  assert.throws(()=>check([{...fill,ts:"9"}]),/invalid or repeated/);
+});
+
+test("simulated later liquidity requires a native pending order, detects default T and a flipped role", async () => {
+  const {createMarketRig} = await import("../examples/interaction-isolation/ui/market-rig.mjs");
+  await assert.rejects(createMarketRig({url:"https://example.invalid"},()=>assert.fail()),/local demo/);
+  for (const nativeDefault of [false,true]) {
+    const history = [], executions = [], writes = [];
+    const venue = {
+      url:"http://127.0.0.1:3000",wsUrl:"ws://127.0.0.1:3000",
+      subscriptions:[],requests:[],dropSockets(channel){
+        assert.equal(channel,"orders");
+        this.account.counts.loginOk++;
+        this.subscriptions.push({op:"subscribe",channel});
+        this.requests.push({path:"/api/v5/trade/fills",method:"GET",query:{limit:"100"}});
+      },
+      account:{environment:"demo",counts:{loginOk:1},writes:()=>writes,allFills:()=>executions,
+        fill(ordId,input) {
+          assert.equal(Object.hasOwn(input,"execType"),false);
+          const {tradeId,px,sz}=input, execType=nativeDefault ? "T" : "M";
+          const row = history.find(o=>o.ordId===ordId);
+          Object.assign(row,{state:"filled",accFillSz:sz});
+          executions.push({...row,tradeId,fillPx:px,fillSz:sz,ts:"101",execType});
+        }},
+      setBook(){},updateBook(){},bookSeq:()=>123,push(){},
+    };
+    const load = async () => ({createOkxPrivateRest:() => ({
+      pendingOrders:()=>history.filter(o=>o.state==="live"),
+      recentOrders:()=>history.filter(o=>o.state==="filled"),
+      fills:()=>executions,
+    })});
+    const rig = await createMarketRig(venue,load,"A-B-SWAP");
+    try {
+      rig.set({bid:99,bidSize:3,ask:101,askSize:2,last:100});
+      await assert.rejects(rig.hit("V"),/confirmed resting/);
+      const body = {instId:"A-B-SWAP",side:"sell",ordType:"limit",clOrdId:"C",px:"101",sz:"1"};
+      history.push({...body,state:"live",ordId:"V",accFillSz:"0",cTime:"100"});
+      writes.push({path:"/api/v5/trade/order",body});
+      rig.set({bid:101,bidSize:2,ask:102,askSize:2,last:100});
+      await assert.rejects(rig.hit("V"),/confirmed resting/);
+      rig.set({bid:99,bidSize:3,ask:101,askSize:2,last:100});
+      for (const counterparty of [
+        {side:"sell",px:110,size:10}, {side:"buy",px:80,size:10}, {side:"buy",px:110,size:2},
+      ]) await assert.rejects(rig.hit("V",{counterparty}),/opposing liquidity/);
+      const fill = await rig.hit("V");
+      const result = await rig.evidence();
+      assert.equal(fill.execType,nativeDefault ? "T" : "M");
+      assert.equal(result.checks[0].roles[0].expected,"M");
+      assert.deepEqual(result.checks[0].issues,nativeDefault ? ["liquidity role"] : []);
+      assert.deepEqual(result.negative,nativeDefault ? [] : [{tradeId:fill.tradeId,rejected:true}]);
+      await assert.rejects(rig.hit("V"),/confirmed resting/);
+      await assert.rejects(rig.replayFill("stray"),/unique fill/);
+      const read = rig.replayFill(fill.tradeId);
+      await assert.rejects(rig.fills(),/contaminate/);
+      assert.deepEqual(await read, {mode:"reconnect-rest",tradeId:fill.tradeId,loginDelta:1,
+        subscriptions:1,reads:1,writes:1,count:1});
+      assert.equal(executions.length,1);
+      venue.dropSockets = () => { executions.push({...fill}); };
+      await assert.rejects(rig.replayFill(fill.tradeId),/venue changed/);
+    } finally {rig.close()}
+  }
+});
+
+test("synthetic journey guards default to read-only and forward only matched evidence", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"dp-mock-rig-"));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const loader = path.join(root,"packages/service/src/dev/ts-resolve.mjs");
+  fs.mkdirSync(path.dirname(loader),{recursive:true});
+  fs.writeFileSync(loader,"export {};");
+  // Keep the fixture's registered TS loader out of the test worker.
+  async function verify(moduleURL, root) {
+    const assert = require("node:assert/strict");
+    const {startJourneyRig, JOURNEY_HELPERS} = await import(moduleURL);
+    const fake = {url:"http://127.0.0.1:12345", wsUrl:"ws://127.0.0.1:12345",
+      account:{setConfig(c){this.config=c},intercept(){},writes(){return []}}};
+    const load = file => file.endsWith("/fake-okx.ts") ? {startFakeOkx:()=>fake}
+      : file.endsWith("/trading.ts") ? {TRADING_OPS:{"order.place":{kind:"request"},"ledger.watch":{kind:"stream"}}}
+      : Object.fromEntries(Object.keys(JOURNEY_HELPERS[file] || {}).map(k=>[k,()=>{}]));
+    const opened=[], observed=[], replies=[], sent=[];
+    const experiment = {attach(){},allow:f=>f.op==="order.place" && f.id==="one",
+      observe:f=>opened.push(f.id),receive:(f,op)=>observed.push([f.id,op])};
+    for (const mode of [undefined,experiment]) {
+      const rig=await startJourneyRig(root,load,mode);
+      assert.equal(fake.account.config.perm,mode ? "read_only,trade" : "read_only");
+      let client, server;
+      rig.route({onMessage:f=>client=f,send:m=>replies.push(m),close(){},
+        connectToServer:()=>({onMessage:f=>server=f,send:m=>sent.push(JSON.parse(m).id)})});
+      const open=(id,op)=>client(JSON.stringify({type:"open",id,op,params:{}}));
+      open("one","order.place");
+      if (mode) {
+        open("two","order.place");
+        open("ledger","ledger.watch");
+        open("other","other.watch");
+        for (const id of ["one","two","ledger","other"]) server(JSON.stringify({type:"data",id}));
+        client(JSON.stringify({type:"close",id:"ledger"}));
+        server(JSON.stringify({type:"data",id:"ledger"}));
+      }
+      assert.equal(rig.evidence().blocked,1);
+    }
+    assert.deepEqual(sent,["one","ledger","other","ledger"]);
+    assert.deepEqual(opened,["one","ledger"]);
+    assert.deepEqual(observed,[["one","order.place"],["ledger","ledger.watch"]]);
+    assert.equal(replies.length,5);
+  }
+  const src = path.join(__dirname,"../examples/interaction-isolation/ui/journey-helpers.mjs");
+  require("node:child_process").execFileSync(process.execPath,
+    ["--input-type=commonjs","-e","("+verify.toString()+")(...process.argv.slice(1)).catch(e=>{console.error(e);process.exitCode=1})",
+      pathToFileURL(src).href,root],{timeout:15000});
+});
+
+test("a form probe finds literal inputs without running the source, and rejects ambiguous paths", t => {
+  const {formInputs,verifySources} = require("../skill/scripts/interaction/replay.cjs");
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),"dp-input-")));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const raw = `throw new Error("never load")
+    test("Packing",async () => {
+      async function pack(width, height, area) {
+        await form.getByLabel("Width").fill(width)
+        await form.getByLabel("Height", {exact:true}).fill(height)
+        await form.submit()
+      }
+      await pack("5","2","10")
+      await pack(dynamic,"2","unknown")
+    })`;
+  const name=path.join(root,"pack.spec.ts");
+  fs.writeFileSync(name,raw);
+  const scan = ()=>formInputs(require("typescript"), root, {route:{label:"Packing"}},
+    {spec:file=>file.endsWith(".spec.ts"),params:["width","height","area"]});
+  const form = scan();
+  assert.deepEqual(form.labels.map(r=>[r.variable,r.label]),[["width","Width"],["height","Height"]]);
+  assert.deepEqual(form.samples.map(x=>x.values),[["5","2","10"]]);
+  const selection = {...form,status:"candidate",route:{...form,helpers:[form]}};
+  verifySources(root,selection);
+  fs.writeFileSync(name,raw.replace("form.getByLabel","another.getByLabel"));
+  assert.throws(scan,/competing form/);
+  assert.throws(()=>verifySources(root,selection),/changed replay source/);
+  fs.writeFileSync(name,raw);
+  fs.writeFileSync(path.join(root,"other.spec.ts"),raw);
+  assert.throws(scan,/competing form/);
+});
+
+test("native trade downloads preserve IDs, reject ambiguous fields and require visible counts", async () => {
+  const {parseJournal}=await import("../examples/interaction-isolation/ui/journal-read.mjs");
+  const csv='\uFEFF# katana-ledger v1 trades\norder_id,exec_id,qty,liquidity,instrument,note\no-A,999999999999999999,0.02,maker,ETH,"a,\nb"\n';
+  assert.deepEqual(parseJournal(csv,1),
+    [{localOrderId:"o-A",receipt:"999999999999999999",qty:"0.02",role:"maker",entity:"ETH"}]);
+  for (const bad of [csv.replace(",maker,",",,"),csv.replace("order_id","exec_id"),
+    csv.replace("v1","v2"),csv.replace("maker","unknown"),csv.replace("o-A,",",")])
+    assert.throws(()=>parseJournal(bad,1));
+  assert.throws(()=>parseJournal(csv,2));
+  assert.throws(()=>parseJournal(csv,0));
+});
+
+test("the local profile rejects unreviewed input units, stale UI rows and default writes", async () => {
+  const {matrix,createOrderFlow,historyMatches}=await import("../examples/interaction-isolation/ui/order-flow.mjs");
+  const form={samples:[{line:4,values:["59500","2","0.02"]}],
+    labels:[{variable:"price",label:"价格"},{variable:"quantity",label:"数量"}]};
+  const selection={port:{field:"tif",value:"post_only"},route:{label:"下单面板"}};
+  const profile=createOrderFlow(selection,form);
+  assert.equal(profile.allow({op:"order.place",type:"open",params:{}}),false);
+  assert.equal(profile.allow({op:"account.paper.open",params:{input:{name:"练习",market:"crypto"}}}),false);
+  assert.throws(()=>createOrderFlow(selection,{...form,samples:[{values:["1","2","2"]}]}),/unreviewed/);
+  assert.throws(()=>createOrderFlow({...selection,port:{field:"external"}},form),/unsupported/);
+  for (const side of ["buy","sell"]) {
+    const tests=matrix().filter(t=>t.side===side);
+    assert.equal(tests.length,6);
+    for (const control of tests.filter(t=>t.control))
+      assert.ok(tests.some(t=>!t.control && t.price===control.price && t.quote?.last===control.quote.last));
+  }
+  const live={orders:[{state:"filled",side:"buy",price:"59995",qty:"0.02"}],trades:[{side:"buy",price:"59995"}]};
+  const view={orders:["已成交\n手动\nOKX 模拟盘\n模拟\nBTCUSDT.P\n买入限价\nT\n59,995.0 / —\n59,995.0\n0.02\n—"],
+    trades:["BTCUSDT.P\n买\n59,995.0\n—"]};
+  assert.equal(historyMatches(view,live),true);
+  assert.equal(historyMatches({...view,trades:[]},live),false);
+  assert.equal(historyMatches({...view,orders:[view.orders[0].replace("已成交","挂单")]},live),false);
+  assert.equal(historyMatches({...view,trades:[view.trades[0].replace("买","卖")]},live),false);
+});
+
+test("navigation follows imported steps and literal branches without guessing or executing a spec", t => {
+  const ts = require("typescript");
+  const { discoverReplay } = require("../skill/scripts/interaction/replay.cjs");
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "dp-step-")));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  fs.writeFileSync(path.join(root,"kit.ts"), "throw new Error('not executable')");
+  fs.writeFileSync(path.join(root,"shipping.test.ts"), 'describe("Shipping: schedule",()=>{it("slot",()=>{' +
+    'expect(prepare({mode:"standard"})).toEqual({speed:1});' +
+    'expect(prepare({mode:"next_day"})).toEqual({speed:2})})})');
+  function scan(body) {
+    fs.writeFileSync(path.join(root,"shipping.spec.ts"), `import {test as run,home,open,select} from "./kit"
+      run("delivery", async ({page,demo}) => {
+        await home(page)
+        ${body}
+        await select(page, "Shipping")
+      })`);
+    return discoverReplay(ts,root,{rows:[{rule:{terms:[["next day"]]}}]}, {
+      modules:{"kit.ts":{open:0,select:1}},fixture:"kit.ts",boot:"home",key:"demo",
+      unit:f=>f.endsWith(".test.ts"),spec:f=>f.endsWith(".spec.ts"),
+    });
+  }
+  const step = 'await run.step("go",async()=>{if(false) process.exit(); else await open(page)})';
+  const found = scan('const ready=true; if(ready) {' + step + '}');
+  assert.deepEqual(found.route.steps.map(s=>[s.name,s.line]),[["open",4],["select",5]]);
+  for (const [body,reason] of [
+    ['if (demo.enabled) await open(page)',/dynamic/],
+    [step.replace("false","unknown()"),/dynamic/],
+    [step.replace("async()=>","async(page)=>"),/unsupported navigation step/],
+    [step.replace("await open(page)", "await open(page); const open=()=>{}"),/shadowed/],
+    [step.replace("await open(page)", "const {page}=demo; await open(page)"),/shadowed/],
+    ['const run=()=>{}; '+step,/shadowed/],
+    ['if(false){var open=demo}',/unscoped/],
+    [step.replace("open(page)", "other(page)"),/unknown navigation helper/],
+    [step.replace("run.step","foreign.step"),/unknown navigation helper/],
+    [step.replace("open(page)","open(page, demo)"),/unsupported navigation arguments/],
+    ['await open(page);'.repeat(8),/step limit/],
+  ]) {
+    const result=scan(body);
+    assert.equal(result.status,"unsupported");
+    assert.match(result.reason,reason);
+  }
+});
+
+test("one local sample can support a weaker contrast and refute a stronger one", () => {
+  const {localContrast}=require("../skill/scripts/interaction/outcome.cjs");
+  const rule = {events:[{kind:"dispatch",id:"$id",priority:true},{kind:"result",id:"$id",charged:false}],opposite:"charged"};
+  const one = [{kind:"dispatch",id:"A",priority:true},{kind:"result",id:"A",charged:false,rejected:false}];
+  const sample={status:"observed",observations:[one]};
+  assert.deepEqual(localContrast(rule,sample).support,["A"]);
+  assert.equal(localContrast(rule,sample).status,"observed");
+  assert.equal(localContrast(rule,{...sample,status:"partial"}).status,"partial");
+  assert.equal(localContrast(rule,{...sample,observations:[[],[one[1]]]}).status,"unobserved");
+  assert.equal(localContrast(rule,{...sample,observations:[[one[0]],[one[1]]]}).status,"partial");
+  const strong={events:[rule.events[0],{kind:"result",id:"$id",rejected:true}],opposite:"rejected"};
+  assert.equal(localContrast(strong,sample).status,"counterexample");
+  const bad=[{...one[0],id:"B"},{...one[1],id:"B",charged:true}];
+  const mixed=localContrast(rule,{...sample,observations:[one,bad]});
+  assert.equal(mixed.status,"counterexample");
+  assert.deepEqual(mixed.against,["B"]);
+  assert.equal(localContrast({...rule,from:{}},sample).status,"unmeasured");
+});
+
+test("read the actual pre-restart control after probes and refuse ambiguous widgets", async () => {
+  const {exercise}=require("../skill/scripts/interaction/replay.cjs");
+  const selection={route:{label:"Delivery",steps:[]},port:{value:"fast",replacement:"slow"}};
+  let current="standard", count=1, writes=0, stopped, restore=true;
+  const box={waitFor(){}, count:()=>count, first:()=>box,nth:()=>box,
+    getAttribute:name=>name==="aria-label" ? "Speed" : "false",isEnabled:()=>true,
+    click(){},innerText:()=>current};
+  const region={waitFor(){},getByRole:()=>box};
+  const list={waitFor(){},getByRole:(_role,args)=>({
+    allInnerTexts:()=>["standard","fast","slow"],click(){if (restore) current=args.name;},
+  })};
+  const page={keyboard:{press(){}},setDefaultTimeout(){},getByRole:role=>role==="region" ? region : list};
+  const session={page,restart(){stopped=current;current="standard";return {page}}};
+  const probes={before(){writes++;current="standard"},after(){}};
+  const result=await exercise(session,selection,[],probes);
+  assert.deepEqual([result.afterProbe,result.beforeRestart,stopped,result.recovery],
+    ["standard","fast","fast","changed"]);
+  count=2;
+  assert.equal((await exercise(session,selection,[],probes)).stoppedAt,"locate");
+  assert.equal(writes,1);
+  count=1;
+  await assert.rejects(exercise(session,selection,[],{...probes,before(){current="standard";restore=false}}),
+    /cannot verify non-default/);
+});

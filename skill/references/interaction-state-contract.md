@@ -158,3 +158,11 @@ With `--observe auto`, a trusted local adapter receives `intervene` and `replay`
 1. Use `replay.discoverReplay` for direct enum inputs in supported actual operands. It matches the enclosing suite label to an approved imported helper call. A competing route or an unsupported prefix stops automatic replay. Recheck suite, spec and helper source digests before use.
 2. On the staged copy, compare a sibling literal at the same call, case, argument and field. Require changed actuals and original assertion rejection at one site, then repeat the baseline. The generator mutation is a separate control.
 3. Keep selection, intervention, observed UI values, cold recovery and optional reconnect under the executed suite. Never join independent probes into one transaction. Missing observations stay unresolved. A new reference can reuse the same target profile. A new target needs its own reviewed environment and helper permissions.
+
+### Optional synthetic operation evidence
+
+Use the same trusted adapter with explicit local permission. Derive labels and numeric samples via `replay.formInputs` and include the form source digest in the rechecked helpers. Reviewed navigation may unwrap an imported `test.step` or a branch with a known boolean. Stop at dynamic decisions, unknown calls, shadowed names or competing paths. Never execute an extracted helper body to submit data.
+
+A trusted target can expose `before` and `after` to `replay.exercise` for a reversible UI probe. Check the requested identity and units at dispatch, read native receipts and collect the target's own projection, cold store and UI output. Supply observations from one operation in one unit to `replay.correlate`. A missing query is unknown. An empty array records a measured empty result. Negative checks on copied evidence measure the comparison only.
+
+A synthetic run may include `mapping.rows[].probes[].local` with the applicable, supporting and contradictory operation IDs. These use the existing ordered matcher on individual operations, require a final boolean contrast, and never overwrite the raw rule status. An opposing sample dominates positive samples. Report coverage and authority with any result. A simulated producer cannot establish a real provider's behavior.

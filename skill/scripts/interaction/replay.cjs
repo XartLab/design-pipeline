@@ -28,9 +28,12 @@ function scopes(ts, raw, port) {
   return new Set(labels.filter(x => /^[\p{L}\p{N} _-]{2,60}$/u.test(x)));
 }
 
-function prefixes(ts, file, raw, labels, policy) {
+function prefixes(ts, file, raw, labels, policy, stops) {
   const tree = ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true);
-  if (tree.parseDiagnostics.length) return [];
+  if (tree.parseDiagnostics.length) {
+    stops.add("unparseable navigation source");
+    return [];
+  }
   const imports = new Map(), results = [];
   for (const stmt of tree.statements) {
     if (!ts.isImportDeclaration(stmt) || stmt.importClause?.isTypeOnly) continue;
@@ -50,37 +53,101 @@ function prefixes(ts, file, raw, labels, policy) {
         fn.parameters.length !== 1 || !ts.isObjectBindingPattern(fn.parameters[0].name)) continue;
     const keys = fn.parameters[0].name.elements.map(x => x.propertyName || x.initializer || x.dotDotDotToken ? "" : x.name.text);
     if (!keys.includes("page") || !keys.includes(policy.key) || keys.some(k => k !== "page" && k !== policy.key)) continue;
-    const steps = [], locals = new Set(keys);
+    const steps = [], protectedNames = new Set([...keys, ...imports.keys()]);
+    const fixture = test.expression.getText(tree);
+    if (keys.includes(fixture) || new Set(keys).size !== keys.length) {
+      stops.add("shadowed navigation binding");
+      continue;
+    }
+    if (test.questionDotToken || fn.parameters[0].initializer || fn.parameters[0].dotDotDotToken) {
+      stops.add("unsupported navigation fixture");
+      continue;
+    }
     let boot = false;
-    for (const s of fn.body.statements) {
-      if (ts.isVariableStatement(s) && s.declarationList.declarations.every(d =>
-        ts.isIdentifier(d.name) && d.initializer && ts.isArrowFunction(d.initializer))) {
-        for (const d of s.declarationList.declarations) locals.add(d.name.text);
-        continue;
+    // A later declaration shadows earlier calls too. Check the whole lexical
+    // scope before taking a prefix. Do not descend into unrelated callbacks.
+    function shadows(name, names) {
+      return ts.isIdentifier(name) ? names.has(name.text) :
+        name.elements.some(el => ts.isBindingElement(el) && shadows(el.name, names));
+    }
+    function hoisted(n) {
+      if (ts.isFunctionLike(n)) return false;
+      if (ts.isVariableDeclarationList(n) && !(n.flags & ts.NodeFlags.BlockScoped)) return true;
+      return ts.forEachChild(n, hoisted);
+    }
+    const boolean = node => node?.kind === ts.SyntaxKind.TrueKeyword ? true :
+      node?.kind === ts.SyntaxKind.FalseKeyword ? false : undefined;
+    function walk(node, constants, depth) {
+      if (depth > 8) return "navigation nesting limit";
+      const body = ts.isBlock(node) ? node.statements : [node];
+      const names = new Set([...protectedNames, ...constants.keys()]);
+      for (const s of body) {
+        if ((ts.isVariableStatement(s) && s.declarationList.declarations.some(d => shadows(d.name,names))) ||
+            ((ts.isClassDeclaration(s) || ts.isFunctionDeclaration(s)) && s.name && names.has(s.name.text)))
+          return "shadowed navigation binding";
       }
-      if (!ts.isExpressionStatement(s)) break;
-      const e = s.expression;
-      if (!boot && ts.isCallExpression(e) && e.expression.getText(tree) === "test.setTimeout" &&
-          e.arguments.length === 1 && ts.isNumericLiteral(e.arguments[0])) continue;
-      if (!ts.isAwaitExpression(e) || !ts.isCallExpression(e.expression) || steps.length >= 8) break;
-      const call = e.expression, id = call.expression.getText(tree), fnRef = imports.get(id);
-      if (!fnRef || locals.has(id) || call.questionDotToken || call.arguments[0]?.getText(tree) !== "page") break;
-      const {mod, name} = fnRef, args = call.arguments.slice(1);
-      if (!boot) {
-        if (mod !== policy.fixture || name !== policy.boot || args.length) break;
-        boot = true;
-        continue;
-      }
-      const allowed = policy.modules[mod];
-      if (!own(allowed, name) || allowed[name] !== args.length ||
-          args.some(x => !ts.isStringLiteral(x) || !labels.has(x.text))) break;
-      const line = tree.getLineAndCharacterOfPosition(s.getStart(tree)).line + 1;
-      steps.push({mod, name, args:args.map(x => x.text), line});
-      if (args.length) {
-        results.push({file, source:hash(raw), check:title.text, label:args[0].text, steps});
-        break;
+      for (const s of body) {
+        if (ts.isVariableStatement(s)) {
+          for (const d of s.declarationList.declarations) {
+            if (!ts.isIdentifier(d.name) || !d.initializer) return "unknown navigation statement";
+            if (ts.isArrowFunction(d.initializer)) continue;
+            const value = boolean(d.initializer);
+            if (!(s.declarationList.flags & ts.NodeFlags.Const) || value === undefined)
+              return "unknown navigation statement";
+            constants.set(d.name.text, value);
+          }
+          continue;
+        }
+        if (ts.isIfStatement(s)) {
+          const expr = s.expression;
+          const value = ts.isIdentifier(expr) ? constants.get(expr.text) : boolean(expr);
+          if (value === undefined) return "dynamic navigation branch";
+          const branch = value ? s.thenStatement : s.elseStatement;
+          if (branch) {
+            const stop = walk(branch,new Map(constants),depth+1);
+            if (stop) return stop;
+          }
+          continue;
+        }
+        if (!ts.isExpressionStatement(s)) return "unknown navigation statement";
+        const e = s.expression;
+        if (!boot && ts.isCallExpression(e) && e.expression.getText(tree) === fixture + ".setTimeout" &&
+            !e.questionDotToken && e.arguments.length === 1 && ts.isNumericLiteral(e.arguments[0])) continue;
+        if (!ts.isAwaitExpression(e) || !ts.isCallExpression(e.expression) || e.expression.questionDotToken)
+          return "unknown navigation statement";
+        const call = e.expression, id = call.expression.getText(tree);
+        if (id === fixture + ".step") {
+          const [label, body] = call.arguments;
+          if (call.arguments.length !== 2 || !ts.isStringLiteral(label) || !ts.isArrowFunction(body) ||
+              body.parameters.length || !ts.isBlock(body.body) || !body.modifiers?.some(x=>x.kind===ts.SyntaxKind.AsyncKeyword))
+            return "unsupported navigation step";
+          if (hoisted(body.body)) return "unscoped navigation binding";
+          const stop = walk(body.body,new Map(constants),depth+1);
+          if (stop) return stop;
+          continue;
+        }
+        const fnRef = imports.get(id);
+        if (!fnRef || keys.includes(id) || call.arguments[0]?.getText(tree) !== "page") return "unknown navigation helper";
+        const {mod, name} = fnRef, args = call.arguments.slice(1);
+        if (!boot) {
+          if (mod !== policy.fixture || name !== policy.boot || args.length) return "missing navigation boot";
+          boot = true;
+          continue;
+        }
+        if (steps.length >= 8) return "navigation step limit";
+        const allowed = policy.modules[mod];
+        if (!own(allowed, name) || allowed[name] !== args.length ||
+            args.some(x => !ts.isStringLiteral(x) || !labels.has(x.text))) return "unsupported navigation arguments";
+        const line = tree.getLineAndCharacterOfPosition(s.getStart(tree)).line + 1;
+        steps.push({mod, name, args:args.map(x => x.text), line});
+        if (args.length) {
+          results.push({file, source:hash(raw), check:title.text, label:args[0].text, steps});
+          return true;
+        }
       }
     }
+    const stop = hoisted(fn.body) ? "unscoped navigation binding" : walk(fn.body, new Map(), 0);
+    if (stop !== true) stops.add(stop || "incomplete navigation prefix");
   }
   return results;
 }
@@ -102,11 +169,11 @@ function discoverReplay(ts, root, index, policy) {
       units.push({file:name, source:hash(raw), port, labels:scopes(ts, raw, port)});
     }
   });
-  const paths = new Map();
+  const paths = new Map(), stops = new Set();
   for (const unit of units) {
     for (const spec of specs) {
       if (![...unit.labels].some(x => spec.raw.includes(x))) continue;
-      for (const route of prefixes(ts, spec.name, spec.raw, unit.labels, policy)) {
+      for (const route of prefixes(ts, spec.name, spec.raw, unit.labels, policy, stops)) {
         const key = [unit.file, unit.port.start, route.steps.map(({mod,name,args}) => [mod,name,args])];
         paths.set(JSON.stringify(key), {file:unit.file, source:unit.source, port:unit.port, route});
       }
@@ -115,7 +182,7 @@ function discoverReplay(ts, root, index, policy) {
   const counts = {units:units.length, specs:specs.length, paths:paths.size, truncated:stats.truncated};
   if (helpers.length !== Object.keys(policy.modules).length) return {status:"unsupported", counts, reason:"missing helper source"};
   if (stats.truncated || paths.size !== 1) return {status:"unsupported", counts,
-    reason: stats.truncated ? "incomplete scan" : paths.size ? "ambiguous replay" : "no supported replay"};
+    reason: stats.truncated ? "incomplete scan" : paths.size ? "ambiguous replay" : [...stops].sort().join(", ") || "no supported replay"};
   const candidate = paths.values().next().value;
   candidate.route.helpers = helpers;
   return {status:"candidate", counts, ...candidate};
@@ -166,7 +233,7 @@ async function locate(page, selection) {
   return matches[0];
 }
 
-async function exercise(session, selection, reconnect = []) {
+async function exercise(session, selection, reconnect = [], probes) {
   const {page, helpers, restart} = session, {route} = selection;
   const result = {status:"inconclusive", completed:[], observed:[], recovery:"unmeasured"};
   let stage = "navigation";
@@ -200,6 +267,26 @@ async function exercise(session, selection, reconnect = []) {
   } catch {
     result.stoppedAt = stage;
   }
+  // Only a trusted local profile can supply a probe. Reference text never
+  // becomes an action, including after a failed or ambiguous UI contrast.
+  if (probes && result.status === "reversible") {
+    await probes.before(session, result);
+    // A probe may have exercised another option. Never compare a stale
+    // pre-probe value or treat agreement with the default as retention.
+    const control=panel(page, route.label).getByRole("combobox", {name:result.control,exact:true});
+    const target=result.observed.at(-1);
+    const read=async()=> (await control.innerText({timeout})).trim();
+    result.afterProbe=await read();
+    if (result.afterProbe!==target) {
+      await control.click({timeout});
+      const list=page.getByRole("listbox");
+      await list.getByRole("option",{name:target,exact:true}).click({timeout});
+      await list.waitFor({state:"hidden",timeout});
+    }
+    result.beforeRestart=await read();
+    if (result.beforeRestart!==target || result.beforeRestart===result.observed[0])
+      throw Error("cannot verify non-default control before restart");
+  }
   // Cold read only. No helper replay, login, seed, insertion or menu click.
   const cold = await restart();
   const region = panel(cold.page, route.label);
@@ -209,7 +296,7 @@ async function exercise(session, selection, reconnect = []) {
     if (result.status === "reversible") {
       const control = region.getByRole("combobox", {name:result.control, exact:true});
       result.afterRestart = (await control.innerText({timeout})).trim();
-      result.recovery = result.afterRestart === result.observed.at(-1) ? "retained" : "changed";
+      result.recovery = result.afterRestart === (result.beforeRestart ?? result.observed.at(-1)) ? "retained" : "changed";
     }
   } catch {
     result.recovery = result.panelReopened ? "control-unavailable" : "panel-unavailable";
@@ -234,11 +321,12 @@ async function exercise(session, selection, reconnect = []) {
       }
       const box = region.getByRole("combobox", {name:result.control, exact:true});
       followup.value = (await box.innerText({timeout})).trim();
-      followup.status = followup.value === result.observed.at(-1) ? "same-value" : "different-value";
+      followup.status = followup.value === (result.beforeRestart ?? result.observed.at(-1)) ? "same-value" : "different-value";
     } catch {
       followup.reason = followup.helperCompleted ? "original control unavailable" : "fixture helper failed";
     }
   }
+  if (probes && result.status === "reversible") await probes.after(cold, result);
   return result;
 }
 
@@ -261,15 +349,65 @@ function linkProbes(root, mapping, isolation) {
       if (result.observed.length !== 4 || initial === a || a === b || a !== last ||
           !optionPair([a,b], port) || !result.control || result.completed.length !== route.steps.length ||
           result.completed.some((line,i) => route.steps[i].line !== line) ||
+          (suite.replay.outcome && result.beforeRestart!==last) ||
           (result.recovery === "retained" && (!result.panelReopened || result.afterRestart !== a)))
         throw Error("unconfirmed UI evidence");
     }
     for (const row of mapping.rows) {
       if (row.rule.from || !row.rule.terms.flat().some(word => norm(word) === norm(port.value))) continue;
       (row.probes ||= []).push({file:suite.file, check:port.check, model:change[0].field,
+        ...(suite.replay.outcome && {local:localContrast(row.rule,suite.replay.outcome)}),
         ui:result.status, cold:result.recovery, scope:"independent observations"});
     }
   }
 }
 
-module.exports = { discoverReplay, verifySources, optionPair, exercise, linkProbes };
+
+// Recover label/parameter pairs from one locally declared form helper plus its
+// literal call sites. Never run its body (which may also submit, cancel or wait).
+function formInputs(ts, root, selection, {spec, params}) {
+  const candidates = [];
+  const stats = walkSources(root, ({name:file, raw}) => {
+    if (!spec(file) || !raw.includes(selection.route.label)) return;
+    const tree = ts.createSourceFile(file, raw, ts.ScriptTarget.Latest, true);
+    if (tree.parseDiagnostics.length) return;
+    const line = n => tree.getLineAndCharacterOfPosition(n.getStart(tree)).line + 1;
+    function visit(n) {
+      if (ts.isFunctionDeclaration(n) && n.name && n.body && ts.isBlock(n.parent) &&
+          n.parameters.length === params.length && n.parameters.every((p,i) =>
+            ts.isIdentifier(p.name) && p.name.text === params[i] && !p.initializer && !p.dotDotDotToken)) {
+        const labels = [], samples = [];
+        for (const stmt of n.body.statements) {
+          if (!ts.isExpressionStatement(stmt) || !ts.isAwaitExpression(stmt.expression)) continue;
+          const call = stmt.expression.expression;
+          if (!ts.isCallExpression(call) || !ts.isPropertyAccessExpression(call.expression) ||
+              call.expression.name.text !== "fill" || call.arguments.length !== 1 || !ts.isIdentifier(call.arguments[0])) continue;
+          const loc = call.expression.expression;
+          if (!ts.isCallExpression(loc) || !ts.isPropertyAccessExpression(loc.expression) ||
+              loc.expression.name.text !== "getByLabel" || !ts.isIdentifier(loc.expression.expression) ||
+              !loc.arguments.length || !ts.isStringLiteral(loc.arguments[0])) continue;
+          const label = loc.arguments[0].text;
+          if (/^[\p{L} -]{1,40}$/u.test(label) && params.includes(call.arguments[0].text))
+            labels.push({variable:call.arguments[0].text, label, receiver:loc.expression.expression.text, line:line(stmt)});
+        }
+        function sites(item) {
+          if (ts.isCallExpression(item) && ts.isIdentifier(item.expression) &&
+              item.expression.text === n.name.text && ts.isAwaitExpression(item.parent) &&
+              item.arguments.length === params.length &&
+              item.arguments.every(a => ts.isStringLiteral(a) && /^\d{1,10}(?:\.\d{1,10})?$/.test(a.text)))
+            samples.push({line:line(item), values:item.arguments.map(a => a.text)});
+          ts.forEachChild(item, sites);
+        }
+        sites(n.parent);
+        if (labels.length >= 2 && new Set(labels.map(x=>x.receiver)).size === 1 && samples.length)
+          candidates.push({file, source:hash(raw), helper:n.name.text, labels, samples});
+      }
+      ts.forEachChild(n, visit);
+    }
+    visit(tree);
+  });
+  if (stats.truncated || candidates.length !== 1) throw Error("missing or competing form evidence");
+  return candidates[0];
+}
+const { correlate, localContrast } = require("./outcome.cjs");
+module.exports = { discoverReplay, verifySources, optionPair, exercise, linkProbes, formInputs, correlate };

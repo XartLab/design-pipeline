@@ -56,7 +56,7 @@ async function ready(child, url, allowed) {
 }
 
 // SQLite is exclusively locked by the service. Inspect it after *each* owner exits.
-function snapshot(file) {
+function snapshot(file, experiment) {
   const { dev, ino } = statSync(file);
   const db = new DatabaseSync(file, { readOnly: true });
   try {
@@ -75,7 +75,7 @@ function snapshot(file) {
         db.prepare('SELECT count(*) AS n FROM "' + name.replaceAll('"', '""') + '"').get().n,
       ]),
     );
-    return { fileId: [dev, ino].join("-"), integrity, tables };
+    return { fileId: [dev, ino].join("-"), integrity, tables, ...(experiment && {ledger:experiment.read(db)}) };
   } finally {
     db.close();
   }
@@ -85,6 +85,8 @@ export async function runKatanaUI(options, visit) {
   if (process.platform === "win32") throw Error("Use a POSIX runner for process group cleanup");
   if (options.fixture !== undefined && (options.fixture !== "rig" || options.fakeBook))
     throw Error("unknown or conflicting journey fixture");
+  const { experiment } = options;
+  if (experiment && options.fixture !== "rig") throw Error("synthetic journey fixture required");
   const root = realpathSync(options.root || process.cwd());
   const load = (file) => import(asURL(join(root, file)));
   const { chromium } = createRequire(join(root, "package.json"))("playwright");
@@ -217,7 +219,7 @@ export async function runKatanaUI(options, visit) {
       origin,
       service,
       feeds,
-      ...(rig && { helpers: rig.helpers(page, origin) }),
+      ...(rig && { helpers: rig.helpers(page, origin, reopened) }),
     };
   }
 
@@ -230,11 +232,11 @@ export async function runKatanaUI(options, visit) {
     } finally {
       await stop(child);
     }
-    const db = snapshot(join(dbDir, "trading.sqlite"));
+    const db = snapshot(join(dbDir, "trading.sqlite"), experiment);
     const evidence = rig?.evidence();
     emit({ phase, pid: child.pid, ...db, ...evidence });
-    if (evidence && (evidence.writes !== 0 || evidence.blocked !== 0))
-      throw Error("read-only fixture recorded a prohibited request");
+    if (evidence && (evidence.writes !== (experiment?.expectedWrites() ?? 0) || evidence.blocked !== 0))
+      throw Error("fixture recorded an unexpected request");
     if (fileId && fileId !== db.fileId) throw Error("SQLite file replaced during restart");
     fileId = db.fileId;
   }
@@ -252,7 +254,8 @@ export async function runKatanaUI(options, visit) {
     }
     if (!existsSync(join(outDir, "index.html"))) throw Error("missing e2e app build");
     if (options.fakeBook) feeds = await fakeFeeds(load);
-    if (options.fixture === "rig") rig = await startJourneyRig(root, load);
+    if (options.fixture === "rig") rig = await startJourneyRig(root, load, experiment);
+    if (experiment) await experiment.start(load);
     preview = launch("app", [vp, "preview", ...config]);
     const initial = await boot(false);
     const result = await visit(initial);
@@ -262,7 +265,7 @@ export async function runKatanaUI(options, visit) {
     try {
       await shutdown("final-after-stop");
     } finally {
-      await Promise.all([stop(preview), feeds?.close(), rig?.close()]);
+      await Promise.all([stop(preview), feeds?.close(), experiment?.close(), rig?.close()]);
     }
   }
 }

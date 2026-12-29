@@ -5,3 +5,4 @@
 - Generate observation adapters from reviewed test suites and validate them with baseline, negative controls and source-bound evidence.
 - Rank possible data sources, bind measured numeric relationships under independent changes and negative controls, and report optional full UI restart observations separately.
 - Derive input changes and navigation from reviewed tests, check original assertion failures and reversible UI selections, and separate cold recovery from reconnects.
+- Extract form inputs and nested navigation from reviewed tests, and compare synthetic UI operations with independent receipts and persisted rows after restart.

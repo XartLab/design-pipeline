@@ -25,13 +25,10 @@
         ]
       ],
       "events": [
-        {
-          "kind": "immediatelyExecutablePart"
-        },
-        {
-          "kind": "wholeOrderRejected"
-        }
-      ]
+        {"kind":"dispatch", "id":"$order", "operation":"post_only", "executable":true},
+        {"kind":"result", "id":"$order", "rejected":true}
+      ],
+      "opposite":"rejected"
     }
   ]
 }

@@ -37,3 +37,9 @@
 - [x] 8.1 Extract sibling inputs and check rejection, changed actuals, restoration and source identity.
 - [x] 8.2 Resolve approved navigation prefixes and reversible controls with ambiguity and drift tests in a second domain.
 - [x] 8.3 Exercise the synthetic journey fixture across browser and service restarts and distinguish a cold read from reconnection.
+
+## 9. Follow an isolated operation across recovery
+- [x] 9.1 Unwrap reviewed steps, resolve literal branches, reject shadowing and derive paired labels and call-site values.
+- [x] 9.2 Reauthorize only the same demo connection after a cold read and guard each opt-in synthetic dispatch.
+- [x] 9.3 Reconcile independent receipts, browser exports and cold storage, checking wrong identities, nonempty controls, changed quantities, duplicates and redispatch.
+- [x] 9.4 Keep local sample evidence and counterexamples separate from raw source claims and visual approval.

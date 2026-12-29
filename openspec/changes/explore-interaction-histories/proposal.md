@@ -40,3 +40,7 @@ A name match can select a stale mirror, an unrelated writer or the wrong unit. E
 ## Extract test inputs and UI paths
 
 An approved project can offer a test family, a synthetic environment and navigation helpers once. Use the existing observation pass to find individual cases, literal contrasts and matching UI navigation. Keep the raw rule result separate from these experiments. TypeScript is a development dependency for the extraction tests and local example.
+
+## Follow an operation through recovery
+
+A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.

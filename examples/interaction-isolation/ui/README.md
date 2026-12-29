@@ -71,3 +71,19 @@ DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
 Use `passive-transfer.json` to change the reference without changing the target. A map supplies research claims and terms. It cannot specify a test, action or selector in this mode. The fixture uses loopback, fake credentials, read-only account permissions and a write barrier. Reconnection can repeat only a reviewed fixture helper present on the extracted path.
 
 Read `isolation[].replay` for the model contrast, original source locations, helper sequence, visible values and two database snapshots. `mapping.rows[].probes` points to independent evidence. `mapping.rows[].status` still requires the claimed events. A successful command only means the experiment ran. A missing cold control or inconclusive reconnect needs review.
+
+## Follow a local synthetic order
+
+Keep the same Node 24 worker, trusted checkout, installed dependencies and external network isolation as above. Use a KatanaView test checkout with [per-instrument matching quotes and private fill redelivery](https://github.com/XartLab/KATANAview/commit/8f75b004580a5091816a7744a0151968e23f0ba9). The default automatic profile still denies order writes. A separate opt-in allows a bounded demo sample. No credential, URL, selector or action can be supplied by a research map.
+
+```sh
+cases=examples/interaction-isolation
+DP_KV_UI=simulate node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
+  --map "$cases/passive.json" --adapter "$cases/katanaview.cjs" --observe auto
+```
+
+Replace only the map with `passive-transfer.json` for the stronger rejection claim. Set `KV_CHROMIUM` to the local Chromium executable if required. Use the existing application and service ports in an isolated worker. Each run owns a fresh directory, demo identity and local venue. A second paper identity tests the empty account view. Cold reads precede any reauthorization. Reconnect uses the existing demo connection and verifies the same UID. Unsubmitted form state is recorded separately.
+
+The target profile checks the selected limit-ticket control, reads two labels and the contract conversion from a unique existing test helper, and constrains synthetic actions to its reviewed market, size and instrument. It issues twelve single-click probes across both sides. Inspect `isolation[].replay.outcome` for the orders, book snapshots, roles, duplicate push, REST reconciliation, UI tables, native browser download and restart observations. The positive ordinary orders prove the fixture can take liquidity. Posted orders receive a synthetic later counterparty. This measures transport and labeling under simulated inputs. The quote fixture models a best price only. Partial availability is a probe of immediate marketability, not a multi-level fill simulation.
+
+The local sample needs a complete identity chain, independent controls and the quote-aware test fixture. A legacy last-price fake can expose counterexamples and cannot earn full coverage. A successful CLI exit records completion of measurement. Inspect each `probes[].local.status` separately. The native test trace, original rule status, local result and any visual approval have different scopes.

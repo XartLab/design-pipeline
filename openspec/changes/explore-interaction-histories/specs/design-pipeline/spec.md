@@ -117,3 +117,18 @@ The capture kernel SHALL keep input sensitivity, visible choices and cold recove
 #### Scenario: Missing control after restart
 - **WHEN** the restored panel lacks the control
 - **THEN** the report records the cold observation before any optional reconnect and never counts a subsequent selection as cold recovery
+
+### Requirement: Operation-scoped recovery evidence
+The capture kernel SHALL keep simulated outcomes scoped to one isolated execution. It SHALL require trusted project permissions for synthetic writes and correlate dispatch, receipts, restored storage and UI independently. An incomplete or contradictory chain SHALL NOT be treated as a complete observation.
+
+#### Scenario: A receipt arrives twice
+- **WHEN** a local fixture repeats a receipt and the service and browser restart
+- **THEN** each receipt must have a unique identity and unchanged quantity without redispatch
+
+#### Scenario: An account needs reauthorization
+- **WHEN** the control is unavailable after restart
+- **THEN** record the cold state before restoring the existing test connection and verify that the original identity was recovered
+
+#### Scenario: Two references disagree
+- **WHEN** two references place different constraints on the same local outcome
+- **THEN** evaluate each scoped observation independently and preserve the original evidence status

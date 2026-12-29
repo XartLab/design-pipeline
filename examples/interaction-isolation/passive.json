@@ -16,7 +16,11 @@
         ["限价单", "limit order", "限价委托"],
         ["有效期", "time in force", "timeInForce"]
       ],
-      "events": [{"kind": "marketablePostOnlyPreventedFromTakingLiquidity"}]
+      "events": [
+        {"kind":"dispatch", "id":"$order", "operation":"post_only", "executable":true},
+        {"kind":"result", "id":"$order", "took":false}
+      ],
+      "opposite":"took"
     },
     {
       "id": "passive-fills",
@@ -31,7 +35,11 @@
         ["taker", "消耗流动性", "吃单"],
         ["fill", "成交"]
       ],
-      "events": [{"kind": "postOnlyOrderFilledExclusivelyAsMaker"}]
+      "events": [
+        {"kind":"dispatch", "id":"$order", "operation":"post_only", "hasFills":true},
+        {"kind":"result", "id":"$order", "allMaker":true}
+      ],
+      "opposite":"allMaker"
     }
   ]
 }
