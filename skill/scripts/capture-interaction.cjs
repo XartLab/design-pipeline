@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--observe", "--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -20,8 +20,10 @@ function parseArgs(argv) {
     if (!value || value.startsWith("--")) fail(SCOPE, `${name} requires a value`);
     result[name] = value;
   }
+  if (result["--observe"] && (result["--observe"] !== "auto" || !result["--map"] || !result["--adapter"]))
+    fail(SCOPE, "--observe auto requires --map, --isolate and a trusted --adapter");
   if (result["--map"]) {
-    if (!result["--isolate"] || argv.length !== (result["--adapter"] ? 6 : 4))
+    if (!result["--isolate"] || argv.length !== (result["--observe"] ? 8 : result["--adapter"] ? 6 : 4))
       fail(SCOPE, "use --map <rules.json> --isolate <project> [--adapter <trusted.cjs>]");
     return result;
   }
@@ -47,7 +49,7 @@ function parseArgs(argv) {
       if (options["--map"]) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
-        const isolation = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true }) : [];
+        const isolation = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
         const mapping = compare(index, isolation);
         process.stdout.write(JSON.stringify(jsonResult(true, {
           status: isolation.length ? "observed" : "candidates", mapping, isolation,

@@ -28,3 +28,7 @@ Reuse reviewed project test assemblies from the same kernel. Keep browser explor
 ## Cross-product comparison
 
 Give an agent starting at a public homepage a repeatable route from qualified product claims to code candidates, isolated target observations and unresolved gaps. Reuse the capture command and project adapters. Keep undocumented assumptions and positive controls out of product coverage.
+
+## First-use observation adapters
+
+A product comparison should not require a hand-coded recorder for every function. Generate capture sites from reviewed synthetic project tests, validate the instrumented run against those tests and retain explicit limits on what the observations prove.

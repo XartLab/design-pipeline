@@ -1,0 +1,8 @@
+{
+"entry":"https://www.talos.com/",
+"source":"https://www.talos.com/our-solutions/analytics",
+"feature":"Post-trade analytics",
+"evidence":["Review daily trading activity by venue, instrument, and strategy for spot, futures, perps, and options","Understand each venues’ latency and liquidity profiles","逐笔评估算法表现"],
+"rules":["Review daily trading activity by venue, instrument, and strategy","Cover spot, futures, perps, and options","Compare latency and liquidity profiles by venue","Evaluate algo performance order-by-order"],
+"limits":["Public descriptions only. Metrics, timezone, controls, drilldown sequence and persistence unspecified.","Local synthetic restart is an independent engineering test."]
+}

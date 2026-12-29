@@ -13,8 +13,8 @@ const suites = [
 
 // Build a disposable service workspace from its declared dependency closure.
 // Offline by default. Only the explicit cache warm-up may fetch npm packages.
-function stage(root, work, env) {
-  const deps = { vitest: "5.1.2", vite: "8.4.6" };
+function stage(root, work, env, extra = {}) {
+  const deps = { ...extra, vitest: "5.1.2", vite: "8.4.6" };
   const packages = new Map();
   for (const dir of fs.readdirSync(path.join(root, "packages"))) {
     const file = path.join(root, "packages", dir, "package.json");
@@ -59,7 +59,10 @@ exports.prepare = ({ root: source, work, instrument }) => {
     resolve: { alias: { "vite-plus/test": "vitest" } }, test: { cache: false } };
   fs.writeFileSync(config, "export default " + JSON.stringify(options));
   return { native({ env }) {
-    stage(source, work, env);
+    // Monitor tests import the local SMTP rig on newer target revisions.
+    const dev = JSON.parse(fs.readFileSync(path.join(source, "packages/service/package.json"))).devDependencies || {};
+    stage(source, work, env, Object.fromEntries(Object.entries(dev).filter(([name]) =>
+      ["mailparser", "smtp-server"].includes(name))));
     const attach = instrument?.(work);
     try {
       execFileSync(process.execPath, [path.join(vitest, "vitest.mjs"), "run", "--config", config,
@@ -88,4 +91,63 @@ exports.prepare = ({ root: source, work, instrument }) => {
     attach?.(observations);
     return observations;
   } };
+};
+
+// Only these independently reviewed offline suites may be instrumented.
+// Rank within this inventory: a global top-five search can bury a useful suite.
+const inventory = [
+  "packages/ledger/src/journal-stats.test.ts",
+  "packages/ledger/src/order-trace.test.ts",
+  "src/panels/run-center/strategy/execution-cost.test.ts",
+  "src/panels/journal/execution-tree.test.ts",
+];
+
+exports.observe = async ({ root, work, env, index, generate, withChild }) => {
+  const files = inventory.filter(file => {
+    const body = fs.readFileSync(path.join(root, file), "utf8").toLowerCase();
+    return index.rows.some(({ rule }) => rule.terms.filter(group =>
+      group.some(word => body.includes(word.toLowerCase()))).length >= Math.min(2, rule.terms.length));
+  });
+  if (!files.length) throw Error("no matching reviewed tests");
+  stage(root, work, env, { typescript: "5.9.3", "fast-check": "4.11.1" });
+  for (const file of files.filter(name => name.startsWith("src/"))) {
+    fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
+    for (const name of [file, file.replace(".test.ts", ".ts")])
+      fs.copyFileSync(path.join(root, name), path.join(work, name));
+  }
+  const ts = require(path.join(work, "node_modules/typescript"));
+  const config = path.join(work, "config.mjs");
+  fs.writeFileSync(config, 'export default {resolve:{alias:{"vite-plus/test":"vitest"}},test:{cache:false}}');
+  function run(selected, negative = false) {
+    const output = path.join(work, "report.json");
+    fs.rmSync(output, { force: true });
+    let failed = false;
+    try {
+      execFileSync(process.execPath, [path.join(work, "node_modules/vitest/vitest.mjs"), "run",
+        "--config", config, "--configLoader", "native", "--reporter=json", "--outputFile", output,
+        "--maxWorkers=2", ...selected], { cwd: work, env, timeout: 90000, stdio: "pipe" });
+    } catch (e) {
+      if (!negative || e.status !== 1 || !fs.existsSync(output)) {
+        const reason = fs.existsSync(output) && JSON.parse(fs.readFileSync(output)).testResults.find(x => x.status !== "passed");
+        throw Error(reason?.message || reason?.assertionResults.find(x => x.status === "failed")?.failureMessages[0] || e.message);
+      }
+      failed = true;
+    }
+    const report = JSON.parse(fs.readFileSync(output));
+    if (failed !== negative || report.success === negative) throw Error("unexpected observer control outcome");
+    const rows = selected.map(file => {
+      const suite = report.testResults.find(x => x.name === path.join(work, file));
+      if (!suite?.assertionResults.length || suite.assertionResults.some(x =>
+        x.status !== "passed" && !(negative && x.status === "failed"))) throw Error("incomplete suite: " + file);
+      const checks = suite.assertionResults.map(x => x.title);
+      if (negative) return suite.assertionResults.filter(x => x.status === "failed")
+        .map(x => ({ file, check: x.title, message: x.failureMessages.join(" ") }));
+      return { file, passed: checks.length, checks };
+    });
+    return rows.flat();
+  }
+  const rows = generate({ work, ts, files, run });
+  const journal = rows.find(x => x.file.endsWith("/journal-stats.test.ts"));
+  if (journal) journal.recovery = await require("./ledger-recovery.cjs")({ work, env, withChild, file: journal.file });
+  return rows;
 };

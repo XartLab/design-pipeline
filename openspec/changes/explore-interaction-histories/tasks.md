@@ -21,3 +21,8 @@
 - [x] 5.1 Route homepage-only research to frozen claims and bounded target discovery.
 - [x] 5.2 Bind isolated observations to an executed case and preserve identity through choices.
 - [x] 5.3 Exercise Talos against a disposable KatanaView copy and test counterexamples and a second domain.
+
+## 6. First-use observation
+- [x] 6.1 Generate input observers in disposable reviewed test copies and reject unsupported profiles.
+- [x] 6.2 Compare baseline and observed checks, require a failing mutation and enforce source-bound evidence.
+- [x] 6.3 Reuse the native ledger fixture and reopen its SQLite store across forced exits with an empty-store control.

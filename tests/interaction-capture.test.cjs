@@ -781,3 +781,58 @@ test("either quote can be chosen but provider, request, quote and fill cannot dr
     }
   }
 });
+
+test("generated observers read once, preserve results and expose a real negative control", t => {
+  const { instrument } = require("../skill/scripts/interaction/observe.cjs");
+  const { spawnSync } = require("node:child_process");
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "observer-"));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const source = `import assert from 'node:assert/strict'
+    let calls = 0
+    function read() { calls++; return { count: 7, token: "hidden", get label() { throw Error("getter"); } } }
+    const expect = value => ({ toMatchObject: expected => assert.equal(value.count, expected.count, String(value)) })
+    expect(read()).toMatchObject({count:7})
+    assert.equal(calls,1)`;
+  const start = source.lastIndexOf("read()");
+  const site = { start, end: start + 6, line: 5, check: "count", field: "read" };
+  const run = mutation => spawnSync(process.execPath, ["--input-type=module", "-e",
+    instrument(source, [site], "observed", mutation)], { cwd: work, encoding: "utf8" });
+  assert.equal(run(null).status, 0);
+  const output = JSON.parse(fs.readFileSync(path.join(work, "observed"), "utf8"));
+  assert.deepEqual(output.events, [{ kind: "actual", field: "read.count", value: 7 }]);
+  const negative = run(site);
+  assert.equal(negative.status, 1);
+  assert.match(negative.stderr, /DP_NEGATIVE_CONTROL/);
+  assert.throws(() => instrument(source, [], "log"), /no safe observation sites/);
+});
+
+test("observed bindings fail closed on stale source and cannot mix unrelated fields", () => {
+  const { validate, compare } = require("../skill/scripts/interaction/semantic.cjs");
+  const doc = structuredClone(require("../examples/interaction-isolation/analytics.json"));
+  const rule = validate(doc).rules.find(x => x.id === "profiles");
+  const { file, source, check } = rule.from;
+  const index = { rows: [{ rule, tests: [] }] };
+  const events = rule.events.slice(0, 2).map((e,i) => ({ ...e, value: i ? "B" : "A" }));
+  const suite = { file, generator: { source }, passed: 1, checks: [check], traces: [{ check, events }] };
+  const status = () => compare(index, [suite]).rows[0].status;
+  assert.equal(status(), "partial");
+  events[1].value = "A";
+  assert.equal(compare(index, [suite]).rows[0].witness.positions.length, 1);
+  events[0].line++;
+  assert.equal(status(), "unobserved");
+  suite.generator.source = "b".repeat(64);
+  assert.throws(status, /stale/);
+  delete rule.from;
+  assert.throws(() => validate(doc), /raw event/);
+});
+
+test("automatic observation requires an explicit trusted profile", async t => {
+  const { isolate } = require("../skill/scripts/interaction/isolate.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "unreviewed-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, "adapter.cjs");
+  fs.writeFileSync(file, 'exports.prepare = () => { throw Error("unexpected execution") }');
+  await assert.rejects(isolate(root, file, { index: {} }), /no reviewed/);
+  require(file).observe = async () => [{ traces: [{}] }];
+  await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
+});

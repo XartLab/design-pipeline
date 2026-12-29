@@ -108,3 +108,32 @@ KV d951f4d，扫描 4982 个支持的源文件，跳过隐藏目录、依赖、�
 | 阳性对照 | 同一普通订单的成交和入账 | 1 笔成交、数量 1，入账可见 |
 
 沿用 79 项原生测试，在临时副本的 order-trace.test.ts 内再运行 1 项诊断，沿用原 order、intent、trade 工厂和 traceOrder。诊断通过只表示实验可执行。扩展字段不属于产品契约，不能据此断言系统丢弃了已支持的报价。公开资料未规定必须选择最优价，两个模拟提供方任一被选都可以作为样例。匹配器回归覆盖选 A、选 B、成交错绑、跨请求拼接、重复主体、旧快照、混用不同用例，以及另一领域的双人审批。还需核实客户可用性、真实协议、授权、定盘规则和 UI。原生重启测试覆盖普通订单，RFQ 重启仍缺起始状态。
+
+## 从原测试生成观察适配器（2026-12-29）
+
+新一轮只给独立 Agent [Talos 首页](https://www.talos.com/)、目标项目和隔离约束，排除上轮 RFQ。它选择 [交易后分析](https://www.talos.com/our-solutions/analytics)，在查看目标前[冻结四条能力](../../examples/interaction-isolation/analytics.freeze.json)。此前工单讨论过 TCA，本轮首次在该实验系列从首页盲测这个功能。未接入 Talos 客户端。官网没有规定测试时区、统计公式、接口、重启策略或精确操作顺序。
+
+### 复跑
+
+KV 使用 XartLab/KATANAview 的 ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7，Linux、Node 24。沿用上节的隔离目录和缓存要求。首次预热还需 TypeScript 5.9.3 和 fast-check 4.11.1。完整原生服务套件还从目标 service 的 devDependencies 读取本地邮件测试依赖。冷缓存时仅在获准装依赖的测试机显式设置 DP_WARM_NPM_CACHE=1。
+
+```sh
+EX=examples/interaction-isolation
+node skill/scripts/capture-interaction.cjs --isolate "$KV" --map "$EX/analytics.json" --adapter "$EX/katanaview.cjs" --observe auto
+```
+
+[生成器](../../skill/scripts/interaction/observe.cjs)与[项目装配](../../examples/interaction-isolation/katanaview.cjs)分开。新功能先用不带 from 的语义规则发现候选，在已审查的测试范围内自动选文件、解析断言、生成观察代码、重跑和反向验证。生成代码仅存活在隔离目录。结果中每条轨迹带可复用的 from 选择器与有行号的 actual 字段。对照源码确认口径后，将选择器和约束放进规则，按同一命令再跑。原测试或标题变化时重新审查。新技术栈仍须提供解析器、原生执行器与可信的测试清单。持久化路径由项目确认，不能从测试名推断。
+
+### 实测与手工介入
+
+- 静态扫描 5262 个文件。首轮只用官网词汇，四条均未直接命中。选择范围内的 journal-stats、order-trace、execution-cost 共 37 个测试，原版和自动插入观察点的版本通过相同测试。生成 137 个候选观察点，33 条用例轨迹有标量输出。每文件一次变异，3 次均被原断言拒绝。没有把 137 个位置计作 137 条已验证规则。
+- Agent 核对术语后绑定文件摘要、用例、行与字段。规则重跑得到四条 partial 和两条 observed 对照。下表的现象是局部证据。各行不能跨测试拼接为一条已完成的流程。
+- [SQLite 恢复](../../examples/interaction-isolation/ledger-recovery.cjs)复用 journal-stats.test.ts 的 build 和 tripsOf。把内存端口替换为 store-rollback.test.ts 使用的 openTradingStore 端口，直接调用真实统计。仅 seed 使用 build。连续 SIGKILL 后两次新进程各自开同一库，11 个成交 ID 相同，5 笔闭合交易、净 6 USDT，日累计 6.4、−4、6，BTC 4 笔、ETH 1 笔保持一致。空库对照无记录。这里测的是持有 SQLite 的台账进程，未验证界面、完整应用、真实场所或另一个数据库守护进程。
+- 独立 Agent 还用额外手写的过滤、成本和导入导出实验核对了部分现象。这部分未计入自动生成的覆盖。换项目仍需确认数据权威、交易日界线、品类定义、指标单位和新观察点绑定。对照结果不授予产品或视觉验收。
+
+| 官网能力 | 观察到的局部结果 | 仍缺的同一用例证据 |
+| --- | --- | --- |
+| 按日按场所、标的、策略复盘 | UTC 日累计与按品种统计各自可算 | 同口径按日联合下钻并与明细对账 |
+| 现货、期货、永续、期权 | 永续样本的加权滑点为 25 bp | 四品类同口径，台账品类未见 option |
+| 场所延迟和流动性 | 同一场景分出 BINANCE 与 OKX | 按场所归属的真实延迟和流动性指标，报价年龄不能代替 |
+| 逐单算法表现 | 委托 A 合并 2 笔，B 为 1 笔，另有 TWAP 父单进度和滑点 | 同一订单追到算法与版本、基准、费用、结果及缺失原因 |

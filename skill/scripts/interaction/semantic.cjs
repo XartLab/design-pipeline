@@ -25,11 +25,16 @@ function validate(doc) {
         !text(rule.source) || new URL(rule.source).protocol !== "https:" || !text(rule.section))
       invalid("missing provenance, invalid basis or duplicate rule");
     ids.add(rule.id);
+    if (rule.from !== undefined && (!text(rule.from?.file) || !text(rule.from.check) ||
+        !/^[a-f0-9]{64}$/.test(rule.from.source))) invalid("invalid case binding");
     if (!list(rule.terms, 8) || !rule.terms.every(group => list(group, 8) &&
       group.every(term => text(term) && normalize(term).length >= 2))) invalid("invalid search concepts");
     if (!list(rule.events, 24)) invalid("expected ordered observations");
     const vars = new Set();
     for (const event of rule.events) {
+      if (event?.kind === "actual" && (!rule.from || !Number.isSafeInteger(event.line) || event.line < 1 ||
+          !text(event.field) || variable(event.field) || !Object.hasOwn(event, "value")))
+        invalid("raw event needs case, field, line and value");
       if (!text(event?.kind) || variable(event.kind) || Object.keys(event).length > 24 ||
           !Object.values(event).every(x => text(x) || typeof x === "boolean" || Number.isFinite(x)))
         invalid("expected a concrete event kind and scalar constraints");
@@ -144,20 +149,24 @@ function compare(index, isolation) {
           !Array.isArray(suite.checks) || suite.passed !== suite.checks.length ||
           suite.checks.filter(title => title === trace.check).length !== 1)
         fail("semantic map", "trace requires one executed passing test");
-      traces.push({ ...trace, file: suite.file });
+      traces.push({ ...trace, file: suite.file, source: suite.generator?.source });
     }
   }
   const rows = index.rows.map(row => {
     const { rule } = row;
     const candidates = row.tests.map(hit => ({ ...hit,
       executed: isolation.find(item => item.file === hit.file)?.passed || 0 }));
-    const results = traces.map(({ file, check, events }) => ({ file, check, ...match(rule, events) }));
+    const scoped = rule.from ? traces.filter(t => t.file === rule.from.file &&
+      t.check === rule.from.check && t.source === rule.from.source) : traces;
+    if (rule.from && isolation.length && scoped.length !== 1)
+      fail("semantic map", "stale or ambiguous binding: " + rule.id);
+    const results = scoped.map(({ file, check, events }) => ({ file, check, ...match(rule, events) }));
     const best = results.sort((a,b) => b.positions.length - a.positions.length)[0];
     const count = best?.positions.length || 0;
     const opposite = rule.opposite && { ...rule, events: [...rule.events.slice(0, -1),
       { ...rule.events.at(-1), [rule.opposite]: !rule.events.at(-1)[rule.opposite] }] };
-    const counter = opposite && traces.find(trace => match(opposite, trace.events).complete);
-    const status = counter ? "counterexample" : !traces.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
+    const counter = opposite && scoped.find(trace => match(opposite, trace.events).complete);
+    const status = counter ? "counterexample" : !scoped.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
     return { ...row, tests: candidates, status, witness: count ? best : null,
       counter: counter ? { file: counter.file, check: counter.check } : null,
       next: rule.events[count] || null, truncated: results.some(result => result.truncated) };

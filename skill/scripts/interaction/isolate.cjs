@@ -38,15 +38,24 @@ async function withChild(spec, env, database, visit) {
   }
 }
 
-async function isolate(project, adapter, { trace = false } = {}) {
+async function isolate(project, adapter, { trace = false, index } = {}) {
   const root = fs.realpathSync(project);
-  const { prepare, check } = require(fs.realpathSync(adapter));
+  const { prepare, check, observe } = require(fs.realpathSync(adapter));
+  if (index && !observe) throw Error("adapter has no reviewed observation profile");
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-isolate-"));
   const phases = [];
   let phase = "prepare";
   try {
     const base = { HOME: work, TMPDIR: work, TEMP: work, TMP: work, PATH: process.env.PATH,
       SystemRoot: process.env.SystemRoot };
+    if (index) {
+      phase = "observe";
+      const { generate } = require("./observe.cjs");
+      const rows = await observe({ root, work, env: base, index, generate, withChild });
+      if (!Array.isArray(rows) || !rows.length || rows.some(row => !row.generator?.negative?.rejected || !row.traces?.length))
+        throw Error("missing validated observations");
+      return rows;
+    }
     const { server, database, native } = await prepare({ root, work, trace });
     // Prefer projects' own test lifecycles where they own the fault injection and assertions.
     if (native) {

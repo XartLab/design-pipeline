@@ -71,3 +71,22 @@ The capture kernel SHALL distinguish reference claims, hypotheses and controls, 
 #### Scenario: Evidence missing or contrary
 - **WHEN** only static candidates exist or an experiment measures the specified opposite
 - **THEN** the result distinguishes unmeasured evidence from a counterexample and requires review
+
+### Requirement: Generated observation validation
+The capture kernel SHALL generate observations only for explicit trusted project profiles, retain the original passing checks, require detected negative controls and scope raw fields to their observed source and test.
+
+#### Scenario: Generated measurement
+- **WHEN** a supported reviewed suite runs in automatic observation mode
+- **THEN** its disposable copy captures actual scalar outputs without replacing expected values
+
+#### Scenario: A disconnected observer
+- **WHEN** a negative control survives or fails outside its selected case
+- **THEN** the run rejects the evidence
+
+#### Scenario: Source drift
+- **WHEN** a raw observation references a changed source or missing case
+- **THEN** the run rejects the stale binding
+
+#### Scenario: Unknown project
+- **WHEN** automatic observation is requested without an approved project profile
+- **THEN** the kernel stops before running any target tests
