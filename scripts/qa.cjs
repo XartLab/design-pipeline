@@ -96,23 +96,6 @@ const hermeticEnv = {
   DESIGN_PIPELINE_NOW: "2026-07-23T00:00:00.000Z",
 };
 
-// Keep real profile writes and first cold reads off the other test workers.
-// Partition after sharding so every selected file still runs exactly once.
-// Always run both groups and propagate either failure, including a signal.
-function runTestFiles(files) {
-  const capture = path.join(repoRoot, "tests", "interaction-capture.test.cjs");
-  const groups = [files.filter(f => f === capture), files.filter(f => f !== capture)];
-  let ok = files.length > 0;
-  for (const group of groups) {
-    if (!group.length) continue; // A bare --test would discover nested vendor fixtures.
-    const concurrency = Math.min(4, os.availableParallelism(), group.length);
-    const result = run(process.execPath, ["--test", `--test-concurrency=${concurrency}`, ...group],
-      { env: hermeticEnv, stdio: ["ignore", "inherit", "inherit"] });
-    if (result.status !== 0) ok = false;
-  }
-  return ok;
-}
-
 // DESIGN_PIPELINE_QA_SHARD="i/n" splits the repository test files across n CI jobs. Shard 1 also
 // runs every other check (packaging, installed-package smoke); shards 2..n run only their slice.
 const shardMatch = /^(\d+)\/(\d+)$/.exec(process.env.DESIGN_PIPELINE_QA_SHARD || "");
@@ -130,7 +113,8 @@ try {
     // `node --test` with no paths auto-discovers nested upstream fixtures, so an empty slice must never reach it.
     if (slice.length === 0) report(false, `repository tests shard ${shard.index}/${shard.total} selects no files (manifest has ${manifest.tests.length})`);
     else {
-      report(runTestFiles(slice), `repository tests shard ${shard.index}/${shard.total} (${slice.length} files)`);
+      const sliceRun = run(process.execPath, ["--test", `--test-concurrency=${Math.min(4, os.availableParallelism())}`, ...slice], { env: hermeticEnv, stdio: ["ignore", "inherit", "inherit"] });
+      report(sliceRun.status === 0, `repository tests shard ${shard.index}/${shard.total} (${slice.length} files)`);
     }
     break shardedQa;
   }
@@ -218,7 +202,9 @@ try {
 
   const shardTests = shard ? testManifest.tests.filter((_, position) => position % shard.total === 0) : testManifest.tests;
   const testFiles = shardTests.map((name) => path.join(repoRoot, "tests", name));
-  report(runTestFiles(testFiles), shard ? `repository tests shard 1/${shard.total} (${shardTests.length} files)` : `repository tests (${testManifest.tests.length} files)`);
+  // ponytail: cap subprocess contention at four files; tune only with measured suite timings.
+  const tests = run(process.execPath, ["--test", `--test-concurrency=${Math.min(4, os.availableParallelism())}`, ...testFiles], { env: hermeticEnv, stdio: ["ignore", "inherit", "inherit"] });
+  report(tests.status === 0, shard ? `repository tests shard 1/${shard.total} (${shardTests.length} files)` : `repository tests (${testManifest.tests.length} files)`);
 
   const packageScript = path.join(repoRoot, "scripts/package.cjs");
   const outputA = path.join(tempRoot, "package-a");

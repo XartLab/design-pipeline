@@ -48,4 +48,4 @@
 - [x] 10.1 Carry the approved profile's unsupported selection through isolated observation and the existing error envelope.
 - [x] 10.2 Check missing paths and suites, preserved rule evidence and hard failures in tests/interaction-capture.test.cjs and repeat the mapped discovery on the disposable target.
 - [x] 10.3 Isolate the orderly shutdown flush request, expose it in discovery and preserve first-read drift diagnostics.
-- [x] 10.4 Run capture separately within each selected slice and preserve every selected test, first failure and redacted restart diagnostic.
+- [x] 10.4 Use a stable intercepted origin throughout a restart experiment, enforce offline resource isolation and preserve diagnostic details for both cold fixtures.

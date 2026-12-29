@@ -537,6 +537,11 @@ test("exploration keeps equal observations with distinct histories and emits rep
   assert.equal(evaluateProbeFile(doc, raw).status, "failed");
   fs.writeFileSync(file, '<button>ok</button><script src="./other.js"></script>');
   assert.equal((await exploreInteraction(file, options)).blocked.length, 1);
+  // The offline restart origin serves only the document, never a sibling request.
+  const offline = await exploreInteraction(file, { ...options, restartBudget: 1 });
+  assert.equal(offline.blocked.length, 1);
+  assert.match(offline.blocked[0].reason, /fixture requested another resource/);
+  assert.deepEqual(offline.restarts, []);
 });
 
 test("exploration bounds, blocked histories and unsupported controls are explicit", async () => {
@@ -667,6 +672,7 @@ test("cold replay opens a collapsed preference without repeating its write", { s
   fs.writeFileSync(file, `<!doctype html><button id="open">more</button><select hidden id="setting">
     <option value="a">alpha</option><option value="b">beta</option></select>
     <script>
+    if (location.origin !== "https://fixture.invalid" || navigator.onLine) throw Error("expected an offline origin");
     const menu = document.querySelector("select");
     document.querySelector("button").onclick = () => {
       menu.hidden = false;
@@ -677,6 +683,7 @@ test("cold replay opens a collapsed preference without repeating its write", { s
   const report = await exploreInteraction(file, { depth: 2, budget: 3, restartBudget: 1, puppeteerModule: PUPPETEER_MODULE });
   assert.equal(report.restarts[0].opened, 1);
   assert.equal(report.restartFlushRequested, "--enable-aggressive-domstorage-flushing");
+  assert.equal(report.restartFixtureUrl, "https://fixture.invalid/index.html");
   assertRestartSignal(report.restarts[0], "storage-dependent");
   assert.equal(report.restarts[0].controls[0].observedOption, "beta");
   assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");

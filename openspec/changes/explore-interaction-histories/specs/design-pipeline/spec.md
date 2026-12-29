@@ -34,9 +34,9 @@ Exploration SHALL report Web Storage operations and net changed paths without se
 - **WHEN** the changed controls and local state survive restart
 - **THEN** an independent cold launch omits the surviving changed local keys to test the dependency
 
-#### Scenario: A QA shard selects disposable browser restarts
-- **WHEN** a manifest slice selects the interaction capture suite and other suites
-- **THEN** QA runs the capture suite alone, runs all other selected files once even on failure and fails on any nonzero exit or signal
+#### Scenario: Local fixture storage uses a stable origin
+- **WHEN** exploration requests one or more cold starts
+- **THEN** all phases load the same immutable local HTML under the same reported synthetic URL without a server, block external and sibling resources, and preserve profile isolation between histories
 
 #### Scenario: An orderly local browser shutdown
 - **WHEN** a temporary offline restart profile requests earlier DOM storage flushing
