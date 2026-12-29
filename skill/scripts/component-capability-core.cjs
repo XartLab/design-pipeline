@@ -278,19 +278,20 @@ function inventoryProjectComponents(projectRoot, framework) {
   if (!FRAMEWORKS.has(framework)) invalid(`unsupported framework ${framework}`);
   const root = path.resolve(projectRoot);
   const extensionMap = { nsh: [".tsx", ".rs"], vue: [".vue"], nuxt: [".vue"], react: [".jsx", ".tsx"], svelte: [".svelte"], solid: [".jsx", ".tsx"], agnostic: [".js", ".jsx", ".ts", ".tsx", ".vue", ".svelte"] };
-  const roots = [path.join(root, "src", "components"), path.join(root, "components")].filter((entry) => fs.existsSync(entry));
-  if (framework === "nsh") {
-    for (const dir of ["ui", "src/ui"]) {
-      const candidate = path.join(root, dir);
-      if (fs.lstatSync(candidate, { throwIfNoEntry: false })?.isDirectory()) roots.push(candidate);
-    }
-  }
+  // Reuse project wrappers and panel kits before suggesting another component package.
+  const locations = ["src/components", "components", "ui", "src/ui"];
+  if (framework !== "nsh") locations.push("src/panels/kit", "src/workspace/pane", "packages/ui/src");
+  const roots = locations.map(dir => path.join(root, dir)).filter(dir =>
+    fs.lstatSync(dir, {throwIfNoEntry:false})?.isDirectory() &&
+    fs.realpathSync(dir) === path.join(fs.realpathSync(root), path.relative(root,dir)));
   const files = [];
   function walk(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const target = path.join(directory, entry.name);
+      if (entry.name.startsWith(".") || /^(?:__tests__|fixtures|node_modules|dist|build|coverage)$/.test(entry.name)) continue;
       if (entry.isDirectory()) walk(target);
-      else if ((framework !== "nsh" || entry.isFile()) && extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
+      else if (entry.isFile() && !/\.(?:test|spec|stories|d)\./.test(entry.name) &&
+          extensionMap[framework].includes(path.extname(entry.name).toLowerCase())) files.push(target);
     }
   }
   for (const directory of roots) walk(directory);
@@ -302,7 +303,9 @@ function inventoryProjectComponents(projectRoot, framework) {
   }
   const components = files.map((file) => {
     const id = path.basename(file, path.extname(file));
-    const declared = declarations[id] || [];
+    const key = path.relative(root,file).split(path.sep).join("/");
+    const declared = Object.hasOwn(declarations,key) ? declarations[key] :
+      Object.hasOwn(declarations,id) ? declarations[id] : [];
     strings(declared, `component-capabilities.${id}`);
     return { id, file: path.relative(root, file).split(path.sep).join("/"), framework, capabilities: [...declared].sort(), provenance: declared.length ? "project-declared" : "unverified" };
   }).sort((a, b) => a.id.localeCompare(b.id) || a.file.localeCompare(b.file));

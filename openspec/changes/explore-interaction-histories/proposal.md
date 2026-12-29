@@ -51,3 +51,5 @@ Use a stable, explicitly reported offline origin when probing the durability of 
 ## Complete missing behavior
 
 An agent needs a reproducible starting failure, bounded project edits and a replay of the same reference contract. Extend mapped observation to return the first missing business effect, reuse project-owned acceptance tests and attach recovery and negative evidence to each witnessed claim.
+
+Use existing project UI libraries during repair and avoid crediting unrelated workspaces or control cases.

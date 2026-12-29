@@ -160,3 +160,22 @@ Mapped automatic observation SHALL support an opt-in implementation cycle with a
 #### Scenario: A different contract or recovery substitutes for the original
 - **WHEN** the mapping or adapter has changed, only tests change, a case lacks UI or cold recovery, or a replay repeats the dispatch
 - **THEN** completion remains blocked even if a test process reports success
+
+### Requirement: Existing controls and target identity
+Completion SHALL expose project UI inventory for reuse and SHALL reject evidence from another checkout or a negative control unrelated to the case.
+
+#### Scenario: A target owns similarly named widgets
+- **WHEN** one project-relative widget declares a capability
+- **THEN** the inventory attributes it to that file and leaves namesakes unverified
+
+#### Scenario: Borrowed negative evidence
+- **WHEN** only a different check produces the expected rejection
+- **THEN** the witnessed rule remains incomplete
+
+#### Scenario: A declared component has prerequisites
+- **WHEN** the checkout declares a registered capability on an existing component
+- **THEN** completion resolves its prerequisites through the existing provider registry and reports reusable paths and checks without treating those suggestions as verified runtime use
+
+#### Scenario: A second native case has no restart
+- **WHEN** a report satisfies a rule with its first case but omits the second case from UI, recovery or negative evidence
+- **THEN** the completion gate returns a repair task

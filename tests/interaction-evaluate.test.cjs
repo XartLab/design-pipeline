@@ -534,8 +534,8 @@ function libraryCompletion(t) {
           dispatchesBefore:count(),dispatchesAfter:count()}};
       console.log(JSON.stringify(report));
     }`;
-  function run(previous, selected = adapter) {
-    return spawnSync(process.execPath,[kernel,"--isolate",root,"--map",map,"--adapter",selected,
+  function run(previous, selected = adapter, project = root) {
+    return spawnSync(process.execPath,[kernel,"--isolate",project,"--map",map,"--adapter",selected,
       "--observe","auto","--complete",previous],{encoding:"utf8",env:{...process.env,
       DP_KV_UI:"simulate",DP_TRUSTED_TEST_SHA256:fs.existsSync(native) ? hash(fs.readFileSync(native)) : ""}});
   }
@@ -556,7 +556,7 @@ function libraryCompletion(t) {
   assert.equal(red.tasks[0].code[0].file,"holds.mjs");
   fs.writeFileSync(baseline,initial.stdout);
   return {map,dir,target,native,implementation,script,dependency,blocked,baseline:hash(initial.stdout),
-    repeat:selected => run(baseline,selected)};
+    repeat:(selected, project) => run(baseline,selected,project)};
 }
 
 test("completion goes from a blocked library to fresh evidence, keeping the original rules and adapter", t => {
@@ -569,6 +569,10 @@ test("completion goes from a blocked library to fresh evidence, keeping the orig
   assert.equal(unchanged.blocked,"no target implementation change");
   fs.writeFileSync(f.target,f.implementation);
   fs.writeFileSync(f.native,f.script);
+  const root = path.dirname(f.target);
+  fs.mkdirSync(path.join(root,"src","ui"),{recursive:true});
+  fs.writeFileSync(path.join(root,"src/ui/LibraryGrid.tsx"),"export function LibraryGrid() { return null; }");
+  fs.writeFileSync(path.join(root,"component-capabilities.json"),JSON.stringify({"src/ui/LibraryGrid.tsx":["data.grid"]}));
   const green = f.repeat();
   assert.equal(green.stderr,"");
   assert.equal(green.status,0);
@@ -579,6 +583,11 @@ test("completion goes from a blocked library to fresh evidence, keeping the orig
   assert.deepEqual(completion.tasks,[]);
   assert.equal(completion.reviewRequired,true);
   assert.equal(completion.baseline,f.baseline);
+  const {decisions,requiredChecks} = completion.reuse;
+  const grid = decisions.find(d => d.capability === "data.grid");
+  assert.deepEqual([grid.action,grid.files],["reuse",["src/ui/LibraryGrid.tsx"]]);
+  assert.notEqual(decisions.find(d => d.capability === "state.error").action,"reuse");
+  assert.ok(requiredChecks.includes("grid-semantics"));
   assert.deepEqual(mapping.rows.map(row => row.status),["observed","unobserved"]);
   assert.equal(isolation[0].generator.negative.check,mapping.rows[0].witness.check);
   const other = path.join(f.dir,"other.cjs");
@@ -623,4 +632,31 @@ test("completion rejects borrowed UI, false restarts, changed storage, redispatc
     assert.equal(failed.status,1);
     assert.match(failed.stderr,reason);
   });
+});
+
+test("completion cannot borrow a checkout or a negative from another case", t => {
+  const f = libraryCompletion(t);
+  fs.writeFileSync(f.target,f.implementation);
+  fs.writeFileSync(f.native,f.script);
+  const other = path.join(f.dir,"unrelated");
+  fs.cpSync(path.dirname(f.target),other,{recursive:true});
+  const mixed = f.repeat(undefined,other);
+  assert.equal(mixed.status,1);
+  assert.match(mixed.stderr,/same target checkout/);
+  const multiple = f.script.replace('checks:[{check,events}]',
+    'checks:[{check,events},{check:"return",events:[{kind:"returned"}]}]');
+  const one = '{check,reason:"missing title",rejected:true}';
+  const wrong = '{check:"return",reason:"not on loan",rejected:true}';
+  const covered = multiple.replaceAll("checks:[check]",'checks:[check,"return"]');
+  fs.writeFileSync(f.native,covered.replace(one,wrong));
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["negative-control"]);
+  fs.writeFileSync(f.native,covered);
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["negative-control"]);
+  const both = '['+wrong+','+one+']';
+  fs.writeFileSync(f.native,multiple.replace(one,both));
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["visible-case","cold-read"]);
+  fs.writeFileSync(f.native,covered.replace(one,both));
+  const verified = f.repeat();
+  assert.equal(verified.status,0,verified.stderr);
+  assert.equal(JSON.parse(verified.stdout).isolation[0].generator.negatives.length,2);
 });

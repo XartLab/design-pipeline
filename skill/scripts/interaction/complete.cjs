@@ -2,6 +2,10 @@
 
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
+const { inventoryProjectComponents, resolveComponentCapabilities, bindComponentResolution,
+  decideComponentBindings, REQUEST_SCHEMA } = require("../component-capability-core.cjs");
+const registry = require("../../references/component-capabilities.json");
+const providers = require("../../references/component-providers.json");
 const { walkSources, match } = require("./semantic.cjs");
 const hash = value => createHash("sha256").update(value).digest("hex");
 const sha = s => typeof s === "string" && /^[a-f0-9]{64}$/.test(s);
@@ -14,15 +18,43 @@ function snapshot(root, adapter) {
   const stats = walkSources(root, ({name, raw, test}) => {
     (test ? tests : code).update(JSON.stringify([name,hash(raw)]));
   });
-  if (stats.truncated) throw Error("incomplete target snapshot");
-  return { code:code.digest("hex"), tests:tests.digest("hex"), adapter:hash(fs.readFileSync(adapter)) };
+  if (stats.truncated || stats.skipped) throw Error("incomplete target snapshot");
+  // Bind a correction to this checkout, even when another project uses the same adapter.
+  const directory = fs.realpathSync(root);
+  const stat = fs.statSync(directory, { bigint:true });
+  const declarations = require("node:path").join(directory, "component-capabilities.json");
+  const components = fs.existsSync(declarations) ? hash(fs.readFileSync(declarations)) : null;
+  const target = hash(JSON.stringify([directory, String(stat.dev), String(stat.ino)]));
+  return { target, components, code:code.digest("hex"), tests:tests.digest("hex"), adapter:hash(fs.readFileSync(adapter)) };
 }
 
 function begin(root, adapter, index, previous) {
   const required = index.rows.filter(x => x.rule.basis === "documented").map(x => x.rule.id);
   if (!required.length) throw Error("completion needs documented rules");
   const current = snapshot(root, adapter);
-  if (previous === "start") return { current, required };
+  // This is the existing component inventory. A filename alone does not prove capability or use.
+  const inventory = inventoryProjectComponents(root, "agnostic");
+  const candidates = inventory.components.filter(c => c.capabilities.length || /^[A-Z]/.test(c.id));
+  const reuse = { schema:inventory.schema, count:candidates.length,
+    declared:candidates.filter(c => c.capabilities.length).map(c => ({file:c.file,capabilities:c.capabilities})),
+    inspect:candidates.filter(c => !c.capabilities.length).slice(0,128).map(c => c.file) };
+  // Project declarations, not the example product, nominate reusable building blocks.
+  // Routed dependencies still need a real caller and rendered checks. Never install a provider.
+  const declared = new Set(reuse.declared.flatMap(c => c.capabilities));
+  const capabilities = registry.capabilities.map(c => c.id).filter(id => declared.has(id));
+  if (capabilities.length) {
+    const resolution = resolveComponentCapabilities(
+      {schema:REQUEST_SCHEMA, framework:inventory.framework, capabilities}, root, registry, providers);
+    reuse.requiredChecks = resolution.requiredChecks;
+    reuse.status = resolution.status;
+    if (resolution.status === "ready") {
+      const plan = bindComponentResolution(resolution, inventory, providers);
+      reuse.decisions = decideComponentBindings(plan, inventory).decisions.map(d => ({
+        ...d, files:reuse.declared.filter(c => c.capabilities.includes(d.capability)).map(c => c.file)
+      }));
+    }
+  }
+  if (previous === "start") return { current, required, reuse };
   const input = fs.readFileSync(previous);
   const doc = JSON.parse(input);
   const baseline = doc.error?.details;
@@ -30,18 +62,19 @@ function begin(root, adapter, index, previous) {
   if (doc.ok !== false || doc.error?.code !== "EXPLORATION_BLOCKED" ||
       start?.phase !== "implement" || start.baseline !== undefined || !start.tasks?.length ||
       baseline.mapping?.reference !== index.reference ||
-      start.snapshot?.adapter !== current.adapter || !sha(start.snapshot.code) || !sha(start.snapshot.tests) ||
+      start.snapshot?.target !== current.target || start.snapshot?.adapter !== current.adapter || !sha(start.snapshot.code) || !sha(start.snapshot.tests) ||
       JSON.stringify(baseline.mapping.rows.map(x => x.rule)) !== JSON.stringify(index.rows.map(x => x.rule)) ||
       JSON.stringify(start.required) !== JSON.stringify(required))
-    throw Error("expected the original blocked run with unchanged rules and trusted adapter");
-  return { current, required, baseline:hash(input), original:start.snapshot };
+    throw Error("expected the original blocked run with unchanged rules and trusted adapter in the same target checkout");
+  return { current, required, reuse, baseline:hash(input), original:start.snapshot };
 }
 
 function recoveryProblems(row, check) {
   const { ui, controls, recovery:r } = row?.replay || {};
   const problems = [];
   if (ui?.observed !== true || !ui.checks?.includes?.(check) || !Array.isArray(ui.checks)) problems.push("visible-case");
-  if (!row?.generator?.negative?.rejected || !Array.isArray(controls) || !controls.length ||
+  const negatives = row?.generator?.negatives || [row?.generator?.negative];
+  if (!Array.isArray(negatives) || !negatives.some(n => n?.rejected === true && n.check === check) || !Array.isArray(controls) || !controls.length ||
       !controls.every(c => present(c?.name) && c.rejected === true)) problems.push("negative-control");
   const pair = (a,b) => Number.isSafeInteger(a) && Number.isSafeInteger(b) && a > 0 && b > 0 && a !== b;
   if (!pair(r?.beforePid,r?.afterPid) || !pair(r?.beforeBrowser,r?.afterBrowser) ||
@@ -77,7 +110,13 @@ function complete(context, mapping, isolation) {
           if (cut.complete || cut.truncated) problems.push("non-discriminating:" + kind);
         }
       }
-      problems.push(...recoveryProblems(suite, witness.check));
+      // Matching picks one witness. A second case from the same native run
+      // must not inherit its UI, rejection or restart evidence.
+      const cases = suite?.generator?.mode === "native" ? suite.checks : [witness.check];
+      for (const name of new Set([witness.check, ...cases])) {
+        for (const issue of recoveryProblems(suite, name))
+          if (!problems.includes(issue)) problems.push(issue);
+      }
     }
     if (problems.length) {
       const candidates = hits => hits.slice(0,3).map(h => ({file:h.file,sha256:h.sha256,lines:h.lines}));
@@ -90,7 +129,7 @@ function complete(context, mapping, isolation) {
   }
   const unchanged = changes && !changes.code;
   return { phase:tasks.length || unchanged ? (baseline ? "repair" : "implement") : "verified",
-    baseline, snapshot:current, required, verified, changes, tasks,
+    baseline, snapshot:current, required, verified, changes, tasks, reuse:context.reuse,
     ...(unchanged && { blocked:"no target implementation change" }),
     reviewRequired:true };
 }

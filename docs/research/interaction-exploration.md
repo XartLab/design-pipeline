@@ -260,14 +260,14 @@ DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
 | --- | --- |
 | 邀请选定做市商，对指定数量回双向价 | 买入 2 BTC 邀 A/B/C，C 只能报 1。卖出 2 ETH 只邀 A/B。逐份核对交付记录和不同版本报价。 |
 | 比价和执行 | 按应答逆序展示，BTC 重报后选 B 的卖价 100003，ETH 选 A 的买价 2998。过期版本、跨请求、数量不足、锁定和重复确认均有检查。 |
-| 成交、审计与交接 | 委托备注保留报价编号，成交与原始回执、交接、浏览器历史对照。结算停在待处理。12 项回执错配被拒，独立进程另将第二笔报价串入第一笔回执，命中预期断言。 |
+| 成交、审计与交接 | 委托备注保留报价编号，成交与原始回执、交接、浏览器历史对照。结算停在待处理。买、卖各 12 项回执错配均被拒，独立进程另将两笔报价分别串入另一笔回执，均命中身份断言。 |
 | 本地恢复约束 | 新浏览器和新服务打开原 SQLite，冷读两次完整性通过、摘要相同，派发 2 → 2。另在选中、确认待发、已派发未收回执、收到回执未记账、已记账分别强杀，派发 0/0/1/1/1 均未增加。无回执保留待核实，有回执显式核实后只记一次。 |
 
 四条 documented 规则均有见证。三个对照项 identity、price、booking 没有对应轨迹，不计为通过。只能选最优、二次确认、模拟量价和故障恢复策略属于目标的演练约定。没有实测外部 LP、公开市场可见性、客户资格、费用、授信、跨账户隔离、衍生品或真实结算。两端的视觉一致性和是否进入正式产品仍需人工判定。
 
 ### 复现与迁移
 
-在已安装依赖的受信目标上按 KATANAview 的 docs/contributing/testing.md 准备 Chromium。保持首次输出在目标树外。以下从 design-pipeline 根目录运行，同一受信适配器服务不同业务。
+在已安装依赖的受信目标上按 KATANAview 的 docs/contributing/testing.md 准备 Chromium。保持首次输出在目标树外。首次扫描与后续修改须在同一工作目录，不能换成另一个克隆。以下从 design-pipeline 根目录运行，同一受信适配器服务不同业务。
 
 ```sh
 export DP_KV_UI=simulate
@@ -277,10 +277,18 @@ observe() {
     --map examples/interaction-isolation/talos.json --observe auto --complete "$2"
 }
 unset DP_TRUSTED_TEST_SHA256
-observe "$BASE_CHECKOUT" start >"$RUN_DIR/before.json"
+observe "$TARGET_CHECKOUT" start >"$RUN_DIR/before.json"
 # 首次预期退出 1。核对 EXPLORATION_BLOCKED 与 implement 后，由 Agent 开发并审阅目标代码和依赖。
-export DP_TRUSTED_TEST_SHA256=cacef7583daafc68bf01168bb5eb456588bfad0827f3654abf5737b022a0784a
-observe "$UPDATED_CHECKOUT" "$RUN_DIR/before.json" >"$RUN_DIR/after.json"
+export DP_TRUSTED_TEST_SHA256=6431b2c58016a84e316165d19163737ef39dd6c44f90e575a88854834d72b0be
+observe "$TARGET_CHECKOUT" "$RUN_DIR/before.json" >"$RUN_DIR/after.json"
 ```
 
 同一目标换参考产品时先冻结新的来源与条件，沿用观察入口和项目隔离配置。只有测试代码确实受信时才允许摘要。换业务测试需重新审阅，不能直接沿用上面的摘要。图书预约样例覆盖同一条命令的失败、开发、复测以及换来源、借用别的 UI 结果和伪恢复等拒绝条件。该样例只测协议，独立的浏览器和数据库重启实测来自 KatanaView。换目标技术栈时仍需该项目提供受信运行入口及权威读回方式。
+
+### 从组件库到真实操作
+
+组件复用和业务结果分别取证。首次扫描的 completion.reuse.inspect 指向已有代码。先核对包的公开声明、业务调用和测试，在目标原有 component-capabilities.json 按相对路径声明已确认的组件。再次捕获自动调用已有的 resolve、bind 和 decide，输出候选路径、依赖和 requiredChecks。仅有文件名、清单或 import 不表示界面已挂载。缺声明时先用 component locate 查调用方。切换产品时不需要为每种业务新建解析器。
+
+本次 KatanaView 的 React 清单包含 106 个候选文件。14 个按路径声明的组件覆盖 15 种能力。真实询价入口复用 WorkspaceCanvas、工作区控制器和扩展槽，输入采用项目票据控件，ListTable 展示报价与审计，DataTable 展示历史。现有组件工作台可以单独挂载同一个面板。浏览器验收逐列比较可见的做市商、买卖价、数量和版本，逐笔核对交易方向、价格、数量、编号和待结算提示。组件解析建议的检查项没有全部执行，不能算全组件无障碍认证。
+
+借鉴 [Antithesis 已有工作负载](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/workload/existing.md)、[状态检查](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/properties/checks.md)和[修复复验](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/issues/verify.md)，用项目已有 fast-check 在同一个写队列交错两次确认、跨请求操作、读取和撤销或重报或锁定或过期。种子 20261229，96 批、480 次批内操作，每批重开库后重试。五个中断位置通过服务接口验证，浏览器另做整笔重启恢复。删除必需事件只验证轨迹匹配器，两笔回执各自的错误值才检验业务断言。本次未使用托管仿真，未覆盖网络分区或多写者。

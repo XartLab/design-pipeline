@@ -55,3 +55,6 @@
 - [x] 11.2 Reuse trusted native tests in the existing isolated observation path and reject ambiguous, unapproved or changed entries.
 - [x] 11.3 Recheck the original map, implementation changes, UI case identity, negative rejection, process replacement, cold data and dispatch counts.
 - [x] 11.4 Exercise an unrelated library circulation example, failed controls, mismatched cases and false recovery evidence.
+
+- [x] 11.5 Bind checkout identity and case-specific rejection. Test a second root, a borrowed negative, UI wrappers, duplicate names and project capability decisions.
+- [x] 11.6 Resolve declared project capabilities and their dependencies before suggesting new work. Reject partial coverage of a multi-case run.

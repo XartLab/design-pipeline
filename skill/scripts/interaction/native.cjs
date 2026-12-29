@@ -94,11 +94,16 @@ function nativeJourney({ root, work, env, index, eligible, pin }) {
   const report = run(false);
   validate(report);
   const checks = report.checks.map(c => c.check);
-  const negative = run(true);
-  if (!exact(negative, ["check","reason","rejected"]) || !checks.includes(negative.check) ||
-      !text(negative.reason) || negative.rejected !== true) throw Error("unconfirmed native control");
+  const result = run(true);
+  const negatives = Array.isArray(result) ? result : [result];
+  if (!list(negatives, checks.length) || !negatives.every(n =>
+      exact(n, ["check","reason","rejected"]) && checks.includes(n.check) &&
+      text(n.reason) && n.rejected === true) ||
+      new Set(negatives.map(n => n.check)).size !== negatives.length)
+    throw Error("unconfirmed native control");
+  const [negative] = negatives;
   const suite = {file, passed:checks.length, checks, traces:report.checks,
-    generator:{mode:"native", source, negative}, replay:report};
+    generator:{mode:"native", source, negative, negatives}, replay:report};
   validated.set(suite, digest(JSON.stringify(suite)));
   return [suite];
 }
