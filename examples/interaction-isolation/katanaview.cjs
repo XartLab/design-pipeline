@@ -154,7 +154,7 @@ async function panelReplay(root, ts, index, replay) {
     unit:name => /^src\/panels\/.*[-.]model\.test\.ts$/.test(name),
     spec:name => /^e2e\/.*\.spec\.ts$/.test(name),
   });
-  if (selection.status !== "candidate") throw Error(selection.reason + " " + JSON.stringify(selection.counts));
+  if (selection.status === "unsupported") return selection;
   replay.verifySources(root, selection);
   return selection;
 }
@@ -174,9 +174,12 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
   const simulate = process.env.DP_KV_UI === "simulate";
   const auto = simulate || process.env.DP_KV_UI === "auto";
   const selection = auto ? await panelReplay(root, require("typescript"), index, replay) : null;
+  // Stop before staging, even when a synthetic operation was requested.
+  if (selection?.status === "unsupported") return selection;
   const {files, contrast} = selection ? {files:[selection.file]} : selectReviewed(root, index);
-  if (process.env.DP_KV_UI === "1" && !contrast) throw Error("no reviewed full UI case for the selected suites");
-  if (!files.length) throw Error("no matching reviewed tests");
+  if (process.env.DP_KV_UI === "1" && !contrast)
+    return {status:"unsupported", reason:"no reviewed full UI case for the selected suites", counts:{selected:files.length}};
+  if (!files.length) return {status:"unsupported", reason:"no matching reviewed tests", counts:{selected:0}};
   const panelConfig = auto && stagePanels(root, work);
   if (!auto) stage(root, work, env, { typescript: "5.9.3", "fast-check": "4.11.1" });
   for (const file of files.filter(name => !auto && name.startsWith("src/"))) {

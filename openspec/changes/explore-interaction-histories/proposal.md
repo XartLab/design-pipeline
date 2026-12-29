@@ -6,6 +6,7 @@ A journey author can miss a rule when two operation histories leave the same scr
 
 - Extend the existing interaction capture kernel with offline exploration of disposable component fixtures.
 - Generate reviewable v1 journeys and report incomplete paths, preserving the existing evaluator and receipt lineage.
+- Preserve source candidates, search limits and the next missing event when a trusted observation profile finds no eligible suite or unique route. A diagnostic written only to stderr previously lost this evidence.
 
 ## Capabilities
 
@@ -44,3 +45,5 @@ An approved project can offer a test family, a synthetic environment and navigat
 ## Follow an operation through recovery
 
 A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.
+
+Use a stable, explicitly reported offline origin when probing the durability of an HTML fixture. Keep ordinary file capture and target applications unchanged.

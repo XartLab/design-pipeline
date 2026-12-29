@@ -537,6 +537,11 @@ test("exploration keeps equal observations with distinct histories and emits rep
   assert.equal(evaluateProbeFile(doc, raw).status, "failed");
   fs.writeFileSync(file, '<button>ok</button><script src="./other.js"></script>');
   assert.equal((await exploreInteraction(file, options)).blocked.length, 1);
+  // The offline restart origin serves only the document, never a sibling request.
+  const offline = await exploreInteraction(file, { ...options, restartBudget: 1 });
+  assert.equal(offline.blocked.length, 1);
+  assert.match(offline.blocked[0].reason, /fixture requested another resource/);
+  assert.deepEqual(offline.restarts, []);
 });
 
 test("exploration bounds, blocked histories and unsupported controls are explicit", async () => {
@@ -587,6 +592,15 @@ test("storage discovery distinguishes nested changes, removals and stable values
   assert.equal(changes([], row("null"))[0].change, "create");
 });
 
+function assertRestartSignal(result, expected) {
+  const { signal, keys, reproduced, startupDropped, controls } = result;
+  assert.equal(signal, expected, JSON.stringify({
+    reproduced, startupDropped,
+    storage: keys?.map(({ store, atBoot, afterMount }) => ({ store, atBoot, afterMount })),
+    controls: controls?.map(({ status }) => status),
+  }));
+}
+
 test("cold profiles separate stored data from visible restoration without supplying keys", { skip }, async t => {
   const { exploreInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cold-"));
@@ -609,8 +623,8 @@ test("cold profiles separate stored data from visible restoration without supply
   assert.equal(run.restarts.length, 2);
   const [good, broken] = run.restarts;
   assert.equal(good.reproduced, true);
-  assert.equal(good.signal, "storage-dependent");
-  assert.equal(broken.signal, "control-drift");
+  assertRestartSignal(good, "storage-dependent");
+  assertRestartSignal(broken, "control-drift");
   assert.deepEqual(good.controls, [{ selector: "#set", status: "retained" }]);
   assert.equal(good.keys.find(k => k.key === "session").atBoot, false);
   const key = good.keys.find(k => k.key === "pref");
@@ -647,6 +661,7 @@ test("restart signals keep missing evidence and session state separate", () => {
   assert.equal(classify({ reproduced: false }), "inconclusive");
   assert.equal(classify({ reproduced: true, keys: [{ store: "sessionStorage" }] }), "no-local-delta");
   assert.equal(classify({ reproduced: true, keys: [{ store: "localStorage", atBoot: false }] }), "storage-drift");
+  assert.equal(classify({ reproduced: true, keys: [{ store: "localStorage", atBoot: true, afterMount: false }] }), "storage-drift");
 });
 
 test("cold replay opens a collapsed preference without repeating its write", { skip }, async t => {
@@ -657,6 +672,7 @@ test("cold replay opens a collapsed preference without repeating its write", { s
   fs.writeFileSync(file, `<!doctype html><button id="open">more</button><select hidden id="setting">
     <option value="a">alpha</option><option value="b">beta</option></select>
     <script>
+    if (location.origin !== "https://fixture.invalid" || navigator.onLine) throw Error("expected an offline origin");
     const menu = document.querySelector("select");
     document.querySelector("button").onclick = () => {
       menu.hidden = false;
@@ -666,7 +682,9 @@ test("cold replay opens a collapsed preference without repeating its write", { s
     </script>`);
   const report = await exploreInteraction(file, { depth: 2, budget: 3, restartBudget: 1, puppeteerModule: PUPPETEER_MODULE });
   assert.equal(report.restarts[0].opened, 1);
-  assert.equal(report.restarts[0].signal, "storage-dependent");
+  assert.equal(report.restartFlushRequested, "--enable-aggressive-domstorage-flushing");
+  assert.equal(report.restartFixtureUrl, "https://fixture.invalid/index.html");
+  assertRestartSignal(report.restarts[0], "storage-dependent");
   assert.equal(report.restarts[0].controls[0].observedOption, "beta");
   assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");
   assert.equal(report.paths[2].probe.probes[0].steps[1].assertions[0].selector, "#setting option:checked");
@@ -835,6 +853,56 @@ test("automatic observation requires an explicit trusted profile", async t => {
   await assert.rejects(isolate(root, file, { index: {} }), /no reviewed/);
   require(file).observe = async () => [{ traces: [{}] }];
   await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
+  const unsupported = { status: "unsupported", reason: "ambiguous replay", counts: { paths: 2, truncated: false } };
+  for (const result of [[], { ...unsupported, counts: { paths: -1 } }, { ...unsupported, traces: [{}] }]) {
+    require(file).observe = async () => result;
+    await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
+  }
+  require(file).observe = async () => { throw Error("no supported replay"); };
+  await assert.rejects(isolate(root, file, { index: {} }), /observe: no supported replay/);
+});
+
+test("blocked observation retains candidates and unmeasured claims without running another profile", t => {
+  const { spawnSync } = require("node:child_process");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "no-replay-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const kernel = path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs");
+  const adapter = path.resolve(__dirname, "../examples/interaction-isolation/katanaview.cjs");
+  const file = path.join(root, "rules.json");
+  const rule = { id: "shipping", claim: "delivery scheduled", scope: "one shipment",
+    source: "https://example.org/help", section: "Delivery", basis: "documented",
+    terms: [["delivery"]], events: [{ kind: "scheduled", id: "$shipment" }] };
+  fs.writeFileSync(file, JSON.stringify({ entry: "https://example.org", rules: [rule] }));
+  fs.mkdirSync(path.join(root, "e2e/journeys"), { recursive: true });
+  for (const name of ["app.ts", "okx.ts", "delivery.spec.ts"])
+    fs.writeFileSync(path.join(root, "e2e/journeys", name), 'throw Error("delivery must never execute")');
+  fs.writeFileSync(path.join(root, "delivery.ts"), 'throw Error("delivery must never execute")');
+  for (const profile of ["auto", "simulate", ""]) {
+    const child = spawnSync(process.execPath, [kernel, "--isolate", root, "--map", file,
+      "--adapter", adapter, "--observe", "auto"], { encoding: "utf8", env: { ...process.env, DP_KV_UI: profile } });
+    assert.equal(child.status, 1);
+    assert.equal(child.stderr, "");
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.schema, "design-pipeline.cli-result.v1");
+    assert.equal(report.ok, false);
+    assert.equal(report.error.code, "EXPLORATION_BLOCKED");
+    const { status, reason, counts, mapping, isolation } = report.error.details;
+    assert.equal(status, "unsupported");
+    assert.equal(reason, profile ? "no supported replay" : "no matching reviewed tests");
+    assert.deepEqual(counts, profile ? { units: 0, specs: 1, paths: 0, truncated: false } : { selected: 0 });
+    assert.deepEqual(isolation, []);
+    assert.equal(mapping.traces, 0);
+    assert.equal(mapping.reviewRequired, true);
+    assert.equal(mapping.authority.status, "candidates");
+    const [row] = mapping.rows;
+    assert.equal(row.code[0].file, "delivery.ts");
+    assert.equal(row.tests[0].executed, 0);
+    assert.equal(row.status, "unmeasured");
+    assert.equal(row.witness, null);
+    assert.equal(row.counter, null);
+    assert.deepEqual(row.next, rule.events[0]);
+    assert.equal(row.binding.uiStatus, "unbound");
+  }
 });
 
 test("authority discovery links only stable store keys, keeps competing origins and filters non-production evidence", t => {

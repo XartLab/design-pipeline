@@ -34,6 +34,14 @@ Exploration SHALL report Web Storage operations and net changed paths without se
 - **WHEN** the changed controls and local state survive restart
 - **THEN** an independent cold launch omits the surviving changed local keys to test the dependency
 
+#### Scenario: Local fixture storage uses a stable origin
+- **WHEN** exploration requests one or more cold starts
+- **THEN** all phases load the same immutable local HTML under the same reported synthetic URL without a server, block external and sibling resources, and preserve profile isolation between histories
+
+#### Scenario: An orderly local browser shutdown
+- **WHEN** a temporary offline restart profile requests earlier DOM storage flushing
+- **THEN** record the requested switch, keep the late-write observation window and report any drift on the first cold read without a retry or reseeding
+
 #### Scenario: Invalid limits
 - **WHEN** the restart budget exceeds 30 or the observation window exceeds 2000 milliseconds
 - **THEN** the command rejects the request before opening a browser
@@ -117,6 +125,15 @@ The capture kernel SHALL keep input sensitivity, visible choices and cold recove
 #### Scenario: Missing control after restart
 - **WHEN** the restored panel lacks the control
 - **THEN** the report records the cold observation before any optional reconnect and never counts a subsequent selection as cold recovery
+
+#### Scenario: No approved path or matching suite
+- **WHEN** the approved observation profile explicitly reports unsupported discovery
+- **THEN** the kernel exits nonzero with EXPLORATION_BLOCKED, the reason, counts and original candidates
+- **AND** every rule remains unmeasured with its next event and zero traces, without trying another profile or permitting writes
+
+#### Scenario: An observer fails during execution
+- **WHEN** the observer throws an exception or returns invalid evidence
+- **THEN** the kernel preserves the failure and never treats it as an unsupported discovery result
 
 ### Requirement: Operation-scoped recovery evidence
 The capture kernel SHALL keep simulated outcomes scoped to one isolated execution. It SHALL require trusted project permissions for synthetic writes and correlate dispatch, receipts, restored storage and UI independently. An incomplete or contradictory chain SHALL NOT be treated as a complete observation.

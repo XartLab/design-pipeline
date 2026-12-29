@@ -43,3 +43,9 @@
 - [x] 9.2 Reauthorize only the same demo connection after a cold read and guard each opt-in synthetic dispatch.
 - [x] 9.3 Reconcile independent receipts, browser exports and cold storage, checking wrong identities, nonempty controls, changed quantities, duplicates and redispatch.
 - [x] 9.4 Keep local sample evidence and counterexamples separate from raw source claims and visual approval.
+
+## 10. Report an unsupported discovery
+- [x] 10.1 Carry the approved profile's unsupported selection through isolated observation and the existing error envelope.
+- [x] 10.2 Check missing paths and suites, preserved rule evidence and hard failures in tests/interaction-capture.test.cjs and repeat the mapped discovery on the disposable target.
+- [x] 10.3 Isolate the orderly shutdown flush request, expose it in discovery and preserve first-read drift diagnostics.
+- [x] 10.4 Use a stable intercepted origin throughout a restart experiment, enforce offline resource isolation and preserve diagnostic details for both cold fixtures.

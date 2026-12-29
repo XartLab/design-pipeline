@@ -1,0 +1,180 @@
+{
+  "entry": "https://www.talos.com/",
+  "freeze": "42b7caeec3e43ea7cefa266007a2b13cbedae884126796d1081fe2df32ae339e",
+  "rules": [
+    {
+      "id": "R1",
+      "basis": "documented",
+      "claim": "经纪商可以按客户和交易品种设置对冲规则。开启自动对冲后，客户交易应按自身适用的规则发起对冲。仅客户不同或仅品种不同的规则可以区分生效。",
+      "source": "https://www.talos.com/our-solutions/white-label",
+      "section": "Key Features / Auto-hedging",
+      "scope": "只研究已启用自动对冲、且有明确规则的客户交易。以离线模拟事件验证，可独立于撮合、客户报价和结算。客户成交记账指记录与客户达成的这笔交易，不代表划转资产，也不限制记录待处理的请求。",
+      "terms": [
+        [
+          "hedge",
+          "hedging",
+          "对冲"
+        ],
+        [
+          "customer",
+          "client",
+          "客户"
+        ],
+        [
+          "symbol",
+          "instrument",
+          "品种"
+        ],
+        [
+          "rule",
+          "规则"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "hedge_request",
+          "client": "$A",
+          "symbol": "$X",
+          "rule": "$AX"
+        },
+        {
+          "kind": "hedge_request",
+          "client": "$B",
+          "symbol": "$X",
+          "rule": "$BX"
+        },
+        {
+          "kind": "hedge_request",
+          "client": "$A",
+          "symbol": "$Y",
+          "rule": "$AY"
+        }
+      ],
+      "distinct": [
+        [
+          "$A",
+          "$B"
+        ],
+        [
+          "$X",
+          "$Y"
+        ],
+        [
+          "$AX",
+          "$BX",
+          "$AY"
+        ]
+      ]
+    },
+    {
+      "id": "R2",
+      "basis": "documented",
+      "claim": "经纪商可在对冲流程中加入、移除已连接的流动性提供商。对后续交易，移除的提供商不能继续接收该流程的对冲请求，加入的提供商可供选择。可供选择不保证一定获选。",
+      "source": "https://www.talos.com/our-solutions/white-label",
+      "section": "Key Features / Auto-hedging",
+      "scope": "只研究已启用自动对冲、且有明确规则的客户交易。以离线模拟事件验证，可独立于撮合、客户报价和结算。客户成交记账指记录与客户达成的这笔交易，不代表划转资产，也不限制记录待处理的请求。",
+      "terms": [
+        [
+          "hedge",
+          "hedging",
+          "对冲"
+        ],
+        [
+          "liquidity provider",
+          "liquidityProvider",
+          "流动性提供商",
+          "流动性提供方"
+        ],
+        [
+          "add",
+          "加入"
+        ],
+        [
+          "remove",
+          "移除"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "hedge_request",
+          "provider": "$P",
+          "flow": "$F",
+          "order": "$I"
+        },
+        {
+          "kind": "provider_added",
+          "provider": "$Q",
+          "flow": "$F"
+        },
+        {
+          "kind": "provider_removed",
+          "provider": "$P",
+          "flow": "$F"
+        },
+        {
+          "kind": "hedge_request",
+          "provider": "$Q",
+          "flow": "$F",
+          "order": "$J"
+        }
+      ],
+      "distinct": [
+        [
+          "$P",
+          "$Q"
+        ],
+        [
+          "$I",
+          "$J"
+        ]
+      ]
+    },
+    {
+      "id": "R3",
+      "basis": "documented",
+      "claim": "在此模式下，每笔客户交易必须先完成与其对应的对冲，才可记为客户成交。仅发出请求或收到受理回执不能证明对冲已完成。对冲完成是必要前提，官网未规定立即、无条件入账。",
+      "source": "https://www.talos.com/our-solutions/white-label",
+      "section": "FAQ / How does hedging work with Talos White Label?",
+      "scope": "只研究已启用自动对冲、且有明确规则的客户交易。以离线模拟事件验证，可独立于撮合、客户报价和结算。客户成交记账指记录与客户达成的这笔交易，不代表划转资产，也不限制记录待处理的请求。",
+      "terms": [
+        [
+          "hedge",
+          "hedging",
+          "对冲"
+        ],
+        [
+          "customer",
+          "client",
+          "客户"
+        ],
+        [
+          "trade",
+          "成交"
+        ],
+        [
+          "booking",
+          "booked",
+          "记账",
+          "入账"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "hedge_accepted",
+          "trade": "$T",
+          "booked": false
+        },
+        {
+          "kind": "hedge_completed",
+          "trade": "$T",
+          "booked": false
+        },
+        {
+          "kind": "customer_booking",
+          "trade": "$T",
+          "booked": true
+        }
+      ]
+    }
+  ]
+}

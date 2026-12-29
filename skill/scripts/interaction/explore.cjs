@@ -162,10 +162,20 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
   if (!Number.isInteger(restartBudget) || restartBudget < 0 || restartBudget > 30) throw Error("restart budget must be 0..30");
   if (!Number.isInteger(settleMs) || settleMs < 1 || settleMs > 2000) throw Error("settle must be 1..2000 ms");
   if (file.includes("://") || /^[\\/]{2}/.test(file) || !/\.html?$/i.test(file) || !fs.statSync(file).isFile()) throw Error("Pass a trusted self-contained local HTML fixture");
-  const url = pathToFileURL(path.resolve(file)).href;
+  // A browser has no portable Web Storage contract for a file URL.
+  // Keep the fixture offline and give all phases of the restart experiment
+  // the same origin and immutable document. No DNS or listener is required.
+  const fixture = restartBudget ? fs.readFileSync(file) : null;
+  const url = fixture ? "https://fixture.invalid/index.html" : pathToFileURL(path.resolve(file)).href;
   const viewport = { width: 1280, height: 900 };
   const puppeteer = interactionPuppeteer(path.dirname(path.resolve(file)), options.puppeteerModule);
-  const launch = userDataDir => puppeteer.launch({ executablePath: resolveBrowser(options.chrome), headless: true, userDataDir });
+  // Only disposable restart profiles model an orderly browser shutdown.
+  // Request an earlier disk commit, but never assume the browser honored it.
+  const flushSwitch = "--enable-aggressive-domstorage-flushing";
+  const launch = userDataDir => puppeteer.launch({
+    executablePath: resolveBrowser(options.chrome), headless: true, userDataDir,
+    ...(userDataDir && { args: [flushSwitch] }),
+  });
   const browser = await launch();
   const states = new Map();
   function state(snapshot) {
@@ -179,17 +189,31 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
     await page.evaluateOnNewDocument(installTrace, omit);
     const storage = () => page.evaluate(() => window.__dpStateSample());
     await page.setOfflineMode(true);
+    if (fixture) await page.setBypassServiceWorker(true);
     await page.setRequestInterception(true);
     let error;
     page.on("pageerror", e => { error = e; });
     page.on("dialog", async dialog => { error = Error("native dialog"); await dialog.dismiss(); });
+    let served = false;
     page.on("request", request => {
-      if (request.url() === url || /^(data|blob):/.test(request.url())) return request.continue();
+      if (fixture && request.url() === url && !served && request.isNavigationRequest() &&
+          request.frame() === page.mainFrame() && request.method() === "GET") {
+        served = true;
+        return request.respond({ status: 200, contentType: "text/html; charset=utf-8",
+          headers: { "cache-control": "no-store" }, body: fixture });
+      }
+      // Some Chromium builds ask for an icon without an HTML link element.
+      if (fixture && request.url() === "https://fixture.invalid/favicon.ico" &&
+          request.resourceType() === "other" && request.method() === "GET") {
+        return request.respond({ status: 204 });
+      }
+      if ((!fixture && request.url() === url) || /^(data|blob):/.test(request.url())) return request.continue();
       error = Error("fixture requested another resource");
       return request.abort();
     });
     const check = () => {
       if (error) throw error;
+      if (fixture && !served) throw Error("offline fixture was not intercepted");
       if (page.url() !== url) throw Error("fixture navigated");
     };
     await page.goto(url, { timeout: 10000 });
@@ -225,8 +249,7 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
     }
     check();
     if (persistent && storageChanges(initial.current, last.current).some(c => c.store === "localStorage")) {
-      // The test browser can defer writes for about five seconds. Keep the
-      // writer alive through one settling window, then check for late writes.
+      // Keep the original settling window even if Chromium flushes earlier.
       // Only the next browser's cold read can establish persistence.
       await new Promise(resolve => setTimeout(resolve, 6000));
       check();
@@ -254,6 +277,8 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
   } finally { await browser.close(); }
 
   if (restartBudget) {
+    report.restartFlushRequested = flushSwitch;
+    report.restartFixtureUrl = url;
     const candidates = report.paths.filter(row => row.history.length);
     // Prefer independently changed stores, then exercise transient UI actions.
     const seen = new Set(), priority = new Map();
