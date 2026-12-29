@@ -45,3 +45,5 @@ An approved project can offer a test family, a synthetic environment and navigat
 ## Follow an operation through recovery
 
 A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.
+
+Keep the cold browser suite independent of parallel test files within the existing QA runner.

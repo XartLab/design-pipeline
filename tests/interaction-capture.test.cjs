@@ -587,6 +587,15 @@ test("storage discovery distinguishes nested changes, removals and stable values
   assert.equal(changes([], row("null"))[0].change, "create");
 });
 
+function assertRestartSignal(result, expected) {
+  const { signal, keys, reproduced, startupDropped, controls } = result;
+  assert.equal(signal, expected, JSON.stringify({
+    reproduced, startupDropped,
+    storage: keys?.map(({ store, atBoot, afterMount }) => ({ store, atBoot, afterMount })),
+    controls: controls?.map(({ status }) => status),
+  }));
+}
+
 test("cold profiles separate stored data from visible restoration without supplying keys", { skip }, async t => {
   const { exploreInteraction } = require("../skill/scripts/interaction-capture-core.cjs");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cold-"));
@@ -609,8 +618,8 @@ test("cold profiles separate stored data from visible restoration without supply
   assert.equal(run.restarts.length, 2);
   const [good, broken] = run.restarts;
   assert.equal(good.reproduced, true);
-  assert.equal(good.signal, "storage-dependent");
-  assert.equal(broken.signal, "control-drift");
+  assertRestartSignal(good, "storage-dependent");
+  assertRestartSignal(broken, "control-drift");
   assert.deepEqual(good.controls, [{ selector: "#set", status: "retained" }]);
   assert.equal(good.keys.find(k => k.key === "session").atBoot, false);
   const key = good.keys.find(k => k.key === "pref");
@@ -668,12 +677,7 @@ test("cold replay opens a collapsed preference without repeating its write", { s
   const report = await exploreInteraction(file, { depth: 2, budget: 3, restartBudget: 1, puppeteerModule: PUPPETEER_MODULE });
   assert.equal(report.restarts[0].opened, 1);
   assert.equal(report.restartFlushRequested, "--enable-aggressive-domstorage-flushing");
-  const { keys, reproduced, startupDropped, controls } = report.restarts[0];
-  assert.equal(report.restarts[0].signal, "storage-dependent", JSON.stringify({
-    reproduced, startupDropped,
-    storage: keys?.map(({ store, atBoot, afterMount }) => ({ store, atBoot, afterMount })),
-    controls: controls?.map(({ status }) => status),
-  }));
+  assertRestartSignal(report.restarts[0], "storage-dependent");
   assert.equal(report.restarts[0].controls[0].observedOption, "beta");
   assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");
   assert.equal(report.paths[2].probe.probes[0].steps[1].assertions[0].selector, "#setting option:checked");

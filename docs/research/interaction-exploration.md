@@ -243,3 +243,7 @@ DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
 在 [CI 失败样本](https://github.com/XartLab/design-pipeline/actions/runs/52460307276/job/162287332706) 中，折叠控件的冷读返回 storage-drift。失败轮缺少启动前和挂载后的匹配明细，无法断言底层原因。用本机 Chromium 做三组配对，同一离线选择框写入后只检查临时目录里合成键首次可见的时间。默认设置分别约 5048、5011、5031 毫秒。用 [Chromium 的提前写盘选项](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/content/public/common/content_switches.cc) 约为 1047、1066、1050 毫秒。六次新进程均读回值。这里测到的是日志可见性，不能据此证明断电耐久性。
 
 仅离线临时重启配置请求该选项。保留六秒观察窗口、冷读失败、移除键的独立对照和退出清理。不得把采集值重填到新浏览器或在失败后自动重试。测试失败时附上启动前、挂载后和控件状态，仅含布尔值及分类。独立工作台、交易服务和 SQLite 不受此配置影响。
+
+[第二轮 CI](https://github.com/XartLab/design-pipeline/actions/runs/52462301285/job/162293937342) 在另一个冷启动偏好用例观察到相同漂移。在本地同时运行两个独立进程，四组共八次，有两次在首次浏览器退出时合成键仍未出现在临时日志，第二个进程也未读到。另六次在进程启动后约 1.78 至 2.33 秒日志中可见。前后进程均使用同一临时配置，组间配置独立。第一次冷读仍是判据，日志大小不参与验收。没有证据确定 Chromium 内部原因。
+
+在原 QA 分片选定文件后，先独立运行 interaction-capture.test.cjs，再运行该分片剩余测试。两组互不跳过，任一失败则整片失败。单独并发压力测试不代表正式运行的顺序，错峰也不能保证共享机器上多个独立任务不会发生漂移。
