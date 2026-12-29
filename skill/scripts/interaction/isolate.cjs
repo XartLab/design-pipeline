@@ -53,7 +53,19 @@ async function isolate(project, adapter, { trace = false, index } = {}) {
       const { generate } = require("./observe.cjs");
       const replay = require("./replay.cjs");
       const { intervene } = require("./ports.cjs");
-      const rows = await observe({ root, work, env: base, index, generate, withChild, replay, intervene });
+      const observed = await observe({ root, work, env: base, index, generate, withChild, replay, intervene });
+      const incomplete = observed?.status === "incomplete";
+      const rows = incomplete ? observed.isolation : observed;
+      if (incomplete) {
+        const missing = observed.incompleteSuites;
+        const label = v => typeof v === "string" && v.trim() && v.length <= 2000;
+        if (Object.keys(observed).length !== 3 || !Array.isArray(rows) ||
+            !Array.isArray(missing) || !missing.length || missing.length > 64 ||
+            missing.some(m => !label(m?.file) || !label(m.reason) || Object.keys(m).length !== 2 ||
+              rows.some(row => row.file === m.file)) ||
+            new Set(missing.map(m => m.file)).size !== missing.length)
+          throw Error("invalid incomplete suite report");
+      }
       // A reviewed profile can stop at discovery. Keep this separate from executed
       // suites and never infer it from an exception, empty array or failed control.
       if (!Array.isArray(rows) && rows?.status === "unsupported" &&
@@ -62,9 +74,10 @@ async function isolate(project, adapter, { trace = false, index } = {}) {
           Object.keys(rows.counts).length && Object.entries(rows.counts).every(([key, value]) =>
             key === "truncated" ? typeof value === "boolean" : Number.isSafeInteger(value) && value >= 0))
         return { status: rows.status, reason: rows.reason, counts: rows.counts };
-      if (!Array.isArray(rows) || !rows.length || rows.some(row => !row.generator?.negative?.rejected || !row.traces?.length))
+      if (!Array.isArray(rows) || (!rows.length && !incomplete) ||
+          rows.some(row => !row.generator?.negative?.rejected || !row.traces?.length))
         throw Error("missing validated observations");
-      return rows;
+      return observed;
     }
     const { server, database, native } = await prepare({ root, work, trace });
     // Prefer projects' own test lifecycles where they own the fault injection and assertions.

@@ -1,0 +1,982 @@
+{
+  "scope": "Isolated simulated spot RFQ, no live access. Re-run to obtain fresh evidence.",
+  "entry": "https://www.talos.com/",
+  "reference": "e88ba2f01a0378611c8ace4d59c8174604d10dedf8f6243d16d9047146d36386",
+  "baseline": {
+    "target": "8c17f1e473fda30f4550fcdb472c1b395deae203",
+    "sha256": "c1047524e1386ec7c30dd394117c8609ab9ed22fa914d7f7d6374c2bf9eb19b8",
+    "counts": {
+      "units": 0,
+      "specs": 99,
+      "paths": 0,
+      "truncated": false
+    },
+    "scan": {
+      "scanned": 5291,
+      "skipped": 0,
+      "bytes": 42047019,
+      "truncated": false
+    },
+    "firstMissing": [
+      [
+        "request",
+        "request"
+      ],
+      [
+        "compare",
+        "request"
+      ],
+      [
+        "execute",
+        "request"
+      ],
+      [
+        "audit",
+        "request"
+      ]
+    ]
+  },
+  "replay": {
+    "target": "bc81930783d54667d5aaa94c0ca3467a64e32afa",
+    "sha256": "c5b289af0400458c6f69baf556b941dd3336c1062a82021f4561958b393f48fe",
+    "scan": {
+      "scanned": 5309,
+      "skipped": 0,
+      "bytes": 42155664,
+      "truncated": false
+    },
+    "snapshot": {
+      "target": "aac84cc7579e0e71905aebeee5c3196bfe05eba1e90556ba00db3544e35e02c9",
+      "components": "b9cf04a0f61bde9c481cba1c2d86661ef5eceee1d483a494530ec984f5383cfa",
+      "code": "7f282b6072f19ae3265d3fc93952ecc9ac9fc5d7cd7c07abcf2997bd53889c8c",
+      "tests": "fa8e6babbebb89d9809b99e33d27164a77a9e8acd87ea94a446153d3b8a98e60",
+      "adapter": "810ec69a6430f4304872f4957cd0f12104dbab837d150fc9256ebc86762e8217"
+    },
+    "phase": "verified",
+    "reviewRequired": true,
+    "rows": [
+      {
+        "id": "request",
+        "basis": "documented",
+        "status": "observed"
+      },
+      {
+        "id": "compare",
+        "basis": "documented",
+        "status": "observed"
+      },
+      {
+        "id": "execute",
+        "basis": "documented",
+        "status": "observed"
+      },
+      {
+        "id": "audit",
+        "basis": "documented",
+        "status": "observed"
+      },
+      {
+        "id": "identity",
+        "basis": "hypothesis",
+        "status": "unobserved"
+      },
+      {
+        "id": "price",
+        "basis": "control",
+        "status": "unobserved"
+      },
+      {
+        "id": "booking",
+        "basis": "control",
+        "status": "unobserved"
+      }
+    ],
+    "test": "6431b2c58016a84e316165d19163737ef39dd6c44f90e575a88854834d72b0be",
+    "ui": {
+      "observed": true,
+      "checks": [
+        "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask",
+        "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid"
+      ],
+      "receipts": [
+        {
+          "testid": "rfq-fill",
+          "fill": "t-ebaf28e5-fc56-44a9-aee0-28ff148761c3",
+          "order": "o-bcf624d6-b21d-47e1-8503-65973ce135fa",
+          "quote": "RFQ-0001-B-v2",
+          "provider": "B",
+          "price": "100003",
+          "qty": "2"
+        },
+        {
+          "testid": "rfq-fill",
+          "fill": "t-91c29dbb-9dab-4d77-bffc-a16cec782cc7",
+          "order": "o-f5e7753d-9606-445e-af86-7c856554b2c8",
+          "quote": "RFQ-0002-A-v1",
+          "provider": "A",
+          "price": "2998",
+          "qty": "2"
+        }
+      ]
+    },
+    "negatives": [
+      {
+        "rejected": true,
+        "check": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask",
+        "reason": "quote identity\n+ actual - expected\n\n+ 'RFQ-0002-A-v1'\n- 'RFQ-0001-B-v2'\n          ^\n"
+      },
+      {
+        "rejected": true,
+        "check": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid",
+        "reason": "quote identity\n+ actual - expected\n\n+ 'RFQ-0001-B-v2'\n- 'RFQ-0002-A-v1'\n          ^\n"
+      }
+    ],
+    "controls": [
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt quote",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt request",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt provider",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt version",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt symbol",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt side",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt order.comment",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt trade.id",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt trade.orderId",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt trade.price",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt trade.qty",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask / wrong receipt trade.accountId",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt quote",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt request",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt provider",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt version",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt symbol",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt side",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt order.comment",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt trade.id",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt trade.orderId",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt trade.price",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt trade.qty",
+        "rejected": true
+      },
+      {
+        "name": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid / wrong receipt trade.accountId",
+        "rejected": true
+      }
+    ],
+    "recovery": {
+      "checks": [
+        "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask",
+        "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid"
+      ],
+      "restored": true,
+      "beforePid": 104,
+      "afterPid": 196,
+      "beforeBrowser": 120,
+      "afterBrowser": 209,
+      "fileBefore": "rfq.sqlite@39-112945",
+      "fileAfter": "rfq.sqlite@39-112945",
+      "before": "c32c3f1b73c6592fa105f06edfdc86f3a7cfff123b768f1e505c30f67f28f992",
+      "after": "c32c3f1b73c6592fa105f06edfdc86f3a7cfff123b768f1e505c30f67f28f992",
+      "integrity": [
+        "ok",
+        "ok"
+      ],
+      "dispatchesBefore": 2,
+      "dispatchesAfter": 2,
+      "interruptions": [
+        {
+          "point": "selected",
+          "beforePid": 371,
+          "afterPid": 384,
+          "signal": "SIGKILL",
+          "dispatchesBefore": 0,
+          "dispatchesAfter": 0,
+          "statusBefore": "selected",
+          "statusAfter": "selected",
+          "receipts": 0,
+          "fill": null,
+          "unknown": 0
+        },
+        {
+          "point": "pending",
+          "beforePid": 397,
+          "afterPid": 410,
+          "signal": "SIGKILL",
+          "dispatchesBefore": 0,
+          "dispatchesAfter": 0,
+          "statusBefore": "pending",
+          "statusAfter": "pending",
+          "receipts": 0,
+          "fill": null,
+          "unknown": 1
+        },
+        {
+          "point": "sent",
+          "beforePid": 423,
+          "afterPid": 436,
+          "signal": "SIGKILL",
+          "dispatchesBefore": 1,
+          "dispatchesAfter": 1,
+          "statusBefore": "pending",
+          "statusAfter": "pending",
+          "receipts": 0,
+          "fill": null,
+          "unknown": 1
+        },
+        {
+          "point": "submitted",
+          "beforePid": 449,
+          "afterPid": 462,
+          "signal": "SIGKILL",
+          "dispatchesBefore": 1,
+          "dispatchesAfter": 1,
+          "statusBefore": "pending",
+          "statusAfter": "filled",
+          "receipts": 1,
+          "fill": "t-94f937c7-115d-42cd-8bee-9119173370cd",
+          "unknown": 0
+        },
+        {
+          "point": "filled",
+          "beforePid": 475,
+          "afterPid": 488,
+          "signal": "SIGKILL",
+          "dispatchesBefore": 1,
+          "dispatchesAfter": 1,
+          "statusBefore": "filled",
+          "statusAfter": "filled",
+          "receipts": 1,
+          "fill": "t-499a088b-b26c-46c6-97c4-dcda079dc21b",
+          "unknown": 0
+        }
+      ]
+    },
+    "checks": [
+      {
+        "check": "spotRFQ buy BTC, compareQuotes and acceptQuote at lowest eligible ask",
+        "events": [
+          {
+            "kind": "request",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "product": "spot",
+            "multipleProviders": true,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy"
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "provider": "A",
+            "version": 1,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "provider": "B",
+            "version": 1,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "provider": "C",
+            "version": 1,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "quote",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-C-v1",
+            "provider": "C",
+            "version": 1,
+            "bid": 99994,
+            "ask": 100008,
+            "qty": 1,
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "quote",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-B-v1",
+            "provider": "B",
+            "version": 1,
+            "bid": 99996,
+            "ask": 100002,
+            "qty": 2,
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "quote",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-A-v1",
+            "provider": "A",
+            "version": 1,
+            "bid": 99998,
+            "ask": 100006,
+            "qty": 2,
+            "expiresAt": 1798538345649
+          },
+          {
+            "kind": "compare",
+            "at": 1798538255649,
+            "request": "RFQ-0001",
+            "first": "RFQ-0001-B-v1",
+            "second": "RFQ-0001-A-v1",
+            "version": 1
+          },
+          {
+            "kind": "refresh",
+            "request": "RFQ-0001",
+            "at": 1798538260793
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "provider": "A",
+            "version": 2,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "provider": "B",
+            "version": 2,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "provider": "C",
+            "version": 2,
+            "symbol": "BTC/USD",
+            "qty": 2,
+            "side": "buy",
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "quote",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-C-v2",
+            "provider": "C",
+            "version": 2,
+            "bid": 99995,
+            "ask": 100009,
+            "qty": 1,
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "quote",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-B-v2",
+            "provider": "B",
+            "version": 2,
+            "bid": 99997,
+            "ask": 100003,
+            "qty": 2,
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "quote",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "quote": "RFQ-0001-A-v2",
+            "provider": "A",
+            "version": 2,
+            "bid": 99999,
+            "ask": 100007,
+            "qty": 2,
+            "expiresAt": 1798538350793
+          },
+          {
+            "kind": "compare",
+            "at": 1798538260793,
+            "request": "RFQ-0001",
+            "first": "RFQ-0001-B-v2",
+            "second": "RFQ-0001-A-v2",
+            "version": 2
+          },
+          {
+            "kind": "select",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "at": 1798538268673
+          },
+          {
+            "kind": "execute",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "at": 1798538270629
+          },
+          {
+            "kind": "submit",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "at": 1798538270629,
+            "account": "a-a7a8b8da-d0d8-461e-9e2c-078bef3d914c",
+            "order": "o-bcf624d6-b21d-47e1-8503-65973ce135fa",
+            "side": "buy",
+            "price": "100003",
+            "qty": "2"
+          },
+          {
+            "kind": "fill",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "order": "o-bcf624d6-b21d-47e1-8503-65973ce135fa",
+            "account": "a-a7a8b8da-d0d8-461e-9e2c-078bef3d914c",
+            "fill": "t-ebaf28e5-fc56-44a9-aee0-28ff148761c3",
+            "price": 100003,
+            "qty": 2,
+            "symbol": "BTC/USD",
+            "side": "buy",
+            "at": 1798538270629
+          },
+          {
+            "kind": "audit",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "order": "o-bcf624d6-b21d-47e1-8503-65973ce135fa",
+            "account": "a-a7a8b8da-d0d8-461e-9e2c-078bef3d914c",
+            "fill": "t-ebaf28e5-fc56-44a9-aee0-28ff148761c3",
+            "price": 100003,
+            "qty": 2,
+            "symbol": "BTC/USD",
+            "side": "buy",
+            "at": 1798538270629
+          },
+          {
+            "kind": "handoff",
+            "request": "RFQ-0001",
+            "provider": "B",
+            "quote": "RFQ-0001-B-v2",
+            "version": 2,
+            "order": "o-bcf624d6-b21d-47e1-8503-65973ce135fa",
+            "account": "a-a7a8b8da-d0d8-461e-9e2c-078bef3d914c",
+            "fill": "t-ebaf28e5-fc56-44a9-aee0-28ff148761c3",
+            "price": 100003,
+            "qty": 2,
+            "symbol": "BTC/USD",
+            "side": "buy",
+            "at": 1798538270629,
+            "settlement": "pending"
+          }
+        ]
+      },
+      {
+        "check": "spotRFQ sell ETH, restrict liquidityProviders and traceOrder at highest bid",
+        "events": [
+          {
+            "kind": "request",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "product": "spot",
+            "multipleProviders": true,
+            "symbol": "ETH/USD",
+            "qty": 2,
+            "side": "sell"
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "provider": "A",
+            "version": 1,
+            "symbol": "ETH/USD",
+            "qty": 2,
+            "side": "sell",
+            "expiresAt": 1798538363290
+          },
+          {
+            "kind": "delivery",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "provider": "B",
+            "version": 1,
+            "symbol": "ETH/USD",
+            "qty": 2,
+            "side": "sell",
+            "expiresAt": 1798538363290
+          },
+          {
+            "kind": "quote",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "quote": "RFQ-0002-B-v1",
+            "provider": "B",
+            "version": 1,
+            "bid": 2996,
+            "ask": 3002,
+            "qty": 2,
+            "expiresAt": 1798538363290
+          },
+          {
+            "kind": "quote",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "quote": "RFQ-0002-A-v1",
+            "provider": "A",
+            "version": 1,
+            "bid": 2998,
+            "ask": 3006,
+            "qty": 2,
+            "expiresAt": 1798538363290
+          },
+          {
+            "kind": "compare",
+            "at": 1798538273290,
+            "request": "RFQ-0002",
+            "first": "RFQ-0002-B-v1",
+            "second": "RFQ-0002-A-v1",
+            "version": 1
+          },
+          {
+            "kind": "select",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "at": 1798538276674
+          },
+          {
+            "kind": "execute",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "at": 1798538277257
+          },
+          {
+            "kind": "submit",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "at": 1798538277257,
+            "account": "a-84bd18cd-c6d7-4f56-be2e-274db8ee34c8",
+            "order": "o-f5e7753d-9606-445e-af86-7c856554b2c8",
+            "side": "sell",
+            "price": "2998",
+            "qty": "2"
+          },
+          {
+            "kind": "fill",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "order": "o-f5e7753d-9606-445e-af86-7c856554b2c8",
+            "account": "a-84bd18cd-c6d7-4f56-be2e-274db8ee34c8",
+            "fill": "t-91c29dbb-9dab-4d77-bffc-a16cec782cc7",
+            "price": 2998,
+            "qty": 2,
+            "symbol": "ETH/USD",
+            "side": "sell",
+            "at": 1798538277257
+          },
+          {
+            "kind": "audit",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "order": "o-f5e7753d-9606-445e-af86-7c856554b2c8",
+            "account": "a-84bd18cd-c6d7-4f56-be2e-274db8ee34c8",
+            "fill": "t-91c29dbb-9dab-4d77-bffc-a16cec782cc7",
+            "price": 2998,
+            "qty": 2,
+            "symbol": "ETH/USD",
+            "side": "sell",
+            "at": 1798538277257
+          },
+          {
+            "kind": "handoff",
+            "request": "RFQ-0002",
+            "provider": "A",
+            "quote": "RFQ-0002-A-v1",
+            "version": 1,
+            "order": "o-f5e7753d-9606-445e-af86-7c856554b2c8",
+            "account": "a-84bd18cd-c6d7-4f56-be2e-274db8ee34c8",
+            "fill": "t-91c29dbb-9dab-4d77-bffc-a16cec782cc7",
+            "price": 2998,
+            "qty": 2,
+            "symbol": "ETH/USD",
+            "side": "sell",
+            "at": 1798538277257,
+            "settlement": "pending"
+          }
+        ]
+      }
+    ],
+    "components": {
+      "scope": "Project candidates only. Required checks are not pass claims.",
+      "declared": [
+        {
+          "file": "src/ui/Button.tsx",
+          "capabilities": [
+            "form.submission",
+            "state.disabled"
+          ]
+        },
+        {
+          "file": "src/ui/Checkbox.tsx",
+          "capabilities": [
+            "aria.control-semantics",
+            "state.disabled"
+          ]
+        },
+        {
+          "file": "src/ui/ConsoleDialog.tsx",
+          "capabilities": [
+            "focus.management",
+            "overlay.dialog"
+          ]
+        },
+        {
+          "file": "src/panels/kit/table/DataTable.tsx",
+          "capabilities": [
+            "data.grid",
+            "data.sorting"
+          ]
+        },
+        {
+          "file": "src/panels/kit/table/ListTable.tsx",
+          "capabilities": [
+            "aria.control-semantics"
+          ]
+        },
+        {
+          "file": "src/ui/Loading.tsx",
+          "capabilities": [
+            "state.loading"
+          ]
+        },
+        {
+          "file": "src/ui/MultiSelect.tsx",
+          "capabilities": [
+            "selection.multiple"
+          ]
+        },
+        {
+          "file": "src/ui/NumberInput.tsx",
+          "capabilities": [
+            "form.validation",
+            "state.disabled"
+          ]
+        },
+        {
+          "file": "src/workspace/pane/PanelBoundary.tsx",
+          "capabilities": [
+            "state.error"
+          ]
+        },
+        {
+          "file": "src/panels/kit/PanelState.tsx",
+          "capabilities": [
+            "state.empty"
+          ]
+        },
+        {
+          "file": "src/ui/SearchSelect.tsx",
+          "capabilities": [
+            "data.filtering",
+            "keyboard.navigation"
+          ]
+        },
+        {
+          "file": "src/ui/Select.tsx",
+          "capabilities": [
+            "keyboard.navigation",
+            "selection.single"
+          ]
+        },
+        {
+          "file": "src/ui/TextInput.tsx",
+          "capabilities": [
+            "aria.control-semantics",
+            "state.disabled"
+          ]
+        },
+        {
+          "file": "src/ui/Toggle.tsx",
+          "capabilities": [
+            "aria.control-semantics"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "action": "reuse",
+          "capability": "aria.control-semantics",
+          "component": "Checkbox",
+          "provider": "project",
+          "files": [
+            "src/ui/Checkbox.tsx",
+            "src/panels/kit/table/ListTable.tsx",
+            "src/ui/TextInput.tsx",
+            "src/ui/Toggle.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "data.filtering",
+          "component": "SearchSelect",
+          "provider": "project",
+          "files": [
+            "src/ui/SearchSelect.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "data.grid",
+          "component": "DataTable",
+          "provider": "project",
+          "files": [
+            "src/panels/kit/table/DataTable.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "data.sorting",
+          "component": "DataTable",
+          "provider": "project",
+          "files": [
+            "src/panels/kit/table/DataTable.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "focus.management",
+          "component": "ConsoleDialog",
+          "provider": "project",
+          "files": [
+            "src/ui/ConsoleDialog.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "form.submission",
+          "component": "Button",
+          "provider": "project",
+          "files": [
+            "src/ui/Button.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "form.validation",
+          "component": "NumberInput",
+          "provider": "project",
+          "files": [
+            "src/ui/NumberInput.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "keyboard.navigation",
+          "component": "SearchSelect",
+          "provider": "project",
+          "files": [
+            "src/ui/SearchSelect.tsx",
+            "src/ui/Select.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "overlay.dialog",
+          "component": "ConsoleDialog",
+          "provider": "project",
+          "files": [
+            "src/ui/ConsoleDialog.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "selection.multiple",
+          "component": "MultiSelect",
+          "provider": "project",
+          "files": [
+            "src/ui/MultiSelect.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "selection.single",
+          "component": "Select",
+          "provider": "project",
+          "files": [
+            "src/ui/Select.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "state.disabled",
+          "component": "Button",
+          "provider": "project",
+          "files": [
+            "src/ui/Button.tsx",
+            "src/ui/Checkbox.tsx",
+            "src/ui/NumberInput.tsx",
+            "src/ui/TextInput.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "state.empty",
+          "component": "PanelState",
+          "provider": "project",
+          "files": [
+            "src/panels/kit/PanelState.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "state.error",
+          "component": "PanelBoundary",
+          "provider": "project",
+          "files": [
+            "src/workspace/pane/PanelBoundary.tsx"
+          ]
+        },
+        {
+          "action": "reuse",
+          "capability": "state.loading",
+          "component": "Loading",
+          "provider": "project",
+          "files": [
+            "src/ui/Loading.tsx"
+          ]
+        }
+      ],
+      "requiredChecks": [
+        "aria-semantics",
+        "aria-sort",
+        "dialog-semantics",
+        "disabled-state",
+        "duplicate-submit-guard",
+        "empty-state",
+        "error-state",
+        "escape-dismissal",
+        "filtering-behavior",
+        "focus-order",
+        "focus-restoration",
+        "focus-trap",
+        "grid-semantics",
+        "invalid-state",
+        "keyboard-navigation",
+        "loading-state",
+        "result-announcement",
+        "row-column-navigation",
+        "selection-announcement",
+        "selection-state",
+        "sorting-behavior",
+        "submission-behavior",
+        "validation-message"
+      ]
+    }
+  }
+}

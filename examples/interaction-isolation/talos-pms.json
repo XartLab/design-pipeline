@@ -1,0 +1,602 @@
+{
+  "entry": "https://www.talos.com/",
+  "path": "Solutions > Portfolio & Risk Management > P&L tracking",
+  "unit": "每个观测以实际计价单位表达。同一报告以 book、window、at 和 unit 确定。",
+  "identity": "book 标识组合，window 标识真实起止边界和时间口径，at 是报告观察时点，unit 是报告币种，net 为未格式化盈亏。strategy 和 trade 使用稳定标识。",
+  "scenario": "单次运行中从同一组合已平仓记录独立重算。不得用预期结果代替产品输出，不限定品种、数据量、具体控件、测试或实现方式。",
+  "rules": [
+    {
+      "id": "history",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Key Features / P&L tracking",
+      "claim": "可在交互时间序列上回看历史时点的盈亏及趋势。",
+      "scope": "只核验历史平仓净额。用户在同一曲线上定位两个不同、有不同盈亏的时点，读数和单位均与原始记录相符。静态曲线或仅展示最新值不足。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "historical",
+          "history",
+          "curve",
+          "series",
+          "走势",
+          "历史",
+          "曲线"
+        ],
+        [
+          "timestamp",
+          "time",
+          "日期",
+          "时间",
+          "时点",
+          "asof"
+        ],
+        [
+          "hover",
+          "pointer",
+          "tooltip",
+          "click",
+          "选取",
+          "交互"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "series",
+          "book": "$book",
+          "window": "$window",
+          "unit": "$unit",
+          "correct": true
+        },
+        {
+          "kind": "pick",
+          "book": "$book",
+          "window": "$window",
+          "at": "$t1"
+        },
+        {
+          "kind": "point",
+          "book": "$book",
+          "window": "$window",
+          "at": "$t1",
+          "unit": "$unit",
+          "net": "$v1",
+          "correct": true
+        },
+        {
+          "kind": "pick",
+          "book": "$book",
+          "window": "$window",
+          "at": "$t2"
+        },
+        {
+          "kind": "point",
+          "book": "$book",
+          "window": "$window",
+          "at": "$t2",
+          "unit": "$unit",
+          "net": "$v2",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$t1",
+          "$t2"
+        ],
+        [
+          "$v1",
+          "$v2"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "closed-history"
+    },
+    {
+      "id": "horizons",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Key Features / P&L tracking",
+      "claim": "可定制不同时间范围的盈亏报告。",
+      "scope": "只核验历史平仓净额。两个报告期有不同实际边界，分别核对每期序列涵盖的记录及数值。只改标签不足。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "historical",
+          "history",
+          "curve",
+          "series",
+          "走势",
+          "历史",
+          "曲线"
+        ],
+        [
+          "range",
+          "period",
+          "horizon",
+          "窗口",
+          "区间",
+          "时段"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "series",
+          "book": "$book",
+          "window": "$early",
+          "unit": "$unit",
+          "correct": true
+        },
+        {
+          "kind": "series",
+          "book": "$book",
+          "window": "$late",
+          "unit": "$unit",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$early",
+          "$late"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "closed-history"
+    },
+    {
+      "id": "rollup",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Frequently asked questions / How does Talos calculate P&L for a digital asset portfolio?",
+      "claim": "盈亏可按投资组合及策略分别汇总。",
+      "scope": "只核验历史平仓净额。核查同一报表的组合及两个不同策略，策略归属须有原始依据。按品种或场所分组不足。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "portfolio",
+          "fund",
+          "组合",
+          "基金",
+          "账户",
+          "account"
+        ],
+        [
+          "strategy",
+          "策略",
+          "subaccount",
+          "子账户"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "portfolio",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "net": "$net",
+          "correct": true
+        },
+        {
+          "kind": "strategy",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$a",
+          "net": "$aNet",
+          "correct": true
+        },
+        {
+          "kind": "strategy",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$b",
+          "net": "$bNet",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "closed-history"
+    },
+    {
+      "id": "trade-detail",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Frequently asked questions / How does Talos calculate P&L for a digital asset portfolio?",
+      "claim": "盈亏可逐笔查看。",
+      "scope": "核验同一组合、策略、时间范围和截止时点下两笔不同已平仓交易的盈亏。唯一交易身份及单笔数值均须核实。先看汇总再查看明细为本次核验路径。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "strategy",
+          "策略",
+          "subaccount",
+          "子账户"
+        ],
+        [
+          "trade",
+          "fill",
+          "成交",
+          "交易",
+          "closed",
+          "平仓"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "portfolio",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "net": "$net",
+          "correct": true
+        },
+        {
+          "kind": "strategy",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$a",
+          "net": "$aNet",
+          "correct": true
+        },
+        {
+          "kind": "trade",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$a",
+          "trade": "$x",
+          "net": "$xNet",
+          "correct": true
+        },
+        {
+          "kind": "trade",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$a",
+          "trade": "$y",
+          "net": "$yNet",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$x",
+          "$y"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "closed-history"
+    },
+    {
+      "id": "reconcile",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Frequently asked questions / How does Talos calculate P&L for a digital asset portfolio?",
+      "claim": "限定无重复归属且没有未分摊项的记录，组合和各策略的净额在同一时点应能对账。",
+      "scope": "自设一致性检验。reconcile 须独立核对全量策略与组合、明细，确认不重不漏并排除未来平仓。禁止只验证观测到的两行。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "strategy",
+          "策略",
+          "subaccount",
+          "子账户"
+        ],
+        [
+          "portfolio",
+          "fund",
+          "组合",
+          "基金",
+          "账户",
+          "account"
+        ],
+        [
+          "trade",
+          "fill",
+          "成交",
+          "交易",
+          "closed",
+          "平仓"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "portfolio",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "net": "$net",
+          "correct": true
+        },
+        {
+          "kind": "strategy",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$a",
+          "net": "$aNet",
+          "correct": true
+        },
+        {
+          "kind": "strategy",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "strategy": "$b",
+          "net": "$bNet",
+          "correct": true
+        },
+        {
+          "kind": "reconcile",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "net": "$net",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "closed-history"
+    },
+    {
+      "id": "normalization",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Key Features / P&L tracking",
+      "claim": "组合盈亏可统一以支持的法币或 BTC 报告。",
+      "scope": "额外能力。同一组合和时点有非零盈亏，需要可追溯的非一比一汇率与明确折算口径。计价切换后用原始数据独立核验两个结果。按原币分类不等于换算。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "currency",
+          "quote",
+          "unit",
+          "计价",
+          "币种",
+          "汇率"
+        ],
+        [
+          "fiat",
+          "法币",
+          "汇率",
+          "fx"
+        ],
+        [
+          "btc",
+          "比特币"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "valuation",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$fiat",
+          "fiat": true,
+          "net": "$fiatNet",
+          "correct": true
+        },
+        {
+          "kind": "rate",
+          "at": "$at",
+          "from": "$fiat",
+          "to": "BTC",
+          "value": "$rate"
+        },
+        {
+          "kind": "valuation",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "BTC",
+          "net": "$btcNet",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$fiatNet",
+          "$btcNet"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "additional"
+    },
+    {
+      "id": "mixed-positions",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Key Features / P&L tracking",
+      "claim": "组合盈亏计算可涵盖现货与衍生品持仓。",
+      "scope": "额外能力。须有可核对的现货及衍生品持仓、估值输入与同币种结果，并核对两类非零贡献计入组合。仅平仓净额不足以证明持仓估值。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "spot",
+          "现货"
+        ],
+        [
+          "derivative",
+          "perp",
+          "futures",
+          "option",
+          "衍生品"
+        ],
+        [
+          "position",
+          "holding",
+          "持仓",
+          "估值"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "position",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "type": "spot",
+          "net": "$spot",
+          "correct": true
+        },
+        {
+          "kind": "position",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "type": "derivative",
+          "net": "$derivative",
+          "correct": true
+        },
+        {
+          "kind": "valuation",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "net": "$total",
+          "correct": true
+        }
+      ],
+      "opposite": "correct",
+      "tier": "additional"
+    },
+    {
+      "id": "pricing-input",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Frequently asked questions / How does Talos calculate P&L for a digital asset portfolio?",
+      "claim": "机构可自选用于计算盈亏的定价输入。",
+      "scope": "额外能力。需观察同一组合、时点、币种下两套不同定价输入及独立核验的重估值。使用具有估值敏感度的持仓。",
+      "terms": [
+        [
+          "pnl",
+          "p&l",
+          "盈亏",
+          "profit",
+          "netProfit"
+        ],
+        [
+          "pricing",
+          "mark",
+          "valuation",
+          "估值",
+          "定价"
+        ],
+        [
+          "source",
+          "feed",
+          "价格源",
+          "行情源"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "priced",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "source": "$s1",
+          "net": "$v1",
+          "correct": true
+        },
+        {
+          "kind": "priced",
+          "book": "$book",
+          "window": "$window",
+          "at": "$at",
+          "unit": "$unit",
+          "source": "$s2",
+          "net": "$v2",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$s1",
+          "$s2"
+        ],
+        [
+          "$v1",
+          "$v2"
+        ]
+      ],
+      "opposite": "correct",
+      "tier": "additional"
+    }
+  ],
+  "freeze": "18c9babfa7810f732c422941914704251be0e9568b6369afcba7d6cd7a7b7385"
+}

@@ -249,3 +249,64 @@ DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
 单独运行采集套件，第一次 54 项通过，第二次折叠偏好仍然丢失。已撤回错峰调度，保留两类冷启动失败的脱敏诊断。[Web Storage 的文件网址行为](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)没有持久化保证。对同一合成选择框做 30 组配对探测，每组用两个一次性配置，关闭进程后再打开。直接打开文件有 29 次恢复。用拦截响应的 HTTPS 来源有 30 次恢复。这组结果不能确定 Chromium 内部故障，也不保证今后没有漂移。
 
 开启重启采样时，读取一次本地 HTML，发现、复演、冷读和去键对照均在断网下拦截主文档，回报 `restartFixtureUrl`。不监听端口，不接受远程输入。不提供其他资源。依赖网址的行为仍需在受测项目原始来源验证。普通文件采集和产品测试不变。
+
+## 2026-12-29 · 从多方询价缺口到回放验收
+
+[本轮脱敏实验记录](spot-rfq-run.json)仅含合成数据、输入指纹与测量值。它用于复核，不可导回当作一次新观察。已指定 Talos RFQ，未指定测试位置。先让独立研究者从 [Talos 官网](https://www.talos.com/) 查 [产品页](https://www.talos.com/our-solutions/rfq-platform) 和 [现货大宗询价示例](https://www.talos.com/insights/why-rfq-is-essential-in-institutional-crypto-markets)。再复用既有 [四条冻结规则](../../examples/interaction-isolation/talos.json)。没有登录或复现真实客户产品。公开页面带可用范围限制。
+
+用 KATANAview 8c17f1e 运行原隔离入口。扫描 5,291 份源文件，在 99 份端到端规格中未选中可回放路径。请求、报价比较、执行和审计均从同一个缺失的多方请求开始。Agent 按这项缺口在目标工程的开发目录补上模拟应答、回放网关、SQLite 记录、UI 和原生浏览器测试。通用观察器只认识受审目录、来源摘要、轨迹、控件观察和恢复证据。没有为 Talos 写执行适配器。
+
+| 公开场景 | 目标观察 |
+| --- | --- |
+| 邀请选定做市商，对指定数量回双向价 | 买入 2 BTC 邀 A/B/C，C 只能报 1。卖出 2 ETH 只邀 A/B。逐份核对交付记录和不同版本报价。 |
+| 比价和执行 | 按应答逆序展示，BTC 重报后选 B 的卖价 100003，ETH 选 A 的买价 2998。过期版本、跨请求、数量不足、锁定和重复确认均有检查。 |
+| 成交、审计与交接 | 委托备注保留报价编号，成交与原始回执、交接、浏览器历史对照。结算停在待处理。买、卖各 12 项回执错配均被拒，独立进程另将两笔报价分别串入另一笔回执，均命中身份断言。 |
+| 本地恢复约束 | 新浏览器和新服务打开原 SQLite，冷读两次完整性通过、摘要相同，派发 2 → 2。另在选中、确认待发、已派发未收回执、收到回执未记账、已记账分别强杀，派发 0/0/1/1/1 均未增加。无回执保留待核实，有回执显式核实后只记一次。 |
+
+四条 documented 规则均有见证。三个对照项 identity、price、booking 没有对应轨迹，不计为通过。只能选最优、二次确认、模拟量价和故障恢复策略属于目标的演练约定。没有实测外部 LP、公开市场可见性、客户资格、费用、授信、跨账户隔离、衍生品或真实结算。两端的视觉一致性和是否进入正式产品仍需人工判定。
+
+### 复现与迁移
+
+在已安装依赖的受信目标上按 KATANAview 的 docs/contributing/testing.md 准备 Chromium。保持首次输出在目标树外。首次扫描与后续修改须在同一工作目录，不能换成另一个克隆。以下从 design-pipeline 根目录运行，同一受信适配器服务不同业务。
+
+```sh
+export DP_KV_UI=simulate
+observe() {
+  node skill/scripts/capture-interaction.cjs --isolate "$1" \
+    --adapter examples/interaction-isolation/katanaview.cjs \
+    --map examples/interaction-isolation/talos.json --observe auto --complete "$2"
+}
+unset DP_TRUSTED_TEST_SHA256
+observe "$TARGET_CHECKOUT" start >"$RUN_DIR/before.json"
+# 首次预期退出 1。核对 EXPLORATION_BLOCKED 与 implement 后，由 Agent 开发并审阅目标代码和依赖。
+export DP_TRUSTED_TEST_SHA256=6431b2c58016a84e316165d19163737ef39dd6c44f90e575a88854834d72b0be
+observe "$TARGET_CHECKOUT" "$RUN_DIR/before.json" >"$RUN_DIR/after.json"
+```
+
+同一目标换参考产品时先冻结新的来源与条件，沿用观察入口和项目隔离配置。只有测试代码确实受信时才允许摘要。换业务测试需重新审阅，不能直接沿用上面的摘要。图书预约样例覆盖同一条命令的失败、开发、复测以及换来源、借用别的 UI 结果和伪恢复等拒绝条件。该样例只测协议，独立的浏览器和数据库重启实测来自 KatanaView。换目标技术栈时仍需该项目提供受信运行入口及权威读回方式。
+
+### 从组件库到真实操作
+
+组件复用和业务结果分别取证。首次扫描的 completion.reuse.inspect 指向已有代码。先核对包的公开声明、业务调用和测试，在目标原有 component-capabilities.json 按相对路径声明已确认的组件。再次捕获自动调用已有的 resolve、bind 和 decide，输出候选路径、依赖和 requiredChecks。仅有文件名、清单或 import 不表示界面已挂载。缺声明时先用 component locate 查调用方。切换产品时不需要为每种业务新建解析器。
+
+本次 KatanaView 的 React 清单包含 106 个候选文件。14 个按路径声明的组件覆盖 15 种能力。真实询价入口复用 WorkspaceCanvas、工作区控制器和扩展槽，输入采用项目票据控件，ListTable 展示报价与审计，DataTable 展示历史。现有组件工作台可以单独挂载同一个面板。浏览器验收逐列比较可见的做市商、买卖价、数量和版本，逐笔核对交易方向、价格、数量、编号和待结算提示。组件解析建议的检查项没有全部执行，不能算全组件无障碍认证。
+
+借鉴 [Antithesis 已有工作负载](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/workload/existing.md)、[状态检查](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/properties/checks.md)和[修复复验](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/issues/verify.md)，用项目已有 fast-check 在同一个写队列交错两次确认、跨请求操作、读取和撤销或重报或锁定或过期。种子 20261229，96 批、480 次批内操作，每批重开库后重试。五个中断位置通过服务接口验证，浏览器另做整笔重启恢复。删除必需事件只验证轨迹匹配器，两笔回执各自的错误值才检验业务断言。本次未使用托管仿真，未覆盖网络分区或多写者。
+
+## 2026-12-29 · 将同一个观察入口用于组合历史盈亏
+
+先查阅 [Talos 组合与风险管理](https://www.talos.com/our-solutions/portfolio-and-risk-management) 和 [Firinne Capital 的多策略基金案例](https://www.talos.com/insights/firinne-capital-scales-fund-operations-and-risk-oversight-with-the-talos-pms)，再固定[资料与边界](../../examples/interaction-isolation/talos-pms.freeze.json)及[事件规则](../../examples/interaction-isolation/talos-pms.json)。公开描述支持在交互时间序列中读取历史盈亏、切换区间、按组合与策略汇总及逐笔复核。资料没有给出控件排列、日界、具体成本法或历史汇率算法。
+
+复用上节的隔离适配器和入口，把 `--map` 的值换成 `examples/interaction-isolation/talos-pms.json`。在目标新工作目录中另存首次失败，后续保持同一目录和同一对规则文件。新业务需要重新审查项目内的原生验收入口及依赖，不能沿用询价测试的许可摘要。
+
+在 KATANAview `ac216030` 上，首次扫描覆盖 5,310 份源文件，未跳过或截断。100 份端到端规格里，三个候选输入只形成一条可达路径。估值术语 `mark` 命中了下单面板的止盈触发价。该字段不属于已审查的订单有效期控件。隔离适配器在准备测试环境之前停下，返回 `EXPLORATION_BLOCKED` 和 `implement`。本次基线没有执行交易，七条公开规则和一条本地对账检查全部未测。这个结果只能说明既有演练路径不能回答问题。
+
+组件清单提供 105 个候选，首次没有已声明能力。可先核查 `EquityCurve` 是否能定位历史点、`Select` 是否能切换范围和策略，再检查 `DataTable` 或 `ListTable` 对应的逐笔记录。要在实际工作区操作这些组件并核对真实读数。文件名、候选排序和声明均不计为行为证据。
+
+| 核查范围 | 独立复核所需输入 |
+| --- | --- |
+| 历史点、报告区间、组合及策略、逐笔净额 | 从原始平仓记录按稳定身份和实际截止时间复算，排除后续成交。同一轨迹内核对时点、金额及单位。 |
+| 本地对账约束 | 归属互斥且无未分摊项，逐笔、所有策略及组合合计一致。此项单独记录。 |
+| 法币与 BTC 换算、跨品类持仓、定价输入 | 分别取得同一时点的可追溯汇率、现货与衍生品持仓及价格源。仅切换币种标签或合计平仓记录不足以证明这三项。 |
+
+即使前四项都得到历史记录支持，只要另三项仍缺证据，完整验收仍须保留未解决任务及非零退出状态。视觉质量和产品准入另行评估。

@@ -49,3 +49,17 @@
 - [x] 10.2 Check missing paths and suites, preserved rule evidence and hard failures in tests/interaction-capture.test.cjs and repeat the mapped discovery on the disposable target.
 - [x] 10.3 Isolate the orderly shutdown flush request, expose it in discovery and preserve first-read drift diagnostics.
 - [x] 10.4 Use a stable intercepted origin throughout a restart experiment, enforce offline resource isolation and preserve diagnostic details for both cold fixtures.
+
+## 11. Complete missing behavior in a target
+- [x] 11.1 Emit shared prerequisites, scope and candidate files on the original blocked observation and guide target edits through the installed instructions.
+- [x] 11.2 Reuse trusted native tests in the existing isolated observation path and reject ambiguous, unapproved or changed entries.
+- [x] 11.3 Recheck the original map, implementation changes, UI case identity, negative rejection, process replacement, cold data and dispatch counts.
+- [x] 11.4 Exercise an unrelated library circulation example, failed controls, mismatched cases and false recovery evidence.
+
+- [x] 11.5 Bind checkout identity and case-specific rejection. Test a second root, a borrowed negative, UI wrappers, duplicate names and project capability decisions.
+- [x] 11.6 Resolve declared project capabilities and their dependencies before suggesting new work. Reject partial coverage of a multi-case run.
+- [x] 11.7 Reuse the reviewed operation check before staging. Reproduce an unrelated panel match and preserve a separate no-report runner error in the interaction capture tests.
+- [x] 11.8 Freeze a portfolio history example and exercise the existing completion entry on a clean checkout. Record unmeasured claims separately from component discovery.
+- [x] 11.9 Verify a native match beyond five unrelated suggestions, a changed source, a copied index, a different root, a vocabulary conflict and competing candidates in the capture suite.
+- [x] 11.10 Exercise CLI help, scan warnings, npm startup and Windows path fixtures in the existing tests.
+- [x] 11.11 Reproduce a missing Vitest report entry with the analytics map, keep independently validated suites, reject overlapping evidence and check the healthy run.

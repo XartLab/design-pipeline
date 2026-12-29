@@ -135,6 +135,15 @@ The capture kernel SHALL keep input sensitivity, visible choices and cold recove
 - **WHEN** the observer throws an exception or returns invalid evidence
 - **THEN** the kernel preserves the failure and never treats it as an unsupported discovery result
 
+#### Scenario: A unique enum falls outside the approved operation
+- **WHEN** a project simulation discovers one matching literal on a field its operation cannot use
+- **THEN** it returns unsupported with discovery counts before staging or executing the suite
+- **AND** the original claims remain unmeasured and eligible for a blocked implementation baseline
+
+#### Scenario: The test runner stops before writing its report
+- **WHEN** an eligible test process fails without a JSON report
+- **THEN** surface the process failure and leave the completion baseline absent
+
 ### Requirement: Operation-scoped recovery evidence
 The capture kernel SHALL keep simulated outcomes scoped to one isolated execution. It SHALL require trusted project permissions for synthetic writes and correlate dispatch, receipts, restored storage and UI independently. An incomplete or contradictory chain SHALL NOT be treated as a complete observation.
 
@@ -149,3 +158,59 @@ The capture kernel SHALL keep simulated outcomes scoped to one isolated executio
 #### Scenario: Two references disagree
 - **WHEN** two references place different constraints on the same local outcome
 - **THEN** evaluate each scoped observation independently and preserve the original evidence status
+
+### Requirement: Complete a documented business gap
+Mapped automatic observation SHALL support an opt-in implementation cycle with a blocked baseline, ordered missing observations, target-specific tests and replay against the original contract. Completion SHALL require all documented rules, case-linked UI and recovery, reliable negative rejection and changed target implementation after a blocked baseline. It SHALL preserve separate visual and product approval.
+
+#### Scenario: A native case witnesses the repaired operation
+- **WHEN** a trusted target test demonstrates the required ordered identities in the browser and the same durable data after process replacement and rejects the deliberate mismatch
+- **THEN** the original rule can be verified with the measured case as its witness
+
+#### Scenario: A different contract or recovery substitutes for the original
+- **WHEN** the mapping or adapter has changed, only tests change, a case lacks UI or cold recovery, or a replay repeats the dispatch
+- **THEN** completion remains blocked even if a test process reports success
+
+### Requirement: Existing controls and target identity
+Completion SHALL expose project UI inventory for reuse and SHALL reject evidence from another checkout or a negative control unrelated to the case.
+
+#### Scenario: A target owns similarly named widgets
+- **WHEN** one project-relative widget declares a capability
+- **THEN** the inventory attributes it to that file and leaves namesakes unverified
+
+#### Scenario: Borrowed negative evidence
+- **WHEN** only a different check produces the expected rejection
+- **THEN** the witnessed rule remains incomplete
+
+#### Scenario: A declared component has prerequisites
+- **WHEN** the checkout declares a registered capability on an existing component
+- **THEN** completion resolves its prerequisites through the existing provider registry and reports reusable paths and checks without treating those suggestions as verified runtime use
+
+#### Scenario: A second native case has no restart
+- **WHEN** a report satisfies a rule with its first case but omits the second case from UI, recovery or negative evidence
+- **THEN** the completion gate returns a repair task
+
+#### Scenario: A unique native test ranks below five suggestions
+- **WHEN** a complete scan finds one fully matching test in the reviewed layout below the displayed candidates
+- **THEN** the profile may run the uniquely rediscovered test with the same path, source digest and reviewer pin
+- **AND** the public candidate limit stays at five
+
+#### Scenario: Test provenance is uncertain
+- **WHEN** only a saved report supplies a match, the checkout or test changes, or the reviewed layout contains competing matches at discovery or replay
+- **THEN** no native test executes
+
+### Requirement: Distinguish search leads and incomplete measurements
+Mapped capture SHALL explain its frozen input format, identify unverified scans, and retain independent measurements on an incomplete suite with a nonzero exit. The Windows adapter SHALL resolve npm without shell expansion and match only unique absolute report paths.
+
+#### Scenario: Search without execution
+- **WHEN** a caller requests help or scans a map without an adapter
+- **THEN** help succeeds with freeze instructions and a scan identifies its matches as unverified
+
+#### Scenario: Windows runner paths
+- **WHEN** Node ships npm as a command wrapper and a test report uses forward slashes
+- **THEN** run the npm JavaScript entry with Node and match the normalized absolute suite path
+- **AND** reject ambiguous or unrelated paths
+
+#### Scenario: One reviewed suite has no usable report
+- **WHEN** a selected suite is missing, empty or skipped while other suites have validated traces
+- **THEN** retain the independent traces, list missing files and affected rule IDs, and leave those pinned rules unmeasured
+- **AND** exit nonzero without creating a repair baseline or verifying a repair

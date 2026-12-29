@@ -1,0 +1,54 @@
+{
+  "entry": "https://www.talos.com/",
+  "source": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+  "feature": "按基金与策略回看组合历史盈亏，切换报告计价币",
+  "referenceFrozenAt": "2026-12-29T10:06:16Z",
+  "evidence": [
+    {
+      "id": "S0",
+      "title": "Talos 产品首页",
+      "url": "https://www.talos.com/",
+      "section": "Full Trade Lifecycle → Portfolio & Risk Management",
+      "observation": "公开入口将现货和多类衍生品的组合盈亏纳入同一个产品。"
+    },
+    {
+      "id": "S1",
+      "title": "Digital Asset Portfolio & Risk Management (PMS)",
+      "url": "https://www.talos.com/our-solutions/portfolio-and-risk-management",
+      "section": "Benefits / P&L tracking / Risk management / Frequently asked questions → How does Talos calculate P&L for a digital asset portfolio?",
+      "observation": "可定制多种报告期限，在交互时间序列上看历史时点及趋势；现货与衍生品可统一到支持的法币或 BTC。支持逐笔查看以及按组合、策略聚合；可使用自选定价输入。"
+    },
+    {
+      "id": "S2",
+      "title": "Firinne Capital Scales Fund Operations and Risk Oversight with the Talos PMS",
+      "published": "2025-10-29",
+      "url": "https://www.talos.com/insights/firinne-capital-scales-fund-operations-and-risk-oversight-with-the-talos-pms",
+      "section": "The Solution",
+      "observation": "该客户以可配置子账户及汇总关系组织多策略基金，既看全基金也单独查看各策略的持仓、风险和盈亏。案例提及只读接入以及按月核对历史交易。"
+    },
+    {
+      "id": "S3",
+      "title": "Crypto Treasury Management & Settlement Workflows",
+      "url": "https://www.talos.com/our-solutions/treasury-and-settlement",
+      "section": "Key Features → Positions management",
+      "observation": "另一官方产品页也描述了持仓、子账户与子账户汇总层面的实时盈亏监控。"
+    }
+  ],
+  "rules": [
+    "可在交互时间序列上回看历史时点的盈亏及趋势。",
+    "可定制不同时间范围的盈亏报告。",
+    "盈亏可按投资组合及策略分别汇总。",
+    "盈亏可逐笔查看。",
+    "组合盈亏可统一以支持的法币或 BTC 报告。",
+    "组合盈亏计算可涵盖现货与衍生品持仓。",
+    "机构可自选用于计算盈亏的定价输入。"
+  ],
+  "limits": [
+    "工作步骤可由多个视图完成。点选后锁定时间、联动下钻、悬停提示、颜色、默认区间和下载格式均未由资料确证。",
+    "未确认具体盈亏成本法、已实现与未实现拆分、成交费与资金费处理、日界、采样间隔、历史汇率选取或区间重置规则。",
+    "法币举例、折算方法和测试数字都由验证人员指定，不代表 Talos 的真实账目或会计口径。",
+    "公开声明与本次核验范围分开。closed-history 的观测仅限已平仓净额。additional 任一未测即保留缺口，不计通过。control 是验证自设约束。",
+    "correct 须由独立原始记录或估价输入检验真实输出产生。缺少数据、链路或观测应报告未覆盖。仅文本命中不能证明能力，未观察也不能证明产品缺失。",
+    "扫描器只匹配事件序列和字段，不能代替对原始观察、计算与用户交互的复核。"
+  ]
+}

@@ -479,3 +479,184 @@ test("return-to-rest motion: a swing past rest is a spring, a jittery constant-s
   assert.equal(linearResult.metrics.overshootPx, 0);
   assert.match(linearResult.findings[0].message, /of 50.00 px excursion/);
 });
+
+// Drive the public command against a disposable library. The native test exercises
+// the target, writes and reads its own state, and runs a separate invalid request.
+// Process IDs and UI membership are deterministic protocol fixtures for browserless CI.
+function libraryCompletion(t) {
+  const { spawnSync } = require("node:child_process");
+  const hash = value => require("node:crypto").createHash("sha256").update(value).digest("hex");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"library completion-"));
+  t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
+  const root = path.join(dir,"library");
+  const target = path.join(root,"holds.mjs");
+  const native = path.join(root,"training/books/acceptance.test.mjs");
+  fs.mkdirSync(path.dirname(native),{recursive:true});
+  fs.writeFileSync(target,"export function reserveBook() { return []; }");
+  const kernel = path.resolve(__dirname,"../skill/scripts/capture-interaction.cjs");
+  const adapter = path.resolve(__dirname,"../examples/interaction-isolation/katanaview.cjs");
+  const baseline = path.join(dir,"red.json");
+  const map = path.join(dir,"rules.json");
+  const rule = {id:"hold",basis:"documented",claim:"reserve the requested book",scope:"one book",
+    source:"https://example.org/library",section:"Reservation",terms:[["reserve"],["book"]],
+    events:[{kind:"requested",book:"$book"},{kind:"reserved",book:"$book"}]};
+  fs.writeFileSync(map,JSON.stringify({entry:"https://example.org",rules:[rule,
+    {...rule,id:"reminder",basis:"hypothesis",claim:"send a reminder",events:[{kind:"reminded"}]}]}));
+  const implementation = `
+    export function reserveBook(book) {
+      if (!book) return [];
+      return [{kind:"requested",book},{kind:"reserved",book}];
+    }`;
+  const dependency = 'import {reserveBook} from "../../holds.mjs";';
+  const script = `
+    ${dependency}
+    import fs from "node:fs";
+    import path from "node:path";
+    import {createHash} from "node:crypto";
+    const check = "reserve one book";
+    if (process.env.DP_NEGATIVE_CONTROL === "1") {
+      if (reserveBook("").length === 0) {
+        console.log(JSON.stringify({check,reason:"missing title",rejected:true}));
+        process.exitCode = 1;
+      }
+    } else {
+      const events = reserveBook("Middlemarch");
+      const file = path.join(process.env.HOME,"loans.json");
+      fs.writeFileSync(file,JSON.stringify(events));
+      const read = () => fs.readFileSync(file);
+      const digest = () => createHash("sha256").update(read()).digest("hex");
+      const count = () => JSON.parse(read()).filter(e => e.kind === "reserved").length;
+      const id = () => String(fs.statSync(file).ino);
+      const report = {checks:[{check,events}],ui:{observed:true,checks:[check]},
+        controls:[{name:"empty title",rejected:reserveBook("").length === 0}],
+        recovery:{restored:true,checks:[check],beforePid:11,afterPid:12,beforeBrowser:13,afterBrowser:14,
+          before:digest(),after:digest(),fileBefore:id(),fileAfter:id(),integrity:["ok","ok"],
+          dispatchesBefore:count(),dispatchesAfter:count()}};
+      console.log(JSON.stringify(report));
+    }`;
+  function run(previous, selected = adapter, project = root) {
+    return spawnSync(process.execPath,[kernel,"--isolate",project,"--map",map,"--adapter",selected,
+      "--observe","auto","--complete",previous],{encoding:"utf8",env:{...process.env,
+      DP_KV_UI:"simulate",DP_TRUSTED_TEST_SHA256:fs.existsSync(native) ? hash(fs.readFileSync(native)) : ""}});
+  }
+  function blocked(child) {
+    assert.equal(child.stderr,"");
+    assert.equal(child.status,1);
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.ok,false);
+    assert.equal(report.error.code,"EXPLORATION_BLOCKED");
+    return report.error.details.completion;
+  }
+  const initial = run("start");
+  const red = blocked(initial);
+  assert.equal(red.phase,"implement");
+  assert.deepEqual(red.required,["hold"]);
+  assert.deepEqual(red.tasks[0].implement,rule.events);
+  assert.deepEqual(red.tasks[0].firstMissing,rule.events[0]);
+  assert.equal(red.tasks[0].code[0].file,"holds.mjs");
+  fs.writeFileSync(baseline,initial.stdout);
+  return {map,dir,target,native,implementation,script,dependency,blocked,baseline:hash(initial.stdout),
+    repeat:(selected, project) => run(baseline,selected,project)};
+}
+
+test("completion goes from a blocked library to fresh evidence, keeping the original rules and adapter", t => {
+  const f = libraryCompletion(t);
+  // A passing test that implements the missing feature inside the test itself is insufficient.
+  fs.writeFileSync(f.native,f.script.replace(f.dependency,f.implementation));
+  const unchanged = f.blocked(f.repeat());
+  assert.equal(unchanged.phase,"repair");
+  assert.deepEqual(unchanged.changes,{code:false,tests:true});
+  assert.equal(unchanged.blocked,"no target implementation change");
+  fs.writeFileSync(f.target,f.implementation);
+  fs.writeFileSync(f.native,f.script);
+  const root = path.dirname(f.target);
+  fs.mkdirSync(path.join(root,"src","ui"),{recursive:true});
+  fs.writeFileSync(path.join(root,"src/ui/LibraryGrid.tsx"),"export function LibraryGrid() { return null; }");
+  fs.writeFileSync(path.join(root,"component-capabilities.json"),JSON.stringify({"src/ui/LibraryGrid.tsx":["data.grid"]}));
+  const green = f.repeat();
+  assert.equal(green.stderr,"");
+  assert.equal(green.status,0);
+  const {completion,mapping,isolation} = JSON.parse(green.stdout);
+  assert.equal(completion.phase,"verified");
+  assert.deepEqual(completion.changes,{code:true,tests:true});
+  assert.deepEqual(completion.verified,["hold"]);
+  assert.deepEqual(completion.tasks,[]);
+  assert.equal(completion.reviewRequired,true);
+  assert.equal(completion.baseline,f.baseline);
+  const {decisions,requiredChecks} = completion.reuse;
+  const grid = decisions.find(d => d.capability === "data.grid");
+  assert.deepEqual([grid.action,grid.files],["reuse",["src/ui/LibraryGrid.tsx"]]);
+  assert.notEqual(decisions.find(d => d.capability === "state.error").action,"reuse");
+  assert.ok(requiredChecks.includes("grid-semantics"));
+  assert.deepEqual(mapping.rows.map(row => row.status),["observed","unobserved"]);
+  assert.equal(isolation[0].generator.negative.check,mapping.rows[0].witness.check);
+  const other = path.join(f.dir,"other.cjs");
+  fs.writeFileSync(other,'throw Error("must reject before loading the adapter")');
+  const switched = f.repeat(other);
+  const doc = JSON.parse(fs.readFileSync(f.map));
+  doc.rules[0].events.pop();
+  fs.writeFileSync(f.map,JSON.stringify(doc));
+  for (const rejected of [switched,f.repeat()]) {
+    assert.equal(rejected.status,1);
+    assert.match(rejected.stderr,/expected the original blocked run/);
+  }
+});
+
+test("completion rejects borrowed UI, false restarts, changed storage, redispatch and failed controls", async t => {
+  const f = libraryCompletion(t);
+  fs.writeFileSync(f.target,f.implementation);
+  for (const [before,after,problem] of [
+    ["afterPid:12","afterPid:11","new-processes"],
+    ["afterBrowser:14","afterBrowser:13","new-processes"],
+    ["beforeBrowser:13","beforeBrowser:11","new-processes"],
+    ["fileAfter:id()",'fileAfter:"new-file"',"cold-read"],
+    ["after:digest()",'after:"0".repeat(64)',"cold-read"],
+    ['integrity:["ok","ok"]','integrity:["ok","corrupt"]',"cold-read"],
+    ["restored:true,checks:[check]","restored:true,checks:[]","cold-read"],
+    ["dispatchesAfter:count()","dispatchesAfter:count()+1","redispatch"],
+    ["observed:true,checks:[check]",'observed:true,checks:["another case"]',"visible-case"],
+    ["checks:[{check,events}]","checks:[{check,events:events.slice(0,1)}]","partial"],
+  ]) await t.test(before, () => {
+    fs.writeFileSync(f.native,f.script.replace(before,after));
+    const result = f.blocked(f.repeat());
+    assert.equal(result.phase,"repair");
+    assert.ok(result.tasks[0].problems.includes(problem),before);
+  });
+  for (const [before,after,reason] of [
+    ["observed:true","observed:false",/invalid native observation/],
+    ['rejected:reserveBook("").length === 0',"rejected:false",/invalid native observation/],
+    ["process.exitCode = 1","process.exitCode = 0",/native control did not reject/],
+  ]) await t.test(before, () => {
+    fs.writeFileSync(f.native,f.script.replace(before,after));
+    const failed = f.repeat();
+    assert.equal(failed.status,1);
+    assert.match(failed.stderr,reason);
+  });
+});
+
+test("completion cannot borrow a checkout or a negative from another case", t => {
+  const f = libraryCompletion(t);
+  fs.writeFileSync(f.target,f.implementation);
+  fs.writeFileSync(f.native,f.script);
+  const other = path.join(f.dir,"unrelated");
+  fs.cpSync(path.dirname(f.target),other,{recursive:true});
+  const mixed = f.repeat(undefined,other);
+  assert.equal(mixed.status,1);
+  assert.match(mixed.stderr,/same target checkout/);
+  const multiple = f.script.replace('checks:[{check,events}]',
+    'checks:[{check,events},{check:"return",events:[{kind:"returned"}]}]');
+  const one = '{check,reason:"missing title",rejected:true}';
+  const wrong = '{check:"return",reason:"not on loan",rejected:true}';
+  const covered = multiple.replaceAll("checks:[check]",'checks:[check,"return"]');
+  fs.writeFileSync(f.native,covered.replace(one,wrong));
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["negative-control"]);
+  fs.writeFileSync(f.native,covered);
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["negative-control"]);
+  const both = '['+wrong+','+one+']';
+  fs.writeFileSync(f.native,multiple.replace(one,both));
+  assert.deepEqual(f.blocked(f.repeat()).tasks[0].problems,["visible-case","cold-read"]);
+  fs.writeFileSync(f.native,covered.replace(one,both));
+  const verified = f.repeat();
+  assert.equal(verified.status,0,verified.stderr);
+  assert.equal(JSON.parse(verified.stdout).isolation[0].generator.negatives.length,2);
+});

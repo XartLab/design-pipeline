@@ -181,3 +181,24 @@ test("component locate narrows a workspace by name without reading code or initi
   assert.equal(lookup("../outside").ok, false);
   assert.equal(fs.existsSync(path.join(root, ".design-pipeline")), false);
 });
+
+test("component inventory reuses UI wrappers and panel kits without promoting namesakes or tests", () => {
+  const root = project();
+  const make = file => {
+    const full = path.join(root, file);
+    fs.mkdirSync(path.dirname(full),{recursive:true});
+    fs.writeFileSync(full,"export function Grid() {}");
+  };
+  for (const file of ["src/ui/Grid.tsx","src/panels/kit/tables/Grid.tsx","src/ui/Grid.test.tsx",
+    "src/ui/Grid.stories.tsx","packages/ui/src/Toolbar.tsx","src/workspace/pane/Pane.tsx"]) make(file);
+  fs.writeFileSync(path.join(root,"component-capabilities.json"),JSON.stringify({
+    "src/panels/kit/tables/Grid.tsx":["data.grid","data.sorting"]
+  }));
+  const inventory = inventoryProjectComponents(root,"react");
+  assert.equal(inventory.components.length,4);
+  assert.deepEqual(inventory.components.filter(c => c.capabilities.length).map(c => c.file),
+    ["src/panels/kit/tables/Grid.tsx"]);
+  const request = {schema:"design-pipeline.component-resolution-request.v1",framework:"react",capabilities:["data.grid"]};
+  const plan = bindComponentResolution(resolveComponentCapabilities(request,root,capabilities,providers),inventory,providers);
+  assert.equal(decideComponentBindings(plan,inventory).decisions.find(d=>d.capability==="data.grid").action,"reuse");
+});

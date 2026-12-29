@@ -4,6 +4,59 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const os = require("node:os");
 
+// Windows ships npm.cmd, which cannot be launched by execFileSync without a
+// command interpreter. Use Node directly and keep all arguments out of a shell.
+function npmCommand(platform = process.platform, node = process.execPath, env = process.env, exists = fs.existsSync) {
+  const paths = platform === "win32" ? path.win32 : path.posix;
+  const bundled = paths.join(paths.dirname(node), platform === "win32" ? "" : "../lib", "node_modules/npm/bin/npm-cli.js");
+  const cli = [env.npm_execpath, bundled].find(file =>
+    file && paths.isAbsolute(file) && paths.basename(file) === "npm-cli.js" && exists(file));
+  if (cli) return [node, cli];
+  if (platform === "win32") throw Error("npm-cli.js not found. Install npm alongside Node or set npm_execpath to its absolute npm-cli.js path.");
+  return ["npm"];
+}
+
+// Vitest may use forward slashes in absolute Windows test names.
+function reportedSuite(results, work, file, platform = process.platform) {
+  const paths = platform === "win32" ? path.win32 : path.posix;
+  const key = name => platform === "win32" ? paths.toNamespacedPath(paths.resolve(name)).toLowerCase() : paths.normalize(name);
+  const expected = key(paths.join(work,file));
+  const matches = results.filter(r => typeof r.name === "string" && paths.isAbsolute(r.name) && key(r.name) === expected);
+  if (matches.length > 1) throw Error("ambiguous suite: " + file);
+  return matches[0];
+}
+exports.npmCommand = npmCommand;
+exports.reportedSuite = reportedSuite;
+
+// Only a well-formed runner report can identify an incomplete suite.
+// Process failures, invalid instrumentation and failed controls still throw.
+class IncompleteSuite extends Error {
+  constructor(file, reason) {
+    super("incomplete suite: " + file + " (" + reason + ")");
+    this.file = file;
+    this.reason = reason;
+  }
+}
+
+function checkedSuite(report, work, file, negative) {
+  const suite = reportedSuite(report.testResults, work, file);
+  if (!suite) throw new IncompleteSuite(file,"missing from test report");
+  const results = suite.assertionResults;
+  if (!Array.isArray(results)) throw Error("invalid suite report: " + file);
+  if (!results.length) throw new IncompleteSuite(file,"no reported checks");
+  const incomplete = results.filter(x => x.status !== "passed" && !(negative && x.status === "failed"));
+  if (incomplete.length) {
+    if (incomplete.some(x => !["pending","skipped","todo","disabled"].includes(x.status)))
+      throw Error("invalid or failing checks: " + file);
+    throw new IncompleteSuite(file, incomplete.length + " skipped or pending checks");
+  }
+  const checks = results.map(x => x.title);
+  if (negative) return results.filter(x => x.status === "failed")
+    .map(x => ({file, check:x.title, message:x.failureMessages.join(" ")}));
+  return {file, passed:checks.length, checks};
+}
+exports.checkedSuite = checkedSuite;
+
 // Keep project-owned assertions, SIM venue, clock, private DB and process lifecycle together.
 const suites = [
   "ledger/src/order-trace", "ledger/src/slippage", "execution/src/fill-audit",
@@ -40,13 +93,16 @@ function stage(root, work, env, extra = {}) {
   include("@katanaview/service");
   fs.writeFileSync(path.join(work, "package.json"), JSON.stringify({ private: true, dependencies: deps }));
   const mode = process.env.DP_WARM_NPM_CACHE === "1" ? "--prefer-offline" : "--offline";
-  execFileSync("npm", ["install", mode, "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"],
-    { cwd: work, env: { ...env, npm_config_cache: process.env.npm_config_cache || path.join(os.homedir(), ".npm") },
+  const [command, ...prefix] = npmCommand();
+  const cache = process.env.npm_config_cache || (process.platform === "win32" && process.env.LOCALAPPDATA
+    ? path.join(process.env.LOCALAPPDATA, "npm-cache") : path.join(os.homedir(), ".npm"));
+  execFileSync(command, [...prefix, "install", mode, "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"],
+    { cwd: work, shell: false, windowsHide: true, env: { ...env, npm_config_cache: cache },
       timeout: 180000, stdio: "pipe" });
   for (const name of seen) {
     const link = path.join(work, "node_modules", name);
     fs.mkdirSync(path.dirname(link), { recursive: true });
-    fs.symlinkSync(path.join(work, "packages", packages.get(name).dir), link, "dir");
+    fs.symlinkSync(path.join(work, "packages", packages.get(name).dir), link, process.platform === "win32" ? "junction" : "dir");
   }
 }
 
@@ -78,7 +134,7 @@ exports.prepare = ({ root: source, work, instrument }) => {
     }
     const report = JSON.parse(fs.readFileSync(output));
     const observations = suites.map(file => {
-      const suite = report.testResults.find(row => row.name === path.join(root, file));
+      const suite = reportedSuite(report.testResults, root, file);
       if (!report.success || !suite?.assertionResults.length || suite.assertionResults.some(row => row.status !== "passed"))
         throw Error("missing or incomplete tests: " + file);
       return { file, passed: suite.assertionResults.length, checks: suite.assertionResults.map(row => row.title) };
@@ -135,7 +191,7 @@ exports.selectReviewed = selectReviewed;
 // Same installed checkout as the E2E app. Only copies are instrumented.
 // Reuse the project's real locale catalogs, macros and unit-test initialization.
 function stagePanels(root, work) {
-  fs.symlinkSync(path.join(root, "node_modules"), path.join(work, "node_modules"), "dir");
+  fs.symlinkSync(path.join(root, "node_modules"), path.join(work, "node_modules"), process.platform === "win32" ? "junction" : "dir");
   for (const file of ["src", "lingui.config.ts", "scripts/message-classes-plugin.ts", "scripts/test-html-element.ts"])
     fs.cpSync(path.join(root, file), path.join(work, file), {recursive:true});
   fs.writeFileSync(path.join(work, "package.json"), JSON.stringify({ private:true, type:"module" }));
@@ -172,11 +228,30 @@ function validateRestart(events, rig = false, writes = 0) {
 
 exports.observe = async ({ root, work, env, index, generate, withChild, replay, intervene }) => {
   const simulate = process.env.DP_KV_UI === "simulate";
+  if (simulate) {
+    const native = replay.nativeJourney({
+      root, work, index, env:{...env, KV_CHROMIUM:process.env.KV_CHROMIUM},
+      pin:process.env.DP_TRUSTED_TEST_SHA256,
+      eligible:name => /^training\/[a-zA-Z0-9_-]+\/acceptance\.test\.mjs$/.test(name),
+    });
+    if (native) return native;
+  }
   const auto = simulate || process.env.DP_KV_UI === "auto";
   const selection = auto ? await panelReplay(root, require("typescript"), index, replay) : null;
   // Stop before staging, even when a synthetic operation was requested.
   if (selection?.status === "unsupported") return selection;
-  const {files, contrast} = selection ? {files:[selection.file]} : selectReviewed(root, index);
+  const flow = simulate && await import("./ui/order-flow.mjs");
+  if (flow && !flow.supportsOrderFlow(selection))
+    return {status:"unsupported", reason:"unsupported simulated ticket", counts:selection.counts};
+  const {files:selectedFiles, contrast} = selection ? {files:[selection.file]} : selectReviewed(root, index);
+  const incompleteSuites = [];
+  const files = selectedFiles.filter(file => {
+    if (fs.existsSync(path.join(root,file))) return true;
+    incompleteSuites.push({file,reason:"missing from project"});
+    return false;
+  });
+  if (!files.length && incompleteSuites.length)
+    return {status:"incomplete", incompleteSuites, isolation:[]};
   if (process.env.DP_KV_UI === "1" && !contrast)
     return {status:"unsupported", reason:"no reviewed full UI case for the selected suites", counts:{selected:files.length}};
   if (!files.length) return {status:"unsupported", reason:"no matching reviewed tests", counts:{selected:0}};
@@ -209,25 +284,28 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
         "--maxWorkers=2", ...selected], { cwd: work, env, timeout: 90000, stdio: "pipe" });
     } catch (e) {
       if (!negative || e.status !== 1 || !fs.existsSync(output)) {
-        const reason = fs.existsSync(output) && JSON.parse(fs.readFileSync(output)).testResults.find(x => x.status !== "passed");
-        throw Error(reason?.message || reason?.assertionResults.find(x => x.status === "failed")?.failureMessages[0] || e.message);
+        const reason = fs.existsSync(output) ? JSON.parse(fs.readFileSync(output)).testResults?.find(x => x.status !== "passed") : null;
+        throw Error(reason?.message || reason?.assertionResults?.find(x => x.status === "failed")?.failureMessages?.[0] || e.message);
       }
       failed = true;
     }
     const report = JSON.parse(fs.readFileSync(output));
     if (failed !== negative || report.success === negative) throw Error("unexpected observer control outcome");
-    const rows = selected.map(file => {
-      const suite = report.testResults.find(x => x.name === path.join(work, file));
-      if (!suite?.assertionResults.length || suite.assertionResults.some(x =>
-        x.status !== "passed" && !(negative && x.status === "failed"))) throw Error("incomplete suite: " + file);
-      const checks = suite.assertionResults.map(x => x.title);
-      if (negative) return suite.assertionResults.filter(x => x.status === "failed")
-        .map(x => ({ file, check: x.title, message: x.failureMessages.join(" ") }));
-      return { file, passed: checks.length, checks };
-    });
-    return rows.flat();
+    return selected.flatMap(file => checkedSuite(report,work,file,negative));
   }
-  const rows = generate({ work, ts, files, run });
+  // Keep the three passes and logs independent. Never give a failed suite
+  // another suite's observations or synthesize its missing negative control.
+  const rows = [];
+  for (const [offset,file] of files.entries()) {
+    try {
+      rows.push(...generate({ work, ts, files:[file], run, offset }));
+    } catch (e) {
+      if (!(e instanceof IncompleteSuite) || e.file !== file) throw e;
+      incompleteSuites.push({file,reason:e.reason});
+      fs.copyFileSync(path.join(root,file),path.join(work,file));
+    }
+  }
+  if (!rows.length) return {status:"incomplete",incompleteSuites,isolation:[]};
   if (selection) {
     const [suite] = rows;
     if (suite.generator.source !== selection.source) throw Error("changed staged source");
@@ -247,7 +325,6 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
       });
       selection.route.helpers.push({file:form.file,source:form.source});
       replay.verifySources(root, selection);
-      const flow = await import("./ui/order-flow.mjs");
       experiment = flow.createOrderFlow(selection, form);
       assess = flow.assess;
     }
@@ -279,7 +356,7 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
     book.contrast = JSON.parse(fs.readFileSync(path.join(work, "contrast.json")));
     book.contrast.profile = require("node:crypto").createHash("sha256").update(extension).digest("hex");
   }
-  if (process.env.DP_KV_UI === "1") {
+  if (book && process.env.DP_KV_UI === "1") {
     const { runKatanaUI } = await import("./ui/runner.mjs");
     const setup = {root, chromium:process.env.KV_CHROMIUM};
     book.ui = [];
@@ -307,5 +384,5 @@ exports.observe = async ({ root, work, env, index, generate, withChild, replay, 
   }
   const journal = rows.find(x => x.file.endsWith("/journal-stats.test.ts"));
   if (journal) journal.recovery = await require("./ledger-recovery.cjs")({ work, env, withChild, file: journal.file });
-  return rows;
+  return incompleteSuites.length ? {status:"incomplete",incompleteSuites,isolation:rows} : rows;
 };

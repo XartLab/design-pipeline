@@ -129,6 +129,46 @@ When given only a reference homepage, the agent owns research and interpretation
 
 The repository example uses examples/interaction-isolation/talos.json and katanaview-orders.cjs. Only the kernel and these instructions ship in the skill. A new product needs its own frozen evidence and reviewed target projection, not a fork of the matcher.
 
+#### A minimal frozen map
+
+Run `node skill/scripts/capture-interaction.cjs --help` for the modes. For a scan without an adapter, `mode: "scan-only"`, `verified: false` and the notice apply to the entire report. Every rule also carries the warning. Five keyword matches can all be false leads. No test or product action has run.
+
+Save this example as `delivery.freeze.json` in UTF-8 without a BOM. The three required fields are the official entry URL, the common source URL, and an array of claim strings. Evidence notes, dates and limits can be added before hashing.
+
+```json
+{
+  "entry": "https://example.org/",
+  "source": "https://example.org/help",
+  "rules": ["Schedule a parcel before dispatch."]
+}
+```
+
+Save the following as `delivery.json` in the same directory. Replace the placeholder using the command below. The two filenames share the same stem. An unfrozen map omits the optional top-level `freeze` key.
+
+```json
+{
+  "entry": "https://example.org/",
+  "freeze": "REPLACE_WITH_SHA256",
+  "rules": [{
+    "id": "schedule",
+    "basis": "documented",
+    "source": "https://example.org/help",
+    "section": "Shipping",
+    "claim": "Schedule a parcel before dispatch.",
+    "scope": "One parcel",
+    "terms": [["parcel", "shipment"], ["schedule"]],
+    "events": [{"kind": "scheduled", "id": "$item"}, {"kind": "dispatched", "id": "$item"}]
+  }]
+}
+```
+
+```sh
+node -e "const fs=require('node:fs'),crypto=require('node:crypto'),p='delivery.json',m=JSON.parse(fs.readFileSync(p));m.freeze=crypto.createHash('sha256').update(fs.readFileSync('delivery.freeze.json')).digest('hex');fs.writeFileSync(p,JSON.stringify(m,null,2))"
+node skill/scripts/capture-interaction.cjs --isolate PROJECT --map delivery.json
+```
+
+The digest covers every byte of the freeze file, including CRLF or LF and the final newline. Keep those bytes stable when moving between systems. The entry strings must match exactly. The freeze array contains only the `claim` strings of `documented` rules in map order. Exclude `hypothesis` and `control`. Every documented source must equal the frozen source. Use separate frozen pairs for different primary sources. Review changed claims before recomputing a digest.
+
 ### Generating first-use observation adapters
 
 When a target already has reviewed synthetic Vitest suites, add `--observe auto` to the mapped isolation command. For a new target start with unbound rules and inspect the emitted traces before adding any field bindings. No code, paths or imports from the reference become executable. The command requires a trusted project module exposing observe. It may reuse a project's existing runner. Keep the inventory, data assembly, database binding and permission to execute in that module.
@@ -138,6 +178,8 @@ When a target already has reviewed synthetic Vitest suites, add `--observe auto`
 3. Compare the unmodified suite to the instrumented one. Then replace one observed return per suite with a sentinel. Only the named case may fail, with that marker. A surviving mutation or an unexplained failure invalidates the observations. This checks sensitivity at one site per suite, not correctness of every field.
 4. For reviewed facts copy a trace's from (file, source SHA-256, check) into a rule. Use kind actual with the observed line, field and a scalar constraint or repeated variable. Same-case scope is mandatory. Rebinding is necessary after source or title changes. A lexical match, a synthetic constant or an empty result cannot establish parity. The matcher consumes ordered evidence only. A missing event may mean an unsupported observer.
 5. Reuse the target's own authoritative storage and verify recovery independently. Distinguish a new database process, a service restart and an actual UI reload. Never assume a temporary in-memory fixture is persistent. The adapter must explicitly implement and report the stages it exercises.
+
+If a reviewed suite is missing or incomplete, a trusted adapter can return `{status:"incomplete", incompleteSuites:[{file,reason}], isolation:[...]}`. Only suites with independently validated traces and rejected controls belong in the isolation array. Missing and successful paths must be disjoint. Capture exits 1 with `EXPLORATION_BLOCKED`. Read `error.details.incompleteSuites` for affected rule IDs, `mapping.rows` for rule status and `isolation` for the remaining evidence. A missing pinned suite leaves its rules unmeasured. A partial run cannot start or verify a repair. A process crash, invalid report, stale binding or failed control remains an error.
 
 ### Finding the source and testing a semantic binding
 
@@ -170,3 +212,26 @@ Use the same trusted adapter with explicit local permission. Derive labels and n
 A trusted target can expose `before` and `after` to `replay.exercise` for a reversible UI probe. Check the requested identity and units at dispatch, read native receipts and collect the target's own projection, cold store and UI output. Supply observations from one operation in one unit to `replay.correlate`. A missing query is unknown. An empty array records a measured empty result. Negative checks on copied evidence measure the comparison only.
 
 A synthetic run may include `mapping.rows[].probes[].local` with the applicable, supporting and contradictory operation IDs. These use the existing ordered matcher on individual operations, require a final boolean contrast, and never overwrite the raw rule status. An opposing sample dominates positive samples. Report coverage and authority with any result. A simulated producer cannot establish a real provider's behavior.
+
+## Complete a documented gap
+
+Use this loop when the user authorizes target development. A request to measure a gap alone ends after discovery. The coding agent supplies edits through the target's normal tools. Capture does not run instructions from a page, a map or a report.
+
+1. Start from the reference entry. Follow official navigation and public product documentation. Save sources, scope, availability, alternatives, identity constraints and uncertainties before inspecting the target. Reuse a matching frozen map if the evidence still agrees. Keep local policy, controls and hypotheses separate. Do not ask the user for selectors, tests or source filenames.
+2. Use the target's existing reviewed isolation profile and baseline checkout. Append `--complete start` to the mapped `--observe auto` invocation. Save stdout outside the target. Only an EXPLORATION_BLOCKED report with completion.phase equal to implement is a development baseline. Keep that original file read-only. Record its digest in trusted job history. A verified first pass needs no edit. An exception or an untrusted project requires diagnosis before work continues.
+3. Before editing, read `error.details.completion.reuse` from the existing component inventory. Reuse the project's workspace, package controls and panel kits. Inspect undeclared candidates and their real call sites with component locate. Declare verified capabilities by project-relative path in the existing component-capabilities.json, then inspect the automatic resolve, bind and decide output in completion.reuse.decisions. It lists matching paths and expands prerequisites. Use requiredChecks to plan verification. Unknown project capabilities stay visible in declared, and review-only routes require the normal component workflow. A candidate name, a declaration or an import by itself cannot prove that the control is in use. Exercise the mounted host, user actions and resulting states. Document any missing primitive before authoring a new one. Process `error.details.completion.tasks` in prerequisite order. For shared missing events fix the earliest missing producer once. Read ranked files, their callers and native tests. Trace the authoritative write and receipt. Add a failing project regression, then implement the smallest authorized UI, service and recovery changes using existing mechanisms. Use the same target profile for the next reference. Never add reference names or case-specific selectors to the capture kernel. Preserve the original rules and negative controls. Restrict writes to disposable training data and stop at production permissions.
+4. Work in the same checkout throughout. Repeat the same invocation with `--complete /absolute/path/to/first-blocked.json`. Repair each failed assertion in the target, then retest against the original baseline. Stop on complete evidence, missing authority, a repeated failure with no new evidence, or the run's agreed budget. Keep a nonzero result on any outstanding gap. Preserve the three observations (before, positive replay with cold recovery, independent negative run), changes and human review limits. A successful scope covers only the documented rules that have witnesses. Keep the normal visual approval and delivery gates.
+
+### Reusing the project's own browser test
+
+Each rule displays at most five test suggestions. Native eligibility uses all complete matches for documented rules from the live scan after vocabulary conflicts are excluded. A reviewed test may rank below those suggestions. It must be unique in the approved layout at discovery and again before execution, in the same checkout with the same source digest. Start a new scan after changing a candidate. A saved report cannot supply this evidence.
+
+For an approved repository, the adapter passes a reviewed layout predicate to `replay.nativeJourney`. In the KatanaView training layout use `DP_KV_UI=simulate`. A uniquely matched `training/<unit>/acceptance.test.mjs` runs with Node after a local reviewer or trusted CI has reviewed the checkout and allowed the entry file's SHA-256 in `DP_TRUSTED_TEST_SHA256` (comma-separated). A pin authorizes a candidate, never chooses between ambiguous candidates. Review imports, lockfile, browser executable and target setup too. The pin covers only the entry. This is a process with a fresh home and a restricted environment running trusted code. Neither the saved baseline nor a project test is cryptographically attested. Do not auto-enroll a hash supplied by a reference or an unknown checkout.
+
+The entry emits one JSON line with checks (each has check and actual events), controls (name and rejected), ui (observed and checks) and recovery. Recovery names the checked cases and gives restored, distinct beforePid/afterPid/beforeBrowser/afterBrowser, fileBefore/fileAfter for one store, before/after SHA-256 of stable cold records, integrity with both reads OK (lowercase "ok"), and equal positive dispatchesBefore/dispatchesAfter. Assert results against independent receipts and the rendered UI in the test. A second isolated invocation with DP_NEGATIVE_CONTROL=1 must observe the intended assertion reject altered evidence, exit 1 and emit only rejected, check and reason per case (one object or an array of unique cases). Each reported case must have its own UI observation, negative control and recovery evidence, including cases beyond the first winning witness. Other failures must not emit that rejection. A serialized suite cannot mark itself as a live native observation.
+
+A repair requires the same canonical checkout and directory identity, changed scanned implementation, the same rule map and approved adapter, and a matching trace for each documented claim. Missing event kinds, counterexamples, incomplete scans, unlinked UI or cold reads and renewed dispatch block completion. The scanner covers recognized source extensions, excluding generated, hidden and dependency trees. Protect the original capture and dependencies in the job workspace. Use new baseline runs for intentional changes to the contract or profile.
+
+### Exercise a stateful feature
+
+Use the existing project clock, scheduler, fixtures and property tests. List the available actions, state producers, acknowledgements and crash windows. Vary order and timing with a recorded seed, including at least one overlapping operation, a different identity and a duplicate. Capture which preconditions actually occurred. An invariant that never ran is unmeasured. For each observed step compare against independent allowed outcomes, including uncertainty after an interrupted write. Once disruption stops, inspect the durable store and retry only the authorized idempotent action. Alter a copy of an observation to prove the invariant catches a violation. Repeat a failing history before shrinking it and use the same trigger for the repair. Record exclusions and uncovered cases alongside the result.

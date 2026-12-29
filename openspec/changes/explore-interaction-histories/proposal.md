@@ -47,3 +47,15 @@ An approved project can offer a test family, a synthetic environment and navigat
 A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.
 
 Use a stable, explicitly reported offline origin when probing the durability of an HTML fixture. Keep ordinary file capture and target applications unchanged.
+
+## Complete missing behavior
+
+An agent needs a reproducible starting failure, bounded project edits and a replay of the same reference contract. Extend mapped observation to return the first missing business effect, reuse project-owned acceptance tests and attach recovery and negative evidence to each witnessed claim.
+
+Use existing project UI libraries during repair and avoid crediting unrelated workspaces or control cases.
+
+An enum shared by two product areas can lead a portfolio review into an unrelated order simulation. Apply the reviewed operation's eligibility check during discovery so a valid blocked baseline survives this collision. Preserve real execution failures when the runner produces no report.
+
+An approved native test can rank below five unrelated suggestions in a large project. Confirm its source against the full discovery scan while keeping the public suggestion list bounded.
+
+Address [review feedback on the mapped capture command](https://github.com/XartLab/design-pipeline/pull/565#issuecomment-8182383267). Explain the frozen pair, label scan-only hits as unverified, start npm on Windows, and retain independent measurements when one reviewed suite is incomplete.
