@@ -1,0 +1,10 @@
+{
+"entry":"https://www.talos.com/",
+"path":"Solutions > RFQ Platform",
+"source":"https://www.talos.com/our-solutions/rfq-platform",
+"flow":"Spot multi-dealer RFQ",
+"evidence":[["Benefits L124","Request, compare and execute quotes"],["Simplicity L127","multiple liquidity providers in a single RFQ workflow"],["Transparency L131","quotes, fills"],["Features L157","Spot RFQs"],["L169","Not available to all clients"]],
+"rules":["request spot quotes from multiple LPs","compare quotes within one RFQ","execute a quote","trace quotes and resulting fill for audit"],
+"limits":"Eligible clients only. No claim about permissions, timing, automatic selection, pricing formula, expiry, settlement or API.",
+"inference":"Synthetic user requests 1 BTC/USD, LP A 100 LP B 101, selects B. Test can link fill to selected quote and distinguish A. Identifiers and non-best selection are test assumptions, not documented constraints."
+}

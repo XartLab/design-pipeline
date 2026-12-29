@@ -1,0 +1,313 @@
+{
+  "entry": "https://www.talos.com/",
+  "path": "Solutions > Post-Trade Analytics",
+  "freeze": "9f56c5ef97ec56140377cabef764310cec17f07a50dff98abda0c729ae98f6bd",
+  "rules": [
+    {
+      "id": "daily",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "Review daily trading activity by venue, instrument, and strategy",
+      "terms": [
+        [
+          "filterBy",
+          "periodRange",
+          "daily"
+        ],
+        [
+          "instrument",
+          "品种"
+        ],
+        [
+          "venue",
+          "场所"
+        ],
+        [
+          "strategy",
+          "策略"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "stats.dailyCurve.0.0",
+          "line": 181,
+          "value": "$day"
+        },
+        {
+          "kind": "actual",
+          "field": "stats.dailyCurve.0.1",
+          "line": 181,
+          "value": "$equity"
+        },
+        {
+          "kind": "dailyActivity",
+          "day": "$day",
+          "instrument": "$i",
+          "venue": "$v",
+          "strategy": "$s"
+        }
+      ],
+      "from": {
+        "file": "packages/ledger/src/journal-stats.test.ts",
+        "source": "ace42542e8aa290ff570f37dac498da15f7d2baeba956524126df59d969b044e",
+        "check": "权益曲线：每笔平仓后的累计净盈亏；日线是每个交易日收盘后的累计"
+      }
+    },
+    {
+      "id": "coverage",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "Cover spot, futures, perps, and options",
+      "terms": [
+        [
+          "InstrumentKind",
+          "costReport"
+        ],
+        [
+          "spot"
+        ],
+        [
+          "future"
+        ],
+        [
+          "linear",
+          "perp"
+        ],
+        [
+          "option",
+          "期权"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "report.sections.0.rows.0.fill.instrument",
+          "line": 35,
+          "value": "BTCUSDT-PERP.OKX"
+        },
+        {
+          "kind": "actual",
+          "field": "report.sections[0].stats.bps",
+          "line": 36,
+          "value": "25"
+        },
+        {
+          "kind": "products",
+          "spot": true,
+          "future": true,
+          "perp": true,
+          "option": true
+        }
+      ],
+      "from": {
+        "file": "src/panels/run-center/strategy/execution-cost.test.ts",
+        "source": "95f7f9340c9ab2592358f4205630e904b776948edce81f90f64314e9a4e64d0d",
+        "check": "两笔买入基准 100：1 单位成在 100.10、3 单位成在 100.30，按基准名义金额加权是 +25 基点"
+      }
+    },
+    {
+      "id": "profiles",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "Compare latency and liquidity profiles by venue",
+      "terms": [
+        [
+          "groupCosts",
+          "venue"
+        ],
+        [
+          "latency",
+          "延迟"
+        ],
+        [
+          "liquidity",
+          "流动性"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "groupCosts.0",
+          "line": 121,
+          "value": "$a"
+        },
+        {
+          "kind": "actual",
+          "field": "groupCosts.1",
+          "line": 121,
+          "value": "$b"
+        },
+        {
+          "kind": "profiles",
+          "venue": "$a",
+          "latency": true,
+          "liquidity": true
+        },
+        {
+          "kind": "profiles",
+          "venue": "$b",
+          "latency": true,
+          "liquidity": true
+        }
+      ],
+      "from": {
+        "file": "src/panels/run-center/strategy/execution-cost.test.ts",
+        "source": "95f7f9340c9ab2592358f4205630e904b776948edce81f90f64314e9a4e64d0d",
+        "check": "按场所、方向、订单大小、时段分组，订单大小按整张单的基准名义金额"
+      },
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ]
+    },
+    {
+      "id": "order",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "Evaluate algo performance order-by-order",
+      "terms": [
+        [
+          "groupOrders",
+          "orderKey"
+        ],
+        [
+          "costFillsOf",
+          "costReport",
+          "slippage"
+        ],
+        [
+          "strategy",
+          "算法"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "orders.0.0",
+          "line": 166,
+          "value": "$order"
+        },
+        {
+          "kind": "actual",
+          "field": "orders.0.1",
+          "line": 166,
+          "value": 2
+        },
+        {
+          "kind": "performance",
+          "order": "$order",
+          "algo": "$algo",
+          "bps": "$bps"
+        }
+      ],
+      "from": {
+        "file": "src/panels/run-center/strategy/execution-cost.test.ts",
+        "source": "95f7f9340c9ab2592358f4205630e904b776948edce81f90f64314e9a4e64d0d",
+        "check": "一个订单点开：同批里按订单列出，同号不同合约分开"
+      }
+    },
+    {
+      "id": "symbol",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "Journal counts four closed BTC trips",
+      "terms": [
+        [
+          "filterBy",
+          "periodRange",
+          "daily"
+        ],
+        [
+          "instrument",
+          "品种"
+        ],
+        [
+          "venue",
+          "场所"
+        ],
+        [
+          "strategy",
+          "策略"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "stats.bySymbol.0.0",
+          "line": 206,
+          "value": "BTCUSDT-PERP.BINANCE"
+        },
+        {
+          "kind": "actual",
+          "field": "stats.bySymbol.0.2",
+          "line": 206,
+          "value": 4
+        }
+      ],
+      "from": {
+        "file": "packages/ledger/src/journal-stats.test.ts",
+        "source": "ace42542e8aa290ff570f37dac498da15f7d2baeba956524126df59d969b044e",
+        "check": "按小时、按星期、按品种"
+      }
+    },
+    {
+      "id": "parent",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/analytics",
+      "section": "Key Features / Post-trade analytics",
+      "scope": "Synthetic UTC and sample values are test conventions. A prefix is adjacent evidence only. Require native same-case results for the rest.",
+      "claim": "TWAP parent has progress and benchmark slippage",
+      "terms": [
+        [
+          "filterBy",
+          "periodRange",
+          "daily"
+        ],
+        [
+          "instrument",
+          "品种"
+        ],
+        [
+          "venue",
+          "场所"
+        ],
+        [
+          "strategy",
+          "策略"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "actual",
+          "field": "node.progress",
+          "line": 146,
+          "value": 1
+        },
+        {
+          "kind": "actual",
+          "field": "node.slippage.slippage.bps",
+          "line": 149,
+          "value": "100"
+        }
+      ],
+      "from": {
+        "file": "packages/ledger/src/order-trace.test.ts",
+        "source": "18a5e4226e93e9e4c2389e91a6a29f1c64bde645431ec7e8b26373a9fe55aa92",
+        "check": "TWAP 父单：进度是同向子单的合计，子单的滑点对父单的到达价"
+      }
+    }
+  ]
+}

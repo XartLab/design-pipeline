@@ -1,0 +1,34 @@
+{
+  "entry": "https://help.coinbase.com/",
+  "freeze": "11db56d1fd0e7f80e34fe2ab7d81a1416545296b3ec2937b878031291229f75c",
+  "rules": [
+    {
+      "id": "immediate-partial",
+      "basis": "documented",
+      "source": "https://help.coinbase.com/en-ca/coinbase/trading-and-funding/advanced-trade/order-types",
+      "section": "Limit orders / Post only",
+      "claim": "若 Post Only 限价单到达撮合引擎时能按其价格立即成交任何部分，则整笔拒绝。",
+      "scope": "仅比较 Coinbase Advanced 的整单拒绝约束，撤单不能代替拒绝。",
+      "terms": [
+        [
+          "Post only"
+        ],
+        [
+          "limit order"
+        ],
+        [
+          "partial execution",
+          "immediate execution"
+        ],
+        [
+          "rejected"
+        ]
+      ],
+      "events": [
+        {"kind":"dispatch", "id":"$order", "operation":"post_only", "executable":true},
+        {"kind":"result", "id":"$order", "rejected":true}
+      ],
+      "opposite":"rejected"
+    }
+  ]
+}

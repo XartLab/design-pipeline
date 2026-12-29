@@ -1,0 +1,134 @@
+## ADDED Requirements
+
+### Requirement: Bounded interaction exploration
+The capture kernel SHALL explore trusted local fixtures within depth and path limits, preserve distinct histories, report divergent successors and emit candidate v1 journeys. Exploration SHALL NOT grant verification, receipt or visual acceptance.
+
+#### Scenario: A history reveals a hidden choice
+- **WHEN** two equal observations yield different successors after the same action
+- **THEN** the report identifies both paths and their journeys for replay
+
+#### Scenario: A wide fixture exceeds the budget
+- **WHEN** the action count exceeds the remaining budget
+- **THEN** the report identifies omitted branches and reserves capacity for deeper actions
+
+#### Scenario: Invalid or incomplete input
+- **WHEN** the caller supplies invalid bounds or a remote entry
+- **THEN** exploration rejects the request before launching a browser
+
+#### Scenario: Incomplete observation
+- **WHEN** a path fails or an action has no usable observed change
+- **THEN** the report identifies blocked paths or weak steps without creating passing receipts
+
+### Requirement: Observe offline writes and compare cold starts
+Exploration SHALL report Web Storage operations and net changed paths without serializing raw storage snapshots. Optional restart sampling SHALL use fresh temporary profiles, distinguish storage survival from control restoration, bound the number of histories and leave the existing verification receipt unchanged.
+
+#### Scenario: Two indistinguishable visible outcomes write different values
+- **WHEN** the same visible observation and action yield distinct stored results
+- **THEN** the trace identifies the histories and changed fields independently of visible differences
+
+#### Scenario: A mounted control ignores a stored choice
+- **WHEN** the value survives process restart but its control returns to the initial value
+- **THEN** the report identifies control drift even if the startup code read the key
+
+#### Scenario: A control follows the stored choice
+- **WHEN** the changed controls and local state survive restart
+- **THEN** an independent cold launch omits the surviving changed local keys to test the dependency
+
+#### Scenario: Invalid limits
+- **WHEN** the restart budget exceeds 30 or the observation window exceeds 2000 milliseconds
+- **THEN** the command rejects the request before opening a browser
+
+### Requirement: Disposable recovery observations
+The capture kernel SHALL require explicit trusted adapter selection for isolated service runs, separate private data from the checkout, clean up after success or failure and keep observations outside verification receipts.
+
+#### Scenario: Managed service
+- **WHEN** a managed backend is exercised
+- **THEN** the kernel waits for loopback readiness, observes the seeded state, reopens twice after forced exits and checks a fresh directory
+
+#### Scenario: Native project lifecycle
+- **WHEN** project tests already own their temporary stores and service restart
+- **THEN** the adapter can reuse those tests and missing observations fail the run
+
+#### Scenario: Incompatible modes
+- **WHEN** an isolation adapter is combined with browser capture or exploration
+- **THEN** the kernel rejects the arguments before module loading
+
+### Requirement: Qualified cross-product evidence
+The capture kernel SHALL distinguish reference claims, hypotheses and controls, preserve missing evidence and compare ordered observations within one isolated test. Candidate source text SHALL NOT grant verification.
+
+#### Scenario: A changed frozen claim
+- **WHEN** a bound source snapshot or its documented claim list changes
+- **THEN** discovery fails before target execution
+
+#### Scenario: Same words in different products
+- **WHEN** a contextual exclusion identifies a conflicting use
+- **THEN** discovery reports the conflict and suppresses that term for the affected file
+
+#### Scenario: Different decisions in the same request
+- **WHEN** one of several valid identifier pairs is selected
+- **THEN** matching accepts that pair and requires consistent identities through subsequent events
+
+#### Scenario: Evidence missing or contrary
+- **WHEN** only static candidates exist or an experiment measures the specified opposite
+- **THEN** the result distinguishes unmeasured evidence from a counterexample and requires review
+
+### Requirement: Generated observation validation
+The capture kernel SHALL generate observations only for explicit trusted project profiles, retain the original passing checks, require detected negative controls and scope raw fields to their observed source and test.
+
+#### Scenario: Generated measurement
+- **WHEN** a supported reviewed suite runs in automatic observation mode
+- **THEN** its disposable copy captures actual scalar outputs without replacing expected values
+
+#### Scenario: A disconnected observer
+- **WHEN** a negative control survives or fails outside its selected case
+- **THEN** the run rejects the evidence
+
+#### Scenario: Source drift
+- **WHEN** a raw observation references a changed source or missing case
+- **THEN** the run rejects the stale binding
+
+#### Scenario: Unknown project
+- **WHEN** automatic observation is requested without an approved project profile
+- **THEN** the kernel stops before running any target tests
+
+### Requirement: Scoped authority and numeric comparison
+The capture kernel SHALL keep candidate origins, measured numeric relationships, full UI evidence and rule completion distinct. It SHALL withhold automatic binding on ambiguous origins or selectors, missing independent interventions, unmatched units and ineffective fault controls.
+
+#### Scenario: An upstream value drives a display
+- **WHEN** a reviewed suite produces an unambiguous source location and a unique numeric relation under independent perturbations and reversed initial order
+- **THEN** the report identifies its scoped producer, input, model and projection with digest evidence after both negative controls detect the predicted discrepancy
+
+#### Scenario: A mirror or decoy also fits
+- **WHEN** a second selector matches, an origin remains uncertain or a fault goes undetected
+- **THEN** the report withholds the binding or rejects the invalid evidence
+
+#### Scenario: Fresh UI values after restart
+- **WHEN** a reviewed adapter provides a separate restored UI sequence
+- **THEN** only cells consistent with that case's own identities, live inputs, independent interventions and changed values across restart can count as visible numeric evidence
+- **AND** the original ordered event result and verification receipt remain unchanged
+
+### Requirement: Scoped test-derived replay
+The capture kernel SHALL keep input sensitivity, visible choices and cold recovery separate from business rule completion. It SHALL limit execution to a trusted project profile, reject ambiguous or stale replay paths, and require an original failing assertion, a changed actual and successful restoration for a sensitive input.
+
+#### Scenario: Distinct sibling inputs in a reviewed case
+- **WHEN** a supported case has two literals for the same input and a unique approved path
+- **THEN** the experiment may observe the matching control in isolation and record the result separately from the input contrast
+
+#### Scenario: Missing control after restart
+- **WHEN** the restored panel lacks the control
+- **THEN** the report records the cold observation before any optional reconnect and never counts a subsequent selection as cold recovery
+
+### Requirement: Operation-scoped recovery evidence
+The capture kernel SHALL keep simulated outcomes scoped to one isolated execution. It SHALL require trusted project permissions for synthetic writes and correlate dispatch, receipts, restored storage and UI independently. An incomplete or contradictory chain SHALL NOT be treated as a complete observation.
+
+#### Scenario: A receipt arrives twice
+- **WHEN** a local fixture repeats a receipt and the service and browser restart
+- **THEN** each receipt must have a unique identity and unchanged quantity without redispatch
+
+#### Scenario: An account needs reauthorization
+- **WHEN** the control is unavailable after restart
+- **THEN** record the cold state before restoring the existing test connection and verify that the original identity was recovered
+
+#### Scenario: Two references disagree
+- **WHEN** two references place different constraints on the same local outcome
+- **THEN** evaluate each scoped observation independently and preserve the original evidence status

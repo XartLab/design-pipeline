@@ -1,0 +1,45 @@
+## 1. Exploration
+- [x] 1.1 Reuse interaction capture and its validated v1 journey format.
+- [x] 1.2 Preserve multiple histories, isolate browser contexts and report limits.
+- [x] 1.3 Document how to replay hypotheses and separate product decisions.
+
+## 2. Verification
+- [x] 2.1 Exercise tests/interaction-capture.test.cjs with real Chromium and a reversed expectation.
+- [ ] 2.2 Check strict specs, change record, packaged installation and npm test.
+
+## 3. Write discovery
+- [x] 3.1 Trace Web Storage calls and field differences in the existing offline explorer.
+- [x] 3.2 Reopen isolated profiles in new processes and compare a key removal control.
+- [x] 3.3 Test storage drift, control drift, nested archives and equal-screen writes in interaction-capture.test.cjs.
+
+## 4. Backend recovery
+- [x] 4.1 Add mutually exclusive trusted isolation mode and package the helper.
+- [x] 4.2 Exercise process restart, rollback, reset and original simulator suites.
+- [x] 4.3 Cover failure paths and document cross-product gaps separately.
+
+## 5. Semantic comparison
+- [x] 5.1 Route homepage-only research to frozen claims and bounded target discovery.
+- [x] 5.2 Bind isolated observations to an executed case and preserve identity through choices.
+- [x] 5.3 Exercise Talos against a disposable KatanaView copy and test counterexamples and a second domain.
+
+## 6. First-use observation
+- [x] 6.1 Generate input observers in disposable reviewed test copies and reject unsupported profiles.
+- [x] 6.2 Compare baseline and observed checks, require a failing mutation and enforce source-bound evidence.
+- [x] 6.3 Reuse the native ledger fixture and reopen its SQLite store across forced exits with an empty-store control.
+
+## 7. Authority and semantic binding
+- [x] 7.1 Index candidate producers, stores, projections and conflicts in the existing mapping pass.
+- [x] 7.2 Correlate an observed origin with its digest, infer scoped numeric relations and exercise lost-input and delayed-projection controls.
+- [x] 7.3 Verify another domain and reject ambiguity, unit mismatch, changed identity and incomplete controls.
+- [x] 7.4 Reuse the target app, synthetic services and existing startup helpers for full UI and restart checks. Report residual limitations separately.
+
+## 8. Test-derived input and UI evidence
+- [x] 8.1 Extract sibling inputs and check rejection, changed actuals, restoration and source identity.
+- [x] 8.2 Resolve approved navigation prefixes and reversible controls with ambiguity and drift tests in a second domain.
+- [x] 8.3 Exercise the synthetic journey fixture across browser and service restarts and distinguish a cold read from reconnection.
+
+## 9. Follow an isolated operation across recovery
+- [x] 9.1 Unwrap reviewed steps, resolve literal branches, reject shadowing and derive paired labels and call-site values.
+- [x] 9.2 Reauthorize only the same demo connection after a cold read and guard each opt-in synthetic dispatch.
+- [x] 9.3 Reconcile independent receipts, browser exports and cold storage, checking wrong identities, nonempty controls, changed quantities, duplicates and redispatch.
+- [x] 9.4 Keep local sample evidence and counterexamples separate from raw source claims and visual approval.

@@ -1,0 +1,33 @@
+{
+  "entry": "https://www.talos.com/",
+  "source": "https://www.talos.com/pages/buyside",
+  "feature": "Post-Only 只挂单的被动成交约束",
+  "rules": [
+    "启用 Post-Only 的订单不得主动穿越买卖价差、吃掉簿上已有的对手流动性。",
+    "Post-Only 订单若发生任何成交，须由该订单提供流动性（maker），不得产生 taker 成交。"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.talos.com/",
+      "section": "Solutions / Trading Platform",
+      "claim": "入口介绍算法执行及智能路由，由此选取交易策略研究。"
+    },
+    {
+      "url": "https://www.talos.com/our-solutions/trading",
+      "section": "What execution algorithms does Talos offer?",
+      "claim": "交易平台提供多种路由策略和算法，沿该主题在官网内检索具体策略。"
+    },
+    {
+      "url": "https://www.talos.com/pages/buyside",
+      "section": "Which algorithms are supported by Talos? / Smart Order Router Strategies & Algorithmic Execution Strategies",
+      "quote": "Post-Only: Ensures passive fills without crossing the spread.",
+      "claim": "两处都明示只允许被动成交，且不得穿越价差。两条规则分别描述这一约束的委托行为与成交结果。"
+    },
+    {
+      "url": "https://www.talos.com/insights/evaluating-the-talos-twap-algorithm",
+      "section": "The cost savings benefit of passive order placement",
+      "claim": "仅用于佐证术语。Maker 提供流动性，taker 取用现有流动性。该文的 TWAP 行为不纳入 Post-Only 规则。"
+    }
+  ],
+  "scope": "仅针对启用 Post-Only 的委托。官方未规定会立即成交的委托应被拒绝、撤销还是重定价，也未承诺必然成交、界面布局、费率或特定场所支持。功能说明、可见开关、提交意向或没有成交记录，单独均不足以证明被动成交约束得到执行。"
+}

@@ -1,0 +1,46 @@
+## Why
+
+A journey author can miss a rule when two operation histories leave the same screen and a later action reveals the difference. A first pass should need only the entry fixture.
+
+## What Changes
+
+- Extend the existing interaction capture kernel with offline exploration of disposable component fixtures.
+- Generate reviewable v1 journeys and report incomplete paths, preserving the existing evaluator and receipt lineage.
+
+## Capabilities
+
+### Modified Capabilities
+
+- design-pipeline: discover candidate interaction evidence before verification.
+
+## Impact
+
+The packaged capture kernel, its resource list, interaction reference and capture tests change. No new gate, runtime dependency or receipt.
+
+## Write discovery and restart follow-up
+
+A saved key can survive while the mounted control returns to a default. Trace Web Storage in the existing offline exploration pass, locate changed fields and compare a fresh process with and without the observed writes. Keep the output diagnostic and route DOM claims through the same v1 journey gate.
+
+## Isolated service recovery
+
+Reuse reviewed project test assemblies from the same kernel. Keep browser exploration offline. Distinguish partial service coverage, process recovery and missing reference capabilities.
+
+## Cross-product comparison
+
+Give an agent starting at a public homepage a repeatable route from qualified product claims to code candidates, isolated target observations and unresolved gaps. Reuse the capture command and project adapters. Keep undocumented assumptions and positive controls out of product coverage.
+
+## First-use observation adapters
+
+A product comparison should not require a hand-coded recorder for every function. Generate capture sites from reviewed synthetic project tests, validate the instrumented run against those tests and retain explicit limits on what the observations prove.
+
+## Evidence for semantic binding
+
+A name match can select a stale mirror, an unrelated writer or the wrong unit. Extend the same map and observation path to narrow candidate sources, test numeric interpretations against independent interventions and distinguish model, visible and restart evidence. Keep reference research and execution approval separate.
+
+## Extract test inputs and UI paths
+
+An approved project can offer a test family, a synthetic environment and navigation helpers once. Use the existing observation pass to find individual cases, literal contrasts and matching UI navigation. Keep the raw rule result separate from these experiments. TypeScript is a development dependency for the extraction tests and local example.
+
+## Follow an operation through recovery
+
+A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.
