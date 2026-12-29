@@ -100,6 +100,10 @@ test("the page limit, a challenge page and bad options are reported", async () =
   assert.equal((await run(["--root", root, "--url", `${origin}/challenge`, "--output", "blocked"])).output.error.code, "REFERENCE_BLOCKED");
   assert.equal((await run(["--root", root, "--url", `${origin}/gone`, "--output", "blocked"])).output.error.code, "REFERENCE_HTTP_STATUS");
   assert.equal((await run(["--root", root, "--url", `${origin}/products/app`, "--output", "blocked"])).output.error.code, "REFERENCE_EMPTY");
+  const scoped = await run(["--root", root, "--url", `${origin}/`, "--output", "scoped", "--scope", "products/cost-review"]);
+  assert.equal(scoped.output.counts.products, 1);
+  // A prefix that matches nothing must not fall back to the entry page.
+  assert.equal((await run(["--root", root, "--url", `${origin}/`, "--output", "blocked", "--scope", "C:/Program Files/Git/products"])).output.error.code, "REFERENCE_EMPTY");
   assert.equal((await run(["--root", root, "--output", "blocked"])).output.error.code, "OPTION_CONFLICT");
   assert.equal((await run(["--root", root, "--url", origin, "--id", "x", "--output", "blocked"])).output.error.code, "OPTION_CONFLICT");
   assert.ok(!fs.existsSync(path.join(root, "blocked")));

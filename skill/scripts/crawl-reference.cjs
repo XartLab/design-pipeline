@@ -106,6 +106,7 @@ function inspect(file, url, origin) {
     const allowed = robotsRules(robots);
     if (!allowed(entry)) fail(SCOPE, `${entry} is disallowed by the site's robots.txt`, { code: "REFERENCE_BLOCKED" });
     const selection = selectPages({ entry, navigation: home.page.navigation, sitemap: await readSitemap(origin, robots), scope: options["--scope"] || null, limit: Number(options["--limit"] || 40) });
+    if (options["--scope"] && !selection.pages.length) fail(SCOPE, `no page of ${origin} is under --scope ${options["--scope"]}. Fix: pass a path prefix without a leading slash, for example products/data (Git Bash rewrites a leading slash into a local path)`, { code: "REFERENCE_EMPTY" });
     const unread = [...selection.unread];
     const read = [];
     // A one-page site, or an entry whose navigation leads nowhere, is its own product page.

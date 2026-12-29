@@ -14,4 +14,4 @@
 ## 3. Verification
 
 - [x] 3.1 Three public sites read with no site-specific code (docs/research/reference-feature-tree.md).
-- [ ] 3.2 Strict specs, change record, packaging and `npm test`.
+- [x] 3.2 Strict specs, change record, packaging and `npm test`.
