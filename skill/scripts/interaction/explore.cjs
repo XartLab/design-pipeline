@@ -173,7 +173,7 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
     if (!states.has(key)) states.set(key, states.size);
     return states.get(key);
   }
-  async function sample(context, history, omit = []) {
+  async function sample(context, history, omit = [], persistent = false) {
     const page = await context.newPage();
     await page.setViewport(viewport);
     await page.evaluateOnNewDocument(installTrace, omit);
@@ -224,12 +224,24 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
       snapshot = next;
     }
     check();
+    if (persistent && storageChanges(initial.current, last.current).some(c => c.store === "localStorage")) {
+      // The test browser can defer writes for about five seconds. Keep the
+      // writer alive through one settling window, then check for late writes.
+      // Only the next browser's cold read can establish persistence.
+      await new Promise(resolve => setTimeout(resolve, 6000));
+      check();
+      const settled = await storage();
+      if (settled.dropped || settled.events.some(e => e.operation !== "getItem") ||
+          storageChanges(last.current, settled.current).length)
+        throw Error("storage changed after the recorded action");
+      await page.close();
+    }
     return { before, after: state(snapshot), actions: snapshot.actions, steps, weak, skipped: snapshot.unsupported,
       trace, initial, last, start, end: snapshot, revealed, prior };
   }
   async function boot(profile, history, omit) {
     const instance = await launch(profile);
-    try { return await sample(instance.defaultBrowserContext(), history, omit); }
+    try { return await sample(instance.defaultBrowserContext(), history, omit, true); }
     finally { await instance.close(); }
   }
   let report;
