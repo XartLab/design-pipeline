@@ -292,3 +292,21 @@ observe "$TARGET_CHECKOUT" "$RUN_DIR/before.json" >"$RUN_DIR/after.json"
 本次 KatanaView 的 React 清单包含 106 个候选文件。14 个按路径声明的组件覆盖 15 种能力。真实询价入口复用 WorkspaceCanvas、工作区控制器和扩展槽，输入采用项目票据控件，ListTable 展示报价与审计，DataTable 展示历史。现有组件工作台可以单独挂载同一个面板。浏览器验收逐列比较可见的做市商、买卖价、数量和版本，逐笔核对交易方向、价格、数量、编号和待结算提示。组件解析建议的检查项没有全部执行，不能算全组件无障碍认证。
 
 借鉴 [Antithesis 已有工作负载](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/workload/existing.md)、[状态检查](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/properties/checks.md)和[修复复验](https://github.com/antithesishq/antithesis-plugin/blob/b151cf06f36c3cea3de29b0c778f754d9e51f788/plugins/antithesis/skills/antithesis/references/issues/verify.md)，用项目已有 fast-check 在同一个写队列交错两次确认、跨请求操作、读取和撤销或重报或锁定或过期。种子 20261229，96 批、480 次批内操作，每批重开库后重试。五个中断位置通过服务接口验证，浏览器另做整笔重启恢复。删除必需事件只验证轨迹匹配器，两笔回执各自的错误值才检验业务断言。本次未使用托管仿真，未覆盖网络分区或多写者。
+
+## 2026-12-29 · 将同一个观察入口用于组合历史盈亏
+
+先查阅 [Talos 组合与风险管理](https://www.talos.com/our-solutions/portfolio-and-risk-management) 和 [Firinne Capital 的多策略基金案例](https://www.talos.com/insights/firinne-capital-scales-fund-operations-and-risk-oversight-with-the-talos-pms)，再固定[资料与边界](../../examples/interaction-isolation/talos-pms.freeze.json)及[事件规则](../../examples/interaction-isolation/talos-pms.json)。公开描述支持在交互时间序列中读取历史盈亏、切换区间、按组合与策略汇总及逐笔复核。资料没有给出控件排列、日界、具体成本法或历史汇率算法。
+
+复用上节的隔离适配器和入口，把 `--map` 的值换成 `examples/interaction-isolation/talos-pms.json`。在目标新工作目录中另存首次失败，后续保持同一目录和同一对规则文件。新业务需要重新审查项目内的原生验收入口及依赖，不能沿用询价测试的许可摘要。
+
+在 KATANAview `ac216030` 上，首次扫描覆盖 5,310 份源文件，未跳过或截断。100 份端到端规格里，三个候选输入只形成一条可达路径。估值术语 `mark` 命中了下单面板的止盈触发价。该字段不属于已审查的订单有效期控件。隔离适配器在准备测试环境之前停下，返回 `EXPLORATION_BLOCKED` 和 `implement`。本次基线没有执行交易，七条公开规则和一条本地对账检查全部未测。这个结果只能说明既有演练路径不能回答问题。
+
+组件清单提供 105 个候选，首次没有已声明能力。可先核查 `EquityCurve` 是否能定位历史点、`Select` 是否能切换范围和策略，再检查 `DataTable` 或 `ListTable` 对应的逐笔记录。要在实际工作区操作这些组件并核对真实读数。文件名、候选排序和声明均不计为行为证据。
+
+| 核查范围 | 独立复核所需输入 |
+| --- | --- |
+| 历史点、报告区间、组合及策略、逐笔净额 | 从原始平仓记录按稳定身份和实际截止时间复算，排除后续成交。同一轨迹内核对时点、金额及单位。 |
+| 本地对账约束 | 归属互斥且无未分摊项，逐笔、所有策略及组合合计一致。此项单独记录。 |
+| 法币与 BTC 换算、跨品类持仓、定价输入 | 分别取得同一时点的可追溯汇率、现货与衍生品持仓及价格源。仅切换币种标签或合计平仓记录不足以证明这三项。 |
+
+即使前四项都得到历史记录支持，只要另三项仍缺证据，完整验收仍须保留未解决任务及非零退出状态。视觉质量和产品准入另行评估。

@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { walkSources } = require("./semantic.cjs");
+const { walkSources, confirmedTest } = require("./semantic.cjs");
 const digest = value => createHash("sha256").update(value).digest("hex");
 const normalize = text => text.toLowerCase().replace(/[_-]/g, "");
 const text = value => typeof value === "string" && value.trim() && value.length <= 2000;
@@ -62,7 +62,7 @@ function nativeJourney({ root, work, env, index, eligible, pin }) {
   if (stats.truncated || stats.skipped) return blocked("incomplete native test scan");
   if (candidates.length !== 1) return blocked(candidates.length ? "ambiguous native tests" : "no matching native test");
   const {file, source} = candidates[0];
-  if (!rules.some(row => row.tests.some(hit => hit.file === file && !hit.missing.length && hit.sha256 === source)))
+  if (!confirmedTest(index, root, eligible, file, source))
     return blocked("unconfirmed native test source");
   const trusted = (pin || "").split(",").map(s => s.trim());
   if (!trusted.every(s => /^[a-f0-9]{64}$/.test(s)) || !trusted.includes(source))

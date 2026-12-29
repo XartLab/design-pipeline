@@ -1,1 +1,4 @@
 - Use a blocked mapped observation to guide target implementation and recheck documented business behavior against approved native UI, negative and restart evidence.
+- Reuse the same observation profile for portfolio history. Unrelated order controls stop before testing, and a missing runner report preserves the underlying execution error.
+- Find uniquely reviewed native tests even when other files fill all five suggestions. The live scan and reviewer must agree on the test source.
+- Read mapped capture usage and freeze instructions with `--help`. Scan-only results flag unverified leads. Windows runs npm through Node. If a suite is incomplete, the command exits nonzero and preserves valid evidence from independent suites.

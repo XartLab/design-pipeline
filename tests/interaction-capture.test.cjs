@@ -779,6 +779,30 @@ test("mapping distinguishes name collisions, frozen claims and measured countere
   assert.throws(() => discover(root, file), /frozen/);
 });
 
+test("portfolio history remains distinct from repricing and requires the same cutoff for detail", t => {
+  const { compare, discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"dp-history-"));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const index = discover(root,path.resolve(__dirname,"../examples/interaction-isolation/talos-pms.json"));
+  const snapshot = {book:"A",window:"09-12",at:11,unit:"EUR",correct:true};
+  const strategy = {...snapshot,strategy:"one"};
+  const first = {...strategy,kind:"trade",trade:12,net:9};
+  const second = {...strategy,kind:"trade",trade:13,net:-3};
+  function status(overrides) {
+    const events = [{...snapshot,kind:"portfolio",net:6}, {...strategy,kind:"strategy",net:6},
+      first, {...second,...overrides}];
+    const rows = compare(index,[{file:"example.test.ts",checks:["detail"],passed:1,
+      traces:[{check:"detail",events}]}]).rows;
+    return Object.fromEntries(rows.map(row => [row.rule.id,row.status]));
+  }
+  const seen = status({});
+  assert.equal(seen["trade-detail"],"observed");
+  for (const id of ["normalization","mixed-positions","pricing-input"]) assert.equal(seen[id],"unobserved");
+  for (const drift of [{book:"B"},{window:"08-12"},{at:12},{unit:"BTC"},{strategy:"two"},{trade:12}])
+    assert.equal(status(drift)["trade-detail"],"partial");
+  assert.equal(status({correct:false})["trade-detail"],"counterexample");
+});
+
 test("either quote can be chosen but provider, request, quote and fill cannot drift", () => {
   const { match } = require("../skill/scripts/interaction/semantic.cjs");
   const rule = require("../examples/interaction-isolation/talos.json").rules.find(x => x.id === "audit");
@@ -862,6 +886,100 @@ test("automatic observation requires an explicit trusted profile", async t => {
   await assert.rejects(isolate(root, file, { index: {} }), /observe: no supported replay/);
 });
 
+test("interaction help describes the frozen pair and scan-only results explicitly disclaim verification", t => {
+  const { spawnSync } = require("node:child_process");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"dp-leads-"));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const cli = (...args) => spawnSync(process.execPath,
+    [path.resolve(__dirname,"../skill/scripts/capture-interaction.cjs"),...args],{encoding:"utf8"});
+  for (const option of ["--help","-h"]) {
+    const answer = cli(option);
+    assert.equal(answer.status,0);
+    assert.equal(answer.stderr,"");
+    for (const word of ["Usage:","--observe auto","--complete","RULES.freeze.json","SHA-256","claim strings"])
+      assert.ok(answer.stdout.includes(word));
+  }
+  assert.equal(cli("--help","--isolate",root).status,1);
+  const file = path.resolve(__dirname,"../examples/interaction-isolation/white-label.json");
+  for (let n=0;n<6;n++) fs.writeFileSync(path.join(root,n+".ts"),
+    'throw Error("customer hedge rule symbol must never execute")');
+  const result = cli("--map",file,"--isolate",root);
+  assert.equal(result.status,0);
+  assert.equal(result.stderr,"");
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.mode,"scan-only");
+  assert.equal(report.verified,false);
+  assert.match(report.notice,/只是线索，没有验证/);
+  const first = report.mapping.rows.find(r=>r.rule.id==="R1");
+  assert.equal(first.code.length,5);
+  assert.equal(first.status,"unmeasured");
+  assert.equal(first.verified,false);
+  assert.equal(first.notice,report.notice);
+  assert.equal(first.witness,null);
+  assert.equal(report.mapping.traces,0);
+});
+
+test("Vitest reports distinguish incomplete observations from failures", () => {
+  const {checkedSuite} = require("../examples/interaction-isolation/katanaview.cjs");
+  const file = "packages/ledger/src/journal-stats.test.ts";
+  const name = path.resolve(file);
+  const suite = assertionResults => checkedSuite({testResults:[{name,assertionResults}]},process.cwd(),file,false);
+  assert.throws(()=>checkedSuite({testResults:[]},process.cwd(),file,false),/missing from test report/);
+  assert.throws(()=>suite([]),/no reported checks/);
+  assert.throws(()=>suite([{status:"pending"}]),/skipped or pending/);
+  assert.throws(()=>suite([{status:"failed"}]),/failing checks/);
+  assert.deepEqual(suite([{title:"result",status:"passed"}]),{file,passed:1,checks:["result"]});
+});
+
+test("an incomplete mapped suite preserves separate validated witnesses without producing a green result", t => {
+  const {spawnSync} = require("node:child_process");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"dp-partial-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const adapter = path.join(root,"adapter.cjs");
+  const map = path.resolve(__dirname,"../examples/interaction-isolation/analytics.json");
+  const rules = JSON.parse(fs.readFileSync(map)).rules;
+  const missing = rules.find(r=>r.id==="daily").from.file;
+  const suites = new Map();
+  for (const {from,events} of rules) {
+    const {file,source,check} = from;
+    if (file===missing) continue;
+    if (!suites.has(file)) suites.set(file,{file,passed:0,checks:[],traces:[],generator:{source,negative:{rejected:true}}});
+    const row=suites.get(file);
+    row.passed++;
+    row.checks.push(check);
+    row.traces.push({check,events:events.map((e,i)=>({...e,value:typeof e.value==="string" && e.value.startsWith("$") ? i+1 : e.value}))});
+  }
+  const incomplete = {status:"incomplete",incompleteSuites:[{file:missing,reason:"missing from test report"}],
+    isolation:[...suites.values()]};
+  const run = data => {
+    fs.writeFileSync(adapter,"exports.observe = () => ("+JSON.stringify(data)+")");
+    return spawnSync(process.execPath,[path.resolve(__dirname,"../skill/scripts/capture-interaction.cjs"),
+      "--isolate",root,"--map",map,"--adapter",adapter,"--observe","auto","--complete","start"],{encoding:"utf8"});
+  };
+  const child = run(incomplete);
+  assert.equal(child.status,1);
+  assert.equal(child.stderr,"");
+  const report=JSON.parse(child.stdout);
+  assert.equal(report.ok,false);
+  assert.equal(report.error.code,"EXPLORATION_BLOCKED");
+  const {status,incompleteSuites,isolation,mapping,completion}=report.error.details;
+  assert.equal(status,"incomplete");
+  assert.equal(completion,undefined);
+  assert.deepEqual(incompleteSuites,[{...incomplete.incompleteSuites[0],rules:["daily","symbol"]}]);
+  assert.equal(isolation.length,2);
+  assert.equal(mapping.traces,4);
+  for (const row of mapping.rows.filter(r=>r.rule.from.file===missing)) {
+    assert.equal(row.status,"unmeasured");
+    assert.equal(row.witness,null);
+    assert.equal(row.incompleteSuite.file,missing);
+  }
+  assert.equal(mapping.rows.find(r=>r.rule.id==="parent").status,"observed");
+  const duplicate = {...incomplete,incompleteSuites:[{file:isolation[0].file,reason:"missing"}]};
+  assert.match(run(duplicate).stderr,/invalid incomplete suite/);
+  incomplete.isolation[0].generator.negative.rejected=false;
+  assert.match(run(incomplete).stderr,/missing validated observations/);
+});
+
 test("blocked observation retains candidates and unmeasured claims without running another profile", t => {
   const { spawnSync } = require("node:child_process");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "no-replay-"));
@@ -903,6 +1021,60 @@ test("blocked observation retains candidates and unmeasured claims without runni
     assert.deepEqual(row.next, rule.events[0]);
     assert.equal(row.binding.uiStatus, "unbound");
   }
+});
+
+test("simulation declines an unrelated enum before staging and keeps runner failures separate", async t => {
+  const { spawnSync } = require("node:child_process");
+  const { supportsOrderFlow } = await import("../examples/interaction-isolation/ui/order-flow.mjs");
+  const ticket = (field, value, label = "下单面板") => supportsOrderFlow({route:{label}, port:{field,value}});
+  for (const tif of ["post_only","IOC","FOK"]) assert.equal(ticket("tif",tif), true);
+  assert.equal(ticket("tif","GTC"),false);
+  assert.equal(ticket("tif","IOC","Overview"),false);
+  assert.equal(ticket("trigger","IOC"),false);
+
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "dp-unrelated-")));
+  t.after(() => fs.rmSync(root, { recursive:true, force:true }));
+  function write(name, source) {
+    fs.mkdirSync(path.dirname(path.join(root,name)), {recursive:true});
+    fs.writeFileSync(path.join(root,name),source);
+  }
+  write("rules.json", JSON.stringify({entry:"https://example.org", rules:[{
+    id:"pricing", claim:"choose valuation input", scope:"one portfolio", basis:"documented",
+    source:"https://example.org/help", section:"Pricing", terms:[["mark"]], events:[{kind:"priced"}]
+  }]}));
+  write("src/panels/choice-model.test.ts", 'describe("下单面板",()=>{it("choice",()=>{' +
+    'expect(draft({trigger:"mark"})).toEqual({value:1});' +
+    'expect(draft({trigger:"last"})).toEqual({value:2})})})');
+  write("e2e/journeys/app.ts", "throw Error('must not run')");
+  write("e2e/journeys/okx.ts", "throw Error('must not run')");
+  write("e2e/journeys/choice.spec.ts", `import {test, openApp} from "./okx"
+    import {addPanel} from "./app"
+    test("choice", async ({page,rig}) => {
+      await openApp(page)
+      await addPanel(page, "下单面板")
+    })`);
+  const cli = mode => spawnSync(process.execPath, [
+    path.resolve(__dirname,"../skill/scripts/capture-interaction.cjs"), "--isolate",root,
+    "--map",path.join(root,"rules.json"), "--adapter",path.resolve(__dirname,"../examples/interaction-isolation/katanaview.cjs"),
+    "--observe","auto","--complete","start"
+  ], { encoding:"utf8", env:{...process.env,DP_TRUSTED_TEST_SHA256:"",DP_KV_UI:mode} });
+  const blocked = cli("simulate");
+  assert.equal(blocked.status,1);
+  assert.equal(blocked.stderr,"");
+  const {error} = JSON.parse(blocked.stdout);
+  assert.equal(error.code,"EXPLORATION_BLOCKED");
+  assert.equal(error.details.reason,"unsupported simulated ticket");
+  assert.equal(error.details.counts.paths,1);
+  assert.equal(error.details.completion.phase,"implement");
+  assert.equal(error.details.mapping.rows[0].status,"unmeasured");
+  assert.deepEqual(error.details.isolation,[]);
+  // Auto is read-only and may stage the same enum. A runner with no report must fail loudly.
+  for (const file of ["lingui.config.ts","scripts/message-classes-plugin.ts","scripts/test-html-element.ts"]) write(file,"");
+  write("node_modules/vitest/vitest.mjs", 'throw Error("runner failed before report")');
+  const failed = cli("auto");
+  assert.equal(failed.status,1);
+  assert.equal(failed.stdout,"");
+  assert.match(failed.stderr,/runner failed before report/);
 });
 
 test("authority discovery links only stable store keys, keeps competing origins and filters non-production evidence", t => {
@@ -1702,8 +1874,8 @@ function deliveryFixture(t) {
     fs.writeFileSync(path.join(root,testFile),source);
     return createHash("sha256").update(source).digest("hex");
   }
-  function run(pin, index = discover(root,map)) {
-    return nativeJourney({root, work:root, index, pin, eligible:name => name === testFile,
+  function run(pin, index = discover(root,map), eligible = name => name === testFile) {
+    return nativeJourney({root, work:root, index, pin, eligible,
       env:{PATH:process.env.PATH,KV_CHROMIUM:"local-browser",DP_PRIVATE_TEST:"never forward"}});
   }
   return {root,map,testFile,code,write,run};
@@ -1742,6 +1914,55 @@ test("native journey requires one reviewed match in simulation and preserves sem
   fs.mkdirSync(path.join(root,"training/other"));
   fs.writeFileSync(path.join(root,"training/other/acceptance.test.mjs"),code + "\n// competing test");
   assert.equal(cli(pin).error.details.reason,"ambiguous native tests");
+});
+
+test("native journey confirms an eligible full match outside the ranked five without trusting a saved index", t => {
+  const { discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const {root,map,testFile,write,run,code} = deliveryFixture(t);
+  const eligible = name => /^training\/\w+\/acceptance\.test\.mjs$/.test(name);
+  for (let i=0; i<7; i++) fs.writeFileSync(path.join(root,i + ".test.js"),
+    'delivery(); parcel(); throw Error("outside reviewed layout")');
+  const early = discover(root,map);
+  const pin = write();
+  const index = discover(root,map);
+  const [row] = index.rows;
+  assert.equal(row.tests.length,5);
+  assert.ok(row.tests.every(hit => !hit.missing.length && hit.file !== testFile));
+  assert.ok(!JSON.stringify(index).includes(testFile));
+  const [suite] = run(pin,index,eligible);
+  assert.equal(suite.file,testFile);
+  assert.equal(suite.generator.source,pin);
+  assert.equal(suite.generator.negative.rejected,true);
+  assert.equal(run(pin,index,() => false).reason,"no matching native test");
+  assert.match(run("0".repeat(64),index,eligible).reason,/reviewed SHA-256/);
+  for (const untrusted of [early,structuredClone(index)]) {
+    untrusted.rows[0].tests.push({file:testFile,missing:[],sha256:pin});
+    assert.equal(run(pin,untrusted,eligible).reason,"unconfirmed native test source");
+  }
+  const other = deliveryFixture(t);
+  assert.equal(other.write(),pin);
+  assert.equal(other.run(pin,index,eligible).reason,"unconfirmed native test source");
+  const replacement = write(code + '\nthrow Error("source changed")');
+  assert.equal(run(replacement,index,eligible).reason,"unconfirmed native test source");
+  write();
+  const competing = path.join(root,"training/other/acceptance.test.mjs");
+  fs.mkdirSync(path.dirname(competing));
+  fs.writeFileSync(competing,code);
+  const ambiguous = discover(root,map);
+  assert.equal(run(pin,index,eligible).reason,"ambiguous native tests");
+  assert.equal(run(pin,ambiguous,eligible).reason,"ambiguous native tests");
+  fs.unlinkSync(competing);
+  assert.equal(run(pin,ambiguous,eligible).reason,"unconfirmed native test source");
+  const oversized = path.join(root,"oversized.test.js");
+  fs.writeFileSync(oversized,Buffer.alloc(1000001));
+  const incomplete = discover(root,map);
+  assert.equal(run(pin,index,eligible).reason,"incomplete native test scan");
+  fs.unlinkSync(oversized);
+  assert.equal(run(pin,incomplete,eligible).reason,"unconfirmed native test source");
+  const doc = JSON.parse(fs.readFileSync(map));
+  doc.conflicts = [{term:"parcel",context:"delivery",reason:"unrelated use"}];
+  fs.writeFileSync(map,JSON.stringify(doc));
+  assert.equal(run(pin,discover(root,map),eligible).reason,"unconfirmed native test source");
 });
 
 test("native journey rejects failed controls, extraneous output and forged panel bypasses", t => {

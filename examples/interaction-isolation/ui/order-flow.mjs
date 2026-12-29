@@ -38,14 +38,18 @@ export function matrix() {
   ];
 }
 
+export function supportsOrderFlow({route, port}) {
+  return route.label==="下单面板" && port.field==="tif" &&
+    ["post_only","IOC","FOK"].includes(port.value);
+}
+
 export function createOrderFlow(selection, form) {
-  const {port,route} = selection;
+  const {port} = selection;
   const sample = form.samples.find(x => x.values[1] === "2" && x.values[2] === "0.02");
   requireState(sample && form.samples.every(x => Number(x.values[1])/100 === Number(x.values[2])) &&
     form.labels.length===2 && form.labels[0].variable==="price" && form.labels[0].label==="价格" &&
     form.labels[1].variable==="quantity" && form.labels[1].label==="数量", "unreviewed form or contract unit");
-  requireState(route.label==="下单面板" && port.field==="tif" &&
-    ["post_only","IOC","FOK"].includes(port.value), "unsupported simulated ticket");
+  requireState(supportsOrderFlow(selection), "unsupported simulated ticket");
   const [,size,qty] = sample.values;
   let fake, market, armed, owner, synced=false, clientOrderIdOf, paper, openControl=false;
   const requests = [], replies = new Map(), live = {orders:new Map(),trades:new Map()};

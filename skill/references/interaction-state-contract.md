@@ -129,6 +129,46 @@ When given only a reference homepage, the agent owns research and interpretation
 
 The repository example uses examples/interaction-isolation/talos.json and katanaview-orders.cjs. Only the kernel and these instructions ship in the skill. A new product needs its own frozen evidence and reviewed target projection, not a fork of the matcher.
 
+#### A minimal frozen map
+
+Run `node skill/scripts/capture-interaction.cjs --help` for the modes. For a scan without an adapter, `mode: "scan-only"`, `verified: false` and the notice apply to the entire report. Every rule also carries the warning. Five keyword matches can all be false leads. No test or product action has run.
+
+Save this example as `delivery.freeze.json` in UTF-8 without a BOM. The three required fields are the official entry URL, the common source URL, and an array of claim strings. Evidence notes, dates and limits can be added before hashing.
+
+```json
+{
+  "entry": "https://example.org/",
+  "source": "https://example.org/help",
+  "rules": ["Schedule a parcel before dispatch."]
+}
+```
+
+Save the following as `delivery.json` in the same directory. Replace the placeholder using the command below. The two filenames share the same stem. An unfrozen map omits the optional top-level `freeze` key.
+
+```json
+{
+  "entry": "https://example.org/",
+  "freeze": "REPLACE_WITH_SHA256",
+  "rules": [{
+    "id": "schedule",
+    "basis": "documented",
+    "source": "https://example.org/help",
+    "section": "Shipping",
+    "claim": "Schedule a parcel before dispatch.",
+    "scope": "One parcel",
+    "terms": [["parcel", "shipment"], ["schedule"]],
+    "events": [{"kind": "scheduled", "id": "$item"}, {"kind": "dispatched", "id": "$item"}]
+  }]
+}
+```
+
+```sh
+node -e "const fs=require('node:fs'),crypto=require('node:crypto'),p='delivery.json',m=JSON.parse(fs.readFileSync(p));m.freeze=crypto.createHash('sha256').update(fs.readFileSync('delivery.freeze.json')).digest('hex');fs.writeFileSync(p,JSON.stringify(m,null,2))"
+node skill/scripts/capture-interaction.cjs --isolate PROJECT --map delivery.json
+```
+
+The digest covers every byte of the freeze file, including CRLF or LF and the final newline. Keep those bytes stable when moving between systems. The entry strings must match exactly. The freeze array contains only the `claim` strings of `documented` rules in map order. Exclude `hypothesis` and `control`. Every documented source must equal the frozen source. Use separate frozen pairs for different primary sources. Review changed claims before recomputing a digest.
+
 ### Generating first-use observation adapters
 
 When a target already has reviewed synthetic Vitest suites, add `--observe auto` to the mapped isolation command. For a new target start with unbound rules and inspect the emitted traces before adding any field bindings. No code, paths or imports from the reference become executable. The command requires a trusted project module exposing observe. It may reuse a project's existing runner. Keep the inventory, data assembly, database binding and permission to execute in that module.
@@ -138,6 +178,8 @@ When a target already has reviewed synthetic Vitest suites, add `--observe auto`
 3. Compare the unmodified suite to the instrumented one. Then replace one observed return per suite with a sentinel. Only the named case may fail, with that marker. A surviving mutation or an unexplained failure invalidates the observations. This checks sensitivity at one site per suite, not correctness of every field.
 4. For reviewed facts copy a trace's from (file, source SHA-256, check) into a rule. Use kind actual with the observed line, field and a scalar constraint or repeated variable. Same-case scope is mandatory. Rebinding is necessary after source or title changes. A lexical match, a synthetic constant or an empty result cannot establish parity. The matcher consumes ordered evidence only. A missing event may mean an unsupported observer.
 5. Reuse the target's own authoritative storage and verify recovery independently. Distinguish a new database process, a service restart and an actual UI reload. Never assume a temporary in-memory fixture is persistent. The adapter must explicitly implement and report the stages it exercises.
+
+If a reviewed suite is missing or incomplete, a trusted adapter can return `{status:"incomplete", incompleteSuites:[{file,reason}], isolation:[...]}`. Only suites with independently validated traces and rejected controls belong in the isolation array. Missing and successful paths must be disjoint. Capture exits 1 with `EXPLORATION_BLOCKED`. Read `error.details.incompleteSuites` for affected rule IDs, `mapping.rows` for rule status and `isolation` for the remaining evidence. A missing pinned suite leaves its rules unmeasured. A partial run cannot start or verify a repair. A process crash, invalid report, stale binding or failed control remains an error.
 
 ### Finding the source and testing a semantic binding
 
@@ -181,6 +223,8 @@ Use this loop when the user authorizes target development. A request to measure 
 4. Work in the same checkout throughout. Repeat the same invocation with `--complete /absolute/path/to/first-blocked.json`. Repair each failed assertion in the target, then retest against the original baseline. Stop on complete evidence, missing authority, a repeated failure with no new evidence, or the run's agreed budget. Keep a nonzero result on any outstanding gap. Preserve the three observations (before, positive replay with cold recovery, independent negative run), changes and human review limits. A successful scope covers only the documented rules that have witnesses. Keep the normal visual approval and delivery gates.
 
 ### Reusing the project's own browser test
+
+Each rule displays at most five test suggestions. Native eligibility uses all complete matches for documented rules from the live scan after vocabulary conflicts are excluded. A reviewed test may rank below those suggestions. It must be unique in the approved layout at discovery and again before execution, in the same checkout with the same source digest. Start a new scan after changing a candidate. A saved report cannot supply this evidence.
 
 For an approved repository, the adapter passes a reviewed layout predicate to `replay.nativeJourney`. In the KatanaView training layout use `DP_KV_UI=simulate`. A uniquely matched `training/<unit>/acceptance.test.mjs` runs with Node after a local reviewer or trusted CI has reviewed the checkout and allowed the entry file's SHA-256 in `DP_TRUSTED_TEST_SHA256` (comma-separated). A pin authorizes a candidate, never chooses between ambiguous candidates. Review imports, lockfile, browser executable and target setup too. The pin covers only the entry. This is a process with a fresh home and a restricted environment running trusted code. Neither the saved baseline nor a project test is cryptographically attested. Do not auto-enroll a hash supplied by a reference or an unknown checkout.
 

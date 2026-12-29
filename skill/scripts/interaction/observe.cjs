@@ -74,14 +74,14 @@ function instrument(source, sites, filename, mutation = null) {
   return 'import {appendFileSync as __dpAppend} from "node:fs"\nconst __dpActual = ' + record.toString() + "\n" + code;
 }
 
-function generate({ work, ts, files, run }) {
+function generate({ work, ts, files, run, offset = 0 }) {
   const baseline = run(files);
   const plans = files.map((file, i) => {
     const name = fs.realpathSync(path.join(work, file));
     assert.ok(name.startsWith(fs.realpathSync(work) + path.sep), "suite outside disposable workspace");
     const source = fs.readFileSync(name, "utf8");
     const sites = plan(ts, source);
-    const output = "actual-" + i + ".jsonl";
+    const output = "actual-" + (offset + i) + ".jsonl";
     const generated = instrument(source, sites, output);
     fs.writeFileSync(name, generated);
     return { file, name, source, sites, output, generated };

@@ -79,6 +79,17 @@ function walkSources(root, visit) {
   return stats;
 }
 
+// Keep test provenance separate from the five suggestions shown per rule.
+// Replaying a saved report cannot reconstruct this live discovery record.
+const testSources = new WeakMap();
+function confirmedTest(index, root, eligible, file, source) {
+  const scan = testSources.get(index);
+  if (!scan || !eligible(file) || scan.root !== fs.realpathSync(root) ||
+      !scan.matches.has(file) || scan.matches.get(file) !== source) return false;
+  for (const name of scan.matches.keys()) if (name !== file && eligible(name)) return false;
+  return true;
+}
+
 function discover(root, file) {
   const doc = validate(readJson(file, "semantic map"));
   if (doc.freeze !== undefined) {
@@ -90,6 +101,7 @@ function discover(root, file) {
       fail("semantic map", "frozen source or claims changed");
   }
   const conflicts = [];
+  const matches = new Map();
   const rows = doc.rules.map(rule => ({ rule, code: [], tests: [] }));
   const stats = walkSources(root, ({ name, test, raw }) => {
     const body = normalize(raw);
@@ -100,6 +112,8 @@ function discover(root, file) {
         !blocked.some(x => normalize(x.term) === normalize(term))));
       const matched = hits.filter(Boolean);
       if (!matched.length) continue;
+      if (test && row.rule.basis === "documented" && matched.length === hits.length && !matches.has(name))
+        matches.set(name, digest(raw));
       const pool = test ? row.tests : row.code;
       pool.push({ file: name, matched, priority: matched.reduce((n,x) => n + (body.includes(x.toLowerCase() + "(") ? 1 : 0), 0), missing: row.rule.terms.filter((_, i) => !hits[i]).map(group => group[0]) });
       pool.sort((a,b) => b.matched.length - a.matched.length || b.priority - a.priority || a.file.localeCompare(b.file));
@@ -114,7 +128,9 @@ function discover(root, file) {
       hit.lines = hit.matched.map(term => lines.findIndex(line => line.includes(normalize(term))) + 1 || null);
     }
   }
-  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows };
+  const index = { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows };
+  if (!stats.truncated && !stats.skipped) testSources.set(index, {root:fs.realpathSync(root), matches});
+  return index;
 }
 
 // Find an ordered subsequence. Backtrack over competing identities, but never
@@ -149,7 +165,7 @@ function match(rule, events) {
   return { complete, positions: best, truncated: budget < 0 };
 }
 
-function compare(index, isolation) {
+function compare(index, isolation, incompleteSuites = []) {
   const traces = [];
   for (const suite of isolation) {
     for (const trace of suite.traces || []) {
@@ -164,6 +180,12 @@ function compare(index, isolation) {
     const { rule } = row;
     const candidates = row.tests.map(hit => ({ ...hit,
       executed: isolation.find(item => item.file === hit.file)?.passed || 0 }));
+    const missing = rule.from && incompleteSuites.find(item => item.file === rule.from.file);
+    if (missing) {
+      if (isolation.some(item => item.file === missing.file)) fail("semantic map", "conflicting suite evidence");
+      return { ...row, tests:candidates, status:"unmeasured", incompleteSuite:missing,
+        witness:null, counter:null, next:rule.events[0], truncated:false };
+    }
     const scoped = rule.from ? traces.filter(t => t.file === rule.from.file &&
       t.check === rule.from.check && t.source === rule.from.source) : traces;
     if (rule.from && isolation.length && scoped.length !== 1)
@@ -182,4 +204,4 @@ function compare(index, isolation) {
   return { ...index, rows, traces: traces.length, reviewRequired: true };
 }
 
-module.exports = { discover, compare, match, validate, walkSources };
+module.exports = { discover, compare, match, validate, walkSources, confirmedTest };

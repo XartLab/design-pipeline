@@ -88,3 +88,25 @@ test("agents are told how an upstream link to SKILL.md resolves", () => {
     assert.match(fs.readFileSync(path.join(repo, guide), "utf8").replace(/\s+/g, " "), /link to `?SKILL\.md`? means the `UPSTREAM-SKILL\.md` in (?:the same|that) folder/, guide);
   }
 });
+
+test("Windows npm uses Node without a shell and Vitest paths preserve full suite identity", () => {
+  const {npmCommand,reportedSuite} = require("../examples/interaction-isolation/katanaview.cjs");
+  const win = path.win32, node = "C:/Program Files/nodejs/node.exe";
+  const bundled = win.join(win.dirname(node),"node_modules/npm/bin/npm-cli.js");
+  const cli = "D:/npm tools & local/npm-cli.js";
+  assert.deepEqual(npmCommand("win32",node,{},x=>x===bundled),[node,bundled]);
+  assert.deepEqual(npmCommand("win32",node,{npm_execpath:cli},x=>x===cli),[node,cli]);
+  assert.throws(()=>npmCommand("win32",node,{npm_execpath:"npm.cmd"},()=>false),/npm-cli.js not found/);
+  assert.deepEqual(npmCommand("linux","/usr/bin/node",{},()=>false),["npm"]);
+  const work = "C:/Temp/My Test", file = "packages/ledger/src/journal-stats.test.ts";
+  const hit = {name:"c:/Temp/My Test/"+file};
+  const other = {name:"C:/Elsewhere/"+file};
+  assert.equal(reportedSuite([other,hit],win.normalize(work),file,"win32"),hit);
+  assert.equal(reportedSuite([other],work,file,"win32"),undefined);
+  assert.throws(()=>reportedSuite([hit,{name:win.normalize(hit.name)}],work,file,"win32"),/ambiguous suite/);
+  const [command,...prefix] = npmCommand();
+  if (process.platform === "win32") assert.equal(command,process.execPath);
+  const version = require("node:child_process").execFileSync(command,[...prefix,"--version"],
+    {encoding:"utf8",shell:false,windowsHide:true,timeout:30000,stdio:"pipe"});
+  assert.match(version.trim(),/^\d+\.\d+\.\d+/);
+});
