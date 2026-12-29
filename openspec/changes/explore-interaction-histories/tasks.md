@@ -26,3 +26,9 @@
 - [x] 6.1 Generate input observers in disposable reviewed test copies and reject unsupported profiles.
 - [x] 6.2 Compare baseline and observed checks, require a failing mutation and enforce source-bound evidence.
 - [x] 6.3 Reuse the native ledger fixture and reopen its SQLite store across forced exits with an empty-store control.
+
+## 7. Authority and semantic binding
+- [x] 7.1 Index candidate producers, stores, projections and conflicts in the existing mapping pass.
+- [x] 7.2 Correlate an observed origin with its digest, infer scoped numeric relations and exercise lost-input and delayed-projection controls.
+- [x] 7.3 Verify another domain and reject ambiguity, unit mismatch, changed identity and incomplete controls.
+- [x] 7.4 Reuse the target app, synthetic services and existing startup helpers for full UI and restart checks. Report residual limitations separately.

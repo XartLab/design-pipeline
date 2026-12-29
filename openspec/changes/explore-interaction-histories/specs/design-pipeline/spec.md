@@ -90,3 +90,19 @@ The capture kernel SHALL generate observations only for explicit trusted project
 #### Scenario: Unknown project
 - **WHEN** automatic observation is requested without an approved project profile
 - **THEN** the kernel stops before running any target tests
+
+### Requirement: Scoped authority and numeric comparison
+The capture kernel SHALL keep candidate origins, measured numeric relationships, full UI evidence and rule completion distinct. It SHALL withhold automatic binding on ambiguous origins or selectors, missing independent interventions, unmatched units and ineffective fault controls.
+
+#### Scenario: An upstream value drives a display
+- **WHEN** a reviewed suite produces an unambiguous source location and a unique numeric relation under independent perturbations and reversed initial order
+- **THEN** the report identifies its scoped producer, input, model and projection with digest evidence after both negative controls detect the predicted discrepancy
+
+#### Scenario: A mirror or decoy also fits
+- **WHEN** a second selector matches, an origin remains uncertain or a fault goes undetected
+- **THEN** the report withholds the binding or rejects the invalid evidence
+
+#### Scenario: Fresh UI values after restart
+- **WHEN** a reviewed adapter provides a separate restored UI sequence
+- **THEN** only cells consistent with that case's own identities, live inputs, independent interventions and changed values across restart can count as visible numeric evidence
+- **AND** the original ordered event result and verification receipt remain unchanged

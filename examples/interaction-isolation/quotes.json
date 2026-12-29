@@ -1,0 +1,368 @@
+{
+  "entry": "https://www.talos.com/",
+  "freeze": "374ce27271a4d330a0194fd4267d70bd53c4d50fd93e11c34c101f9307d4533e",
+  "navigation": [
+    "Solutions",
+    "Data & Analytics",
+    "Market Data Feed",
+    "Use Cases",
+    "Trading execution"
+  ],
+  "scenario": "Synthetic AAA/QQQ spot at two distinct venues A and B, price in QQQ per AAA unit, positive depth in AAA. Initial A 101 / 106 and B 99 / 104. Replace B alone with 102 / 105. No actual markets, orders, latency guarantees or persistence claims.",
+  "identity": "same base/quote and product across two distinct venue identities, same observation instant for both sides. Never combine evidence from separate instruments, cases or runs.",
+  "unit": "QQQ/AAA",
+  "rules": [
+    {
+      "id": "best-bid",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/data/market-data-feed",
+      "section": "Use Cases / Trading execution",
+      "claim": "CM Market Data Feed / Use Cases / Trading execution: monitor the best bid across trading venues for a comparable instrument. Highest bid is the operational interpretation of best bid.",
+      "scope": "Synthetic AAA/QQQ spot at two distinct venues A and B, price in QQQ per AAA unit, positive depth in AAA. Initial A 101 / 106 and B 99 / 104. Replace B alone with 102 / 105. No actual markets, orders, latency guarantees or persistence claims.",
+      "terms": [
+        [
+          "aggregateBook",
+          "aggregated book",
+          "聚合盘口",
+          "consolidated book",
+          "聚合交易所"
+        ],
+        [
+          "cross venue",
+          "场所",
+          "交易所",
+          "venues"
+        ],
+        [
+          "OrderBook",
+          "depth",
+          "盘口",
+          "报价",
+          "quote"
+        ],
+        [
+          "best bid",
+          "bestBid",
+          "买一",
+          "最优买",
+          "最高买"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$a",
+          "instant": 1,
+          "bid": 101,
+          "ask": 106,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$b",
+          "instant": 1,
+          "bid": 99,
+          "ask": 104,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 1,
+          "side": "bid",
+          "venue": "$a",
+          "price": 101,
+          "unit": "QQQ/AAA",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "expectation": "Maximum on the bid side of one combined market depth snapshot, preserving the price unit and the originating venue.",
+      "counterexample": "A primary-only or last-venue implementation can return 99 on B. Swap venue arrival order and vary the bid on B alone to check."
+    },
+    {
+      "id": "best-offer",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/data/market-data-feed",
+      "section": "Use Cases / Trading execution",
+      "claim": "CM Market Data Feed / Use Cases / Trading execution: monitor the best offer across trading venues for a comparable instrument. Lowest ask is the operational interpretation of best offer, independently of the bid.",
+      "scope": "Synthetic AAA/QQQ spot at two distinct venues A and B, price in QQQ per AAA unit, positive depth in AAA. Initial A 101 / 106 and B 99 / 104. Replace B alone with 102 / 105. No actual markets, orders, latency guarantees or persistence claims.",
+      "terms": [
+        [
+          "aggregateBook",
+          "aggregated book",
+          "聚合盘口",
+          "consolidated book",
+          "聚合交易所"
+        ],
+        [
+          "cross venue",
+          "场所",
+          "交易所",
+          "venues"
+        ],
+        [
+          "OrderBook",
+          "depth",
+          "盘口",
+          "报价",
+          "quote"
+        ],
+        [
+          "best ask",
+          "bestAsk",
+          "卖一",
+          "最优卖",
+          "最低卖"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$a",
+          "instant": 1,
+          "bid": 101,
+          "ask": 106,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$b",
+          "instant": 1,
+          "bid": 99,
+          "ask": 104,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 1,
+          "side": "ask",
+          "venue": "$b",
+          "price": 104,
+          "unit": "QQQ/AAA",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "expectation": "Minimum on the ask side of the same combined market depth snapshot, preserving the price unit and the originating venue.",
+      "counterexample": "Taking both sides from A gives 106, taking the maximum ask gives 106. A mid-price, last price or spread is not an ask price."
+    },
+    {
+      "id": "quote-refresh",
+      "basis": "documented",
+      "source": "https://www.talos.com/our-solutions/data/market-data-feed",
+      "section": "Use Cases / Trading execution",
+      "claim": "CM Market Data Feed / Use Cases / Trading execution: use real-time market data. Recompute after a changed venue quote in an offline sequence as a limited proxy for freshness.",
+      "scope": "Synthetic AAA/QQQ spot at two distinct venues A and B, price in QQQ per AAA unit, positive depth in AAA. Initial A 101 / 106 and B 99 / 104. Replace B alone with 102 / 105. No actual markets, orders, latency guarantees or persistence claims.",
+      "terms": [
+        [
+          "aggregateBook",
+          "aggregated book",
+          "聚合盘口",
+          "consolidated book",
+          "聚合交易所"
+        ],
+        [
+          "cross venue",
+          "场所",
+          "交易所",
+          "venues"
+        ],
+        [
+          "OrderBook",
+          "depth",
+          "盘口",
+          "报价",
+          "quote"
+        ],
+        [
+          "best bid",
+          "bestBid",
+          "买一",
+          "最优买",
+          "最高买"
+        ],
+        [
+          "best ask",
+          "bestAsk",
+          "卖一",
+          "最优卖",
+          "最低卖"
+        ],
+        [
+          "增量",
+          "更新",
+          "快照",
+          "snapshot",
+          "update",
+          "replacement"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$a",
+          "instant": 1,
+          "bid": 101,
+          "ask": 106,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$b",
+          "instant": 1,
+          "bid": 99,
+          "ask": 104,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 1,
+          "side": "bid",
+          "venue": "$a",
+          "price": 101,
+          "unit": "QQQ/AAA",
+          "correct": true
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 1,
+          "side": "ask",
+          "venue": "$b",
+          "price": 104,
+          "unit": "QQQ/AAA",
+          "correct": true
+        },
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$b",
+          "instant": 2,
+          "bid": 102,
+          "ask": 105,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 2,
+          "side": "bid",
+          "venue": "$b",
+          "price": 102,
+          "unit": "QQQ/AAA",
+          "correct": true
+        },
+        {
+          "kind": "best price",
+          "instrument": "$instrument",
+          "instant": 2,
+          "side": "ask",
+          "venue": "$b",
+          "price": 105,
+          "unit": "QQQ/AAA",
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "expectation": "A new complete quote at B replaces B's prior sides in the same combined book. Check both outputs after this single source changes. The price sides are logically simultaneous, bid then ask is only the witness order.",
+      "counterexample": "Sticky old bid 101 or stale offer 104 after a replacement snapshot. Do not infer elapsed latency from an offline sequence."
+    },
+    {
+      "id": "incompatible-unit",
+      "basis": "control",
+      "source": "https://www.talos.com/our-solutions/data/market-data-feed",
+      "section": "Use Cases / Trading execution",
+      "claim": "Do not mix noncomparable units.",
+      "scope": "Synthetic AAA/QQQ spot at two distinct venues A and B, price in QQQ per AAA unit, positive depth in AAA. Initial A 101 / 106 and B 99 / 104. Replace B alone with 102 / 105. No actual markets, orders, latency guarantees or persistence claims.",
+      "terms": [
+        [
+          "aggregateBook",
+          "aggregated book",
+          "聚合盘口",
+          "consolidated book",
+          "聚合交易所"
+        ],
+        [
+          "cross venue",
+          "场所",
+          "交易所",
+          "venues"
+        ],
+        [
+          "OrderBook",
+          "depth",
+          "盘口",
+          "报价",
+          "quote"
+        ],
+        [
+          "同标的",
+          "可比",
+          "底币",
+          "报价币",
+          "tickSize",
+          "comparableBooks"
+        ]
+      ],
+      "events": [
+        {
+          "kind": "quotation",
+          "instrument": "$instrument",
+          "venue": "$a",
+          "instant": 1,
+          "bid": 101,
+          "ask": 106,
+          "unit": "QQQ/AAA"
+        },
+        {
+          "kind": "quotation",
+          "venue": "$b",
+          "unit": "USD/AAA",
+          "bid": 103,
+          "ask": 104
+        },
+        {
+          "kind": "comparison",
+          "eligible": false,
+          "correct": true
+        }
+      ],
+      "distinct": [
+        [
+          "$a",
+          "$b"
+        ]
+      ],
+      "opposite": "correct",
+      "expectation": "Reject comparison between unmatched quote currencies without conversion.",
+      "counterexample": "Admitting 103 USD/AAA as though denominated in QQQ."
+    }
+  ]
+}

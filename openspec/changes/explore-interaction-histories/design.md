@@ -39,3 +39,11 @@ Comparison runs the reviewed adapter anew. A trace belongs to one named passing 
 The existing mapped isolation command may opt into a trusted project's observation profile. The profile owns the executable suite inventory, dependency staging and storage lifecycle. A TypeScript syntax walk identifies eligible assertion inputs. Only the disposable copy is instrumented. Execute baseline and observed suites and compare passing case identities. Mutate one actual per suite in a third run and require rejection by its original assertion. Keep the source digest, test title and field location available for reviewed case-local bindings. Do not treat successful execution as semantic agreement.
 
 No parser is added to the packaged runtime. A project provides it inside its isolated dependencies. Unsupported test shapes, missing suites, changed bound sources and unvalidated observations cannot provide evidence. Service and database recovery use the existing child lifecycle separately from the assertion observer. Project specifics stay outside the skill.
+
+## Data authority, interventions and visible readback
+
+The source walker records bounded file evidence. Rank production reads, writes, subscriptions, caches and projections, including imports and matching store keys. These are leads. Compare the observed origin to a discovered site and recheck its file digest. Keep ambiguity visible.
+
+For an unbound rule the reviewed adapter can return repeated samples of raw numeric leaves per entity, owner and unit, model outputs and projection outputs. Infer only supported reductions. Require one unique solution across the sequence, independent changes from each source, a nuisance change and reversed initial order. Repeat the input sequence while dropping a source update and while delaying a downstream update. Require the predicted error in the affected layer only, then recovery. Never emit executable code from a reference.
+
+An optional second experiment reads visible cells from a full app. Use a new profile and private database, restore that profile without reseeding, then compare fresh upstream samples with actual UI values. Re-evaluate each entity and unit inside its own case. No inferred correspondence completes an event sequence or creates a verification receipt.

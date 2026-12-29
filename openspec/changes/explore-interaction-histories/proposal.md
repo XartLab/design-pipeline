@@ -32,3 +32,7 @@ Give an agent starting at a public homepage a repeatable route from qualified pr
 ## First-use observation adapters
 
 A product comparison should not require a hand-coded recorder for every function. Generate capture sites from reviewed synthetic project tests, validate the instrumented run against those tests and retain explicit limits on what the observations prove.
+
+## Evidence for semantic binding
+
+A name match can select a stale mirror, an unrelated writer or the wrong unit. Extend the same map and observation path to narrow candidate sources, test numeric interpretations against independent interventions and distinguish model, visible and restart evidence. Keep reference research and execution approval separate.

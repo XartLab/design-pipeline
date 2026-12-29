@@ -137,3 +137,40 @@ node skill/scripts/capture-interaction.cjs --isolate "$KV" --map "$EX/analytics.
 | 现货、期货、永续、期权 | 永续样本的加权滑点为 25 bp | 四品类同口径，台账品类未见 option |
 | 场所延迟和流动性 | 同一场景分出 BINANCE 与 OKX | 按场所归属的真实延迟和流动性指标，报价年龄不能代替 |
 | 逐单算法表现 | 委托 A 合并 2 笔，B 为 1 笔，另有 TWAP 父单进度和滑点 | 同一订单追到算法与版本、基准、费用、结果及缺失原因 |
+
+## 从官网入口到完整工作台的买卖报价验证
+
+独立研究 Agent 只得到 [Talos 首页](https://www.talos.com/)作为产品入口，排除了已做过的询价和成交后分析。经 Solutions → Data & Analytics → Market Data Feed → Trading execution 找到[跨场所最优买卖报价监控](https://www.talos.com/our-solutions/data/market-data-feed)。先存[原始主张与边界](../../examples/interaction-isolation/quotes.freeze.json)，后查目标仓库并整理[术语与实验](../../examples/interaction-isolation/quotes.json)。可以复算冻结文件摘要。先后顺序来自研究过程，单凭摘要不能证明时间。官网仅说明跨场所监控和实时数据。选择同一现货、最高有效买价、最低有效卖价和替换后重算是这轮的操作定义。合量、等待全量、选择恢复属于本地控制。没有登录参考产品，无法据此确认画面、同价归属规则或实时延迟指标。
+
+### 复跑与判读
+
+目标为 [KATANAview ffbe6b9](https://github.com/XartLab/KATANAview/tree/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7)。按[工作台说明](../../examples/interaction-isolation/ui/README.md)准备可信的一次性副本。使用 Node 24、原生端口、本机 Chromium。首次接入仍需装配依赖和确认测试权限。本次只为运行准备了依赖子集和项目固定版本的 KatanaUI，未验证完整锁文件安装。关闭真实来源和外部网络，不提供账户。
+
+```sh
+DP_KV_UI=1 node skill/scripts/capture-interaction.cjs \
+  --isolate ../KatanaView --map examples/interaction-isolation/quotes.json \
+  --adapter examples/interaction-isolation/katanaview.cjs --observe auto > /tmp/quote-run.json
+```
+
+- 仅发现时去掉 adapter、observe 和环境变量。只跑模型时去掉环境变量。首轮安装需要本地 npm 缓存，受控环境可先按上节的 DP_WARM_NPM_CACHE 方式预热。完整工作台入口每次重新构建，两个场景隔离，离开后清理。结果中的 `isolation[].ui` 包含两组输入、读数、故障和进程证据。单独运行 runner 可留本地诊断。
+- 扫描 5,262 个文件。词法索引保留多个订阅源。原生 aggregate-book.test.ts 的 4 个用例原版与插桩版均通过，14 个候选位置、2 条含标量的轨迹，原始断言拒绝变异。原生卖价断言只看非空，增量序列未同时给出两侧。额外[对照实验](../../examples/interaction-isolation/quote-contrast.ts)在临时副本复用 wireFeed 和原生订阅，单独计数。
+- 订阅堆栈与静态文件摘要交叉定位 [aggregate-book.ts 的深度入口](https://github.com/XartLab/KATANAview/blob/ffbe6b9163d6a6d65c30e1f8b065d4b35704dce7/src/panels/kit/market/aggregate-book.ts#L118)。11 组模型样本用 AAA/QQQ，交换初始订阅和到达顺序，分别干预每路价格及无关数量。独立阻断一次上游回调、延迟一次下游 BookStream 更新，两个实验都检出旧值 101/104，正确值为 102/105，后续恢复。断线后仅增量不得恢复报价。
+- 完整工作台另用 BTC/USDT 现货标识和纯合成数据。每步从测试上游读取独立输入，校验摘要，按当前选择复算价格和同价数量，再读实际 DOM。两种标的独立判定。关闭 Chromium 和 standalone 服务后，用原 profile 和原 SQLite 文件重开，第二次跳过工作区装配。两个模拟上游及预览服务保持运行。服务退出后检查同一文件 ID 和完整性。账户、委托、成交为空，此处没有交易恢复证据。
+- 原生 `mapping.rows[].status` 四条仍为 unobserved。完整事件要求逐价来源场所，不能用恰好匹配的合成价格推回每档归属。三个主张的数值关系分别见 `binding.status` 和 `binding.uiStatus`。不兼容单位是布尔对照，已在原生函数检查，自动数值绑定返回 unsupported，UI 未提供一对错币种数据。读数符合本次解释，不能据此关闭整个产品工单。
+
+| 操作 | 可见结果 | 能排除的误判 |
+| --- | --- | --- |
+| 单场 → 加入第二场 → 只替换第二场 | 101/106 → 101/104 → 102/105 | 永远用主场，或两边都取末场 |
+| 停服时改副场，重启后暂扣主场快照 | 两路分别等待、实时，订单簿表格为 0，放行后 101/103 | 缓存旧价或静默退到单场 |
+| 两个场所各改一侧再回滚 | 只改主场买价得到 100/103，回滚 101/103。主场卖价、副场买价和卖价也逐一触发 | 只响应一个场所或一侧 |
+| 同价买盘再撤掉副场该档 | 价格仍为 101，数量 3 → 10 → 3 | 只测价格，漏掉同价合量 |
+| 取消选择后只恢复、再撤回自动定位的存档字段 | 卖一 106 → 104 → 106 | 选中标志仅残留于内存 |
+| SIM 对照 | 无可聚合场所，双边 17/17 行 → 买盘 34/0 → 重启仍为买盘 → 恢复双边 | 默认夹具被当成真实可比较场所 |
+
+[双场用例](../../examples/interaction-isolation/ui/bbo-dual.cjs)记录 20 步，17 组可见价量。对工作区的勾选、重启、取消勾选做双向差分，唯一候选为 katana.console.workspace.v1 下该面板的 extraVenues。单独改它再重载，结果见上表。路径按实际面板定位，不复用某次的数组下标。[SIM 对照](../../examples/interaction-isolation/ui/bbo-ui.cjs)另有 6 步。页面记录到本机 /watch/cn/rules 的 404，A 股源已关闭。保留该异常，其它 HTTP 错误和页面异常会中止该用例。
+
+### 换参考项目
+
+A. 研究 Agent 先冻结出处和限定语，再由现有命令找实现、测试与数据来源。目标产品未变时可复用可信测试清单、服务生命周期、启动助手、合成源、存储差分和浏览器重启。改变参考站点不需要在内核添加品牌分支。断言采集、独立扰动、故障重放、字段去歧义均有独立的库存汇总回归。
+
+B. 新的输入协议、控件和故障边界需要审核项目适配器。本轮 Agent 编写了场景操作、数据端口与可比较单位，运行器自动选套件、采集、匹配和验证。尚不能仅凭网址安全执行陌生项目。缺失归属、计价转换、跨账号权限、延迟容忍和未公开的参考行为要保留给产品负责人裁定。正式验收沿用原有交互验证流程。

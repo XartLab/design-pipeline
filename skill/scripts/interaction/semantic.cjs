@@ -18,6 +18,7 @@ function validate(doc) {
     invalid("expected official HTTPS entry and 1–64 rules");
   if (doc.conflicts !== undefined && (!list(doc.conflicts, 64) || !doc.conflicts.every(x =>
     text(x.term) && text(x.context) && text(x.reason)))) invalid("invalid conflicting vocabulary");
+  if (doc.unit !== undefined && !text(doc.unit)) invalid("invalid unit");
   const ids = new Set();
   for (const rule of doc.rules) {
     if (!text(rule?.id) || ids.has(rule.id) || !text(rule.claim) || !text(rule.scope) ||
@@ -52,18 +53,7 @@ function validate(doc) {
   return doc;
 }
 
-function discover(root, file) {
-  const doc = validate(readJson(file, "semantic map"));
-  if (doc.freeze !== undefined) {
-    const original = fs.readFileSync(file.replace(/\.json$/, "") + ".freeze.json");
-    const frozen = JSON.parse(original);
-    if (digest(original) !== doc.freeze || frozen.entry !== doc.entry || !Array.isArray(frozen.rules) ||
-        JSON.stringify(frozen.rules) !== JSON.stringify(doc.rules.filter(x => x.basis === "documented").map(x => x.claim)) ||
-        doc.rules.some(x => x.basis === "documented" && x.source !== frozen.source))
-      fail("semantic map", "frozen source or claims changed");
-  }
-  const conflicts = [];
-  const rows = doc.rules.map(rule => ({ rule, code: [], tests: [] }));
+function walkSources(root, visit) {
   const stats = { scanned: 0, skipped: 0, bytes: 0, truncated: false };
   function walk(dir) {
     for (const item of fs.readdirSync(dir, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name))) {
@@ -82,22 +72,40 @@ function discover(root, file) {
       const name = path.relative(root, full).split(path.sep).join("/");
       const test = /(?:^|[./_-])(?:tests?|specs?|__tests__|e2e|fixtures?|harness|mocks?)(?:[./_-]|$)/i.test(name);
       const raw = fs.readFileSync(full, "utf8");
-      const body = normalize(raw);
-      const blocked = (doc.conflicts || []).filter(x => body.includes(normalize(x.term)) && body.includes(normalize(x.context)));
-      if (blocked.length && conflicts.length < 50) conflicts.push({ file: name, blocked });
-      for (const row of rows) {
-        const hits = row.rule.terms.map(group => group.find(term => body.includes(normalize(term)) &&
-          !blocked.some(x => normalize(x.term) === normalize(term))));
-        const matched = hits.filter(Boolean);
-        if (!matched.length) continue;
-        const pool = test ? row.tests : row.code;
-        pool.push({ file: name, matched, priority: matched.reduce((n,x) => n + (body.includes(x.toLowerCase() + "(") ? 1 : 0), 0), missing: row.rule.terms.filter((_, i) => !hits[i]).map(group => group[0]) });
-        pool.sort((a,b) => b.matched.length - a.matched.length || b.priority - a.priority || a.file.localeCompare(b.file));
-        if (pool.length > 5) pool.pop();
-      }
+      visit({ name, test, raw });
     }
   }
   walk(root);
+  return stats;
+}
+
+function discover(root, file) {
+  const doc = validate(readJson(file, "semantic map"));
+  if (doc.freeze !== undefined) {
+    const original = fs.readFileSync(file.replace(/\.json$/, "") + ".freeze.json");
+    const frozen = JSON.parse(original);
+    if (digest(original) !== doc.freeze || frozen.entry !== doc.entry || !Array.isArray(frozen.rules) ||
+        JSON.stringify(frozen.rules) !== JSON.stringify(doc.rules.filter(x => x.basis === "documented").map(x => x.claim)) ||
+        doc.rules.some(x => x.basis === "documented" && x.source !== frozen.source))
+      fail("semantic map", "frozen source or claims changed");
+  }
+  const conflicts = [];
+  const rows = doc.rules.map(rule => ({ rule, code: [], tests: [] }));
+  const stats = walkSources(root, ({ name, test, raw }) => {
+    const body = normalize(raw);
+    const blocked = (doc.conflicts || []).filter(x => body.includes(normalize(x.term)) && body.includes(normalize(x.context)));
+    if (blocked.length && conflicts.length < 50) conflicts.push({ file: name, blocked });
+    for (const row of rows) {
+      const hits = row.rule.terms.map(group => group.find(term => body.includes(normalize(term)) &&
+        !blocked.some(x => normalize(x.term) === normalize(term))));
+      const matched = hits.filter(Boolean);
+      if (!matched.length) continue;
+      const pool = test ? row.tests : row.code;
+      pool.push({ file: name, matched, priority: matched.reduce((n,x) => n + (body.includes(x.toLowerCase() + "(") ? 1 : 0), 0), missing: row.rule.terms.filter((_, i) => !hits[i]).map(group => group[0]) });
+      pool.sort((a,b) => b.matched.length - a.matched.length || b.priority - a.priority || a.file.localeCompare(b.file));
+      if (pool.length > 5) pool.pop();
+    }
+  });
   for (const row of rows) {
     for (const hit of [...row.code, ...row.tests]) {
       const raw = fs.readFileSync(path.join(root, hit.file), "utf8");
@@ -106,7 +114,7 @@ function discover(root, file) {
       hit.lines = hit.matched.map(term => lines.findIndex(line => line.includes(normalize(term))) + 1 || null);
     }
   }
-  return { entry: doc.entry, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows };
+  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows };
 }
 
 // Find an ordered subsequence. Backtrack over competing identities, but never
@@ -174,4 +182,4 @@ function compare(index, isolation) {
   return { ...index, rows, traces: traces.length, reviewRequired: true };
 }
 
-module.exports = { discover, compare, match, validate };
+module.exports = { discover, compare, match, validate, walkSources };

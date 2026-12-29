@@ -3,3 +3,4 @@
 - Reuse trusted project tests in disposable backend recovery runs and report observations separately from browser verification.
 - Map qualified product claims to candidate code and same-case observations from isolated tests, with identity checks and counterexamples.
 - Generate observation adapters from reviewed test suites and validate them with baseline, negative controls and source-bound evidence.
+- Rank possible data sources, bind measured numeric relationships under independent changes and negative controls, and report optional full UI restart observations separately.

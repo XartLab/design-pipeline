@@ -49,8 +49,10 @@ function parseArgs(argv) {
       if (options["--map"]) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
+        index.authority = require("./interaction/authority.cjs").discoverAuthority(options["--isolate"], index);
         const isolation = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
         const mapping = compare(index, isolation);
+        if (options["--observe"]) require("./interaction/binding.cjs").bind(options["--isolate"], mapping, isolation);
         process.stdout.write(JSON.stringify(jsonResult(true, {
           status: isolation.length ? "observed" : "candidates", mapping, isolation,
         })) + "\n");

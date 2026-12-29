@@ -836,3 +836,232 @@ test("automatic observation requires an explicit trusted profile", async t => {
   require(file).observe = async () => [{ traces: [{}] }];
   await assert.rejects(isolate(root, file, { index: {} }), /missing validated/);
 });
+
+test("authority discovery links only stable store keys, keeps competing origins and filters non-production evidence", t => {
+  const { discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const { discoverAuthority } = require("../skill/scripts/interaction/authority.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "authority-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (file, code) => fs.writeFileSync(path.join(root, file), code);
+  const rule = { id: "basket", terms: [["basket", "购物篮"]], claim: "restore basket", basis: "documented",
+    source: "https://example.org/help", section: "Basket", scope: "same user", events: [{ kind: "restore" }] };
+  write("rules.json", JSON.stringify({ entry: "https://example.org", rules: [rule],
+    conflicts: [{ term: "basket", context: "unrelated", reason: "different concept" }] }));
+  write("save.ts", "const KEY = 'basket'\nlocalStorage.setItem(KEY, 'never-emit-this')\nthrow Error('must not run')");
+  write("load.ts", "export const basket = localStorage.getItem('basket')");
+  write("other.ts", "sessionStorage.setItem('basket', data)");
+  write("view.tsx", "import { basket } from './load'\nconst cache = new Map(basket)\nrenderBasket(cache)");
+  write("search.ts", "stream.subscribe('购物篮')");
+  write("blocked.ts", "unrelated.subscribe('basket')");
+  write("comment.ts", "/*\nfetch('basket')\n*/");
+  for (const file of ["mock.ts", "basket.test.ts", "fixtures.ts", "fake-data.ts", "demo.ts"])
+    write(file, "localStorage.setItem('basket', 'fake')");
+  const index = discover(root, path.join(root, "rules.json"));
+  const result = discoverAuthority(root, index);
+  const [{ candidates, links, conflicts }] = result.rows;
+  assert.equal(result.status, "candidates");
+  assert.equal(result.reviewRequired, true);
+  assert.deepEqual(new Set(candidates.map(c => c.file)), new Set(["save.ts", "load.ts", "other.ts", "view.tsx", "search.ts"]));
+  assert.deepEqual(new Set(candidates.map(c => c.role)), new Set(["read", "write", "source", "cache", "projection"]));
+  assert.deepEqual(candidates.find(c => c.role === "source").matched, ["购物篮"]);
+  const writer = candidates.find(c => c.file === "save.ts");
+  assert.equal(writer.line, 2);
+  assert.equal(writer.sha256, require("node:crypto").createHash("sha256").update(fs.readFileSync(path.join(root, "save.ts"))).digest("hex"));
+  assert.equal(writer.key, "basket");
+  const keyed = links.filter(link => link.via === "same-store-key");
+  assert.equal(keyed.length, 1);
+  assert.equal(candidates[keyed[0].from], writer);
+  assert.equal(candidates[keyed[0].to].file, "load.ts");
+  assert.ok(links.some(link => link.via === "relative-import" && candidates[link.to].file === "view.tsx"));
+  assert.ok(conflicts.some(c => c.kind === "different-stores"));
+  assert.ok(!JSON.stringify(result).includes("never-emit-this"));
+});
+
+test("authority discovery distinguishes SQL from a projection and never joins unresolved keys", t => {
+  const { discoverAuthority } = require("../skill/scripts/interaction/authority.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "authority-sql-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (file, code) => fs.writeFileSync(path.join(root, file), code);
+  write("store.sql", "INSERT INTO baskets(id) VALUES (?)\nSELECT id FROM baskets");
+  write("a.ts", "const basket = localStorage.getItem(KEY)");
+  write("b.ts", "localStorage.setItem(KEY, basket)");
+  write("card.ts", "renderBadge(count)");
+  for (let n = 0; n < 10; n++) write("view" + n + ".tsx", "renderBadge(count)");
+  const index = { conflicts: [], rows: ["basket", "badge"].map(id => ({ code: [], rule: { id, terms: [[id]] } })) };
+  const { rows: [basket, badge] } = discoverAuthority(root, index);
+  assert.equal(basket.links.length, 1);
+  const [{ from, to }] = basket.links;
+  assert.equal(basket.candidates[from].signal, "insert");
+  assert.equal(basket.candidates[to].signal, "select");
+  assert.equal(basket.candidates[to].key, "baskets");
+  assert.deepEqual(basket.conflicts.map(c => c.kind), ["unresolved-key"]);
+  assert.ok(badge.candidates.every(c => c.role === "projection"));
+  assert.equal(badge.candidates.length, 5);
+  assert.equal(badge.omitted, 6);
+  assert.deepEqual(badge.conflicts.map(c => c.kind), ["no-origin"]);
+});
+
+test("authority discovery stops at the semantic conflict limit and reports truncation", t => {
+  const { discover, walkSources } = require("../skill/scripts/interaction/semantic.cjs");
+  const { discoverAuthority } = require("../skill/scripts/interaction/authority.cjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "authority-bound-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const rule = { id: "count", terms: [["count"]], claim: "read count", basis: "documented",
+    source: "https://example.org/help", section: "Quantity", scope: "basket", events: [{ kind: "read" }] };
+  const file = path.join(root, "map.json");
+  fs.writeFileSync(file, JSON.stringify({ entry: "https://example.org/", rules: [rule],
+    conflicts: [{ term: "count", context: "timer", reason: "different quantity" }] }));
+  for (let i = 0; i < 51; i++) fs.writeFileSync(path.join(root, "src" + i + ".ts"), "timer.subscribe('count')");
+  const index = discover(root, file);
+  assert.deepEqual(walkSources(root, () => {}), index.stats);
+  assert.equal(index.conflicts.length, 50);
+  const result = discoverAuthority(root, index);
+  assert.equal(result.stats.truncated, true);
+  assert.equal(result.rows[0].candidates.length, 0);
+});
+
+// A second domain. Both warehouses can change the observed total. A display
+// preference varies independently, without changing that total.
+function warehouseContrast() {
+  const points = [[2,3,1],[2,7,1],[5,7,1],[5,7,2],[5,3,2]];
+  function execute(reverse = false, drop = false, cache = false) {
+    let previous;
+    return points.map(([east,west,style], index) => {
+      const sources = [east, west].map((stock, i) => ({id:["east","west"][i], entity:"sku-4",
+        unit:"cases", data:{stock, style:i ? style : 1}}));
+      const inStock = east + (drop && index === 1 ? points[0][1] : west);
+      const projection = {stock:cache && index === 1 ? previous : inStock};
+      previous = inStock;
+      return { sources:reverse ? sources.reverse() : sources, model:{inStock}, projection,
+        intervention:index === 1 ? drop ? "lostUpdate" : cache ? "staleProjection" : undefined : undefined };
+    });
+  }
+  return {dimensions:{stock:"cases"},samples:execute(), reversed:execute(true),
+    faults:{lostUpdate:execute(false,true),staleProjection:execute(false,false,true)}};
+}
+
+test("authority binding infers a business reduction, detects dropped input and stale view", () => {
+  const { measures, inspect } = require("../skill/scripts/interaction/binding.cjs");
+  const rule = {source:"https://warehouse.example/", basis:"documented", section:"Inventory",
+    claim:"Total stock across locations", terms:[["inventory","stock"]]};
+  const [measure] = measures([{rule}], rule);
+  assert.deepEqual(measure, {concept:"stock",operation:"sum"});
+  const result = inspect(warehouseContrast(), measure, "cases");
+  assert.equal(result.status, "bound");
+  assert.deepEqual([result.input,result.model,result.projection], ["stock","inStock","stock"]);
+  assert.deepEqual(result.expected,[5,9,12,12,8]);
+  assert.deepEqual(result.rejected.lostUpdate,{index:1,expected:9,actual:5});
+  assert.deepEqual(result.rejected.staleProjection,{index:1,expected:9,actual:5});
+  const conflict = {...rule,claim:"Maximum stock by location"};
+  assert.equal(measures([{rule},{rule:conflict}],rule)[0].operation,"ambiguous");
+  assert.throws(() => measures([], {measures:[{concept:"stock",operation:"random"}]}),/invalid/);
+});
+
+test("authority binding rejects aliases, wrong unit, identity mixing and ineffective controls", () => {
+  const { inspect } = require("../skill/scripts/interaction/binding.cjs");
+  const inspectStock = c => inspect(c,{concept:"stock",operation:"sum"},"cases");
+  const c = warehouseContrast();
+  assert.equal(inspect(c,{concept:"stock",operation:"sum"},"boxes").status,"identity-conflict");
+  for (const key of ["id","unit","entity"]) {
+    const bad = warehouseContrast();
+    bad.samples[1].sources[0][key] = key === "id" ? "west" : "other";
+    assert.throws(() => inspectStock(bad),/identities/);
+  }
+  assert.equal(inspectStock({...c,reversed:c.samples}).status,"missing-reversal");
+  const wrong = warehouseContrast();
+  wrong.faults.staleProjection[2].sources[0].data.stock = 300;
+  assert.throws(() => inspectStock(wrong),/unpaired/);
+  for (const name of ["staleProjection","lostUpdate"]) {
+    const survived = warehouseContrast();
+    survived.faults[name] = survived.samples;
+    assert.equal(inspectStock(survived).status,"ineffective-control");
+  }
+  const swapped = warehouseContrast();
+  swapped.reversed[2].model.inStock++;
+  assert.equal(inspectStock(swapped).status,"unresolved");
+  const alias = warehouseContrast();
+  for (const frame of [...alias.samples,...alias.reversed]) frame.projection.cachedStock = frame.projection.stock;
+  assert.equal(inspectStock(alias).status,"ambiguous");
+  const short = warehouseContrast();
+  short.faults.lostUpdate.length = 2;
+  assert.throws(() => inspectStock(short),/unpaired/);
+  const amount = warehouseContrast();
+  amount.dimensions.stock = "grams";
+  assert.equal(inspectStock(amount).status,"unresolved");
+  const placebo = warehouseContrast();
+  for (const frame of [...placebo.samples,...placebo.reversed]) for (const s of frame.sources) s.data.style = 1;
+  assert.equal(inspectStock(placebo).status,"unresolved");
+});
+
+test("visible scalar binding requires a single restored entity and rejects stale UI, mirrors and aliases", () => {
+  const { compareVisible } = require("../skill/scripts/interaction/binding.cjs");
+  const frames = warehouseContrast().samples.map(({sources,model},i) => ({
+    sources, id:"dashboard", epoch:Number(i>=2), cells:[41,model.inStock],
+  }));
+  const extra = structuredClone(frames.at(-1));
+  extra.sources[0].data.stock++;
+  extra.cells[1]++;
+  frames.push(extra);
+  const verify = data => compareVisible(data, {concept:"stock", operation:"sum"});
+  assert.equal(verify(frames).cell,1);
+  assert.equal(verify(frames).status,"observed");
+  const stale = structuredClone(frames);
+  stale[2].cells = stale[1].cells;
+  assert.equal(verify(stale).status,"unresolved");
+  assert.equal(verify(frames.map(f => ({...f,cells:[...f.cells,f.cells[1]]}))).status,"ambiguous");
+  assert.equal(verify(frames.map(f => ({...f,cells:[f.sources[0].data.stock]}))).status,"unresolved");
+  const wrong = structuredClone(frames);
+  wrong[2].id = "another";
+  assert.equal(verify(wrong).status,"incomplete");
+  const changed = structuredClone(frames);
+  changed[2].sources.pop();
+  assert.equal(verify(changed).status,"identity-conflict");
+});
+
+test("automatic binding requires an executed peer, live origin and current digest without promoting the rule", () => {
+  const { bind } = require("../skill/scripts/interaction/binding.cjs");
+  const hash = input => require("node:crypto").createHash("sha256").update(input).digest("hex");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),"authority-bind-"));
+  try {
+    fs.writeFileSync(path.join(root,"stock.test.js"),"suite");
+    fs.writeFileSync(path.join(root,"stock.js"),"subscribe");
+    const rule = {id:"inventory", source:"https://warehouse.example/", basis:"documented",
+      section:"Inventory", claim:"Total stock across locations", terms:[["inventory","stock"]]};
+    const file = "stock.test.js", source = hash("suite");
+    const row = { rule, status:"unobserved", tests:[{file,sha256:source,missing:[]}] };
+    const site = {file:"stock.js",line:1,role:"source",sha256:hash("subscribe")};
+    const mapping = { rows:[row], unit:"cases", authority:{rows:[{id:rule.id,candidates:[site]}]} };
+    const suite = { file, generator:{source,negative:{rejected:true}}, traces:[{ check:"native" }],
+      contrast:{...warehouseContrast(),profile:hash("port"),origins:["stock.js:1"]} };
+    const result = () => bind(root,mapping,[suite]).rows[0].binding;
+    assert.equal(result().status,"bound");
+    assert.equal(result().uiStatus,"unmeasured");
+    assert.equal(row.status,"unobserved");
+    site.line = 3;
+    assert.equal(result().status,"origin-unresolved");
+    site.line = 1;
+    row.tests[0].missing = ["stock"];
+    assert.equal(result().status,"unmeasured");
+    row.tests[0].missing = [];
+    rule.from = {file,source,check:"other"};
+    assert.equal(result().status,"unmeasured");
+    delete rule.from;
+    fs.writeFileSync(path.join(root,"stock.js"),"changed");
+    assert.throws(result,/stale authority/);
+    fs.writeFileSync(path.join(root,file),"changed");
+    assert.throws(result,/stale or unvalidated/);
+  } finally {
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+});
+
+test("preference discovery intersects edit, restart and undo without exporting storage values", () => {
+  const { retainedFields } = require("../skill/scripts/interaction/storage.cjs");
+  const snapshot = (view, clock) => [{store:"localStorage",key:"archive",
+    value:JSON.stringify({preferences:[{"a/b":view}], clock, token:view})}];
+  const a = snapshot("list",1), b = snapshot("timeline",2), c = snapshot("timeline",3), d = snapshot("list",4);
+  assert.deepEqual(retainedFields(a,b,c,d), {incomplete:false,
+    found:[{store:"localStorage",key:"archive",field:"/preferences/0/a~1b"}]});
+  assert.deepEqual(retainedFields(a,b,d,d).found, []);
+  assert.deepEqual(retainedFields(a,b,c,c).found, []);
+});

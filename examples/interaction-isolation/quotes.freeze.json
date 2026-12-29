@@ -1,0 +1,12 @@
+{
+  "entry":"https://www.talos.com/",
+  "source":"https://www.talos.com/our-solutions/data/market-data-feed",
+  "feature":"Cross-venue real-time best bid and offer (BBO) monitoring",
+  "rules":[
+    "CM Market Data Feed / Use Cases / Trading execution: monitor the best bid across trading venues for a comparable instrument. Highest bid is the operational interpretation of best bid.",
+    "CM Market Data Feed / Use Cases / Trading execution: monitor the best offer across trading venues for a comparable instrument. Lowest ask is the operational interpretation of best offer, independently of the bid.",
+    "CM Market Data Feed / Use Cases / Trading execution: use real-time market data. Recompute after a changed venue quote in an offline sequence as a limited proxy for freshness."
+  ],
+  "evidence":"Use Cases / Trading execution — «monitor best bids and offers across trading venues». What's inside lists Quotes and Orderbooks.",
+  "scope":"Offline synthetic quotes only. No routing or execution. The public page does not specify aggregation vs per-venue display, tie-breaking, stale timeouts, latency limits, units, or API fields. Cross-venue maxima/minima are derived test expectations, not a published aggregation formula."
+}

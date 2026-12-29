@@ -121,4 +121,37 @@ function classify(evidence) {
   return control.controls.every(c => c.status === "reverted") ? "storage-dependent" : "unconfirmed";
 }
 
-module.exports = { installTrace, changes, compare, classify };
+// Identify scalar preferences by an edit, a restart and the inverse edit in
+// the same disposable profile. Raw storage stays in memory. The consumer must
+// still test an intervention before claiming that the key controls the display.
+function retainedFields(before, edited, reopened, reverted) {
+  const keys = changes(before, edited);
+  const reverse = changes(reopened, reverted);
+  const found = [];
+  let incomplete = false;
+  for (const ref of keys) {
+    const undo = reverse.find(r => r.store === ref.store && r.key === ref.key);
+    if (!undo || ref.store !== "localStorage" || /token|password|secret|credential/i.test(ref.key)) continue;
+    if (ref.fields.length >= 32 || undo.fields.length >= 32) { incomplete = true; continue; }
+    for (const field of ref.fields) {
+      if (!field || !undo.fields.includes(field) || /token|password|secret|credential|__proto__|constructor|prototype/i.test(field)) continue;
+      const parts = field.slice(1).split("/").map(k => k.replaceAll("~1", "/").replaceAll("~0", "~"));
+      const read = rows => {
+        let doc;
+        try { doc = JSON.parse(value(rows, ref)); } catch { return undefined; }
+        for (const part of parts) {
+          if (!doc || typeof doc !== "object" || !Object.hasOwn(doc, part)) return undefined;
+          doc = doc[part];
+        }
+        return doc;
+      };
+      const [a,b,c,d] = [before,edited,reopened,reverted].map(read);
+      if ((typeof b === "boolean" || Number.isFinite(b) || (typeof b === "string" && b.length <= 96)) &&
+          b !== a && b === c && b !== d && (a === d || (a === undefined && d === "")))
+        found.push({store:ref.store, key:ref.key, field});
+    }
+  }
+  return {found, incomplete};
+}
+
+module.exports = { installTrace, changes, compare, classify, retainedFields };

@@ -95,7 +95,9 @@ exports.prepare = ({ root: source, work, instrument }) => {
 
 // Only these independently reviewed offline suites may be instrumented.
 // Rank within this inventory: a global top-five search can bury a useful suite.
+const aggregate = "src/panels/kit/market/aggregate-book.test.ts";
 const inventory = [
+  aggregate,
   "packages/ledger/src/journal-stats.test.ts",
   "packages/ledger/src/order-trace.test.ts",
   "src/panels/run-center/strategy/execution-cost.test.ts",
@@ -103,7 +105,11 @@ const inventory = [
 ];
 
 exports.observe = async ({ root, work, env, index, generate, withChild }) => {
+  const completeHits = new Set(index.rows.flatMap(({tests}) =>
+    tests.filter(t => !t.missing.length && inventory.includes(t.file)).map(t => t.file)));
   const files = inventory.filter(file => {
+    if (completeHits.size && index.rows.every(({rule, tests}) => !rule.from &&
+      tests.some(t => !t.missing.length && completeHits.has(t.file)))) return completeHits.has(file);
     const body = fs.readFileSync(path.join(root, file), "utf8").toLowerCase();
     return index.rows.some(({ rule }) => rule.terms.filter(group =>
       group.some(word => body.includes(word.toLowerCase()))).length >= Math.min(2, rule.terms.length));
@@ -114,6 +120,15 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
     fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
     for (const name of [file, file.replace(".test.ts", ".ts")])
       fs.copyFileSync(path.join(root, name), path.join(work, name));
+  }
+  if (files.includes(aggregate)) {
+    for (const name of ["connections/service/test-service", "panels/order-book/book-model",
+      "panels/order-book/heat-colors", "panels/kit/market/dom-model",
+      "panels/kit/market/book-defaults", "panels/kit/toolbar/grouping"]) {
+      const file = "src/" + name + ".ts";
+      fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
+      fs.copyFileSync(path.join(root, file), path.join(work, file));
+    }
   }
   const ts = require(path.join(work, "node_modules/typescript"));
   const config = path.join(work, "config.mjs");
@@ -147,6 +162,51 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
     return rows.flat();
   }
   const rows = generate({ work, ts, files, run });
+  const book = rows.find(x => x.file === aggregate);
+  if (book) {
+    // Reuse wireFeed, depth callbacks and the existing test runner. Count the
+    // experimental extension separately. Never splice it into a native trace.
+    const staged = path.join(work, aggregate);
+    const extension = fs.readFileSync(path.join(__dirname, "quote-contrast.ts"), "utf8");
+    fs.appendFileSync(staged, "\n" + extension);
+    const [extended] = run([aggregate]);
+    if (extended.passed !== book.passed + 1 || extended.checks.at(-1) !== "isolated stream contrast")
+      throw Error("missing contrast run");
+    book.contrast = JSON.parse(fs.readFileSync(path.join(work, "contrast.json")));
+    book.contrast.profile = require("node:crypto").createHash("sha256").update(extension).digest("hex");
+  }
+  if (process.env.DP_KV_UI === "1") {
+    if (!book) throw Error("no reviewed full UI case for the selected suites");
+    const { runKatanaUI } = await import("./ui/runner.mjs");
+    const setup = {root, chromium:process.env.KV_CHROMIUM};
+    book.ui = [];
+    for (const fakeBook of [true, false]) {
+      const {result, events} = await runKatanaUI({
+        ...setup, fakeBook, data:path.join(work, fakeBook ? "dual" : "sim"),
+        build:fakeBook ? undefined : path.join(work, "dual/app"),
+      }, fakeBook ? require("./ui/bbo-dual.cjs") : require("./ui/bbo-ui.cjs"));
+      const sessions = events.filter(e => e.phase === "workspace-ready");
+      const checks = events.filter(e => e.integrity);
+      if (!result?.passed || events.some(e => e.phase === "page-error") ||
+          sessions.length !== 2 || sessions[0].pid === sessions[1].pid || checks.length !== 2 ||
+          checks[0].fileId !== checks[1].fileId || checks.some((e,i) => e.pid !== sessions[i].pid ||
+            e.integrity.length !== 1 || e.integrity[0] !== "ok"))
+        throw Error("incomplete UI recovery evidence");
+      book.ui.push({mode:fakeBook ? "dual" : "sim", result, events});
+      if (fakeBook) {
+        book.visible = [];
+        for (const { input, inputSha256, evidence } of result.steps) {
+          if (require("node:crypto").createHash("sha256").update(JSON.stringify(input)).digest("hex") !== inputSha256)
+            throw Error("changed upstream inputs");
+          if (!evidence.actual) continue;
+          const { id, extraVenues } = evidence.state;
+          const sources = input.filter(x => x.venue === evidence.primaryVenue || x.venue === extraVenues)
+            .map(x => ({ id:x.venue, entity:x.instrument + "/" + x.product, unit:x.unit, data:{bid:x.bid,ask:x.ask} }));
+          book.visible.push({id, epoch:evidence.round, sources, cells:evidence.actual});
+        }
+      }
+    }
+  }
   const journal = rows.find(x => x.file.endsWith("/journal-stats.test.ts"));
   if (journal) journal.recovery = await require("./ledger-recovery.cjs")({ work, env, withChild, file: journal.file });
   return rows;
