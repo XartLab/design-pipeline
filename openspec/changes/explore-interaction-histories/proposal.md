@@ -47,3 +47,7 @@ An approved project can offer a test family, a synthetic environment and navigat
 A visible option leaves the resulting operation unknown. Extend the existing trusted adapter to derive form fields from other tests and observe a bounded synthetic sample in one workspace. Keep independent controls, account reauthorization, persisted results, drafts and the original source claims separate.
 
 Use a stable, explicitly reported offline origin when probing the durability of an HTML fixture. Keep ordinary file capture and target applications unchanged.
+
+## Complete missing behavior
+
+An agent needs a reproducible starting failure, bounded project edits and a replay of the same reference contract. Extend mapped observation to return the first missing business effect, reuse project-owned acceptance tests and attach recovery and negative evidence to each witnessed claim.

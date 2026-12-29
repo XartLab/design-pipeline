@@ -1,0 +1,1 @@
+- Use a blocked mapped observation to guide target implementation and recheck documented business behavior against approved native UI, negative and restart evidence.

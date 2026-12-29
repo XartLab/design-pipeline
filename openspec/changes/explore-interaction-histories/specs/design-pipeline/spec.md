@@ -149,3 +149,14 @@ The capture kernel SHALL keep simulated outcomes scoped to one isolated executio
 #### Scenario: Two references disagree
 - **WHEN** two references place different constraints on the same local outcome
 - **THEN** evaluate each scoped observation independently and preserve the original evidence status
+
+### Requirement: Complete a documented business gap
+Mapped automatic observation SHALL support an opt-in implementation cycle with a blocked baseline, ordered missing observations, target-specific tests and replay against the original contract. Completion SHALL require all documented rules, case-linked UI and recovery, reliable negative rejection and changed target implementation after a blocked baseline. It SHALL preserve separate visual and product approval.
+
+#### Scenario: A native case witnesses the repaired operation
+- **WHEN** a trusted target test demonstrates the required ordered identities in the browser and the same durable data after process replacement and rejects the deliberate mismatch
+- **THEN** the original rule can be verified with the measured case as its witness
+
+#### Scenario: A different contract or recovery substitutes for the original
+- **WHEN** the mapping or adapter has changed, only tests change, a case lacks UI or cold recovery, or a replay repeats the dispatch
+- **THEN** completion remains blocked even if a test process reports success

@@ -249,3 +249,38 @@ DP_KV_UI=auto node skill/scripts/capture-interaction.cjs --isolate "$KV_ROOT" \
 单独运行采集套件，第一次 54 项通过，第二次折叠偏好仍然丢失。已撤回错峰调度，保留两类冷启动失败的脱敏诊断。[Web Storage 的文件网址行为](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)没有持久化保证。对同一合成选择框做 30 组配对探测，每组用两个一次性配置，关闭进程后再打开。直接打开文件有 29 次恢复。用拦截响应的 HTTPS 来源有 30 次恢复。这组结果不能确定 Chromium 内部故障，也不保证今后没有漂移。
 
 开启重启采样时，读取一次本地 HTML，发现、复演、冷读和去键对照均在断网下拦截主文档，回报 `restartFixtureUrl`。不监听端口，不接受远程输入。不提供其他资源。依赖网址的行为仍需在受测项目原始来源验证。普通文件采集和产品测试不变。
+
+## 2026-12-29 · 从多方询价缺口到回放验收
+
+[本轮脱敏实验记录](spot-rfq-run.json)仅含合成数据、输入指纹与测量值。它用于复核，不可导回当作一次新观察。已指定 Talos RFQ，未指定测试位置。先让独立研究者从 [Talos 官网](https://www.talos.com/) 查 [产品页](https://www.talos.com/our-solutions/rfq-platform) 和 [现货大宗询价示例](https://www.talos.com/insights/why-rfq-is-essential-in-institutional-crypto-markets)。再复用既有 [四条冻结规则](../../examples/interaction-isolation/talos.json)。没有登录或复现真实客户产品。公开页面带可用范围限制。
+
+用 KATANAview 8c17f1e 运行原隔离入口。扫描 5,291 份源文件，在 99 份端到端规格中未选中可回放路径。请求、报价比较、执行和审计均从同一个缺失的多方请求开始。Agent 按这项缺口在目标工程的开发目录补上模拟应答、回放网关、SQLite 记录、UI 和原生浏览器测试。通用观察器只认识受审目录、来源摘要、轨迹、控件观察和恢复证据。没有为 Talos 写执行适配器。
+
+| 公开场景 | 目标观察 |
+| --- | --- |
+| 邀请选定做市商，对指定数量回双向价 | 买入 2 BTC 邀 A/B/C，C 只能报 1。卖出 2 ETH 只邀 A/B。逐份核对交付记录和不同版本报价。 |
+| 比价和执行 | 按应答逆序展示，BTC 重报后选 B 的卖价 100003，ETH 选 A 的买价 2998。过期版本、跨请求、数量不足、锁定和重复确认均有检查。 |
+| 成交、审计与交接 | 委托备注保留报价编号，成交与原始回执、交接、浏览器历史对照。结算停在待处理。12 项回执错配被拒，独立进程另将第二笔报价串入第一笔回执，命中预期断言。 |
+| 本地恢复约束 | 新浏览器和新服务打开原 SQLite，冷读两次完整性通过、摘要相同，派发 2 → 2。另在选中、确认待发、已派发未收回执、收到回执未记账、已记账分别强杀，派发 0/0/1/1/1 均未增加。无回执保留待核实，有回执显式核实后只记一次。 |
+
+四条 documented 规则均有见证。三个对照项 identity、price、booking 没有对应轨迹，不计为通过。只能选最优、二次确认、模拟量价和故障恢复策略属于目标的演练约定。没有实测外部 LP、公开市场可见性、客户资格、费用、授信、跨账户隔离、衍生品或真实结算。两端的视觉一致性和是否进入正式产品仍需人工判定。
+
+### 复现与迁移
+
+在已安装依赖的受信目标上按 KATANAview 的 docs/contributing/testing.md 准备 Chromium。保持首次输出在目标树外。以下从 design-pipeline 根目录运行，同一受信适配器服务不同业务。
+
+```sh
+export DP_KV_UI=simulate
+observe() {
+  node skill/scripts/capture-interaction.cjs --isolate "$1" \
+    --adapter examples/interaction-isolation/katanaview.cjs \
+    --map examples/interaction-isolation/talos.json --observe auto --complete "$2"
+}
+unset DP_TRUSTED_TEST_SHA256
+observe "$BASE_CHECKOUT" start >"$RUN_DIR/before.json"
+# 首次预期退出 1。核对 EXPLORATION_BLOCKED 与 implement 后，由 Agent 开发并审阅目标代码和依赖。
+export DP_TRUSTED_TEST_SHA256=cacef7583daafc68bf01168bb5eb456588bfad0827f3654abf5737b022a0784a
+observe "$UPDATED_CHECKOUT" "$RUN_DIR/before.json" >"$RUN_DIR/after.json"
+```
+
+同一目标换参考产品时先冻结新的来源与条件，沿用观察入口和项目隔离配置。只有测试代码确实受信时才允许摘要。换业务测试需重新审阅，不能直接沿用上面的摘要。图书预约样例覆盖同一条命令的失败、开发、复测以及换来源、借用别的 UI 结果和伪恢复等拒绝条件。该样例只测协议，独立的浏览器和数据库重启实测来自 KatanaView。换目标技术栈时仍需该项目提供受信运行入口及权威读回方式。

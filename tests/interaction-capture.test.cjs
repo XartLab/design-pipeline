@@ -1666,3 +1666,113 @@ test("read the actual pre-restart control after probes and refuse ambiguous widg
   await assert.rejects(exercise(session,selection,[],{...probes,before(){current="standard";restore=false}}),
     /cannot verify non-default/);
 });
+
+function deliveryFixture(t) {
+  const { createHash } = require("node:crypto");
+  const { discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const { nativeJourney } = require("../skill/scripts/interaction/native.cjs");
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "native delivery-")));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const map = path.join(root, "rules.json");
+  const testFile = "training/parcels/acceptance.test.mjs";
+  const rule = { id:"ship", claim:"schedule before dispatch", scope:"one shipment",
+    source:"https://example.org/help", section:"Shipping", basis:"documented",
+    terms:[["delivery"],["parcel"]], events:[{kind:"schedule", id:"$parcel"}, {kind:"dispatch", id:"$parcel"}] };
+  fs.writeFileSync(map, JSON.stringify({entry:"https://example.org",rules:[rule]}));
+  fs.mkdirSync(path.dirname(path.join(root,testFile)), { recursive:true });
+  fs.writeFileSync(path.join(root,"delivery.mjs"), 'export const dispatch = id => ({kind:"dispatch",id});');
+  const code = `
+    import { dispatch } from "../../delivery.mjs";
+    import fs from "node:fs";
+    if (process.env.DP_TRUSTED_TEST_SHA256 || process.env.DP_PRIVATE_TEST ||
+        process.env.KV_CHROMIUM !== "local-browser" || !fs.existsSync("delivery.mjs")) throw Error();
+    fs.writeFileSync(process.env.HOME + "/private", "one run", {flag:"wx"});
+    const check = "parcel delivery";
+    const control = process.env.DP_NEGATIVE_CONTROL === "1";
+    const events = [{kind:"schedule", id:17},dispatch(control ? 42 : 17)];
+    if (events[0].id !== events[1].id) {
+      console.log(JSON.stringify({check, reason:"wrong parcel", rejected:true}));
+      process.exitCode = 1;
+    } else {
+      const report = {checks:[{check,events}], recovery:{restored:true,checks:[check]},
+        controls:[{name:"wrong address",rejected:true}], ui:{observed:true,checks:[check]}};
+      console.log(JSON.stringify(report));
+    }`;
+  function write(source = code) {
+    fs.writeFileSync(path.join(root,testFile),source);
+    return createHash("sha256").update(source).digest("hex");
+  }
+  function run(pin, index = discover(root,map)) {
+    return nativeJourney({root, work:root, index, pin, eligible:name => name === testFile,
+      env:{PATH:process.env.PATH,KV_CHROMIUM:"local-browser",DP_PRIVATE_TEST:"never forward"}});
+  }
+  return {root,map,testFile,code,write,run};
+}
+
+test("native journey requires one reviewed match in simulation and preserves semantic evidence", t => {
+  const { spawnSync } = require("node:child_process");
+  const {root,map,testFile,write,code} = deliveryFixture(t);
+  const pin = write();
+  const cli = (sha, profile = "simulate") => {
+    const child = spawnSync(process.execPath, [path.resolve(__dirname,"../skill/scripts/capture-interaction.cjs"),
+      "--isolate",root,"--map",map,"--adapter",path.resolve(__dirname,"../examples/interaction-isolation/katanaview.cjs"),
+      "--observe","auto"], {encoding:"utf8", env:{...process.env,DP_KV_UI:profile,
+        DP_TRUSTED_TEST_SHA256:sha, KV_CHROMIUM:"local-browser", DP_PRIVATE_TEST:"private"}});
+    assert.equal(child.stderr,"");
+    const result = JSON.parse(child.stdout);
+    assert.equal(child.status,result.ok ? 0 : 1);
+    if (!result.ok) {
+      assert.equal(result.error.code,"EXPLORATION_BLOCKED");
+      assert.deepEqual(result.error.details.isolation,[]);
+    }
+    return result;
+  };
+  for (const sha of ["", "0".repeat(64), pin + ",bad"])
+    assert.match(cli(sha).error.details.reason,/reviewed SHA-256/);
+  assert.equal(cli(pin,"auto").error.details.reason,"missing helper source");
+  const {isolation:[suite], mapping} = cli(pin);
+  assert.equal(suite.file,testFile);
+  assert.equal(suite.generator.source,pin);
+  assert.deepEqual(suite.generator.negative,{check:"parcel delivery",reason:"wrong parcel",rejected:true});
+  assert.deepEqual(suite.replay.checks,suite.traces);
+  assert.equal(mapping.rows[0].status,"observed");
+  assert.equal(mapping.rows[0].tests[0].executed,1);
+  assert.deepEqual(mapping.rows[0].witness.positions,[0,1]);
+  assert.equal(mapping.rows[0].binding.uiStatus,"unbound");
+  fs.mkdirSync(path.join(root,"training/other"));
+  fs.writeFileSync(path.join(root,"training/other/acceptance.test.mjs"),code + "\n// competing test");
+  assert.equal(cli(pin).error.details.reason,"ambiguous native tests");
+});
+
+test("native journey rejects failed controls, extraneous output and forged panel bypasses", t => {
+  const {linkProbes} = require("../skill/scripts/interaction/replay.cjs");
+  const {root,write,run,code} = deliveryFixture(t);
+  for (const [needle, substitute, reason] of [
+    ["exitCode = 1","exitCode = 0",/did not reject/],
+    ["wrong parcel","",/unconfirmed native control/],
+    ["{check, reason",'{check:"unrelated", reason',/unconfirmed native control/],
+    ["console.log(JSON.stringify(report))","console.log('extra'); console.log(JSON.stringify(report))",/multiple native/],
+    ["observed:true","observed:true,apiKey:'private'",/invalid native observation/],
+    ["controls:[","extra:123,controls:[",/invalid native observation/],
+    ["wrong address\",rejected:true","wrong address\",rejected:false",/invalid native observation/],
+  ]) assert.throws(() => run(write(code.replace(needle,substitute))),reason);
+  const [suite] = run(write());
+  assert.doesNotThrow(() => linkProbes(root,{},[suite]));
+  assert.throws(() => linkProbes(root,{},[structuredClone(suite)]));
+  suite.replay.controls = [];
+  assert.throws(() => linkProbes(root,{},[suite]));
+});
+
+test("native journey never executes stale or map-supplied paths", t => {
+  const { discover } = require("../skill/scripts/interaction/semantic.cjs");
+  const {root,map,write,run,code,testFile} = deliveryFixture(t);
+  const pin = write();
+  const index = discover(root,map);
+  const replacement = write(code + '\nthrow Error("do not run changed source")');
+  assert.equal(run(replacement,index).reason,"unconfirmed native test source");
+  write();
+  fs.renameSync(path.join(root,testFile),path.join(root,"unreviewed.test.mjs"));
+  index.rows[0].rule.from = {file:"unreviewed.test.mjs",check:"parcel delivery",source:pin};
+  assert.equal(run(pin,index).reason,"no matching native test");
+  assert.equal(run(undefined,index),null);
+});

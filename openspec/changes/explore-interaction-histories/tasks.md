@@ -49,3 +49,9 @@
 - [x] 10.2 Check missing paths and suites, preserved rule evidence and hard failures in tests/interaction-capture.test.cjs and repeat the mapped discovery on the disposable target.
 - [x] 10.3 Isolate the orderly shutdown flush request, expose it in discovery and preserve first-read drift diagnostics.
 - [x] 10.4 Use a stable intercepted origin throughout a restart experiment, enforce offline resource isolation and preserve diagnostic details for both cold fixtures.
+
+## 11. Complete missing behavior in a target
+- [x] 11.1 Emit shared prerequisites, scope and candidate files on the original blocked observation and guide target edits through the installed instructions.
+- [x] 11.2 Reuse trusted native tests in the existing isolated observation path and reject ambiguous, unapproved or changed entries.
+- [x] 11.3 Recheck the original map, implementation changes, UI case identity, negative rejection, process replacement, cold data and dispatch counts.
+- [x] 11.4 Exercise an unrelated library circulation example, failed controls, mismatched cases and false recovery evidence.

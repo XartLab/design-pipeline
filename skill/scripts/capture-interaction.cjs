@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--observe", "--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--complete", "--observe", "--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -20,10 +20,11 @@ function parseArgs(argv) {
     if (!value || value.startsWith("--")) fail(SCOPE, `${name} requires a value`);
     result[name] = value;
   }
+  if (result["--complete"] && !result["--observe"]) fail(SCOPE, "--complete start|<blocked.json> requires --observe auto");
   if (result["--observe"] && (result["--observe"] !== "auto" || !result["--map"] || !result["--adapter"]))
     fail(SCOPE, "--observe auto requires --map, --isolate and a trusted --adapter");
   if (result["--map"]) {
-    if (!result["--isolate"] || argv.length !== (result["--observe"] ? 8 : result["--adapter"] ? 6 : 4))
+    if (!result["--isolate"] || argv.length !== (result["--complete"] ? 10 : result["--observe"] ? 8 : result["--adapter"] ? 6 : 4))
       fail(SCOPE, "use --map <rules.json> --isolate <project> [--adapter <trusted.cjs>]");
     return result;
   }
@@ -50,20 +51,28 @@ function parseArgs(argv) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
         index.authority = require("./interaction/authority.cjs").discoverAuthority(options["--isolate"], index);
+        const repair = options["--complete"] && require("./interaction/complete.cjs");
+        const cycle = repair && repair.begin(options["--isolate"], options["--adapter"], index, options["--complete"]);
         const result = options["--adapter"] ? await isolate(options["--isolate"], options["--adapter"], { trace: true, index: options["--observe"] ? index : undefined }) : [];
         const blocked = options["--observe"] && result.status === "unsupported";
         const isolation = blocked ? [] : result;
         const mapping = compare(index, isolation);
         if (options["--observe"]) require("./interaction/binding.cjs").bind(options["--isolate"], mapping, isolation);
-        if (blocked) {
-          const report = jsonResult(false, {}, { code: "EXPLORATION_BLOCKED", message: result.reason,
-            details: { ...result, mapping, isolation } });
+        let completion;
+        if (cycle) {
+          const after = repair.snapshot(options["--isolate"], options["--adapter"]);
+          if (JSON.stringify(cycle.current) !== JSON.stringify(after)) throw Error("target changed during observation");
+          completion = repair.complete(cycle, mapping, isolation);
+        }
+        if (blocked || (cycle && completion.phase !== "verified")) {
+          const report = jsonResult(false, {}, { code: "EXPLORATION_BLOCKED", message: result.reason || "incomplete business evidence",
+            details: { ...(blocked ? result : { status:"incomplete" }), mapping, isolation, completion } });
           process.stdout.write(JSON.stringify(report) + "\n");
           process.exitCode = 1;
           return;
         }
         process.stdout.write(JSON.stringify(jsonResult(true, {
-          status: isolation.length ? "observed" : "candidates", mapping, isolation,
+          status: isolation.length ? "observed" : "candidates", mapping, isolation, completion,
         })) + "\n");
         return;
       }

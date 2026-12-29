@@ -172,6 +172,14 @@ function validateRestart(events, rig = false, writes = 0) {
 
 exports.observe = async ({ root, work, env, index, generate, withChild, replay, intervene }) => {
   const simulate = process.env.DP_KV_UI === "simulate";
+  if (simulate) {
+    const native = replay.nativeJourney({
+      root, work, index, env:{...env, KV_CHROMIUM:process.env.KV_CHROMIUM},
+      pin:process.env.DP_TRUSTED_TEST_SHA256,
+      eligible:name => /^training\/[a-zA-Z0-9_-]+\/acceptance\.test\.mjs$/.test(name),
+    });
+    if (native) return native;
+  }
   const auto = simulate || process.env.DP_KV_UI === "auto";
   const selection = auto ? await panelReplay(root, require("typescript"), index, replay) : null;
   // Stop before staging, even when a synthetic operation was requested.

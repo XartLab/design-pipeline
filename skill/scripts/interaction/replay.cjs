@@ -8,6 +8,7 @@ const { createHash } = require("node:crypto");
 const { walkSources } = require("./semantic.cjs");
 const { plan } = require("./observe.cjs");
 const { ports } = require("./ports.cjs");
+const { nativeJourney, isNativeSuite } = require("./native.cjs");
 const hash = s => createHash("sha256").update(s).digest("hex");
 const norm = x => String(x).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const own = (obj, key) => Object.hasOwn(obj, key);
@@ -334,6 +335,7 @@ async function exercise(session, selection, reconnect = [], probes) {
 // ordered event matcher as the sole judge of a reference rule.
 function linkProbes(root, mapping, isolation) {
   for (const suite of isolation.filter(x => x.replay)) {
+    if (isNativeSuite(suite)) continue;
     const {intervention, route, result} = suite.replay;
     const {port, source, changes, negative} = intervention;
     verifySources(root, {status:"candidate", file:suite.file, source, route});
@@ -410,4 +412,4 @@ function formInputs(ts, root, selection, {spec, params}) {
   return candidates[0];
 }
 const { correlate, localContrast } = require("./outcome.cjs");
-module.exports = { discoverReplay, verifySources, optionPair, exercise, linkProbes, formInputs, correlate };
+module.exports = { discoverReplay, verifySources, optionPair, exercise, linkProbes, formInputs, correlate, nativeJourney };
