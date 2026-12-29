@@ -647,6 +647,7 @@ test("restart signals keep missing evidence and session state separate", () => {
   assert.equal(classify({ reproduced: false }), "inconclusive");
   assert.equal(classify({ reproduced: true, keys: [{ store: "sessionStorage" }] }), "no-local-delta");
   assert.equal(classify({ reproduced: true, keys: [{ store: "localStorage", atBoot: false }] }), "storage-drift");
+  assert.equal(classify({ reproduced: true, keys: [{ store: "localStorage", atBoot: true, afterMount: false }] }), "storage-drift");
 });
 
 test("cold replay opens a collapsed preference without repeating its write", { skip }, async t => {
@@ -666,7 +667,13 @@ test("cold replay opens a collapsed preference without repeating its write", { s
     </script>`);
   const report = await exploreInteraction(file, { depth: 2, budget: 3, restartBudget: 1, puppeteerModule: PUPPETEER_MODULE });
   assert.equal(report.restarts[0].opened, 1);
-  assert.equal(report.restarts[0].signal, "storage-dependent");
+  assert.equal(report.restartFlushRequested, "--enable-aggressive-domstorage-flushing");
+  const { keys, reproduced, startupDropped, controls } = report.restarts[0];
+  assert.equal(report.restarts[0].signal, "storage-dependent", JSON.stringify({
+    reproduced, startupDropped,
+    storage: keys?.map(({ store, atBoot, afterMount }) => ({ store, atBoot, afterMount })),
+    controls: controls?.map(({ status }) => status),
+  }));
   assert.equal(report.restarts[0].controls[0].observedOption, "beta");
   assert.equal(report.restarts[0].withoutWrites.controls[0].observedOption, "alpha");
   assert.equal(report.paths[2].probe.probes[0].steps[1].assertions[0].selector, "#setting option:checked");

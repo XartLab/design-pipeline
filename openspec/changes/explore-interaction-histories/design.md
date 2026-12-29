@@ -65,3 +65,5 @@ Observe dispatch, assigned IDs, execution receipts, projected records, cold SQLi
 ## Stop at discovery
 
 The reviewed adapter can return the existing unsupported discovery result before staging tests or starting the UI. The isolation module checks the reason and counts. The capture kernel passes an empty suite list to the existing matcher and binding pass. The CLI returns a nonzero exit with the existing EXPLORATION_BLOCKED error and the discovery data, mapping and empty isolation list in error.details. No fallback profile runs. Thrown errors and invalid observations stay failures. The successful result shape and verification receipts are unchanged.
+
+For orderly shutdown, request Chromium's early DOM storage flush only on the offline kernel's disposable restart profiles. Expose the request in the exploration report. Retain the six-second late-write check and the first cold observation. This leaves live app profiles, service restarts, crash tests and normal discovery unchanged.

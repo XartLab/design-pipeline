@@ -165,7 +165,13 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
   const url = pathToFileURL(path.resolve(file)).href;
   const viewport = { width: 1280, height: 900 };
   const puppeteer = interactionPuppeteer(path.dirname(path.resolve(file)), options.puppeteerModule);
-  const launch = userDataDir => puppeteer.launch({ executablePath: resolveBrowser(options.chrome), headless: true, userDataDir });
+  // Only disposable restart profiles model an orderly browser shutdown.
+  // Request an earlier disk commit, but never assume the browser honored it.
+  const flushSwitch = "--enable-aggressive-domstorage-flushing";
+  const launch = userDataDir => puppeteer.launch({
+    executablePath: resolveBrowser(options.chrome), headless: true, userDataDir,
+    ...(userDataDir && { args: [flushSwitch] }),
+  });
   const browser = await launch();
   const states = new Map();
   function state(snapshot) {
@@ -225,8 +231,7 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
     }
     check();
     if (persistent && storageChanges(initial.current, last.current).some(c => c.store === "localStorage")) {
-      // The test browser can defer writes for about five seconds. Keep the
-      // writer alive through one settling window, then check for late writes.
+      // Keep the original settling window even if Chromium flushes earlier.
       // Only the next browser's cold read can establish persistence.
       await new Promise(resolve => setTimeout(resolve, 6000));
       check();
@@ -254,6 +259,7 @@ async function explore(file, options, { interactionPuppeteer, resolveBrowser, re
   } finally { await browser.close(); }
 
   if (restartBudget) {
+    report.restartFlushRequested = flushSwitch;
     const candidates = report.paths.filter(row => row.history.length);
     // Prefer independently changed stores, then exercise transient UI actions.
     const seen = new Set(), priority = new Map();

@@ -1,1 +1,2 @@
 - Preserve candidates, search counts and unmeasured rules in a structured error when automatic observation cannot select an approved test or UI path.
+- Request earlier DOM storage flushing during disposable offline restarts and report the requested policy without hiding cold-read drift.

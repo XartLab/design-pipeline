@@ -34,6 +34,10 @@ Exploration SHALL report Web Storage operations and net changed paths without se
 - **WHEN** the changed controls and local state survive restart
 - **THEN** an independent cold launch omits the surviving changed local keys to test the dependency
 
+#### Scenario: An orderly local browser shutdown
+- **WHEN** a temporary offline restart profile requests earlier DOM storage flushing
+- **THEN** record the requested switch, keep the late-write observation window and report any drift on the first cold read without a retry or reseeding
+
 #### Scenario: Invalid limits
 - **WHEN** the restart budget exceeds 30 or the observation window exceeds 2000 milliseconds
 - **THEN** the command rejects the request before opening a browser
