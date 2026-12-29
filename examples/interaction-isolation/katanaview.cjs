@@ -104,16 +104,37 @@ const inventory = [
   "src/panels/journal/execution-tree.test.ts",
 ];
 
+// Resolve each rule independently. A loose match on a different rule must
+// never widen a source-pinned case or select a new UI/perturbation profile.
+function selectReviewed(root, index) {
+  const files = new Set();
+  let contrast = false;
+  for (const {rule, tests} of index.rows) {
+    if (rule.from) {
+      if (!inventory.includes(rule.from.file)) throw Error("case outside reviewed inventory");
+      files.add(rule.from.file);
+      continue;
+    }
+    const complete = tests.filter(t => !t.missing.length && inventory.includes(t.file));
+    if (complete.length) {
+      for (const t of complete) files.add(t.file);
+      if (complete.some(t => t.file === aggregate)) contrast = true;
+      continue;
+    }
+    for (const file of inventory) {
+      if (file === aggregate || !fs.existsSync(path.join(root, file))) continue;
+      const body = fs.readFileSync(path.join(root, file), "utf8").toLowerCase();
+      if (rule.terms.filter(group => group.some(word => body.includes(word.toLowerCase()))).length >=
+          Math.min(2, rule.terms.length)) files.add(file);
+    }
+  }
+  return {files:inventory.filter(file => files.has(file)), contrast};
+}
+exports.selectReviewed = selectReviewed;
+
 exports.observe = async ({ root, work, env, index, generate, withChild }) => {
-  const completeHits = new Set(index.rows.flatMap(({tests}) =>
-    tests.filter(t => !t.missing.length && inventory.includes(t.file)).map(t => t.file)));
-  const files = inventory.filter(file => {
-    if (completeHits.size && index.rows.every(({rule, tests}) => !rule.from &&
-      tests.some(t => !t.missing.length && completeHits.has(t.file)))) return completeHits.has(file);
-    const body = fs.readFileSync(path.join(root, file), "utf8").toLowerCase();
-    return index.rows.some(({ rule }) => rule.terms.filter(group =>
-      group.some(word => body.includes(word.toLowerCase()))).length >= Math.min(2, rule.terms.length));
-  });
+  const {files, contrast} = selectReviewed(root, index);
+  if (process.env.DP_KV_UI === "1" && !contrast) throw Error("no reviewed full UI case for the selected suites");
   if (!files.length) throw Error("no matching reviewed tests");
   stage(root, work, env, { typescript: "5.9.3", "fast-check": "4.11.1" });
   for (const file of files.filter(name => name.startsWith("src/"))) {
@@ -163,7 +184,7 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
   }
   const rows = generate({ work, ts, files, run });
   const book = rows.find(x => x.file === aggregate);
-  if (book) {
+  if (book && contrast) {
     // Reuse wireFeed, depth callbacks and the existing test runner. Count the
     // experimental extension separately. Never splice it into a native trace.
     const staged = path.join(work, aggregate);
@@ -176,7 +197,6 @@ exports.observe = async ({ root, work, env, index, generate, withChild }) => {
     book.contrast.profile = require("node:crypto").createHash("sha256").update(extension).digest("hex");
   }
   if (process.env.DP_KV_UI === "1") {
-    if (!book) throw Error("no reviewed full UI case for the selected suites");
     const { runKatanaUI } = await import("./ui/runner.mjs");
     const setup = {root, chromium:process.env.KV_CHROMIUM};
     book.ui = [];

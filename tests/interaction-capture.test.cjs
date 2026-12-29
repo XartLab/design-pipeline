@@ -1065,3 +1065,20 @@ test("preference discovery intersects edit, restart and undo without exporting s
   assert.deepEqual(retainedFields(a,b,d,d).found, []);
   assert.deepEqual(retainedFields(a,b,c,c).found, []);
 });
+
+test("reviewed suite routing keeps pinned cases narrow and refuses keyword-only UI activation", () => {
+  const {selectReviewed} = require("../examples/interaction-isolation/katanaview.cjs");
+  const analytics = require("../examples/interaction-isolation/analytics.json");
+  const file = "src/panels/kit/market/aggregate-book.test.ts";
+  const reviewed = analytics.rules.map(rule => ({rule,tests:[{file,missing:[]}]}));
+  const selected = selectReviewed(__dirname,{rows:reviewed});
+  assert.equal(selected.files.length,3);
+  assert.equal(selected.contrast,false);
+  assert.ok(!selected.files.includes(file));
+  const rule = require("../examples/interaction-isolation/quotes.json").rules[0];
+  const loose = {rule,tests:[{file,missing:["book"]}]};
+  assert.deepEqual(selectReviewed(__dirname,{rows:[loose]}),{files:[],contrast:false});
+  const complete = {rule,tests:[{file,missing:[]}]};
+  assert.deepEqual(selectReviewed(__dirname,{rows:[complete]}),{files:[file],contrast:true});
+  assert.throws(() => selectReviewed(__dirname,{rows:[{rule:{from:{file:"unknown"}}}]}),/outside reviewed/);
+});
