@@ -42,6 +42,8 @@ function validate(doc) {
         invalid("expected a concrete event kind and scalar constraints");
       for (const value of Object.values(event)) if (variable(value)) vars.add(value);
     }
+    if (rule.featureExtent !== undefined && !["full", "partial"].includes(rule.featureExtent))
+      invalid("feature extent must be full or partial");
     if (rule.featureIdentity !== undefined && (!rule.from || !variable(rule.featureIdentity) ||
         rule.events.filter(event => Object.entries(event).some(([key, value]) => key !== "kind" && value === rule.featureIdentity)).length < 2))
       invalid("feature identity must be repeated across two bound observations");
@@ -164,7 +166,7 @@ function match(rule, events) {
   return { complete, positions: best, truncated: budget < 0 };
 }
 
-function compare(index, isolation) {
+function compare(index, isolation, { boundOnly = false } = {}) {
   const traces = [];
   for (const suite of isolation) {
     for (const trace of suite.traces || []) {
@@ -180,7 +182,7 @@ function compare(index, isolation) {
     const candidates = row.tests.map(hit => ({ ...hit,
       executed: isolation.find(item => item.file === hit.file)?.passed || 0 }));
     const scoped = rule.from ? traces.filter(t => t.file === rule.from.file &&
-      t.check === rule.from.check && t.source === rule.from.source) : traces;
+      t.check === rule.from.check && t.source === rule.from.source) : boundOnly ? [] : traces;
     if (rule.from && isolation.length && scoped.length !== 1)
       fail("semantic map", "stale or ambiguous binding: " + rule.id);
     const results = scoped.map(({ file, check, events }) => ({ file, check, ...match(rule, events) }));
@@ -206,10 +208,15 @@ function featureCoverage(feature, rows) {
   const nodes = feature.evidence.map(item => {
     const row = byId.get(item.rule);
     const bound = !!row?.rule.from && !row.rule.draft && !row.truncated;
-    const status = bound && row.status === "observed" ? "implemented" :
+    // An observed witness is only as broad as the reviewed scenario. A leaf may
+    // contain several report types, surfaces or workflows; do not promote a
+    // tested subset to whole-leaf implementation.
+    const extent = row?.rule.featureExtent || "partial";
+    const status = bound && row.status === "observed" ? (extent === "full" ? "implemented" : "partial") :
       bound && row.status === "counterexample" ? "gap-demonstrated" :
       bound && row.status === "partial" ? "partial" : "unverified";
     return { ...item, status, observation: row?.status || "unmeasured",
+      ...(bound ? { extent, scope: row.rule.scope } : {}),
       ...(row?.witness && !row.rule.draft ? { witness: row.witness } : {}) };
   });
   const relations = feature.relations.map(item => {

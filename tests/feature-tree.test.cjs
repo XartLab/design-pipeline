@@ -242,7 +242,15 @@ test("feature coverage follows the bound observation and never promotes the draf
   fs.writeFileSync(file, JSON.stringify(draft.map));
   const bound = discover(root, file);
   const leafCase = ready => compare(bound, [{ file: "native.test.js", generator: { source: digest }, passed: 1, checks: ["case"], traces: [{ check: "case", events: [{ ...third, ready }] }] }]);
-  assert.equal(leafCase(true).featureCoverage.nodes[0].status, "implemented");
+  assert.equal(leafCase(true).featureCoverage.nodes[0].status, "partial");
+  assert.equal(leafCase(true).featureCoverage.nodes[0].observation, "observed");
+  assert.equal(leafCase(true).featureCoverage.nodes[0].extent, "partial");
+  leaf.featureExtent = "full";
+  fs.writeFileSync(file, JSON.stringify(draft.map));
+  const full = discover(root, file);
+  const fullCase = compare(full, [{ file: "native.test.js", generator: { source: digest }, passed: 1, checks: ["case"], traces: [{ check: "case", events: [{ ...third, ready: true }] }] }]);
+  assert.equal(fullCase.featureCoverage.nodes[0].status, "implemented");
+  assert.equal(fullCase.featureCoverage.nodes[0].extent, "full");
   assert.equal(leafCase(false).featureCoverage.nodes[0].status, "gap-demonstrated");
   fs.rmSync(root, { recursive: true, force: true });
 });

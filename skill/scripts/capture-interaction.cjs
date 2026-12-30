@@ -11,7 +11,7 @@ const { fail, jsonResult, readJson } = require("./contract-utils.cjs");
 const SCOPE = "interaction capture";
 
 function parseArgs(argv) {
-  const allowed = new Set(["--observe", "--map", "--isolate", "--adapter", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
+  const allowed = new Set(["--observe", "--map", "--isolate", "--adapter", "--native", "--native-file", "--restart-budget", "--settle-ms", "--explore", "--depth", "--budget", "--probe", "--chrome", "--puppeteer-module", "--timeout-ms", "--frames-dir"]);
   const result = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
@@ -22,6 +22,14 @@ function parseArgs(argv) {
   }
   if (result["--observe"] && (result["--observe"] !== "auto" || !result["--map"] || !result["--adapter"]))
     fail(SCOPE, "--observe auto requires --map, --isolate and a trusted --adapter");
+  if (result["--native-file"] && result["--native"] !== "discover")
+    fail(SCOPE, "--native-file requires --native discover");
+  if (result["--native"]) {
+    if (!["auto", "discover"].includes(result["--native"]) || !result["--map"] ||
+        !result["--isolate"] || result["--adapter"] || result["--observe"] || argv.length !== (result["--native-file"] ? 8 : 6))
+      fail(SCOPE, "use --map <rules.json> --isolate <project> --native discover [--native-file <test>] | --native auto");
+    return result;
+  }
   if (result["--map"]) {
     if (!result["--isolate"] || argv.length !== (result["--observe"] ? 8 : result["--adapter"] ? 6 : 4))
       fail(SCOPE, "use --map <rules.json> --isolate <project> [--adapter <trusted.cjs>]");
@@ -49,6 +57,17 @@ function parseArgs(argv) {
       if (options["--map"]) {
         const { discover, compare } = require("./interaction/semantic.cjs");
         const index = discover(options["--isolate"], options["--map"]);
+        if (options["--native"]) {
+          const { discoverNative, runNative } = require("./interaction/native.cjs");
+          const native = discoverNative(options["--isolate"], index, options["--native-file"]);
+          const auto = options["--native"] === "auto";
+          const isolation = auto ? runNative(options["--isolate"], index) : [];
+          const mapping = compare(index, isolation, { boundOnly: true });
+          process.stdout.write(JSON.stringify(jsonResult(true, {
+            status: auto ? "observed" : "candidates", native, mapping, isolation,
+          })) + "\n");
+          return;
+        }
         const drafts = options["--adapter"] ? index.rows.filter(({ rule }) => rule.draft).map(({ rule }) => rule.id) : [];
         if (drafts.length) fail(SCOPE, `rules ${drafts.join(", ")} are unreviewed drafts. Fix: set scope, terms and events for each and remove draft, or run without --adapter to look for candidates`);
         index.authority = require("./interaction/authority.cjs").discoverAuthority(options["--isolate"], index);
