@@ -30,6 +30,7 @@ function validate(doc) {
         !/^[a-f0-9]{64}$/.test(rule.from.source))) invalid("invalid case binding");
     if (!list(rule.terms, 8) || !rule.terms.every(group => list(group, 8) &&
       group.every(term => text(term) && normalize(term).length >= 2))) invalid("invalid search concepts");
+    if (rule.draft !== undefined && rule.draft !== true) invalid("draft is true or absent");
     if (!list(rule.events, 24)) invalid("expected ordered observations");
     const vars = new Set();
     for (const event of rule.events) {
@@ -41,6 +42,9 @@ function validate(doc) {
         invalid("expected a concrete event kind and scalar constraints");
       for (const value of Object.values(event)) if (variable(value)) vars.add(value);
     }
+    if (rule.featureIdentity !== undefined && (!rule.from || !variable(rule.featureIdentity) ||
+        rule.events.filter(event => Object.entries(event).some(([key, value]) => key !== "kind" && value === rule.featureIdentity)).length < 2))
+      invalid("feature identity must be repeated across two bound observations");
     if (rule.distinct !== undefined && (!list(rule.distinct, 24) || !rule.distinct.every(group =>
       list(group, 24) && new Set(group).size >= 2 && group.every(key => vars.has(key)))))
       invalid("invalid distinct variables");
@@ -81,6 +85,7 @@ function walkSources(root, visit) {
 
 function discover(root, file) {
   const doc = validate(readJson(file, "semantic map"));
+  let feature;
   if (doc.freeze !== undefined) {
     const original = fs.readFileSync(file.replace(/\.json$/, "") + ".freeze.json");
     const frozen = JSON.parse(original);
@@ -88,6 +93,16 @@ function discover(root, file) {
         JSON.stringify(frozen.rules) !== JSON.stringify(doc.rules.filter(x => x.basis === "documented").map(x => x.claim)) ||
         doc.rules.some(x => x.basis === "documented" && x.source !== frozen.source))
       fail("semantic map", "frozen source or claims changed");
+    if (frozen.unit !== undefined) {
+      const byId = new Map(doc.rules.map(rule => [rule.id, rule]));
+      if (frozen.unit !== doc.unit || !Array.isArray(frozen.evidence) || !Array.isArray(frozen.relations) ||
+          frozen.evidence.some(item => byId.get(item.rule)?.basis !== "documented" ||
+            digest(byId.get(item.rule).claim) !== item.sha256 || !text(item.node)) ||
+          frozen.relations.some(item => byId.get(item.rule)?.basis !== "hypothesis" ||
+            !text(item.from) || !text(item.to) || !/^[a-f0-9]{64}$/.test(item.sha256)))
+        fail("semantic map", "frozen feature rule identity changed");
+      feature = { unit: frozen.unit, evidence: frozen.evidence, relations: frozen.relations };
+    }
   }
   const conflicts = [];
   const rows = doc.rules.map(rule => ({ rule, code: [], tests: [] }));
@@ -114,7 +129,7 @@ function discover(root, file) {
       hit.lines = hit.matched.map(term => lines.findIndex(line => line.includes(normalize(term))) + 1 || null);
     }
   }
-  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows };
+  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows, ...(feature ? { feature } : {}) };
 }
 
 // Find an ordered subsequence. Backtrack over competing identities, but never
@@ -174,12 +189,44 @@ function compare(index, isolation) {
     const opposite = rule.opposite && { ...rule, events: [...rule.events.slice(0, -1),
       { ...rule.events.at(-1), [rule.opposite]: !rule.events.at(-1)[rule.opposite] }] };
     const counter = opposite && scoped.find(trace => match(opposite, trace.events).complete);
-    const status = counter ? "counterexample" : !scoped.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
+    // A drafted rule nominates files; nobody has decided yet what would prove it.
+    const status = rule.draft ? "unreviewed" : counter ? "counterexample" : !scoped.length ? "unmeasured" : best.complete ? "observed" : count ? "partial" : "unobserved";
     return { ...row, tests: candidates, status, witness: count ? best : null,
       counter: counter ? { file: counter.file, check: counter.check } : null,
       next: rule.events[count] || null, truncated: results.some(result => result.truncated) };
   });
-  return { ...index, rows, traces: traces.length, reviewRequired: true };
+  return { ...index, rows, traces: traces.length, reviewRequired: true,
+    ...(index.feature ? { featureCoverage: featureCoverage(index.feature, rows) } : {}) };
+}
+
+// This is a projection of the existing matcher, never a second acceptance gate.
+// Candidate files and tests do not count as runtime evidence.
+function featureCoverage(feature, rows) {
+  const byId = new Map(rows.map(row => [row.rule.id, row]));
+  const nodes = feature.evidence.map(item => {
+    const row = byId.get(item.rule);
+    const bound = !!row?.rule.from && !row.rule.draft && !row.truncated;
+    const status = bound && row.status === "observed" ? "implemented" :
+      bound && row.status === "counterexample" ? "gap-demonstrated" :
+      bound && row.status === "partial" ? "partial" : "unverified";
+    return { ...item, status, observation: row?.status || "unmeasured",
+      ...(row?.witness && !row.rule.draft ? { witness: row.witness } : {}) };
+  });
+  const relations = feature.relations.map(item => {
+    const row = byId.get(item.rule);
+    // A relationship needs two distinct observed events in a bound passing case
+    // using the same reviewed identity. A navigation link is not a connection.
+    const count = row?.witness?.positions?.length || 0;
+    const identity = row?.rule.featureIdentity;
+    const repeated = variable(identity) && row.rule.events.slice(0, count).filter(event =>
+      Object.entries(event).some(([key, value]) => key !== "kind" && value === identity)).length >= 2;
+    const bound = !!row?.rule.from && !row.rule.draft && !row.truncated && repeated;
+    const level = bound && row.status === "observed" ? "verified" :
+      bound && row.status === "partial" ? "wired" : "documented";
+    return { ...item, level, observation: row?.status || "unmeasured",
+      ...(level !== "documented" ? { witness: row.witness, identity } : {}) };
+  });
+  return { unit: feature.unit, nodes, relations };
 }
 
 module.exports = { discover, compare, match, validate, walkSources };

@@ -477,6 +477,7 @@ function publicHelp() {
     "  reference track-video --path <video> --output <new-dir> (--frames <a-b> | --start sec --end sec) --track <name=x,y,w,h> [--track ...] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--min-hold <frames>] [--project-root <dir>]   (follows pixels, rows, columns or regions frame by frame at the source rate: track.json with holds, changes, blips and ease fits by source frame number, track.csv, sheet.png with numbered frames; measurement only)",
     "  reference measure-pixels --path <png | video --frames <n>> [--region x,y,w,h] [--ink 96 | --dark-ink | --ink-color <#hex> --ink-tolerance 48] [--gap 1] [--project-root <dir>]   (exact colours without averaging, small accents, ink bounding box, run lengths and gaps along rows and columns; prints, writes nothing)",
     "  reference extract --url <http(s) page> --output <dir> [--target-id <id>] [--width 1440 --height 900] [--replace]   (deterministic palette, type scale and spacing from computed styles: extraction.json, palette-evidence.json (status pending; DOM source ready, raster pending) and design-md-draft.md; a challenge or block page exits 1 REFERENCE_BLOCKED, an HTTP 4xx/5xx page REFERENCE_HTTP_STATUS, a page that renders nothing REFERENCE_EMPTY)",
+    "  reference features --url <product site> --output <dir> [--scope <path prefix such as products/data>] [--limit 40] [--replace] | reference features --input <feature-tree.json> --id <node> --output <dir> [--name <map name>] [--replace]   (public pages -> product, section, capability and documented relations with their source; then an unreviewed rule map for capture-interaction --map)",
     "  project inspect [--project-root <dir>] [--scope <relative-dir>] [--query <brief>] [--write --output project-analysis.json]   (read-only source evidence)",
     "  runtime-review build --change-root <dir> --manifest <file> [--root <workspace>] [--json]",
     "  runtime-review check --change-root <dir> --artifact <review.json> [--root <workspace>] [--json]",
@@ -1169,6 +1170,48 @@ function referenceRefineCommand(parsed, root) {
     },
     exitCode: 0,
   };
+}
+
+// `reference features` (OpenSpec change reference-feature-tree): --url reads a product site into a feature
+// tree; --input with --id drafts the rule map of one node for capture-interaction --map.
+function referenceFeaturesCommand(parsed, root) {
+  const core = require("./feature-tree-core.cjs");
+  const scope = "reference features";
+  const url = option(parsed, "--url");
+  const input = option(parsed, "--input");
+  if (Boolean(url) === Boolean(input)) fail(scope, "pass --url <product site> to read a tree, or --input <feature-tree.json> --id <node> to draft its rules", { code: "OPTION_CONFLICT" });
+  const stray = (url ? ["--id", "--name"] : ["--scope", "--limit"]).filter((name) => option(parsed, name) !== null);
+  if (stray.length) fail(scope, `${stray.join(", ")} does not apply with ${url ? "--url" : "--input"}`, { code: "OPTION_CONFLICT" });
+  const output = contained(root, requireOption(parsed, "--output"), "--output", false);
+  if (fs.existsSync(output) && !fs.statSync(output).isDirectory()) fail(scope, "--output must be a directory", { code: "OPTION_INVALID" });
+  const rel = (file) => path.relative(root, file).split(path.sep).join("/");
+  const write = (files) => {
+    const existing = files.map(([file]) => file).filter((file) => fs.existsSync(file));
+    if (existing.length && option(parsed, "--replace") !== true) fail(scope, `${existing.map(rel).join(", ")} already exist. Fix: pass --replace to write them again, or choose a new --output`, { code: "OUTPUT_EXISTS" });
+    return () => { fs.mkdirSync(output, { recursive: true }); for (const [file, body] of files) fs.writeFileSync(file, body()); };
+  };
+  if (url) {
+    require("./reference-extract-core.cjs").validateUrl(url);
+    const limit = option(parsed, "--limit", "40");
+    if (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 200) fail(scope, "--limit must be an integer from 1 to 200", { code: "OPTION_INVALID" });
+    let tree;
+    const treeFile = path.join(output, core.FILES.tree);
+    const outlineFile = path.join(output, core.FILES.outline);
+    const save = write([[treeFile, () => `${JSON.stringify(tree, null, 2)}\n`], [outlineFile, () => core.renderOutline(tree)]]);
+    const kernel = runKernel("crawl-reference.cjs", ["--url", url, "--limit", limit, ...(option(parsed, "--scope") ? ["--scope", option(parsed, "--scope")] : [])], root, { timeout: 600000, maxBuffer: 64 * 1024 * 1024 });
+    tree = kernel.value?.tree;
+    if (kernel.exitCode !== 0 || !tree?.products) fail(scope, "the reading kernel returned no tree", { code: "KERNEL_FAILED" });
+    save();
+    return { result: { status: "read", entry: tree.entry, files: { tree: rel(treeFile), outline: rel(outlineFile) }, counts: core.counts(tree), unread: tree.unread, ignored: tree.ignored, reviewRequired: true, next: `Pick a node id in ${rel(outlineFile)}, then run reference features --input ${rel(treeFile)} --id <node> --output <dir>. Unread pages are unknown, not absent; relations are only what the site says.` }, exitCode: 0 };
+  }
+  const id = requireOption(parsed, "--id");
+  const name = option(parsed, "--name") || id.split("/").filter(Boolean).slice(-2).join("-");
+  if (!/^[\p{Ll}\p{Lo}\p{N}]+(?:-[\p{Ll}\p{Lo}\p{N}]+)*$/u.test(name)) fail(scope, "--name must be lowercase words joined by hyphens", { code: "OPTION_INVALID" });
+  const draft = core.draftRules(readJson(contained(root, input, "--input"), scope), id);
+  const mapFile = path.join(output, `${name}.json`);
+  const freezeFile = path.join(output, `${name}.freeze.json`);
+  write([[mapFile, () => `${JSON.stringify(draft.map, null, 2)}\n`], [freezeFile, () => draft.freezeText]])();
+  return { result: { status: "draft", node: id, files: { map: rel(mapFile), freeze: rel(freezeFile) }, documented: draft.documented, hypotheses: draft.hypotheses, reviewRequired: true, next: `Run capture-interaction.cjs --map ${rel(mapFile)} --isolate <project> to find candidate code. Then, for each rule, set the scope, add the target's own words to terms, replace the placeholder events and remove draft before adding an adapter.` }, exitCode: 0 };
 }
 
 function analysisRoot(parsed, root) {
@@ -3342,6 +3385,7 @@ const COMMANDS = {
       check: { run: ({ parsed, root, command }) => spatialCommand(parsed, root, command) },
       resolve: { run: ({ parsed, root }) => referenceResolveCommand(parsed, root) },
       extract: { run: ({ parsed, root }) => referenceExtractCommand(parsed, root) },
+      features: { run: ({ parsed, root }) => referenceFeaturesCommand(parsed, root) },
       refine: { required: ["--image", "--render"], run: ({ parsed, root }) => referenceRefineCommand(parsed, root) },
       "analyze-video": { required: ["--path", "--output"], run: ({ parsed, root }) => analyzeVideoCommand(parsed, root) },
       "track-video": { required: ["--path", "--output"], run: ({ parsed, root }) => {

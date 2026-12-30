@@ -1,6 +1,7 @@
 # 文档
 
 - [从功能入口发现交互规则](research/interaction-exploration.md)记录有界探索、回放与跨产品对照的边界。
+- [参考产品读成功能树](research/reference-feature-tree.md)：给一个官网，列出产品、小节、能力和官网写明的关系，再生成待审的规则草稿。附三个网站的实测。
 - [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
 - [从 Emil 的公开示例到一次前端修改](research/emil-skills-parity.md)区分公开原件、按题名推导的前端功能和项目实测，附盘口案例。
 - [ignoredone's space 材料索引](research/ignoredone-index.md)：2026-11 对该站的调研、官方图测量研究、模板库与消融评测各在哪里，哪些没进仓库。

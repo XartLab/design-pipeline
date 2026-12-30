@@ -132,6 +132,7 @@
     "page-compare.test.cjs",
     "page-refs.test.cjs",
     "reference-extract.test.cjs",
+    "feature-tree.test.cjs",
     "reference-refine.test.cjs",
     "measured-spec-drift.test.cjs",
     "page-review.test.cjs",
