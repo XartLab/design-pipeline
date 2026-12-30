@@ -1,0 +1,247 @@
+[
+ {
+  "q": "做出来跟设计稿差好多，间距颜色都不对",
+  "expect": [
+   "from-design"
+  ]
+ },
+ {
+  "q": "换成深色模式以后，有些地方黑乎乎一团，边界都分不清",
+  "expect": [
+   "color"
+  ]
+ },
+ {
+  "q": "I don't want to hand-roll this date picker, is there something ready-made we can drop in?",
+  "expect": [
+   "pick-library"
+  ]
+ },
+ {
+  "q": "if I click again before it finishes opening, it snaps back and starts over",
+  "expect": [
+   "interrupt"
+  ]
+ },
+ {
+  "q": "the drawer animation stutters like crazy on my old android",
+  "expect": [
+   "motion-perf"
+  ]
+ },
+ {
+  "q": "灰色的小字在白底上我爸根本看不见",
+  "expect": [
+   "measure"
+  ]
+ },
+ {
+  "q": "保存成功的小提示一下子叠了五六个，把右上角全盖住了",
+  "expect": [
+   "toast"
+  ]
+ },
+ {
+  "q": "这页面哪些地方加点过渡能让人看明白发生了什么？先别改",
+  "expect": [
+   "find-motion"
+  ]
+ },
+ {
+  "q": "那个效果慢一点放给我看看，太快了我判断不出哪里不对",
+  "expect": [
+   "lapse"
+  ]
+ },
+ {
+  "q": "the thing I actually need to act on is buried at the bottom",
+  "expect": [
+   "rank"
+  ]
+ },
+ {
+  "q": "这个小标签选中、禁用、鼠标悬停的时候分别该长什么样，能不能把它整个定清楚",
+  "expect": [
+   "components"
+  ]
+ },
+ {
+  "q": "点开详情时背景、标题、图片像是三件不相干的事在发生",
+  "expect": [
+   "choreograph"
+  ]
+ },
+ {
+  "q": "these headings and body text look like they're all shouting at the same volume",
+  "expect": [
+   "type",
+   "foundations"
+  ]
+ },
+ {
+  "q": "这些介绍话一股机器味，还写着什么上万用户信赖，我们哪有",
+  "expect": [
+   "copy"
+  ]
+ },
+ {
+  "q": "改个收货地址要跳三个页面，改完还找不回刚才那条订单",
+  "expect": [
+   "walk"
+  ]
+ },
+ {
+  "q": "在我的大显示器上两边空一大片，在小笔记本上又挤出横向滚动条",
+  "expect": [
+   "viewports"
+  ]
+ },
+ {
+  "q": "按钮太小了，手指头老点到旁边那个",
+  "expect": [
+   "touch"
+  ]
+ },
+ {
+  "q": "这个侧边栏滑出来一卡一卡的，像掉帧一样",
+  "expect": [
+   "motion-perf"
+  ]
+ },
+ {
+  "q": "这页一看就是AI生成的那种模板，大渐变加三个图标，没灵魂",
+  "expect": [
+   "review",
+   "repair"
+  ]
+ },
+ {
+  "q": "someone typed a 200-character company name and the card exploded",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "q": "下拉刷新松手以后直愣愣地弹回去，一点惯性都没有",
+  "expect": [
+   "gestures"
+  ]
+ },
+ {
+  "q": "the form wiped everything I typed after one mistake",
+  "expect": [
+   "forms"
+  ]
+ },
+ {
+  "q": "列表一条数据都没有的时候就是一片白，我还以为坏了",
+  "expect": [
+   "polish",
+   "states"
+  ]
+ },
+ {
+  "q": "those little notifications pile up and cover the buttons I need",
+  "expect": [
+   "toast"
+  ]
+ },
+ {
+  "q": "苹果手机上那种拖着拖着很跟手、很弹的感觉，网页能做到吗",
+  "expect": [
+   "apple",
+   "gestures"
+  ]
+ },
+ {
+  "q": "菜单就这么啪一下出现，感觉很突兀，不知道从哪冒出来的",
+  "expect": [
+   "motion"
+  ]
+ },
+ {
+  "q": "can you give me a few versions of this card side by side so I can pick one?",
+  "expect": [
+   "prototype"
+  ]
+ },
+ {
+  "q": "手机上这个表格要左右划半天，划过去就不知道这行是谁了",
+  "expect": [
+   "reflow"
+  ]
+ },
+ {
+  "q": "要是一个订单都没有，或者有十万个，这页面会不会崩样子？帮我试试",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "q": "每次切个标签都要飞进飞出一遍，我一天点几百次，烦死了",
+  "expect": [
+   "quiet",
+   "motion"
+  ]
+ },
+ {
+  "q": "全站的动画快的快慢的慢，各玩各的，帮我整体过一遍排个先后改",
+  "expect": [
+   "improve-motion"
+  ]
+ },
+ {
+  "q": "同样的下单页面有三种排法可选吗？现在这种分步的走法我总担心会重复下单",
+  "expect": [
+   "structure"
+  ]
+ },
+ {
+  "q": "刚合进来的这个改动之后，界面好像有几处不如以前了，帮我看看",
+  "expect": [
+   "review-change"
+  ]
+ },
+ {
+  "q": "takes forever before anything shows up on this page",
+  "expect": [
+   "perf"
+  ]
+ },
+ {
+  "q": "图片一张张冒出来的时候，下面的文字老是跳来跳去",
+  "expect": [
+   "shift"
+  ]
+ },
+ {
+  "q": "点一下输入框整个页面就自己放大了，还缩不回去",
+  "expect": [
+   "mobile"
+  ]
+ },
+ {
+  "q": "卡片套卡片，边框阴影一层又一层，看着好重",
+  "expect": [
+   "surfaces"
+  ]
+ },
+ {
+  "q": "这几块东西东一个西一个，看不出谁跟谁是一组",
+  "expect": [
+   "layout"
+  ]
+ },
+ {
+  "q": "手机上打开，最下面那个提交按钮被浏览器的底栏挡住了，得往上拽一下才看得到",
+  "expect": [
+   "mobile"
+  ]
+ },
+ {
+  "q": "我每天要处理的是超时的单子，可打开看到最显眼的居然是总金额",
+  "expect": [
+   "rank"
+  ]
+ }
+]

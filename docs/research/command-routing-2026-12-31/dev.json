@@ -1,0 +1,249 @@
+[
+ {
+  "q": "这个展开收起的过程看着很生硬，一顿一顿不自然",
+  "expect": [
+   "motion",
+   "improve-motion"
+  ]
+ },
+ {
+  "q": "这字看着好小好挤，读两行就累",
+  "expect": [
+   "type"
+  ]
+ },
+ {
+  "q": "首页打开要转好久，客户都等不及直接关了",
+  "expect": [
+   "perf"
+  ]
+ },
+ {
+  "q": "网页版动得挺好，安卓和苹果的App里完全是另一回事",
+  "expect": [
+   "native-motion"
+  ]
+ },
+ {
+  "q": "我想把这张卡片往旁边划掉，可它不跟着手指走",
+  "expect": [
+   "gestures"
+  ]
+ },
+ {
+  "q": "这里有个数字多大才合适我说不准，能不能给我个滑块自己拖着试",
+  "expect": [
+   "lever"
+  ]
+ },
+ {
+  "q": "加载中、出错、没权限这几种情况到底长啥样？我想一次全看一遍",
+  "expect": [
+   "states"
+  ]
+ },
+ {
+  "q": "开关连着点几下它就乱了，动画排队一个个放完才停",
+  "expect": [
+   "interrupt"
+  ]
+ },
+ {
+  "q": "我看别人网站上那种鼠标划过去会发光的边框是怎么弄出来的",
+  "expect": [
+   "explain"
+  ]
+ },
+ {
+  "q": "上次让别的模型改了一轮前端，现在到处是坏的，先帮我理个清单",
+  "expect": [
+   "repair"
+  ]
+ },
+ {
+  "q": "we need a nice banner image for the top of the launch page, it looks empty up there",
+  "expect": [
+   "template"
+  ]
+ },
+ {
+  "q": "the error just says \"Something went wrong\", what am I supposed to do with that",
+  "expect": [
+   "copy"
+  ]
+ },
+ {
+  "q": "looks fine on my laptop but falls apart on a tablet",
+  "expect": [
+   "viewports"
+  ]
+ },
+ {
+  "q": "打字的时候字总是慢半拍才出来，点按钮也要愣一下",
+  "expect": [
+   "perf"
+  ]
+ },
+ {
+  "q": "stuff just feels randomly placed, nothing lines up",
+  "expect": [
+   "layout",
+   "foundations"
+  ]
+ },
+ {
+  "q": "滚动的时候那些飘进来的卡片特别卡，旧手机上简直看不下去",
+  "expect": [
+   "motion-perf"
+  ]
+ },
+ {
+  "q": "有个客户名字特别长，整行被撑爆了",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "q": "all this bouncing and fading is getting on my nerves, calm it down",
+  "expect": [
+   "quiet"
+  ]
+ },
+ {
+  "q": "圆角大大小小不统一，里面的角跟外面的角对着很别扭",
+  "expect": [
+   "surfaces"
+  ]
+ },
+ {
+  "q": "整个页面到处都在动，看得我眼晕，能不能消停点",
+  "expect": [
+   "quiet"
+  ]
+ },
+ {
+  "q": "几个卡片一起进场乱糟糟的，各走各的，没个先后",
+  "expect": [
+   "choreograph"
+  ]
+ },
+ {
+  "q": "页面刚出来的时候我正要点，结果内容突然往下一蹦，点成了别的",
+  "expect": [
+   "shift"
+  ]
+ },
+ {
+  "q": "把浏览器窗口拉窄一点，右边那栏就叠到正文上面去了",
+  "expect": [
+   "viewports",
+   "layout"
+  ]
+ },
+ {
+  "q": "信息都在，就是看着费劲，再帮我拧一拧，别大改",
+  "expect": [
+   "tune",
+   "polish"
+  ]
+ },
+ {
+  "q": "the whole screen feels kind of bland and samey, like every other startup site",
+  "expect": [
+   "review",
+   "directions"
+  ]
+ },
+ {
+  "q": "那个提醒还没看清就没了，鼠标放上去它照样消失",
+  "expect": [
+   "toast"
+  ]
+ },
+ {
+  "q": "页面上红橙绿蓝紫全上了，花得不知道该看哪",
+  "expect": [
+   "color"
+  ]
+ },
+ {
+  "q": "before we rebuild search, how do the good products handle it?",
+  "expect": [
+   "research"
+  ]
+ },
+ {
+  "q": "这个下拉框说不上哪里怪，用着就是不顺手",
+  "expect": [
+   "craft"
+  ]
+ },
+ {
+  "q": "why does the whole thing jump around while it's still loading on my phone?",
+  "expect": [
+   "shift"
+  ]
+ },
+ {
+  "q": "用键盘按Tab根本看不出现在选中的是哪个",
+  "expect": [
+   "measure"
+  ]
+ },
+ {
+  "q": "下周要上线了，帮我从头到尾查一遍有没有漏的",
+  "expect": [
+   "ship-check"
+  ]
+ },
+ {
+  "q": "中文和数字混在一起高高低低的，表格里的金额也对不齐位数",
+  "expect": [
+   "type"
+  ]
+ },
+ {
+  "q": "按钮上写的\"确定\"，我都不知道点下去是删掉还是保存",
+  "expect": [
+   "copy"
+  ]
+ },
+ {
+  "q": "整个页面看下来没有重点，什么都一样大一样粗",
+  "expect": [
+   "foundations",
+   "rank"
+  ]
+ },
+ {
+  "q": "can barely read that pale grey text out in the sun",
+  "expect": [
+   "color"
+  ]
+ },
+ {
+  "q": "我才打了第一个字母它就说邮箱不对，催什么催",
+  "expect": [
+   "forms"
+  ]
+ },
+ {
+  "q": "填错了也不告诉我哪一格错，只在最顶上红一句",
+  "expect": [
+   "forms"
+  ]
+ },
+ {
+  "q": "弹窗正在往外弹的时候我再点关闭，它会先跳一下再重新来",
+  "expect": [
+   "interrupt"
+  ]
+ },
+ {
+  "q": "I keep hitting the wrong icon with my thumb",
+  "expect": [
+   "touch",
+   "mobile"
+  ]
+ }
+]

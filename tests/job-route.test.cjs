@@ -670,6 +670,36 @@ test("a command route asks when two commands tie or none matches, and a longer p
   assert.throws(() => routeCommand({ query: " ", catalog }));
 });
 
+test("an undecided keyword route hands the agent every built command instead of a dead end", () => {
+  const catalog = loadCommandCatalog();
+  const built = catalog.commands.filter((command) => command.status !== "planned").map((command) => command.name).sort();
+  const none = routeCommand({ query: "点保存以后，按钮会变宽", catalog });
+  assert.equal(none.status, "needs-clarification");
+  assert.deepEqual(Object.keys(none.menu).sort(), built);
+  assert.ok(Object.values(none.menu).every((example) => typeof example === "string" && example.trim()));
+  assert.ok(Buffer.byteLength(JSON.stringify(none.menu)) <= 5000, "the menu stays small enough to read in one tool result");
+  const chosen = routeCommand({ query: "/design-pipeline:shift 点保存以后，按钮会变宽", catalog });
+  assert.equal(chosen.command, "shift");
+  assert.ok(chosen.practice.action);
+  assert.equal(chosen.menu, undefined);
+  assert.equal(chosen.confidence, undefined);
+  assert.equal(routeCommand({ query: "/design-pipeline:nope 按钮", catalog }).menu, undefined);
+});
+
+test("one bare topic word is a low-confidence route that carries the menu", () => {
+  const catalog = loadCommandCatalog();
+  const weak = routeCommand({ query: "手机上点完按钮一直停在高亮的颜色", catalog });
+  assert.equal(weak.status, "ready");
+  assert.equal(weak.confidence, "low");
+  assert.ok(weak.menu.touch);
+  for (const query of ["颜色", "关闭弹窗后焦点丢了", "the shadows and nested border radius look wrong"]) {
+    const sure = routeCommand({ query, catalog });
+    assert.equal(sure.status, "ready", query);
+    assert.equal(sure.confidence, undefined, query);
+    assert.equal(sure.menu, undefined, query);
+  }
+});
+
 test("route --commands names the command through the CLI without writing a plan", () => {
   const result = run(["route", "--query", "my animation drops frames and is janky", "--commands"]);
   assert.equal(result.status, 0, result.stderr);

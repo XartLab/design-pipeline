@@ -4,6 +4,7 @@
 - [参考产品读成功能树](research/reference-feature-tree.md)：给一个官网，列出产品、小节、能力和官网写明的关系，再生成待审的规则草稿。附三个网站的实测。
 - [我们怎么做：命令层的设计依据](research/how-we-do-it.md)：十条做法，命令按我们的工作阶段分。
 - [从 Emil 的公开示例到一次前端修改](research/emil-skills-parity.md)区分公开原件、按题名推导的前端功能和项目实测，附盘口案例。
+- [代理为什么不用我们的技能](research/command-routing-2026-12-31.md)：触发与命令路由的消融，关键词、命令菜单和技能描述各自的效果。
 - [ignoredone's space 材料索引](research/ignoredone-index.md)：2026-11 对该站的调研、官方图测量研究、模板库与消融评测各在哪里，哪些没进仓库。
 - [设计信息源](research/design-feed-sources.md)：主人关注的十位设计师公开内容里能落成检查的规则、已有覆盖和候选名单。
 - [A 股看盘：每个问题用什么数据回答](research/a-share-data-questions.md)：把 288 个看盘组件归成 9 个问题，写明要的数据、看完决定什么和还缺什么，附可打开的样例。
