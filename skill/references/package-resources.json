@@ -1865,6 +1865,7 @@
     "tools/export-presets/export-presets.cjs",
     "references/product-principles.md",
     "tools/design-lint/design-lint.cjs",
+    "tools/design-lint/selector-cost.cjs",
     "tools/design-lint/README.md",
     "tools/rive-scene/capture-rive.cjs",
     "tools/rive-scene/rive-core.cjs",

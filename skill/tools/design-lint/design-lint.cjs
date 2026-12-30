@@ -2,14 +2,16 @@
 "use strict";
 
 // Source-level design-system lint for agents: raw colours, off-scale spacing / radius / font size,
-// primitive tokens used in components, bare HTML where a component exists, and per-file component limits. Text scan, no dependencies,
+// primitive tokens used in components, bare HTML where a component exists, per-file component limits, and selectors
+// that restyle the whole page on a small change. Text scan, no dependencies,
 // meant to finish in well under a second. Config: design-lint.json at --root (shape in README.md).
-// Run: node design-lint.cjs --root <project> [--config <file>] | --explain <Component>
+// Run: node design-lint.cjs --root <project> [--config <file>] [--fix] | --explain <Component>
 // Exit 0 clean, 2 with findings, 1 when the config is unusable.
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { snap, onScale, gridScale, modularScale } = require("../scale-model/scale-model.cjs");
+const selectorCost = require("./selector-cost.cjs");
 
 const SCHEMA = "design-pipeline.design-lint.v1";
 const SOURCE = /\.(css|scss|less|js|jsx|ts|tsx|mjs|cjs|vue|svelte|html|astro)$/;
@@ -35,6 +37,8 @@ const FIX = {
   "lint.primitive-token": "Use the semantic token that points at this primitive; primitives belong only in the token files.",
   "lint.component-limit": "Keep one of these per view: demote the others to the secondary form, or split the view.",
   "lint.raw-element": "Use the design-system component instead of the bare HTML element, so its states, sizes and limits apply.",
+  "lint.selector-cost": "Give the elements a class or attribute and end the selector with it, or style the container; a list of attribute tests gets the attribute asked first (--fix writes that).",
+  "lint.scroll-snap": "This project keeps scroll snapping off by default. Remove the declaration (--fix does), or suppress it with the reason when a user setting turns it on.",
 };
 
 function fail(message) {
@@ -79,7 +83,7 @@ function loadConfig(root, file) {
   let config;
   try { config = JSON.parse(fs.readFileSync(where, "utf8")); } catch (error) { fail(`${where}: ${error.message}`); }
   const presets = JSON.parse(fs.readFileSync(path.join(__dirname, "../../references/scales.json"), "utf8")).presets;
-  const known = ["tokens", "scales", "primitive", "components", "ignore"];
+  const known = ["tokens", "scales", "primitive", "components", "ignore", "scrollSnap"];
   for (const key of Object.keys(config)) if (!known.includes(key)) fail(`unknown config key ${key}; known: ${known.join(", ")}`);
   const tokens = (config.tokens || []).map((t) => path.resolve(root, t));
   for (const t of tokens) if (!fs.existsSync(t)) fail(`token file or folder not found: ${t}`);
@@ -110,8 +114,9 @@ function loadConfig(root, file) {
     const home = meta.source ? path.resolve(root, meta.source) : null;
     components[name] = { names: [name, ...(meta.aliases || [])], limits, replaces, home, whenToUse: meta.whenToUse || null, whenNotToUse: meta.whenNotToUse || null, aliases: meta.aliases || [] };
   }
+  if (config.scrollSnap !== undefined && !["allow", "off"].includes(config.scrollSnap)) fail("scrollSnap is allow or off");
   const ignore = (config.ignore || []).map((glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*")}$`));
-  return { where, tokens, scales, primitive, components, ignore };
+  return { where, tokens, scales, primitive, components, ignore, scrollSnap: config.scrollSnap || "allow" };
 }
 
 function* walk(dir, root, ignore) {
@@ -174,6 +179,18 @@ function lintFile(file, rel, config, findings) {
   }
   const isToken = config.tokens.some((t) => file === t || file.startsWith(t + path.sep));
   const add = (rule, index, value, message, nearest) => findings.push({ rule, file: rel, ...lineAt(text, index), value, message, ...(nearest !== undefined ? { nearest } : {}), fix: FIX[rule] });
+  // An edit is kept off the JSON; `--fix` applies the ones that were not suppressed.
+  const editable = (start, edit) => { if (edit) Object.defineProperty(findings.at(-1), "edit", { value: { ...edit, start: start + edit.start, end: start + edit.end } }); };
+  for (const { start, body } of styles) {
+    for (const hit of selectorCost.check(body)) {
+      add("lint.selector-cost", start + hit.index, hit.selector.length > 160 ? `${hit.selector.slice(0, 157)}...` : hit.selector, hit.message);
+      editable(start, hit.edit);
+    }
+    if (config.scrollSnap === "off") for (const hit of selectorCost.snaps(body)) {
+      add("lint.scroll-snap", start + hit.index, hit.value, "scroll snapping is on by default here");
+      editable(start, hit.edit);
+    }
+  }
   const kinds = [
     { name: "spacing", test: SPACING, scale: config.scales.spacing },
     { name: "radius", test: RADIUS, scale: config.scales.radius },
@@ -280,17 +297,31 @@ function lintFile(file, rel, config, findings) {
   }
 }
 
-function lint({ root, config: configFile }) {
+function applyFixes(file, edits) {
+  let raw = fs.readFileSync(file, "utf8");
+  for (const { start, end, guard } of [...edits].sort((a, b) => b.start - a.start)) raw = raw.slice(0, start) + (guard ? selectorCost.guard(raw.slice(start, end)) : "") + raw.slice(end);
+  fs.writeFileSync(file, raw);
+}
+
+function lint({ root, config: configFile, fix = false }) {
   const started = process.hrtime.bigint();
   const rootDir = path.resolve(root);
   if (!fs.existsSync(rootDir)) fail(`root not found: ${rootDir}`);
   const config = loadConfig(rootDir, configFile);
   const findings = [];
-  let files = 0, skipped = 0;
+  let files = 0, skipped = 0, fixed = 0;
   for (const file of walk(rootDir, rootDir, config.ignore)) {
     if (fs.statSync(file).size > MAX_FILE_BYTES) { skipped += 1; continue; }
     files += 1;
-    lintFile(file, path.relative(rootDir, file).split(path.sep).join("/"), config, findings);
+    const rel = path.relative(rootDir, file).split(path.sep).join("/"), from = findings.length;
+    lintFile(file, rel, config, findings);
+    const edits = fix ? findings.slice(from).filter((f) => f.edit).map((f) => f.edit) : [];
+    if (edits.length) {
+      applyFixes(file, edits);
+      fixed += edits.length;
+      findings.length = from;
+      lintFile(file, rel, config, findings);
+    }
   }
   findings.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule));
   const counts = {};
@@ -302,8 +333,9 @@ function lint({ root, config: configFile }) {
     status: findings.length ? "failed" : "passed",
     files,
     skippedLarge: skipped,
+    ...(fix ? { fixed } : {}),
     ms: Number((process.hrtime.bigint() - started) / 1_000_000n),
-    rules: { "lint.raw-color": true, "lint.off-scale": Object.keys(config.scales), "lint.primitive-token": Boolean(config.primitive), "lint.component-limit": Object.keys(config.components).filter((n) => config.components[n].limits.length), "lint.raw-element": Object.keys(config.components).filter((n) => config.components[n].replaces.length) },
+    rules: { "lint.raw-color": true, "lint.off-scale": Object.keys(config.scales), "lint.primitive-token": Boolean(config.primitive), "lint.component-limit": Object.keys(config.components).filter((n) => config.components[n].limits.length), "lint.raw-element": Object.keys(config.components).filter((n) => config.components[n].replaces.length), "lint.selector-cost": true, "lint.scroll-snap": config.scrollSnap === "off" },
     counts,
     findings,
   };
@@ -320,6 +352,7 @@ function explain({ root, config: configFile }, name) {
 function parseArgs(argv) {
   const out = { root: "." };
   for (let i = 0; i < argv.length; i += 2) {
+    if (argv[i] === "--fix") { out.fix = true; i -= 1; continue; }
     const [k, v] = [argv[i], argv[i + 1]];
     if (v === undefined) fail(`${k} needs a value`);
     if (k === "--root") out.root = v;
