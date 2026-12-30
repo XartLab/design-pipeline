@@ -19,8 +19,12 @@ When a brief gives a reference product or website and asks to match its function
 Read the resulting feature-tree.md and follow one branch and its links in feature-tree.json.
 Use `reference features --input .design-pipeline/reference/feature-tree.json --id <node> --output .design-pipeline/reference/maps`
 to draft a map. Then follow [cross-product semantic mapping](references/interaction-state-contract.md#cross-product-semantic-mapping):
-check existing issues and code, reuse the target's components and programmatic cases, and bind
-runtime evidence for every required market. A source link, candidate file or draft rule never proves a feature works.
+check existing issues and code, reuse the target's components and programmatic cases. For actual acceptance, **start with the native runner discovery**:
+`node "<skill-root>/scripts/capture-interaction.cjs" --map MAP.json --isolate PROJECT --native discover`.
+Review the selected test, bind its exact case and source, and invoke the same command with
+`--native auto`; the pipeline resolves the test runner and binds its machine report to observed events for every required market.
+Do not write a one-off adapter, parse a human test reporter, or substitute browser automation when this supported native route exists.
+A source link, candidate file or draft rule never proves a feature works.
 
 ## When invoked with no request
 

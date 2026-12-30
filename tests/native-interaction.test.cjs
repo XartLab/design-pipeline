@@ -1,0 +1,113 @@
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { createHash } = require("node:crypto");
+const { spawnSync } = require("node:child_process");
+const { discoverNative, runNative } = require("../skill/scripts/interaction/native.cjs");
+const { discover, compare } = require("../skill/scripts/interaction/semantic.cjs");
+const cli = path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs");
+
+const check = market => "Recovery (sim) " + market + " [1]";
+function fixture(t, kind = "vite-plus") {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = "recover.test.js", sourceText = "// simulated recovery fixture\n";
+  fs.writeFileSync(path.join(root, file), sourceText);
+  const source = createHash("sha256").update(sourceText).digest("hex");
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({devDependencies: {[kind]: "1.0.0"}}));
+  const bin = path.join(root, "node_modules", ".bin");
+  fs.mkdirSync(bin, { recursive: true });
+  const exe = path.join(bin, kind === "vite-plus" ? "vp" : "vitest");
+  // Protocol fixture, not business evidence. The real target runner is separately tested.
+  fs.writeFileSync(exe, `#!/usr/bin/env node
+const fs=require('node:fs'),path=require('node:path');
+const args=process.argv.slice(2);
+if(args.includes('list')){const file=path.resolve(args[args.indexOf('list')+1]);console.log(JSON.stringify([{name:'Recovery (sim) > CN [1]',file,projectName:'unit',location:{line:1}}]));process.exit(0)}
+const file=path.resolve(args[args.indexOf('run')+1]);
+const pattern=new RegExp(args[args.indexOf('--testNamePattern')+1]);
+const report=args.find(a=>a.startsWith('--outputFile=')).slice(13);
+const mode=fs.existsSync('mode')?fs.readFileSync('mode','utf8'):'ok';
+if(process.env.DP_NATIVE_TEST_SECRET)process.exit(9);
+const checks=['CN','Crypto'].map(m=>({market:m,fullName:'Recovery (sim) '+m+' [1]'})).filter(c=>pattern.test(c.fullName));
+const c=checks[0]; if(checks.length!==1)process.exit(2);
+if(mode==='fail')process.exit(1);
+const row={fullName:mode==='wrong'?'unrelated':c.fullName,status:'passed'};
+fs.writeFileSync(report,JSON.stringify({success:true,numPassedTests:mode==='duplicate'?2:1,numFailedTests:0,testResults:[{name:file,assertionResults:mode==='duplicate'?[row,row]:[row]}]}));
+if(mode==='change')fs.appendFileSync(file,'// changed');
+if(mode!=='missing')fs.appendFileSync(process.env.DP_NATIVE_TRACE_FILE,JSON.stringify(mode==='bad'?[{kind:'secret',token:'x'}]:[{kind:'before',market:c.market,object:c.market},{kind:'after',market:c.market,object:c.market}])+'\\n');
+if(mode==='twice')fs.appendFileSync(process.env.DP_NATIVE_TRACE_FILE,'[]\\n');
+`, { mode: 0o755 });
+  const base = { basis: "hypothesis", source: "https://example.invalid/product", section: "Recovery", claim: "simulated recovery", scope: "simulation", terms: [["recovery"]] };
+  const rules = ["CN", "Crypto"].map(market => ({ ...base, id: market, from: {file, check: check(market), source},
+    events: [{kind:"before",market,object:"$id"},{kind:"after",market,object:"$id"}] }));
+  rules.push({...base,id:"draft",draft:true,events:[{kind:"before"}]},{...base,id:"unbound",events:[{kind:"before"}]});
+  const map = path.join(root, "map.json");
+  fs.writeFileSync(map, JSON.stringify({entry: "https://example.invalid", rules}));
+  return {root, file, source, map, index: discover(root, map), exe};
+}
+
+test("native discovery and machine case binding keep markets and unreviewed rules apart", t => {
+  const f = fixture(t);
+  const result = discoverNative(f.root, f.index);
+  assert.equal(result.kind, "vite-plus");
+  assert.equal(result.status, "ready");
+  assert.equal(result.rules[0].candidates[0].source, f.source);
+  process.env.DP_NATIVE_TEST_SECRET = "not inherited";
+  try {
+    const suites = runNative(f.root, f.index);
+    assert.equal(suites.length, 1);
+    assert.equal(suites[0].passed, 2);
+    assert.equal(suites[0].generator.source, f.source);
+    assert.deepEqual(suites[0].traces.map(t => t.events[0].market), ["CN", "Crypto"]);
+    assert.ok(suites[0].traces.every(t => /^[a-f0-9]{64}$/.test(t.reportSha256)));
+    assert.deepEqual(compare(f.index, suites, {boundOnly:true}).rows.map(r=>r.status),
+      ["observed","observed","unreviewed","unmeasured"]);
+  } finally { delete process.env.DP_NATIVE_TEST_SECRET; }
+});
+
+test("existing capture CLI discovers and executes a declared Vitest without an adapter", t => {
+  const f = fixture(t, "vitest");
+  const args = [cli, "--map",f.map,"--isolate",f.root,"--native"];
+  const discovery = spawnSync(process.execPath,[...args,"discover"],{encoding:"utf8"});
+  assert.equal(discovery.status,0,discovery.stderr);
+  const result = JSON.parse(discovery.stdout);
+  assert.equal(result.native.kind,"vitest");
+  assert.equal(result.status,"candidates");
+  const listed=spawnSync(process.execPath,[...args,"discover","--native-file",f.file],{encoding:"utf8"});
+  assert.equal(listed.status,0,listed.stderr);
+  assert.deepEqual(JSON.parse(listed.stdout).native.cases,[{file:f.file,source:f.source,check:check("CN"),project:"unit",line:1,template:false}]);
+  const run = spawnSync(process.execPath,[...args,"auto"],{encoding:"utf8"});
+  assert.equal(run.status,0,run.stderr);
+  const bound = JSON.parse(run.stdout);
+  assert.equal(bound.status,"observed");
+  assert.equal(bound.mapping.traces,2);
+});
+
+test("runner rejection: missing executable, stale source, failed, wrong, duplicate, missing/invalid projection", t => {
+  const f = fixture(t);
+  for (const [mode, message] of [
+    ["fail",/native case failed/],["wrong",/matching passing/],["duplicate",/matching passing/],
+    ["missing",/needs observed events/],["bad",/invalid native scalar/],["twice",/exactly one fresh/],
+    ["change",/changed during execution/],
+  ]) {
+    fs.writeFileSync(path.join(f.root,"mode"),mode);
+    assert.throws(()=>runNative(f.root,f.index),message,mode);
+  }
+  assert.throws(()=>runNative(f.root,f.index),/stale test source/);
+  fs.rmSync(f.exe);
+  assert.equal(discoverNative(f.root,f.index).status,"missing");
+  assert.throws(()=>runNative(f.root,f.index),/Install the repository/);
+});
+
+test("native execution refuses a draft binding and a path escape", t => {
+  const f = fixture(t);
+  const row = f.index.rows[0];
+  row.rule.draft=true;
+  assert.throws(()=>runNative(f.root,f.index),/draft cannot bind/);
+  delete row.rule.draft;
+  row.rule.from.file="../outside.test.js";
+  assert.throws(()=>runNative(f.root,f.index),/not a native unit test/);
+});

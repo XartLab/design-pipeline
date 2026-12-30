@@ -164,7 +164,7 @@ function match(rule, events) {
   return { complete, positions: best, truncated: budget < 0 };
 }
 
-function compare(index, isolation) {
+function compare(index, isolation, { boundOnly = false } = {}) {
   const traces = [];
   for (const suite of isolation) {
     for (const trace of suite.traces || []) {
@@ -180,7 +180,7 @@ function compare(index, isolation) {
     const candidates = row.tests.map(hit => ({ ...hit,
       executed: isolation.find(item => item.file === hit.file)?.passed || 0 }));
     const scoped = rule.from ? traces.filter(t => t.file === rule.from.file &&
-      t.check === rule.from.check && t.source === rule.from.source) : traces;
+      t.check === rule.from.check && t.source === rule.from.source) : boundOnly ? [] : traces;
     if (rule.from && isolation.length && scoped.length !== 1)
       fail("semantic map", "stale or ambiguous binding: " + rule.id);
     const results = scoped.map(({ file, check, events }) => ({ file, check, ...match(rule, events) }));
