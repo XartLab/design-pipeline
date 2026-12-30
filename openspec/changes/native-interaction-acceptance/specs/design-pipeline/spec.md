@@ -27,3 +27,8 @@ Native auto SHALL run reviewed unique case bindings via the installed runner and
 #### Scenario: Unreviewed scope
 - **WHEN** draft or unbound claims coexist with reviewed bound rules
 - **THEN** they SHALL remain unreviewed or unmeasured respectively
+
+
+#### Scenario: A frozen feature leaf contains several capabilities
+- **WHEN** a reviewed bound rule is observed but does not explicitly cover the entire frozen leaf
+- **THEN** its witness SHALL remain observed and leaf coverage SHALL default to partial, with review scope and extent preserved; full requires an explicit reviewed extent

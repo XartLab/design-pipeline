@@ -122,7 +122,8 @@ Export prepare({root, work}) and return a server descriptor (command, args, opti
 When given only a reference homepage, first run `node skill/scripts/designer-pipeline.cjs reference features --url HOMEPAGE --output DIR`. It lists products, sections and capabilities with their source in DIR/feature-tree.md. Pages under Not read are unknown, and a relation is only a sentence on the site. Then run `reference features --input DIR/feature-tree.json --id NODE --output DIR` to draft the two files of steps 1 and 2. Drafted rules stay `unreviewed`: set scope, add the target's own words to terms, replace the placeholder events and remove `draft` before step 4. To drop or reword a claim, change it in both files and update the freeze hash.
 
 The `capture-interaction` mapped result carries `featureCoverage` for a selected frozen node.
-It attributes actual case outcomes to leaf IDs. For a relationship, bind the passed case with `from`
+It attributes actual case outcomes to leaf IDs. By default a complete observed witness covers only the
+reviewed scope, so leaf status is `partial` (including a composite claim such as orders, trades, balances and API where only UI orders were tested). Only specify `featureExtent: "full"` after reviewing evidence for the entire frozen leaf; the output includes scope and extent. The matcher cannot infer semantic completeness from a phrase. For a relationship, bind the passed case with `from`
 and set `featureIdentity` to a repeated identity variable, such as `"$order"`, in the ordered observations.
 Two matching observations of that object can show wiring; a complete witness can verify the relation.
 Drafts, candidate files, crossed identities and unbound traces cannot promote coverage.
