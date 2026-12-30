@@ -73,7 +73,9 @@ function parseArgs(argv) {
           const blocked = native.preflight.status === "blocked";
           let isolation = [], executionError = null;
           if (auto && !blocked) {
-            try { isolation = runNative(options["--isolate"], index); }
+            try { isolation = runNative(options["--isolate"], index, {
+              onProgress: progress => process.stderr.write(JSON.stringify({ nativeProgress: progress }) + "\n"),
+            }); }
             catch (error) { executionError = error.message; }
           }
           const mapping = compare(index, isolation, { boundOnly: true });

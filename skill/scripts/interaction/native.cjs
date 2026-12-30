@@ -8,6 +8,8 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 
+// Align the execution ceiling with the semantic map's existing 64-rule bound.
+const MAX_NATIVE_CASES = 64;
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const inside = (root, file) => {
   const rel = path.relative(root, file);
@@ -45,7 +47,7 @@ function isolatedEnv(dir, extra = {}) {
     CI: "1", NODE_ENV: "test", VITEST_MAX_WORKERS: "2", ...extra };
 }
 
-function listCases(root, runner, name) {
+function listCases(root, runner, name, { limit = 200 } = {}) {
   if (runner.status !== "ready") throw Error(runner.reason);
   const { file, source } = fileSource(root, name);
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-list-"));
@@ -58,7 +60,7 @@ function listCases(root, runner, name) {
     if (!Array.isArray(rows)) throw Error("invalid native case list");
     if (fileSource(root, name).source !== source) throw Error("test source changed during discovery: " + name);
     return rows.filter(row => typeof row.name === "string" && typeof row.file === "string" &&
-      fs.realpathSync(path.resolve(root, row.file)) === file).slice(0, 200).map(row => ({
+      fs.realpathSync(path.resolve(root, row.file)) === file).slice(0, limit).map(row => ({
       file: name, source, check: row.name.replace(/ > /g, " "),
       project: row.projectName || null, line: row.location?.line || null,
       // Parameterized listing can report a template, not the expanded runtime name.
@@ -81,7 +83,8 @@ function nativePreflight(root, index = { rows: [] }, runner = runnerFor(root)) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-preflight-"));
     fs.writeFileSync(path.join(tmp, "probe"), "ok");
     fs.rmSync(tmp, { recursive: true, force: true });
-    action("temporary-storage", "ready", "fresh writable report directory");
+    const space = fs.statfsSync(os.tmpdir(), { bigint: true });
+    action("temporary-storage", "ready", { writable: true, availableBytes: Number(space.bavail * space.bsize) });
   } catch { action("temporary-storage", "blocked", "cannot create/write report directory", "Free storage or set a writable TMPDIR."); }
   const cargo = String(process.env.PATH || "").split(path.delimiter).filter(Boolean).some(dir => {
     try { fs.accessSync(path.join(dir, process.platform === "win32" ? "cargo.exe" : "cargo"), fs.constants.X_OK); return true; }
@@ -114,10 +117,13 @@ function nativePreflight(root, index = { rows: [] }, runner = runnerFor(root)) {
   } catch { action("browser", "optional-missing", "No usable browser probe; native cases do not require browser fallback.", "Use the project's browser setup only for its browser/visual gates."); }
   const bound = index.rows.filter(({rule}) => rule.from && !rule.draft);
   const files = [...new Set(bound.map(({rule}) => rule.from.file))];
+  const pairs = new Set(bound.map(({rule}) => JSON.stringify([rule.from.file, rule.from.check])));
+  action("case-budget", pairs.size > MAX_NATIVE_CASES ? "blocked" : "ready", { cases: pairs.size, max: MAX_NATIVE_CASES },
+    pairs.size > MAX_NATIVE_CASES ? "Split into scopes within the existing 64-rule map limit." : null);
   const cases = [];
-  if (runner.status === "ready") for (const file of files.slice(0, 12)) {
+  if (runner.status === "ready") for (const file of files.slice(0, MAX_NATIVE_CASES)) {
     try {
-      const listed = listCases(root, runner, file);
+      const listed = listCases(root, runner, file, { limit: Infinity });
       for (const {rule} of bound.filter(row => row.rule.from.file === file)) {
         const exact = listed.filter(c => c.check === rule.from.check && !c.template && c.source === rule.from.source);
         const deferred = listed.some(c => c.template && c.source === rule.from.source);
@@ -126,7 +132,6 @@ function nativePreflight(root, index = { rows: [] }, runner = runnerFor(root)) {
       }
     } catch { action("case-list", "blocked", file, "Inspect the project's runner configuration and test setup; restore its locked dependencies or native artifact before retrying."); }
   }
-  if (files.length > 12) action("case-budget", "blocked", files.length, "Split acceptance into scoped runs of at most 12 files.");
   return { status: checks.some(c => ["blocked", "unsupported", "missing"].includes(c.status)) ||
     cases.some(c => c.status === "blocked") ? "blocked" : "ready", checks, cases };
 }
@@ -171,7 +176,7 @@ function passingCase(report, file, check) {
   return passed[0].test.fullName;
 }
 
-function runNative(project, index) {
+function runNative(project, index, { onProgress = () => {} } = {}) {
   const root = fs.realpathSync(project);
   const runner = runnerFor(root);
   if (runner.status !== "ready") throw Error(runner.reason);
@@ -185,11 +190,13 @@ function runNative(project, index) {
     const key = JSON.stringify([file, check]);
     pairs.set(key, { file, check, source, absolute: verified.file });
   }
-  if (!pairs.size || pairs.size > 12) throw Error("native auto needs 1–12 reviewed exact from.file/check/source cases");
+  if (!pairs.size || pairs.size > MAX_NATIVE_CASES) throw Error("native auto needs 1–" + MAX_NATIVE_CASES + " reviewed exact from.file/check/source cases");
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-"));
   const suites = new Map();
+  let completed = 0;
   try {
     for (const c of pairs.values()) {
+      onProgress({ stage: "case-start", completed, total: pairs.size, file: c.file, check: c.check });
       const dir = fs.mkdtempSync(path.join(work, "case-"));
       const report = path.join(dir, "report.json"), trace = path.join(dir, "events.jsonl");
       const env = isolatedEnv(dir, { DP_NATIVE_TRACE_FILE: trace });
@@ -211,6 +218,10 @@ function runNative(project, index) {
       suite.checks.push(check);
       suite.traces.push({ check, events, reportSha256: digest(fs.readFileSync(report)), traceSha256: digest(fs.readFileSync(trace)) });
       suites.set(c.file, suite);
+      // Keep immutable event/report hashes in the combined result, not all temporary directories.
+      fs.rmSync(dir, { recursive: true, force: true });
+      completed++;
+      onProgress({ stage: "case-complete", completed, total: pairs.size, file: c.file, check: c.check });
     }
     return Array.from(suites.values());
   } finally {
