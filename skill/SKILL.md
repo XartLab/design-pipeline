@@ -17,8 +17,9 @@ resources stay relative to `<skill-root>` regardless of the working directory.
 Before editing, run `designer-pipeline route --commands --query "<the user's own words>" --json` once.
 
 - `practice`: read what `practice.action` names, make the smallest change that fits the project, then verify with `practice.check`.
-- `menu` (no keyword matched, or only one topic word did): choose the command whose example is closest to what the user sees and route again as `/design-pipeline:<command> <the user's own words>`. Do not ask the user to choose.
-- Several `candidates`: choose by summary when the request settles it; otherwise ask one question.
+- `confidence: low` (only one topic word matched): keep the command if its summary covers what the user sees; otherwise use the `menu`.
+- `menu` without a command: choose the command whose example is closest to what the user sees and route again as `/design-pipeline:<command> <the user's own words>`. Do not ask the user to choose.
+- Tied `candidates`: ask one question that tells them apart.
 
 Skip the lookup only when its answer is already in context.
 

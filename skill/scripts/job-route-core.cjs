@@ -342,7 +342,7 @@ function scoreCommand(command, route, text, named) {
   const basic = matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0);
   const { practice, words, score } = matchPractice(text, route.practices);
   // One bare topic word ("颜色" in "停在高亮的颜色") names a subject, not the symptom.
-  const weak = !words.length && matchedKeywords.length === 1 && !/\s/.test(matchedKeywords[0].trim()) && text !== fold(matchedKeywords[0].trim());
+  const weak = !words.length && matchedKeywords.length === 1 && !/\s/.test(matchedKeywords[0].trim()) && named !== fold(matchedKeywords[0].trim());
   return { command, matchedKeywords: [...new Set([...matchedKeywords, ...words])], score: basic + score, practice, weak };
 }
 

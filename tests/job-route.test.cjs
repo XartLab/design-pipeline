@@ -692,7 +692,7 @@ test("one bare topic word is a low-confidence route that carries the menu", () =
   assert.equal(weak.status, "ready");
   assert.equal(weak.confidence, "low");
   assert.ok(weak.menu.touch);
-  for (const query of ["颜色", "关闭弹窗后焦点丢了", "the shadows and nested border radius look wrong"]) {
+  for (const query of ["颜色", "/polish", "关闭弹窗后焦点丢了", "the shadows and nested border radius look wrong"]) {
     const sure = routeCommand({ query, catalog });
     assert.equal(sure.status, "ready", query);
     assert.equal(sure.confidence, undefined, query);
