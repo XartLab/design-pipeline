@@ -7,7 +7,7 @@
 
 const { fail, jsonResult } = require("./contract-utils.cjs");
 const { detectBlockPage, refuseBlockPage, signalsFromHtml } = require("./block-page-core.cjs");
-const { buildTree, cleanUrl, readPage, selectPages } = require("./feature-tree-core.cjs");
+const { buildTree, cleanUrl, readPage, selectPages, productChildren } = require("./feature-tree-core.cjs");
 
 const SCOPE = "reference features";
 const AGENT = "design-pipeline-reference";
@@ -25,10 +25,26 @@ function parseArgs(argv) {
   return result;
 }
 
-async function download(url) {
+async function download(url, { entry = false } = {}) {
   let response;
   try {
-    response = await fetch(url, { headers: { "user-agent": AGENT, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const initial = new URL(url);
+    let current = initial;
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    for (let hop = 0; ; hop += 1) {
+      response = await fetch(current, { redirect: "manual", credentials: "omit",
+        headers: { "user-agent": AGENT, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8" }, signal });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get("location");
+      await response.body?.cancel();
+      if (!location || hop >= 4) return { reason: "redirect-limit" };
+      const next = new URL(location, current);
+      const sameSiteEntry = entry && !initial.port && !next.port && next.protocol === "https:" &&
+        next.hostname.replace(/^www\./, "") === initial.hostname.replace(/^www\./, "");
+      if (next.username || next.password || !/^https?:$/.test(next.protocol) ||
+          (next.origin !== initial.origin && !sameSiteEntry)) return { reason: "redirected-off-site" };
+      current = next;
+    }
     const chunks = [];
     let size = 0;
     for await (const chunk of response.body || []) {
@@ -93,7 +109,7 @@ function inspect(file, url, origin) {
   try {
     const options = parseArgs(process.argv.slice(2));
     const requested = cleanUrl(options["--url"], options["--url"]);
-    const first = await download(requested);
+    const first = await download(requested, { entry: true });
     if (first.reason) fail(SCOPE, `${requested} could not be read (${first.reason})`, { code: "REFERENCE_UNREACHABLE" });
     const entry = cleanUrl(first.url, requested);
     const { origin } = new URL(entry);
@@ -105,20 +121,41 @@ function inspect(file, url, origin) {
     const robots = robotsFile.status === 200 ? robotsFile.body : "";
     const allowed = robotsRules(robots);
     if (!allowed(entry)) fail(SCOPE, `${entry} is disallowed by the site's robots.txt`, { code: "REFERENCE_BLOCKED" });
-    const selection = selectPages({ entry, navigation: home.page.navigation, sitemap: await readSitemap(origin, robots), scope: options["--scope"] || null, limit: Number(options["--limit"] || 40) });
-    if (options["--scope"] && !selection.pages.length) fail(SCOPE, `no page of ${origin} is under --scope ${options["--scope"]}. Fix: pass a path prefix without a leading slash, for example products/data (Git Bash rewrites a leading slash into a local path)`, { code: "REFERENCE_EMPTY" });
+    const scope = options["--scope"] || null;
+    const limit = Number(options["--limit"] || 40);
+    const sitemap = await readSitemap(origin, robots);
+    let selection = selectPages({ entry, navigation: home.page.navigation, sitemap, scope, limit });
+    // Only use homepage content as discovery when navigation provided no product
+    // entry. Otherwise promotion links can expand the whole editorial sitemap.
+    if (!selection.pages.length) selection = selectPages({ entry, navigation: home.page.items.flatMap(item => item.links), sitemap, scope, limit });
+    if (scope && !selection.pages.length) fail(SCOPE, `no page of ${origin} is under --scope ${scope}. Fix: pass a path prefix without a leading slash`, { code: "REFERENCE_EMPTY" });
     const unread = [...selection.unread];
     const read = [];
+    const known = new Set([entry, ...selection.pages.map(item => item.url), ...selection.unread.map(item => item.url)]);
     // A one-page site, or an entry whose navigation leads nowhere, is its own product page.
     if (!selection.pages.length && !home.reason) read.push(home.page);
-    const queue = selection.pages.map((item, order) => ({ ...item, order }));
-    await Promise.all(Array.from({ length: PARALLEL }, async () => {
-      for (let item = queue.shift(); item; item = queue.shift()) {
-        const result = allowed(item.url) ? inspect(await download(item.url), item.url, origin) : { reason: "robots" };
-        if (result.reason) unread.push({ url: item.url, reason: result.reason });
-        else read.push({ ...result.page, url: item.url, order: item.order });
+    // Read deeper product links found on already-read pages. A child must be under
+    // its parent's URL or the parent's overview directory. Sibling marketing links
+    // are handled by initial selection and are never a parent relationship.
+    let offset = 0;
+    while (offset < selection.pages.length) {
+      const batch = selection.pages.slice(offset, offset + PARALLEL);
+      const outcomes = await Promise.all(batch.map(async item => ({
+        item, result: allowed(item.url) ? inspect(await download(item.url), item.url, origin) : { reason: "robots" }
+      })));
+      for (const [index, { item, result }] of outcomes.entries()) {
+        if (result.reason) { unread.push({ url: item.url, reason: result.reason }); continue; }
+        read.push({ ...result.page, url: item.url, order: offset + index, discovery: { from: item.from, via: item.via || entry } });
+        for (const child of productChildren(result.page, scope)) {
+          if (known.has(child.url)) continue;
+          known.add(child.url);
+          if (selection.pages.length >= limit) unread.push({ url: child.url, reason: "limit", via: item.url });
+          else selection.pages.push({ ...child, from: "child-link", via: item.url });
+        }
       }
-    }));
+      // Failed reads also consume the page budget and queue position.
+      offset += outcomes.length;
+    }
     read.sort((a, b) => a.order - b.order);
     if (!read.length) fail(SCOPE, `no product page under ${entry} could be read: ${unread.slice(0, 5).map((item) => `${item.url} (${item.reason})`).join(", ")}`, { code: "REFERENCE_EMPTY", unread });
     const tree = buildTree({ entry, readAt: new Date().toISOString().slice(0, 10), pages: read, selected: selection.pages, unread: unread.sort((a, b) => a.url.localeCompare(b.url)), skipped: selection.skipped });

@@ -24,3 +24,15 @@
 ## Compatibility
 
 `draft` is optional, so existing maps read as before. There is no migration.
+
+Follow child links under an already-read product path, counting attempts across the whole crawl.
+Use the observed discovery URL and URL parent, preserving section parents from heading order.
+A draft carries the selected node in the existing semantic map unit; its freeze indexes each
+rule and its relation to the original feature IDs. No new acceptance receipt is introduced.
+
+When the selected unit is frozen, the existing semantic result also projects coverage by feature
+and by relation. A reviewer binds a relation to a passed case with the existing from contract
+and names a shared variable with featureIdentity. The matcher must witness two ordered
+observations sharing it to report wired, and all observations to report verified. A file match,
+draft, different object or unbound event cannot promote a relation. An unmeasured feature is
+unverified; an explicit matched opposite is a demonstrated gap.

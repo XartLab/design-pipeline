@@ -12,6 +12,12 @@
 
 Counts depend on the day the site is read. They measure reading, not coverage of the product.
 
+2026-12-30 follow-up: the homepage-only crawl after recursive child discovery still reads
+20 Talos product pages, 85 sections and 11 documented relationships. It counts 385 capabilities
+including 102 page-summary entries the earlier counter omitted. All 170 repeated rail links
+remain excluded. The 20 excluded navigation paths are not evidence of absent functions.
+The nested-page fixture now tests a three-level branch missing from both sitemap and initial navigation.
+
 ```sh
 node skill/scripts/designer-pipeline.cjs reference features --url https://www.talos.com/ --output .design-pipeline/talos --json
 node skill/scripts/designer-pipeline.cjs reference features --input .design-pipeline/talos/feature-tree.json --id our-solutions/portfolio-construction/portfolio-rebalancer --output .design-pipeline/talos/maps --json

@@ -15,3 +15,5 @@
 
 - [x] 3.1 Three public sites read with no site-specific code (docs/research/reference-feature-tree.md).
 - [x] 3.2 Strict specs, change record, packaging and `npm test`.
+
+- [x] 3.3 Exercise descendants not listed in the homepage or sitemap, cycle/budget handling and leaf rule lineage.

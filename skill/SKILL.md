@@ -12,6 +12,16 @@ The CLI is `node "<skill-root>/scripts/designer-pipeline.cjs"` (below: `designer
 it from the user's project, or pass `--root <project>` for project files. Skill scripts and
 resources stay relative to `<skill-root>` regardless of the working directory.
 
+## Product alignment from a single official entry
+
+When a brief gives a reference product or website and asks to match its functions, begin with
+`designer-pipeline reference features --url <homepage> --output .design-pipeline/reference --json`.
+Read the resulting feature-tree.md and follow one branch and its links in feature-tree.json.
+Use `reference features --input .design-pipeline/reference/feature-tree.json --id <node> --output .design-pipeline/reference/maps`
+to draft a map. Then follow [cross-product semantic mapping](references/interaction-state-contract.md#cross-product-semantic-mapping):
+check existing issues and code, reuse the target's components and programmatic cases, and bind
+runtime evidence for every required market. A source link, candidate file or draft rule never proves a feature works.
+
 ## When invoked with no request
 
 If the skill is loaded with nothing to do yet, reply in the user's language with one line on what it

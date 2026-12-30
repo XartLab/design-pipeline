@@ -47,3 +47,18 @@
 
 - **WHEN** a capability's text no longer matches its hash
 - **THEN** drafting SHALL be refused
+
+#### Scenario: A child product is only reachable through an opened product
+
+- **WHEN** a product page links to a descendant product that is absent from the homepage and sitemap
+- **THEN** the reader SHALL follow that branch within its global page limit and record its discovery URL; nested headings and leaf IDs SHALL remain navigable
+
+#### Scenario: A node is selected
+
+- **WHEN** the reader drafts a section that has child sections
+- **THEN** the map SHALL preserve the selected unit, descendant rules and the rule-to-node and relation identities in its freeze so later observations can be attributed to the correct feature
+
+#### Scenario: Observations belong to different objects
+
+- **WHEN** a reviewed relation's bound observations match two different object identities or only one event
+- **THEN** its coverage SHALL stay documented; it SHALL be wired only when two ordered events share the reviewed identity, and verified only for a complete, untruncated witness in that passing case

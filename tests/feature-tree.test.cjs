@@ -151,6 +151,9 @@ test("drafting refuses an edited tree, an unknown node and an insecure source", 
   const tree = httpsTree();
   assert.throws(() => core.draftRules(tree, "products/order-desk/nothing"), { code: "FEATURE_NODE_UNKNOWN" });
   assert.throws(() => core.draftRules({ ...tree, entry: "http://reference.example/" }, "products/fund-ledger"), { code: "FEATURE_SOURCE_INSECURE" });
+  const relation = httpsTree();
+  relation.relations[0].to = "nonexistent";
+  assert.throws(() => core.draftRules(relation, "products/fund-ledger"), { code: "FEATURE_TREE_CHANGED" });
   tree.products[0].sections[0].capabilities[0].text = "Something the site never said about orders.";
   assert.throws(() => core.draftRules(tree, "products/fund-ledger"), { code: "FEATURE_TREE_CHANGED" });
   assert.throws(() => core.draftRules({ schema: "other" }, "x"), { code: "FEATURE_TREE_INVALID" });
@@ -161,4 +164,85 @@ test("a label covers deeper headings, or its siblings inside the same section", 
   const html = "<main><h1>A</h1><h2>Benefits</h2><h4>Risk limits</h4><p>Stop an order before it breaks a limit.</p><h2>Trusted by</h2><h4>Some client</h4><p>They have used it for many years now.</p><h2>Order staging</h2><p>Stage an order before it goes to market.</p></main>";
   const tree = core.buildTree({ entry: `${SITE}/`, readAt: "2026-12-30", pages: [core.readPage(html, url)], selected: [{ url, title: "A" }] });
   assert.deepEqual(tree.products[0].sections.map(({ title, group }) => [title, group]), [["Risk limits", "Benefits"], ["Order staging", null]]);
+});
+
+test("discover a product's nested pages without a sitemap entry and retain the parent path", async () => {
+  const root = temp();
+  const parent = "/products/nested";
+  const child = parent + "/child";
+  const leaf = child + "/grandchild";
+  const content = (title, next) =>
+    `<html><head><title>${title}</title></head><body><main><h1>${title}</h1><h2>Manage inventory</h2><p>${"The inventory row has a stable warehouse identifier. ".repeat(6)}</p><h3>Item history</h3><p>Look up changes belonging to the same item.</p>${next || ""}</main></body></html>`;
+  PAGES["/nested-entry"] = `<html><head><title>Warehouse</title></head><body><nav><a href="${parent}">Nested</a></nav><main><p>${"Manage inventory from one entry. ".repeat(12)}</p></main></body></html>`;
+  PAGES[parent] = content("Nested", `<p>Open <a href="${child}">Child stock desk</a> for items.</p>`);
+  PAGES[child] = content("Child", `<p>Open <a href="${leaf}">Grandchild inventory</a> for the changes.</p>`);
+  PAGES[leaf] = content("Grandchild", `<a href="${parent}">Back to parent</a>`);
+  try {
+    const start = asked.length;
+    const { status } = await run(["--root", root, "--url", origin + "/nested-entry", "--scope", "products/nested", "--output", "nested"]);
+    assert.equal(status, 0);
+    const tree = JSON.parse(fs.readFileSync(path.join(root, "nested/feature-tree.json"), "utf8"));
+    assert.deepEqual(tree.products.map(p => [p.id, p.parent, p.discovery.via]), [
+      ["products/nested", null, origin + "/nested-entry"],
+      ["products/nested/child", "products/nested", origin + parent],
+      ["products/nested/child/grandchild", "products/nested/child", origin + child],
+    ]);
+    assert.equal(asked.slice(start).filter(url => url === parent).length, 1);
+    const limited = await run(["--root", root, "--url", origin + "/nested-entry", "--scope", "products/nested", "--output", "limited-nested", "--limit", "2"]);
+    assert.ok(limited.output.unread.some(item => item.url === origin + leaf && item.reason === "limit"));
+  } finally {
+    for (const key of ["/nested-entry", parent, child, leaf]) delete PAGES[key];
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("section parents, leaf IDs and draft rule lineage are preserved", () => {
+  const url = SITE + "/products/nested";
+  const html = "<main><h1>Inventory</h1><h2>Manage inventory</h2><p>Track every item in its warehouse.</p><h3>Item history</h3><p>Show the changes for a selected item.</p></main>";
+  const tree = core.buildTree({ entry: SITE + "/", readAt: "2026-12-30", pages: [core.readPage(html, url)], selected: [{ url }] });
+  const [parent, child] = tree.products[0].sections;
+  assert.equal(child.parent, parent.id);
+  assert.ok(core.renderOutline(tree).includes(child.capabilities[0].id));
+  const draft = core.draftRules(tree, parent.id);
+  assert.equal(draft.map.unit, parent.id);
+  assert.deepEqual(JSON.parse(draft.freezeText).evidence.map(e => [e.rule, e.node]), [
+    ["R1", parent.capabilities[0].id], ["R2", child.capabilities[0].id],
+  ]);
+});
+
+test("feature coverage follows the bound observation and never promotes the draft or crossed identity", () => {
+  const root = temp();
+  const file = path.join(root, "node.json");
+  const draft = core.draftRules(httpsTree(), "products/order-desk/split-orders");
+  fs.writeFileSync(path.join(root, "node.freeze.json"), draft.freezeText);
+  fs.writeFileSync(file, JSON.stringify(draft.map));
+  const before = compare(discover(root, file), []);
+  assert.equal(before.featureCoverage.nodes[0].status, "unverified");
+  assert.equal(before.featureCoverage.relations[0].level, "documented");
+  const rule = draft.map.rules.find(rule => rule.id === "L1");
+  const leaf = draft.map.rules.find(rule => rule.id === "R1");
+  const digest = "a".repeat(64);
+  delete rule.draft;
+  delete leaf.draft;
+  leaf.events = [{ kind: "show", id: "a", ready: true }];
+  leaf.opposite = "ready";
+  rule.from = { file: "native.test.js", check: "case", source: digest };
+  rule.featureIdentity = "$order";
+  rule.events = [{ kind: "select", id: "$order" }, { kind: "open", id: "$order" }, { kind: "show", id: "$order" }];
+  fs.writeFileSync(file, JSON.stringify(draft.map));
+  const index = discover(root, file);
+  const run = events => compare(index, [{ file: "native.test.js", generator: { source: digest }, passed: 1, checks: ["case"], traces: [{ check: "case", events }] }]);
+  const first = { kind: "select", id: "a" }, second = { kind: "open", id: "a" }, third = { kind: "show", id: "a" };
+  assert.equal(run([first, { ...second, id: "b" }, third]).featureCoverage.relations[0].level, "documented");
+  assert.equal(run([first, second]).featureCoverage.relations[0].level, "wired");
+  assert.equal(run([first, second, third]).featureCoverage.relations[0].level, "verified");
+  const shown = { ...third, ready: true };
+  assert.equal(run([shown]).featureCoverage.nodes[0].status, "unverified");
+  leaf.from = rule.from;
+  fs.writeFileSync(file, JSON.stringify(draft.map));
+  const bound = discover(root, file);
+  const leafCase = ready => compare(bound, [{ file: "native.test.js", generator: { source: digest }, passed: 1, checks: ["case"], traces: [{ check: "case", events: [{ ...third, ready }] }] }]);
+  assert.equal(leafCase(true).featureCoverage.nodes[0].status, "implemented");
+  assert.equal(leafCase(false).featureCoverage.nodes[0].status, "gap-demonstrated");
+  fs.rmSync(root, { recursive: true, force: true });
 });

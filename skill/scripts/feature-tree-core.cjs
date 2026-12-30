@@ -94,7 +94,7 @@ const hidden = (node) => Object.hasOwn(node.attrs, "hidden") || node.attrs["aria
 function cleanUrl(href, base) {
   let url;
   try { url = new URL(href, base); } catch { return null; }
-  if (!/^https?:$/.test(url.protocol)) return null;
+  if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
   url.hash = "";
   url.search = "";
   url.pathname = url.pathname.replace(/\/+$/, "") || "/";
@@ -170,6 +170,24 @@ function selectPages({ entry, navigation, sitemap = [], scope = null, limit = 40
   };
 }
 
+// A page can expose new subpages that the homepage and sitemap never listed.
+function productChildren(page, scope) {
+  const at = new URL(page.url);
+  const prefix = at.pathname.replace(/\/(?:overview|all)$/, "").replace(/\/$/, "");
+  if (!prefix) return [];
+  const scoped = scope ? "/" + scope.replace(/^\/+|\/+$/g, "") : null;
+  const links = new Map();
+  for (const link of [...page.navigation, ...page.items.flatMap(item => item.links)]) {
+    const url = link.url && new URL(link.url);
+    if (!url || url.origin !== at.origin || !url.pathname.startsWith(prefix + "/") || url.href === page.url ||
+        (scoped && url.pathname !== scoped && !url.pathname.startsWith(scoped + "/"))) continue;
+    const rest = url.pathname.slice(prefix.length + 1);
+    if (rest.split("/").some(part => NOT_PRODUCT.test(part)) || /\.(?:pdf|png|jpe?g|svg|zip|xml|json|mp4)$/i.test(url.pathname)) continue;
+    links.set(url.href, { url: url.href, title: ACTION.test(link.text) ? null : link.text || null });
+  }
+  return [...links.values()];
+}
+
 const wordy = (text) => text.split(/\s+/).length >= 4 || (text.match(/[\u3400-\u9fff]/g) || []).length >= 8;
 
 function buildTree({ entry, readAt, pages, selected, unread = [], skipped = [] }) {
@@ -197,7 +215,7 @@ function buildTree({ entry, readAt, pages, selected, unread = [], skipped = [] }
     const menuTitle = meta.get(page.url)?.title;
     const title = menuTitle && menuTitle.length <= 60 ? menuTitle : squash(page.title.split(/\s[|–—-]\s|\|/)[0]) || segmentTitle(page.url);
     const id = unique(segments(page.url).map(slug).join("/") || "home");
-    const product = { id, kind: "product", title, url: page.url, parent: null, index: false, summary: [], sections: [], sha256: sha256(page.items.map((item) => item.text).join("\n")) };
+    const product = { id, kind: "product", title, url: page.url, parent: null, discovery: page.discovery || { from: meta.get(page.url)?.from || "entry", via: meta.get(page.url)?.via || entry }, index: false, summary: [], sections: [], sha256: sha256(page.items.map((item) => item.text).join("\n")) };
     const targets = new Set(page.items.flatMap((item) => item.links.filter((link) => link.url !== page.url && urls.has(link.url) && !common(linkKey(item, link))).map((link) => link.url)));
     if (targets.size >= 3 && targets.size >= (urls.size - 1) / 2) { product.index = true; return product; }
     const firstTitle = page.items.findIndex((item) => item.type === "heading" && item.level === 1);
@@ -254,8 +272,11 @@ function buildTree({ entry, readAt, pages, selected, unread = [], skipped = [] }
       return capability;
     });
     product.summary = finish(product, product.summary);
+    for (const section of product.sections) section.id = unique(`${id}/${slug(section.title)}`);
     for (const section of product.sections) {
-      section.id = unique(`${id}/${slug(section.title)}`);
+      let ancestor = section.above;
+      while (ancestor && !product.sections.includes(ancestor)) ancestor = ancestor.above;
+      section.parent = ancestor?.id || product.id;
       section.capabilities = finish(section, section.capabilities);
       section.sha256 = sha256([section.title, ...section.capabilities.map((item) => item.text)].join("\n"));
       delete section.level;
@@ -300,7 +321,7 @@ function buildTree({ entry, readAt, pages, selected, unread = [], skipped = [] }
 
 function counts(tree) {
   const sections = tree.products.flatMap((product) => product.sections);
-  return { products: tree.products.length, sections: sections.length, capabilities: sections.reduce((sum, section) => sum + section.capabilities.length, 0), relations: tree.relations.length, unread: tree.unread.length, skipped: tree.skipped.length };
+  return { products: tree.products.length, sections: sections.length, capabilities: tree.products.reduce((sum, product) => sum + product.summary.length, 0) + sections.reduce((sum, section) => sum + section.capabilities.length, 0), relations: tree.relations.length, unread: tree.unread.length, skipped: tree.skipped.length };
 }
 
 const oneLine = (text, max = 160) => { const value = squash(text).replace(/([\\`*_[\]<>])/g, "\\$1"); return value.length > max ? `${value.slice(0, max - 1)}…` : value; };
@@ -312,12 +333,14 @@ function renderOutline(tree) {
   const visit = (product) => {
     const pad = "  ".repeat(depth(product));
     lines.push(`${pad}- **${oneLine(product.title)}** \`${product.id}\` [page](${product.url})${product.index ? " (index page, not split)" : ""}`);
-    const capability = (item, indent) => { lines.push(`${indent}- ${oneLine(item.text)}`); for (const relation of relationsOf(item.id)) lines.push(`${indent}  - → \`${relation.to}\` (${relation.via})`); };
+    const capability = (item, indent) => { lines.push(`${indent}- ${oneLine(item.text)} \`${item.id}\``); for (const relation of relationsOf(item.id)) lines.push(`${indent}  - → \`${relation.to}\` (${relation.via})`); };
     for (const item of product.summary) capability(item, `${pad}  `);
-    for (const section of product.sections) {
-      lines.push(`${pad}  - ${oneLine(section.title)}${section.group ? ` (${oneLine(section.group)})` : ""} \`${section.id}\``);
-      for (const item of section.capabilities) capability(item, `${pad}    `);
-    }
+    const visitSection = (section, indent) => {
+      lines.push(`${indent}- ${oneLine(section.title)}${section.group ? ` (${oneLine(section.group)})` : ""} \`${section.id}\``);
+      for (const item of section.capabilities) capability(item, `${indent}  `);
+      for (const child of product.sections.filter(item => item.parent === section.id)) visitSection(child, indent + "  ");
+    };
+    for (const section of product.sections.filter(item => !item.parent || item.parent === product.id)) visitSection(section, pad + "  ");
     tree.products.filter((item) => item.parent === product.id).forEach(visit);
   };
   tree.products.filter((product) => !product.parent).forEach(visit);
@@ -341,8 +364,20 @@ function termsFor(...sources) {
 
 function validateTree(tree) {
   if (tree?.schema !== SCHEMA || !nonEmpty(tree.entry) || !Array.isArray(tree.products) || !Array.isArray(tree.relations)) fail(SCOPE, `--input must be a ${SCHEMA} file written by reference features --url`, { code: "FEATURE_TREE_INVALID" });
-  for (const product of tree.products) for (const item of [...product.summary, ...product.sections.flatMap((section) => section.capabilities)]) {
-    if (!nonEmpty(item.text) || sha256(item.text) !== item.sha256) fail(SCOPE, `${item.id} no longer matches its recorded hash. Fix: read the site again instead of editing the tree`, { code: "FEATURE_TREE_CHANGED" });
+  const capabilities = new Map();
+  const targets = new Set();
+  for (const product of tree.products) {
+    targets.add(product.id);
+    for (const section of product.sections) targets.add(section.id);
+    for (const item of [...product.summary, ...product.sections.flatMap((section) => section.capabilities)]) {
+      if (!nonEmpty(item.text) || sha256(item.text) !== item.sha256) fail(SCOPE, `${item.id} no longer matches its recorded hash. Fix: read the site again instead of editing the tree`, { code: "FEATURE_TREE_CHANGED" });
+      capabilities.set(item.id, item.text);
+    }
+  }
+  for (const relation of tree.relations) {
+    if (!targets.has(relation.to) || capabilities.get(relation.from) !== relation.quote ||
+        typeof relation.quote !== "string" || sha256(relation.quote) !== relation.sha256)
+      fail(SCOPE, "relationship no longer matches the recorded feature. Fix: read the site again", { code: "FEATURE_TREE_CHANGED" });
   }
   return tree;
 }
@@ -356,7 +391,11 @@ function draftRules(tree, id) {
     for (const item of product.summary) rows.push({ product, title: product.title, owner: product.id, item });
     for (const section of product.sections) for (const item of section.capabilities) rows.push({ product, title: section.title, owner: section.id, item });
   }
-  const picked = rows.filter(({ product, owner, item }) => id === product.id || id === owner || id === item.id);
+  const owners = new Set([id]);
+  for (const product of tree.products) {
+    for (const section of product.sections) if (owners.has(section.parent)) owners.add(section.id);
+  }
+  const picked = rows.filter(({ product, owner, item }) => id === product.id || owners.has(owner) || id === item.id);
   if (!picked.length) {
     const near = tree.products.flatMap((product) => [product.id, ...product.sections.map((section) => section.id)]).filter((candidate) => candidate.includes(String(id).split("/").at(-1))).slice(0, 8);
     fail(SCOPE, `no node ${id} with readable capabilities${near.length ? `; close ids: ${near.join(", ")}` : ""}. Fix: copy an id from ${FILES.outline}`, { code: "FEATURE_NODE_UNKNOWN" });
@@ -376,13 +415,17 @@ function draftRules(tree, id) {
   if (rules.length > MAX_RULES) fail(SCOPE, `${id} yields ${rules.length} rules, more than the ${MAX_RULES} a map may hold. Fix: choose one of its sections`, { code: "FEATURE_NODE_TOO_WIDE" });
   const freeze = {
     entry: tree.entry,
+    unit: id,
     source,
     rules: documented.map((rule) => rule.claim),
-    evidence: picked.map(({ owner, item }) => ({ node: item.id, section: owner, sha256: item.sha256, readAt: tree.readAt })),
+    evidence: picked.map(({ owner, item }, index) => ({ rule: documented[index].id, node: item.id, section: owner, sha256: item.sha256, readAt: tree.readAt })),
+    relations: tree.relations.filter(relation => chosen.has(relation.from)).map((relation, index) => ({
+      rule: linked[index].id, from: relation.from, to: relation.to, sha256: relation.sha256
+    })),
     limitations: ["Read from public pages without signing in.", "Drafted by reference features and not reviewed."],
   };
   const freezeText = `${JSON.stringify(freeze, null, 2)}\n`;
-  return { freezeText, map: { entry: tree.entry, freeze: sha256(freezeText), rules }, documented: documented.length, hypotheses: linked.length };
+  return { freezeText, map: { entry: tree.entry, unit: id, freeze: sha256(freezeText), rules }, documented: documented.length, hypotheses: linked.length };
 }
 
-module.exports = { FILES, SCHEMA, buildTree, cleanUrl, counts, draftRules, parseHtml, readPage, renderOutline, selectPages };
+module.exports = { FILES, SCHEMA, buildTree, cleanUrl, counts, draftRules, parseHtml, readPage, renderOutline, selectPages, productChildren };
