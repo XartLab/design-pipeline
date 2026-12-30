@@ -1,0 +1,13 @@
+<!doctype html>
+<title>style cost</title>
+<style>
+  :where(:is([data-slot^='accordion'], [data-slot^='button'], [data-slot^='checkbox'], [data-slot^='dialog'], [data-slot^='label'], [data-slot^='popover'], [data-slot^='switch'], [data-slot^='tabs']) *) { box-sizing: border-box; }
+  .on .cell { color: teal; }
+  .cell { padding: 0; }
+</style>
+<button id="go">Go</button>
+<main></main>
+<script>
+  const deep = (n) => (n ? `<div>${deep(n - 1)}</div>` : '<i class="cell">x</i>');
+  document.querySelector("#go").onclick = () => { document.querySelector("main").innerHTML = deep(12).repeat(300); };
+</script>

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 "use strict";
 
-// Browser kernel for two motion reads, run as `node capture-motion.cjs lapse|perf ...`.
+// Browser kernel for two motion reads, run as `node capture-motion.cjs lapse|perf|styles ...`.
 //   lapse: start the state change, pause every animation it began, seek them frame by frame
 //          (exact, not timed), record each element's box, opacity and the screen, and write
 //          frames, lapse.json and a slow-motion viewer (lapse.html) into a new directory.
 //   perf:  run the same change in real time, optionally with the CPU throttled, and record frame
 //          arrival, long animation frames and the properties that were animated.
+//   styles: run the same change with the browser's selector statistics on and rank the selectors by what
+//          they cost. The change needs no animation. Recording slows the page, so it times no frames.
 // With no --selector it reads the animations the page already holds (motion on load).
 
 const path = require("node:path");
@@ -27,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseArgs(argv) {
   const [mode, ...rest] = argv;
-  if (!["lapse", "perf"].includes(mode)) fail(SCOPE, "first argument must be lapse or perf");
+  if (!["lapse", "perf", "styles"].includes(mode)) fail(SCOPE, "first argument must be lapse, perf or styles");
   const out = { mode, action: "click", fps: 60, cpu: 4, runs: 3, targets: 3 };
   for (let i = 0; i < rest.length; i += 2) {
     const [k, v] = [rest[i], rest[i + 1]];
@@ -189,6 +191,25 @@ async function perfRun(page, opts, cdp) {
   return { declared, durationMs: end, ...perf.analyze({ properties: declared.flatMap((d) => d.properties), stamps: inside, longFrames: sampled.loaf, cpu: opts.cpu }) };
 }
 
+const SETTLE_MS = 1000;
+
+async function styleRun(page, opts, cdp) {
+  await page.goto("about:blank");
+  if (opts.selector) await load(page, opts.url);
+  const events = [];
+  const keep = ({ value }) => { for (const e of value) if (e.name === "SelectorStats" || e.name === "UpdateLayoutTree") events.push(e); };
+  cdp.on("Tracing.dataCollected", keep);
+  await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline", "disabled-by-default-blink.debug"] } });
+  if (opts.selector) await act(page, opts.selector, opts.action);
+  else await load(page, opts.url);
+  await sleep(SETTLE_MS);
+  const done = new Promise((resolve) => cdp.once("Tracing.tracingComplete", resolve));
+  await cdp.send("Tracing.end");
+  await done;
+  cdp.off("Tracing.dataCollected", keep);
+  return { schema: "design-pipeline.style-cost-report.v1", ...perf.styleCost(events) };
+}
+
 async function measure(opts) {
   const url = /^https?:\/\//i.test(opts.url) ? opts.url : pathToFileURL(path.resolve(opts.url)).href;
   if (!/^https?:/i.test(url) && !fs.existsSync(path.resolve(opts.url))) fail(SCOPE, `page not found: ${opts.url}`);
@@ -201,6 +222,7 @@ async function measure(opts) {
     const input = { ...opts, url };
     if (opts.mode === "lapse") return await lapse(page, input);
     const cdp = await page.createCDPSession();
+    if (opts.mode === "styles") return { url, trigger: opts.selector ? { selector: opts.selector, action: opts.action } : "on load", ...await styleRun(page, input, cdp) };
     const runs = [];
     for (let i = 0; i < opts.runs; i += 1) runs.push(await perfRun(page, input, cdp));
     if (!runs[0].declared.length) fail(SCOPE, opts.selector ? `${opts.action} on ${opts.selector} started no timed animation or transition` : "the page holds no timed animation. Fix: pass --selector <trigger> to start one", { code: "NO_MOTION" });
@@ -218,7 +240,7 @@ if (require.main === module) {
       const opts = parseArgs(process.argv.slice(2));
       const out = await measure(opts);
       process.stdout.write(`${JSON.stringify(jsonResult(true, out))}\n`);
-      process.exitCode = opts.mode === "perf" && out.status === "failed" ? 2 : 0;
+      process.exitCode = opts.mode !== "lapse" && out.status === "failed" ? 2 : 0;
     } catch (error) {
       process.stderr.write(`${error.message}\n`);
       process.exitCode = 1;

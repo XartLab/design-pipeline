@@ -9,6 +9,10 @@ const ENGINE_DEPENDENT = new Set(["filter", "backdrop-filter", "clip-path", "bac
 const LONG_FRAME_MS = 50;
 const LATE_RATIO = 1.5;
 const LOST_SHARE = 0.1;
+// One selector in ten: thousands share the time on a real page, so a tenth is far out of line. Under a
+// millisecond of matching in all, no selector can cost a frame and the shares are noise.
+const SELECTOR_SHARE = 0.1;
+const SELECTOR_FLOOR_MS = 1;
 
 function tierOf(property) {
   const p = String(property).toLowerCase();
@@ -73,4 +77,35 @@ function report(results) {
   };
 }
 
-module.exports = { analyze, pacing, report, tierOf };
+// events: a Chrome trace holding `UpdateLayoutTree` and `SelectorStats`. Sums what each selector cost over the
+// whole trace, so the report names the rule and not only the late frame.
+function styleCost(events, top = 10) {
+  const recalcs = events.filter((e) => e.name === "UpdateLayoutTree");
+  const by = new Map();
+  for (const e of events) {
+    if (e.name !== "SelectorStats") continue;
+    for (const t of (e.args && e.args.selector_stats && e.args.selector_stats.selector_timings) || []) {
+      const row = by.get(t.selector) || { us: 0, attempts: 0, matches: 0 };
+      row.us += t["elapsed (us)"] || 0;
+      row.attempts += t.match_attempts || 0;
+      row.matches += t.match_count || 0;
+      by.set(t.selector, row);
+    }
+  }
+  if (!by.size) return { status: "unmeasured", reason: recalcs.length ? "this browser records no selector statistics" : "nothing was restyled", findings: [] };
+  const totalMs = [...by.values()].reduce((a, r) => a + r.us, 0) / 1000;
+  const selectors = [...by].sort((a, b) => b[1].us - a[1].us).slice(0, top).map(([selector, r]) => ({ selector: selector.replace(/\s+/g, " "), ms: Number((r.us / 1000).toFixed(2)), share: Number((totalMs ? r.us / 1000 / totalMs : 0).toFixed(3)), attempts: r.attempts, matches: r.matches }));
+  const findings = totalMs < SELECTOR_FLOOR_MS ? [] : selectors.filter((s) => s.share >= SELECTOR_SHARE).map((s) => ({ code: "perf.selector-cost", measured: s, fix: "This selector takes an outsized part of the matching time. End it with a class or attribute, or drop the long ancestor list; `design-lint` finds the shape in the source and `--fix` rewrites attribute lists." }));
+  return {
+    status: findings.length ? "failed" : "passed",
+    recalcs: recalcs.length,
+    elements: recalcs.reduce((a, e) => a + ((e.args && e.args.elementCount) || 0), 0),
+    selectorsSeen: by.size,
+    matchingMs: Number(totalMs.toFixed(2)),
+    thresholds: { selectorShare: SELECTOR_SHARE, floorMs: SELECTOR_FLOOR_MS },
+    selectors,
+    findings,
+  };
+}
+
+module.exports = { analyze, pacing, report, styleCost, tierOf };

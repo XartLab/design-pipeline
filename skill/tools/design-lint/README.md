@@ -5,7 +5,7 @@ so it runs after every edit and finishes in well under a second. Rules come from
 design-system posts (2026-11-20, 11-23, 11-25) and the AI for UI course outline.
 
 ```sh
-node <skill-root>/tools/design-lint/design-lint.cjs --root <project> [--config <file>]
+node <skill-root>/tools/design-lint/design-lint.cjs --root <project> [--config <file>] [--fix]
 node <skill-root>/tools/design-lint/design-lint.cjs --root <project> --explain <Component>
 ```
 
@@ -22,6 +22,14 @@ nearest on-scale value where there is one, and the fix.
 | `lint.primitive-token` | `var(--…)` naming a primitive outside the token files | `primitive` |
 | `lint.raw-element` | A bare HTML tag where the design system has a component (`<button>` when there is a Button), outside that component's own source | `components.<Name>.replaces` |
 | `lint.component-limit` | A component used more often in one file than its limit (a second primary button), aliases included | `components.<Name>.limits` |
+| `lint.selector-cost` | A selector that restyles far more than changed: `:has()` or a hover, focus or active state before a last part that names nothing, and a list of substring attribute tests on an ancestor before `*` or a bare tag | nothing |
+| `lint.scroll-snap` | `scroll-snap-type` other than `none` | `"scrollSnap": "off"` |
+
+`--fix` rewrites what can be rewritten without a decision and lints the file again; `fixed` counts the edits. It puts the
+attribute test in front of an attribute list (`:where([data-slot]):is([data-slot^='a'], …) *`), which selects the same
+elements with the same specificity, and removes a `scroll-snap-type` the project turned off. The `:has()` and state shapes
+need a class on the elements, so they are reported only. To see which selectors cost the most on a running page, use
+`scripts/capture-motion.cjs styles`.
 
 In HTML, Vue, Svelte and Astro files, `<style>` blocks and `style="…"` attributes get the CSS checks; `:style` and
 `v-bind:style` bindings, `<script>` and the rest of the markup get the code checks.
