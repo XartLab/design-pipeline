@@ -67,11 +67,76 @@ function listCases(root, runner, name) {
   } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
 
+// Fixed, read-only environment inventory. A local binary is a candidate, not a
+// provenance or ABI guarantee. The native case still has to load and pass.
+function nativePreflight(root, index = { rows: [] }, runner = runnerFor(root)) {
+  const checks = [], action = (id, status, detail, next) => checks.push({ id, status, detail, ...(next ? { next } : {}) });
+  action("runner", runner.status, runner.kind || runner.reason, runner.status === "ready" ? null : runner.reason);
+  const manifest = path.join(root, "package.json");
+  const project = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, "utf8")) : {};
+  const locks = ["pnpm-lock.yaml", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "bun.lock", "bun.lockb"].filter(name => fs.existsSync(path.join(root, name)));
+  action("dependencies", runner.status === "ready" ? "present" : "missing", { packageManager: project.packageManager || null, locks },
+    runner.status === "ready" ? null : "Use the project's declared package manager and lockfile; rerun preflight.");
+  try {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-preflight-"));
+    fs.writeFileSync(path.join(tmp, "probe"), "ok");
+    fs.rmSync(tmp, { recursive: true, force: true });
+    action("temporary-storage", "ready", "fresh writable report directory");
+  } catch { action("temporary-storage", "blocked", "cannot create/write report directory", "Free storage or set a writable TMPDIR."); }
+  const cargo = String(process.env.PATH || "").split(path.delimiter).filter(Boolean).some(dir => {
+    try { fs.accessSync(path.join(dir, process.platform === "win32" ? "cargo.exe" : "cargo"), fs.constants.X_OK); return true; }
+    catch { return false; }
+  });
+  const packages = path.join(root, "packages");
+  const candidates = [root, ...(fs.existsSync(packages) ? fs.readdirSync(packages, { withFileTypes: true })
+    .filter(item => item.isDirectory()).slice(0, 200).map(item => path.join(packages, item.name)) : [])];
+  const rust = candidates.filter(dir => fs.existsSync(path.join(dir, "Cargo.toml"))).map(dir => {
+    const native = path.join(dir, "native");
+    const artifacts = fs.existsSync(native) ? fs.readdirSync(native, { withFileTypes: true }).filter(item =>
+      item.isFile() && item.name.endsWith("." + process.platform + "-" + process.arch + ".node")).map(item => {
+      const file = path.join(native, item.name);
+      return { file: path.relative(root, file), bytes: fs.statSync(file).size };
+    }) : [];
+    return { manifest: path.relative(root, path.join(dir, "Cargo.toml")), artifacts };
+  });
+  if (rust.length) action("native-build", cargo ? "available" : "conditional", { cargo, rust, testEnvironment: "CI=1" },
+    "For cases needing a native module, use the project's documented build or restore a verified matching CI artifact. Presence alone is not provenance; do not bypass a failed load.");
+  try {
+    const located = require("../browser-locate.cjs").locateBrowser();
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), "dp-browser-preflight-"));
+    try {
+      const probe = spawnSync(located.executable, ["--version"], { cwd: root, env: isolatedEnv(work),
+        shell: false, encoding: "utf8", timeout: 10000, maxBuffer: 1024 * 1024 });
+      action("browser", probe.status === 0 && !probe.error ? "optional-present" : "optional-unverified",
+        { source: located.source, versionProbe: probe.status === 0 && !probe.error },
+        "Use the project's browser setup for browser/visual gates; a version probe does not prove launch.");
+    } finally { fs.rmSync(work, { recursive: true, force: true }); }
+  } catch { action("browser", "optional-missing", "No usable browser probe; native cases do not require browser fallback.", "Use the project's browser setup only for its browser/visual gates."); }
+  const bound = index.rows.filter(({rule}) => rule.from && !rule.draft);
+  const files = [...new Set(bound.map(({rule}) => rule.from.file))];
+  const cases = [];
+  if (runner.status === "ready") for (const file of files.slice(0, 12)) {
+    try {
+      const listed = listCases(root, runner, file);
+      for (const {rule} of bound.filter(row => row.rule.from.file === file)) {
+        const exact = listed.filter(c => c.check === rule.from.check && !c.template && c.source === rule.from.source);
+        const deferred = listed.some(c => c.template && c.source === rule.from.source);
+        cases.push({ rule: rule.id, file, check: rule.from.check, status: exact.length === 1 ? "ready" :
+          exact.length > 1 ? "blocked" : deferred ? "runtime-check-required" : "blocked" });
+      }
+    } catch { action("case-list", "blocked", file, "Inspect the project's runner configuration and test setup; restore its locked dependencies or native artifact before retrying."); }
+  }
+  if (files.length > 12) action("case-budget", "blocked", files.length, "Split acceptance into scoped runs of at most 12 files.");
+  return { status: checks.some(c => ["blocked", "unsupported", "missing"].includes(c.status)) ||
+    cases.some(c => c.status === "blocked") ? "blocked" : "ready", checks, cases };
+}
+
 function discoverNative(project, index, selectedFile) {
   const root = fs.realpathSync(project);
   const runner = runnerFor(root);
   return {
     ...runner,
+    preflight: nativePreflight(root, index, runner),
     ...(selectedFile ? { cases: listCases(root, runner, selectedFile) } : {}),
     rules: index.rows.map(({ rule, tests }) => ({
       id: rule.id,
@@ -153,4 +218,4 @@ function runNative(project, index) {
   }
 }
 
-module.exports = { discoverNative, runNative, runnerFor, passingCase, validateEvents };
+module.exports = { discoverNative, runNative, runnerFor, nativePreflight, passingCase, validateEvents };

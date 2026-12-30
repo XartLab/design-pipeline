@@ -19,6 +19,13 @@ function validate(doc) {
   if (doc.conflicts !== undefined && (!list(doc.conflicts, 64) || !doc.conflicts.every(x =>
     text(x.term) && text(x.context) && text(x.reason)))) invalid("invalid conflicting vocabulary");
   if (doc.unit !== undefined && !text(doc.unit)) invalid("invalid unit");
+  if (doc.acceptance !== undefined) {
+    const a = doc.acceptance;
+    if (!list(a?.markets, 8) || new Set(a.markets).size !== a.markets.length ||
+        !a.markets.every(m => text(m) && !variable(m)) ||
+        (a.scenarios !== undefined && (!list(a.scenarios, 12) || !a.scenarios.every(m => text(m) && !variable(m)))))
+      invalid("acceptance needs distinct market literals and optional additional scenarios");
+  }
   const ids = new Set();
   for (const rule of doc.rules) {
     if (!text(rule?.id) || ids.has(rule.id) || !text(rule.claim) || !text(rule.scope) ||
@@ -42,6 +49,11 @@ function validate(doc) {
         invalid("expected a concrete event kind and scalar constraints");
       for (const value of Object.values(event)) if (variable(value)) vars.add(value);
     }
+    if (rule.acceptance !== undefined && (!doc.acceptance || !doc.acceptance.markets.includes(rule.acceptance?.market) ||
+        !text(rule.acceptance?.scenario) || variable(rule.acceptance.scenario) ||
+        !rule.events.some(event => event.market === rule.acceptance.market) ||
+        rule.events.some(event => Object.hasOwn(event, "market") && event.market !== rule.acceptance.market)))
+      invalid("acceptance cell needs an explicit matching market observation");
     if (rule.featureExtent !== undefined && !["full", "partial"].includes(rule.featureExtent))
       invalid("feature extent must be full or partial");
     if (rule.featureIdentity !== undefined && (!rule.from || !variable(rule.featureIdentity) ||
@@ -131,7 +143,7 @@ function discover(root, file) {
       hit.lines = hit.matched.map(term => lines.findIndex(line => line.includes(normalize(term))) + 1 || null);
     }
   }
-  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows, ...(feature ? { feature } : {}) };
+  return { entry: doc.entry, unit: doc.unit, conflicts, freeze: doc.freeze, reference: digest(JSON.stringify(doc)), stats, rows, ...(doc.acceptance ? { acceptance: doc.acceptance } : {}), ...(feature ? { feature } : {}) };
 }
 
 // Find an ordered subsequence. Backtrack over competing identities, but never
@@ -198,7 +210,43 @@ function compare(index, isolation, { boundOnly = false } = {}) {
       next: rule.events[count] || null, truncated: results.some(result => result.truncated) };
   });
   return { ...index, rows, traces: traces.length, reviewRequired: true,
-    ...(index.feature ? { featureCoverage: featureCoverage(index.feature, rows) } : {}) };
+    ...(index.feature ? { featureCoverage: featureCoverage(index.feature, rows) } : {}),
+    ...(index.acceptance ? { acceptanceCoverage: acceptanceCoverage(index, rows, traces) } : {}) };
+}
+
+// Expand the reviewed target scope, independently of the frozen reference claims.
+// Candidate names and missing cells are work to review, never runtime evidence.
+function acceptanceCoverage(index, rows, traces) {
+  const scenarios = [...new Set(["primary", "negative", "boundary",
+    ...(index.feature?.relations.length ? ["linkage"] : []),
+    ...(index.acceptance.scenarios || []),
+    ...rows.flatMap(row => row.rule.acceptance ? [row.rule.acceptance.scenario] : [])])];
+  const pairs = new Map();
+  for (const { rule } of rows) if (rule.from && rule.acceptance && !rule.draft) {
+    const key = JSON.stringify([rule.from.file, rule.from.check]);
+    if (!pairs.has(key)) pairs.set(key, new Set());
+    pairs.get(key).add(JSON.stringify([rule.acceptance.market, rule.acceptance.scenario]));
+  }
+  const cells = index.acceptance.markets.flatMap(market => scenarios.map(scenario => {
+    const relevant = rows.filter(row => row.rule.acceptance?.market === market && row.rule.acceptance.scenario === scenario);
+    const candidates = [...new Set((relevant.length ? relevant : rows).flatMap(row =>
+      row.tests.map(t => t.file)))].slice(0, 8);
+    const checks = relevant.map(row => {
+      const rule = row.rule, from = rule.from;
+      const trace = from && traces.find(t => t.file === from.file && t.check === from.check && t.source === from.source);
+      const shared = from && pairs.get(JSON.stringify([from.file, from.check]))?.size > 1;
+      const observed = !shared && !rule.draft && from && /^[a-f0-9]{64}$/.test(trace?.reportSha256) && /^[a-f0-9]{64}$/.test(trace?.traceSha256) &&
+        !row.truncated && row.status === "observed";
+      return { rule: rule.id, status: shared ? "shared-acceptance-case" : observed ? "observed" : row.status,
+        ...(observed ? { observed: true, from, witness: row.witness,
+          reportSha256: trace.reportSha256, traceSha256: trace.traceSha256 } : {}) };
+    });
+    const status = !relevant.length ? "missing" : checks.every(check => check.observed) ? "observed" :
+      checks.some(check => check.status === "counterexample") ? "counterexample" : "unverified";
+    return { market, scenario, status, checks, ...(status === "observed" ? {} : { candidates }) };
+  }));
+  return { status: cells.every(cell => cell.status === "observed") ? "observed" : "incomplete",
+    reviewRequired: true, cells };
 }
 
 // This is a projection of the existing matcher, never a second acceptance gate.

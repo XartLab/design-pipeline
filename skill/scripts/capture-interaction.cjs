@@ -25,9 +25,10 @@ function parseArgs(argv) {
   if (result["--native-file"] && result["--native"] !== "discover")
     fail(SCOPE, "--native-file requires --native discover");
   if (result["--native"]) {
-    if (!["auto", "discover"].includes(result["--native"]) || !result["--map"] ||
+    if (result["--native"] === "preflight" && result["--isolate"] && !result["--map"] && argv.length === 4) return result;
+    if (!["auto", "discover", "preflight"].includes(result["--native"]) || !result["--map"] ||
         !result["--isolate"] || result["--adapter"] || result["--observe"] || argv.length !== (result["--native-file"] ? 8 : 6))
-      fail(SCOPE, "use --map <rules.json> --isolate <project> --native discover [--native-file <test>] | --native auto");
+      fail(SCOPE, "use --map <rules.json> --isolate <project> --native discover [--native-file <test>] | --native preflight | --native auto");
     return result;
   }
   if (result["--map"]) {
@@ -53,6 +54,14 @@ function parseArgs(argv) {
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options["--isolate"]) {
+      if (options["--native"] === "preflight" && !options["--map"]) {
+        const root = require("node:fs").realpathSync(options["--isolate"]);
+        const preflight = require("./interaction/native.cjs").nativePreflight(root);
+        process.stdout.write(JSON.stringify(jsonResult(preflight.status === "ready", { status: preflight.status, preflight },
+          {code: "NATIVE_PREFLIGHT_BLOCKED", message: "Native preflight blocked", details: preflight})) + "\n");
+        if (preflight.status !== "ready") process.exitCode = 1;
+        return;
+      }
       const { isolate } = require("./interaction/isolate.cjs");
       if (options["--map"]) {
         const { discover, compare } = require("./interaction/semantic.cjs");
@@ -61,11 +70,20 @@ function parseArgs(argv) {
           const { discoverNative, runNative } = require("./interaction/native.cjs");
           const native = discoverNative(options["--isolate"], index, options["--native-file"]);
           const auto = options["--native"] === "auto";
-          const isolation = auto ? runNative(options["--isolate"], index) : [];
+          const blocked = native.preflight.status === "blocked";
+          let isolation = [], executionError = null;
+          if (auto && !blocked) {
+            try { isolation = runNative(options["--isolate"], index); }
+            catch (error) { executionError = error.message; }
+          }
           const mapping = compare(index, isolation, { boundOnly: true });
-          process.stdout.write(JSON.stringify(jsonResult(true, {
-            status: auto ? "observed" : "candidates", native, mapping, isolation,
-          })) + "\n");
+          const incomplete = auto && mapping.acceptanceCoverage?.status === "incomplete";
+          const ok = !executionError && !((auto || options["--native"] === "preflight") && blocked) && !incomplete;
+          const details = { status: blocked ? "blocked" : executionError ? "failed" : incomplete ? "incomplete" : auto ? "observed" :
+            options["--native"] === "preflight" ? "ready" : "candidates", native, mapping, isolation, ...(executionError ? { executionError } : {}) };
+          process.stdout.write(JSON.stringify(jsonResult(ok, details, {code: blocked ? "NATIVE_PREFLIGHT_BLOCKED" : executionError ? "NATIVE_EXECUTION_FAILED" : "ACCEPTANCE_INCOMPLETE",
+            message: blocked ? "Native preflight blocked" : executionError || "Acceptance coverage incomplete", details})) + "\n");
+          if (!ok) process.exitCode = 1;
           return;
         }
         const drafts = options["--adapter"] ? index.rows.filter(({ rule }) => rule.draft).map(({ rule }) => rule.id) : [];
