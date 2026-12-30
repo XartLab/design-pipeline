@@ -29,7 +29,7 @@ function project(files, config, run) {
 }
 
 test("a last part that names nothing after :has() or a state is reported; a class, attribute or root is not", () => {
-  for (const css of [".a:has(.b) > * {}", ".a:has(.b) span {}", ".a:hover > :not(.b) {}", ".a:focus-within * {}", ":has(> .b) {}", ".a div:has(.b) .c {}", ".t { & > .a:has(.b) { gap: 1px; & > div { flex: 1; } } }", "@media (width > 1px) { .a:has(.b) > * {} }"]) assert.deepEqual(shapes(css), ["invalidation"], css);
+  for (const css of [".a:has(.b) > * {}", ".a:has(.b) span {}", ".a:hover > :not(.b) {}", ".a:focus-within * {}", ".a:focus > * {}", ":has(> .b) {}", ".a div:has(.b) .c {}", ".t { & > .a:has(.b) { gap: 1px; & > div { flex: 1; } } }", "@media (width > 1px) { .a:has(.b) > * {} }"]) assert.deepEqual(shapes(css), ["invalidation"], css);
   for (const css of [".a:has(.b) > .c {}", ".a:has(.b) [data-x] {}", ".a:hover svg {}", ":root:has(.b) [data-x] {}", "body:has(.b) .c {}", ".a > div:has(> .b) {}", "@keyframes k { from { top: 0 } }", ".a::after { content: '} .b:has(.c) > * {' }"]) assert.deepEqual(shapes(css), [], css);
 });
 
@@ -62,6 +62,9 @@ test("--fix rewrites the source, leaves nothing to report on the next run, and t
 test("scroll snapping is only a finding where the project turned it off", () => {
   project({ "a.css": ".a { scroll-snap-type: x mandatory; }\n.b { scroll-snap-type: none; }" }, {}, (root, run) => assert.equal(run().status, 0));
   project({ "a.css": ".b { scroll-snap-type: none; }" }, { scrollSnap: "off" }, (root, run) => assert.equal(run().status, 0));
+  // Text that only looks like the declaration is not one, so --fix leaves it.
+  const text = `.a::before { content: "scroll-snap-type: x mandatory;"; }\n.b::before { content: "a; scroll-snap-type: x;"; }\n[title='scroll-snap-type: x'] { color: inherit; }`;
+  project({ "a.css": text }, { scrollSnap: "off" }, (root, run) => assert.equal(run().status, 0));
   project({}, { scrollSnap: "sometimes" }, (root, run) => assert.match(run().stderr, /scrollSnap is allow or off/));
 });
 
