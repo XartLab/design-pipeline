@@ -1,0 +1,43 @@
+arm	case	run	status	fixed	regress	lines	tokens	tools	skills	cli	stop	secs
+bare	heading-orphan	1	ok	1	0	4	429795	14	-	-	stop	84
+jakub	heading-orphan	1	ok	1	0	5	345887	14	better-typography	-	stop	96
+real	heading-orphan	1	ok	1	0	5	608615	15	modern-web-guidance	-	stop	109
+emil	heading-orphan	1	ok	1	0	2	668953	22	apple-design	-	stop	121
+real+rule	heading-orphan	1	ok	1	0	4	682538	23	modern-web-guidance,design-pipeline,using-superpowers,frontend-verification,agent-browser	-	stop	132
+solo	heading-orphan	1	ok	1	0	5	253879	11	design-pipeline	-	stop	144
+solo	jumpy-load	1	ok	1	0	11	456350	19	design-pipeline	-	stop	75
+bare	jumpy-load	1	ok	1	0	6	238094	9	-	-	stop	105
+real	jumpy-load	1	ok	1	0	6	580357	20	modern-web-guidance,browser-playwright	-	stop	86
+bare	nested-corners	1	ok	1	0	3	234963	8	-	-	stop	43
+real+rule	jumpy-load	1	ok	1	0	11	890692	33	modern-web-guidance,design-pipeline,using-superpowers,agent-browser,diagnosing-bugs,verification-before-completion	-	stop	98
+jakub	jumpy-load	1	ok	1	0	7	408167	18	better-layout	-	stop	80
+emil	jumpy-load	1	ok	1	0	9	636662	19	fix-layout-shift	-	stop	96
+solo	nested-corners	1	ok	1	0	2	267978	13	design-pipeline	route --commands,skill --reference	stop	51
+real	nested-corners	1	ok	1	0	2	469065	13	modern-web-guidance,design-pipeline	-	stop	60
+jakub	nested-corners	1	ok	1	0	2	277374	10	better-ui	-	stop	44
+real+rule	nested-corners	1	ok	1	0	2	477441	19	modern-web-guidance,design-pipeline,using-superpowers,agent-browser	-	stop	67
+emil	nested-corners	1	ok	1	0	2	253908	11	emil-design-eng	-	stop	109
+real	price-jitter	1	ok	0	0	2	712225	21	modern-web-guidance	-	stop	87
+emil	price-jitter	1	ok	0	0	2	488971	16	fix-layout-shift	-	stop	72
+real+rule	price-jitter	1	ok	0	0	2	717538	28	design-pipeline,modern-web-guidance,using-superpowers,agent-browser,fix-root-causes,browser-playwright	-	stop	97
+solo	price-jitter	1	ok	0	0	2	397239	19	design-pipeline	route --commands,route --commands	stop	135
+bare	price-jitter	1	ok	0	0	1	408327	16	-	-	stop	159
+bare	save-grows	1	ok	1	0	8	335911	12	-	-	stop	74
+solo	save-grows	1	ok	1	0	7	476697	19	design-pipeline	skill --reference	stop	84
+real	save-grows	1	ok	1	0	8	425593	17	modern-web-guidance,using-superpowers,frontend-verification,agent-browser,fix-root-causes,verification-before-completion	-	stop	85
+jakub	price-jitter	1	ok	0	0	2	251378	11	better-typography	-	stop	133
+emil	save-grows	1	ok	1	0	8	350129	12	fix-layout-shift	-	stop	87
+real+rule	save-grows	1	ok	1	0	8	626533	20	modern-web-guidance,design-pipeline,using-superpowers,agent-browser	-	stop	110
+jakub	save-grows	1	ok	1	0	7	284690	10	better-layout	-	stop	83
+bare	sticky-hover	1	ok	1	0	7	295616	11	-	-	stop	74
+solo	sticky-hover	1	ok	1	0	6	429384	20	design-pipeline	route --commands,skill --reference	stop	79
+real+rule	sticky-hover	1	ok	1	0	7	656812	15	design-pipeline,modern-web-guidance	-	stop	74
+real	sticky-hover	1	ok	1	0	6	672494	17	modern-web-guidance	-	stop	99
+emil	sticky-hover	1	ok	1	0	7	363306	19	mobile-native,emil-design-eng	-	stop	86
+jakub	sticky-hover	1	ok	1	0	5	284662	13	better-ui	-	stop	85
+real-new	nested-corners	1	ok	1	0	2	670827	22	modern-web-guidance,design-pipeline,using-superpowers,agent-browser	route --commands,skill --reference	stop	69
+real-new	save-grows	1	ok	1	0	8	687412	31	modern-web-guidance,design-pipeline,using-superpowers,agent-browser,fix-root-causes,verification-before-completion	route --commands,skill --reference,skill --reference,skill --reference	stop	88
+real-new	jumpy-load	1	ok	1	0	11	825540	31	modern-web-guidance,design-pipeline,using-superpowers,agent-browser,frontend-verification,fix-root-causes,verification-before-completion,playwright-best-practices	route --commands,route --query	stop	93
+real-new	heading-orphan	1	ok	1	0	5	728958	28	modern-web-guidance,design-pipeline,using-superpowers,agent-browser	route --commands,skill --reference	stop	105
+real-new	sticky-hover	1	ok	1	0	7	818545	33	modern-web-guidance,design-pipeline,using-superpowers,agent-browser,frontend-verification,fix-root-causes	route --commands,skill --reference	stop	118
+real-new	price-jitter	1	ok	0	0	2	600428	25	modern-web-guidance,design-pipeline,using-superpowers,agent-browser	skill --reference	stop	129

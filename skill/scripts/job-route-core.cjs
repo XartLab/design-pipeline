@@ -341,7 +341,16 @@ function scoreCommand(command, route, text, named) {
   const matchedKeywords = route.keywords.filter((keyword) => keywordMatches(text, keyword));
   const basic = matchedKeywords.reduce((sum, keyword) => sum + keywordWeight(keyword), 0);
   const { practice, words, score } = matchPractice(text, route.practices);
-  return { command, matchedKeywords: [...new Set([...matchedKeywords, ...words])], score: basic + score, practice };
+  // One bare topic word ("颜色" in "停在高亮的颜色") names a subject, not the symptom.
+  const weak = !words.length && matchedKeywords.length === 1 && !/\s/.test(matchedKeywords[0].trim()) && named !== fold(matchedKeywords[0].trim());
+  return { command, matchedKeywords: [...new Set([...matchedKeywords, ...words])], score: basic + score, practice, weak };
+}
+
+// The caller is an agent that can read the request. When keywords cannot decide, it gets
+// every built command with one example ask and chooses by symptom instead of stopping.
+function commandMenu(commands, routes) {
+  return Object.fromEntries(commands.filter((command) => command.status !== "planned")
+    .map((command) => [command.name, routes[command.name].example || command.summary]));
 }
 
 // Exact names and explicit slash invocations take priority. Otherwise tied commands still ask.
@@ -375,11 +384,13 @@ function routeCommand(options = {}) {
       ambiguous: true,
       instruction: invocation ? "Unknown design-pipeline command. Check its name before choosing a command." : hits.length
         ? "Ask one question that tells the top candidates apart, using their summaries. Do not run any of them yet."
-        : "No command matches. Ask what the user wants to end up with (a look, a motion, a check, a fix); for a whole page, product or film run `route --query` without --commands.",
+        : "No keyword matches. Choose the command in `menu` whose example is closest to what the user sees, then route again with its name (`route --commands --query \"/design-pipeline:<command> <the ask>\"`). Ask the user only when the request itself leaves the outcome open; for a whole page, product or film run `route --query` without --commands.",
+      ...(hits.length || invocation ? {} : { menu: commandMenu(commands, routes) }),
     });
   }
   const top = hits[0].command;
   const detail = hasGuidance ? hits[0].practice : undefined;
+  const weak = hits[0].weak && !hits[0].explicit && top.status !== "planned";
   return sortValue({
     ...base,
     status: "ready",
@@ -391,8 +402,10 @@ function routeCommand(options = {}) {
     invoke: `/design-pipeline:${top.name}`,
     ...(detail && top.status !== "planned" ? { practice: describePractice(detail, text) } : {}),
     ambiguous: false,
+    ...(weak ? { confidence: "low", menu: commandMenu(commands, routes) } : {}),
     instruction: top.status === "planned"
       ? "This command is planned. Offer the closest built command."
+      : weak ? "Only one topic word matched. Keep this command if its summary covers what the user sees; otherwise choose from `menu` and route again with its name."
       : "For a recommendation, name the command and why it fits, then stop. For a requested change, apply the matching guidance in the project. Load the relevant check when verifying.",
   });
 }
