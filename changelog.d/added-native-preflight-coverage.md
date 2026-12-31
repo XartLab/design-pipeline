@@ -1,0 +1,1 @@
+- Preflight native acceptance with environment and exact-case diagnostics, and expand market-scoped primary, negative, boundary and linked workflow coverage gaps before final acceptance.

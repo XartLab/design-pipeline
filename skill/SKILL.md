@@ -27,13 +27,15 @@ Skip the lookup only when its answer is already in context.
 
 When a brief gives a reference product or website and asks to match its functions, begin with
 `designer-pipeline reference features --url <homepage> --output .design-pipeline/reference --json`.
+Before changing the target, run `node "<skill-root>/scripts/capture-interaction.cjs" --isolate PROJECT --native preflight`.
+Read the preflight's required blockers and conditional build/browser inventory; use the target's documented setup or matching verified CI artifacts, not an unrelated runner. Presence is not proof of native load. Recheck after any setup.
 Read the resulting feature-tree.md and follow one branch and its links in feature-tree.json.
 Use `reference features --input .design-pipeline/reference/feature-tree.json --id <node> --output .design-pipeline/reference/maps`
 to draft a map. Then follow [cross-product semantic mapping](references/interaction-state-contract.md#cross-product-semantic-mapping):
 check existing issues and code, reuse the target's components and programmatic cases. For actual acceptance, **start with the native runner discovery**:
 `node "<skill-root>/scripts/capture-interaction.cjs" --map MAP.json --isolate PROJECT --native discover`.
-Review the selected test, bind its exact case and source, and invoke the same command with
-`--native auto`; the pipeline resolves the test runner and binds its machine report to observed events for every required market.
+For new alignment runs, declare the required market literals in the map's `acceptance.markets`. Native discovery automatically expands primary, negative, boundary and (when the frozen reference contains relations) linkage cells for each market. Add source-relevant scenarios as needed. Review the gaps, extend tests where needed, bind distinct exact cases and source with `rule.acceptance: {market, scenario}` and actual market-tagged events. Invoke the same command with
+`--native auto`; it automatically rechecks the environment and binds machine reports to observed events. Incomplete cells fail the command. Read the matrix and independently review actual assertions, edge cases, component wiring and diff; fix review findings, rerun, and preserve the final evidence. Do not treat a complete scoped matrix as full reference parity.
 Do not write a one-off adapter, parse a human test reporter, or substitute browser automation when this supported native route exists.
 A source link, candidate file or draft rule never proves a feature works.
 
