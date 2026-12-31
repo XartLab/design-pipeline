@@ -1,0 +1,1 @@
+- `verify interaction` audits finish sooner: a page with no tabs, switches or scroll regions is no longer loaded a third time per viewport, and several audit probes of a local file run side by side, each in its own browser. Checks, thresholds and settle times are unchanged. (#575)
