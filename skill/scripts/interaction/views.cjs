@@ -201,6 +201,16 @@ function scrollRegions({ panel, stop, stops, restore, maxStops }) {
 const keyOf = (control) => `${control.selector}|${control.name}`;
 const PAGE_LEFT = /Execution context was destroyed|Cannot find (execution )?context|detached/i;
 
+// Whether the page as it stands is its only view: no tab or declared switch to open and no region to
+// scroll. Then the view pass presses and scrolls nothing, so it can read the page already loaded.
+async function hasSingleView(page, options) {
+  const found = await page.evaluate(findControls, options);
+  if (found.contractErrors.length || found.controls.length) return false;
+  const { needed } = await page.evaluate(scrollRegions, { panel: null, stop: 0, stops: 1, restore: false, maxStops: MAX_SCROLL_STOPS });
+  await page.evaluate(scrollRegions, { panel: null, stop: 0, stops: 1, restore: true, maxStops: MAX_SCROLL_STOPS });
+  return needed === 1;
+}
+
 // `measure(tiles)` runs the audit's view pass; it comes from interaction-capture-core.cjs, which owns
 // the page. The result is evidence only.
 async function recordViews(page, options, { measure, assertLocalTarget }) {
@@ -340,4 +350,4 @@ function viewsCoverageFailure(entry, probe) {
   return null;
 }
 
-module.exports = { VIEW_CODES, TILE_CODES, ALL_CODES, DEFAULT_MAX_BLANK, MAX_VIEWS, MAX_SCROLL_STOPS, BOARD_TABLISTS, validateViews, viewOptions, recordViews, summarizeViews, viewsCoverageFailure };
+module.exports = { VIEW_CODES, TILE_CODES, ALL_CODES, DEFAULT_MAX_BLANK, MAX_VIEWS, MAX_SCROLL_STOPS, BOARD_TABLISTS, validateViews, viewOptions, hasSingleView, recordViews, summarizeViews, viewsCoverageFailure };

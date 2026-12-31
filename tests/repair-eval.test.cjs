@@ -53,6 +53,22 @@ test("scoring: changed lines, tokens from the result event, routing from tool ca
   assert.match(table, /^k\tfull\t2\t0\.50\t0\.50\t2\t100\t0\.50\t0\.00$/m);
 });
 
+test("price-jitter accepts a fix scoped to the prices the user complained about", { skip: browser }, async (t) => {
+  const { loadCase, measureCase } = await load();
+  const spec = loadCase("price-jitter");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "price-jitter-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.copyFileSync(path.join(repoRoot, "skill/tools/art-motion/fonts/Inter-var.woff"), path.join(dir, "Inter-var.woff"));
+  const page = fs.readFileSync(path.join(spec.dir, "repo", spec.files[0]), "utf8");
+  const tools = { chrome: require(path.join(repoRoot, "skill/scripts/browser-locate.cjs")).resolveBrowser(), puppeteerModule: require.resolve("puppeteer-core", { paths: [repoRoot] }) };
+  const status = async (html) => {
+    fs.writeFileSync(path.join(dir, spec.files[0]), html);
+    return (await measureCase(dir, spec, tools)).status["audit.tabular-numbers"];
+  };
+  assert.equal(await status(page), "failed");
+  assert.equal(await status(page.replace("</style>", "td.price { font-variant-numeric: tabular-nums; }\n</style>")), "passed");
+});
+
 test("the runner tells a fixing agent from one that does nothing, with the real measurement", { skip: browser }, () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "repair-eval-"));
   try {

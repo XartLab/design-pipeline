@@ -6,6 +6,7 @@
 // file deliberately does not require. Browser discovery is the film capture's, re-worded for probes.
 
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { fileURLToPath, pathToFileURL } = require("node:url");
 const { fail } = require("./contract-utils.cjs");
@@ -16,7 +17,7 @@ const { recordKeyboardWalk } = require("./interaction/keyboard-walk.cjs");
 const { recordA11yTree, bindAxReader } = require("./interaction/a11y-tree.cjs");
 const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction/layout-shift.cjs");
 const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction/stress.cjs");
-const { recordViews, viewOptions } = require("./interaction/views.cjs");
+const { hasSingleView, recordViews, viewOptions } = require("./interaction/views.cjs");
 const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction/scroll.cjs");
 const { decodePng } = require("./png-core.cjs");
 
@@ -26,6 +27,10 @@ const PRE_INPUT_MS = 200;
 const SAFETY_MS = 2000;
 const STEP_MS = 1000 / 60;
 const CLICK_HOLD_MS = 50;
+const AUDIT_CONCURRENCY = 4;
+// Declarations whose checks in interaction/audit-page.cjs drive the page: they press, focus, scroll,
+// set states or switch the page's motion off and on again, which restarts its entrance animations.
+const DRIVING_DECLARATIONS = ["stateRooms", "skeletons", "announce", "overlays", "transitions", "metamorphic", "hoverLists", "scrollers"];
 const NON_NETWORK = /^(data|blob|about):/i;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
@@ -274,17 +279,31 @@ async function recordStress(page, options, stressing, reducedMotion, assertLocal
   return { applied, result, truncation, reverted };
 }
 
-// The view pass (interaction/views.cjs) on a fresh load, because the passes before it left focus,
-// forced states or rewritten text behind: open every tab and scroll region and measure each stop.
+// The view pass (interaction/views.cjs): open every tab and scroll region and measure each stop.
+function readViews(page, probe, options, assertLocalTarget) {
+  return recordViews(page, viewOptions(probe), {
+    measure: (tiles) => page.evaluate(auditPage, options, auditPass("view", { tiles })),
+    assertLocalTarget,
+  });
+}
+
+// The view pass on the load the audit just read, or null when it needs a load of its own: the page
+// has something to open or scroll, or a declaration made the audit drive the page.
+async function recordRestingView(page, probe, options, assertLocalTarget) {
+  if (DRIVING_DECLARATIONS.some((key) => options.declare[key].length)) return null;
+  const single = await hasSingleView(page, viewOptions(probe));
+  assertLocalTarget();
+  return single ? readViews(page, probe, options, assertLocalTarget) : null;
+}
+
+// The view pass on a fresh load, because the passes before it left focus, forced states or
+// rewritten text behind.
 async function recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget) {
   await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
   assertLocalTarget();
   await page.evaluate(settleForAudit);
   await sleep(REDUCED_MOTION_SETTLE_MS);
-  return recordViews(page, viewOptions(probe), {
-    measure: (tiles) => page.evaluate(auditPage, options, auditPass("view", { tiles })),
-    assertLocalTarget,
-  });
+  return readViews(page, probe, options, assertLocalTarget);
 }
 
 // The cold-load layout-shift pass: a fresh navigation with the cache off, an observer installed before
@@ -413,6 +432,8 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
         await axReader?.close();
       }
       assertLocalTarget();
+      // Before the state passes, which leave the page changed.
+      const restingView = result.contractErrors.length ? null : await recordRestingView(page, probe, options, assertLocalTarget);
       if (!result.contractErrors.length) result.checks["audit.state-contrast"] = await recordStates(page, options, assertLocalTarget);
       if (!result.contractErrors.length && options.declare.keyboard) result.checks["audit.keyboard-walk"] = await recordKeyboardWalk(page, options.declare.keyboard, assertLocalTarget);
       if (!result.contractErrors.length && options.declare.a11yTree) Object.assign(result.checks, await recordA11yTree(page, options.declare.a11yTree, assertLocalTarget));
@@ -420,7 +441,7 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       // viewport starts from a fresh navigation.
       const reducedMotion = reduced.contractErrors.length ? null : { hidden: reduced.hidden, moving: reduced.moving, animations: reduced.animations };
       const stress = stressing && !result.contractErrors?.length ? await recordStress(page, options, stressing, reducedMotion, assertLocalTarget) : null;
-      const views = result.contractErrors?.length ? null : await recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget);
+      const views = result.contractErrors?.length ? null : restingView ?? await recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget);
       // The layout-shift pass loads the page again, so it runs after everything that reads the loaded one.
       const layoutShift = shifting && !result.contractErrors?.length ? await recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) : null;
       viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(views ? { views } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
@@ -588,6 +609,40 @@ async function recordProbe(page, probe, url, recordedRequests, timeoutMs, viewpo
   }
 }
 
+// Audit probes of a local file cannot affect each other, so each gets a browser of its own (focus,
+// storage and frames are not shared) and several run at once. A page behind a server shares that
+// server's state, and journeys and scroll probes keep the one page they always had.
+function auditsRunApart(doc, url) {
+  return url.startsWith("file:") && doc.probes.length > 1 && doc.probes.every((probe) => probe.kind === "audit");
+}
+
+// These measure against the clock (frame steps, open deadlines, load shifts), so they run alone.
+function measuresTime(probe) {
+  const { overlays, transitions, stateRooms } = auditOptions(probe).declare;
+  return Boolean(layoutShiftOptions(probe) || overlays.length || transitions.length || stateRooms.length);
+}
+
+// At most half the cores get a browser, so a small machine still renders each page on time.
+// Results come back in probe order. After a failure no further probe starts, and of the failures
+// the one of the earliest probe is reported.
+async function runApart(probes, record) {
+  const results = new Array(probes.length);
+  const failures = [];
+  const runAll = async (queue, workers) => {
+    await Promise.all(Array.from({ length: Math.min(workers, queue.length) }, async () => {
+      while (queue.length && !failures.length) {
+        const index = queue.shift();
+        try { results[index] = await record(probes[index]); } catch (error) { failures.push({ index, error }); }
+      }
+    }));
+  };
+  const indexes = probes.map((_, index) => index);
+  await runAll(indexes.filter((index) => !measuresTime(probes[index])), Math.max(1, Math.min(AUDIT_CONCURRENCY, Math.floor(os.availableParallelism() / 2))));
+  await runAll(indexes.filter((index) => measuresTime(probes[index])), 1);
+  if (failures.length) throw failures.sort((a, b) => a.index - b.index)[0].error;
+  return results;
+}
+
 async function captureInteraction(probeFile, options = {}) {
   const doc = options.doc;
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.probes) || !doc.probes.length) fail(SCOPE, "options.doc must be the probe document returned by validateProbeFile. Fix: validate the file first, then pass it as options.doc");
@@ -601,31 +656,36 @@ async function captureInteraction(probeFile, options = {}) {
   // Throttling would stretch animation frames to hundreds of milliseconds and make every settle
   // window a lie, so the flags that background a headless renderer are all off.
   const executablePath = resolveBrowser(options.chrome);
-  const browser = await puppeteer.launch({
-    executablePath,
-    headless: true,
-    args: ["--allow-file-access-from-files", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"],
-  });
-  try {
-    const page = await browser.newPage();
-    const viewport = { width: doc.viewport.width, height: doc.viewport.height, deviceScaleFactor: 1 };
-    await page.setViewport(viewport);
-    await page.bringToFront();
-    const requests = [];
-    // Listening before the first navigation is what makes the load requests observable at all.
-    // Only the non-network schemes are dropped: a favicon from another origin is exactly the
-    // remote runtime resource the gate downstream exists to catch.
-    page.on("request", (request) => { if (isNetworkUrl(request.url())) requests.push(request.url()); });
-    const probes = [];
-    for (const probe of doc.probes) probes.push(await recordProbe(page, probe, url, requests, options.timeoutMs || 30000, viewport, browser, options.framesDir ? path.resolve(options.framesDir) : null));
-    // Every request of the run, in order: the gate binds the local files the page loaded. A probe's
-    // log runs from its start to its return, and the next probe starts before another request event
-    // can arrive (no await in between), so the probe logs cover this one. The snapshot keeps out
-    // requests made while the browser closes, which no probe saw.
-    return { schema: CAPTURE_SCHEMA, browser: await browserIdentity(browser, executablePath), url: url.startsWith("file:") ? page.url() : url, pageOrigin, probes, requests: requests.slice() };
-  } finally {
-    await browser.close();
-  }
+  const viewport = { width: doc.viewport.width, height: doc.viewport.height, deviceScaleFactor: 1 };
+  const record = async (docProbes) => {
+    const browser = await puppeteer.launch({
+      executablePath,
+      headless: true,
+      args: ["--allow-file-access-from-files", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"],
+    });
+    try {
+      const page = await browser.newPage();
+      await page.setViewport(viewport);
+      await page.bringToFront();
+      const requests = [];
+      // Listening before the first navigation is what makes the load requests observable at all.
+      // Only the non-network schemes are dropped: a favicon from another origin is exactly the
+      // remote runtime resource the gate downstream exists to catch.
+      page.on("request", (request) => { if (isNetworkUrl(request.url())) requests.push(request.url()); });
+      const probes = [];
+      for (const probe of docProbes) probes.push(await recordProbe(page, probe, url, requests, options.timeoutMs || 30000, viewport, browser, options.framesDir ? path.resolve(options.framesDir) : null));
+      // Every request of the run, in order: the gate binds the local files the page loaded. A probe's
+      // log runs from its start to its return, and the next probe starts before another request event
+      // can arrive (no await in between), so the probe logs cover this one. The snapshot keeps out
+      // requests made while the browser closes, which no probe saw.
+      return { schema: CAPTURE_SCHEMA, browser: await browserIdentity(browser, executablePath), url: url.startsWith("file:") ? page.url() : url, pageOrigin, probes, requests: requests.slice() };
+    } finally {
+      await browser.close();
+    }
+  };
+  if (!auditsRunApart(doc, url)) return record(doc.probes);
+  const captures = await runApart(doc.probes, (probe) => record([probe]));
+  return { ...captures[0], probes: captures.flatMap((capture) => capture.probes), requests: captures.flatMap((capture) => capture.requests) };
 }
 
 function exploreInteraction(file, options = {}) {

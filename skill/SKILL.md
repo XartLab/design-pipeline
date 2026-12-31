@@ -1,6 +1,6 @@
 ---
 name: design-pipeline
-description: Design and visual workflow guidance for tasks involving graphics, images, typography, layout, frontend UI, rendering, animation, reference studies, design reviews, motion websites, product films, and edits. Use this skill to choose the relevant method or tool while preserving the user's project workflow and acceptance decisions.
+description: Use before changing anything a person sees or touches in an interface, however small the fix and however it is worded. Covers HTML, CSS, JSX, TSX, Vue, Svelte and native UI - layout, spacing, type, colour, motion, gestures, forms, loading and empty states, touch, keyboard and accessibility - including vague complaints such as "it looks off", "feels cheap" or "annoying to use". 改界面、修样式、调动效、排版、交互手感，或用户说“看着别扭”“不顺手”“不好看”时先用它。One command turns the complaint into the one guide section to follow, so a small fix stays small. Also for whole pages, design systems, design reviews, reference studies, images and graphics, motion websites, product films and edits. Not for backend, data or build work with no visible result.
 metadata:
   compatibility: "Requires Node.js 22.12+. Evidence gates and captures need a Chromium-based browser; film, edit and audio work needs ffmpeg and ffprobe; 3D film templates need Blender 4.2+; the large MengTo and iart skill libraries download on first use over the network. Run `designer-pipeline doctor` to see what is present."
 ---
@@ -11,6 +11,17 @@ Use this entry for the current task only. Resolve `<skill-root>` from this loade
 The CLI is `node "<skill-root>/scripts/designer-pipeline.cjs"` (below: `designer-pipeline`). Run
 it from the user's project, or pass `--root <project>` for project files. Skill scripts and
 resources stay relative to `<skill-root>` regardless of the working directory.
+
+## A visible problem in an existing interface
+
+Before editing, run `designer-pipeline route --commands --query "<the user's own words>" --json` once.
+
+- `practice`: read what `practice.action` names, make the smallest change that fits the project, then verify with `practice.check`.
+- `confidence: low` (only one topic word matched): keep the command if its summary covers what the user sees; otherwise use the `menu`.
+- `menu` without a command: choose the command whose example is closest to what the user sees and route again as `/design-pipeline:<command> <the user's own words>`. Do not ask the user to choose.
+- Tied `candidates`: ask one question that tells them apart.
+
+Skip the lookup only when its answer is already in context.
 
 ## Product alignment from a single official entry
 
@@ -58,7 +69,7 @@ A local edit in existing code can stay on rung 1 when no guided deliverable is r
 
 - Use a prop, slot or callback at the call site when it already expresses the change. Extend the component for a missing state of the same control. Compose existing pieces first. Create a separate component for a distinct responsibility with its own behavior and reuse needs.
 - Even for a functional fix, follow the next user action. Pick one risk that the change introduces. A request must respect the latest intent, a dismissed panel must leave focus somewhere useful and a changing number must keep the next target steady. Test the changed behavior and that adjacent state together. Stop when they hold.
-- For a design decision use the matching original passage before choosing the change. `designer-pipeline route --commands --query "<symptom>" --json` selects one topic. Follow `practice.action` for the original chapter or a local action. When it returns a heading list choose the relevant heading. Use `practice.supplement` only for a local tradeoff and `practice.check` separately when verifying. Skip the lookup when the answer is already in context. [Offline topic index](references/frontend-practice.md).
+- For a design decision use the matching original passage before choosing the change. [The lookup above](#a-visible-problem-in-an-existing-interface) selects one topic. Follow `practice.action` for the original chapter or a local action. When it returns a heading list choose the relevant heading. Use `practice.supplement` only for a local tradeoff and `practice.check` separately when verifying. [Offline topic index](references/frontend-practice.md).
 - For a sluggish toolbar, use `designer-pipeline skill --reference emil/emil-design-eng --section tooltips-skip-delay-on-subsequent-hovers` and the [local intent decision](references/design-engineering.md#toolbar-intent). For a review alone give Before, After and Why without editing. Keep full audit procedures out of local edits.
 
 ## Route the task
