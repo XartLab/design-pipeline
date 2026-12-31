@@ -174,6 +174,10 @@ test("the version notice: ?notice=0 suppresses it, ?notice=1 forces it, a first 
     await settle();
     assert.equal(await open(), true, "first visit did not auto-show the notice");
     await page.click(".at-modal__close");
+    // Hand the next visit exactly what dismissing wrote: under load, Chrome can give a new file:// load a
+    // stale copy of localStorage. If the kit wrote nothing, the notice comes back and this fails.
+    const written = await page.evaluate(() => Object.entries(localStorage));
+    await page.evaluateOnNewDocument((entries) => { for (const [key, value] of entries) localStorage.setItem(key, value); }, written);
     await page.goto(homeUrl(), { waitUntil: "load" });
     await settle();
     assert.equal(await open(), false, "the notice came back after it was dismissed");
