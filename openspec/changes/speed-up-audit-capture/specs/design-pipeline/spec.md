@@ -14,6 +14,11 @@ The audit SHALL read the view pass from the load it already measured when the pa
 - **WHEN** a page has a tab, a declared switch or a region that scrolls
 - **THEN** the view pass SHALL start from a fresh load
 
+#### Scenario: A declaration drives the page
+
+- **WHEN** a declared check sets states, moves focus, scrolls or switches the page's motion off and on
+- **THEN** the view pass SHALL start from a fresh load, so a restarted entrance animation is not measured
+
 ### Requirement: Independent audit probes run side by side
 
 Audit probes of a local file SHALL run in separate browsers with a bounded number at once, and SHALL return results in file order with only their own requests.

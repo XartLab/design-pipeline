@@ -28,6 +28,9 @@ const SAFETY_MS = 2000;
 const STEP_MS = 1000 / 60;
 const CLICK_HOLD_MS = 50;
 const AUDIT_CONCURRENCY = 4;
+// Declarations whose checks in interaction/audit-page.cjs drive the page: they press, focus, scroll,
+// set states or switch the page's motion off and on again, which restarts its entrance animations.
+const DRIVING_DECLARATIONS = ["stateRooms", "skeletons", "announce", "overlays", "transitions", "metamorphic", "hoverLists", "scrollers"];
 const NON_NETWORK = /^(data|blob|about):/i;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
@@ -287,8 +290,7 @@ function readViews(page, probe, options, assertLocalTarget) {
 // The view pass on the load the audit just read, or null when it needs a load of its own: the page
 // has something to open or scroll, or a declaration made the audit drive the page.
 async function recordRestingView(page, probe, options, assertLocalTarget) {
-  const { overlays, transitions, metamorphic, stateRooms, feedbackEntry } = options.declare;
-  if (overlays.length || transitions.length || metamorphic.length || stateRooms.length || feedbackEntry) return null;
+  if (DRIVING_DECLARATIONS.some((key) => options.declare[key].length)) return null;
   const single = await hasSingleView(page, viewOptions(probe));
   assertLocalTarget();
   return single ? readViews(page, probe, options, assertLocalTarget) : null;

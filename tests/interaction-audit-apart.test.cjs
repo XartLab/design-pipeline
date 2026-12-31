@@ -50,6 +50,26 @@ test("a page with one view is loaded twice; a tab or a scroll region gets the vi
   }
 });
 
+test("a check that drives the page leaves the view pass a load of its own", { skip: tools.skip }, async (t) => {
+  // Every check that switches motion off and on restarts this entrance: read right after, the bar
+  // stands outside the viewport again.
+  const page = html('<style>@keyframes in { from { transform: translateX(1300px) } } #bar { width: 200px; animation: in .6s }</style><div id="bar">Ready</div><nav id="list"><button>One</button><button>Two</button></nav>');
+  const states = [{ name: "off" }, { name: "on", classes: ["on"] }];
+  const declared = {
+    stateRooms: [{ selector: "#list", states }],
+    skeletons: [{ selector: "#list", loading: { classes: ["loading"] } }],
+    announce: [{ selector: "#list", states, live: true, message: "Saved" }],
+    hoverLists: [{ list: "#list", items: "#list button" }],
+    scrollers: [{ container: "#list", items: "#list button", fadePx: 8 }],
+  };
+  const { recorded, evaluated } = await capture(t, page, Object.entries(declared).map(([key, value]) => probe(key, { declare: { [key]: value } })));
+  for (const [index, row] of recorded.probes.entries()) {
+    assert.deepEqual(row.viewports[0].result.contractErrors, [], row.id);
+    assert.equal(loads(row.requests), 3, row.id);
+    assert.deepEqual(evaluated.probes[index].findings.filter((finding) => finding.pass === "views"), [], row.id);
+  }
+});
+
 test("audit probes of a local file keep their order, their own requests and their own storage", { skip: tools.skip }, async (t) => {
   // The page counts its loads in storage: a probe that shared a browser would see the others' loads.
   const page = html('<h1>Count</h1><p id="n"></p>', 'const n=Number(localStorage.getItem("n")||0)+1;localStorage.setItem("n",n);document.getElementById("n").textContent="load "+n;fetch("data:,").then(()=>{});new Image().src="load-"+n+".png"');
