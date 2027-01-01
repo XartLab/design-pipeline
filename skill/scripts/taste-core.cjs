@@ -49,18 +49,39 @@ function feedsPersonal(project) {
   return path.relative(os.tmpdir(), path.resolve(project)).startsWith("..") || path.isAbsolute(path.relative(os.tmpdir(), path.resolve(project)));
 }
 
+// Several projects write the personal store at once, and atomicWrite alone lets one read-modify-write
+// drop another's. Writers wait their turn; a lock older than 30s was left by a dead process.
+function withStoreLock(project, operation) {
+  const lock = path.join(files(project).dir, ".lock");
+  fs.mkdirSync(path.dirname(lock), { recursive: true });
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    try { fs.closeSync(fs.openSync(lock, "wx")); break; } catch (error) {
+      // Windows reports EPERM while the previous holder's file is still being removed.
+      if (!["EEXIST", "EPERM"].includes(error.code)) throw error;
+      let age = 0;
+      try { age = Date.now() - fs.statSync(lock).mtimeMs; } catch {}
+      if (age > 30000) fs.rmSync(lock, { force: true });
+      else if (Date.now() > deadline) fail("taste", `${lock} is held by another process; run the command again`, { code: "STATE_LOCKED" });
+      else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+  try { return operation(); } finally { fs.rmSync(lock, { force: true }); }
+}
+
 // The artifact path means nothing outside its project, so the personal copy drops it. A broken
 // personal store is reported and never costs the project its verdict.
 function keepPersonal(record) {
   const { artifact, ...content } = record;
   const home = personalHome();
   try {
-    const store = loadVerdicts(home);
     const id = `tv-${verdictDigest(content)}`;
-    if (!store.verdicts.some((item) => item.id === id)) {
+    withStoreLock(home, () => {
+      const store = loadVerdicts(home);
+      if (store.verdicts.some((item) => item.id === id)) return;
       store.verdicts.push({ id, ...content });
       atomicWrite(files(home).verdicts, `${JSON.stringify(store, null, 2)}\n`);
-    }
+    });
     return { status: "kept", id, path: files(home).verdicts };
   } catch (error) {
     return { status: "failed", reason: error.message, path: files(home).verdicts };
@@ -475,6 +496,10 @@ function matchRules(project, query = {}) {
 }
 
 function deleteEntry(project, id, options = {}) {
+  return withStoreLock(project, () => deleteLocked(project, id, options));
+}
+
+function deleteLocked(project, id, options) {
   const value = squash(id);
   const at = now(options.at);
   if (RULE_ID.test(value)) {
@@ -482,11 +507,14 @@ function deleteEntry(project, id, options = {}) {
     const verdicts = loadVerdicts(project);
     const raw = readStore(files(project).rules, RULES_SCHEMA, "rules");
     const rule = raw.rules.find((item) => item?.id === value);
-    if (!rule) fail("taste", `no rule ${value}`, { code: "NOT_FOUND" });
+    // A rule this project only inherits is excluded here and stays in the personal store.
+    const inherited = !rule && path.resolve(project) !== personalHome() && loadRules(personalHome()).store.rules.find((item) => item.id === value);
+    if (!rule && !inherited) fail("taste", `no rule ${value}`, { code: "NOT_FOUND" });
     raw.rules = raw.rules.filter((item) => item?.id !== value);
     raw.deleted = [...(Array.isArray(raw.deleted) ? raw.deleted : []).filter((item) => item?.id !== value), { id: value, at }];
     atomicWrite(files(project).rules, `${JSON.stringify(raw, null, 2)}\n`);
     const { store, byId } = loadRules(project, verdicts);
+    if (inherited) return { status: "deleted", rule: publicRule(inherited), scope: "personal", ...saveRules(project, store) };
     const removed = shapeProblems(rule, value).length ? rule : publicRule({ ...rule, when: normalizeWhen(rule.when), ...derive(rule, byId) });
     return { status: "deleted", rule: removed, ...saveRules(project, store) };
   }

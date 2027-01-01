@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const test = require("node:test");
 const taste = require("../skill/scripts/taste-core.cjs");
 
@@ -305,4 +305,31 @@ test("without an override, a scratch project under the temp directory never feed
   t.after(() => { process.env.DESIGN_PIPELINE_TASTE_HOME = home; });
   const result = taste.recordVerdict(project(t, { withFixture: false }), { verdict: "accept", about: "x", command: "review" });
   assert.equal(result.personal, undefined);
+});
+
+test("a project excludes an inherited personal rule without touching the personal store", (t) => {
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), "taste-own-"));
+  t.after(() => fs.rmSync(own, { recursive: true, force: true }));
+  process.env.DESIGN_PIPELINE_TASTE_HOME = own;
+  t.after(() => { process.env.DESIGN_PIPELINE_TASTE_HOME = home; });
+  const source = project(t, { withFixture: false });
+  const { id } = taste.recordVerdict(source, { verdict: "reject", about: "pill", reason: "no pills", command: "review", stated: true }).personal;
+  taste.applyProposals(own, { schema: taste.PROPOSALS_SCHEMA, rules: [{ when: { command: "review" }, prefer: "square", over: "pill", because: "the owner rejects pills", quote: "no pills", cites: [id] }] });
+  const other = project(t, { withFixture: false });
+  const [rule] = taste.matchRules(other, { command: "review" }).rules;
+  assert.equal(taste.deleteEntry(other, rule.id).scope, "personal");
+  assert.equal(taste.matchRules(other, { command: "review" }).rules.length, 0);
+  assert.equal(taste.matchRules(project(t, { withFixture: false }), { command: "review" }).rules.length, 1);
+});
+
+test("concurrent projects lose no personal verdict", async (t) => {
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), "taste-own-"));
+  t.after(() => fs.rmSync(own, { recursive: true, force: true }));
+  const writer = `const taste = require(process.argv[1]); for (let i = 0; i < 20; i += 1) { const r = taste.recordVerdict(process.argv[2], { verdict: "accept", about: "item " + i + " writer " + process.argv[3], command: "review" }); if (r.personal.status !== "kept") throw new Error(r.personal.reason); }`;
+  const exits = [...Array(6)].map((_, writerNumber) => new Promise((resolve) => {
+    const child = spawn(process.execPath, ["-e", writer, require.resolve("../skill/scripts/taste-core.cjs"), project(t, { withFixture: false }), `n${writerNumber}`], { env: { ...process.env, DESIGN_PIPELINE_TASTE_HOME: own }, stdio: "inherit" });
+    child.on("close", resolve);
+  }));
+  assert.deepEqual(await Promise.all(exits), Array(6).fill(0));
+  assert.equal(taste.loadVerdicts(own).verdicts.length, 120);
 });

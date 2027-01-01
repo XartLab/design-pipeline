@@ -40,7 +40,8 @@ project's own; the project's rules, deletions and `DESIGN.md` win.
 
 Personal rules are distilled from that store, so two projects that met the same rejection can support
 one rule: `designer-pipeline taste distill --personal --json`, then `--input` as for a project.
-`taste delete --personal` and `taste check --personal` work the same way.
+`taste delete --personal` and `taste check --personal` work the same way. `taste delete --project-root`
+on an inherited rule excludes it from that project only.
 
 ## Verdicts
 
