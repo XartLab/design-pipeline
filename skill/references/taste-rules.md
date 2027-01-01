@@ -153,7 +153,7 @@ designer-pipeline taste confirm --project-root <project> --id tr-… --scope use
 decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
 copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
 again: the newly confirmed words replace the ones every project reads. A copy that lacks a confirmed
-exception or check is refused with the difference; show it to the owner.
+exception or check, or still holds an older one, is refused with the difference; show it to the owner.
 
 To start from preferences the owner already wrote down, read the notes they point to, record each as a
 `--source notes` verdict, distill, and show the candidates as one list.
@@ -196,7 +196,8 @@ it to spare the owner questions:
 
 1. `designer-pipeline taste test --project-root <project> --json` returns the owner's past verdicts
    without their answers and reasons, each with the rules that match it. Verdicts that only confirm a
-   rule are left out: their text is the rule.
+   rule, and those the workflow recorded for a step ("web section hero"), are left out and counted in
+   `leftOut`: the first would print the answer, the second do not say what was judged.
 2. Give the cases to an agent that has not read `verdicts.json`, `TASTE.md` or this conversation. It
    answers `accept`, `reject` or `unsure` for each and names the rule that decided it. Answering them
    yourself after reading the verdicts tests your memory, not the rules.

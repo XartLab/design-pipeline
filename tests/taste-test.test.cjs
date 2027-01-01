@@ -110,3 +110,17 @@ test("a verdict behind a rule kept for all projects is not counted as unseen, an
   assert.match(graded.oneSided, /Every verdict here is a reject/);
   assert.equal("oneSided" in grade(root, answers(quiz(root), all)), false);
 });
+
+test("verdicts that only name a workflow step are left out, and a broken user store does not stop the grade", (t) => {
+  const { root, first, unseen, wrong } = judged(t);
+  say(root, "accept", "web concept b over the recommended a", "B feels less crowded", { command: "decide", source: "decide" });
+  const packet = quiz(root, { withRules: false });
+  assert.equal(packet.cases.length, 3);
+  assert.equal(packet.leftOut, 1);
+  t.after(() => fs.rmSync(process.env.DESIGN_PIPELINE_TASTE, { recursive: true, force: true }));
+  fs.mkdirSync(process.env.DESIGN_PIPELINE_TASTE, { recursive: true });
+  fs.writeFileSync(path.join(process.env.DESIGN_PIPELINE_TASTE, "rules.json"), "{");
+  const result = grade(root, answers(packet, { [first]: ["reject"], [unseen]: ["reject"], [wrong]: ["accept"] }));
+  assert.equal(result.all.agreed, 3);
+  assert.match(result.userStoreUnread, /could not be read/);
+});

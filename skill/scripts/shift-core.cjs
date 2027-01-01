@@ -86,7 +86,7 @@ function fontReport({ files = [], characters = 0 }, maxFontKb = null) {
   };
 }
 
-const BLANK_REASON = "The page painted no content: no largest or first contentful paint and no visible characters. See errors, fix the page, then retry.";
+const BLANK_REASON = "The page painted no content: no largest or first contentful paint and no visible characters (a page made only of a frame or a CSS background also reads this way). See errors, fix the page, then retry.";
 
 function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null, events = null, maxInp = null, clicked = 0, fonts = null, maxFontKb = null, fcp = null, errors = [] }) {
   const score = cls(shifts);

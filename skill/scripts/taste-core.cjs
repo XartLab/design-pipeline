@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
-const { fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
+const { canonicalJson, fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
 const { redactText } = require("./record-feedback.cjs");
 const { projectId } = require("./appearance-ledger-core.cjs");
 
@@ -90,8 +90,13 @@ let lockDepth = 0;
 // and a refused change leaves no trace in a store.
 const locked = (change) => (...args) => {
   if (lockDepth) return change(...args);
-  const file = `${files(userStore()).dir}.lock`;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  // Where that folder cannot be written, neither can the user store, so only this computer's temporary
+  // folder is left to keep writers of a project store apart.
+  const beside = `${files(userStore()).dir}.lock`;
+  const fallback = path.join(os.tmpdir(), `design-pipeline-taste-${sha256(beside).slice(0, 16)}.lock`);
+  let file = beside;
+  let refusedSince = 0;
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch { file = fallback; }
   const started = Date.now();
   for (;;) {
     try {
@@ -100,6 +105,9 @@ const locked = (change) => (...args) => {
     } catch (error) {
       if (!["EEXIST", "EPERM", "EACCES"].includes(error.code)) throw error;
       const held = fs.statSync(file, { throwIfNoEntry: false });
+      // Windows also answers EPERM for the moment a lock takes to disappear, so wait before giving up on the folder.
+      refusedSince = error.code === "EEXIST" || held ? 0 : refusedSince || Date.now();
+      if (refusedSince && file === beside && Date.now() - refusedSince > 1000) { file = fallback; continue; }
       if (held && Date.now() - held.mtimeMs > LOCK_STALE) fs.rmSync(file, { force: true });
       else if (Date.now() - started > LOCK_WAIT) fail("taste", `another process is changing the taste store. Fix: run the command again; if nothing else is running, delete ${file}`, { code: "TASTE_BUSY" });
       else sleep(20);
@@ -731,9 +739,14 @@ function confirmRule(project, options = {}) {
     let held = shared.store.rules.find((item) => item.id === id);
     const { edited, diff, ...plain } = redactDeep(rule, project);
     // An older copy must not silently take away an exception or a check confirmed since.
-    const dropped = held && own ? ["unless", "check"].filter((key) => held[key] !== undefined && own[key] === undefined) : [];
+    // This project is behind when the newest confirmation is not among its own verdicts: then a different
+    // exception or check here is the older one, not the owner's change.
+    const newest = held ? shared.verdicts.verdicts.filter((item) => item.confirms === id).reduce((last, item) => (last && last.at > item.at ? last : item), null) : null;
+    const behind = !newest || !byId.has(newest.id);
+    const lost = (key) => held[key] !== undefined && (own[key] === undefined || (behind && canonicalJson(plain[key]) !== canonicalJson(held[key])));
+    const dropped = held && own ? ["unless", "check"].filter(lost) : [];
     if (dropped.length) {
-      const differences = dropped.map((key) => `${key}: ${JSON.stringify(held[key])} at the user level, none in this project`);
+      const differences = dropped.map((key) => `${key}: ${JSON.stringify(held[key])} at the user level, ${plain[key] === undefined ? "none" : JSON.stringify(plain[key])} in this project`);
       fail("taste", `confirming ${id} from this project would drop what is confirmed for every project (${differences.join("; ")}). Fix: show the owner the difference; to keep it, add it to the rule in ${files(project).rules} and confirm again; to drop it, run taste delete --scope user --id ${id} and confirm again`, { code: "TASTE_CONFLICT", differences });
     }
     // The owner just agreed to these words, so they replace the ones confirmed before.

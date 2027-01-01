@@ -24,7 +24,8 @@ account or say how to give one. The diligence statement SHALL print it or say it
 
 ### Requirement: Taste rules can be tested against the owner's past verdicts
 
-`taste test` SHALL return the store's verdicts, except those that only confirm a rule, without the
+`taste test` SHALL return the store's verdicts, except those that only confirm a rule or name
+only a workflow step, without the
 owner's answer or reason, each with the rules that match it. With `--input` it SHALL compare one answer per verdict with the owner's. It SHALL
 write nothing and SHALL NOT claim Visual Acceptance.
 

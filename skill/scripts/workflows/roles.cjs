@@ -104,8 +104,11 @@ function stampRecord(state, before, checkpoint, role, options) {
   const answer = typeof options.answer === "string" && options.answer.trim() ? options.answer.trim().slice(0, 400) : null;
   const earlier = Array.isArray(state.decisions.roles) ? state.decisions.roles : [];
   // What an agent had put forward at this checkpoint stays beside what the owner then chose.
+  // Advice from a round the owner already answered is not about this one.
+  const atCheckpoint = earlier.filter(entry => entry.stage === checkpoint);
+  const round = atCheckpoint.slice(atCheckpoint.findLastIndex(entry => entry.by === "owner") + 1);
   const advised = role.by === "owner" && ["concept", "review"].includes(checkpoint)
-    ? earlier.filter(entry => entry.stage === checkpoint && entry.by === "agent" && (entry.choice || entry.verdict === "recommend")).at(-1) : null;
+    ? round.filter(entry => entry.by === "agent" && (entry.choice || entry.verdict === "recommend")).at(-1) : null;
   const recommended = advised ? { recommended: { by: "agent", agent: advised.agent, choice: advised.choice ?? advised.verdict } } : {};
   if (advised) for (const key of HISTORIES) {
     const list = state.decisions[key];

@@ -4469,6 +4469,8 @@ test("an owner pick says why, keeps what the director recommended beside it, and
   assert.match(diligence(root).text, /art-model recommended a/);
   const verdict = require("../skill/scripts/taste-core.cjs").loadVerdicts(root).verdicts.find(item => item.id === result.taste.recorded.at(-1));
   assert.deepEqual([verdict.verdict, verdict.about, verdict.reason], ["accept", "web concept b over the recommended a", "B feels less crowded"]);
+  decide(root, { by: "owner", stage: "concept", choice: "c", answer: "C after all, calmer" });
+  assert.equal(readState(root).decisions.roles.at(-1).recommended, undefined, "advice the owner already answered is not about the next pick");
 });
 
 test("the agent's own account goes with the final review, is bound to the version and reaches the statement", () => {

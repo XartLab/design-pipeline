@@ -954,8 +954,8 @@ A scored critique is produced only when the owner asks for one, in the form of
 
 The owner accepts, or rejects with one sentence. Either way, record their own words from the
 conversation: `decide --stage review --verdict accept|reject --answer "<the owner's words>"`. An
-acceptance needs at least two words (each CJK character counts as one, so "可以" is enough and "ok"
-is not), and the returned command holds a placeholder for them, never a ready-made acceptance. The
+acceptance needs at least three words (each CJK character counts as one, so "看着可以" is enough and
+"ok" or "可以" is not), and the returned command holds a placeholder for them, never a ready-made acceptance. The
 diligence statement shows their words and the page version they accepted. Add `--ref` for each
 element a rejection cites; at the final review a reference outside the sections (`3`) counts too.
 

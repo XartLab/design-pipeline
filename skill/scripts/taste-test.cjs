@@ -19,8 +19,10 @@ const QUIZ_SCHEMA = "design-pipeline.taste-test.v1";
 const ANSWERS_SCHEMA = "design-pipeline.taste-test-answers.v1";
 const ANSWERS = ["accept", "reject", "unsure"];
 
-// A verdict that confirms a rule is about the rule itself: asking it would print the answer.
-const judged = (project) => taste.loadVerdicts(project).verdicts.filter((verdict) => !verdict.confirms);
+// A verdict that confirms a rule is about the rule itself: asking it would print the answer. One the
+// workflow recorded names only the step ("web section hero"), so nobody could judge it from its text.
+const askable = (verdict) => !verdict.confirms && verdict.source !== "decide";
+const judged = (project) => taste.loadVerdicts(project).verdicts.filter(askable);
 
 function cases(project, withRules) {
   return judged(project).map((verdict) => {
@@ -39,9 +41,10 @@ const digest = (items) => `sha256:${sha256(canonicalJson(items))}`;
 // The questions: no answer, no reason, and an order that says nothing about when they were judged.
 function quiz(project, { withRules = true } = {}) {
   const items = cases(project, withRules);
-  if (!items.length) return { schema: QUIZ_SCHEMA, status: "empty", cases: [], instruction: "The owner has judged nothing here yet; record verdicts first with `designer-pipeline taste verdict`." };
+  const leftOut = taste.loadVerdicts(project).verdicts.length - items.length;
+  if (!items.length) return { schema: QUIZ_SCHEMA, status: "empty", cases: [], leftOut, instruction: "No verdict here says what was judged; record verdicts first with `designer-pipeline taste verdict`." };
   return {
-    schema: QUIZ_SCHEMA, status: "ready", quiz: digest(items), withRules, cases: items,
+    schema: QUIZ_SCHEMA, status: "ready", quiz: digest(items), withRules, leftOut, cases: items,
     answer: { schema: ANSWERS_SCHEMA, quiz: digest(items), answers: [{ id: items[0].id, verdict: ANSWERS.join("|"), rule: "tr-… (the rule that decided it; leave out when none did)" }] },
     instruction: "Give the cases to an agent that has not read verdicts.json, TASTE.md or this conversation. It answers every case; `unsure` is an honest answer and beats a guess. Grade with the same command and --input <answers.json>.",
   };
@@ -69,7 +72,10 @@ function grade(project, input) {
   const { withRules, items, byId } = readAnswers(input, project);
   const verdicts = new Map(judged(project).map((verdict) => [verdict.id, verdict]));
   // A rule promoted to all projects lives in the user store and still cites this project's verdicts.
-  const cited = new Set([project, taste.userStore()].flatMap((store) => taste.loadRules(store).store.rules.flatMap((rule) => rule.cites)));
+  const cites = (store) => taste.loadRules(store).store.rules.flatMap((rule) => rule.cites);
+  const cited = new Set(cites(project));
+  let unread = null;
+  try { for (const id of cites(taste.userStore())) cited.add(id); } catch (error) { unread = error.message; }
   const tally = (list) => {
     const count = { cases: list.length, agreed: 0, disagreed: 0, unsure: 0 };
     for (const { id } of list) {
@@ -95,6 +101,7 @@ function grade(project, input) {
     alwaysOneAnswer: { verdict: accepts * 2 > items.length ? "accept" : "reject", agreed: Math.max(accepts, items.length - accepts) },
     disagreed,
     ...(accepts === 0 || accepts === items.length ? { oneSided: `Every verdict here is ${accepts ? "an accept" : "a reject"}, so always answering that is right each time and this test cannot tell good rules from habit. Record what the owner ${accepts ? "turned down" : "liked"} too, then test again.` } : {}),
+    ...(unread ? { userStoreUnread: `The rules kept for all projects could not be read, so verdicts behind them count as unseen here: ${unread}` } : {}),
     note: "Read `unseen` first, against `alwaysOneAnswer`. This measures how well the rules stand in for the owner's past answers; it accepts no work.",
   };
 }

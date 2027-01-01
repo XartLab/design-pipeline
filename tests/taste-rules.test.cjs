@@ -579,6 +579,42 @@ test("an older copy cannot silently drop a confirmed exception or check", (t) =>
   assert.deepEqual(userFiles(user), before);
 });
 
+test("an older exception cannot replace the one confirmed since; the project that confirmed it may change it", (t) => {
+  const { make, user } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const rule = pillsProject(a);
+  pillsProject(b, { about: "pill tabs" });
+  const verdict = (root) => taste.loadVerdicts(root).verdicts[0].id;
+  const confirm = (root, hour) => taste.confirmRule(root, { id: rule.id, scope: "user", answer: "everywhere", at: `2027-01-02T0${hour}:00:00.000Z` });
+  const setUnless = (root, unless) => { const file = path.join(root, taste.DIR, "rules.json"); const store = JSON.parse(fs.readFileSync(file, "utf8")); store.rules[0].unless = unless; fs.writeFileSync(file, JSON.stringify(store)); };
+  const held = () => JSON.parse(fs.readFileSync(path.join(user, "rules.json"), "utf8")).rules[0].unless;
+  propose(a, pillRule(verdict(a), { unless: "a modal" }));
+  propose(b, pillRule(verdict(b), { unless: "a modal" }));
+  confirm(a, 1);
+  setUnless(a, "a modal or a dragged card");
+  confirm(a, 2);
+  assert.equal(held(), "a modal or a dragged card", "the project that holds the newest confirmation may change it");
+  const before = userFiles(user);
+  assert.throws(() => confirm(b, 3), (error) => error.code === "TASTE_CONFLICT" && /"a modal or a dragged card" at the user level, "a modal" in this project/.test(error.message));
+  assert.deepEqual(userFiles(user), before);
+  setUnless(b, "a modal or a dragged card");
+  confirm(b, 4);
+  setUnless(b, "a dragged card");
+  confirm(b, 5);
+  assert.equal(held(), "a dragged card", "once it has the newest words, this project may change them too");
+});
+
+test("a home that cannot be written still lets a project keep its own verdicts", (t) => {
+  const { base, make } = fresh(t);
+  const a = make("a");
+  fs.writeFileSync(path.join(base, "blocked"), "a file, so no folder can be made here");
+  process.env.DESIGN_PIPELINE_TASTE = path.join(base, "blocked", "deep", "user");
+  const started = Date.now();
+  say(a);
+  assert.ok(Date.now() - started < 5000);
+  assert.equal(taste.loadVerdicts(a).verdicts.length, 1);
+});
+
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");
