@@ -1247,30 +1247,31 @@ function recordForecast(root, given) {
   if (![...ids, "none"].includes(choice)) fail("workflow", `--forecast must be ${ids.join(", ")}, or none when you expect the owner to turn all of them down`);
   const shown = shownVersions(root, state);
   if (!shown) fail("workflow", "--forecast needs the directions to be readable side by side. Fix: run direction preview again", { code: "WORKFLOW_NOT_READY" });
-  if (state.forecast?.shown === shownDigest(shown)) fail("workflow", "a forecast is already locked for these versions, and the first one stands: one that can still change after the owner has answered tests nothing", { code: "TASTE_ANSWERED" });
+  if (state.forecasts?.[shownDigest(shown)]) fail("workflow", "a forecast is already locked for these versions, and the first one stands: one that can still change after the owner has answered tests nothing", { code: "TASTE_ANSWERED" });
   if (state.answeredVersions?.includes(shownDigest(shown))) fail("workflow", "the owner has already answered on these versions, so a guess now is not one", { code: "TASTE_ANSWERED" });
   const because = ownerReason(given.because, "say what about this owner and this occasion makes them take it", "--because");
-  state.forecast = { choice, because, at: new Date().toISOString(), shown: shownDigest(shown) };
+  // Kept per set of versions: directions changed and then changed back find their first guess again.
+  state.forecasts = { ...state.forecasts, [shownDigest(shown)]: { choice, because, at: new Date().toISOString() } };
   writeState(root, state);
 }
 
 function forecastNote(state, root) {
   const shown = shownVersions(root, state);
   if (!shown || state.answeredVersions?.includes(shownDigest(shown))) return {};
-  if (state.forecast?.shown === shownDigest(shown)) return { forecast: "Locked. Show the owner the versions without saying or hinting which one you expect; decide gives the answer." };
+  if (state.forecasts?.[shownDigest(shown)]) return { forecast: "Locked. Show the owner the versions without saying or hinting which one you expect; decide gives the answer." };
   return { forecastMissing: `Before you show the owner anything, settle which version they will take and why, from what you know of them and what this is for, and lock it: \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --forecast <id, or none> --because "<why this owner takes it here>"\`. Keep it to yourself until they have answered: an owner who hears the guess first is no longer choosing alone.` };
 }
 
 // A forecast answers one question once; versions changed since make it a guess about something else. Once the
 // owner has answered on these versions, whatever they said, nobody can guess it any more.
 function takeForecast(state, root) {
-  const { forecast } = state;
-  delete state.forecast;
   const shown = shownVersions(root, state);
   if (!shown) return null;
   const digest = shownDigest(shown);
   state.answeredVersions = [...new Set([...(state.answeredVersions || []), digest])];
-  if (forecast?.shown !== digest) return null;
+  const forecast = state.forecasts?.[digest];
+  if (!forecast) return null;
+  delete state.forecasts[digest];
   const guess = shown.versions.find((version) => version.id === forecast.choice);
   return { choice: forecast.choice, guess: guess ? guess.about : "none of them", because: forecast.because, of: shown.versions.length };
 }
