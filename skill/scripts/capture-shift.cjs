@@ -171,6 +171,8 @@ async function loadAt(browser, url, width, opts) {
     });
     await cdp.send("Page.startScreencast", { format: "jpeg", quality: 70, everyNthFrame: 1 });
   }
+  const errors = [];
+  page.on("pageerror", (error) => { if (errors.length < 20) errors.push(String(error?.message ?? error).slice(0, 500)); });
   await page.evaluateOnNewDocument(RECORDER);
   const started = Date.now();
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: MAX_LOAD_MS }).catch((e) => fail(SCOPE, `page did not load at ${width}px: ${e.message}`));
@@ -182,7 +184,7 @@ async function loadAt(browser, url, width, opts) {
     const n = await page.evaluate(() => window.__dpShift.shifts.length);
     if (n !== last) { last = n; quietSince = Date.now(); }
   }
-  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts.slice(), paints: window.__dpShift.paints.slice(), origin: performance.timeOrigin, characters: new Set([...document.body.innerText].filter((c) => c.trim())).size }));
+  const data = await page.evaluate(() => ({ shifts: window.__dpShift.shifts.slice(), paints: window.__dpShift.paints.slice(), origin: performance.timeOrigin, fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? null, characters: new Set([...document.body.innerText].filter((c) => c.trim())).size }));
   if (opts.inp) {
     data.clicked = await interact(page, cdp, opts.inp);
     data.events = await page.evaluate(() => window.__dpShift.events);
@@ -190,6 +192,7 @@ async function loadAt(browser, url, width, opts) {
   data.fonts = [...fontRequests.values()].map(({ url, bytes }) => ({ url: fontLabel(url), bytes }));
   data.loadMs = loaded === null ? null : Math.round(loaded);
   data.bytes = bytes;
+  data.errors = errors;
   if (opts.frames) await cdp.send("Page.stopScreencast").catch(() => {});
   await page.close();
   return { ...data, frames };
@@ -218,7 +221,7 @@ async function measure(opts) {
   try {
     for (const width of opts.widths) {
       const raw = await loadAt(browser, url, width, opts);
-      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp, events: opts.inp ? raw.events : null, maxInp: opts.maxInp, clicked: raw.clicked ?? 0, fonts: { files: raw.fonts, characters: raw.characters }, maxFontKb: opts.maxFontKb }), loadMs: raw.loadMs };
+      const result = { ...analyzeWidth({ width, shifts: raw.shifts, maxCls: opts.maxCls, paints: raw.paints, bytes: raw.bytes, maxLcp: opts.maxLcp, events: opts.inp ? raw.events : null, maxInp: opts.maxInp, clicked: raw.clicked ?? 0, fonts: { files: raw.fonts, characters: raw.characters }, maxFontKb: opts.maxFontKb, fcp: raw.fcp, errors: raw.errors }), loadMs: raw.loadMs };
       if (opts.inp) result.clicked = raw.clicked;
       if (opts.frames) saveFrames(opts.frames, width, result, raw);
       widths.push(result);
