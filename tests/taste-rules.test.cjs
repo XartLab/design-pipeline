@@ -669,6 +669,7 @@ test("a guess made in conversation is locked, kept from the owner, graded once a
   const ask = { shown, occasion: "a glance during the session", because: "they want one thing to lead", command: "review", surface: "ui", tags: "chart" };
   const lock = taste.lockForecast(root, { ...ask, shown: [...shown].reverse(), expect: "3" });
   assert.throws(() => taste.lockForecast(root, { ...ask, expect: "2" }), /first guess stands/, "the same question in another order");
+  assert.throws(() => taste.lockForecast(root, { ...ask, expect: "2", tags: "table", component: "totals" }), /first guess stands/, "another tag does not buy a second guess");
   assert.ok(!JSON.stringify(lock).includes("one large number") && !JSON.stringify(lock).includes("one thing to lead"), "the answer does not carry the guess");
   const open = taste.checkStore(root).openForecasts;
   assert.deepEqual(open.map((item) => [item.id, item.occasion]), [[lock.id, ask.occasion]]);
@@ -749,6 +750,17 @@ test("the command locks a guess and records the answer from its id alone", (t) =
   assert.match(run("verdict", "--forecast", lock.id).error.message, /go together/);
   const done = run("verdict", "--forecast", lock.id, "--took", "2", "--reason", "I see the turn at once");
   assert.deepEqual([done.forecast.right, done.verdict.about, done.verdict.context.surface], [false, "a chart", "ui"]);
+});
+
+test("the same versions judged for another component, surface or tag are another choice", (t) => {
+  const root = fresh(t).make("a");
+  const pick = (about, over, more, hour) => taste.recordVerdict(root, { verdict: "accept", about, over: [over], occasion: "the daily report", command: "review", surface: "ui", component: "transactions", ...more, at: `2027-01-02T0${hour}:00:00.000Z` }).verdict.id;
+  const first = pick("dense table", "card grid", {}, 1);
+  const others = [{ component: "accounts" }, { surface: "web" }, { tags: "print" }].map((more, index) => pick("card grid", "dense table", more, index + 2));
+  const standing = () => taste.standing(taste.loadVerdicts(root).verdicts).map((item) => item.id).sort();
+  assert.deepEqual(standing(), [first, ...others].sort());
+  const changed = pick("card grid", "dense table", { command: "polish" }, 6);
+  assert.deepEqual(standing(), [...others, changed].sort(), "a mind changed at a later step about the same piece");
 });
 
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {

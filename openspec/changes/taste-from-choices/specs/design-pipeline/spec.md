@@ -20,7 +20,7 @@ playback or the brief. It SHALL ask the owner nothing more.
 
 #### Scenario: The owner picks again
 
-- **WHEN** the owner takes another of the same versions later
+- **WHEN** the owner takes another of the same versions later for the same occasion, component, surface and tags
 - **THEN** only the latest pick SHALL be offered for distilling and testing.
 
 ### Requirement: The user store holds nothing that describes one project's work

@@ -15,7 +15,7 @@
 - **Keep one direction open.** If all three follow the same preference, the next pick can only confirm
   it. One version answers something open, never something the owner said they do not want.
 - **Only the latest pick among the same versions for the same work stands.** A changed mind is not two
-  opinions; the same versions judged for another occasion are.
+  opinions; the same versions judged for another occasion, component, surface or tag are.
 - **A project's work stays in the project.** The user store keeps the owner's words, the context and the
   distilled rule, never the versions, what was passed over or the occasion, so picks are tested only in
   the project that holds them.

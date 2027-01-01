@@ -14,6 +14,7 @@
   them for guessing. Pictures redrawn under the same descriptions count as the same versions: that loses a
   grade and never gains one.
 - **In conversation the question carries its own id,** made from the versions and the occasion in any order.
+  The component, surface and tags are left out of the id, or another tag would buy a second guess.
   A pick recorded by hand with what it was taken over closes the question too; a refusal recorded by hand
   names no versions, so it cannot. The pick names its lock, so a lock file that could not be rewritten never
   lets one answer count twice. The pick is built from what was locked, so it cannot be reworded to fit.
