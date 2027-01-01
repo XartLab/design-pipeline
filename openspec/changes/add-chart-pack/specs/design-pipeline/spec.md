@@ -19,7 +19,13 @@ together by pointer and by keyboard. The page SHALL include its data as a table 
 #### Scenario: A project does not have this skill
 
 - **WHEN** `kit` is run for that project
-- **THEN** it SHALL write a module without dependencies, the guide and the font.
+- **THEN** it SHALL write a module without dependencies, the guide and the fonts
+- **AND** one page that draws the JSON at its top without Node or a build step.
+
+#### Scenario: The owner picks a look
+
+- **WHEN** `gallery` is run with a spec
+- **THEN** the page SHALL show that data in every look and let the owner copy the chosen ones.
 
 ### Requirement: Chart pack handoff
 
@@ -31,3 +37,20 @@ NOT be printed on the page. Passing the audit SHALL NOT be reported as Visual Ac
 
 - **WHEN** a spec has no answer for one of the three lines
 - **THEN** the result SHALL name the missing line.
+
+### Requirement: Contrast on embedded pictures and beside shapes
+
+The interaction audit SHALL measure text on one embedded `data:` picture over an opaque colour against
+the darkest and the lightest point of the two together. It SHALL count an SVG shape as painting over or
+under text only where its fill or stroke reaches the text, and SHALL count the whole box when the shape
+cannot be placed exactly. Other pictures and gradients SHALL stay indeterminate.
+
+#### Scenario: Text on paper grain
+
+- **WHEN** text sits on an embedded texture and passes against both ends
+- **THEN** the check SHALL pass; when it fails against either end, the check SHALL fail.
+
+#### Scenario: A label inside the box of a curve
+
+- **WHEN** a curve's box holds a label that its stroke does not touch
+- **THEN** the curve SHALL NOT make the contrast of that label indeterminate.

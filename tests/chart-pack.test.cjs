@@ -83,7 +83,7 @@ test("text keeps 4.5:1 on every look, on the darkest and lightest spot of a pape
     const spots = look.paper ? [base, base.map((c, n) => c * 0.84 + [77, 64, 43][n] * 0.16)] : [base];
     for (const spot of spots) assert.ok(ratio(channels(look[tone]), spot) >= 4.5, `${name} ${tone} on ${ground}: ${ratio(channels(look[tone]), spot).toFixed(2)}`);
   }
-  assert.match(ground("paper", "html"), /^html { background: #faf9f5; } html::before .*data:image\/svg/);
+  assert.match(ground("paper"), /^#faf9f5 url\("data:image\/svg/);
 });
 
 test("a page is one file, escapes its data and keeps the handoff for the owner", (t) => {
@@ -106,6 +106,13 @@ test("the probe of every chart is one the interaction audit accepts", () => {
   for (const type of TYPES) assert.doesNotThrow(() => validateProbeFile(probe(example(type), `${type}.html`, ["Inter"])), type);
 });
 
+test("the pages under docs are the ones the tool writes now", (t) => {
+  const dir = tmp(t);
+  kit(dir);
+  gallery(path.join(dir, "index.html"));
+  for (const name of ["chart.html", "CHART-PACK.md", "index.html"]) assert.equal(fs.readFileSync(path.join(__dirname, "..", "docs", "chart-pack", name), "utf8").replaceAll("\r\n", "\n"), fs.readFileSync(path.join(dir, name), "utf8").replaceAll("\r\n", "\n"), `${name}: run npm run chart-pack:docs`);
+});
+
 test("the command line says how it is used and names what is wrong", (t) => {
   const run = (...args) => spawnSync(process.execPath, [path.join(pack, "chart-pack.cjs"), ...args], { encoding: "utf8" });
   const file = path.join(tmp(t), "bad.json");
@@ -123,15 +130,23 @@ try { tools = { puppeteer: resolvePuppeteer(path.join(__dirname, ".."), process.
 test("the kit draws in a page of another project, moves by key and by hand, and leaves nothing behind", { skip: tools.skip || false, timeout: 60000 }, async (t) => {
   const dir = tmp(t);
   const { files } = kit(dir);
-  assert.deepEqual(files.map((file) => path.basename(file)), ["chart-pack.js", "CHART-PACK.md", "Inter-var.woff", "EBGaramond-400.woff"]);
-  const script = fs.readFileSync(files[0], "utf8");
+  assert.deepEqual(files.map((file) => path.basename(file)), ["chart.html", "chart-pack.js", "CHART-PACK.md", "Inter-var.woff", "EBGaramond-400.woff"]);
+  const script = fs.readFileSync(files[1], "utf8");
   const puppeteer = require(process.env.DESIGN_PIPELINE_PUPPETEER_MODULE ? path.resolve(process.env.DESIGN_PIPELINE_PUPPETEER_MODULE) : "puppeteer-core");
   const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
   t.after(() => browser.close());
   const view = await browser.newPage();
   const errors = [];
+  const openSpec = async (change) => {
+    const html = fs.readFileSync(files[0], "utf8").replace(/(id="spec">)[^]*?(<\/script>)/, (_, a, b) => a + JSON.stringify({ ...example("rungs"), ...change }) + b);
+    await view.goto("about:blank");
+    await view.setContent(html);
+    return view.evaluate(() => document.body.innerText);
+  };
   view.on("pageerror", (error) => errors.push(error.message));
   await view.setViewport({ width: 900, height: 900 });
+  assert.match(await openSpec({ title: "ONLY-JSON", theme: "cutout" }), /ONLY-JSON/);
+  assert.match(await openSpec({ title: "" }), /title must be/);
   await view.setContent('<div id="a"></div>');
   await view.evaluate(async (text) => { window.pack = await import(URL.createObjectURL(new Blob([text], { type: "text/javascript" }))); }, script);
   const wait = () => view.evaluate(() => new Promise((done) => setTimeout(done, 60)));

@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "test": "node scripts/qa.cjs && npm run test:browser",
+    "chart-pack:docs": "node scripts/chart-pack-docs.cjs",
     "test:browser": "npm test --workspace tools/browser-automation",
     "deps:check": "npm outdated --workspaces --include-workspace-root",
     "change-record:check": "node scripts/check-change-record.cjs --base origin/main",

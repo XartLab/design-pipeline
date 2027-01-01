@@ -158,18 +158,29 @@ function forecast(spec, width, at) {
   const [top, bottom] = [20, 290];
   const y = scaleOf(0, high, bottom, top);
   const ahead = Array.from({ length: AHEAD + 1 }, (_, k) => k);
-  const curve = (by) => ahead.map((k) => `L${r1(x(k))} ${r1(y(Math.min(high * 4, grow(by, k))))}`);
+  // A curve from today until it leaves the top of the plot.
+  const curve = (by) => {
+    const points = [];
+    for (const k of ahead) {
+      const value = grow(by, k);
+      if (value > high) { const was = grow(by, k - 1); points.push([x(k - 1 + (high - was) / (value - was)), y(high)]); break; }
+      points.push([x(k), y(value)]);
+    }
+    return points;
+  };
+  const trail = (points) => points.map(([px, py], index) => `${index ? "L" : "M"}${r1(px)} ${r1(py)}`).join("");
+  const [fast, slow] = [curve(rate + spread), curve(rate - spread)];
+  const corner = fast.at(-1)[0] < slow.at(-1)[0] && slow.at(-1)[1] > y(high) ? [[slow.at(-1)[0], y(high)]] : [];
   const past = data.map((item, index) => `${index ? "L" : "M"}${r1(x(index - back))} ${r1(y(item.y))}`).join("");
   const mark = hit ?? AHEAD;
   const near = Math.max(0, grow(rate, mark));
   const names = [...data.map((item) => item.x), ...ahead.slice(1).map(month)];
   const label = hit ? month(hit) : "";
   const parts = [
-    `<clipPath id="${spec.id}-clip"><rect x="0" y="${top - 12}" width="${width}" height="${bottom - top + 12}"/></clipPath>`,
     ...ticks.map((n) => `${line(left, y(n), width - 6, y(n), "hair")}${text(left - 10, y(n) + 4, number(n), { at: "end" })}`),
     `<path d="${past}L${r1(x(0))} ${bottom}L${r1(x(-back))} ${bottom}Z" ${fill("ink")}/><path d="${past}" class="thread lead"/>`,
-    `<g clip-path="url(#${spec.id}-clip)"><path d="M${r1(x(0))} ${r1(y(last))}${curve(rate + spread).slice(1).join("")}${curve(rate - spread).slice(1).reverse().join("")}Z" ${fill("pale")} fill-opacity="0.75"/><path d="M${r1(x(0))} ${r1(y(last))}${curve(rate).slice(1).join("")}" class="thread guess"/></g>`,
-    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${number(goal)}${spec.unit}`, { tone: "strong", bold: true, extra: "halo" }),
+    `<path d="${trail([...fast, ...corner, ...slow.toReversed()])}Z" ${fill("pale")} fill-opacity="0.75"/><path d="${trail(curve(rate))}" class="thread guess"/>`,
+    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${number(goal)}${spec.unit}`, { tone: "strong", bold: true }),
     hit ? line(x(hit), y(near), x(hit), bottom, "cursor") : "",
     `<circle cx="${r1(x(0))}" cy="${r1(y(last))}" r="4.5" class="ink"/>${near <= high ? `<circle cx="${r1(x(mark))}" cy="${r1(y(near))}" r="6" class="accent"/>` : ""}`,
     hit ? text(clamp(x(hit), left + 30, width - 34), bottom + 24, label, { at: "middle", tone: "accent-text", bold: true }) : "",
@@ -353,7 +364,7 @@ function links(spec, width, at) {
     height: cy + outer + 50, side: true,
     body: [
       ...data.filter((item) => !own(item)).map((item) => thread(item, "quiet")), ...mine.map((item) => thread(item, "on")),
-      ...nodes.map((node, index) => { const { at: [x, y], turn } = spot.get(node.name); const on = index === at; const r = size(node.total); const [lx, ly] = polar(cx, cy, outer + r + 8, turn); return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" ${(on ? fill("accent") : member(near.has(node.name) ? "ink" : "pale", index)).replace("bar", "bar solo")}/>${text(lx, ly + 4, cut(node.name, 84), { at: sideOf(turn), tone: on ? "accent-text" : near.has(node.name) ? "strong" : "soft", bold: on })}`; }),
+      ...nodes.map((node, index) => { const { at: [x, y], turn } = spot.get(node.name); const on = index === at; const r = size(node.total); const side = sideOf(turn); const [lx, ly] = side === "middle" ? polar(cx, cy, outer + r + 14, turn) : [x + (side === "start" ? r + 8 : -r - 8), y]; return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" ${(on ? fill("accent") : member(near.has(node.name) ? "ink" : "pale", index)).replace("bar", "bar solo")}/>${text(lx, ly + 4, cut(node.name, 84), { at: side, tone: on ? "accent-text" : near.has(node.name) ? "strong" : "soft", bold: on })}`; }),
     ].join(""),
     answer: { value: exact(nodes[at].total), unit: spec.unit, text: words.links({ name: nodes[at].name, count: near.size, most: other(mine[0]), value: exact(mine[0].value) + spec.unit }) },
     control: { min: 0, max: nodes.length - 1, step: 1, value: at, text: `${nodes[at].name}: ${exact(nodes[at].total)}`, rows: true, from: (px, py) => Math.round(turnOf(cx, cy, px, py) * nodes.length) % nodes.length },

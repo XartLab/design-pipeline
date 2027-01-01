@@ -35,7 +35,7 @@ function days(spec, width, at) {
     ...data.map((item, index) => (item.low === undefined ? "" : line(x(index), y(item.low), x(index), y(item.high), "stem"))),
     `<path d="${data.map((item, index) => `${index ? "L" : "M"}${r1(x(index))} ${r1(y(item.y))}`).join("")}" class="thread"/>`,
     ...data.map((item, index) => `<circle cx="${r1(x(index))}" cy="${r1(y(item.y))}" r="${r1(labels.includes(index) ? radius + 2 : radius)}" class="${isWeekend(item.x) ? "hollow" : "ink"}"/>`),
-    ...labels.filter((index) => Math.abs(x(at) - x(index)) > 30).map((index) => text(x(index), y(data[index].y) - 12, exact(data[index].y), { at: "middle", tone: "strong", bold: true, extra: "halo" })),
+    ...labels.filter((index) => Math.abs(x(at) - x(index)) > 30).map((index) => text(x(index), y(data[index].y) - 12, exact(data[index].y), { at: "middle", tone: "strong", bold: true })),
     line(x(at), top - 8, x(at), bottom, "cursor"),
     `<circle cx="${r1(x(at))}" cy="${r1(y(day.y))}" r="${r1(radius + 3)}" class="accent"/>`,
     text(clamp(x(at), left + textWidth(exact(day.y)) / 2, width - textWidth(exact(day.y)) / 2 - 2), top - 14, exact(day.y), { at: "middle", tone: "accent-text", bold: true }),
@@ -79,7 +79,7 @@ function rungs(spec, width, at) {
       const reached = item.value >= at;
       const beside = x(item.value) + 8;
       const struck = x(at) > beside - 4 && x(at) < beside + textWidth(exact(item.value)) + 4; // the threshold line would cross the number
-      return `${text(left - 12, y + 21, fit(item.name), { at: "end", tone: reached ? "strong" : "soft" })}<rect x="${r1(left)}" y="${y + 7}" width="${r1(x(item.value) - left)}" height="${ROW - 14}" data-value="${item.value}" class="rung" fill="url(#${spec.id}-${reached ? "in" : "out"})"/>${text(struck ? x(at) + 6 : beside, y + 21, exact(item.value), { tone: reached ? "strong" : "soft", bold: reached, extra: struck ? "halo" : "" })}`;
+      return `${text(left - 12, y + 21, fit(item.name), { at: "end", tone: reached ? "strong" : "soft" })}<rect x="${r1(left)}" y="${y + 7}" width="${r1(x(item.value) - left)}" height="${ROW - 14}" data-value="${item.value}" class="rung" fill="url(#${spec.id}-${reached ? "in" : "out"})"/>${text(struck ? x(at) + 6 : beside, y + 21, exact(item.value), { tone: reached ? "strong" : "soft", bold: reached })}`;
     }),
     text(clamp(x(at), left + 4, end), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
   ];

@@ -14,9 +14,14 @@ owner corrects the same things again. Tracked in
 - Links from `xy-charting.md`, `graphics-runtime-routing.md` and `skill/tools/README.md`.
 - `docs/research/chart-pack-study.md`: what was studied, taken and left.
 
+- `skill/scripts/interaction/audit-page.cjs`: the contrast check reads an embedded picture (the paper
+  grain) by its darkest and lightest points, and judges an SVG shape by its ink instead of its box.
+- `docs/chart-pack/`: the gallery and a one-file chart for tools without Node, such as a Gemini sandbox.
+- `gallery --spec`: the owner's own data in every look, to pick from in the page.
+
 No gate, receipt schema, public CLI command or dependency is added. The pages are checked by the
 existing interaction audit.
 
 ## Capabilities
 
-- `design-pipeline`: ADDED `Chart pack`, `Chart pack handoff`.
+- `design-pipeline`: ADDED `Chart pack`, `Chart pack handoff`, `Contrast on embedded pictures and beside shapes`.

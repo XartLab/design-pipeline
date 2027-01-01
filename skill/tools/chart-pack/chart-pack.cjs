@@ -37,7 +37,7 @@ function page(raw) {
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="${THEMES[spec.theme].accent}" d="M1 9h4v6H1zM6 5h4v10H6zM11 1h4v14h-4z"/></svg>`)}">
 <style>${fontFace(fontsOf(spec.theme))}
 ${css(spec.theme)}
-:root { color-scheme: ${THEMES[spec.theme].dark ? "dark" : "light"}; } ${ground(spec.theme, "html")} html { position: relative; min-height: 100%; } body { margin: 0; } main > .chart-pack.${spec.theme} { background: none; } main > .chart-pack::before { display: none; }
+:root { color-scheme: ${THEMES[spec.theme].dark ? "dark" : "light"}; } html { min-height: 100%; background: ${ground(spec.theme)}; } body { margin: 0; } main > .chart-pack.${spec.theme} { background: none; }
 </style>
 </head>
 <body>
@@ -85,10 +85,13 @@ function render(spec, out) {
 }
 
 // Every chart on one page, drawn from the examples, to choose a shape and a look by using them.
-function gallery(out) {
+function gallery(out, one) {
+  if (one) prepare(one);
   if (!/\.html?$/i.test(out)) throw new Error("--out must be an .html file");
   const dir = path.join(__dirname, "examples");
-  const specs = Object.keys(CHARTS).map((type) => JSON.parse(fs.readFileSync(path.join(dir, `${type}.json`), "utf8")));
+  const specs = one
+    ? Object.keys(THEMES).map((theme) => ({ ...one, theme, handoff: undefined }))
+    : Object.keys(CHARTS).map((type) => JSON.parse(fs.readFileSync(path.join(dir, `${type}.json`), "utf8")));
   write(out, `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -102,45 +105,107 @@ header { position: sticky; top: 0; z-index: 1; display: flex; gap: 16px; align-i
 header b { font-size: 16px; }
 select { font: inherit; padding: 6px 8px; border: 1px solid #8b8a82; border-radius: 4px; background: #fbfaf6; color: inherit; }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); gap: 16px; padding: 0 16px 32px; }
-section { min-width: 0; display: grid; } section > .cp-host { display: grid; } section .chart-pack { max-width: none; border-radius: 8px; } section .chart-pack .cp-title { font-size: min(var(--cp-title), 28px); }
+header p { margin: 0 auto 0 0; } button { font: inherit; padding: 6px 12px; border: 1px solid #8b8a82; border-radius: 4px; background: #fbfaf6; color: inherit; cursor: pointer; } section { min-width: 0; display: grid; grid-template-rows: 1fr auto; } section > .cp-host { display: grid; min-width: 0; } section > button { justify-self: start; margin: 4px 0 8px; border-color: transparent; background: none; } section > button:hover { border-color: #8b8a82; } section > button[aria-pressed="true"] { background: #1b1b18; color: #fbfaf6; } section .chart-pack { max-width: none; border-radius: 8px; } section .chart-pack .cp-title { font-size: min(var(--cp-title), 28px); }
 </style>
 </head>
 <body>
-<header><b>${specs.length} 种图</b><label>风格 <select><option value="">各自的</option>${Object.keys(THEMES).map((theme) => `<option>${theme}</option>`).join("")}</select></label></header>
+<header><b>${one ? esc(one.title) : `${specs.length} 种图`}</b><p id="said" role="status">看中哪张，点它下面的名字</p><button type="button" id="copy" hidden>复制选择</button>${one ? "" : `<label>样式 <select><option value="">各自的</option>${Object.keys(THEMES).map((theme) => `<option>${theme}</option>`).join("")}</select></label>`}</header>
 <main></main>
 <script>
 const pack = ${browserSource().replaceAll("</script", "<\\/script")};
 const specs = ${json(specs)};
 const main = document.querySelector("main");
+const picked = new Set();
 const places = specs.map(() => main.appendChild(document.createElement("section")));
 let remove = [];
-const show = (theme) => { remove.forEach((undo) => undo()); remove = specs.map((spec, index) => pack.mount(places[index], theme ? { ...spec, theme } : spec)); };
-document.querySelector("select").addEventListener("change", (event) => show(event.target.value));
+const say = () => { document.querySelector("#said").textContent = picked.size ? "选了 " + [...picked].join("、") : "看中哪张，点它下面的名字"; document.querySelector("#copy").hidden = !picked.size; };
+const show = (theme) => {
+  remove.forEach((undo) => undo());
+  remove = specs.map((spec, index) => {
+    const own = theme ? { ...spec, theme } : spec;
+    const name = own.type + " / " + own.theme;
+    const undo = pack.mount(places[index].appendChild(document.createElement("div")), own);
+    const pick = places[index].appendChild(document.createElement("button"));
+    pick.type = "button";
+    pick.textContent = name;
+    pick.setAttribute("aria-pressed", picked.has(name));
+    pick.addEventListener("click", () => { if (!picked.delete(name)) picked.add(name); pick.setAttribute("aria-pressed", picked.has(name)); say(); });
+    return () => { undo(); places[index].replaceChildren(); };
+  });
+};
+document.querySelector("select")?.addEventListener("change", (event) => show(event.target.value));
+document.querySelector("#copy").addEventListener("click", async () => {
+  const words = "图表选择：要 " + [...picked].join("、") + "；这页其余的不要。";
+  try { await navigator.clipboard.writeText(words); document.querySelector("#said").textContent = "已复制，发给代理就行"; } catch { document.querySelector("#said").textContent = words; }
+});
 show("");
 </script>
 </body>
 </html>
 `);
-  return { status: "written", html: out, charts: specs.length, looks: Object.keys(THEMES) };
+  return { status: "written", html: out, charts: specs.length, looks: Object.keys(THEMES), next: "Let the owner pick in the page; record the answer with `taste verdict` and say why it was picked" };
 }
 
-// Three files for a project that does not have this skill, such as one worked on in another AI tool.
+// One file that needs no build step and no Node: edit the JSON at its top, open it, read the chart.
+function single(spec) {
+  const { handoff, ...given } = spec;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图表</title>
+<!-- design-pipeline chart pack. Edit only the JSON below; CHART-PACK.md says which type and theme to use. -->
+<script type="application/json" id="spec">
+${JSON.stringify(given, null, 2).replaceAll("<", "\\u003c")}
+</script>
+<!-- Generated from here on: chart-pack.cjs kit. -->
+<style>html { min-height: 100%; } body { margin: 0; } #wrong { margin: 32px; font: 16px/1.6 sans-serif; white-space: pre-wrap; }
+${fontFace(FONTS)}</style>
+</head>
+<body>
+<main></main>
+<script>
+const pack = ${browserSource().replaceAll("</script", "<\\/script")};
+const main = document.querySelector("main");
+try {
+  const spec = JSON.parse(document.getElementById("spec").textContent);
+  pack.mount(main, spec);
+  const figure = main.querySelector(".chart-pack");
+  const { backgroundColor, backgroundImage } = getComputedStyle(figure);
+  Object.assign(document.documentElement.style, { backgroundColor, backgroundImage });
+  figure.style.background = "none";
+  document.title = spec.title;
+  document.documentElement.lang = spec.lang === "en" ? "en" : "zh-CN";
+} catch (error) {
+  main.innerHTML = '<p id="wrong" role="alert"></p>';
+  main.firstChild.textContent = error.message;
+}
+</script>
+</body>
+</html>
+`;
+}
+
+// What a project needs that does not have this skill, such as one worked on in another AI tool.
 function kit(out) {
   const script = path.join(out, "chart-pack.js");
   const guide = path.join(out, "CHART-PACK.md");
   write(script, `// Generated by design-pipeline: chart-pack.cjs kit. Do not edit; generate it again.\n// Use: import { mount } from "./chart-pack.js"; const remove = mount(element, spec);\nconst pack = ${browserSource()};\nexport const mount = pack.mount;\nexport const problems = pack.problems;\nexport default pack.mount;\n`);
   write(guide, fs.readFileSync(GUIDE, "utf8"));
+  const file = path.join(out, "chart.html");
+  write(file, single(JSON.parse(fs.readFileSync(path.join(__dirname, "examples", "bridge.json"), "utf8"))));
   const fonts = FONTS.map(({ file }) => { const to = path.join(out, path.basename(file)); fs.copyFileSync(file, to); return to; });
-  return { status: "written", files: [script, guide, ...fonts], next: "Copy the files into the project and tell its agent to read CHART-PACK.md before drawing a chart" };
+  return { status: "written", files: [file, script, guide, ...fonts], next: "Copy the files into the project and tell its agent to read CHART-PACK.md before drawing a chart" };
 }
 
 function main(args) {
   const option = (name) => { const at = args.indexOf(name); return at < 0 ? undefined : args[at + 1]; };
   const [command] = args;
   if (command === "render" && option("--spec") && option("--out")) return render(JSON.parse(fs.readFileSync(option("--spec"), "utf8")), option("--out"));
-  if (command === "gallery" && option("--out")) return gallery(option("--out"));
+  if (command === "gallery" && option("--out")) return gallery(option("--out"), option("--spec") && JSON.parse(fs.readFileSync(option("--spec"), "utf8")));
   if (command === "kit" && option("--out")) return kit(option("--out"));
-  throw new Error("Usage: chart-pack.cjs render --spec <chart.json> --out <chart.html>\n       chart-pack.cjs gallery --out <all.html>\n       chart-pack.cjs kit --out <dir>");
+  throw new Error("Usage: chart-pack.cjs render --spec <chart.json> --out <chart.html>\n       chart-pack.cjs gallery [--spec <chart.json>] --out <all.html>\n       chart-pack.cjs kit --out <dir>");
 }
 
 if (require.main === module) {

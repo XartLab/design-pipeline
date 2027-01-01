@@ -101,8 +101,7 @@ const PAPER = (() => {
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="460" height="460">${filters.join("")}${layers.map(([id]) => `<rect width="460" height="460" filter="url(#${id})"${id === "s" ? ' opacity=".28"' : ""}/>`).join("")}</svg>`)}`;
 })();
 
-// The grain is a layer of its own under the text, so the ground itself stays one plain colour.
-const ground = (theme, on) => `${on} { background: ${THEMES[theme].ground}; }${THEMES[theme].paper ? ` ${on}::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: url("${PAPER}"); pointer-events: none; }` : ""}`;
+const ground = (theme) => `${THEMES[theme].ground}${THEMES[theme].paper ? ` url("${PAPER}")` : ""}`;
 
 function css(theme) {
   const t = THEMES[theme];
@@ -120,7 +119,7 @@ function css(theme) {
 .chart-pack .cp-plot.cp-rows { cursor: pointer; }
 .chart-pack svg { display: block; max-width: 100%; isolation: isolate; }
 .chart-pack svg text { font-size: 13px; fill: var(--cp-soft); }
-.chart-pack svg .halo { stroke: var(--cp-under); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+
 .chart-pack svg .big { font: 600 20px var(--cp-head); } .chart-pack svg .read { font-size: 16px; }
 .chart-pack svg text.strong { fill: var(--cp-ink); } .chart-pack svg text.accent-text { fill: var(--cp-accent-text); } .chart-pack svg .bold { font-weight: 600; }
 .chart-pack .ink { fill: var(--cp-mark); } .chart-pack .pale { fill: var(--cp-pale); } .chart-pack .faint { fill: var(--cp-faint); } .chart-pack .track { fill: var(--cp-track); } .chart-pack .shade0 { fill: var(--cp-faint); } .chart-pack .shade1 { fill: var(--cp-pale); }
@@ -158,7 +157,7 @@ ${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart
   const rough = t.rough ? `${on} .bar:not(.flat), ${on} .rung, ${on} .thread.lead { filter: url("#cp-${theme}-rough"); }` : "";
   return `${shape}
 ${on} { ${names.map((name) => `--cp-${name}: ${t[name]};`).join(" ")} --cp-accent-text: ${t.accentText}; --cp-title: ${t.title}px; --cp-lead: ${t.lead}px; ${t.hues.map((hue, n) => `--cp-c${n}: ${hue};`).join(" ")} }
-${ground(theme, on)}
+${on} { background: ${ground(theme)}; }
 ${t.under === t.ground ? "" : `${on} .cp-panel { padding: 24px clamp(12px, 3cqi, 32px); background: var(--cp-under); border: 1px solid var(--cp-hair); border-radius: 8px; }`}
 ${weave}
 ${many}

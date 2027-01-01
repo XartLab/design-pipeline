@@ -7,8 +7,24 @@ In this skill:
 
 ```sh
 node "$SKILL_ROOT/tools/chart-pack/chart-pack.cjs" gallery --out charts.html          # all of them, to choose from
+node "$SKILL_ROOT/tools/chart-pack/chart-pack.cjs" gallery --spec chart.json --out looks.html   # your data in every look
 node "$SKILL_ROOT/tools/chart-pack/chart-pack.cjs" render --spec chart.json --out chart.html
 node "$SKILL_ROOT/tools/chart-pack/chart-pack.cjs" kit --out <project>/chart-pack     # for a project without this skill
+```
+
+When the owner has not named a look, show `gallery --spec` and let them pick in the page. Record the
+answer and its reason with `taste verdict` (`taste-rules.md`), so the next chart starts there.
+
+Without Node, for example in a Gemini or other notebook sandbox, copy `chart.html` from the kit or from
+the repository's `docs/chart-pack/`. Edit the JSON at its top and open it; a wrong spec lists its problems
+in the page. Python only has to replace that JSON:
+
+```python
+import json, re
+page = open("chart.html", encoding="utf-8").read()
+data = json.dumps(spec, ensure_ascii=False).replace("<", "\\u003c")
+page = re.sub(r'(id="spec">).*?(</script>)', lambda m: m[1] + data + m[2], page, count=1, flags=re.S)
+open("my-chart.html", "w", encoding="utf-8").write(page)
 ```
 
 In a project that received the kit (`chart-pack.js`, this file and two fonts, no dependencies):
