@@ -13,6 +13,8 @@ Deliver: One HTML page holding three or four versions of the same component or s
 
 Report measured checks and judgment separately; a passing check is not visual acceptance.
 
+Owner taste: before the first step, run `designer-pipeline taste match --project-root <project> --command prototype [--component <name>] [--tag <tags>] --json`. Follow the rules it returns while you work, and look at its samples. Before handing judged items to the owner, apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
+
 Steps:
 
 1. Use the passage relevant to this request in `<skill-root>/vendor/emil-skills/upstream/skills/prototype/UPSTREAM-SKILL.md` before choosing an approach. Apply it within the project's constraints. Distinguish design judgment from measured behavior.
@@ -22,7 +24,5 @@ Steps:
 5. Run `designer-pipeline verify interaction --page prototype.html` and report the measured findings per version (reach by keyboard, focus, overflow at 1280 and 390, hit areas) as computed. Which version is better is judgment; the user picks, and only the pick is built for real.
 6. Hand over the page and one line per version: what it bets on and what it gives up. Do not recommend by default; recommend only if asked.
 7. Second reference: the heading that matches this request in `<skill-root>/vendor/interface-discipline/upstream/skills/variant/UPSTREAM-SKILL.md`. Project tokens, an earlier decision and a measured result win over it.
-
-Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command prototype [--component <name>] [--tag <tags>] --json`. Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`).
 
 The CLI is `node <skill-root>/scripts/designer-pipeline.cjs`, where `<skill-root>` holds the design-pipeline SKILL.md. Read only what the steps name; do not open the rest of the skill.

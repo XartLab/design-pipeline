@@ -10,6 +10,7 @@
 - [A 股看盘：每个问题用什么数据回答](research/a-share-data-questions.md)：把 288 个看盘组件归成 9 个问题，写明要的数据、看完决定什么和还缺什么，附可打开的样例。
 - [lieflat-charts 研究](research/lieflat-charts-study.md)：图表按数据形状选、诚实编码、图数与交互取舍，采纳和不采纳的逐项说明。
 - [图表包研究](research/chart-pack-study.md)：19 种能动的图和 6 种样式从哪里学来，取了什么结构，没取什么。
+- [品味记忆研究](research/taste-memory-study.md)：怎么让主人纠正过的问题跨项目不再犯，AgentFigureGallery 与 Emil 文章的取舍。
 - [前端 A/B 对比](https://xartlab.github.io/design-pipeline/#frontend/market) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [本地源码](skills/index.html)。直接点选报价、切换排序或让一次保存失败。每个例子都能复制指令。演示数据和请求都留在页面内。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。
