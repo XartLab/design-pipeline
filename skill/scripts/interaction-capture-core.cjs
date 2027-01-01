@@ -647,7 +647,7 @@ async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarge
     for (const [index, field] of fields.entries()) {
       // A page that remembers the last visit can list other fields now; never report one as another.
       const listed = index ? (await load())[index] : field;
-      if (!listed || listed.selector !== field.selector || listed.submit !== field.submit) {
+      if (listed?.like !== field.like) {
         field.moves = TRIES.map(() => null);
         continue;
       }
@@ -666,7 +666,7 @@ async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarge
         field.moves.push(before && after ? Math.hypot(after.x - before.x, after.y - before.y) : null);
       }
     }
-    return { fields, settleMs: checking.settleMs };
+    return { fields: fields.map(({ selector, submit, moves }) => ({ selector, submit, moves })), settleMs: checking.settleMs };
   } finally {
     if (guard?.identifier) await page.removeScriptToEvaluateOnNewDocument(guard.identifier).catch(() => {});
     // Leave the page while the handler is still here to answer its leave-page warning.

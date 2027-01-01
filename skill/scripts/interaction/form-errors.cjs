@@ -103,7 +103,9 @@ function formErrorStep(step, index) {
   if (step === "list") {
     const found = pairs();
     window.__designPipelineFormErrors = found;
-    return found.map(({ field, submit }) => ({ selector: path(field), submit: path(submit) }));
+    // Component libraries give elements new ids on every load, so a field is recognised by what stays.
+    const like = (el) => [el.tagName, el.type, ...["name", "placeholder", "autocomplete"].map((key) => el.getAttribute(key))].join("|");
+    return found.map(({ field, submit }) => ({ selector: path(field), submit: path(submit), like: `${found.length}|${like(field)}|${like(submit)}` }));
   }
   // A framework may have replaced the elements since they were listed; take the one in the same place.
   // The list is gone when the page went elsewhere by itself.

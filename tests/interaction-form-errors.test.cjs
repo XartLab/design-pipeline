@@ -131,3 +131,9 @@ test("a page that navigates, changes its fields or takes the focus is reported, 
   for (const [n, { findings }] of results.entries()) assert.ok(findings.length, names[n]);
   assert.match(results[0].findings[0].message, /could not be measured/);
 });
+
+test("a form whose ids change on every load is measured to its last field", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const { row, findings } = await one("random-ids")(t);
+  assert.deepEqual(findings, []);
+  assert.equal(row.coverage[0].formErrors.fields, 2);
+});
