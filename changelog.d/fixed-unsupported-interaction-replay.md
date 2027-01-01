@@ -1,3 +1,0 @@
-- Preserve candidates, search counts and unmeasured rules in a structured error when automatic observation cannot select an approved test or UI path.
-- Request earlier DOM storage flushing during disposable offline restarts and report the requested policy without hiding cold-read drift.
-- Use a stable offline origin for restart exploration so fixture storage does not depend on file URL behavior.
