@@ -1196,7 +1196,7 @@ function recordSelfReport(root, given) {
   const report = {};
   for (const [key, flag] of SELF_REPORT) {
     const text = String(given[key] ?? "").trim();
-    if (wordCount(text) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the three options go together`);
+    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the three options go together`);
     report[key] = text;
   }
   state.selfReport = { ...report, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)) };
