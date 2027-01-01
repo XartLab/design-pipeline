@@ -618,6 +618,26 @@ test("a home that cannot be written still lets a project keep its own verdicts",
   assert.equal(fs.existsSync(`${path.join(a, taste.DIR)}.lock`), false, "the lock beside the project store is gone again");
 });
 
+test("a change to the user store fails at once when its folder cannot be written", (t) => {
+  const { base, user } = fresh(t);
+  const refused = (expected) => {
+    const started = Date.now();
+    assert.throws(() => taste.deleteEntry(taste.userStore(), "tr_missing"), expected);
+    assert.ok(Date.now() - started < 5000);
+  };
+  fs.writeFileSync(path.join(base, "blocked"), "a file, so no folder can be made here");
+  process.env.DESIGN_PIPELINE_TASTE = path.join(base, "blocked", "deep", "user");
+  refused({ code: "TASTE_UNWRITABLE" });
+  // The folder exists, but making the lock in it is refused.
+  process.env.DESIGN_PIPELINE_TASTE = user;
+  const open = fs.openSync;
+  t.mock.method(fs, "openSync", (file, flags, ...rest) => {
+    if (String(file).endsWith(".lock")) throw Object.assign(new Error("operation not permitted"), { code: "EPERM" });
+    return open(file, flags, ...rest);
+  });
+  refused({ code: "TASTE_UNWRITABLE" });
+});
+
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");

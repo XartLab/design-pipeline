@@ -273,7 +273,9 @@ const REVIEW = {
 // reason, so it needs only two words with each CJK character counting as one, which still refuses a
 // bare "no" or "ok". When a short reason is ambiguous, ask about the real ambiguity, never for length.
 // What the returned commands print where an answer goes; kept as it is, it would be recorded as someone's words.
-const PLACEHOLDER = /<(?:reason|(?:the owner's|why, in the words of)[^<>]*)>/i;
+// An answer that is one whole <...> is a slot left unfilled; inside a sentence only the slots' own wording
+// counts, so a tag such as "the <button> looks right now" stays ordinary text.
+const PLACEHOLDER = /^<[^<>]*>$|<(?:reason|[^<>]*(?:the owner's|in their words|in the words of)[^<>]*)>/i;
 function meaningful(answer, minimum, what, flag = "--answer", { cjkWeight = 0.5, unit = "two CJK characters count as one" } = {}) {
   const text = typeof answer === "string" ? answer.trim() : "";
   if (PLACEHOLDER.test(text)) fail("workflow", `${flag} still holds the placeholder of the returned command. Fix: replace it with what was really said or decided`);

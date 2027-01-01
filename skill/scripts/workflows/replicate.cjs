@@ -332,7 +332,6 @@ const EXTRACT = {
 function recordExtraction(state, root, options) {
   if (!["accept", "reject"].includes(options.verdict)) fail("workflow", "--verdict accept|reject is required for the extraction");
   const words = reason(options.answer, options.verdict === "accept" ? "quote the owner's words confirming the extraction; record only words they gave" : "say in one sentence what the owner wants changed; it becomes a rule");
-  if (/<[^<>]*>/.test(words)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
   const at = new Date().toISOString();
   const history = extractions(state);
   state.decisions.extractions = [...history, { verdict: options.verdict, inputs: currentInputs(root), ...(options.verdict === "reject" ? { reason: words } : { note: words }), at }];
