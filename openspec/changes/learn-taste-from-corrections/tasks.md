@@ -1,0 +1,15 @@
+# Tasks
+
+- [x] 1.1 Proposal, design, spec delta and `docs/research/taste-memory-study.md`.
+- [ ] 2.1 `taste-core.cjs`: store directory, `surface`, `decide` context; test that a web concept statement reaches `build`.
+- [ ] 2.2 User store, `taste confirm`, precedence and `overridden`; unreadable user store.
+- [ ] 2.3 Sources `edit` and `notes`, candidates.
+- [ ] 2.4 `unless` and `check`, validated against the audit and design-lint codes.
+- [ ] 2.5 Samples: `--keep`, limits, removal with the verdict.
+- [ ] 2.6 `--rule` with `--outcome`, counts in `taste check`, contested rules.
+- [ ] 3.1 `workflow next` packet; first step of make commands through `build-commands.cjs`; commands rebuilt.
+- [ ] 3.2 `SKILL.md` capture rule, `references/taste-rules.md`, changelog fragment.
+- [ ] 3.3 Ablation layer `owner-taste`.
+- [ ] 4.1 `tests/taste-rules.test.cjs`, `tests/workflow-next.test.cjs`, `tests/commands.test.cjs`, ablation tests, then `npm test` and `npm run specs:check`.
+- [ ] 4.2 First real use: the owner's existing preferences as `notes` candidates, one list, their answers recorded.
+- [ ] 4.3 Replay recorded rejects with and without the rules; report how many come back in `docs/research/`.
