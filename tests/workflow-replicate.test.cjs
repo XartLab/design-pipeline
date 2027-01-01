@@ -649,3 +649,22 @@ test("freeform is not a mode, and web intake accepts default like ui and film", 
   initState(quick, { deliverable: "web", tier: "quick" });
   assert.throws(() => decide(quick, { by: "owner", stage: "intake", answer: "default" }), /web intake records/);
 });
+
+test("a replicate's final review asks for the account without asking to take anything away", () => {
+  const { recordSelfReport } = require("../skill/scripts/workflow-core.cjs");
+  const dir = project({ deliverable: "ui", tier: "quick" });
+  extractReplicate(dir);
+  assert.doesNotMatch(nextAction(dir).instruction, /take away/i);
+  fs.writeFileSync(path.join(dir, "index.html"), "<!doctype html><title>Replicated</title>\n");
+  decide(dir, { by: "owner", stage: "deliver", answer: "index.html at 390px and 1280px, checked", files: ["index.html"] });
+  const asked = nextAction(dir).selfReportMissing;
+  assert.match(asked, /--weakest .* --gave-up .* --unsure/);
+  assert.doesNotMatch(asked, /--removed|take things away|took away/i);
+  const report = { weakest: "the shadow under the header", gaveUp: "the original licensed typeface", unsure: "whether the easing matches" };
+  assert.throws(() => recordSelfReport(dir, { ...report, unsure: "" }), /--unsure needs at least three words.*first three options/);
+  recordSelfReport(dir, report);
+  const ready = nextAction(dir);
+  assert.deepEqual(ready.selfReport, report);
+  assert.equal("selfReportMissing" in ready, false);
+  assert.doesNotMatch(ready.instruction, /took away/);
+});

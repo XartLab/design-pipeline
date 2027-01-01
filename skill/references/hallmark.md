@@ -48,7 +48,7 @@ rubric's preference rule keeps named styles advisory.
 | 6 | `:focus-visible` on every control, instant | `interface-defaults.md`, `ui-craft-sources.md`; `controls-are-real-and-operable` |
 | 7 | Reduced-motion fallback; content visible without script | `reduced-motion-path`, `content-available-without-motion` (measured by `verify interaction`) |
 | 8 | No invented metric, testimonial, logo wall or case count | `no-invented-proof` (added, hard) |
-| 9 | No eyebrow; no tracked-caps or small-caps labels | `fashion-tell-advisory`; `craft-density-and-review-loop.md` item 6 |
+| 9 | No eyebrow; no tracked-caps or small-caps labels | `fashion-tell-advisory`; `craft-density-and-review-loop.md` section 2 |
 | 10 | No middle-dot meta strings, glued arrows, decorative status dots | `fashion-tell-advisory` (status dots added) |
 | 11 | No purple-to-blue gradient, card in card, emoji icon, drawn browser or OS window | `fashion-tell-advisory` (gradient and drawn window added); `interface-defaults.md` (nested cards); craft item 11 (no emoji stand-ins) |
 | 12 | Hero headline, sentence and action visible at 1280 x 800 | `craft-density-and-review-loop.md` round one (hero first, added) |

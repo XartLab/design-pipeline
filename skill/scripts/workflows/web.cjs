@@ -16,7 +16,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { canonicalJson, fail, resolveInside, sha256 } = require("../contract-utils.cjs");
 const { COMPONENT_SOURCES, PERMISSIVE_LIST, validateComponentManifest } = require("../design-system-catalog-core.cjs");
-const { ownerReason, cliCommand, shellPath, REVIEW, componentDecisionDigest, deliveryRecorded, exists, extractionDigest, gateStatus, invalidateCheckedEvidence, reason, reference, statement } = require("./shared.cjs");
+const { LOOK_AND_TAKE_AWAY, ownerReason, cliCommand, shellPath, REVIEW, componentDecisionDigest, deliveryRecorded, exists, extractionDigest, gateStatus, invalidateCheckedEvidence, reason, reference, statement } = require("./shared.cjs");
 const { projectBrandFindings } = require("../design-system-package-core.cjs");
 const replicate = require("./replicate.cjs");
 const { CLOSING_LINE, RECEIPT, directionAction, pickedIds, pickedMix } = require("./directions.cjs");
@@ -887,7 +887,7 @@ const BUILD = {
     const action = {
       type: "run",
       ...(progress?.current ? { section: progress.current } : {}),
-      instruction: `${growing ? "" : `${componentInstruction(state, root)} `}${buildScope(state, progress)}${taste ? ` ${taste}` : ""} ${BUILD_CRAFT}`,
+      instruction: `${growing ? "" : `${componentInstruction(state, root)} `}${buildScope(state, progress)}${taste ? ` ${taste}` : ""} ${BUILD_CRAFT}${state.mode === "replicate" ? "" : ` ${LOOK_AND_TAKE_AWAY}`}`,
       why: growing ? "The page grows one reviewed section at a time, in the order of the approved description." : state.tier === "full" ? "Full tier keeps OpenSpec lineage." : "Lighter tiers skip specification ceremony but keep the motion and token conventions.",
       ...(findings ? { findings } : {}),
     };

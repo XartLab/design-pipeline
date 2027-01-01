@@ -69,6 +69,19 @@ test("ui standard runs Stage 0 and a direction preview before the work", () => {
   assert.equal(ask.show.length, 4);
 });
 
+test("picking a direction keeps that direction's picture beside the verdict, in the project", () => {
+  const root = project();
+  toDirections(root);
+  writePreview(root);
+  const { taste } = decide(root, { by: "owner", stage: "concept", choice: "desk", answer: "Reads like a working desk" });
+  assert.equal(taste.error, undefined);
+  const store = require("../skill/scripts/taste-core.cjs");
+  const verdict = store.loadVerdicts(root).verdicts.find((item) => taste.recorded.includes(item.id));
+  assert.equal(verdict.sampleStays, true);
+  const shot = JSON.parse(fs.readFileSync(path.join(root, "direction-preview.json"), "utf8")).directions.find((item) => item.id === "desk").screenshot.path;
+  assert.deepEqual(fs.readFileSync(path.join(root, ".design-pipeline/taste", verdict.sample)), fs.readFileSync(path.join(root, shot)));
+});
+
 test("the owner's pick is written into the receipt; agents, unknown ids and bare answers are refused", () => {
   const root = project();
   toDirections(root);
