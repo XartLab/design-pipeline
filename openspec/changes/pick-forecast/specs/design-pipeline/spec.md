@@ -20,7 +20,9 @@ a forecast, and a project with an art director SHALL have none.
 #### Scenario: The forecast does not answer this question
 
 - **WHEN** the versions changed after the lock
-- **THEN** `next` SHALL ask for a new forecast, and the old one SHALL NOT be graded
+- **THEN** `next` SHALL ask for a new forecast, and the old one SHALL NOT be graded for them
+- **WHEN** the earlier versions are restored
+- **THEN** the first forecast on them SHALL stand again, and another SHALL be refused
 - **WHEN** the owner mixes versions
 - **THEN** the forecast SHALL be kept and counted neither way.
 

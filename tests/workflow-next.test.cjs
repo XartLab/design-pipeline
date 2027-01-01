@@ -4521,7 +4521,7 @@ test("a forecast is locked before the owner answers, kept from them, graded once
   const missed = decide(root, { by: "owner", stage: "concept", choice: "a", answer: "the table reads quickest" }).taste;
   assert.deepEqual([missed.forecast.right, missed.forecast.because, missed.forecast.ownerSaid, missed.forecast.record], [false, "they like one number", "the table reads quickest", { made: 1, right: 0, byChance: 0.3 }]);
   assert.match(missed.forecast.guess, /^B: Thesis b/);
-  assert.equal(readState(root).forecast, undefined, "a guess answers one question once");
+  assert.deepEqual(readState(root).forecasts, {}, "a guess answers one question once");
   const again = decide(root, { by: "owner", stage: "concept", choice: "b", answer: "changed my mind about it" }).taste;
   assert.equal("forecast" in again, false, "the agent already knew their answer");
   const [line] = JSON.parse(fs.readFileSync(counted, "utf8")).forecasts;
@@ -4636,4 +4636,26 @@ test("the build step sends the agent to outside work and to taking away", () => 
     assert.equal(built.stage, "work");
     assert.match(built.instruction, /outside works that do the same job.*take away everything that is not missed/);
   } finally { fs.rmSync(ui, { recursive: true, force: true }); }
+});
+
+test("directions changed and then changed back keep the first guess about them", () => {
+  const { recordForecast } = require("../skill/scripts/workflow-core.cjs");
+  const root = tmp();
+  try {
+    initState(root, { deliverable: "web", tier: "standard" });
+    confirmPlayback(root);
+    decide(root, { by: "owner", stage: "reference", answer: "none" });
+    writeVariants(root);
+    const file = path.join(root, "direction-preview.json");
+    const first = fs.readFileSync(file, "utf8");
+    recordForecast(root, { choice: "a", because: "they like one number" });
+    fs.writeFileSync(file, first.replaceAll("Thesis b", "Another thesis b"));
+    assert.ok(nextAction(root).forecastMissing, "changed versions are a new question");
+    recordForecast(root, { choice: "b", because: "the new thesis suits them" });
+    fs.writeFileSync(file, first);
+    assert.match(nextAction(root).forecast, /^Locked/);
+    assert.throws(() => recordForecast(root, { choice: "c", because: "on third thought the map" }), /the first one stands/);
+    const { forecast } = decide(root, { by: "owner", stage: "concept", choice: "a", answer: "the table reads quickest" }).taste;
+    assert.deepEqual([forecast.right, forecast.because], [true, "they like one number"]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
