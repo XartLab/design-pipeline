@@ -3,6 +3,7 @@
   "tests": [
     "ui-task-review.test.cjs",
     "changelog.test.cjs",
+    "chart-pack.test.cjs",
     "a-share-board-formula.test.cjs",
     "change-record.test.cjs",
     "gepa-source.test.cjs",
@@ -125,6 +126,7 @@
     "interaction-cli.test.cjs",
     "interaction-audit-1.test.cjs",
     "interaction-stress.test.cjs",
+    "interaction-form-errors.test.cjs",
     "interaction-layout-shift.test.cjs",
     "interaction-views.test.cjs",
     "interaction-audit-apart.test.cjs",
@@ -196,6 +198,7 @@
     "composition-ground.test.cjs",
     "art-motion-tools.test.cjs",
     "taste-skill.test.cjs",
+    "taste-test.test.cjs",
     "art-motion-voice.test.cjs",
     "film-sources.test.cjs",
     "ui-craft-sources.test.cjs",

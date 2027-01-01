@@ -1,0 +1,1 @@
+- `verify interaction` can check that field errors do not push the submit button away: declare `formErrors` in an audit probe. The guides now cover the reserved error line, busy buttons that keep focus, delete versus remove versus archive, short Chinese labels and `text-autospace` (#588).

@@ -1388,6 +1388,18 @@ test("art director mode routes the concept and review asks to the director", () 
   assert.match(nextAction(dir).director, /claude-opus-5-5/);
 });
 
+test("a decision the director records asks for its own reason, never for the owner's words", () => {
+  for (const director of ["claude-opus", undefined]) {
+    const dir = tmp();
+    initState(dir, { deliverable: "web", tier: "standard", ...(director ? { director } : {}) });
+    decide(dir, { by: "owner", stage: "intake", answer: "default" });
+    const state = readState(dir);
+    const { record } = require("../skill/scripts/workflow-core.cjs").withRoles({ type: "ask", record: 'decide --root . --stage concept --choice a --answer "<the owner\'s exact words>"'.replace(/^/, "node x ") }, state);
+    if (director) { assert.match(record, /--by agent/); assert.doesNotMatch(record, /the owner's exact words/); assert.match(record, /--answer "<why, in the words of whoever decided/); }
+    else { assert.match(record, /--by owner/); assert.match(record, /<the owner's exact words>/); }
+  }
+});
+
 test("state is validated and not silently replaced", () => {
   const dir = tmp();
   initState(dir, { deliverable: "film" });
@@ -4457,4 +4469,37 @@ test("an owner pick says why, keeps what the director recommended beside it, and
   assert.match(diligence(root).text, /art-model recommended a/);
   const verdict = require("../skill/scripts/taste-core.cjs").loadVerdicts(root).verdicts.find(item => item.id === result.taste.recorded.at(-1));
   assert.deepEqual([verdict.verdict, verdict.about, verdict.reason], ["accept", "web concept b over the recommended a", "B feels less crowded"]);
+  decide(root, { by: "owner", stage: "concept", choice: "c", answer: "C after all, calmer" });
+  assert.equal(readState(root).decisions.roles.at(-1).recommended, undefined, "advice the owner already answered is not about the next pick");
+});
+
+test("the agent's own account goes with the final review, is bound to the version and reaches the statement", () => {
+  const { recordSelfReport, diligence, nextAction } = require("../skill/scripts/workflow-core.cjs");
+  const ui = tmp();
+  try {
+    initState(ui, { deliverable: "ui", tier: "quick" });
+    const report = { weakest: "the empty state of the order list", gaveUp: "dropped the animated total", unsure: "whether the red reads as alarm" };
+    touch(ui, "index.html", "<!doctype html><title>Desk</title>");
+    assert.throws(() => recordSelfReport(ui, report), /final review/, "there is nothing to report on before the work is recorded");
+    const asked = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
+    assert.match(asked.selfReportMissing, /--weakest .* --gave-up .* --unsure/);
+    assert.equal("selfReport" in asked, false);
+    assert.throws(() => recordSelfReport(ui, { ...report, unsure: "nothing" }), /--unsure needs at least three words/);
+    assert.throws(() => recordSelfReport(ui, { weakest: report.weakest }), /--gave-up needs at least three words/);
+    recordSelfReport(ui, report);
+    const ready = nextAction(ui);
+    assert.deepEqual(ready.selfReport, report);
+    assert.match(ready.instruction, /Tell the owner the selfReport/);
+    assert.equal("selfReportMissing" in ready, false);
+    // The work is sent back and changed: the old account no longer describes it.
+    const unfilled = ["<the owner's words, at least three>", "<reason> too dense", "<what is wrong, in the owner's words>", "<why, in the words of whoever decided, not the owner's>", "<what the page should say>", "It is wrong: <what is wrong, in their words>"];
+    for (const verdict of ["accept", "reject"]) for (const left of unfilled) assert.throws(() => decide(ui, { by: "owner", stage: "review", verdict, answer: left }), /still holds the placeholder/);
+    decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The <button> list is too dense" });
+    touch(ui, "index.html", "<!doctype html><title>Desk 2</title>");
+    const again = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
+    assert.ok(again.selfReportMissing && !again.selfReport);
+    decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "the <button> looks right now" });
+    const text = diligence(ui).statement || fs.readFileSync(path.join(ui, ".design-pipeline/diligence.md"), "utf8");
+    assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- This account was about an earlier version/);
+  } finally { fs.rmSync(ui, { recursive: true, force: true }); }
 });

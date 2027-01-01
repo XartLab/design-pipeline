@@ -174,7 +174,8 @@ tools do not require a film project, narration, a fixed canvas, or a particular 
   A `selfCheck` run is yours to check and record; ask the owner during it only about a trade-off
   they have not settled, and record their answer with `--by owner --tradeoff`. Never record a
   "no" yourself. Speak to the owner in the action's `language`. Final acceptance is always the
-  owner's, at every tier. Start a deliverable with
+  owner's, at every tier. Before that review, say what is weakest, what you gave up and what you
+  cannot judge (`next --weakest … --gave-up … --unsure …`) and tell the owner. Start a deliverable with
   `next ... --assisted-by <your tool and model>`; reaching done renders
   `.design-pipeline/diligence.md`, the record of who decided what (`designer-pipeline diligence`).
 - Preserve source, snapshot, policy digest, receipt and downstream evidence lineage. Changed or

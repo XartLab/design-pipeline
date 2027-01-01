@@ -1,0 +1,1 @@
+- Taste memory: confirming a rule for every project no longer writes a user store that fails to load or silently drops a confirmed exception or check; words after a `Password:` label are no longer redacted; processes with different `TEMP` folders share one write lock.

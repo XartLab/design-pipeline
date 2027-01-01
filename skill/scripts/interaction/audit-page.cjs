@@ -818,6 +818,51 @@ async function auditPage(options, pass) {
     }
     return null;
   };
+  // An embedded picture (one data: URI over an opaque color) can be read: its darkest and lightest
+  // points bound what any text on it sits on. Every other picture or gradient stays unmeasured.
+  const pictures = new Map();
+  // Only a picture painted at the size it is read at, and standing still, shows the same points.
+  const fixedPicture = (source) => {
+    const [, kind, encoding, body] = /^data:image\/([a-z+]+)[^,]*?(;base64)?,(.*)$/s.exec(source) || [];
+    let markup;
+    try { markup = encoding ? atob(decodeURIComponent(body)) : decodeURIComponent(body); } catch { return false; }
+    if (kind === "jpeg" || kind === "png") return !markup.includes("acTL"); // the chunk that makes a PNG move
+    if (kind !== "svg+xml") return false;
+    const size = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+    return ["width", "height"].every((name) => /^\d+(\.\d+)?(px)?$/.test(size.getAttribute(name) || "")) && !/<(animate|set)|animation|transition/i.test(markup);
+  };
+  const pictureKey = (style) => (/^url\("data:image\/[^"]+"\)$/.test(style.backgroundImage) && style.backgroundBlendMode === "normal" && style.backgroundSize === "auto" && parseColor(style.backgroundColor)?.a === 1 ? `${style.backgroundColor} ${style.backgroundImage}` : null);
+  const readPictures = async () => {
+    for (const el of new Set([root, document.body, ...elements])) {
+      const style = styleOf(el);
+      const key = style.backgroundImage === "none" ? null : pictureKey(style);
+      if (!key || pictures.has(key)) continue;
+      pictures.set(key, null);
+      const source = style.backgroundImage.slice(5, -2);
+      if (!fixedPicture(source)) continue;
+      const image = new Image();
+      image.src = source;
+      try { await image.decode(); } catch { continue; }
+      const [width, height] = [image.naturalWidth, image.naturalHeight];
+      if (!(width > 0 && height > 0) || width * height > 4e6) continue; // a smaller copy would blur its points together
+      const surface = new OffscreenCanvas(width, height);
+      const context = surface.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = style.backgroundColor;
+      context.fillRect(0, 0, surface.width, surface.height);
+      context.drawImage(image, 0, 0);
+      let data;
+      try { ({ data } = context.getImageData(0, 0, surface.width, surface.height)); } catch { continue; }
+      const ends = [null, null];
+      // The color itself counts too: the picture may not repeat over the whole box.
+      for (let at = -4; at < data.length; at += 4) {
+        const color = at < 0 ? parseColor(style.backgroundColor) : { r: data[at], g: data[at + 1], b: data[at + 2], a: 1 };
+        const light = luminance(color);
+        if (!ends[0] || light < ends[0].light) ends[0] = { color, light };
+        if (!ends[1] || light > ends[1].light) ends[1] = { color, light };
+      }
+      pictures.set(key, ends);
+    }
+  };
   const resolveBackground = (el, rects) => {
     const effect = groupEffect(el);
     if (effect) return { reason: effect };
@@ -835,7 +880,7 @@ async function auditPage(options, pass) {
       const insetShadow = /\binset\b/.test(style.boxShadow);
       if (!image && !insetShadow && !paintsColor(style.backgroundColor)) continue;
       if (!canvas && !rects.every((rect) => covers(box, rect))) return { reason: `the text crosses the edge of the background of ${selectorOf(node)}` };
-      if (image) return { reason: `${selectorOf(node)} has a background image or gradient` };
+      if (image) return { reason: `${selectorOf(node)} has a background image or gradient`, ends: insetShadow ? null : pictures.get(pictureKey(style)), provider: node };
       if (insetShadow) return { reason: `${selectorOf(node)} has an inset shadow` };
       const color = parseColor(style.backgroundColor);
       if (!color) return { reason: `the background color of ${selectorOf(node)} (${style.backgroundColor}) could not be read` };
@@ -855,6 +900,42 @@ async function auditPage(options, pass) {
   // text placed on its own fill sits in its element's stacking order, so the element's painted
   // descendants count as well, and hit testing, where the pseudo-element answers as its element,
   // decides which side of the text they paint.
+  // An SVG shape paints its fill and its stroke, not its whole box: a curve passes beside a label
+  // that its box holds. Checked point by point, at most one pixel apart and one pixel around the text. A shape
+  // this cannot place exactly (filter, marker, clip, a scaled frame) counts with its whole box.
+  const shapeMatrix = cache((shape) => {
+    for (let node = shape; node instanceof SVGElement; node = node.parentNode) {
+      const style = styleOf(node);
+      if (style.filter !== "none" || style.clipPath !== "none" || style.maskImage !== "none") return null;
+    }
+    const style = styleOf(shape);
+    const matrix = shape.getScreenCTM();
+    if (!matrix || style.vectorEffect !== "none" || [style.markerStart, style.markerMid, style.markerEnd].some((marker) => marker !== "none")) return null;
+    const own = shape.getBBox();
+    const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(matrix));
+    const slack = 1 + (style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) * Math.hypot(matrix.a, matrix.b) * parseFloat(style.strokeMiterlimit || "4"));
+    const box = rectOf(shape);
+    const near = (a, b) => Math.abs(a - b) <= slack;
+    return near(Math.min(...corners.map((c) => c.x)), box.left) && near(Math.max(...corners.map((c) => c.x)), box.right) && near(Math.min(...corners.map((c) => c.y)), box.top) && near(Math.max(...corners.map((c) => c.y)), box.bottom) ? matrix.inverse() : null;
+  });
+  const drawsOn = (shape, rect) => {
+    if (!(shape instanceof SVGGeometryElement) || (rect.right - rect.left) * (rect.bottom - rect.top) > 40000) return true;
+    const back = shapeMatrix(shape);
+    if (!back) return true;
+    const style = styleOf(shape);
+    const box = rectOf(shape);
+    const [left, top, right, bottom] = [Math.max(rect.left, box.left) - 1, Math.max(rect.top, box.top) - 1, Math.min(rect.right, box.right) + 1, Math.min(rect.bottom, box.bottom) + 1];
+    // Closer together than the stroke is wide, so a hairline cannot pass between two points.
+    const apart = Math.min(1, style.stroke === "none" ? 1 : (parseFloat(style.strokeWidth) / Math.hypot(back.a, back.b)) * 0.7);
+    if (!(apart > 0) || ((right - left) * (bottom - top)) / apart ** 2 > 200000) return true;
+    for (let y = top; y <= bottom; y += apart) {
+      for (let x = left; x <= right; x += apart) {
+        const point = new DOMPoint(x, y).matrixTransform(back);
+        if ((style.fill !== "none" && shape.isPointInFill(point)) || (style.stroke !== "none" && shape.isPointInStroke(point))) return true;
+      }
+    }
+    return false;
+  };
   const paintBounds = cache((el) => clippedRect(rectOf(el), contextFor(el).clips, el, false));
   const overlappingPaint = (el, rects, provider, generated = false) => {
     for (const other of painters) {
@@ -863,7 +944,7 @@ async function auditPage(options, pass) {
       const bounds = rectOf(other);
       if (!rects.some((rect) => intersects(rect, bounds))) continue;
       const box = paintBounds(other);
-      const hit = rects.find((rect) => intersects(rect, box));
+      const hit = rects.find((rect) => intersects(rect, box) && drawsOn(other, rect));
       if (!hit) continue;
       if (generated || !provider.contains(other)) {
         const x = (Math.max(hit.left, box.left) + Math.min(hit.right, box.right)) / 2;
@@ -892,6 +973,12 @@ async function auditPage(options, pass) {
     if (!color) return unsure(`its text color could not be read`);
     if (color.a === 0) return unsure("its text color is transparent");
     const background = resolved || resolveBackground(el, rects);
+    if (background.ends && !background.color) {
+      const light = luminance(color);
+      const [dark, bright] = background.ends;
+      // Text between the two ends meets its own tone somewhere on the picture.
+      background.color = color.a < 1 ? null : light > dark.light && light < bright.light ? color : contrastRatio(color, dark.color) < contrastRatio(color, bright.color) ? dark.color : bright.color;
+    }
     if (!background.color) return unsure(background.reason);
     const covering = rects.length ? overlappingPaint(el, rects, background.provider, background.generated) : null;
     if (covering) return unsure(covering);
@@ -1160,6 +1247,7 @@ async function auditPage(options, pass) {
     }
     return stateCheck;
   }
+  await readPictures();
   for (const el of elements) {
     if (decorative(el) || el.closest(':disabled, [aria-disabled="true"]')) continue;
     const style = styleOf(el);
@@ -2308,11 +2396,55 @@ async function auditPage(options, pass) {
       }
       return outlines.get(el);
     };
+    // A path's commands, or a polygon's points, with every coordinate as a share of the element's own
+    // box; null when the data does not parse. Equal signatures are one shape at two sizes, which spares
+    // sampling each outline: getPointAtLength on thousands of paths takes seconds.
+    const ARGS = { m: "xy", l: "xy", h: "x", v: "y", c: "xyxyxy", s: "xyxy", q: "xyxy", t: "xy", a: "wh-ffxy", z: "" };
+    const signatures = new Map();
+    const signatureOf = (el) => {
+      if (signatures.has(el)) return signatures.get(el);
+      const box = el.getBBox();
+      const polygon = el instanceof SVGPolygonElement;
+      const text = el.getAttribute(polygon ? "points" : "d") || "";
+      const number = /[\s,]*([+-]?(?:\d*\.\d+|\d+\.?)(?:[eE][+-]?\d+)?)/y;
+      const flag = /[\s,]*([01])/y;
+      const command = /[\s,]*([a-zA-Z])/y;
+      let at = 0;
+      const take = (pattern) => { pattern.lastIndex = at; const found = pattern.exec(text); if (found) at = pattern.lastIndex; return found?.[1]; };
+      let letters = "";
+      const values = [];
+      let letter = polygon ? "L" : null;
+      while (!/^[\s,]*$/.test(text.slice(at))) {
+        letter = (!polygon && take(command)) || letter;
+        const kinds = letter && ARGS[letter.toLowerCase()];
+        if (kinds === undefined || kinds === null) break;
+        const absolute = letter !== letter.toLowerCase() || !letters;
+        letters += letter;
+        for (const kind of kinds) {
+          const raw = take(kind === "f" ? flag : number);
+          if (raw === undefined) { signatures.set(el, null); return null; }
+          const value = Number(raw);
+          if (kind === "x") values.push((value - (absolute ? box.x : 0)) / box.width);
+          else if (kind === "y") values.push((value - (absolute ? box.y : 0)) / box.height);
+          else if (kind === "w") values.push(value / box.width);
+          else if (kind === "h") values.push(value / box.height);
+          else values.push(value);
+        }
+        if (!kinds) letter = null;
+        else if (letter === "m") letter = "l";
+        else if (letter === "M") letter = "L";
+      }
+      const result = /^[\s,]*$/.test(text.slice(at)) && letters ? { letters, values } : null;
+      signatures.set(el, result);
+      return result;
+    };
+    const sameSignature = (a, b) => a && b && a.letters === b.letters && a.values.length === b.values.length && a.values.every((value, at) => Math.abs(value - b.values[at]) <= OUTLINE_SLACK / 10);
     const sameShape = (a, b) => {
       if (a.el.localName !== b.el.localName) return false;
       if (Math.abs(b.full.x - (b.full.y * a.full.x) / a.full.y) > Math.max(tolerance.chartAreaPx, b.full.x * tolerance.chartAreaRatio)) return false;
       if (a.el instanceof SVGCircleElement || a.el instanceof SVGEllipseElement) return true;
       if (!(a.el instanceof SVGPathElement || a.el instanceof SVGPolygonElement)) return false;
+      if (sameSignature(signatureOf(a.el), signatureOf(b.el))) return true;
       const other = outlineOf(b.el);
       return outlineOf(a.el).every(([x, y], at) => Math.hypot(x - other[at][0], y - other[at][1]) <= OUTLINE_SLACK);
     };
@@ -2337,13 +2469,44 @@ async function auditPage(options, pass) {
       }
       return plain;
     };
+    // A hollow dot's fill may be a near-black or near-white with a tint of its own, which has a hue and
+    // names no category: on such marks the hued stroke or border is also counted apart, and the larger
+    // count stands. The bounds are relative luminance, about OKLab lightness 0.3 and 0.9.
+    const nearBlackOrWhite = (color) => { const ratio = contrastRatio(color, { r: 0, g: 0, b: 0, a: 1 }); return ratio < 1.54 || ratio > 15.6; };
+    const edgeHued = (el) => {
+      const style = styleOf(el);
+      const drawn = el instanceof SVGElement
+        ? parseFloat(style.strokeWidth) > 0 && Number(style.strokeOpacity) > 0 && style.stroke
+        : parseFloat(style.borderTopWidth) > 0 && style.borderTopColor;
+      const color = drawn && drawn !== "none" ? parseColor(drawn) : null;
+      return color && color.a > 0 && hueOf(color) !== null ? color : null;
+    };
+    const hueCount = (colors) => {
+      const hues = [...colors].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
+      const starts = [];
+      for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
+      if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
+      return starts.length;
+    };
+    // SMIL clock value ("02:30", "500ms", "2min", "10") in seconds, NaN for anything else.
+    const clockSeconds = (text) => {
+      const m = /^\s*(?:(?:(\d+):)?([0-5]\d):([0-5]\d(?:\.\d+)?)|(\d+(?:\.\d+)?)(h|min|ms|s)?)\s*$/.exec(text || "");
+      if (!m) return NaN;
+      return m[4] ? m[4] * { h: 3600, min: 60, s: 1, ms: 0.001 }[m[5] || "s"] : Number(m[1] || 0) * 3600 + m[2] * 60 + Number(m[3]);
+    };
     // SMIL is not in getAnimations(): an element whose interval has begun and not ended is still moving.
     const smilRuns = (chart, marks) => [...chart.querySelectorAll("animate, animateTransform, animateMotion")].some((node) => {
       if (!node.targetElement || !marks.some((el) => node.targetElement.contains(el) || el.contains(node.targetElement))) return false;
       try {
-        const repeat = node.getAttribute("repeatCount");
-        const times = repeat === "indefinite" || node.getAttribute("repeatDur") === "indefinite" ? Infinity : Number(repeat) || 1;
-        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + node.getSimpleDuration() * times;
+        // The active duration is the shorter of repeatCount simple durations and repeatDur; with
+        // neither it is one simple duration.
+        const count = node.getAttribute("repeatCount");
+        const span = node.getAttribute("repeatDur");
+        const times = count === "indefinite" ? Infinity : Number(count) || NaN;
+        const total = span === "indefinite" ? Infinity : clockSeconds(span);
+        const simple = node.getSimpleDuration();
+        const active = Number.isNaN(times) && Number.isNaN(total) ? simple : Math.min(Number.isNaN(times) ? Infinity : simple * times, Number.isNaN(total) ? Infinity : total);
+        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + active;
       } catch { return false; } // it has no interval: it never begins by itself, or it is over
     });
 
@@ -2363,22 +2526,24 @@ async function auditPage(options, pass) {
 
         if (entry.category) {
           const colors = new Map();
+          const edges = new Map();
           let unread = null;
           for (const el of marks) {
             const category = el.getAttribute(entry.category)?.trim();
             const color = category ? paintOf(el) : null;
             if (!category) unread ||= [el, `the mark has no ${entry.category}`];
             else if (!color) unread ||= [el, "the mark has no solid colour"];
-            else if (!colors.has(category)) colors.set(category, color);
+            else {
+              if (!colors.has(category)) colors.set(category, color);
+              const edge = edges.has(category) || !nearBlackOrWhite(color) ? null : edgeHued(el);
+              if (edge) edges.set(category, edge);
+            }
           }
           if (unread) cannot("audit.chart-hues", ...unread);
           else {
             chartHues.checked += 1;
-            const hues = [...colors.values()].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
-            const starts = [];
-            for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
-            if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
-            if (starts.length > thresholds.maxCategoryHues) failed("audit.chart-hues", chart, { expected: `at most ${thresholds.maxCategoryHues} hues telling categories apart`, actual: `${starts.length} hues for ${colors.size} categories`, message: `${colors.size} categories are told apart by ${starts.length} hues, more than ${thresholds.maxCategoryHues}`, fix: FIX.chartHues });
+            const hues = Math.max(hueCount(colors.values()), hueCount(edges.values()));
+            if (hues > thresholds.maxCategoryHues) failed("audit.chart-hues", chart, { expected: `at most ${thresholds.maxCategoryHues} hues telling categories apart`, actual: `${hues} hues for ${colors.size} categories`, message: `${colors.size} categories are told apart by ${hues} hues, more than ${thresholds.maxCategoryHues}`, fix: FIX.chartHues });
           }
         }
 
@@ -2428,7 +2593,13 @@ async function auditPage(options, pass) {
           const [midSize, midLength] = [mean((mark) => mark.size), mean((mark) => mark.length)];
           const spread = mean((mark) => (mark.size - midSize) ** 2);
           const slope = spread > 0 ? mean((mark) => (mark.size - midSize) * (mark.length - midLength)) / spread : 0;
-          if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
+          // A minimum bar length: every bar that is off is longer than its value gives, all of them equally
+          // short beside the longest. The rest are on the scale from 0.
+          const padded = read.filter((mark) => off(mark) > slack);
+          const floor = padded[0]?.length ?? Infinity; // none is off when every bar has no length
+          if (floor <= longest * 0.1 && padded.every((mark) => mark.length > top.length * share(mark) && Math.abs(mark.length - floor) <= tolerance.chartLengthPx)) {
+            why = `the mark for ${worst.value} is drawn at a minimum length of ${round2(floor)}px, where the scale of the mark for ${top.value} (${round2(top.length)}px) gives ${round2(top.length * share(worst))}px`;
+          } else if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
             const start = (midSize - midLength / slope) * (read.some((mark) => mark.value < 0) ? -1 : 1);
             why = `the axis starts at about ${Number(start.toPrecision(3))}, not 0`;
           }

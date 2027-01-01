@@ -1,0 +1,23 @@
+{
+ "type": "links",
+ "theme": "cutout",
+ "title": "谁和谁一起做事？",
+ "unit": " 个项目",
+ "sample": true,
+ "data": [
+  {"from":"产品","to":"设计","value":9},
+  {"from":"产品","to":"前端","value":8},
+  {"from":"产品","to":"后端","value":6},
+  {"from":"设计","to":"前端","value":7},
+  {"from":"前端","to":"后端","value":8},
+  {"from":"后端","to":"数据","value":5},
+  {"from":"产品","to":"增长","value":5},
+  {"from":"增长","to":"数据","value":4},
+  {"from":"增长","to":"客服","value":3},
+  {"from":"产品","to":"客服","value":2},
+  {"from":"后端","to":"运维","value":4},
+  {"from":"法务","to":"财务","value":1},
+  {"from":"产品","to":"法务","value":1},
+  {"from":"增长","to":"设计","value":2}
+ ]
+}

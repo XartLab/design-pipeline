@@ -657,6 +657,30 @@ test("generated text is measured for contrast on its own background or the one b
   ]);
 });
 
+test("text on an embedded picture is held to its darkest and lightest points, text beside a curve to the ink", { skip: tools.skip }, async (t) => {
+  // A white 1×1 PNG that says it is animated (the acTL chunk).
+  const movingPng = () => {
+    const zlib = require("node:zlib");
+    const chunk = (type, body) => { const named = Buffer.concat([Buffer.from(type), body]); const out = Buffer.alloc(8); out.writeUInt32BE(body.length); out.writeUInt32BE(zlib.crc32(named), 4); return Buffer.concat([out.subarray(0, 4), named, out.subarray(4)]); };
+    return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", Buffer.from("00000001000000010800000000", "hex")), chunk("acTL", Buffer.from("0000000100000000", "hex")), chunk("IDAT", zlib.deflateSync(Buffer.from([0, 255]))), chunk("IEND", Buffer.alloc(0))]).toString("base64");
+  };
+  const svg = (size, body) => `#fff url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${size}>${body}</svg>`)}")`;
+  const tile = (...colors) => svg('width="40" height="40"', colors.map((color, n) => `<rect x="${n * 20}" width="20" height="40" fill="${color}"/>`).join(""));
+  const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head>
+<style>p{margin:0;padding:8px}#grain{background:${tile("#f4f4f5", "#e4e4e7")}}#dark{background:${tile("#ffffff", "#52525b")}}#between{color:#71717a;background:${tile("#ffffff", "#000000")}}#fade{background:linear-gradient(#fff,#eee)}#loose{background:${svg('width="100%" height="100%"', '<rect x="600" width="400" height="100%" fill="#18181b"/>')}}#fine{background:${svg('width="8192" height="600"', '<rect width="4" height="600"/>')}}#sized{background:${tile("#f4f4f5")};background-size:cover}#moving{background:#fff url("data:image/png;base64,${movingPng()}")}svg{display:block}</style>
+</head><body style="margin:0;padding:32px">
+<p id="grain">Grain</p><p id="dark">Dark</p><p id="between">Between</p><p id="fade">Fade</p><p id="loose">Loose</p><p id="fine">Fine</p><p id="sized">Sized</p><p id="moving">Moving</p>
+<svg width="300" height="160"><path d="M10 150A140 140 0 0 1 290 150" fill="none" stroke="#18181b"/><text id="inside" x="120" y="120">Inside</text><text id="struck" x="125" y="16">Struck</text><path d="M100 76.3L200 84.3" stroke="#18181b" stroke-width="0.4"/><text id="thin" x="120" y="85">Thin</text></svg>
+</body></html>`;
+  const result = await measure(t, "embedded", [{ id: "embedded", kind: "audit", thresholds: { fonts: ["sans-serif"] } }], { html });
+  const seen = Object.fromEntries(result.findings.filter((finding) => finding.code === "audit.text-contrast").map((finding) => [finding.selector, finding.actual]));
+  assert.deepEqual(Object.keys(seen), ["#dark", "#between", "#fade", "#loose", "#fine", "#sized", "#moving", "#struck", "#thin"]);
+  assert.match(seen["#dark"], /^2\.\d+:1 \(#18181b on #52525b\)/);
+  assert.match(seen["#between"], /^1:1/);
+  for (const id of ["#fade", "#loose", "#fine", "#sized", "#moving"]) assert.match(seen[id], /background image or gradient/);
+  assert.match(seen["#struck"], /paints over or under the text/);
+});
+
 test("opacity above the text or its background leaves contrast indeterminate", { skip: tools.skip }, async (t) => {
   // A badge on a half-transparent host, and text on an opaque card inside a half-transparent
   // wrapper: both read 17:1 or more against their own backgrounds, but neither is rendered that way.
@@ -3080,6 +3104,50 @@ ${moving("grows", 'dur="1000s"')}${moving("loops", 'dur="1s" repeatCount="indefi
     ["#loops", "not measurable: its marks are still animating"],
     ["#cut-balls", "not measurable: it is cut off, and only a rectangle's remaining area can be read"],
   ]);
+});
+
+test("chart hues: a hollow dot whose fill has a tint of its own still counts its stroke colours", { skip: tools.skip }, async (t) => {
+  const seven = ["#dc2626", "#d97706", "#65a30d", "#059669", "#0891b2", "#2563eb", "#c026d3"];
+  const ring = `<svg id="tinted" width="400" height="20">${seven.map((color, at) => `<circle cx="${10 + at * 20}" cy="10" r="5" data-series="s${at}" fill="#0f172a" stroke="${color}" stroke-width="2"/>`).join("")}</svg>`;
+  const dot = `<div id="tinted-html">${seven.map((color, at) => `<i class="dot" data-series="s${at}" style="display:inline-block;width:10px;height:10px;background:#0f172a;border:2px solid ${color}"></i>`).join("")}</div>`;
+  const hues = (await readOnce(t, hazPage("", ring + dot), hazProbe({ charts: [hueChart("#tinted"), { ...hueChart("#tinted-html"), marks: ".dot" }] }))).outcome.checks["audit.chart-hues"];
+  assert.deepEqual(hues.failed.map((item) => [item.selector, item.actual]), [["#tinted", "7 hues for 7 categories"], ["#tinted-html", "7 hues for 7 categories"]]);
+});
+
+test("chart scale: a SMIL repeatDur bounds how long a mark keeps moving", { skip: tools.skip }, async (t) => {
+  const moving = (id, timing) => `<svg id="${id}" width="100" height="100"><rect y="0" width="30" height="100" data-value="100"/><rect x="40" y="50" width="30" height="50" data-value="50"><animate attributeName="height" from="0" to="50" ${timing}/></rect></svg>`;
+  const html = hazPage("", moving("repeats", 'dur="0.001s" repeatDur="1000s"') + moving("clocked", 'dur="0.001s" repeatDur="00:20:00"') + moving("over", 'dur="0.001s" repeatCount="indefinite" repeatDur="2s"'), 'for (const svg of document.querySelectorAll("svg")) svg.setCurrentTime(5)');
+  const scale = (await readOnce(t, html, hazProbe({ charts: ["repeats", "clocked", "over"].map((id) => lengthChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(scale.failed, []);
+  assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [["#repeats", "not measurable: its marks are still animating"], ["#clocked", "not measurable: its marks are still animating"]]);
+  assert.equal(scale.checked, 4, "two refused charts and the two bars of the one whose repeatDur has passed");
+});
+
+test("chart scale: a minimum bar length is named as one, not as an axis that starts below 0", { skip: tools.skip }, async (t) => {
+  const html = hazPage("", bars("floor", [[100, 100], [0.1, 4]]) + bars("floors", [[100, 100], [0.2, 4], [0.1, 4]]) + bars("below", [[100, 100], [40, 50], [10, 25]]));
+  const scale = (await readOnce(t, html, hazProbe({ charts: ["floor", "floors", "below"].map((id) => lengthChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  const messages = scale.failed.map((item) => item.message);
+  assert.equal(messages.length, 3);
+  for (const message of messages.slice(0, 2)) assert.match(message, /is drawn at a minimum length of 4px, where the scale of the mark for 100 \(100px\) gives 0\.[12]px$/);
+  assert.match(messages[2], /the axis starts at about -20, not 0$/);
+});
+
+test("chart scale: bars that were all drawn without a length are reported, not crashed on", { skip: tools.skip }, async (t) => {
+  const html = hazPage("", bars("flat", [[100, 0], [40, 0]]));
+  const scale = (await readOnce(t, html, hazProbe({ charts: [lengthChart("#flat")] }))).outcome.checks["audit.chart-scale"];
+  assert.equal(scale.failed.length, 1);
+  assert.doesNotMatch(scale.failed[0].message, /minimum length/);
+});
+
+test("chart scale: 3000 path symbols are compared by area in under 2 seconds", { skip: tools.skip }, async (t) => {
+  const circle = (i) => { const r = 1 + (i % 5); return `<path transform="translate(${6 + (i % 150) * 11} ${6 + 11 * Math.floor(i / 150)})" d="M${r},0A${r},${r},0,1,1,${-r},0A${r},${r},0,1,1,${r},0" data-value="${r * r}" fill="#2563eb"/>`; };
+  const html = hazPage("", `<svg id="many" width="1700" height="240">${Array.from({ length: 3000 }, (_, i) => circle(i)).join("")}</svg>`);
+  const started = Date.now();
+  const scale = (await readOnce(t, html, hazProbe({ charts: [areaChart("#many")] }))).outcome.checks["audit.chart-scale"];
+  const took = Date.now() - started;
+  t.diagnostic(`${took}ms`);
+  assert.deepEqual([scale.checked, scale.failedCount, scale.indeterminateCount], [3000, 0, 0]);
+  assert.ok(took < (process.env.CI ? 5000 : 2000), `${took}ms`);
 });
 
 test("chart declarations that measure nothing are refused before a browser starts", () => {

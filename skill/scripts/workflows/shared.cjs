@@ -233,7 +233,7 @@ const REVIEW = {
       const latest = state.decisions?.drafts?.at(-1);
       const changed = changedDeliveredFiles(state, root);
       const first = latest?.verdict === "accept" && changed.length ? `The owner accepted an earlier version at ${latest.at}; these reviewed files changed: ${changed.join(", ")}. Show them the current interface and ask again:` : undefined;
-      return { type: "ask", ...(first ? { first } : {}), question: `Look at the delivered interface (${state.decisions.delivered}) in a real browser. Accept it as it is, or reject it with one sentence on what is wrong?`, instruction: "Record the owner's own words with --answer, at least three words.", recommended: "Accept only when it looks and feels the way you want; passing checks show it works, not that it looks right.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: `The owner's final acceptance: visual quality is not something a passing check can accept on the owner's behalf${rejected}.` };
+      return { type: "ask", ...(first ? { first } : {}), question: `Look at the delivered interface (${state.decisions.delivered}) in a real browser. Accept it as it is, or reject it with one sentence on what is wrong?`, instruction: "Record the owner's own words with --answer, at least three words.", recommended: "Accept only when it looks and feels the way you want; passing checks show it works, not that it looks right.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject --answer "<the owner's words, at least three>"`, why: `The owner's final acceptance: visual quality is not something a passing check can accept on the owner's behalf${rejected}.` };
     }
     const web = state.deliverable === "web";
     const outputs = Object.keys(reviewInputHashes(state, root) || {}).filter(file => (web ? /\.html?$/i : /\.mp4$/i).test(file));
@@ -263,7 +263,7 @@ const REVIEW = {
         why: `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.`,
       };
     }
-    return { type: "ask", question: "Accept this checked draft, or reject it with one sentence on what is wrong?", instruction: "Record the owner's own words with --answer, at least three words.", show, recommended: web ? "Inspect the checked page and its key interactions before accepting." : "Watch the checked draft at full speed with its audio before accepting.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: web ? `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.` : `The owner's final acceptance; a passed check shows the draft works, never that it looks right${rejected}.` };
+    return { type: "ask", question: "Accept this checked draft, or reject it with one sentence on what is wrong?", instruction: "Record the owner's own words with --answer, at least three words.", show, recommended: web ? "Inspect the checked page and its key interactions before accepting." : "Watch the checked draft at full speed with its audio before accepting.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject --answer "<the owner's words, at least three>"`, why: web ? `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.` : `The owner's final acceptance; a passed check shows the draft works, never that it looks right${rejected}.` };
   },
 };
 
@@ -272,8 +272,13 @@ const REVIEW = {
 // the owner's own feedback and is taken as given: "首屏太暗了", "太挤" or "too dark" is a complete
 // reason, so it needs only two words with each CJK character counting as one, which still refuses a
 // bare "no" or "ok". When a short reason is ambiguous, ask about the real ambiguity, never for length.
+// What the returned commands print where an answer goes; kept as it is, it would be recorded as someone's words.
+// An answer that is one whole <...> is a slot left unfilled; inside a sentence only the slots' own wording
+// counts, so a tag such as "the <button> looks right now" stays ordinary text.
+const PLACEHOLDER = /^<[^<>]*>$|<(?:reason|[^<>]*(?:the owner's|in their words|in the words of)[^<>]*)>/i;
 function meaningful(answer, minimum, what, flag = "--answer", { cjkWeight = 0.5, unit = "two CJK characters count as one" } = {}) {
   const text = typeof answer === "string" ? answer.trim() : "";
+  if (PLACEHOLDER.test(text)) fail("workflow", `${flag} still holds the placeholder of the returned command. Fix: replace it with what was really said or decided`);
   if (wordCount(text, { cjkWeight }) < minimum) fail("workflow", `${flag} must ${what} (at least ${minimum} words; ${unit})`);
   return text;
 }

@@ -12,7 +12,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { assertEnum, canonicalJson, fail, readJson, resolveInside, sha256 } = require("./contract-utils.cjs");
+const { assertEnum, canonicalJson, fail, readJson, resolveInside, sha256, wordCount } = require("./contract-utils.cjs");
 const { validatePlan } = require("./plan-core.cjs");
 const { createArtifactMetadata, validateArtifactMetadata } = require("./artifact-core.cjs");
 const { captureGitSnapshot, inspectGitChanges, samePath } = require("./execution-target-core.cjs");
@@ -377,6 +377,14 @@ function nextAction(root, { deferral = true } = {}) {
       action.ruleCandidates = offered;
       action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Before or with this review, ask the owner once whether to keep, for the rest of the project, any of the ruleCandidates given about more than one thing or phrased as a principle; add --promote "<from>" to their review record for each one they keep, and nothing for the rest.`;
     }
+    // The owner judges better knowing where the agent itself is unsure (AI Fluency: discernment).
+    if (stage.id === "review" && action.type === "ask") {
+      const report = state.selfReport;
+      const current = report && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
+      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure };
+      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"\`. Tell the owner these three with the question.`;
+      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, and what you cannot judge.`;
+    }
     // An owner ask tells the owner first what happened since their last recorded answer.
     const caughtUp = key ? away.catchUp(state, action.question) : null;
     if (caughtUp) {
@@ -409,6 +417,8 @@ function withRoles(action, state) {
     const entry = state.delegation?.[checkpoint];
     const role = entry ? (entry.to === "agent" ? "agent" : "owner") : action.type === "ask" ? "owner" : "agent";
     out[key] = out[key].replace(/ --stage /, ` --by ${role} --stage `);
+    // An agent that decides gives its own reason; asking it for the owner's words would invite making them up.
+    if (role === "agent") out[key] = out[key].replaceAll("<the owner's exact words>", "<why, in the words of whoever decided, not the owner's>");
   }
   return out;
 }
@@ -606,7 +616,6 @@ function decide(root, options = {}) {
     // The owner's acceptance is their own words from the conversation, never a bare record.
     if (options.verdict === "accept" && role.by === "owner") {
       ownerReason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
-      if (/<[^<>]*>/.test(options.answer)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
     }
     const next = nextAction(root, ANSWERING);
     const rejectCurrent = options.verdict === "reject" && ["deliver", "done"].includes(next.stage) && REVIEW.finished(state, root);
@@ -1177,6 +1186,24 @@ function decideVisualTask(changeRoot, options = {}) {
 
 // Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
 // the stages the larger tier adds come up in next as not done. Never moves down.
+const SELF_REPORT = [["weakest", "--weakest"], ["gaveUp", "--gave-up"], ["unsure", "--unsure"]];
+
+// The agent's own account of the work before the owner looks at it: the weakest part, what was given
+// up to get here, and what it cannot judge. Bound to the version under review.
+function recordSelfReport(root, given) {
+  const state = readState(root);
+  if (!state) fail("workflow", "no project state to report on. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
+  if (nextAction(root, { deferral: false }).stage !== "review") fail("workflow", "--weakest, --gave-up and --unsure describe the finished work, so they go with the final review. Fix: run next and finish the stage it names first");
+  const report = {};
+  for (const [key, flag] of SELF_REPORT) {
+    const text = String(given[key] ?? "").trim();
+    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the three options go together`);
+    report[key] = text;
+  }
+  state.selfReport = { ...report, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)) };
+  writeState(root, state);
+}
+
 function raiseTier(root, tier, options = {}) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
@@ -1197,4 +1224,4 @@ function raiseTier(root, tier, options = {}) {
   return state;
 }
 
-module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, stateDesignSystem };
+module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordSelfReport, stateDesignSystem, withRoles };
