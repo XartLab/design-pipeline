@@ -16,6 +16,7 @@ const { CONTROL_SELECTOR, REDUCED_MOTION_SETTLE_MS, STATE_PSEUDO_CLASSES, auditO
 const { recordKeyboardWalk } = require("./interaction/keyboard-walk.cjs");
 const { recordA11yTree, bindAxReader } = require("./interaction/a11y-tree.cjs");
 const { HELD_TYPES, collectLayoutShifts, layoutShiftOptions, observeLayoutShifts } = require("./interaction/layout-shift.cjs");
+const { TRIES, formErrorOptions, formErrorStep } = require("./interaction/form-errors.cjs");
 const { applyStress, checkStressHeld, classifyClipping, clippedItems, stressOptions } = require("./interaction/stress.cjs");
 const { hasSingleView, recordViews, viewOptions } = require("./interaction/views.cjs");
 const { PASSES, changedPixelShare, mediaFingerprints, passSettleMs, planScrollPoints, scrollSceneGeometry, scrollSceneRest, scrollSceneState, scrollSceneTo, settledMedia, toImageRect } = require("./interaction/scroll.cjs");
@@ -402,6 +403,7 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
   const options = auditOptions(probe);
   const stressing = stressOptions(probe);
   const shifting = layoutShiftOptions(probe);
+  const checking = formErrorOptions(probe);
   const viewports = [];
   try {
     for (const viewport of probe.viewports) {
@@ -444,7 +446,8 @@ async function recordAudit(page, probe, url, recordedRequests, timeoutMs, assert
       const views = result.contractErrors?.length ? null : restingView ?? await recordOpenedViews(page, probe, options, url, timeoutMs, assertLocalTarget);
       // The layout-shift pass loads the page again, so it runs after everything that reads the loaded one.
       const layoutShift = shifting && !result.contractErrors?.length ? await recordLayoutShift(page, url, shifting, timeoutMs, assertLocalTarget) : null;
-      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(views ? { views } : {}), ...(layoutShift ? { layoutShift } : {}), requests: recordedRequests.slice(viewportMark) });
+      const formErrors = checking && !result.contractErrors?.length ? await recordFormErrors(page, url, checking, timeoutMs, assertLocalTarget) : null;
+      viewports.push({ viewport: { width: viewport.width, height: viewport.height }, result, ...(stress ? { stress } : {}), ...(views ? { views } : {}), ...(layoutShift ? { layoutShift } : {}), ...(formErrors ? { formErrors } : {}), requests: recordedRequests.slice(viewportMark) });
     }
   } finally {
     await page.emulateMediaFeatures();
@@ -609,6 +612,31 @@ async function recordProbe(page, probe, url, recordedRequests, timeoutMs, viewpo
   }
 }
 
+// The form-error pass: a fresh load, then every text field is left twice (see interaction/form-errors.cjs)
+// and the submit button's place is read before and after. Typing is real key input, so the page's
+// own handlers run; the button is never clicked and Enter is never pressed.
+async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarget) {
+  await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+  assertLocalTarget();
+  await page.evaluate(() => document.fonts.ready);
+  const fields = await page.evaluate(formErrorStep, "list");
+  for (const [index, field] of fields.entries()) {
+    field.moves = [];
+    for (const [n] of TRIES.entries()) {
+      const entered = await page.evaluate(formErrorStep, "enter", index);
+      if (entered && n === 1) await page.keyboard.type("a");
+      await sleep(checking.settleMs);
+      const before = entered ? await page.evaluate(formErrorStep, "place", index) : null;
+      await page.evaluate(formErrorStep, "leave", index);
+      await sleep(checking.settleMs);
+      assertLocalTarget();
+      const after = await page.evaluate(formErrorStep, "place", index);
+      field.moves.push(before && after ? Math.hypot(after.x - before.x, after.y - before.y) : null);
+    }
+  }
+  return { fields, settleMs: checking.settleMs };
+}
+
 // Audit probes of a local file cannot affect each other, so each gets a browser of its own (focus,
 // storage and frames are not shared) and several run at once. A page behind a server shares that
 // server's state, and journeys and scroll probes keep the one page they always had.
@@ -619,7 +647,7 @@ function auditsRunApart(doc, url) {
 // These measure against the clock (frame steps, open deadlines, load shifts), so they run alone.
 function measuresTime(probe) {
   const { overlays, transitions, stateRooms } = auditOptions(probe).declare;
-  return Boolean(layoutShiftOptions(probe) || overlays.length || transitions.length || stateRooms.length);
+  return Boolean(layoutShiftOptions(probe) || formErrorOptions(probe) || overlays.length || transitions.length || stateRooms.length);
 }
 
 // At most half the cores get a browser, so a small machine still renders each page on time.

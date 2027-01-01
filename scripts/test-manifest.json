@@ -125,6 +125,7 @@
     "interaction-cli.test.cjs",
     "interaction-audit-1.test.cjs",
     "interaction-stress.test.cjs",
+    "interaction-form-errors.test.cjs",
     "interaction-layout-shift.test.cjs",
     "interaction-views.test.cjs",
     "interaction-audit-apart.test.cjs",

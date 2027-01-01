@@ -849,6 +849,16 @@ the browser starts.
   `layoutShift` with the score, counts, `held` requests and `blind`: what this cannot see
   (same-origin frames are read, selectors prefixed `iframe N:`; cross-origin frame content, movement by `transform`, off-screen elements, growth that moves
   nothing). A pass says the measured window held; it does not say the load feels good.
+- `formErrors` (optional): `{}` or `{ "settleMs": 300 }`. The page is loaded afresh at each viewport
+  and every visible text field (text, email, tel, url, password, search, textarea) in a form with a
+  visible submit button is left twice, once as it was and once holding the letter `a`. Focus goes to
+  the button, as a press would send it, and `settleMs` (above 0, at most 5000, default 300) later
+  the button must be within 4px of where it was. A field that moves it is one
+  `audit.form-error-shift` finding (`"pass": "form-errors"`) with both selectors and the distance.
+  The button is never clicked and Enter is never pressed, but the page's own typing and blur
+  handlers do run. A page with no such form fails rather than passing unmeasured. `coverage` gains
+  `formErrors` with the field count and `blind`: errors shown only after submit or after the settle
+  time; choice, number and date fields; frames and shadow roots; fields hidden after load.
 
 No probe field can skip a subtree, suppress a finding or waive a result; any other field is
 rejected before the browser starts. Unresolved results are fixed in the page, not in the probe.

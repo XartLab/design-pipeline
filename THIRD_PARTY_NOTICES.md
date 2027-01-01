@@ -16,6 +16,8 @@ publication authority. Maintained invocation code lives in `skill/tools/gepa/`.
 The inert registries and routed capability metadata credit these reviewed upstreams. No upstream
 runtime, workflow, remote prompt, or skill implementation is bundled or executed automatically.
 
+- `thecuvii/skills`, reviewed commit `bfd1155ea9e5fb74a88d96662531346dcced44e5`, MIT,
+  Copyright (c) 2026 cuvii. Form, label and Chinese typography rules are distilled in our words.
 - `hi5jeff/deepclonewebsite`, reviewed commit
   `ab180fbe14a0f86c478bf033b375b1d40fabe6b1`, MIT, Copyright (c) 2026 hi5jeff.
 - `wevm/frog`, reviewed commit `ec05812cf8b7090dcfd2827c630bf85aea44d734`, MIT,

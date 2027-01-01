@@ -79,6 +79,10 @@ whose files cannot be reached is recorded as blocked in `references/fonts/source
 - Choose one project editorial rule for CJK/Latin and CJK/numeral boundaries, then apply it
   consistently to authored copy. When using visible spaces, omit them before `%`, `°`, and
   full-width punctuation.
+- In interfaces, leave that gap to CSS: `text-autospace: normal` adds it where the browser supports
+  it and changes no text. Do not type spaces into labels or message files for looks; they end up in
+  search, copied text and string comparison. (Distilled from thecuvii/skills `typography` at
+  bfd1155, MIT, Copyright (c) 2026 cuvii.)
 - Use ASCII digits for data and `font-variant-numeric: tabular-nums` where columns or changing
   metrics must align.
 - Do not use underlining for emphasis; reserve it for links where the design system calls for it.
