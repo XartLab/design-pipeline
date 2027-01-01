@@ -41,7 +41,8 @@
   var save = function () {
     try { window.localStorage.setItem(KEY, JSON.stringify(comments)); } catch (error) { /* kept in memory only */ }
   };
-  // The same count decide applies to the owner's words (at least two; each CJK character counts as one).
+  // The same counts decide applies to the owner's words: two for a "no", three for the final acceptance
+  // (each CJK character counts as one).
   var CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/g;
   var wordCount = function (text) {
     return (text.replace(CJK, " ").match(/[A-Za-z0-9\u00c0-\u024f\u0400-\u04ff]+(?:['\u2019][A-Za-z0-9\u00c0-\u024f\u0400-\u04ff]+)*/g) || []).length + (text.match(CJK) || []).length;
@@ -143,7 +144,7 @@
     var all = [words].concat(comments.map(function (comment) { return (comment.ref ? comment.ref + ": " : "") + comment.text; })).join("; ");
     var problem = verdict === "reject" && wordCount(all) < 2 ? "Say what should change, in at least two words. 请写下要改什么（至少两个词）。"
       : verdict === "accept" && comments.length ? "Remove the comments, or request changes. 请先删除评论，或选择要修改。"
-      : verdict === "accept" && DATA.ask.stage === "review" && wordCount(words) < 2 ? "Say in your words that you accept. 请用自己的话写下通过意见。"
+      : verdict === "accept" && DATA.ask.stage === "review" && wordCount(words) < 3 ? "Say in your words that you accept, in at least three words. 请用自己的话写下通过意见（至少三个词）。"
       : "";
     $("[data-problem]").textContent = problem;
     if (problem) return;
