@@ -544,3 +544,65 @@ test("next carries the owner's taste into a making stage of a new project, and a
   const blocked = workflow.nextAction(b);
   assert.deepEqual([blocked.stage, /cannot parse/.test(blocked.taste.error)], ["plan", true]);
 });
+
+const userFiles = (user) => ["rules.json", "verdicts.json"].map((name) => fs.readFileSync(path.join(user, name), "utf8"));
+const editRules = (dir, change) => {
+  const file = path.join(dir, "rules.json");
+  const store = JSON.parse(fs.readFileSync(file, "utf8"));
+  store.rules.forEach(change);
+  fs.writeFileSync(file, JSON.stringify(store));
+};
+
+test("a confirmation that would leave the user store invalid is refused and changes nothing", (t) => {
+  const { make, user } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const rule = pillsProject(a);
+  pillsProject(b, { about: "pill tabs" });
+  editRules(path.join(a, taste.DIR), (item) => { item.when = { surface: ["ui"] }; });
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const before = [userFiles(user), userFiles(path.join(b, taste.DIR))];
+  assert.throws(() => taste.confirmRule(b, { id: rule.id, scope: "user", answer: "yes", at }), (error) => error.code === "TASTE_INVALID" && error.message.includes(`taste delete --scope user --id ${rule.id}`));
+  assert.deepEqual([userFiles(user), userFiles(path.join(b, taste.DIR))], before);
+  editRules(user, (item) => { delete item.validated; item.quote = "never said"; item.validated = { ...item }; });
+  assert.match(taste.matchRules(b, { command: "build", surface: "web" }).userError, /taste delete --scope user --id/);
+});
+
+test("an older copy cannot silently drop a confirmed exception or check", (t) => {
+  const { make, user } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const rule = pillsProject(a);
+  pillsProject(b, { about: "pill tabs" });
+  propose(a, pillRule(taste.loadVerdicts(a).verdicts[0].id, { unless: "the market's own convention", check: "audit.target-size" }));
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const before = userFiles(user);
+  assert.throws(() => taste.confirmRule(b, { id: rule.id, scope: "user", answer: "yes", at }), (error) => error.code === "TASTE_CONFLICT" && ["unless: \"the market's own convention\"", "check: \"audit.target-size\"", `--scope user --id ${rule.id}`].every((part) => error.message.includes(part)));
+  assert.deepEqual(userFiles(user), before);
+});
+
+test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  const reasonOf = (reason) => say(a, { reason, about: reason }).reason;
+  for (const text of ["label Password: above the field", "Password: Required.", "Secret: read-only text"]) assert.equal(reasonOf(text), text);
+  const secrets = ["hunter2", "Xk9#qLm2pR", "qZvTrWmKpLxNbGhJdFsA", "aGVsbG8tV29ybGQ", "\"swordfish\""];
+  for (const secret of secrets) assert.ok(!reasonOf(`password: ${secret}`).includes(secret), secret);
+  for (const text of ["api_key=abc123", "password=swordfish", `token ghp_${"a1".repeat(12)}`, "Authorization: Bearer abcdef", `see ${a}/x.css`]) assert.match(reasonOf(text), /\[REDACTED\]|<PROJECT_ROOT>/, text);
+  const label = "label Password: above the field";
+  const rule = propose(a, pillRule(say(a, { reason: label, about: "field" }).id, { quote: label, because: label })).added[0];
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: label, at });
+  assert.ok(!userFiles(user).join("").includes("[REDACTED]"));
+});
+
+test("writers with different TEMP folders share one lock", async (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  const rule = pillsProject(a);
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const roots = Array.from({ length: 16 }, (_, n) => make(`p${n}`));
+  const codes = await Promise.all(roots.map((root, n) => {
+    const temp = make(`temp${n}`);
+    return new Promise((resolve) => spawn(process.execPath, [cli, "taste", "verdict", "--project-root", root, "--root", root, "--verdict", "reject", "--about", `button ${n}`, "--reason", PILLS, "--command", "review", "--surface", "web", "--rule", rule.id, "--outcome", "broken"], { stdio: "ignore", env: { ...process.env, TEMP: temp, TMP: temp, TMPDIR: temp } }).on("close", resolve));
+  }));
+  assert.deepEqual(codes, roots.map(() => 0));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(user, "verdicts.json"), "utf8")).verdicts.filter((item) => item.outcome === "broken").length, 16);
+});
