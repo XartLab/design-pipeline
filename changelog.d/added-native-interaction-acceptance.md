@@ -1,1 +1,0 @@
-- Discover local Vitest and Vite+ acceptance tools and bind reviewed exact cases to fresh machine-readable passes and observed scalar events with `capture-interaction --native discover|auto`, without a per-feature test adapter. Observed scoped witnesses leave compound feature leaves partial by default; full coverage requires explicit reviewed extent.

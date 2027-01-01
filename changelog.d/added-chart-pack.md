@@ -1,1 +1,0 @@
-- 新增图表包 `skill/tools/chart-pack/`：一份 JSON 生成一张能拖、能点、能用键盘操作的图，数字跟着图变。共 19 种图、6 种样式（剪纸、纸张、报告、期刊、夜间、海报），附可挑选的总览页、不用 node 的单文件模板（`docs/chart-pack/chart.html`，Gemini 实验台可用）、页面检查声明，以及给没装本技能的项目用的拷贝包；用法见 `skill/references/chart-pack.md`（#584）。

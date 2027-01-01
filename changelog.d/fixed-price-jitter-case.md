@@ -1,1 +1,0 @@
-- The `price-jitter` repair case accepts a fix scoped to the changing prices: its first column now holds stock names, so fixed stock codes no longer count as numbers that jitter.
