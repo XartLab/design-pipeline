@@ -133,6 +133,11 @@ prior user rejections in `rules`; apply each gate finding's `fix` and rerun its 
 showing a draft. A returned `blocked` action (exit 2) names what is missing in `blocker` and
 `instruction`; ask the user for it and never work around it.
 
+- **Owner taste:** follow the `taste` that `next` returns. When the owner corrects how something looks,
+  moves or reads, in any command, record it in the same turn with `designer-pipeline taste verdict`, in
+  their words, adding `--stated` when they said it as a rule, so the next piece and the next project avoid
+  the same mistake ([taste-rules.md](references/taste-rules.md)).
+
 For a new complete deliverable, choose its kind and tier from the request; let the user override.
 Omitted, the tier is `quick` (a film with a bound Stage 0 plan is `standard`); raise it with
 `next --tier standard|full` when the work needs more.
