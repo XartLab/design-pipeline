@@ -247,10 +247,14 @@ function initState(root, options = {}) {
 }
 
 // One line per action: the question (after any first step), the blocker, or the instruction and its command.
+// Where the work stands, in one line. The fields beside it hold the rest: repeating them here sent every
+// instruction to the agent twice.
+const LINE = 140;
 function actionLine(action) {
-  if (action.type === "ask") return `${action.first ? `${action.first} ` : ""}${action.question}`;
   if (action.type === "blocked") return `blocked (${action.blocker.kind}): ${action.blocker.reason} Needs: ${action.blocker.needs}`;
-  return action.instruction && action.command ? `${action.instruction} Command: ${action.command}` : action.instruction || action.command;
+  const text = action.type === "ask" ? action.question : action.instruction || action.command;
+  const sentence = String(text).split(/(?<=[.?!:])\s|(?<=[。？！：])/)[0];
+  return sentence.length > LINE ? `${sentence.slice(0, LINE - 1).trimEnd()}…` : sentence;
 }
 
 // What an owner ask is about, so a deferral wakes when it changes: the files the ask shows, the built
@@ -378,6 +382,7 @@ function nextAction(root, { deferral = true } = {}) {
       action.ruleCandidates = offered;
       action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Before or with this review, ask the owner once whether to keep, for the rest of the project, any of the ruleCandidates given about more than one thing or phrased as a principle; add --promote "<from>" to their review record for each one they keep, and nothing for the rest.`;
     }
+    if (action.directions && action.type === "ask" && !state.director) Object.assign(action, forecastNote(state, root));
     // The owner judges better knowing where the agent itself is unsure (AI Fluency: discernment).
     if (stage.id === "review" && action.type === "ask") {
       const report = state.selfReport;
@@ -686,9 +691,10 @@ function decide(root, options = {}) {
   // A card puts each intent line on its own line; a one-paragraph playback records no creative intent.
   const card = String(state.decisions.intake?.answer ?? "").split(/\r?\n/).filter(line => line.trim()).length >= 3;
   if (state.deliverable === "web" && stage === "intake" && options.verdict === "accept" && role.by === "owner" && state.delegation?.["creative-intent"] && card) roles.recordCreativeIntent(state, state.decisions.intake.answer);
+  const forecast = stage === "concept" ? takeForecast(state, root) : null;
   writeState(root, state);
   if (afterSave) afterSave();
-  const tasteVerdicts = role.by === "owner" ? recordTaste(root, state, stage, options, taste, scope) : null;
+  const tasteVerdicts = role.by === "owner" ? recordTaste(root, state, stage, options, taste, scope, forecast) : null;
   const next = nextAction(root);
   // Reaching done renders the diligence statement from the state just written.
   if (next.type === "done") {
@@ -722,22 +728,24 @@ function comparison(root, state, choice) {
 
 // The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
 // never blocks a decision; the result says what failed.
-function recordTaste(root, state, stage, options, statements, scope) {
+function recordTaste(root, state, stage, options, statements, scope, forecast) {
   const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
   const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage, ...String(options.tags || "").split(",")], source: "decide" };
   const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
   const items = [];
-  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? noneTaken(root, state) : {}) });
+  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? { ...noneTaken(root, state), ...answered(forecast, []) } : {}) });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
   // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
   // director's pick is the strongest kind.
   if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
-    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice) });
+    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice), ...answered(forecast, String(state.decisions.concept || choice).split(",")) });
   }
   if (!items.length) return null;
   try {
-    return { recorded: items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }).verdict.id) };
+    const results = items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }));
+    const graded = results.find((result) => result.verdict.forecast);
+    return { recorded: results.map((result) => result.verdict.id), ...(graded ? { forecast: forecastAnswer(graded) } : {}) };
   } catch (error) {
     return { error: error.message };
   }
@@ -1226,6 +1234,54 @@ function recordSelfReport(root, given) {
   writeState(root, state);
 }
 
+// The agent's guess at which direction the owner takes, locked before they answer. Whether it learns the
+// owner's taste is then counted on choices it had not seen, not claimed (OpenSpec change pick-forecast).
+const shownDigest = (shown) => sha256(canonicalJson(shown.versions));
+
+function recordForecast(root, given) {
+  const state = readState(root);
+  const action = state ? nextAction(root, { deferral: false }) : null;
+  if (!action?.directions || action.type !== "ask" || state.director) fail("workflow", "--forecast goes with the question which direction the owner takes, before they answer it. Fix: run next, and lock a forecast only when it asks for one", { code: "WORKFLOW_NOT_READY" });
+  const choice = String(given.choice ?? "").trim().toLowerCase();
+  const ids = action.directions.map((direction) => direction.id);
+  if (![...ids, "none"].includes(choice)) fail("workflow", `--forecast must be ${ids.join(", ")}, or none when you expect the owner to turn all of them down`);
+  const because = ownerReason(given.because, "say what about this owner and this occasion makes them take it", "--because");
+  state.forecast = { choice, because, at: new Date().toISOString(), shown: shownDigest(shownVersions(root, state)) };
+  writeState(root, state);
+}
+
+function forecastNote(state, root) {
+  const shown = shownVersions(root, state);
+  if (!shown) return {};
+  if (state.forecast?.shown === shownDigest(shown)) return { forecast: "Locked. Show the owner the versions without saying or hinting which one you expect; decide gives the answer." };
+  return { forecastMissing: `Before you show the owner anything, settle which version they will take and why, from what you know of them and what this is for, and lock it: \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --forecast <id, or none> --because "<why this owner takes it here>"\`. Keep it to yourself until they have answered: an owner who hears the guess first is no longer choosing alone.` };
+}
+
+// A forecast answers one question once; versions changed since make it a guess about something else.
+function takeForecast(state, root) {
+  const { forecast } = state;
+  delete state.forecast;
+  const shown = forecast ? shownVersions(root, state) : null;
+  if (!shown || forecast.shown !== shownDigest(shown)) return null;
+  const guess = shown.versions.find((version) => version.id === forecast.choice);
+  return { choice: forecast.choice, guess: guess ? guess.about : "none of them", because: forecast.because, of: shown.versions.length };
+}
+
+// A mix takes from several versions, so it neither confirms nor refutes one guess.
+function answered(forecast, taken) {
+  if (!forecast) return {};
+  const { choice, ...kept } = forecast;
+  return { forecast: { ...kept, ...(taken.length > 1 ? {} : { right: taken.length ? taken[0] === choice : choice === "none" }) } };
+}
+
+function forecastAnswer({ verdict, forecasts }) {
+  const { guess, because, right } = verdict.forecast;
+  return {
+    ...(right === undefined ? {} : { right }), guess, because, ownerSaid: verdict.reason, ...(forecasts ? { record: forecasts } : {}),
+    next: right ? "You named the version; compare your reason with theirs, since the right version for another reason is not understanding." : "Tell the owner in one line what you expected and why. Where your reason and theirs part is what the next rule, or an `unless`, should say.",
+  };
+}
+
 function raiseTier(root, tier, options = {}) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
@@ -1246,4 +1302,4 @@ function raiseTier(root, tier, options = {}) {
   return state;
 }
 
-module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordSelfReport, stateDesignSystem, withRoles };
+module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordForecast, recordSelfReport, stateDesignSystem, withRoles };

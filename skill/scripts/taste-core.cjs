@@ -45,9 +45,12 @@ const GUIDE = "designer-pipeline skill --reference taste-rules --section distill
 
 const userStore = () => ({ user: true, dir: process.env.DESIGN_PIPELINE_TASTE ? path.resolve(process.env.DESIGN_PIPELINE_TASTE) : path.join(os.homedir(), ".design-pipeline", "taste") });
 
+const FORECASTS_SCHEMA = "design-pipeline.taste-forecasts.v1";
+const LATEST = 10; // forecasts that show where things stand now
+
 const files = (target) => {
   const dir = target.user ? target.dir : path.join(target, DIR);
-  return { dir, verdicts: path.join(dir, "verdicts.json"), rules: path.join(dir, "rules.json"), markdown: path.join(dir, "TASTE.md") };
+  return { dir, verdicts: path.join(dir, "verdicts.json"), rules: path.join(dir, "rules.json"), markdown: path.join(dir, "TASTE.md"), forecasts: path.join(dir, "forecasts.json") };
 };
 
 const squash = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
@@ -190,6 +193,7 @@ function validateVerdict(verdict, label) {
   if (verdict.sample !== undefined && !/^samples\/[a-f0-9]{64}\.[a-z]+$/.test(verdict.sample)) problems.push(`${label} sample must be samples/<sha256>.<ext>`);
   if ((verdict.rule !== undefined || verdict.outcome !== undefined) && !(RULE_ID.test(verdict.rule || "") && OUTCOMES.includes(verdict.outcome))) problems.push(`${label} needs rule (tr-<12 hex>) and outcome (${OUTCOMES.join(" or ")}) together`);
   if (verdict.measured !== undefined && !isObject(verdict.measured)) problems.push(`${label} measured must be an object`);
+  if (verdict.forecast !== undefined && (!isObject(verdict.forecast) || !nonEmpty(verdict.forecast.guess) || !nonEmpty(verdict.forecast.because))) problems.push(`${label} forecast needs guess and because`);
   if (verdict.occasion !== undefined && !nonEmpty(verdict.occasion)) problems.push(`${label} occasion must say what the work was for`);
   if (verdict.over !== undefined && (verdict.verdict !== "accept" || !Array.isArray(verdict.over) || !verdict.over.length || !verdict.over.every((item) => isObject(item) && nonEmpty(item.about)))) problems.push(`${label} over must list what an accept was picked over, each with about`);
   return problems;
@@ -226,7 +230,7 @@ const redact = (text, project) => redactText(text, { root: project, feedbackRoot
 
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
 function withoutProject(verdict, project) {
-  const { artifact, sample, finding, ...rest } = verdict;
+  const { artifact, sample, finding, forecast, ...rest } = verdict;
   return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
 }
 
@@ -254,6 +258,27 @@ function outcomeStore(project, { rule, outcome }) {
   if (!own && !shared) fail("taste", `no rule ${rule} in this project or at the user level`, { code: "NOT_FOUND" });
   if (own && !shared && isCandidate(own, byId)) fail("taste", `${rule} is a candidate and has decided nothing yet; confirm it or delete it`);
   return { shared: shared ? user : null, userError };
+}
+
+// How often the owner took what the agent expected. One project has a handful of picks, so the count is
+// kept beside the user's rules for every project, and holds no words: when, how many versions, right or not.
+function forecastRecord() {
+  const { forecasts } = readStore(files(userStore()).forecasts, FORECASTS_SCHEMA, "forecasts");
+  const sum = (list) => ({ made: list.length, right: list.filter((item) => item.right).length, byChance: Math.round(list.reduce((total, item) => total + 1 / item.of, 0) * 10) / 10 });
+  return forecasts.length ? { ...sum(forecasts), ...(forecasts.length > LATEST ? { before: sum(forecasts.slice(0, -LATEST)), latest: sum(forecasts.slice(-LATEST)) } : {}) } : null;
+}
+
+// A mix answers neither way, so it is not counted. A store that cannot be written never costs the verdict.
+function keepForecast(verdict, project) {
+  if (typeof verdict.forecast?.right !== "boolean") return null;
+  try {
+    const store = readStore(files(userStore()).forecasts, FORECASTS_SCHEMA, "forecasts");
+    store.forecasts.push({ at: verdict.at, project: projectId(project), ...(verdict.context.surface ? { surface: verdict.context.surface } : {}), of: verdict.forecast.of, right: verdict.forecast.right });
+    atomicWrite(files(userStore()).forecasts, `${JSON.stringify(store, null, 2)}\n`);
+    return forecastRecord();
+  } catch (error) {
+    return { error: `this forecast was not counted: ${error.message}` };
+  }
 }
 
 function recordVerdict(project, options) {
@@ -299,6 +324,7 @@ function recordVerdict(project, options) {
   if (over.length && verdict !== "accept") fail("taste", "--over goes with --verdict accept: --about is the version the owner took, each --over one they passed over");
   if (over.length) record.over = over;
   if (options.mixed) record.mixed = true;
+  if (options.forecast) record.forecast = { ...options.forecast, guess: redact(options.forecast.guess, project), because: redact(options.forecast.because, project) };
   const store = loadVerdicts(project);
   const id = `tv-${verdictDigest(record)}`;
   const existing = store.verdicts.find((item) => item.id === id);
@@ -315,7 +341,8 @@ function recordVerdict(project, options) {
       writeVerdicts(judged.shared, shared);
     }
   }
-  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(judged?.userError ? { userError: judged.userError } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
+  const kept = keepForecast(saved, project);
+  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(kept ? { forecasts: kept } : {}), ...(judged?.userError ? { userError: judged.userError } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
 }
 
 // Every dimension the rule names must hold for the context; tags are all required.
@@ -873,7 +900,9 @@ function checkStore(project) {
     shared = loadVerdicts(userStore()).verdicts;
   } catch (error) { user = { error: error.message }; }
   const own = summary(project, shared);
-  return { status: "passed", ...own, sharing: sharing(project), user };
+  let forecasts;
+  try { forecasts = forecastRecord(); } catch (error) { forecasts = { error: error.message }; }
+  return { status: "passed", ...own, sharing: sharing(project), user, ...(forecasts ? { forecasts } : {}) };
 }
 
 module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict: locked(recordVerdict), ruleText, standing, userStore };

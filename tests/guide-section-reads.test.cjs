@@ -316,3 +316,16 @@ test("every command can be described, with lines taken from --help", () => {
     }
   }
 });
+
+test("help on a command is that command's entry; no name or an unknown one gives the whole list", () => {
+  const help = (...args) => cli([...args, "--json"]).json.help;
+  const whole = help("--help");
+  for (const args of [["next", "--help"], ["help", "next"]]) {
+    const one = help(...args);
+    assert.match(one, /^ *next \[--project-root/);
+    assert.ok(one.length < whole.length / 5, `${args.join(" ")}: ${one.length} of ${whole.length}`);
+  }
+  assert.match(help("taste", "verdict", "--help"), /--over/);
+  assert.doesNotMatch(help("taste", "verdict", "--help"), /taste distill --project-root/);
+  assert.equal(help("no-such-command", "--help"), whole);
+});

@@ -185,7 +185,7 @@ const KNOWN_OPTIONS = new Set([
   "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
   "--occasion", "--outcome", "--path", "--plan", "--probe", "--provider", "--provider-cli-path", "--query", "--receipt", "--registry", "--repository", "--request", "--review", "--root", "--route", "--severity", "--sidecar", "--skill",
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
-  "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--weakest", "--gave-up", "--unsure", "--tradeoff", "--revision", "--affects",
+  "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--forecast", "--because", "--weakest", "--gave-up", "--unsure", "--tradeoff", "--revision", "--affects",
   "--spec", "--stills", "--ffmpeg", "--ffprobe", "--medium", "--second", "--pool", "--east-pool",
   "--family", "--selector", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
@@ -516,7 +516,7 @@ function publicHelp() {
     "  film methods --project-root <dir> --input <plan.json> [--write] [--replace]",
     "  film templates [--query <terms> | --template <id>] [--all]",
     "  film capture-timeline --composition <index.html> | --url <preview url> [--composition-id main] [--output timeline.json] [--chrome <exe>] [--puppeteer-module <path>]",
-    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--tier standard|full (raise an existing project)] [--weakest <text> --gave-up <text> --unsure <text> (your own account of the work, before the final review)] [--job-plan <job-plan.json>] [--design-system-decision <design-system-decision.json>]   (one next step; --tier defaults to quick; film binds the Stage 0 plan, ui and web bind their design-system decision, product-launch-video films need an admitted product source; exit 2 when blocked)",
+    "  next [--project-root .] [--deliverable film|edit|web|ui --tier quick|standard|full --mode brief|replicate --director <model> --assisted-by <tool-and-model>] [--tier standard|full (raise an existing project)] [--weakest <text> --gave-up <text> --unsure <text> (your own account of the work, before the final review)] [--forecast <id|none> --because <text> (the direction you expect the owner to take, locked before they see the question)] [--job-plan <job-plan.json>] [--design-system-decision <design-system-decision.json>]   (one next step; --tier defaults to quick; film binds the Stage 0 plan, ui and web bind their design-system decision, product-launch-video films need an admitted product source; exit 2 when blocked)",
     "  decide --root <absolute-project-root> --project-root <absolute-project-root> --stage intake|reference|extract|concept|components|description|section|sample|review|deliver --by owner|agent [--delegate <checkpoint> ...] [--keep <checkpoint> ...] [--choice n|A|B|C|mad|pv|skip|<ids>] [--verdict accept|reject] [--answer <text>] [--evidence <file>] [--anti-goal <text>] [--tradeoff <text>] [--scope object|project] [--promote <from> ...] [--revision bytes|commitment] [--affects <ids>|all|none] [--ref <reference> ...] [--mix <part>=<id> ...] [--taste <the owner's taste statement> ...] [--tag <the kind of work, such as trading,chart>]",
     "    components requires --choice <project|github|index|discover|scratch, comma-separated> and --answer <text>; scratch cannot be combined; github requires a https://github.com/<owner>/<repo> URL in --answer; discover lets the agent find open-source GitHub repositories and record each with a pinned revision and license evidence; on web, --verdict reject --answer records a decision-round correction as a rule bound to the result under review",
     "    --later [--until <ISO time with offset, e.g. 2026-10-16T09:00:00+08:00>] records that the owner will answer the current owner ask later (no other decide flag beside it): until then next returns blocked (kind owner, exit 2) with the deferred ask; it asks again after the time, when what is asked or the page it is about changes, when another ask is current, or once the owner's answer is recorded",
@@ -3667,6 +3667,8 @@ const COMMANDS = {
       if (!option(parsed, "--deliverable") && option(parsed, "--design-system-decision")) workflow.bindStateDesignSystem(project, option(parsed, "--design-system-decision"));
       const report = { weakest: option(parsed, "--weakest"), gaveUp: option(parsed, "--gave-up"), unsure: option(parsed, "--unsure") };
       if (Object.values(report).some((value) => value !== undefined && value !== null)) workflow.recordSelfReport(project, report);
+      const [forecast, because] = [option(parsed, "--forecast"), option(parsed, "--because")];
+      if ([forecast, because].some((value) => value !== undefined && value !== null)) workflow.recordForecast(project, { choice: forecast, because });
       const result = workflow.nextAction(project);
       return { result, exitCode: result.type === "blocked" ? 2 : 0 };
     },
@@ -3795,12 +3797,21 @@ function fileResolver(parsed, root, entry) {
   };
 }
 
+// Help on one command is that command's entry, not every command's; an unknown name gets the whole list.
+function helpFor([command, action]) {
+  if (!command) return publicHelp();
+  for (const name of action ? [action, null] : [null]) {
+    try { return renderDescribe(describeCommand(publicHelp(), command, name)); } catch { /* not listed under that name */ }
+  }
+  return publicHelp();
+}
+
 function dispatch(argv) {
   const parsed = parseArgs(argv);
   if (parsed.positionals[0] === "runtime-review") validateRuntimeReviewOptions(parsed);
   const json = option(parsed, "--json") === true;
   if (option(parsed, "--help") === true || option(parsed, "-h") === true || !parsed.positionals.length || parsed.positionals[0] === "help") {
-    return { result: { status: "help", help: publicHelp() }, exitCode: 0, json };
+    return { result: { status: "help", help: helpFor(parsed.positionals[0] === "help" ? parsed.positionals.slice(1) : parsed.positionals) }, exitCode: 0, json };
   }
   const operandEntry = parsed.positionals.length === 3 ? resolveCommand(parsed.positionals[0], parsed.positionals[1]) : null;
   if (parsed.positionals.length > 2 && !operandEntry?.operand) {
