@@ -1,1 +1,0 @@
-- `route --commands` no longer dead-ends on a plainly worded complaint: with no keyword match, or only one topic word, it returns a `menu` of every built command with an example ask, and the agent chooses by symptom. The skill description now says when to use it, including small interface fixes and vague complaints.
