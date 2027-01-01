@@ -285,7 +285,8 @@ function keepForecast(verdict, project) {
   if (typeof verdict.forecast?.right !== "boolean") return null;
   try {
     const store = countStore();
-    store.forecasts.push({ at: verdict.at, project: projectId(project), ...(verdict.context.surface ? { surface: verdict.context.surface } : {}), of: verdict.forecast.of, right: verdict.forecast.right });
+    // --surface is free text and may name the project's work, so only a known one is kept.
+    store.forecasts.push({ at: verdict.at, project: projectId(project), ...(DELIVERABLES.includes(verdict.context.surface) ? { surface: verdict.context.surface } : {}), of: verdict.forecast.of, right: verdict.forecast.right });
     atomicWrite(files(userStore()).forecasts, `${JSON.stringify(store, null, 2)}\n`);
     return forecastRecord();
   } catch (error) {
@@ -340,13 +341,17 @@ function lockForecast(project, options) {
   return { status: "locked", id, next: `Show the owner the versions without saying or hinting which one you expect. When they have answered: designer-pipeline taste verdict --project-root <project> --forecast ${id} --took <number, or none; 1,3 for a mix> --reason "<their words>"` };
 }
 
+// The pick names the lock it answers, so a question stays closed even when its lock could not be rewritten.
+const pickFor = (project, id) => loadVerdicts(project).verdicts.find((verdict) => verdict.forecast?.id === id)?.id;
+
 // The owner's answer to a locked question: the verdict is built from what was shown, then the guess is graded.
 function answerForecast(project, options) {
   const store = openStore(project);
   const id = squash(options.forecast);
   const open = store.forecasts.find((item) => item.id === id);
   if (!open || open.dropped) fail("taste", `no open forecast ${id || "given"}. Fix: give --forecast the id that taste forecast returned; taste check lists the open ones`, { code: "NOT_FOUND" });
-  if (open.answered) fail("taste", `${id} was answered already (${open.answered}). If the owner changed their mind, record it with taste verdict and --over`, { code: "TASTE_ANSWERED" });
+  const answeredBy = open.answered || pickFor(project, id);
+  if (answeredBy) fail("taste", `${id} was answered already (${answeredBy}). If the owner changed their mind, record it with taste verdict and --over`, { code: "TASTE_ANSWERED" });
   const { versions, occasion, context, choice, because } = open;
   const took = [...new Set(squash(options.took).toLowerCase().split(",").map(squash))];
   const none = took[0] === "none" && took.length === 1;
@@ -356,12 +361,13 @@ function answerForecast(project, options) {
   const result = recordVerdict(project, {
     ...options, ...context, occasion,
     ...(none ? { verdict: "reject", about: `none taken: ${versions.join(" | ")}`, over: [] } : { verdict: "accept", about: taken.map((item) => versions[item - 1]).join(" + "), over, mixed: taken.length > 1 }),
-    ...gradeForecast({ choice, guess: choice === "none" ? "none of them" : versions[choice - 1], because, of: versions.length }, taken),
+    ...gradeForecast({ id, choice, guess: choice === "none" ? "none of them" : versions[choice - 1], because, of: versions.length }, taken),
   });
   store.forecasts = store.forecasts.map((item) => (item.id === id ? { id, at: result.verdict.at, answered: result.verdict.id } : item));
-  saveOpen(project, store);
+  let lockError;
+  try { saveOpen(project, store); } catch (error) { lockError = `the pick is recorded and the question is closed, but ${files(project).open} could not be rewritten: ${error.message}`; }
   const { forecasts, ...rest } = result;
-  return { ...rest, ...(result.verdict.forecast ? { forecast: forecastAnswer(result) } : {}) };
+  return { ...rest, ...(lockError ? { lockError } : {}), ...(result.verdict.forecast ? { forecast: forecastAnswer(result) } : {}) };
 }
 
 function recordVerdict(project, options) {
@@ -995,7 +1001,7 @@ function checkStore(project) {
   let forecasts;
   try { forecasts = forecastRecord(); } catch (error) { forecasts = { error: error.message }; }
   // What is still to be answered, without the guess: this is often read beside the owner.
-  const openForecasts = openStore(project).forecasts.filter((item) => item.versions).map(({ id, at, versions, occasion }) => ({ id, at, versions, ...(occasion ? { occasion } : {}) }));
+  const openForecasts = openStore(project).forecasts.filter((item) => item.versions && !pickFor(project, item.id)).map(({ id, at, versions, occasion }) => ({ id, at, versions, ...(occasion ? { occasion } : {}) }));
   return { status: "passed", ...own, sharing: sharing(project), user, ...(forecasts ? { forecasts } : {}), ...(openForecasts.length ? { openForecasts } : {}) };
 }
 

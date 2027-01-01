@@ -720,6 +720,23 @@ test("a broken count is reported before anything is added to it, and never costs
   assert.equal(taste.loadVerdicts(root).verdicts[0].id, done.verdict.id);
 });
 
+test("a lock that cannot be rewritten costs neither the pick nor a second count", (t) => {
+  const { make, user } = fresh(t);
+  const root = make("a");
+  const { id } = taste.lockForecast(root, { shown: ["a", "b"], expect: "1", because: "they read numbers", command: "review", surface: "Merger desk" });
+  const open = path.join(root, ".design-pipeline", "open-forecasts.json");
+  const rename = fs.renameSync;
+  fs.renameSync = (from, to) => { if (path.resolve(to) === path.resolve(open)) throw Object.assign(new Error("disk full"), { code: "ENOSPC" }); return rename(from, to); };
+  let done;
+  try { done = taste.answerForecast(root, { forecast: id, took: "1", reason: "quick to read" }); } finally { fs.renameSync = rename; }
+  assert.match(done.lockError, /pick is recorded .* disk full/);
+  assert.equal(done.forecast.right, true);
+  assert.throws(() => taste.answerForecast(root, { forecast: id, took: "1", reason: "quick to read" }), /answered already/);
+  const check = taste.checkStore(root);
+  assert.deepEqual([check.forecasts.made, "openForecasts" in check], [1, false]);
+  assert.ok(!/merger/i.test(fs.readFileSync(path.join(user, "forecasts.json"), "utf8")), "a free-text surface may name the project's work");
+});
+
 test("the command locks a guess and records the answer from its id alone", (t) => {
   const root = fresh(t).make("a");
   const run = (...args) => {
