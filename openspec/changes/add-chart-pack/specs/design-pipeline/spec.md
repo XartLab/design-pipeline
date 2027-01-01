@@ -40,7 +40,8 @@ NOT be printed on the page. Passing the audit SHALL NOT be reported as Visual Ac
 
 ### Requirement: Contrast on embedded pictures and beside shapes
 
-The interaction audit SHALL measure text on one embedded `data:` picture over an opaque colour against
+The interaction audit SHALL measure text on one still, fixed-size embedded `data:` picture, painted at
+its own size over an opaque colour, against
 the darkest and the lightest point of the two together. It SHALL count an SVG shape as painting over or
 under text only where its fill or stroke reaches the text, and SHALL count the whole box when the shape
 cannot be placed exactly. Other pictures and gradients SHALL stay indeterminate.

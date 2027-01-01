@@ -10,7 +10,7 @@ const WORDS = {
     interval: (v) => `${v.count} 项里有 ${v.clear} 项的区间不含 ${v.line}：${v.above} 项更高，${v.below} 项更低`,
     spread: (v) => `${v.count} 条记录里有 ${v.over} 条达到 ${v.line}`,
     pairs: (v) => `${v.name}：${v.one} ${v.a}，${v.two} ${v.b}`,
-    evidence: (v) => `${v.low} 到 ${v.high}之间有 ${v.count} 条，共 ${v.all} 条`,
+    evidence: (v) => `${v.low} 到 ${v.high} 之间有 ${v.count} 条，共 ${v.all} 条`,
     picks: (v) => `${v.name}，在 ${v.count} 个里排第 ${v.rank}${v.note ? `。${v.note}` : ""}`,
     multiples: (v) => `${v.when}，${v.name}领先${v.gap === null ? "" : `，比第二名${v.second}多 ${v.gap}`}`,
     funnel: (v) => `从“${v.from}”到“${v.to}”少了 ${v.gone}${v.worst ? "，是掉得最多的一步" : ""}`,
@@ -63,14 +63,21 @@ const SMALL = 13; // px; the size of every label in the drawing
 const ROW = 34;
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const r1 = (n) => Math.round(n * 100) / 100;
-const pct = (share) => `${(share * 100).toFixed(share > 0 && share < 0.1 ? 1 : 0)}%`;
+// Nearly all is not all: 299 of 300 reads 99.6%, not 100%.
+const pct = (share) => `${share >= 0.995 && share < 1 ? (Math.floor(share * 1000) / 10).toFixed(1) : (share * 100).toFixed(share > 0 && share < 0.1 ? 1 : 0)}%`;
 const sum = (items) => items.reduce((total, item) => total + item, 0);
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const shown = (n, least, most) => n.toLocaleString("en-US", { minimumFractionDigits: least, maximumFractionDigits: most }).replace("-", "−");
-// A number the chart works out (a tick, a mean, a threshold): as short as it can be.
+// A number the chart works out (a mean, a share): as short as it can be.
 const number = (n) => shown(n, 0, Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 1 ? 1 : 3);
+// A number that decides what is counted (a threshold, an edge, a tick): never rounded to another one.
+const plain = (n) => shown(Number(n.toPrecision(10)), 0, 20);
 // A number from the data: every one with the decimals of the most precise, so a column lines up.
-const placesOf = (values) => Math.min(4, Math.max(...values.map((n) => (String(n).split(".")[1] || "").length)));
+const placesOf = (values) => {
+  const largest = Math.max(...values.map(Math.abs));
+  const most = largest > 0 && largest < 0.01 ? Math.min(20, 3 - Math.floor(Math.log10(largest))) : 4;
+  return Math.min(most, Math.max(...values.map((n) => (plain(n).split(".")[1] || "").length)));
+};
 const exactly = (values) => { const places = placesOf(values); return (n) => shown(n, places, places); };
 // The width a label needs at SMALL px: a CJK character is one em, a Latin one about 0.58 em.
 const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f ? 1 : 0.6) * size, 0);
@@ -109,7 +116,8 @@ function ticksOf(low, high, most) {
 function rangeOf(values, most = 4) {
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const by = step(high - low || Math.abs(high) || 1, most);
-  return [Math.floor(low / by) * by, Math.ceil(high / by) * by];
+  const ends = [Math.floor(low / by) * by, Math.ceil(high / by) * by];
+  return ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]; // one value still needs a scale
 }
 const isWeekend = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && [0, 6].includes(new Date(`${x}T00:00:00Z`).getUTCDay());
 // Labels for a time axis: always the first and the last, and between them as many as keep clear of each
@@ -128,4 +136,4 @@ const cut = (value, width) => { if (textWidth(value) <= width) return value; let
 const signed = (n, exact) => `${n > 0 ? "+" : ""}${exact(n)}`;
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2; };
 
-module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
+module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };

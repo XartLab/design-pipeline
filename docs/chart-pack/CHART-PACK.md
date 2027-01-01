@@ -42,12 +42,12 @@ const remove = mount(element, spec); // throws with every problem in the spec; c
 | Which days of a year were active | `calendar` | `x` (ISO date), `y` |
 | When in the day or week does it happen | `clock` | `name`, `value`; 3 to 60 slots in order |
 | When do we reach the goal | `forecast` | `x` (`2026-04`, no gaps), `y`; plus `goal` |
-| Which few carry the total | `rungs` | `name`, `value` |
+| Which few carry the total | `rungs` | `name`, `value`; none negative, use `bridge` for losses |
 | What is the whole made of | `hundred` (a strip), `dial` (a ring) | `name`, `value`; 2 to 6 parts |
 | Which one first, and how has it moved | `picks` | `name`, `value`, `values`, optional `note`; plus `times` |
 | Where do two groups differ | `pairs` | `name`, `a`, `b`; plus `series: ["after", "before"]` |
 | At which step do we lose people | `funnel` | `name`, `value`; never rising |
-| How did this number become that one | `bridge` | `name`, `value`; the first is the start, the rest are changes |
+| How did this number become that one | `bridge` | `name`, `value`; the first is the start, the rest are changes. The end is added for you: leave it out |
 | Who works with whom | `links` | `from`, `to`, `value`; up to 18 members |
 | How does each group hold up over time | `matrix` | `name`, `values` (`null` for not yet); plus `times` |
 | Which effects are real | `interval` | `name`, `value`, `low`, `high`; optional `reference` |
@@ -92,7 +92,8 @@ light and a dark one, and give the page one lead chart.
 - `title` is the question. The large figure under it is the answer, worked out from the data.
 - `source` says where the numbers come from. Invented numbers need `"sample": true`, which the page shows.
 - `at` sets where the control starts; without it the chart starts on the answer (the largest loss, the
-  busiest day, the widest gap).
+  busiest day, the widest gap; the average for `rungs`).
+- `unit` is put right behind the number, so write the space yourself: `" 人"`, `"%"`.
 - Leave a missing record out. Never write 0 for it.
 
 ## Before handing it over
@@ -107,6 +108,10 @@ are not printed on it.
 
 “Nothing” is not an answer; look again. Then run the audit `render` names, open the page at both
 widths and move it with the pointer and the arrow keys.
+
+Without Node there is no audit and nothing prints `handoff`: write the three lines in your answer, and
+say that the page was not opened if you could not open it. References to other files of this skill can
+be skipped there.
 
 ## Where it comes from
 

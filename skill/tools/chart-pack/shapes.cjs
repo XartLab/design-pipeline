@@ -3,12 +3,14 @@
 // Charts whose shape is not a row of bars: funnel, bridge, calendar, forecast, paths, tokens, dial,
 // links, matrix and clock. The same contract as draw.cjs.
 
-const { esc, r1, pct, sum, clamp, number, exactly, textWidth, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { esc, r1, pct, sum, clamp, number, exactly, textWidth, plain, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
 
 // Members that differ in kind get a colour each where the look has one for them (hues), else one tone.
 const member = (tone, index) => `class="bar ${tone} c${index % 6}"`;
 const fill = (tone) => `class="bar ${tone}"`;
 const polar = (cx, cy, radius, turn) => [cx + radius * Math.sin(turn * 2 * Math.PI), cy - radius * Math.cos(turn * 2 * Math.PI)];
+// Words on a solid box of their own, so their contrast can be read off.
+const tag = (x, y, width, height, words, look) => `<foreignObject x="${r1(x)}" y="${r1(y)}" width="${r1(width)}" height="${r1(height)}"><div class="tag ${look}"><span>${words}</span></div></foreignObject>`;
 const turnOf = (cx, cy, px, py) => (Math.atan2(px - cx, cy - py) / (2 * Math.PI) + 1) % 1;
 const sideOf = (turn) => { const x = Math.sin(turn * 2 * Math.PI); return x > 0.2 ? "start" : x < -0.2 ? "end" : "middle"; };
 const indexOfMost = (values) => values.reduce((best, value, index) => (value > values[best] ? index : best), 0);
@@ -152,7 +154,7 @@ function forecast(spec, width, at) {
   const [hit, soon, late] = [reach(rate), reach(rate + spread), reach(rate - spread)];
   const high = Math.max(goal * 1.5, ...data.map((item) => item.y));
   const ticks = ticksOf(0, high, 4);
-  const left = Math.max(...ticks.map((n) => textWidth(number(n)))) + 14;
+  const left = Math.max(...ticks.map((n) => textWidth(plain(n)))) + 14;
   const back = data.length - 1;
   const x = scaleOf(-back, AHEAD, left, width - 6);
   const [top, bottom] = [20, 290];
@@ -177,10 +179,10 @@ function forecast(spec, width, at) {
   const names = [...data.map((item) => item.x), ...ahead.slice(1).map(month)];
   const label = hit ? month(hit) : "";
   const parts = [
-    ...ticks.map((n) => `${line(left, y(n), width - 6, y(n), "hair")}${text(left - 10, y(n) + 4, number(n), { at: "end" })}`),
+    ...ticks.map((n) => `${line(left, y(n), width - 6, y(n), "hair")}${text(left - 10, y(n) + 4, plain(n), { at: "end" })}`),
     `<path d="${past}L${r1(x(0))} ${bottom}L${r1(x(-back))} ${bottom}Z" ${fill("ink")}/><path d="${past}" class="thread lead"/>`,
     `<path d="${trail([...fast, ...corner, ...slow.toReversed()])}Z" ${fill("pale")} fill-opacity="0.75"/><path d="${trail(curve(rate))}" class="thread guess"/>`,
-    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${number(goal)}${spec.unit}`, { tone: "strong", bold: true }),
+    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${plain(goal)}${spec.unit}`, { tone: "strong", bold: true }),
     hit ? line(x(hit), y(near), x(hit), bottom, "cursor") : "",
     `<circle cx="${r1(x(0))}" cy="${r1(y(last))}" r="4.5" class="ink"/>${near <= high ? `<circle cx="${r1(x(mark))}" cy="${r1(y(near))}" r="6" class="accent"/>` : ""}`,
     hit ? text(clamp(x(hit), left + 30, width - 34), bottom + 24, label, { at: "middle", tone: "accent-text", bold: true }) : "",
@@ -189,7 +191,7 @@ function forecast(spec, width, at) {
   const by = `${signed(at, (n) => number(n))}%`;
   return {
     height: bottom + 34, body: parts.join(""),
-    answer: { value: hit ? label : words.never, text: hit ? words.forecast({ by, months: hit, goal: number(goal) + spec.unit, soon: soon && month(soon), late: late && month(late) }) : words.forecastNever({ by, months: AHEAD, value: number(near) + spec.unit }) },
+    answer: { value: hit ? label : words.never, text: hit ? words.forecast({ by, months: hit, goal: plain(goal) + spec.unit, soon: soon && month(soon), late: late && month(late) }) : words.forecastNever({ by, months: AHEAD, value: number(near) + spec.unit }) },
     facts: [[words.now, exact(last) + spec.unit], [words.usual, `${signed(median(rates) * 100, (n) => number(n))}%`], [words.pace, by]],
     control: { min: Math.floor(Math.min(-2, quartile(rates, 0.25) * 100)), max: Math.ceil(Math.max(10, quartile(rates, 0.75) * 250)), step: 0.1, value: at, text: `${by}: ${hit ? label : words.never}`, left: left + 6, right: width - 6, from: (px, py) => { const k = Math.max(1, x.back(px)); return ((Math.max(last * 0.05, y.back(py)) / last) ** (1 / k) - 1) * 100; } },
     key: [words.key.forecast(number(spread * 100))],
@@ -269,7 +271,7 @@ function paths(spec, width, at) {
         const [x, y] = place(step, n);
         const on = node.routes.includes(at);
         const lines = wrap(node.name, box[0] - 16, 2);
-        return `<g${on ? "" : ' class="dim"'}><rect x="${r1(x - box[0] / 2)}" y="${r1(y - box[1] / 2)}" width="${r1(box[0])}" height="${box[1]}" rx="6" class="node ${node.routes.length > 1 ? "shared" : `h${node.routes[0]} t${node.routes[0]}`}"/>${lines.map((value, index) => text(x, y + 5 + (index - (lines.length - 1) / 2) * 17, value, { at: "middle", tone: "strong", bold: step === count - 1 })).join("")}</g>`;
+        return tag(x - box[0] / 2, y - box[1] / 2, box[0], box[1], lines.map(esc).join("<br>"), `${node.routes.length > 1 ? "shared" : `h${node.routes[0]}`}${on ? "" : " dim"}${step === count - 1 ? " bold" : ""}`);
       })),
     ].join(""),
     answer: { value: `${shared} / ${count}`, text: words.paths({ name: data[at].name, shared, met }) },
@@ -296,16 +298,17 @@ function tokens(spec, width, at) {
     x += wide + 2;
     return spot;
   });
-  // The line moves in round steps; half a step of slack keeps a clicked word on its own side of it.
+  // The line moves in round steps; a clicked word sets it to the step at or below its own weight.
   const step = 10 ** Math.floor(Math.log10(most / 40));
-  const reached = (item) => item.value >= at - step / 2;
+  const under = (value) => Number((Math.floor(value / step + 1e-9) * step).toPrecision(12));
+  const reached = (item) => item.value >= at;
   const over = data.filter(reached);
   const best = data.reduce((a, b) => (b.value > a.value ? b : a));
   return {
     height: y + row,
-    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return `<rect x="${r1(left)}" y="${head}" width="${r1(wide)}" height="28" rx="3" class="${on ? "accent" : "track"}" fill-opacity="${r1(on ? 0.18 + 0.6 * (item.value / most) : 0.7)}"/><text x="${r1(left + wide / 2)}" y="${head + 20}" text-anchor="middle" class="read ${on ? "strong" : "soft"}">${esc(item.text)}</text>`; }).join(""),
-    answer: { value: `${over.length} / ${data.length}`, text: words.tokens({ over: over.length, line: number(at), best: best.text, value: exact(best.value) }) },
-    control: { min: 0, max: Math.round(most / step) * step, step, value: at, text: number(at), left: 0, right: width, from: (px, py) => spots.reduce((a, b) => { const far = (s) => Math.hypot(Math.max(s.x - px, 0, px - s.x - s.wide), Math.max(s.y - py, 0, py - s.y - 28)); return far(b) < far(a) ? b : a; }).item.value },
+    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return tag(left, head, wide, 28, esc(item.text), on ? `word on" style="--share: ${Math.round(12 + 36 * (item.value / most))}%` : "word"); }).join(""),
+    answer: { value: `${over.length} / ${data.length}`, text: words.tokens({ over: over.length, line: plain(at), best: best.text, value: exact(best.value) }) },
+    control: { min: 0, max: under(most), step, value: at, text: plain(at), left: 0, right: width, from: (px, py) => under(spots.reduce((a, b) => { const far = (s) => Math.hypot(Math.max(s.x - px, 0, px - s.x - s.wide), Math.max(s.y - py, 0, py - s.y - 28)); return far(b) < far(a) ? b : a; }).item.value) },
     key: [words.key.tokens],
   };
 }
@@ -401,7 +404,7 @@ function matrix(spec, width, at) {
     ].join(""),
     answer: { value: column.length ? number(mean) : "—", unit: spec.unit, text: words.matrix({ when: times[at], count: column.length, best: best[0], worst: best.at(-1), show: (value) => exact(value) + spec.unit }) },
     facts: [[words.highest, exact(high) + spec.unit], [words.lowest, exact(low) + spec.unit], [words.cells, String(known.length)]],
-    control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${number(mean)}`, rows: true, from: (px) => Math.floor(x.back(px)) },
+    control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${column.length ? number(mean) : "—"}`, rows: true, from: (px) => Math.floor(x.back(px)) },
     key: [words.key.matrix],
   };
 }

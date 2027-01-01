@@ -60,6 +60,31 @@ test("the answer is worked out from the data", () => {
   for (const parts of [[1, 1, 1], [997, 2, 1], [33.3, 33.3, 33.4]]) assert.equal(hundredths(parts.map((value) => ({ value }))).ticks.reduce((a, b) => a + b), 100);
 });
 
+test("what is counted is what the answer says", () => {
+  const ask = (type, spec, at) => draw(prepare({ type, title: "t", sample: true, lang: "en", ...spec }), { width: 900, at });
+  const list = (...values) => values.map((value, n) => ({ name: `n${n}`, value }));
+  const some = (value, ...rest) => JSON.stringify(value).match(/"text":"([^"]*)"/)[1] && rest.every((word) => JSON.stringify(value).includes(word));
+  const rungs = ask("rungs", { at: 2.45, data: list(9, 2.47, 1) }).answer;
+  assert.deepEqual([rungs.value, some(rungs, "2.45")], ["2 / 3", true]);
+  const spread = ask("spread", { data: [{ name: "a", values: [1, 4.2, 4.24, 4.3, 5] }, { name: "b", values: [1, 4.24, 5] }] });
+  const line = Number(spread.answer.text.match(/\d+\.\d+/)[0]);
+  assert.ok(spread.answer.text.includes(String([1, 4.2, 4.24, 4.3, 5, 1, 4.24, 5].filter((value) => value >= line).length)), spread.answer.text);
+  assert.equal(ask("spread", { at: 1, data: [{ name: "a", values: [0, ...Array(299).fill(1)] }] }).answer.value, "99.6%");
+  const interval = ask("interval", { reference: 2.5, data: [{ name: "a", value: 5, low: 2.55, high: 12 }, { name: "b", value: 15, low: 10, high: 29 }] }).answer;
+  assert.deepEqual([interval.value, some(interval, "2.5")], ["2 / 2", true]);
+  const records = Array.from({ length: 21 }, (_, n) => ({ text: `r${n}`, value: 100 + n / 2 }));
+  const [, count, low, high] = ask("evidence", { data: records }).answer.text.match(/^(\d+) of 21 records lie between ([\d.]+) and ([\d.]+)$/).map(Number);
+  assert.equal(records.filter(({ value }) => value >= low && value < high).length, count);
+  const ticks = [...ask("days", { data: [3.05, 3.1, 3.15, 3.08].map((y, n) => ({ x: `d${n}`, y })) }).svg.matchAll(/text-anchor="end"[^>]*>([\d.]+)</g)].map((match) => match[1]);
+  assert.equal(new Set(ticks).size, ticks.length, ticks.join());
+  for (const [type, data] of [["spread", [{ name: "a", values: [4, 4, 4] }]], ["spread", [{ name: "a", values: [0, 0, 0] }, { name: "b", values: [0, 0, 0] }]], ["interval", [{ name: "a", value: 0, low: 0, high: 0 }, { name: "b", value: 0, low: 0, high: 0 }]], ["evidence", Array.from({ length: 8 }, (_, n) => ({ text: `r${n}`, value: 5 }))]]) {
+    const spec = { type, title: "t", sample: true, data };
+    if (!problems(spec).length) assert.doesNotMatch(JSON.stringify(draw(prepare(spec), { width: 600 })), /NaN|undefined|Infinity/, type);
+  }
+  assert.match(problems({ type: "calendar", title: "t", sample: true, data: [{ x: "2026-02-28", y: 1 }, { x: "2026-02-30", y: 2 }, ...Array.from({ length: 30 }, (_, n) => ({ x: `2026-03-${String(n + 1).padStart(2, "0")}`, y: 1 }))] }).join(), /data\[1\]\.x must be a date/);
+  for (const type of ["paths", "calendar", "forecast", "funnel"]) assert.ok(problems({ ...example(type), data: [null, ...example(type).data.slice(1)] }).length, type);
+});
+
 test("a bad spec gets every problem at once, and none draws", () => {
   const found = problems({ type: "funnel", theme: "neon", data: [{ name: "a", value: 1 }, { name: "a", value: 2 }] });
   for (const word of [/theme/, /title/, /source/, /repeats a/, /only narrows/]) assert.ok(found.some((text) => word.test(text)), String(word));

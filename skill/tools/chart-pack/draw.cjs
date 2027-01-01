@@ -4,7 +4,7 @@
 // picture in Node and every later one in the page while the reader drags. Each returns the SVG markup,
 // the computed answer and the control: its range, its value in words and where a pointer lands on it.
 
-const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
 const { SHAPES, START } = require("./shapes.cjs");
 
 function days(spec, width, at) {
@@ -14,7 +14,7 @@ function days(spec, width, at) {
   const values = data.flatMap((day) => [day.y, day.low ?? day.y, day.high ?? day.y]);
   const [low, high] = rangeOf(values);
   const ticks = ticksOf(low, high, 4);
-  const left = Math.max(...ticks.map((n) => textWidth(number(n)))) + 14;
+  const left = Math.max(...ticks.map((n) => textWidth(plain(n)))) + 14;
   const x = scaleOf(0, data.length - 1, left + 8, width - 10);
   const y = scaleOf(low, high, bottom, top);
   const gap = (width - left - 18) / Math.max(1, data.length - 1);
@@ -30,7 +30,7 @@ function days(spec, width, at) {
   const day = data[at];
   const parts = [
     ...(gap >= 4 ? data.map((item, index) => line(x(index), top, x(index), bottom, "hair")) : []),
-    ...ticks.map((n) => text(left - 8, y(n) + 4, number(n), { at: "end" })),
+    ...ticks.map((n) => text(left - 8, y(n) + 4, plain(n), { at: "end" })),
     line(left + 8, y(mean), width - 10, y(mean), "dash"),
     ...data.map((item, index) => (item.low === undefined ? "" : line(x(index), y(item.low), x(index), y(item.high), "stem"))),
     `<path d="${data.map((item, index) => `${index ? "L" : "M"}${r1(x(index))} ${r1(y(item.y))}`).join("")}" class="thread"/>`,
@@ -81,13 +81,13 @@ function rungs(spec, width, at) {
       const struck = x(at) > beside - 4 && x(at) < beside + textWidth(exact(item.value)) + 4; // the threshold line would cross the number
       return `${text(left - 12, y + 21, fit(item.name), { at: "end", tone: reached ? "strong" : "soft" })}<rect x="${r1(left)}" y="${y + 7}" width="${r1(x(item.value) - left)}" height="${ROW - 14}" data-value="${item.value}" class="rung" fill="url(#${spec.id}-${reached ? "in" : "out"})"/>${text(struck ? x(at) + 6 : beside, y + 21, exact(item.value), { tone: reached ? "strong" : "soft", bold: reached })}`;
     }),
-    text(clamp(x(at), left + 4, end), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(clamp(x(at), left + 4, end), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
   ];
   return {
     height: bottom + 10, body: parts.join(""),
-    answer: { value: `${over.length} / ${data.length}`, text: words.rungs({ count: data.length, over: over.length, line: number(at) + spec.unit, share: sum(over.map((item) => item.value)) / (sum(data.map((item) => item.value)) || 1) }) },
-    control: { min: 0, max: most, step: step(most, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(0), right: x(most) },
-    key: [`${words.key.rungs} = ${number(unit)}${spec.unit}`],
+    answer: { value: `${over.length} / ${data.length}`, text: words.rungs({ count: data.length, over: over.length, line: plain(at) + spec.unit, share: sum(over.map((item) => item.value)) / (sum(data.map((item) => item.value)) || 1) }) },
+    control: { min: 0, max: most, step: step(most, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(0), right: x(most) },
+    key: [`${words.key.rungs} = ${plain(unit)}${spec.unit}`],
   };
 }
 
@@ -150,9 +150,9 @@ function interval(spec, width, at) {
   const bottom = top + data.length * ROW;
   const clear = (item) => item.low > at || item.high < at;
   const parts = [
-    ...ticksOf(low, high, narrow ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, number(n), { at: "middle" })}`),
+    ...ticksOf(low, high, narrow ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, plain(n), { at: "middle" })}`),
     line(x(at), top - 6, x(at), bottom, "cursor"),
-    text(x(at), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(x(at), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
     ...data.map((item, index) => {
       const y = top + index * ROW + ROW / 2;
       const on = clear(item);
@@ -163,8 +163,8 @@ function interval(spec, width, at) {
   const on = data.filter(clear);
   return {
     height: bottom + 30, body: parts.join(""),
-    answer: { value: `${on.length} / ${data.length}`, text: words.interval({ count: data.length, clear: on.length, line: number(at) + spec.unit, above: on.filter((item) => item.low > at).length, below: on.filter((item) => item.high < at).length }) },
-    control: { min: low, max: high, step: step(high - low, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
+    answer: { value: `${on.length} / ${data.length}`, text: words.interval({ count: data.length, clear: on.length, line: plain(at) + spec.unit, above: on.filter((item) => item.low > at).length, below: on.filter((item) => item.high < at).length }) },
+    control: { min: low, max: high, step: step(high - low, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
     key: [words.key.interval],
   };
 }
@@ -199,20 +199,20 @@ function spread(spec, width, at) {
   const row = Math.max(ROW, reach(piles) * 2 + 14);
   const bottom = top + data.length * row;
   const parts = [
-    ...ticksOf(low, high, width < 560 ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, number(n), { at: "middle" })}`),
+    ...ticksOf(low, high, width < 560 ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, plain(n), { at: "middle" })}`),
     ...data.map((item, index) => {
       const y = top + index * row + row / 2;
       const middle = x(median(item.values));
       return `${text(left - 12, y + 4, fit(item.name), { at: "end", tone: "strong" })}${piles[index].map((dot) => `<circle cx="${r1(dot.px)}" cy="${r1(y + dot.dy)}" r="${radius}" class="${dot.value >= at ? "ink" : "faint"}"/>`).join("")}${line(middle, y - row / 2 + 5, middle, y + row / 2 - 5, "stem")}${text(width - 2, y + 4, share(item.values), { at: "end", tone: "strong", bold: true })}`;
     }),
     line(x(at), top - 6, x(at), bottom, "cursor"),
-    text(x(at), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(x(at), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
   ];
   const over = all.filter((n) => n >= at).length;
   return {
     height: bottom + 30, body: parts.join(""),
-    answer: { value: pct(over / all.length), text: words.spread({ count: all.length, over, line: number(at) + spec.unit }) },
-    control: { min: low, max: high, step: step(high - low, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
+    answer: { value: pct(over / all.length), text: words.spread({ count: all.length, over, line: plain(at) + spec.unit }) },
+    control: { min: low, max: high, step: step(high - low, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
     key: [words.key.spread],
   };
 }
@@ -244,7 +244,7 @@ function multiples(spec, width, at) {
     height: bottom + 14, body: `${parts.join("")}${text(4, bottom + 8, times[0])}${text(cell - 4, bottom + 8, times.at(-1), { at: "end" })}`,
     answer: { value: exact(lead.values[at]), unit: spec.unit, text: words.multiples({ when: times[at], name: lead.name, second: second?.name, gap: second ? exact(lead.values[at] - second.values[at]) + spec.unit : null }) },
     control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${lead.name} ${exact(lead.values[at])}`, from: (px) => x.back(px % (cell + gap)), left: 6, right: width - 6 },
-    key: [words.key.multiples, `${number(low)}–${number(high)}${spec.unit}`],
+    key: [words.key.multiples, `${plain(low)}–${plain(high)}${spec.unit}`],
   };
 }
 
@@ -304,11 +304,11 @@ function evidence(spec, width, at) {
   const list = bottom + 62;
   const middle = x(first + span / 2);
   const room = Math.max(...data.map((item) => textWidth(exact(item.value)))) + 18;
-  const edge = (n) => number(low + n * size);
+  const edge = (n) => plain(low + n * size);
   const parts = [
     ...bins.map((n, index) => (n ? `<rect x="${r1(x(index) + 1)}" y="${r1(y(n))}" width="${r1(Math.max(1, x(1) - x(0) - 2))}" height="${r1(bottom - y(n))}" data-value="${n}" class="bar ${index >= first && index < first + span ? "ink" : "faint"}"/>` : "")),
     line(4, bottom, width - 4, bottom, "hair"),
-    ...ticksOf(low, high, width < 560 ? 4 : 8).map((n) => text(clamp(x((n - low) / size), 4, width - 4), bottom + 20, number(n), { at: n === low ? "start" : n === high ? "end" : "middle" })),
+    ...ticksOf(low, high, width < 560 ? 4 : 8).map((n) => text(clamp(x((n - low) / size), 4, width - 4), bottom + 20, plain(n), { at: n === low ? "start" : n === high ? "end" : "middle" })),
     `<rect x="${r1(x(first))}" y="${top - 6}" width="${r1(x(first + span) - x(first))}" height="${bottom - top + 6}" class="window"/>`,
     `<path d="M${r1(middle)} ${bottom + 28}V${list - 12}" class="window"/><path d="M${r1(middle)} ${list - 6}l-4 -7h8z" class="accent"/>`,
     `<rect x="1" y="${list}" width="${width - 2}" height="${shown * 30 + 14}" class="window"/>`,
@@ -375,11 +375,12 @@ function startOf(spec) {
 function draw(raw, { width, at } = {}) {
   const spec = { unit: "", reference: 0, id: "chart", ...raw, words: WORDS[raw.lang || "zh"] };
   const wide = Math.max(280, Math.round(width || 900));
-  const start = at ?? spec.at ?? startOf(spec);
+  const given = at === undefined ? spec.at ?? (spec.type === "interval" ? spec.reference : undefined) : undefined;
+  const start = at ?? given ?? startOf(spec);
   const first = CHARTS[spec.type](spec, wide, startOf(spec), { hundredths });
   const { min, max, step: by } = first.control;
-  // The slider's own steps, so a drag and an arrow key reach the same values.
-  const value = clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
+  // The slider's own steps, so a drag and an arrow key reach the same values. A line the author set stays put.
+  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
   const out = CHARTS[spec.type](spec, wide, value, { hundredths });
   return { ...out, width: wide, svg: `<svg width="${wide}" height="${Math.ceil(out.height)}" viewBox="0 0 ${wide} ${Math.ceil(out.height)}" role="img" aria-label="${esc(`${spec.title} ${out.answer.value}, ${out.answer.text}`)}">${defsOf(spec)}${out.body}</svg>` };
 }

@@ -60,7 +60,7 @@ const WORDS = {
     interval: (v) => `${v.count} 项里有 ${v.clear} 项的区间不含 ${v.line}：${v.above} 项更高，${v.below} 项更低`,
     spread: (v) => `${v.count} 条记录里有 ${v.over} 条达到 ${v.line}`,
     pairs: (v) => `${v.name}：${v.one} ${v.a}，${v.two} ${v.b}`,
-    evidence: (v) => `${v.low} 到 ${v.high}之间有 ${v.count} 条，共 ${v.all} 条`,
+    evidence: (v) => `${v.low} 到 ${v.high} 之间有 ${v.count} 条，共 ${v.all} 条`,
     picks: (v) => `${v.name}，在 ${v.count} 个里排第 ${v.rank}${v.note ? `。${v.note}` : ""}`,
     multiples: (v) => `${v.when}，${v.name}领先${v.gap === null ? "" : `，比第二名${v.second}多 ${v.gap}`}`,
     funnel: (v) => `从“${v.from}”到“${v.to}”少了 ${v.gone}${v.worst ? "，是掉得最多的一步" : ""}`,
@@ -113,14 +113,21 @@ const SMALL = 13; // px; the size of every label in the drawing
 const ROW = 34;
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const r1 = (n) => Math.round(n * 100) / 100;
-const pct = (share) => `${(share * 100).toFixed(share > 0 && share < 0.1 ? 1 : 0)}%`;
+// Nearly all is not all: 299 of 300 reads 99.6%, not 100%.
+const pct = (share) => `${share >= 0.995 && share < 1 ? (Math.floor(share * 1000) / 10).toFixed(1) : (share * 100).toFixed(share > 0 && share < 0.1 ? 1 : 0)}%`;
 const sum = (items) => items.reduce((total, item) => total + item, 0);
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const shown = (n, least, most) => n.toLocaleString("en-US", { minimumFractionDigits: least, maximumFractionDigits: most }).replace("-", "−");
-// A number the chart works out (a tick, a mean, a threshold): as short as it can be.
+// A number the chart works out (a mean, a share): as short as it can be.
 const number = (n) => shown(n, 0, Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 1 ? 1 : 3);
+// A number that decides what is counted (a threshold, an edge, a tick): never rounded to another one.
+const plain = (n) => shown(Number(n.toPrecision(10)), 0, 20);
 // A number from the data: every one with the decimals of the most precise, so a column lines up.
-const placesOf = (values) => Math.min(4, Math.max(...values.map((n) => (String(n).split(".")[1] || "").length)));
+const placesOf = (values) => {
+  const largest = Math.max(...values.map(Math.abs));
+  const most = largest > 0 && largest < 0.01 ? Math.min(20, 3 - Math.floor(Math.log10(largest))) : 4;
+  return Math.min(most, Math.max(...values.map((n) => (plain(n).split(".")[1] || "").length)));
+};
 const exactly = (values) => { const places = placesOf(values); return (n) => shown(n, places, places); };
 // The width a label needs at SMALL px: a CJK character is one em, a Latin one about 0.58 em.
 const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f ? 1 : 0.6) * size, 0);
@@ -159,7 +166,8 @@ function ticksOf(low, high, most) {
 function rangeOf(values, most = 4) {
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const by = step(high - low || Math.abs(high) || 1, most);
-  return [Math.floor(low / by) * by, Math.ceil(high / by) * by];
+  const ends = [Math.floor(low / by) * by, Math.ceil(high / by) * by];
+  return ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]; // one value still needs a scale
 }
 const isWeekend = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && [0, 6].includes(new Date(`${x}T00:00:00Z`).getUTCDay());
 // Labels for a time axis: always the first and the last, and between them as many as keep clear of each
@@ -178,7 +186,7 @@ const cut = (value, width) => { if (textWidth(value) <= width) return value; let
 const signed = (n, exact) => `${n > 0 ? "+" : ""}${exact(n)}`;
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2; };
 
-module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
+module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
 
 parts["./marks.cjs"] = module.exports;
 })({ exports: {} });
@@ -187,12 +195,14 @@ parts["./marks.cjs"] = module.exports;
 // Charts whose shape is not a row of bars: funnel, bridge, calendar, forecast, paths, tokens, dial,
 // links, matrix and clock. The same contract as draw.cjs.
 
-const { esc, r1, pct, sum, clamp, number, exactly, textWidth, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { esc, r1, pct, sum, clamp, number, exactly, textWidth, plain, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
 
 // Members that differ in kind get a colour each where the look has one for them (hues), else one tone.
 const member = (tone, index) => `class="bar ${tone} c${index % 6}"`;
 const fill = (tone) => `class="bar ${tone}"`;
 const polar = (cx, cy, radius, turn) => [cx + radius * Math.sin(turn * 2 * Math.PI), cy - radius * Math.cos(turn * 2 * Math.PI)];
+// Words on a solid box of their own, so their contrast can be read off.
+const tag = (x, y, width, height, words, look) => `<foreignObject x="${r1(x)}" y="${r1(y)}" width="${r1(width)}" height="${r1(height)}"><div class="tag ${look}"><span>${words}</span></div></foreignObject>`;
 const turnOf = (cx, cy, px, py) => (Math.atan2(px - cx, cy - py) / (2 * Math.PI) + 1) % 1;
 const sideOf = (turn) => { const x = Math.sin(turn * 2 * Math.PI); return x > 0.2 ? "start" : x < -0.2 ? "end" : "middle"; };
 const indexOfMost = (values) => values.reduce((best, value, index) => (value > values[best] ? index : best), 0);
@@ -336,7 +346,7 @@ function forecast(spec, width, at) {
   const [hit, soon, late] = [reach(rate), reach(rate + spread), reach(rate - spread)];
   const high = Math.max(goal * 1.5, ...data.map((item) => item.y));
   const ticks = ticksOf(0, high, 4);
-  const left = Math.max(...ticks.map((n) => textWidth(number(n)))) + 14;
+  const left = Math.max(...ticks.map((n) => textWidth(plain(n)))) + 14;
   const back = data.length - 1;
   const x = scaleOf(-back, AHEAD, left, width - 6);
   const [top, bottom] = [20, 290];
@@ -361,10 +371,10 @@ function forecast(spec, width, at) {
   const names = [...data.map((item) => item.x), ...ahead.slice(1).map(month)];
   const label = hit ? month(hit) : "";
   const parts = [
-    ...ticks.map((n) => `${line(left, y(n), width - 6, y(n), "hair")}${text(left - 10, y(n) + 4, number(n), { at: "end" })}`),
+    ...ticks.map((n) => `${line(left, y(n), width - 6, y(n), "hair")}${text(left - 10, y(n) + 4, plain(n), { at: "end" })}`),
     `<path d="${past}L${r1(x(0))} ${bottom}L${r1(x(-back))} ${bottom}Z" ${fill("ink")}/><path d="${past}" class="thread lead"/>`,
     `<path d="${trail([...fast, ...corner, ...slow.toReversed()])}Z" ${fill("pale")} fill-opacity="0.75"/><path d="${trail(curve(rate))}" class="thread guess"/>`,
-    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${number(goal)}${spec.unit}`, { tone: "strong", bold: true }),
+    line(left, y(goal), width - 6, y(goal), "stem thin"), text(left + 6, y(goal) - 9, `${words.goal} ${plain(goal)}${spec.unit}`, { tone: "strong", bold: true }),
     hit ? line(x(hit), y(near), x(hit), bottom, "cursor") : "",
     `<circle cx="${r1(x(0))}" cy="${r1(y(last))}" r="4.5" class="ink"/>${near <= high ? `<circle cx="${r1(x(mark))}" cy="${r1(y(near))}" r="6" class="accent"/>` : ""}`,
     hit ? text(clamp(x(hit), left + 30, width - 34), bottom + 24, label, { at: "middle", tone: "accent-text", bold: true }) : "",
@@ -373,7 +383,7 @@ function forecast(spec, width, at) {
   const by = `${signed(at, (n) => number(n))}%`;
   return {
     height: bottom + 34, body: parts.join(""),
-    answer: { value: hit ? label : words.never, text: hit ? words.forecast({ by, months: hit, goal: number(goal) + spec.unit, soon: soon && month(soon), late: late && month(late) }) : words.forecastNever({ by, months: AHEAD, value: number(near) + spec.unit }) },
+    answer: { value: hit ? label : words.never, text: hit ? words.forecast({ by, months: hit, goal: plain(goal) + spec.unit, soon: soon && month(soon), late: late && month(late) }) : words.forecastNever({ by, months: AHEAD, value: number(near) + spec.unit }) },
     facts: [[words.now, exact(last) + spec.unit], [words.usual, `${signed(median(rates) * 100, (n) => number(n))}%`], [words.pace, by]],
     control: { min: Math.floor(Math.min(-2, quartile(rates, 0.25) * 100)), max: Math.ceil(Math.max(10, quartile(rates, 0.75) * 250)), step: 0.1, value: at, text: `${by}: ${hit ? label : words.never}`, left: left + 6, right: width - 6, from: (px, py) => { const k = Math.max(1, x.back(px)); return ((Math.max(last * 0.05, y.back(py)) / last) ** (1 / k) - 1) * 100; } },
     key: [words.key.forecast(number(spread * 100))],
@@ -453,7 +463,7 @@ function paths(spec, width, at) {
         const [x, y] = place(step, n);
         const on = node.routes.includes(at);
         const lines = wrap(node.name, box[0] - 16, 2);
-        return `<g${on ? "" : ' class="dim"'}><rect x="${r1(x - box[0] / 2)}" y="${r1(y - box[1] / 2)}" width="${r1(box[0])}" height="${box[1]}" rx="6" class="node ${node.routes.length > 1 ? "shared" : `h${node.routes[0]} t${node.routes[0]}`}"/>${lines.map((value, index) => text(x, y + 5 + (index - (lines.length - 1) / 2) * 17, value, { at: "middle", tone: "strong", bold: step === count - 1 })).join("")}</g>`;
+        return tag(x - box[0] / 2, y - box[1] / 2, box[0], box[1], lines.map(esc).join("<br>"), `${node.routes.length > 1 ? "shared" : `h${node.routes[0]}`}${on ? "" : " dim"}${step === count - 1 ? " bold" : ""}`);
       })),
     ].join(""),
     answer: { value: `${shared} / ${count}`, text: words.paths({ name: data[at].name, shared, met }) },
@@ -480,16 +490,17 @@ function tokens(spec, width, at) {
     x += wide + 2;
     return spot;
   });
-  // The line moves in round steps; half a step of slack keeps a clicked word on its own side of it.
+  // The line moves in round steps; a clicked word sets it to the step at or below its own weight.
   const step = 10 ** Math.floor(Math.log10(most / 40));
-  const reached = (item) => item.value >= at - step / 2;
+  const under = (value) => Number((Math.floor(value / step + 1e-9) * step).toPrecision(12));
+  const reached = (item) => item.value >= at;
   const over = data.filter(reached);
   const best = data.reduce((a, b) => (b.value > a.value ? b : a));
   return {
     height: y + row,
-    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return `<rect x="${r1(left)}" y="${head}" width="${r1(wide)}" height="28" rx="3" class="${on ? "accent" : "track"}" fill-opacity="${r1(on ? 0.18 + 0.6 * (item.value / most) : 0.7)}"/><text x="${r1(left + wide / 2)}" y="${head + 20}" text-anchor="middle" class="read ${on ? "strong" : "soft"}">${esc(item.text)}</text>`; }).join(""),
-    answer: { value: `${over.length} / ${data.length}`, text: words.tokens({ over: over.length, line: number(at), best: best.text, value: exact(best.value) }) },
-    control: { min: 0, max: Math.round(most / step) * step, step, value: at, text: number(at), left: 0, right: width, from: (px, py) => spots.reduce((a, b) => { const far = (s) => Math.hypot(Math.max(s.x - px, 0, px - s.x - s.wide), Math.max(s.y - py, 0, py - s.y - 28)); return far(b) < far(a) ? b : a; }).item.value },
+    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return tag(left, head, wide, 28, esc(item.text), on ? `word on" style="--share: ${Math.round(12 + 36 * (item.value / most))}%` : "word"); }).join(""),
+    answer: { value: `${over.length} / ${data.length}`, text: words.tokens({ over: over.length, line: plain(at), best: best.text, value: exact(best.value) }) },
+    control: { min: 0, max: under(most), step, value: at, text: plain(at), left: 0, right: width, from: (px, py) => under(spots.reduce((a, b) => { const far = (s) => Math.hypot(Math.max(s.x - px, 0, px - s.x - s.wide), Math.max(s.y - py, 0, py - s.y - 28)); return far(b) < far(a) ? b : a; }).item.value) },
     key: [words.key.tokens],
   };
 }
@@ -585,7 +596,7 @@ function matrix(spec, width, at) {
     ].join(""),
     answer: { value: column.length ? number(mean) : "—", unit: spec.unit, text: words.matrix({ when: times[at], count: column.length, best: best[0], worst: best.at(-1), show: (value) => exact(value) + spec.unit }) },
     facts: [[words.highest, exact(high) + spec.unit], [words.lowest, exact(low) + spec.unit], [words.cells, String(known.length)]],
-    control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${number(mean)}`, rows: true, from: (px) => Math.floor(x.back(px)) },
+    control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${column.length ? number(mean) : "—"}`, rows: true, from: (px) => Math.floor(x.back(px)) },
     key: [words.key.matrix],
   };
 }
@@ -644,7 +655,7 @@ parts["./shapes.cjs"] = module.exports;
 // picture in Node and every later one in the page while the reader drags. Each returns the SVG markup,
 // the computed answer and the control: its range, its value in words and where a pointer lands on it.
 
-const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
 const { SHAPES, START } = require("./shapes.cjs");
 
 function days(spec, width, at) {
@@ -654,7 +665,7 @@ function days(spec, width, at) {
   const values = data.flatMap((day) => [day.y, day.low ?? day.y, day.high ?? day.y]);
   const [low, high] = rangeOf(values);
   const ticks = ticksOf(low, high, 4);
-  const left = Math.max(...ticks.map((n) => textWidth(number(n)))) + 14;
+  const left = Math.max(...ticks.map((n) => textWidth(plain(n)))) + 14;
   const x = scaleOf(0, data.length - 1, left + 8, width - 10);
   const y = scaleOf(low, high, bottom, top);
   const gap = (width - left - 18) / Math.max(1, data.length - 1);
@@ -670,7 +681,7 @@ function days(spec, width, at) {
   const day = data[at];
   const parts = [
     ...(gap >= 4 ? data.map((item, index) => line(x(index), top, x(index), bottom, "hair")) : []),
-    ...ticks.map((n) => text(left - 8, y(n) + 4, number(n), { at: "end" })),
+    ...ticks.map((n) => text(left - 8, y(n) + 4, plain(n), { at: "end" })),
     line(left + 8, y(mean), width - 10, y(mean), "dash"),
     ...data.map((item, index) => (item.low === undefined ? "" : line(x(index), y(item.low), x(index), y(item.high), "stem"))),
     `<path d="${data.map((item, index) => `${index ? "L" : "M"}${r1(x(index))} ${r1(y(item.y))}`).join("")}" class="thread"/>`,
@@ -721,13 +732,13 @@ function rungs(spec, width, at) {
       const struck = x(at) > beside - 4 && x(at) < beside + textWidth(exact(item.value)) + 4; // the threshold line would cross the number
       return `${text(left - 12, y + 21, fit(item.name), { at: "end", tone: reached ? "strong" : "soft" })}<rect x="${r1(left)}" y="${y + 7}" width="${r1(x(item.value) - left)}" height="${ROW - 14}" data-value="${item.value}" class="rung" fill="url(#${spec.id}-${reached ? "in" : "out"})"/>${text(struck ? x(at) + 6 : beside, y + 21, exact(item.value), { tone: reached ? "strong" : "soft", bold: reached })}`;
     }),
-    text(clamp(x(at), left + 4, end), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(clamp(x(at), left + 4, end), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
   ];
   return {
     height: bottom + 10, body: parts.join(""),
-    answer: { value: `${over.length} / ${data.length}`, text: words.rungs({ count: data.length, over: over.length, line: number(at) + spec.unit, share: sum(over.map((item) => item.value)) / (sum(data.map((item) => item.value)) || 1) }) },
-    control: { min: 0, max: most, step: step(most, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(0), right: x(most) },
-    key: [`${words.key.rungs} = ${number(unit)}${spec.unit}`],
+    answer: { value: `${over.length} / ${data.length}`, text: words.rungs({ count: data.length, over: over.length, line: plain(at) + spec.unit, share: sum(over.map((item) => item.value)) / (sum(data.map((item) => item.value)) || 1) }) },
+    control: { min: 0, max: most, step: step(most, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(0), right: x(most) },
+    key: [`${words.key.rungs} = ${plain(unit)}${spec.unit}`],
   };
 }
 
@@ -790,9 +801,9 @@ function interval(spec, width, at) {
   const bottom = top + data.length * ROW;
   const clear = (item) => item.low > at || item.high < at;
   const parts = [
-    ...ticksOf(low, high, narrow ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, number(n), { at: "middle" })}`),
+    ...ticksOf(low, high, narrow ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, plain(n), { at: "middle" })}`),
     line(x(at), top - 6, x(at), bottom, "cursor"),
-    text(x(at), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(x(at), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
     ...data.map((item, index) => {
       const y = top + index * ROW + ROW / 2;
       const on = clear(item);
@@ -803,8 +814,8 @@ function interval(spec, width, at) {
   const on = data.filter(clear);
   return {
     height: bottom + 30, body: parts.join(""),
-    answer: { value: `${on.length} / ${data.length}`, text: words.interval({ count: data.length, clear: on.length, line: number(at) + spec.unit, above: on.filter((item) => item.low > at).length, below: on.filter((item) => item.high < at).length }) },
-    control: { min: low, max: high, step: step(high - low, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
+    answer: { value: `${on.length} / ${data.length}`, text: words.interval({ count: data.length, clear: on.length, line: plain(at) + spec.unit, above: on.filter((item) => item.low > at).length, below: on.filter((item) => item.high < at).length }) },
+    control: { min: low, max: high, step: step(high - low, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
     key: [words.key.interval],
   };
 }
@@ -839,20 +850,20 @@ function spread(spec, width, at) {
   const row = Math.max(ROW, reach(piles) * 2 + 14);
   const bottom = top + data.length * row;
   const parts = [
-    ...ticksOf(low, high, width < 560 ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, number(n), { at: "middle" })}`),
+    ...ticksOf(low, high, width < 560 ? 4 : 6).map((n) => `${line(x(n), top, x(n), bottom, "hair")}${text(x(n), bottom + 20, plain(n), { at: "middle" })}`),
     ...data.map((item, index) => {
       const y = top + index * row + row / 2;
       const middle = x(median(item.values));
       return `${text(left - 12, y + 4, fit(item.name), { at: "end", tone: "strong" })}${piles[index].map((dot) => `<circle cx="${r1(dot.px)}" cy="${r1(y + dot.dy)}" r="${radius}" class="${dot.value >= at ? "ink" : "faint"}"/>`).join("")}${line(middle, y - row / 2 + 5, middle, y + row / 2 - 5, "stem")}${text(width - 2, y + 4, share(item.values), { at: "end", tone: "strong", bold: true })}`;
     }),
     line(x(at), top - 6, x(at), bottom, "cursor"),
-    text(x(at), top - 12, number(at), { at: "middle", tone: "accent-text", bold: true }),
+    text(x(at), top - 12, plain(at), { at: "middle", tone: "accent-text", bold: true }),
   ];
   const over = all.filter((n) => n >= at).length;
   return {
     height: bottom + 30, body: parts.join(""),
-    answer: { value: pct(over / all.length), text: words.spread({ count: all.length, over, line: number(at) + spec.unit }) },
-    control: { min: low, max: high, step: step(high - low, 200), value: at, text: number(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
+    answer: { value: pct(over / all.length), text: words.spread({ count: all.length, over, line: plain(at) + spec.unit }) },
+    control: { min: low, max: high, step: step(high - low, 200), value: at, text: plain(at) + spec.unit, from: (px) => x.back(px), left: x(low), right: x(high) },
     key: [words.key.spread],
   };
 }
@@ -884,7 +895,7 @@ function multiples(spec, width, at) {
     height: bottom + 14, body: `${parts.join("")}${text(4, bottom + 8, times[0])}${text(cell - 4, bottom + 8, times.at(-1), { at: "end" })}`,
     answer: { value: exact(lead.values[at]), unit: spec.unit, text: words.multiples({ when: times[at], name: lead.name, second: second?.name, gap: second ? exact(lead.values[at] - second.values[at]) + spec.unit : null }) },
     control: { min: 0, max: times.length - 1, step: 1, value: at, text: `${times[at]}: ${lead.name} ${exact(lead.values[at])}`, from: (px) => x.back(px % (cell + gap)), left: 6, right: width - 6 },
-    key: [words.key.multiples, `${number(low)}–${number(high)}${spec.unit}`],
+    key: [words.key.multiples, `${plain(low)}–${plain(high)}${spec.unit}`],
   };
 }
 
@@ -944,11 +955,11 @@ function evidence(spec, width, at) {
   const list = bottom + 62;
   const middle = x(first + span / 2);
   const room = Math.max(...data.map((item) => textWidth(exact(item.value)))) + 18;
-  const edge = (n) => number(low + n * size);
+  const edge = (n) => plain(low + n * size);
   const parts = [
     ...bins.map((n, index) => (n ? `<rect x="${r1(x(index) + 1)}" y="${r1(y(n))}" width="${r1(Math.max(1, x(1) - x(0) - 2))}" height="${r1(bottom - y(n))}" data-value="${n}" class="bar ${index >= first && index < first + span ? "ink" : "faint"}"/>` : "")),
     line(4, bottom, width - 4, bottom, "hair"),
-    ...ticksOf(low, high, width < 560 ? 4 : 8).map((n) => text(clamp(x((n - low) / size), 4, width - 4), bottom + 20, number(n), { at: n === low ? "start" : n === high ? "end" : "middle" })),
+    ...ticksOf(low, high, width < 560 ? 4 : 8).map((n) => text(clamp(x((n - low) / size), 4, width - 4), bottom + 20, plain(n), { at: n === low ? "start" : n === high ? "end" : "middle" })),
     `<rect x="${r1(x(first))}" y="${top - 6}" width="${r1(x(first + span) - x(first))}" height="${bottom - top + 6}" class="window"/>`,
     `<path d="M${r1(middle)} ${bottom + 28}V${list - 12}" class="window"/><path d="M${r1(middle)} ${list - 6}l-4 -7h8z" class="accent"/>`,
     `<rect x="1" y="${list}" width="${width - 2}" height="${shown * 30 + 14}" class="window"/>`,
@@ -1015,11 +1026,12 @@ function startOf(spec) {
 function draw(raw, { width, at } = {}) {
   const spec = { unit: "", reference: 0, id: "chart", ...raw, words: WORDS[raw.lang || "zh"] };
   const wide = Math.max(280, Math.round(width || 900));
-  const start = at ?? spec.at ?? startOf(spec);
+  const given = at === undefined ? spec.at ?? (spec.type === "interval" ? spec.reference : undefined) : undefined;
+  const start = at ?? given ?? startOf(spec);
   const first = CHARTS[spec.type](spec, wide, startOf(spec), { hundredths });
   const { min, max, step: by } = first.control;
-  // The slider's own steps, so a drag and an arrow key reach the same values.
-  const value = clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
+  // The slider's own steps, so a drag and an arrow key reach the same values. A line the author set stays put.
+  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
   const out = CHARTS[spec.type](spec, wide, value, { hundredths });
   return { ...out, width: wide, svg: `<svg width="${wide}" height="${Math.ceil(out.height)}" viewBox="0 0 ${wide} ${Math.ceil(out.height)}" role="img" aria-label="${esc(`${spec.title} ${out.answer.value}, ${out.answer.text}`)}">${defsOf(spec)}${out.body}</svg>` };
 }
@@ -1068,6 +1080,7 @@ const KEYS = ["type", "theme", "lang", "title", "unit", "source", "sample", "dat
 const named = (value) => typeof value === "string" && value.trim() !== "";
 const finite = (value) => typeof value === "number" && Number.isFinite(value);
 
+const dated = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) && new Date(`${x}T00:00:00Z`).toISOString().startsWith(x);
 const monthOf = (x) => Number(x.slice(0, 4)) * 12 + Number(x.slice(5, 7));
 
 // Every problem at once, each saying what to write instead.
@@ -1101,10 +1114,10 @@ function problems(spec) {
     const numbers = NEEDS[type].filter((key) => !finite(item[key]));
     for (const key of numbers) say(`.${key} must be a number; leave the item out when it is missing`);
     if (type === "links" && !(named(item.to) && item.to !== item.from)) say(" needs to, a different member than from");
-    if (type === "paths" && !(Array.isArray(item.steps) && item.steps.length >= 2 && item.steps.length <= 6 && item.steps.every(named) && item.steps.length === spec.data[0].steps?.length)) say(".steps must name 2 to 6 steps, as many as in every other path");
-    if (type === "calendar" && !(/^\d{4}-\d{2}-\d{2}$/.test(item.x) && !Number.isNaN(Date.parse(item.x)) && (!index || item.x > spec.data[index - 1].x))) say(".x must be a date such as 2026-04-01, in order");
-    if (type === "forecast" && !(/^\d{4}-(0[1-9]|1[0-2])$/.test(item.x) && (!index || monthOf(item.x) === monthOf(spec.data[index - 1].x) + 1) && !(item.y <= 0))) say(" must be a month such as 2026-04, each one after the last, with y above 0");
-    if (type === "funnel" && index && item.value > spec.data[index - 1].value) say(".value is larger than the step before; a funnel only narrows");
+    if (type === "paths" && !(Array.isArray(item.steps) && item.steps.length >= 2 && item.steps.length <= 6 && item.steps.every(named) && item.steps.length === spec.data[0]?.steps?.length)) say(".steps must name 2 to 6 steps, as many as in every other path");
+    if (type === "calendar" && !(dated(item.x) && (!index || !named(spec.data[index - 1]?.x) || item.x > spec.data[index - 1].x))) say(".x must be a date such as 2026-04-01, in order");
+    if (type === "forecast" && !(/^\d{4}-(0[1-9]|1[0-2])$/.test(item.x) && (!index || !named(spec.data[index - 1]?.x) || monthOf(item.x) === monthOf(spec.data[index - 1].x) + 1) && !(item.y <= 0))) say(" must be a month such as 2026-04, each one after the last, with y above 0");
+    if (type === "funnel" && index && item.value > spec.data[index - 1]?.value) say(".value is larger than the step before; a funnel only narrows");
     if (["spread", "multiples", "picks", "matrix"].includes(type)) {
       if (!Array.isArray(item.values) || !item.values.length || !item.values.every((value) => finite(value) || (type === "matrix" && value === null)) || item.values.every((value) => value === null)) { say(`.values must list numbers${type === "matrix" ? ", or null where there is none yet" : ""}`); continue; }
       if (timed && Array.isArray(spec.times) && item.values.length !== spec.times.length) say(".values needs one number for each of times");
@@ -1150,7 +1163,7 @@ function css(theme) {
 .chart-pack svg { display: block; max-width: 100%; isolation: isolate; }
 .chart-pack svg text { font-size: 13px; fill: var(--cp-soft); }
 
-.chart-pack svg .big { font: 600 20px var(--cp-head); } .chart-pack svg .read { font-size: 16px; }
+.chart-pack svg .big { font: 600 20px var(--cp-head); }
 .chart-pack svg text.strong { fill: var(--cp-ink); } .chart-pack svg text.accent-text { fill: var(--cp-accent-text); } .chart-pack svg .bold { font-weight: 600; }
 .chart-pack .ink { fill: var(--cp-mark); } .chart-pack .pale { fill: var(--cp-pale); } .chart-pack .faint { fill: var(--cp-faint); } .chart-pack .track { fill: var(--cp-track); } .chart-pack .shade0 { fill: var(--cp-faint); } .chart-pack .shade1 { fill: var(--cp-pale); }
 .chart-pack .hollow { fill: var(--cp-under); stroke: var(--cp-mark); stroke-width: 1.5; } .chart-pack .accent { fill: var(--cp-accent); }
@@ -1161,8 +1174,8 @@ function css(theme) {
 .chart-pack .orbit { fill: none; stroke: var(--cp-hair); } .chart-pack .ring { fill: none; stroke: var(--cp-accent); stroke-width: 2; }
 .chart-pack .cursor { stroke: var(--cp-accent); stroke-width: 1.5; } .chart-pack .cursor.thin { stroke-width: 1; stroke-opacity: 0.5; }
 .chart-pack .window { fill: none; stroke: var(--cp-accent); stroke-width: 1.5; stroke-dasharray: 3 3; } .chart-pack .window.quiet { stroke: var(--cp-pale); stroke-width: 1; }
-.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .node { stroke-width: 1.5; } .chart-pack .node.shared { fill: var(--cp-track); stroke: var(--cp-soft); } .chart-pack .off { opacity: 0.3; } .chart-pack .dim { opacity: 0.6; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
-${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart-pack .t${n} { fill: color-mix(in srgb, var(--cp-c${n}) 16%, var(--cp-under)); } .chart-pack .a${n} { fill: var(--cp-c${n}); } .chart-pack .cp-defs .c${n} { fill: var(--cp-c${n}); }`).join("\n")}
+.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .tag { --tone: var(--cp-soft); box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px solid var(--tone); border-radius: 6px; background: color-mix(in srgb, var(--tone) 14%, var(--cp-under)); color: var(--cp-ink); font-size: 13px; line-height: 17px; text-align: center; } .chart-pack .tag.dim { border-color: color-mix(in srgb, var(--tone) 40%, var(--cp-under)); background: color-mix(in srgb, var(--tone) 6%, var(--cp-under)); color: var(--cp-soft); } .chart-pack .tag.word { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--cp-track) 60%, var(--cp-under)); color: var(--cp-soft); font-size: 16px; } .chart-pack .tag.word.on { background: color-mix(in srgb, var(--cp-accent) var(--share), var(--cp-under)); color: var(--cp-ink); } .chart-pack .off { opacity: 0.3; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
+${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart-pack .tag.h${n} { --tone: var(--cp-c${n}); } .chart-pack .a${n} { fill: var(--cp-c${n}); } .chart-pack .cp-defs .c${n} { fill: var(--cp-c${n}); }`).join("\n")}
 .chart-pack .cp-panel { position: relative; min-width: 0; }
 .chart-pack .cp-control { margin: 8px 0 0; }
 .chart-pack input[type="range"] { appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: linear-gradient(var(--cp-faint), var(--cp-faint)) center / 100% 1px no-repeat; cursor: ew-resize; }
@@ -1210,7 +1223,7 @@ function table(spec) {
   const listed = spec.type === "paths" ? spec.data[0].steps.map((step, n) => String(n + 1)) : spec.type === "spread" ? [words.value] : ["multiples", "picks", "matrix"].includes(spec.type) ? spec.times : [];
   const names = [...columns.map(([name]) => name), ...listed];
   const rows = spec.data.map((item) => [...columns.map(([, key]) => item[key] ?? ""), ...(spec.type === "spread" ? [item.values.join(", ")] : listed.length ? item.values || item.steps : [])]);
-  const numeric = names.map((name, n) => rows.some((row) => typeof row[n] === "number"));
+  const numeric = names.map((name, n) => (spec.type === "spread" && n > 0) || rows.some((row) => typeof row[n] === "number"));
   const end = (n) => (numeric[n] ? ' class="n"' : "");
   const head = names.map((name, n) => `<th scope="col"${end(n)}>${esc(name)}</th>`).join("");
   const body = rows.map(([first, ...rest]) => `<tr><th scope="row">${esc(first)}</th>${rest.map((value, n) => `<td${end(n + 1)}>${esc(value ?? "")}</td>`).join("")}</tr>`);
@@ -1276,12 +1289,13 @@ function attach(figure, spec) {
   let shown;
   let frame = 0;
   let dragging = false;
+  let moved = false; // until then the chart stands where its author put it, between two steps or not
   const facts = figure.querySelector(".cp-facts");
   const paint = () => {
     frame = 0;
     if (!plot.clientWidth) return;
     const before = dragging || shown?.width !== Math.max(280, plot.clientWidth) ? null : snapshot(plot);
-    shown = draw(spec, { width: plot.clientWidth, at: Number(slider.value) });
+    shown = draw(spec, { width: plot.clientWidth, at: moved ? Number(slider.value) : undefined });
     plot.innerHTML = shown.svg;
     if (before) glide(plot, before);
     if (facts) facts.innerHTML = factsOf(shown.facts);
@@ -1294,15 +1308,16 @@ function attach(figure, spec) {
     slider.style.width = `${shown.control.right - shown.control.left + 16}px`;
   };
   const ask = () => { frame ||= requestAnimationFrame(paint); };
-  const point = (event) => { const box = plot.getBoundingClientRect(); slider.value = shown.control.from(event.clientX - box.left, event.clientY - box.top); ask(); };
-  slider.addEventListener("input", ask);
+  const move = () => { moved = true; ask(); };
+  const point = (event) => { const box = plot.getBoundingClientRect(); slider.value = shown.control.from(event.clientX - box.left, event.clientY - box.top); move(); };
+  slider.addEventListener("input", move);
   // In a list, down is the next row; a slider's own down is one less.
   slider.addEventListener("keydown", (event) => {
     const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!by || !shown.control.rows) return;
     event.preventDefault();
     slider.value = Number(slider.value) + by;
-    ask();
+    move();
   });
   plot.addEventListener("pointerdown", (event) => { if (event.button === 0 && shown) { plot.setPointerCapture(event.pointerId); slider.focus({ preventScroll: true, focusVisible: false }); point(event); } });
   plot.addEventListener("pointermove", (event) => { if (plot.hasPointerCapture(event.pointerId)) { dragging = true; point(event); } });

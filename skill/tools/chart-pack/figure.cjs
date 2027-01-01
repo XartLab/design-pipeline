@@ -38,6 +38,7 @@ const KEYS = ["type", "theme", "lang", "title", "unit", "source", "sample", "dat
 const named = (value) => typeof value === "string" && value.trim() !== "";
 const finite = (value) => typeof value === "number" && Number.isFinite(value);
 
+const dated = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)) && new Date(`${x}T00:00:00Z`).toISOString().startsWith(x);
 const monthOf = (x) => Number(x.slice(0, 4)) * 12 + Number(x.slice(5, 7));
 
 // Every problem at once, each saying what to write instead.
@@ -71,10 +72,10 @@ function problems(spec) {
     const numbers = NEEDS[type].filter((key) => !finite(item[key]));
     for (const key of numbers) say(`.${key} must be a number; leave the item out when it is missing`);
     if (type === "links" && !(named(item.to) && item.to !== item.from)) say(" needs to, a different member than from");
-    if (type === "paths" && !(Array.isArray(item.steps) && item.steps.length >= 2 && item.steps.length <= 6 && item.steps.every(named) && item.steps.length === spec.data[0].steps?.length)) say(".steps must name 2 to 6 steps, as many as in every other path");
-    if (type === "calendar" && !(/^\d{4}-\d{2}-\d{2}$/.test(item.x) && !Number.isNaN(Date.parse(item.x)) && (!index || item.x > spec.data[index - 1].x))) say(".x must be a date such as 2026-04-01, in order");
-    if (type === "forecast" && !(/^\d{4}-(0[1-9]|1[0-2])$/.test(item.x) && (!index || monthOf(item.x) === monthOf(spec.data[index - 1].x) + 1) && !(item.y <= 0))) say(" must be a month such as 2026-04, each one after the last, with y above 0");
-    if (type === "funnel" && index && item.value > spec.data[index - 1].value) say(".value is larger than the step before; a funnel only narrows");
+    if (type === "paths" && !(Array.isArray(item.steps) && item.steps.length >= 2 && item.steps.length <= 6 && item.steps.every(named) && item.steps.length === spec.data[0]?.steps?.length)) say(".steps must name 2 to 6 steps, as many as in every other path");
+    if (type === "calendar" && !(dated(item.x) && (!index || !named(spec.data[index - 1]?.x) || item.x > spec.data[index - 1].x))) say(".x must be a date such as 2026-04-01, in order");
+    if (type === "forecast" && !(/^\d{4}-(0[1-9]|1[0-2])$/.test(item.x) && (!index || !named(spec.data[index - 1]?.x) || monthOf(item.x) === monthOf(spec.data[index - 1].x) + 1) && !(item.y <= 0))) say(" must be a month such as 2026-04, each one after the last, with y above 0");
+    if (type === "funnel" && index && item.value > spec.data[index - 1]?.value) say(".value is larger than the step before; a funnel only narrows");
     if (["spread", "multiples", "picks", "matrix"].includes(type)) {
       if (!Array.isArray(item.values) || !item.values.length || !item.values.every((value) => finite(value) || (type === "matrix" && value === null)) || item.values.every((value) => value === null)) { say(`.values must list numbers${type === "matrix" ? ", or null where there is none yet" : ""}`); continue; }
       if (timed && Array.isArray(spec.times) && item.values.length !== spec.times.length) say(".values needs one number for each of times");
@@ -120,7 +121,7 @@ function css(theme) {
 .chart-pack svg { display: block; max-width: 100%; isolation: isolate; }
 .chart-pack svg text { font-size: 13px; fill: var(--cp-soft); }
 
-.chart-pack svg .big { font: 600 20px var(--cp-head); } .chart-pack svg .read { font-size: 16px; }
+.chart-pack svg .big { font: 600 20px var(--cp-head); }
 .chart-pack svg text.strong { fill: var(--cp-ink); } .chart-pack svg text.accent-text { fill: var(--cp-accent-text); } .chart-pack svg .bold { font-weight: 600; }
 .chart-pack .ink { fill: var(--cp-mark); } .chart-pack .pale { fill: var(--cp-pale); } .chart-pack .faint { fill: var(--cp-faint); } .chart-pack .track { fill: var(--cp-track); } .chart-pack .shade0 { fill: var(--cp-faint); } .chart-pack .shade1 { fill: var(--cp-pale); }
 .chart-pack .hollow { fill: var(--cp-under); stroke: var(--cp-mark); stroke-width: 1.5; } .chart-pack .accent { fill: var(--cp-accent); }
@@ -131,8 +132,8 @@ function css(theme) {
 .chart-pack .orbit { fill: none; stroke: var(--cp-hair); } .chart-pack .ring { fill: none; stroke: var(--cp-accent); stroke-width: 2; }
 .chart-pack .cursor { stroke: var(--cp-accent); stroke-width: 1.5; } .chart-pack .cursor.thin { stroke-width: 1; stroke-opacity: 0.5; }
 .chart-pack .window { fill: none; stroke: var(--cp-accent); stroke-width: 1.5; stroke-dasharray: 3 3; } .chart-pack .window.quiet { stroke: var(--cp-pale); stroke-width: 1; }
-.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .node { stroke-width: 1.5; } .chart-pack .node.shared { fill: var(--cp-track); stroke: var(--cp-soft); } .chart-pack .off { opacity: 0.3; } .chart-pack .dim { opacity: 0.6; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
-${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart-pack .t${n} { fill: color-mix(in srgb, var(--cp-c${n}) 16%, var(--cp-under)); } .chart-pack .a${n} { fill: var(--cp-c${n}); } .chart-pack .cp-defs .c${n} { fill: var(--cp-c${n}); }`).join("\n")}
+.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .tag { --tone: var(--cp-soft); box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px solid var(--tone); border-radius: 6px; background: color-mix(in srgb, var(--tone) 14%, var(--cp-under)); color: var(--cp-ink); font-size: 13px; line-height: 17px; text-align: center; } .chart-pack .tag.dim { border-color: color-mix(in srgb, var(--tone) 40%, var(--cp-under)); background: color-mix(in srgb, var(--tone) 6%, var(--cp-under)); color: var(--cp-soft); } .chart-pack .tag.word { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--cp-track) 60%, var(--cp-under)); color: var(--cp-soft); font-size: 16px; } .chart-pack .tag.word.on { background: color-mix(in srgb, var(--cp-accent) var(--share), var(--cp-under)); color: var(--cp-ink); } .chart-pack .off { opacity: 0.3; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
+${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart-pack .tag.h${n} { --tone: var(--cp-c${n}); } .chart-pack .a${n} { fill: var(--cp-c${n}); } .chart-pack .cp-defs .c${n} { fill: var(--cp-c${n}); }`).join("\n")}
 .chart-pack .cp-panel { position: relative; min-width: 0; }
 .chart-pack .cp-control { margin: 8px 0 0; }
 .chart-pack input[type="range"] { appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: linear-gradient(var(--cp-faint), var(--cp-faint)) center / 100% 1px no-repeat; cursor: ew-resize; }
@@ -180,7 +181,7 @@ function table(spec) {
   const listed = spec.type === "paths" ? spec.data[0].steps.map((step, n) => String(n + 1)) : spec.type === "spread" ? [words.value] : ["multiples", "picks", "matrix"].includes(spec.type) ? spec.times : [];
   const names = [...columns.map(([name]) => name), ...listed];
   const rows = spec.data.map((item) => [...columns.map(([, key]) => item[key] ?? ""), ...(spec.type === "spread" ? [item.values.join(", ")] : listed.length ? item.values || item.steps : [])]);
-  const numeric = names.map((name, n) => rows.some((row) => typeof row[n] === "number"));
+  const numeric = names.map((name, n) => (spec.type === "spread" && n > 0) || rows.some((row) => typeof row[n] === "number"));
   const end = (n) => (numeric[n] ? ' class="n"' : "");
   const head = names.map((name, n) => `<th scope="col"${end(n)}>${esc(name)}</th>`).join("");
   const body = rows.map(([first, ...rest]) => `<tr><th scope="row">${esc(first)}</th>${rest.map((value, n) => `<td${end(n + 1)}>${esc(value ?? "")}</td>`).join("")}</tr>`);
@@ -246,12 +247,13 @@ function attach(figure, spec) {
   let shown;
   let frame = 0;
   let dragging = false;
+  let moved = false; // until then the chart stands where its author put it, between two steps or not
   const facts = figure.querySelector(".cp-facts");
   const paint = () => {
     frame = 0;
     if (!plot.clientWidth) return;
     const before = dragging || shown?.width !== Math.max(280, plot.clientWidth) ? null : snapshot(plot);
-    shown = draw(spec, { width: plot.clientWidth, at: Number(slider.value) });
+    shown = draw(spec, { width: plot.clientWidth, at: moved ? Number(slider.value) : undefined });
     plot.innerHTML = shown.svg;
     if (before) glide(plot, before);
     if (facts) facts.innerHTML = factsOf(shown.facts);
@@ -264,15 +266,16 @@ function attach(figure, spec) {
     slider.style.width = `${shown.control.right - shown.control.left + 16}px`;
   };
   const ask = () => { frame ||= requestAnimationFrame(paint); };
-  const point = (event) => { const box = plot.getBoundingClientRect(); slider.value = shown.control.from(event.clientX - box.left, event.clientY - box.top); ask(); };
-  slider.addEventListener("input", ask);
+  const move = () => { moved = true; ask(); };
+  const point = (event) => { const box = plot.getBoundingClientRect(); slider.value = shown.control.from(event.clientX - box.left, event.clientY - box.top); move(); };
+  slider.addEventListener("input", move);
   // In a list, down is the next row; a slider's own down is one less.
   slider.addEventListener("keydown", (event) => {
     const by = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!by || !shown.control.rows) return;
     event.preventDefault();
     slider.value = Number(slider.value) + by;
-    ask();
+    move();
   });
   plot.addEventListener("pointerdown", (event) => { if (event.button === 0 && shown) { plot.setPointerCapture(event.pointerId); slider.focus({ preventScroll: true, focusVisible: false }); point(event); } });
   plot.addEventListener("pointermove", (event) => { if (plot.hasPointerCapture(event.pointerId)) { dragging = true; point(event); } });

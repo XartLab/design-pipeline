@@ -821,23 +821,34 @@ async function auditPage(options, pass) {
   // An embedded picture (one data: URI over an opaque color) can be read: its darkest and lightest
   // points bound what any text on it sits on. Every other picture or gradient stays unmeasured.
   const pictures = new Map();
-  const pictureKey = (style) => (/^url\("data:image\/[^"]+"\)$/.test(style.backgroundImage) && style.backgroundBlendMode === "normal" && parseColor(style.backgroundColor)?.a === 1 ? `${style.backgroundColor} ${style.backgroundImage}` : null);
+  // Only a picture painted at the size it is read at, and standing still, shows the same points.
+  const fixedPicture = (source) => {
+    const [, kind, encoding, body] = /^data:image\/([a-z+]+)[^,]*?(;base64)?,(.*)$/s.exec(source) || [];
+    if (kind !== "svg+xml") return Boolean(kind) && kind !== "gif";
+    let markup;
+    try { markup = encoding ? atob(decodeURIComponent(body)) : decodeURIComponent(body); } catch { return false; }
+    const size = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+    return ["width", "height"].every((name) => /^\d+(\.\d+)?(px)?$/.test(size.getAttribute(name) || "")) && !/<(animate|set)|animation|transition/i.test(markup);
+  };
+  const pictureKey = (style) => (/^url\("data:image\/[^"]+"\)$/.test(style.backgroundImage) && style.backgroundBlendMode === "normal" && style.backgroundSize === "auto" && parseColor(style.backgroundColor)?.a === 1 ? `${style.backgroundColor} ${style.backgroundImage}` : null);
   const readPictures = async () => {
     for (const el of new Set([root, document.body, ...elements])) {
       const style = styleOf(el);
       const key = style.backgroundImage === "none" ? null : pictureKey(style);
       if (!key || pictures.has(key)) continue;
       pictures.set(key, null);
+      const source = style.backgroundImage.slice(5, -2);
+      if (!fixedPicture(source)) continue;
       const image = new Image();
-      image.src = style.backgroundImage.slice(5, -2);
+      image.src = source;
       try { await image.decode(); } catch { continue; }
-      const scale = Math.min(1, 1024 / Math.max(image.naturalWidth, image.naturalHeight));
-      if (!(scale > 0)) continue;
-      const surface = new OffscreenCanvas(Math.max(1, Math.round(image.naturalWidth * scale)), Math.max(1, Math.round(image.naturalHeight * scale)));
+      const [width, height] = [image.naturalWidth, image.naturalHeight];
+      if (!(width > 0 && height > 0) || width * height > 4e6) continue; // a smaller copy would blur its points together
+      const surface = new OffscreenCanvas(width, height);
       const context = surface.getContext("2d", { willReadFrequently: true });
       context.fillStyle = style.backgroundColor;
       context.fillRect(0, 0, surface.width, surface.height);
-      context.drawImage(image, 0, 0, surface.width, surface.height);
+      context.drawImage(image, 0, 0);
       let data;
       try { ({ data } = context.getImageData(0, 0, surface.width, surface.height)); } catch { continue; }
       const ends = [null, null];
@@ -889,7 +900,7 @@ async function auditPage(options, pass) {
   // descendants count as well, and hit testing, where the pseudo-element answers as its element,
   // decides which side of the text they paint.
   // An SVG shape paints its fill and its stroke, not its whole box: a curve passes beside a label
-  // that its box holds. Checked point by point, one pixel apart and one pixel around the text. A shape
+  // that its box holds. Checked point by point, at most one pixel apart and one pixel around the text. A shape
   // this cannot place exactly (filter, marker, clip, a scaled frame) counts with its whole box.
   const shapeMatrix = cache((shape) => {
     for (let node = shape; node instanceof SVGElement; node = node.parentNode) {
@@ -912,8 +923,12 @@ async function auditPage(options, pass) {
     if (!back) return true;
     const style = styleOf(shape);
     const box = rectOf(shape);
-    for (let y = Math.max(rect.top, box.top) - 1; y <= Math.min(rect.bottom, box.bottom) + 1; y += 1) {
-      for (let x = Math.max(rect.left, box.left) - 1; x <= Math.min(rect.right, box.right) + 1; x += 1) {
+    const [left, top, right, bottom] = [Math.max(rect.left, box.left) - 1, Math.max(rect.top, box.top) - 1, Math.min(rect.right, box.right) + 1, Math.min(rect.bottom, box.bottom) + 1];
+    // Closer together than the stroke is wide, so a hairline cannot pass between two points.
+    const apart = Math.min(1, style.stroke === "none" ? 1 : (parseFloat(style.strokeWidth) / Math.hypot(back.a, back.b)) * 0.7);
+    if (!(apart > 0) || ((right - left) * (bottom - top)) / apart ** 2 > 200000) return true;
+    for (let y = top; y <= bottom; y += apart) {
+      for (let x = left; x <= right; x += apart) {
         const point = new DOMPoint(x, y).matrixTransform(back);
         if ((style.fill !== "none" && shape.isPointInFill(point)) || (style.stroke !== "none" && shape.isPointInStroke(point))) return true;
       }
