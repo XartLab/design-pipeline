@@ -2317,18 +2317,35 @@ async function auditPage(options, pass) {
       return outlineOf(a.el).every(([x, y], at) => Math.hypot(x - other[at][0], y - other[at][1]) <= OUTLINE_SLACK);
     };
     const numberOf = (el, name) => { const text = el.getAttribute(name)?.trim(); return text ? Number(text) : NaN; };
+    // The colour that names a mark's category: a hollow dot has a white fill and carries it in its stroke,
+    // so a paint with a hue goes before one without.
+    const hueOf = (color) => { const [a, b] = oklabAxes(color); return Math.hypot(a, b) >= GREY_CHROMA ? ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 : null; };
     const paintOf = (el) => {
       if (el instanceof SVGGElement) return null;
       const style = styleOf(el);
       if (!(el instanceof SVGElement) && style.backgroundImage !== "none") return null;
-      for (const value of el instanceof SVGElement ? [style.fill, style.stroke] : [style.backgroundColor]) {
-        if (value === "none") continue;
+      const paints = el instanceof SVGElement
+        ? [[style.fill, Number(style.fillOpacity)], [style.stroke, parseFloat(style.strokeWidth) > 0 ? Number(style.strokeOpacity) : 0]]
+        : [[style.backgroundColor, 1], [style.borderTopColor, parseFloat(style.borderTopWidth) > 0 ? 1 : 0]];
+      let plain = null;
+      for (const [value, opacity] of paints) {
+        if (value === "none" || opacity === 0) continue;
         const color = parseColor(value);
         if (!color) return null;
-        if (color.a > 0) return color;
+        if (color.a > 0 && hueOf(color) !== null) return color;
+        if (color.a > 0) plain ||= color;
       }
-      return null;
+      return plain;
     };
+    // SMIL is not in getAnimations(): an element whose interval has begun and not ended is still moving.
+    const smilRuns = (chart, marks) => [...chart.querySelectorAll("animate, animateTransform, animateMotion")].some((node) => {
+      if (!node.targetElement || !marks.some((el) => node.targetElement.contains(el) || el.contains(node.targetElement))) return false;
+      try {
+        const repeat = node.getAttribute("repeatCount");
+        const times = repeat === "indefinite" || node.getAttribute("repeatDur") === "indefinite" ? Infinity : Number(repeat) || 1;
+        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + node.getSimpleDuration() * times;
+      } catch { return false; } // it has no interval: it never begins by itself, or it is over
+    });
 
     for (const entry of declare.charts) {
       const codes = [...(entry.encoding === "position" ? [] : ["audit.chart-scale"]), ...(entry.category ? ["audit.chart-hues"] : [])];
@@ -2357,7 +2374,7 @@ async function auditPage(options, pass) {
           if (unread) cannot("audit.chart-hues", ...unread);
           else {
             chartHues.checked += 1;
-            const hues = [...colors.values()].map(oklabAxes).filter((axes) => Math.hypot(...axes) >= GREY_CHROMA).map(([a, b]) => ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360).sort((a, b) => a - b);
+            const hues = [...colors.values()].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
             const starts = [];
             for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
             if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
@@ -2368,7 +2385,7 @@ async function auditPage(options, pass) {
         if (entry.encoding === "position") continue;
         const code = "audit.chart-scale";
         const area = entry.encoding === "area";
-        if (chart.getAnimations({ subtree: true }).some((animation) => animation.playState === "running" && marks.some((el) => animation.effect?.target?.contains(el)))) { cannot(code, chart, "its marks are still animating"); continue; }
+        if (chart.getAnimations({ subtree: true }).some((animation) => animation.playState === "running" && marks.some((el) => animation.effect?.target?.contains(el))) || smilRuns(chart, marks)) { cannot(code, chart, "its marks are still animating"); continue; }
         const read = marks.map((el) => ({ el, value: numberOf(el, entry.value), ...measureMark(el) }));
         const bad = read.find((mark) => !Number.isFinite(mark.value) || mark.reason || (area && mark.value < 0));
         if (bad) { cannot(code, bad.el, !Number.isFinite(bad.value) ? `its ${entry.value} is ${JSON.stringify(bad.el.getAttribute(entry.value))}, not a number` : bad.reason || "a negative value has no area"); continue; }
@@ -2378,13 +2395,17 @@ async function auditPage(options, pass) {
           const boxed = (el) => el instanceof SVGRectElement || el instanceof HTMLElement;
           const drawn = read.filter((mark) => mark.full.x > 0 && mark.full.y > 0);
           if (!marks.every(boxed) && !drawn.every((mark) => sameShape(drawn[0], mark))) { cannot(code, chart, "its marks are different shapes, whose areas a box does not compare"); continue; }
-          const torn = drawn.find((mark) => !boxed(mark.el) && isCut(mark));
+          const rounded = (mark) => mark.el instanceof HTMLElement && ((radius) => (radius.endsWith("%") ? parseFloat(radius) >= 25 : parseFloat(radius) >= Math.min(mark.full.x, mark.full.y) / 4))(styleOf(mark.el).borderTopLeftRadius);
+          const torn = drawn.find((mark) => (!boxed(mark.el) || rounded(mark)) && isCut(mark));
           if (torn) { cannot(code, torn.el, "it is cut off, and only a rectangle's remaining area can be read"); continue; }
         }
         for (const mark of read) {
           mark.size = Math.abs(mark.value);
           mark.length = area ? Math.sqrt(mark.shown.x * mark.shown.y) : mark.shown[entry.axis];
         }
+        // A collapsed panel or a slide off screen hides the whole chart: there is nothing on show to judge.
+        const unseen = (mark) => (area ? mark.full.x * mark.full.y : mark.full[entry.axis]) > 0;
+        if (read.some(unseen) && read.every((mark) => mark.length === 0)) { cannot(code, chart, "all its marks are cut off; open or scroll to the chart before the audit"); continue; }
         const top = read.reduce((best, mark) => (mark.size > best.size ? mark : best));
         if (read.filter((mark) => mark.size > 0).length < 2) { cannot(code, chart, "fewer than two marks have a value other than 0, so there is nothing to compare"); continue; }
         chartScale.checked += read.length;

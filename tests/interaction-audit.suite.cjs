@@ -3051,6 +3051,37 @@ test("chart hues: categories told apart by more hues than the maximum fail; shad
   assert.equal(raised.failedCount, 0);
 });
 
+test("chart hues: a hollow or see-through dot counts by its coloured stroke or border", { skip: tools.skip }, async (t) => {
+  const seven = ["#dc2626", "#d97706", "#65a30d", "#059669", "#0891b2", "#2563eb", "#c026d3"];
+  const ring = (id, paint) => `<svg id="${id}" width="400" height="20">${seven.map((color, at) => `<circle cx="${10 + at * 20}" cy="10" r="5" data-series="s${at}" ${paint(color)}/>`).join("")}</svg>`;
+  const html = hazPage("", `${ring("hollow", (color) => `fill="#fff" stroke="${color}" stroke-width="2"`)}
+${ring("clear", (color) => `fill="#000" fill-opacity="0" stroke="${color}"`)}
+${ring("edged", (color) => `fill="#2563eb" stroke="${color}"`)}
+${ring("unstroked", (color) => `fill="#a1a1aa" stroke="${color}" stroke-width="0"`)}
+<div id="html-dots">${seven.map((color, at) => `<i class="dot" data-series="s${at}" style="display:inline-block;width:10px;height:10px;background:#fff;border:2px solid ${color}"></i>`).join("")}</div>`);
+  const charts = [...["hollow", "clear", "edged", "unstroked"].map((id) => hueChart(`#${id}`)), { ...hueChart("#html-dots"), marks: ".dot" }];
+  const hues = (await readOnce(t, html, hazProbe({ charts }))).outcome.checks["audit.chart-hues"];
+  assert.deepEqual(hues.failed.map((item) => [item.selector, item.actual]), [["#hollow", "7 hues for 7 categories"], ["#clear", "7 hues for 7 categories"], ["#html-dots", "7 hues for 7 categories"]]);
+  assert.equal(hues.indeterminateCount, 0);
+});
+
+test("chart scale: a hidden, moving or cut round chart is not judged", { skip: tools.skip }, async (t) => {
+  const moving = (id, timing) => `<svg id="${id}" width="100" height="100"><rect y="0" width="30" height="100" data-value="100"/><rect x="40" y="50" width="30" height="50" data-value="50"><animate attributeName="height" from="0" to="50" ${timing}/></rect></svg>`;
+  const html = hazPage(".ball { display: inline-block; border-radius: 50%; background: #2563eb; vertical-align: top; }", `
+<div style="height:0;overflow:hidden">${bars("collapsed", [[100, 100], [50, 50]])}</div>
+${moving("grows", 'dur="1000s"')}${moving("loops", 'dur="1s" repeatCount="indefinite"')}${moving("waits", 'dur="1000s" begin="indefinite"')}
+<div id="cut-balls" style="height:50px;overflow:hidden"><span class="ball" data-value="100" style="width:100px;height:100px"></span><span class="ball" data-value="25" style="width:50px;height:50px"></span></div>
+<div id="balls"><span class="ball" data-value="100" style="width:100px;height:100px"></span><span class="ball" data-value="25" style="width:50px;height:50px"></span></div>`);
+  const scale = (await readOnce(t, html, hazProbe({ charts: [...["collapsed", "grows", "loops", "waits"].map((id) => lengthChart(`#${id}`)), areaChart("#cut-balls"), areaChart("#balls")] }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(scale.failed, []);
+  assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
+    ["#collapsed", "not measurable: all its marks are cut off; open or scroll to the chart before the audit"],
+    ["#grows", "not measurable: its marks are still animating"],
+    ["#loops", "not measurable: its marks are still animating"],
+    ["#cut-balls", "not measurable: it is cut off, and only a rectangle's remaining area can be read"],
+  ]);
+});
+
 test("chart declarations that measure nothing are refused before a browser starts", () => {
   const errors = (entry) => audit.validateAuditProbe(hazProbe({ charts: [entry] })).join("\n");
   assert.equal(errors(lengthChart("#a")), "");

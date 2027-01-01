@@ -16,7 +16,9 @@
   and polygons count as one shape when their outlines match as shares of their boxes, since a matching
   box alone does not fix the area. A cut rectangle counts by what shows; any other cut shape is indeterminate.
 - **Hues, not colours.** Shades of one hue and greys do not tell categories apart by hue. Only marks
-  with a declared category are counted, so a sequential heatmap scale is not judged.
+  with a declared category are counted, so a sequential heatmap scale is not judged. A mark counts
+  by the first of fill and stroke that has a hue: a hollow dot carries its category in the stroke.
+- **A chart that is wholly cut off** (a collapsed panel, a slide off screen) is indeterminate, not dishonest.
 - **Tolerances**: length max(1px, 1%), area max(2px, 2%, for gutters and strokes). They are part of the
   contract; `maxCategoryHues` is a threshold a probe may set.
 - What cannot be read is `indeterminate` and fails the audit, as elsewhere in the probe.

@@ -630,16 +630,16 @@ The computable part of Choosing One Chart in [xy-charting.md](xy-charting.md). D
 | --- | --- |
 | `audit.chart-scale`, `length` | a bar's visible length differs from its share of the largest value's bar by more than max(1px, 1% of the longest). When the bars lie on a line that misses 0, the finding names the value the axis starts at. What an ancestor's overflow or a rectangular `clip-path` cuts off does not count as length; what a scroll container hides does |
 | `audit.chart-scale`, `area` | the square root of a mark's area differs from its share by more than max(2px, 2% of the largest). A rectangle that is cut off counts by what shows |
-| `audit.chart-hues` | the categories use more than `thresholds.maxCategoryHues` (6) hues. Colours within 15° of OKLCH hue count as one, and greys (chroma below 0.03) as none |
+| `audit.chart-hues` | the categories use more than `thresholds.maxCategoryHues` (6) hues. Colours within 15° of OKLCH hue count as one, and greys (chroma below 0.03) as none. A hollow dot counts by its stroke |
 
 Each selector match is its own chart with its own scale, so declare small multiples by the selector of
 one panel. A chart is `indeterminate`, which fails the audit, when it is drawn on a canvas, a mark
-has no number, a mark is rotated or cut by another shape, its marks are still animating by CSS or Web
-Animations, area marks have different shapes (paths and polygons are compared by outline), an area mark
+has no number, a mark is rotated or cut by another shape, its marks are still animating by CSS, Web
+Animations or SMIL, all its marks are cut off (a collapsed panel), area marks have different shapes (paths and polygons are compared by outline), an area mark
 other than a rectangle is cut off, or fewer than two values differ from 0.
 
-Not measured: whether the declared number is the true one or matches the printed label, a line chart's
-axis range, pie and ring angles, the area rounded corners take off an HTML box or `rect`, and a script animation that is still running at the measurement. Set
+Not measured: whether the declared number is the true one or matches the printed label, whether a negative bar points
+the other way, a line chart's axis range, pie and ring angles, the area rounded corners take off an HTML box or `rect`, and a script animation that is still running at the measurement. Set
 the attribute from the same data the chart draws.
 
 Class: Measured (Component Conformance). Whether the chart is the right one, and reads well, is Visual.
