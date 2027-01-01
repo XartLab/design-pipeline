@@ -1,0 +1,13 @@
+{
+ "type": "dial",
+ "theme": "cutout",
+ "title": "客人是从哪里来的？",
+ "unit": " 人",
+ "sample": true,
+ "data": [
+  {"name":"搜索","value":16100},
+  {"name":"付费","value":12200},
+  {"name":"转介绍","value":9130},
+  {"name":"社交","value":6090}
+ ]
+}

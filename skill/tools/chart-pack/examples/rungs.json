@@ -1,0 +1,15 @@
+{
+ "type": "rungs",
+ "theme": "cutout",
+ "title": "收入靠哪几个方案撑着？",
+ "unit": " 千元",
+ "sample": true,
+ "data": [
+  {"name":"免费转付费","value":38},
+  {"name":"入门","value":27},
+  {"name":"专业","value":22},
+  {"name":"团队","value":16},
+  {"name":"规模","value":11},
+  {"name":"企业","value":7}
+ ]
+}

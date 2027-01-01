@@ -1,0 +1,33 @@
+{
+ "type": "clock",
+ "theme": "poster",
+ "title": "一天里，消息什么时候来得最多？",
+ "unit": " 条",
+ "sample": true,
+ "data": [
+  {"name":"0 时","value":21},
+  {"name":"1 时","value":31},
+  {"name":"2 时","value":19},
+  {"name":"3 时","value":31},
+  {"name":"4 时","value":30},
+  {"name":"5 时","value":26},
+  {"name":"6 时","value":37},
+  {"name":"7 时","value":62},
+  {"name":"8 时","value":106},
+  {"name":"9 时","value":152},
+  {"name":"10 时","value":183},
+  {"name":"11 时","value":174},
+  {"name":"12 时","value":143},
+  {"name":"13 时","value":136},
+  {"name":"14 时","value":138},
+  {"name":"15 时","value":140},
+  {"name":"16 时","value":127},
+  {"name":"17 时","value":92},
+  {"name":"18 时","value":68},
+  {"name":"19 时","value":69},
+  {"name":"20 时","value":89},
+  {"name":"21 时","value":96},
+  {"name":"22 时","value":84},
+  {"name":"23 时","value":50}
+ ]
+}

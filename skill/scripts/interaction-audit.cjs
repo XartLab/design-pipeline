@@ -71,6 +71,8 @@ const AUDIT_CODES = Object.freeze([
   "audit.accessible-name",
   "audit.role-match",
   "audit.state-announced",
+  "audit.chart-scale",
+  "audit.chart-hues",
 ]);
 
 // An optional check measures only what the probe declares. Without its declaration it reports
@@ -109,6 +111,8 @@ const DECLARATIONS = Object.freeze({
   "audit.accessible-name": "declare.a11yTree",
   "audit.role-match": "declare.a11yTree",
   "audit.state-announced": "declare.announce",
+  "audit.chart-scale": "declare.charts",
+  "audit.chart-hues": "declare.charts",
 });
 const OPTIONAL_CODES = Object.freeze(Object.keys(DECLARATIONS));
 
@@ -127,16 +131,17 @@ const AUDIT_DEFAULTS = Object.freeze({
   contrastMax: null,
   maxLineCh: 80,
   minLineHeight: 1.3,
+  maxCategoryHues: 6,
   fonts: Object.freeze([]),
   fontSizes: Object.freeze([]),
-  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05 }),
+  tolerances: Object.freeze({ alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05, chartLengthPx: 1, chartLengthRatio: 0.01, chartAreaPx: 2, chartAreaRatio: 0.02 }),
 });
 
 const PROBE_KEYS = ["id", "kind", "viewports", "thresholds", "declare", "stress", "layoutShift", "views"];
-const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight"];
+const NUMBER_THRESHOLDS = ["minFontPx", "minTargetPx", "minControlGapPx", "minControlInsetPx", "minLayoutGapPx", "contrastNormal", "contrastLarge", "contrastFocus", "contrastBoundary", "contrastMax", "maxLineCh", "minLineHeight", "maxCategoryHues"];
 const THRESHOLD_KEYS = [...NUMBER_THRESHOLDS, "fonts", "fontSizes"];
 const SELECTOR_LISTS = ["numbers", "stacks", "controlContainers", "contentBoxes", "bodyText"];
-const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes", "typeCurve", "skeletons", "keyboard", "a11yTree", "announce"];
+const DECLARE_KEYS = ["numbers", "stacks", "controlContainers", "alignGroups", "radiusPairs", "contentBoxes", "bodyText", "stateRooms", "feedbackEntry", "overlays", "scales", "primaryZones", "neutralSurfaces", "wrapText", "headings", "touch", "transitions", "metamorphic", "metadata", "hoverLists", "boundaries", "scrollers", "fieldGroups", "cursors", "evenBoxes", "typeCurve", "skeletons", "keyboard", "a11yTree", "announce", "charts"];
 const MIN_ROOM_STATES = 2;
 const MAX_ROOM_STATES = 8;
 const MAX_STATE_ROOMS = 20;
@@ -174,6 +179,8 @@ const ATTRIBUTE_NAME = /^[A-Za-z_:][\w:.-]*$/;
 const EDGES = ["start", "center", "end"];
 const ALIGN_MEASURES = ["box", "text"];
 const MAX_SCROLLER_COVERS = 6;
+const CHART_ENCODINGS = ["length", "area", "position"];
+const CHART_AXES = ["x", "y"];
 const CURSORS = ["auto", "default", "pointer", "text", "move", "grab", "grabbing", "not-allowed", "help", "wait", "progress", "crosshair", "cell", "context-menu", "copy", "alias", "none", "zoom-in", "zoom-out", "col-resize", "row-resize", "ew-resize", "ns-resize"];
 const MAX_VIEWPORTS = 8;
 const MAX_VIEWPORT_PX = 4096;
@@ -222,6 +229,8 @@ const NOT_DECLARED_HINT = Object.freeze({
   "audit.accessible-name": "Declare that every control a screen reader reaches must have a name in declare.a11yTree as {\"within\": selector} for one region, or true for the whole page.",
   "audit.role-match": "Declare that every element that behaves like a control must have the role of one in declare.a11yTree as {\"within\": selector} for one region, or true for the whole page.",
   "audit.state-announced": "Declare the state changes a screen reader must hear in declare.announce as {\"selector\", \"states\": [{\"name\"}, {\"name\", \"attributes\", \"classes\"}], \"expect\": {\"expanded\": true}} (expanded, checked, pressed, selected, busy or disabled), or a message as {\"message\": selector, \"live\": true} with the selector and states that show it, optional.",
+  "audit.chart-scale": "Declare the charts whose bars, bubbles or tiles encode a number in declare.charts as {\"selector\": the chart, \"marks\": the marks inside it, \"encoding\": \"length\", \"axis\": \"x\" | \"y\", \"value\": the attribute holding each mark's number} or with \"encoding\": \"area\" and no axis.",
+  "audit.chart-hues": "Declare the charts whose marks take a colour per category in declare.charts with \"category\": the attribute holding each mark's category; \"encoding\": \"position\" declares lines and dots that encode no length or area.",
 });
 
 // The interactive elements: target size and spacing measure them, and the state pass forces
@@ -384,6 +393,7 @@ function validateAuditProbe(probe, context = {}) {
       if (Object.hasOwn(declare, "metamorphic")) validateMetamorphic(declare.metamorphic, error, selector, unknown);
       if (Object.hasOwn(declare, "scrollers")) validateScrollers(declare.scrollers, error, selector, unknown);
       validateStyleChecks(declare, error, selector, unknown);
+      if (Object.hasOwn(declare, "charts")) validateCharts(declare.charts, error, selector, unknown);
       if (Object.hasOwn(declare, "typeCurve")) validateTypeCurve(declare.typeCurve, error, selector, unknown);
     } else error(".declare", "must be an object");
   }
@@ -677,6 +687,29 @@ function validateTypeCurve(entries, error, selector, unknown) {
   });
 }
 
+// declare.charts: 1 to MAX_STYLE_ENTRIES charts. What an encoding needs is required and what it cannot
+// use is refused, so a chart is never declared in a way that measures nothing.
+function validateCharts(entries, error, selector, unknown) {
+  const shape = '{ "selector", "marks", "encoding", "axis"?, "value"?, "category"? }';
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_STYLE_ENTRIES) return error(".declare.charts", `must be a list of 1 to ${MAX_STYLE_ENTRIES} ${shape}`);
+  entries.forEach((entry, index) => {
+    const path = `.declare.charts[${index}]`;
+    if (!isObject(entry)) return error(path, `must be ${shape}`);
+    unknown(entry, ["selector", "marks", "encoding", "axis", "value", "category"], path);
+    for (const key of ["selector", "marks", "encoding"]) if (!Object.hasOwn(entry, key)) error(path, `is missing ${key}`);
+    for (const key of ["selector", "marks"]) if (Object.hasOwn(entry, key)) selector(entry[key], `${path}.${key}`);
+    for (const key of ["value", "category"]) if (Object.hasOwn(entry, key) && !(typeof entry[key] === "string" && ATTRIBUTE_NAME.test(entry[key]))) error(`${path}.${key}`, "must be an attribute name, for example data-value");
+    if (!Object.hasOwn(entry, "encoding")) return;
+    if (!CHART_ENCODINGS.includes(entry.encoding)) return error(`${path}.encoding`, `must be one of ${CHART_ENCODINGS.join(", ")}`);
+    if (entry.encoding === "length" && !CHART_AXES.includes(entry.axis)) error(`${path}.axis`, `must be one of ${CHART_AXES.join(", ")} when encoding is length: the direction the bars grow in`);
+    if (entry.encoding !== "length" && Object.hasOwn(entry, "axis")) error(`${path}.axis`, "belongs to encoding length only");
+    if (entry.encoding === "position") {
+      if (Object.hasOwn(entry, "value")) error(`${path}.value`, "belongs to encoding length or area: a position is not checked against its value");
+      if (!Object.hasOwn(entry, "category")) error(path, "is missing category: with encoding position only the category colours are measured");
+    } else if (!Object.hasOwn(entry, "value")) error(path, `is missing value: the attribute with each mark's number, which encoding ${entry.encoding} is checked against`);
+  });
+}
+
 // The probe's own viewports, or the probe file's single viewport.
 function auditViewports(probe, fileViewport) {
   const list = Array.isArray(probe?.viewports) && probe.viewports.length ? probe.viewports : [fileViewport];
@@ -726,6 +759,7 @@ function auditOptions(probe) {
         leading: leading ? { body: { size: leading.body.size, ratio: leading.body.ratio }, display: { size: leading.display.size, ratio: leading.display.ratio } } : null,
         trackingTolerance: trackingTolerance ?? TYPE_CURVE_TOLERANCE.trackingEm, leadingTolerance: leadingTolerance ?? TYPE_CURVE_TOLERANCE.leading,
       })),
+      charts: (Array.isArray(declare.charts) ? declare.charts : []).map(({ selector, marks, encoding, axis, value, category }) => ({ selector, marks, encoding, axis: axis ?? null, value: value ?? null, category: category ?? null })),
       skeletons: (Array.isArray(declare.skeletons) ? declare.skeletons : []).map(({ selector, loading, loaded }) => ({
         selector,
         states: [{ name: "loaded", ...stateChange(loaded) }, { name: "loading", ...stateChange(loading) }],

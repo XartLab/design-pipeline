@@ -11,6 +11,7 @@
 - [lieflat-charts 研究](research/lieflat-charts-study.md)：图表按数据形状选、诚实编码、图数与交互取舍，采纳和不采纳的逐项说明。
 - [AgentFigureGallery 研究](research/agentfiguregallery-study.md)：科研配图参考库，结论是不接入。
 - [Star 列表筛选](research/star-survey-2027-01-01.md)：可补管线缺口的候选，和网页版 Gemini 侦察分工。
+- [图表包研究](research/chart-pack-study.md)：19 种能动的图和 6 种样式从哪里学来，取了什么结构，没取什么。
 - [品味记忆研究](research/taste-memory-study.md)：怎么让主人纠正过的问题跨项目不再犯，AgentFigureGallery 与 Emil 文章的取舍。
 - [前端 A/B 对比](https://xartlab.github.io/design-pipeline/#frontend/market) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [本地源码](skills/index.html)。直接点选报价、切换排序或让一次保存失败。每个例子都能复制指令。演示数据和请求都留在页面内。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。

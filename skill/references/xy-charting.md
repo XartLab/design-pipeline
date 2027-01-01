@@ -92,6 +92,9 @@ Contract above and the owner's review; nothing here is a gate.
 
 ### Choosing One Chart
 
+The [chart pack](chart-pack.md) draws nineteen of these shapes from a JSON spec. Use it for explanatory
+charts; keep the project's own library when it has one.
+
 Start from the shape of the data and the question, not from a chart name. Where the table offers
 more than one family, compare them on three points and record why the chosen one won: it encodes the
 real unit, its labels fit at the target width, and it can be read in the time the reader has. The
@@ -129,6 +132,10 @@ table instead of a chart.
 - When a share is drawn as countable units, say what one unit stands for. If rounding leaves the
   total off, say so; never add units to make it come out even.
 - Decorative marks must not look like data points.
+
+On a built page, `verify interaction` measures the first two rules, and the category limit under Colour,
+for every chart declared in `declare.charts`
+([math-first-rules.md](math-first-rules.md#auditchart-scale-auditchart-hues)).
 
 **One finding per chart**
 

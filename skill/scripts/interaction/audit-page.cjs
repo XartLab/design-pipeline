@@ -184,6 +184,11 @@ async function auditPage(options, pass) {
     announceLive: "Put the message in a live region that exists before the message appears: role=\"status\" (polite) or role=\"alert\" (urgent), or aria-live=\"polite\" on its container, and insert the text into it; a plain element that appears is never read aloud, and aria-live=\"off\" on the message or on a container nearer than the region silences it.",
     announceHidden: "Declare the states that show the message (selector and states), so the message is in the accessibility tree when it is read: a hidden message has no node, so no live region can announce it.",
     announceNoReader: "Run the audit through verify interaction: this check reads the accessibility tree over the DevTools protocol, which a bare in-page call cannot do.",
+    chartLength: "Start the value axis at 0 and draw every bar from it, so a bar twice as long is a value twice as large. For one extreme value, let its bar run long or show the rest in a second, separately labelled chart; to show small changes, use a line or dots, which may start above 0.",
+    chartArea: "Scale the area, not the side: a circle's radius (or a tile's side) follows the square root of the value, for example r = rMax * Math.sqrt(value / max) or d3.scaleSqrt().",
+    chartHues: "Keep at most thresholds.maxCategoryHues categories apart by hue: group the tail into one grey \"Other\", label the marks directly and use one hue, or split the chart into small multiples.",
+    chartUnread: "Give every declared mark its number in the declared attribute, and draw it as an element the audit can measure: an SVG shape or an HTML box, not rotated, cut only by rectangles, and at rest one second after load. A chart on a canvas can be checked through its SVG renderer.",
+    chartPaint: "Give each category mark a solid fill, stroke or background colour, so its hue can be read.",
     evenInsetUnread: "Declare a box with one line of rendered text, laid out without a transform, whose font the page has loaded; the space above the capitals is read from the font's metrics.",
   };
   const { thresholds, declare } = options;
@@ -214,6 +219,7 @@ async function auditPage(options, pass) {
   declare.scales.forEach((entry, index) => { if (entry.selector) accepts(entry.selector, `declare.scales[${index}].selector`); });
   declare.primaryZones.forEach((entry, index) => { accepts(entry.zone, `declare.primaryZones[${index}].zone`); accepts(entry.primary, `declare.primaryZones[${index}].primary`); });
   for (const key of ["neutralSurfaces", "wrapText", "headings", "touch", "cursors", "evenBoxes", "typeCurve"]) declare[key].forEach((entry, index) => accepts(entry.selector, `declare.${key}[${index}].selector`));
+  declare.charts.forEach((entry, index) => { accepts(entry.selector, `declare.charts[${index}].selector`); accepts(entry.marks, `declare.charts[${index}].marks`); });
   declare.hoverLists.forEach((entry, index) => { accepts(entry.list, `declare.hoverLists[${index}].list`); accepts(entry.items, `declare.hoverLists[${index}].items`); });
   declare.boundaries.forEach((entry, index) => { accepts(entry.selector, `declare.boundaries[${index}].selector`); if (entry.within) accepts(entry.within, `declare.boundaries[${index}].within`); });
   declare.fieldGroups.forEach((entry, index) => { for (const key of ["selector", "label", "control"]) accepts(entry[key], `declare.fieldGroups[${index}].${key}`); });
@@ -812,6 +818,51 @@ async function auditPage(options, pass) {
     }
     return null;
   };
+  // An embedded picture (one data: URI over an opaque color) can be read: its darkest and lightest
+  // points bound what any text on it sits on. Every other picture or gradient stays unmeasured.
+  const pictures = new Map();
+  // Only a picture painted at the size it is read at, and standing still, shows the same points.
+  const fixedPicture = (source) => {
+    const [, kind, encoding, body] = /^data:image\/([a-z+]+)[^,]*?(;base64)?,(.*)$/s.exec(source) || [];
+    let markup;
+    try { markup = encoding ? atob(decodeURIComponent(body)) : decodeURIComponent(body); } catch { return false; }
+    if (kind === "jpeg" || kind === "png") return !markup.includes("acTL"); // the chunk that makes a PNG move
+    if (kind !== "svg+xml") return false;
+    const size = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+    return ["width", "height"].every((name) => /^\d+(\.\d+)?(px)?$/.test(size.getAttribute(name) || "")) && !/<(animate|set)|animation|transition/i.test(markup);
+  };
+  const pictureKey = (style) => (/^url\("data:image\/[^"]+"\)$/.test(style.backgroundImage) && style.backgroundBlendMode === "normal" && style.backgroundSize === "auto" && parseColor(style.backgroundColor)?.a === 1 ? `${style.backgroundColor} ${style.backgroundImage}` : null);
+  const readPictures = async () => {
+    for (const el of new Set([root, document.body, ...elements])) {
+      const style = styleOf(el);
+      const key = style.backgroundImage === "none" ? null : pictureKey(style);
+      if (!key || pictures.has(key)) continue;
+      pictures.set(key, null);
+      const source = style.backgroundImage.slice(5, -2);
+      if (!fixedPicture(source)) continue;
+      const image = new Image();
+      image.src = source;
+      try { await image.decode(); } catch { continue; }
+      const [width, height] = [image.naturalWidth, image.naturalHeight];
+      if (!(width > 0 && height > 0) || width * height > 4e6) continue; // a smaller copy would blur its points together
+      const surface = new OffscreenCanvas(width, height);
+      const context = surface.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = style.backgroundColor;
+      context.fillRect(0, 0, surface.width, surface.height);
+      context.drawImage(image, 0, 0);
+      let data;
+      try { ({ data } = context.getImageData(0, 0, surface.width, surface.height)); } catch { continue; }
+      const ends = [null, null];
+      // The color itself counts too: the picture may not repeat over the whole box.
+      for (let at = -4; at < data.length; at += 4) {
+        const color = at < 0 ? parseColor(style.backgroundColor) : { r: data[at], g: data[at + 1], b: data[at + 2], a: 1 };
+        const light = luminance(color);
+        if (!ends[0] || light < ends[0].light) ends[0] = { color, light };
+        if (!ends[1] || light > ends[1].light) ends[1] = { color, light };
+      }
+      pictures.set(key, ends);
+    }
+  };
   const resolveBackground = (el, rects) => {
     const effect = groupEffect(el);
     if (effect) return { reason: effect };
@@ -829,7 +880,7 @@ async function auditPage(options, pass) {
       const insetShadow = /\binset\b/.test(style.boxShadow);
       if (!image && !insetShadow && !paintsColor(style.backgroundColor)) continue;
       if (!canvas && !rects.every((rect) => covers(box, rect))) return { reason: `the text crosses the edge of the background of ${selectorOf(node)}` };
-      if (image) return { reason: `${selectorOf(node)} has a background image or gradient` };
+      if (image) return { reason: `${selectorOf(node)} has a background image or gradient`, ends: insetShadow ? null : pictures.get(pictureKey(style)), provider: node };
       if (insetShadow) return { reason: `${selectorOf(node)} has an inset shadow` };
       const color = parseColor(style.backgroundColor);
       if (!color) return { reason: `the background color of ${selectorOf(node)} (${style.backgroundColor}) could not be read` };
@@ -849,6 +900,42 @@ async function auditPage(options, pass) {
   // text placed on its own fill sits in its element's stacking order, so the element's painted
   // descendants count as well, and hit testing, where the pseudo-element answers as its element,
   // decides which side of the text they paint.
+  // An SVG shape paints its fill and its stroke, not its whole box: a curve passes beside a label
+  // that its box holds. Checked point by point, at most one pixel apart and one pixel around the text. A shape
+  // this cannot place exactly (filter, marker, clip, a scaled frame) counts with its whole box.
+  const shapeMatrix = cache((shape) => {
+    for (let node = shape; node instanceof SVGElement; node = node.parentNode) {
+      const style = styleOf(node);
+      if (style.filter !== "none" || style.clipPath !== "none" || style.maskImage !== "none") return null;
+    }
+    const style = styleOf(shape);
+    const matrix = shape.getScreenCTM();
+    if (!matrix || style.vectorEffect !== "none" || [style.markerStart, style.markerMid, style.markerEnd].some((marker) => marker !== "none")) return null;
+    const own = shape.getBBox();
+    const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(matrix));
+    const slack = 1 + (style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) * Math.hypot(matrix.a, matrix.b) * parseFloat(style.strokeMiterlimit || "4"));
+    const box = rectOf(shape);
+    const near = (a, b) => Math.abs(a - b) <= slack;
+    return near(Math.min(...corners.map((c) => c.x)), box.left) && near(Math.max(...corners.map((c) => c.x)), box.right) && near(Math.min(...corners.map((c) => c.y)), box.top) && near(Math.max(...corners.map((c) => c.y)), box.bottom) ? matrix.inverse() : null;
+  });
+  const drawsOn = (shape, rect) => {
+    if (!(shape instanceof SVGGeometryElement) || (rect.right - rect.left) * (rect.bottom - rect.top) > 40000) return true;
+    const back = shapeMatrix(shape);
+    if (!back) return true;
+    const style = styleOf(shape);
+    const box = rectOf(shape);
+    const [left, top, right, bottom] = [Math.max(rect.left, box.left) - 1, Math.max(rect.top, box.top) - 1, Math.min(rect.right, box.right) + 1, Math.min(rect.bottom, box.bottom) + 1];
+    // Closer together than the stroke is wide, so a hairline cannot pass between two points.
+    const apart = Math.min(1, style.stroke === "none" ? 1 : (parseFloat(style.strokeWidth) / Math.hypot(back.a, back.b)) * 0.7);
+    if (!(apart > 0) || ((right - left) * (bottom - top)) / apart ** 2 > 200000) return true;
+    for (let y = top; y <= bottom; y += apart) {
+      for (let x = left; x <= right; x += apart) {
+        const point = new DOMPoint(x, y).matrixTransform(back);
+        if ((style.fill !== "none" && shape.isPointInFill(point)) || (style.stroke !== "none" && shape.isPointInStroke(point))) return true;
+      }
+    }
+    return false;
+  };
   const paintBounds = cache((el) => clippedRect(rectOf(el), contextFor(el).clips, el, false));
   const overlappingPaint = (el, rects, provider, generated = false) => {
     for (const other of painters) {
@@ -857,7 +944,7 @@ async function auditPage(options, pass) {
       const bounds = rectOf(other);
       if (!rects.some((rect) => intersects(rect, bounds))) continue;
       const box = paintBounds(other);
-      const hit = rects.find((rect) => intersects(rect, box));
+      const hit = rects.find((rect) => intersects(rect, box) && drawsOn(other, rect));
       if (!hit) continue;
       if (generated || !provider.contains(other)) {
         const x = (Math.max(hit.left, box.left) + Math.min(hit.right, box.right)) / 2;
@@ -886,6 +973,12 @@ async function auditPage(options, pass) {
     if (!color) return unsure(`its text color could not be read`);
     if (color.a === 0) return unsure("its text color is transparent");
     const background = resolved || resolveBackground(el, rects);
+    if (background.ends && !background.color) {
+      const light = luminance(color);
+      const [dark, bright] = background.ends;
+      // Text between the two ends meets its own tone somewhere on the picture.
+      background.color = color.a < 1 ? null : light > dark.light && light < bright.light ? color : contrastRatio(color, dark.color) < contrastRatio(color, bright.color) ? dark.color : bright.color;
+    }
     if (!background.color) return unsure(background.reason);
     const covering = rects.length ? overlappingPaint(el, rects, background.provider, background.generated) : null;
     if (covering) return unsure(covering);
@@ -1154,6 +1247,7 @@ async function auditPage(options, pass) {
     }
     return stateCheck;
   }
+  await readPictures();
   for (const el of elements) {
     if (decorative(el) || el.closest(':disabled, [aria-disabled="true"]')) continue;
     const style = styleOf(el);
@@ -1805,17 +1899,18 @@ async function auditPage(options, pass) {
   // within the declared maximum. The chroma is computed here from the computed sRGB colour with
   // Bjorn Ottosson's OKLab matrices (https://bottosson.github.io/posts/oklab/); the colour's own
   // channels are read, its alpha is not composited, and a fully transparent colour is skipped.
+  const srgbToLinear = (value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const oklabAxes = ({ r, g, b }) => { // OKLab a and b: their length is the OKLCH chroma, their angle the hue
+    const [lr, lg, lb] = [r, g, b].map(srgbToLinear);
+    const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+    const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+    const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+    return [1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  };
+  const oklabChroma = (color) => Math.hypot(...oklabAxes(color));
   const neutralGray = checks["audit.neutral-gray"];
   neutralGray.declared = declare.neutralSurfaces.length > 0;
   if (neutralGray.declared) {
-    const srgbToLinear = (value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-    const oklabChroma = ({ r, g, b }) => {
-      const [lr, lg, lb] = [r, g, b].map(srgbToLinear);
-      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-      return Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
-    };
     const round4 = (value) => Math.round(value * 10000) / 10000;
     const chromaOf = (color) => Math.round(oklabChroma(color) * 1e6) / 1e6; // 1e-6 absorbs the matrices' own rounding error on greys
     const SIDES = ["top", "right", "bottom", "left"];
@@ -2216,6 +2311,218 @@ async function auditPage(options, pass) {
         const beside = before(glyph);
         if (Math.abs(above - beside) <= tolerance.alignmentPx) continue;
         failed("audit.even-inset", el, { expected, actual: `${round2(beside)}px beside the text, ${round2(above)}px above its capitals`, message: `the space beside the text (${round2(beside)}px) is not the space above its capitals (${round2(above)}px)`, fix: FIX.evenInset });
+      }
+    }
+  }
+
+  // audit.chart-scale and audit.chart-hues: what a declared chart's marks draw, against the numbers and
+  // categories they carry. A bar's visible length, and the square root of a bubble's or tile's area, must
+  // be proportional to the value: the mark with the largest value sets the scale and every other mark is
+  // compared with it, so a chart gives one finding, on the mark furthest off. When all the values have
+  // one sign and the lengths lie on a straight line, the value that line gives a length of 0 is where the
+  // axis starts, and the finding names it.
+  const chartScale = checks["audit.chart-scale"];
+  const chartHues = checks["audit.chart-hues"];
+  chartScale.declared = declare.charts.some((entry) => entry.encoding !== "position");
+  chartHues.declared = declare.charts.some((entry) => entry.category);
+  if (declare.charts.length) {
+    const HUE_STEP = 15; // degrees of OKLCH hue within which two category colours count as one hue
+    const GREY_CHROMA = 0.03; // below this OKLCH chroma a colour has no hue to tell categories apart
+    const squared = (m) => { const slack = 1e-3 * Math.max(Math.abs(m.a), Math.abs(m.b), Math.abs(m.c), Math.abs(m.d)); return (Math.abs(m.b) <= slack && Math.abs(m.c) <= slack) || (Math.abs(m.a) <= slack && Math.abs(m.d) <= slack); };
+    const cross = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+    const onScreen = (matrix, x, y, width, height) => {
+      const points = [[x, y], [x + width, y + height]].map(([px, py]) => new DOMPoint(px, py).matrixTransform(matrix));
+      return { left: Math.min(points[0].x, points[1].x), top: Math.min(points[0].y, points[1].y), right: Math.max(points[0].x, points[1].x), bottom: Math.max(points[0].y, points[1].y) };
+    };
+    // The rectangle a clip-path leaves, null for no clip, or a reason it cannot be read. Chart libraries
+    // clip the plot with one <rect> in a <clipPath>, and that is the shape read here.
+    const clipRect = (node, style) => {
+      if (style.maskImage && style.maskImage !== "none") return "a mask covers it";
+      if (style.clipPath === "none" || /^inset\((0(px|%)?\s*){1,4}\)$/.test(style.clipPath)) return null;
+      const id = /^url\("?#([^")]+)"?\)$/.exec(style.clipPath)?.[1];
+      const path = id && document.getElementById(id);
+      const shape = path instanceof SVGClipPathElement && path.children.length === 1 && path.firstElementChild instanceof SVGRectElement ? path.firstElementChild : null;
+      if (!shape || !(node instanceof SVGGraphicsElement) || path.clipPathUnits.baseVal !== SVGUnitTypes.SVG_UNIT_TYPE_USERSPACEONUSE || path.transform.baseVal.length || shape.transform.baseVal.length) return "it is cut by a clip-path that is not one plain rectangle";
+      const matrix = node.getScreenCTM();
+      return matrix && squared(matrix) ? onScreen(matrix, shape.x.animVal.value, shape.y.animVal.value, shape.width.animVal.value, shape.height.animVal.value) : "it is rotated or skewed";
+    };
+    const viewportOf = (svg) => {
+      const matrix = svg.ownerSVGElement && svg.parentElement.getScreenCTM?.();
+      return matrix ? onScreen(matrix, svg.x.animVal.value, svg.y.animVal.value, svg.width.animVal.value, svg.height.animVal.value) : svg.getBoundingClientRect();
+    };
+    // A mark's fill box in screen px and the part of it that shows, or { reason }. The stroke is left out:
+    // it adds the same width to every mark.
+    const measureMark = (el) => {
+      let full;
+      if (el instanceof SVGGraphicsElement) {
+        const matrix = el.getScreenCTM();
+        if (!matrix) return { reason: "it is not laid out" };
+        if (!squared(matrix)) return { reason: "it is rotated or skewed" };
+        const box = el.getBBox();
+        full = onScreen(matrix, box.x, box.y, box.width, box.height);
+      } else full = el.getBoundingClientRect();
+      let shown = full;
+      let scrolled = false;
+      for (const node of contextFor(el).ancestors) {
+        const style = styleOf(node);
+        if ((style.rotate && style.rotate !== "none") || (style.transform !== "none" && !squared(new DOMMatrixReadOnly(style.transform)))) return { reason: "it is rotated or skewed" };
+        // What a scroll container hides can be scrolled to, so nothing from there out cuts the mark.
+        if (scrolled) continue;
+        const clip = clipRect(node, style);
+        if (typeof clip === "string") return { reason: clip };
+        if (clip) shown = cross(shown, clip);
+        // An inline box does not clip, but an <svg> is inline by default and clips to its viewport.
+        if (node === el || node === document.body || node === root || style.display === "contents" || (style.display === "inline" && !(node instanceof SVGSVGElement))) continue;
+        if (scrolls(node, "X") || scrolls(node, "Y")) { scrolled = true; continue; }
+        const bounds = node instanceof HTMLElement ? clientBounds(node) : node instanceof SVGSVGElement ? viewportOf(node) : null;
+        const cuts = (axis) => bounds && /^(hidden|clip)$/.test(style[`overflow${axis}`]);
+        if (cuts("X")) shown = cross(shown, { left: bounds.left, right: bounds.right, top: -Infinity, bottom: Infinity });
+        if (cuts("Y")) shown = cross(shown, { left: -Infinity, right: Infinity, top: bounds.top, bottom: bounds.bottom });
+      }
+      const size = (box) => ({ x: Math.max(0, box.right - box.left), y: Math.max(0, box.bottom - box.top) });
+      return { full: size(full), shown: size(shown) };
+    };
+    const isCut = ({ full, shown }) => ["x", "y"].some((axis) => full[axis] - shown[axis] > Math.max(tolerance.chartAreaPx, full[axis] * tolerance.chartAreaRatio));
+    // Whether two marks are one shape at two sizes, so their boxes compare as their areas do. Circles and
+    // ellipses are by their element; a path or polygon is when its outline, as shares of its own box, is.
+    const OUTLINE_POINTS = 24;
+    const OUTLINE_SLACK = 0.03;
+    const outlines = new Map();
+    const outlineOf = (el) => {
+      if (!outlines.has(el)) {
+        const box = el.getBBox();
+        const total = el.getTotalLength();
+        outlines.set(el, Array.from({ length: OUTLINE_POINTS }, (_, at) => { const point = el.getPointAtLength((total * at) / OUTLINE_POINTS); return [(point.x - box.x) / box.width, (point.y - box.y) / box.height]; }));
+      }
+      return outlines.get(el);
+    };
+    const sameShape = (a, b) => {
+      if (a.el.localName !== b.el.localName) return false;
+      if (Math.abs(b.full.x - (b.full.y * a.full.x) / a.full.y) > Math.max(tolerance.chartAreaPx, b.full.x * tolerance.chartAreaRatio)) return false;
+      if (a.el instanceof SVGCircleElement || a.el instanceof SVGEllipseElement) return true;
+      if (!(a.el instanceof SVGPathElement || a.el instanceof SVGPolygonElement)) return false;
+      const other = outlineOf(b.el);
+      return outlineOf(a.el).every(([x, y], at) => Math.hypot(x - other[at][0], y - other[at][1]) <= OUTLINE_SLACK);
+    };
+    const numberOf = (el, name) => { const text = el.getAttribute(name)?.trim(); return text ? Number(text) : NaN; };
+    // The colour that names a mark's category: a hollow dot has a white fill and carries it in its stroke,
+    // so a paint with a hue goes before one without.
+    const hueOf = (color) => { const [a, b] = oklabAxes(color); return Math.hypot(a, b) >= GREY_CHROMA ? ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 : null; };
+    const paintOf = (el) => {
+      if (el instanceof SVGGElement) return null;
+      const style = styleOf(el);
+      if (!(el instanceof SVGElement) && style.backgroundImage !== "none") return null;
+      const paints = el instanceof SVGElement
+        ? [[style.fill, Number(style.fillOpacity)], [style.stroke, parseFloat(style.strokeWidth) > 0 ? Number(style.strokeOpacity) : 0]]
+        : [[style.backgroundColor, 1], [style.borderTopColor, parseFloat(style.borderTopWidth) > 0 ? 1 : 0]];
+      let plain = null;
+      for (const [value, opacity] of paints) {
+        if (value === "none" || opacity === 0) continue;
+        const color = parseColor(value);
+        if (!color) return null;
+        if (color.a > 0 && hueOf(color) !== null) return color;
+        if (color.a > 0) plain ||= color;
+      }
+      return plain;
+    };
+    // SMIL is not in getAnimations(): an element whose interval has begun and not ended is still moving.
+    const smilRuns = (chart, marks) => [...chart.querySelectorAll("animate, animateTransform, animateMotion")].some((node) => {
+      if (!node.targetElement || !marks.some((el) => node.targetElement.contains(el) || el.contains(node.targetElement))) return false;
+      try {
+        const repeat = node.getAttribute("repeatCount");
+        const times = repeat === "indefinite" || node.getAttribute("repeatDur") === "indefinite" ? Infinity : Number(repeat) || 1;
+        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + node.getSimpleDuration() * times;
+      } catch { return false; } // it has no interval: it never begins by itself, or it is over
+    });
+
+    for (const entry of declare.charts) {
+      const codes = [...(entry.encoding === "position" ? [] : ["audit.chart-scale"]), ...(entry.category ? ["audit.chart-hues"] : [])];
+      const charts = [...document.querySelectorAll(entry.selector)];
+      if (!charts.length) { for (const code of codes) noMatch(code, entry.selector, "declare.charts selector"); continue; }
+      for (const chart of charts.filter(hasVisibleContent)) {
+        const cannot = (code, el, reason) => { checks[code].checked += 1; unresolved(code, el, { expected: code === "audit.chart-hues" ? "category colours that can be read" : "marks whose size and value can be read", actual: `not measurable: ${reason}`, message: `the chart cannot be judged: ${reason}`, fix: code === "audit.chart-hues" ? FIX.chartPaint : FIX.chartUnread }); };
+        // A bar of length 0 is still a mark: an axis that starts at the smallest value draws one.
+        const marks = [...chart.querySelectorAll(entry.marks)].filter((el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
+        if (!marks.length) {
+          if (chart.matches("canvas") || chart.querySelector("canvas")) for (const code of codes) cannot(code, chart, "the chart is drawn on a canvas, whose marks are pixels");
+          else for (const code of codes) noMatch(code, `${selectorOf(chart)} ${entry.marks}`, "declare.charts marks");
+          continue;
+        }
+
+        if (entry.category) {
+          const colors = new Map();
+          let unread = null;
+          for (const el of marks) {
+            const category = el.getAttribute(entry.category)?.trim();
+            const color = category ? paintOf(el) : null;
+            if (!category) unread ||= [el, `the mark has no ${entry.category}`];
+            else if (!color) unread ||= [el, "the mark has no solid colour"];
+            else if (!colors.has(category)) colors.set(category, color);
+          }
+          if (unread) cannot("audit.chart-hues", ...unread);
+          else {
+            chartHues.checked += 1;
+            const hues = [...colors.values()].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
+            const starts = [];
+            for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
+            if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
+            if (starts.length > thresholds.maxCategoryHues) failed("audit.chart-hues", chart, { expected: `at most ${thresholds.maxCategoryHues} hues telling categories apart`, actual: `${starts.length} hues for ${colors.size} categories`, message: `${colors.size} categories are told apart by ${starts.length} hues, more than ${thresholds.maxCategoryHues}`, fix: FIX.chartHues });
+          }
+        }
+
+        if (entry.encoding === "position") continue;
+        const code = "audit.chart-scale";
+        const area = entry.encoding === "area";
+        if (chart.getAnimations({ subtree: true }).some((animation) => animation.playState === "running" && marks.some((el) => animation.effect?.target?.contains(el))) || smilRuns(chart, marks)) { cannot(code, chart, "its marks are still animating"); continue; }
+        const read = marks.map((el) => ({ el, value: numberOf(el, entry.value), ...measureMark(el) }));
+        const bad = read.find((mark) => !Number.isFinite(mark.value) || mark.reason || (area && mark.value < 0));
+        if (bad) { cannot(code, bad.el, !Number.isFinite(bad.value) ? `its ${entry.value} is ${JSON.stringify(bad.el.getAttribute(entry.value))}, not a number` : bad.reason || "a negative value has no area"); continue; }
+        if (area) {
+          // Width times height stands for the area of one shape at several sizes; only rectangles may differ in
+          // proportion. A cut rectangle is still one, so what shows of it counts; a cut circle is another shape.
+          const boxed = (el) => el instanceof SVGRectElement || el instanceof HTMLElement;
+          const drawn = read.filter((mark) => mark.full.x > 0 && mark.full.y > 0);
+          if (!marks.every(boxed) && !drawn.every((mark) => sameShape(drawn[0], mark))) { cannot(code, chart, "its marks are different shapes, whose areas a box does not compare"); continue; }
+          const rounded = (mark) => mark.el instanceof HTMLElement && ((radius) => (radius.endsWith("%") ? parseFloat(radius) >= 25 : parseFloat(radius) >= Math.min(mark.full.x, mark.full.y) / 4))(styleOf(mark.el).borderTopLeftRadius);
+          const torn = drawn.find((mark) => (!boxed(mark.el) || rounded(mark)) && isCut(mark));
+          if (torn) { cannot(code, torn.el, "it is cut off, and only a rectangle's remaining area can be read"); continue; }
+        }
+        for (const mark of read) {
+          mark.size = Math.abs(mark.value);
+          mark.length = area ? Math.sqrt(mark.shown.x * mark.shown.y) : mark.shown[entry.axis];
+        }
+        // A collapsed panel or a slide off screen hides the whole chart: there is nothing on show to judge.
+        const unseen = (mark) => (area ? mark.full.x * mark.full.y : mark.full[entry.axis]) > 0;
+        if (read.some(unseen) && read.every((mark) => mark.length === 0)) { cannot(code, chart, "all its marks are cut off; open or scroll to the chart before the audit"); continue; }
+        const top = read.reduce((best, mark) => (mark.size > best.size ? mark : best));
+        if (read.filter((mark) => mark.size > 0).length < 2) { cannot(code, chart, "fewer than two marks have a value other than 0, so there is nothing to compare"); continue; }
+        chartScale.checked += read.length;
+        const longest = Math.max(...read.map((mark) => mark.length));
+        const slack = area ? Math.max(tolerance.chartAreaPx, longest * tolerance.chartAreaRatio) : Math.max(tolerance.chartLengthPx, longest * tolerance.chartLengthRatio);
+        const share = (mark) => (area ? Math.sqrt(mark.size / top.size) : mark.size / top.size);
+        const off = (mark) => Math.abs(mark.length - top.length * share(mark));
+        const worst = read.reduce((most, mark) => (off(mark) > off(most) ? mark : most));
+        if (longest > 0 && off(worst) <= slack) continue;
+        const what = area ? "side" : "length";
+        let why = `the mark for ${worst.value} is ${round2(worst.length)}px, where the scale of the mark for ${top.value} (${round2(top.length)}px) gives ${round2(top.length * share(worst))}px`;
+        if (area) {
+          const cut = read.filter(isCut).length;
+          if (cut) why += `; ${cut} of ${read.length} marks are cut off`;
+          else if (read.every((mark) => Math.abs(mark.length - (top.length * mark.size) / top.size) <= slack)) why = "the side or radius follows the value itself, so the area grows with its square";
+        } else {
+          const cut = read.filter((mark) => mark.full[entry.axis] - mark.shown[entry.axis] > slack).length;
+          const oneSign = read.every((mark) => mark.value >= 0) || read.every((mark) => mark.value <= 0);
+          const mean = (pick) => read.reduce((sum, mark) => sum + pick(mark), 0) / read.length;
+          const [midSize, midLength] = [mean((mark) => mark.size), mean((mark) => mark.length)];
+          const spread = mean((mark) => (mark.size - midSize) ** 2);
+          const slope = spread > 0 ? mean((mark) => (mark.size - midSize) * (mark.length - midLength)) / spread : 0;
+          if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
+            const start = (midSize - midLength / slope) * (read.some((mark) => mark.value < 0) ? -1 : 1);
+            why = `the axis starts at about ${Number(start.toPrecision(3))}, not 0`;
+          }
+          if (cut) why += `; ${cut} of ${read.length} bars are cut off`;
+        }
+        failed(code, worst.el, { expected: area ? "areas proportional to the values" : "bar lengths proportional to the values, from 0", actual: `${what} ${round2(worst.length)}px for ${worst.value}, ${round2(top.length)}px for ${top.value}`, message: `${area ? "the areas" : "the bars"} are not proportional to the values: ${why}`, fix: area ? FIX.chartArea : FIX.chartLength, ...(worst === top ? {} : { related: top.el }) });
       }
     }
   }
