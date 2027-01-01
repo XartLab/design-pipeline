@@ -56,14 +56,14 @@ were left out. Long rule lists were followed too literally in the 2026-12-10 abl
 ## Rule fields
 
 - `unless`: when the rule does not hold ("red and green for buy and sell stay as the market uses them").
-- `check`: an existing audit or design-lint code with its threshold. The code must exist. Where the check
+- `check`: an existing audit or design-lint code, whose threshold stays in the probe or lint config. The code must exist. Where the check
   ran, its result decides the item and the rule only explains it.
 
 Both are optional, and `unless` belongs to the words the owner may edit.
 
 ## Samples
 
-`taste verdict --artifact <file> --keep` copies the file into `samples/<sha256>.<ext>`. Images, HTML, SVG, CSS and
+`taste verdict --artifact <file> --keep-sample` copies the file into `samples/<sha256>.<ext>`. Images, HTML, SVG, CSS and
 source text up to 5 MB are accepted. `match` returns up to three accepted and one rejected sample for the
 context, newest first, each with the owner's reason. A sample leaves with its verdict. Samples show what
 was liked; they are never copied into output.
@@ -90,7 +90,7 @@ candidates, shown as one list. The CLI does not search for notes or read another
 | --- | --- |
 | `skill/scripts/taste-core.cjs` | store directory, `surface`, candidates, confirm, samples, outcomes |
 | `skill/scripts/workflow-core.cjs` | `surface` in `recordTaste`; `taste` in the `next` packet |
-| `skill/scripts/cli-core.cjs` | `taste confirm`, `--scope`, `--surface`, `--keep`, `--rule`, `--outcome` |
+| `skill/scripts/cli-core.cjs` | `taste confirm`, `--scope`, `--surface`, `--keep-sample`, `--rule`, `--outcome` |
 | `scripts/build-commands.cjs` | first step of make commands |
 | `skill/references/taste-rules.md`, `skill/SKILL.md` | guide and the capture rule |
 | `evals/ablation/layers.json` | `owner-taste` |

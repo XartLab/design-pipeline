@@ -93,7 +93,7 @@ A rule SHALL accept `unless`, the case where it does not hold, and `check`, an e
 
 ### Requirement: Judged work can be kept as a taste sample
 
-`taste verdict --artifact <file> --keep` SHALL copy the file into the store under its SHA-256, and `taste match` SHALL return up to three accepted samples and one rejected sample for the context with the owner's reasons. Files over 5 MB and unsupported types SHALL be refused.
+`taste verdict --artifact <file> --keep-sample` SHALL copy the file into the store under its SHA-256, and `taste match` SHALL return up to three accepted samples and one rejected sample for the context with the owner's reasons. Files over 5 MB and unsupported types SHALL be refused.
 
 #### Scenario: Accepted work
 
