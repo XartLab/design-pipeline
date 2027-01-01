@@ -23,6 +23,18 @@ playback or the brief. It SHALL ask the owner nothing more.
 - **WHEN** the owner takes another of the same versions later
 - **THEN** only the latest pick SHALL be offered for distilling and testing.
 
+### Requirement: The user store holds nothing that describes one project's work
+
+A verdict copied to the user store SHALL keep the owner's words and context and SHALL drop what was
+passed over, the mix mark and the occasion. A direction verdict's description SHALL be replaced by one
+that names only the surface.
+
+#### Scenario: A rule that cites a pick is kept for all projects
+
+- **WHEN** the owner confirms such a rule for every project
+- **THEN** the user store and its taste test SHALL hold the owner's reason and SHALL NOT hold the
+  occasion or any version's description.
+
 ### Requirement: Taste rules are weighed against the occasion
 
 Each rule handed to an agent SHALL say whether the owner said it or it was learned from their answers.

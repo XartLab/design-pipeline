@@ -638,6 +638,30 @@ test("a change to the user store fails at once when its folder cannot be written
   refused({ code: "TASTE_UNWRITABLE" });
 });
 
+test("the user store keeps the owner's words and nothing that describes one project's work", (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  const picked = say(a, { verdict: "accept", about: "ledger wall thesis", over: ["orbit map thesis"], occasion: "playback of the merger desk", reason: "the numbers have to lead for me" });
+  const told = say(a, { verdict: "accept", about: "one line of totals", over: ["a ring chart"], occasion: "read at the open", reason: "one line is enough for me", command: "review", source: "owner", tags: "" });
+  const rule = propose(a, pillRule(picked.id, { cites: [picked.id, told.id], quote: "the numbers have to lead" })).added[0];
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const kept = ["verdicts.json", "rules.json", "TASTE.md"].map((name) => fs.readFileSync(path.join(user, name), "utf8")).join("\n");
+  const asked = JSON.stringify(require("../skill/scripts/taste-test.cjs").quiz(taste.userStore()));
+  for (const local of ["merger desk", "ledger wall", "orbit map", "read at the open", "a ring chart"]) assert.ok(!kept.includes(local) && !asked.includes(local), local);
+  for (const own of ["the numbers have to lead for me", "one line is enough for me", "web direction the owner judged"]) assert.ok(kept.includes(own), own);
+});
+
+test("a later pick replaces an earlier one only for the same work", (t) => {
+  const root = fresh(t).make("a");
+  const pick = (about, over, occasion, hour) => say(root, { verdict: "accept", about, over: [over], occasion, command: "review", source: "owner", at: `2027-01-02T0${hour}:00:00.000Z` }).id;
+  const first = pick("dense table", "card grid", "a trading desk", 1);
+  const elsewhere = pick("card grid", "dense table", "a landing page", 2);
+  const standing = () => taste.standing(taste.loadVerdicts(root).verdicts).map((item) => item.id).sort();
+  assert.deepEqual(standing(), [first, elsewhere].sort());
+  const changed = pick("card grid", "dense table", "a trading desk", 3);
+  assert.deepEqual(standing(), [elsewhere, changed].sort());
+});
+
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");

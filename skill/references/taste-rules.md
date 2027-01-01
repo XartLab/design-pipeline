@@ -167,7 +167,7 @@ designer-pipeline taste confirm --project-root <project> --id tr-… --scope use
 
 `--answer` is what they said, recorded as a stated verdict the rule cites. Never confirm for them. When they
 decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
-copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
+copied with its verdicts, without project paths; the\nuser store keeps the owner's words, the context and the rule, never what was shown, passed over or built for. After you change its exception, check or words, confirm it
 again: the newly confirmed words replace the ones every project reads. A copy that lacks a confirmed
 exception or check, or still holds an older one, is refused with the difference; show it to the owner.
 
