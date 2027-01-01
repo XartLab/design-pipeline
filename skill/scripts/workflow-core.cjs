@@ -728,6 +728,12 @@ function comparison(root, state, choice) {
 
 // The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
 // never blocks a decision; the result says what failed.
+// A delivery note may name the work it was compared with, so only a note that names one picture says which is the work.
+function onlyPicture(note) {
+  const named = [...new Set(String(note || "").match(/[^\s"'`,;()]+\.(?:png|jpe?g|webp)\b/gi))];
+  return named.length === 1 ? named[0] : undefined;
+}
+
 // The picture of what the owner took, so a later step can look at it instead of reading about it.
 // Null when there is none that stands for the answer: a mix was never rendered.
 function judgedPicture(root, state, stage, choice) {
@@ -735,7 +741,7 @@ function judgedPicture(root, state, stage, choice) {
     const named = stage === "concept"
       ? readJson(path.join(root, "direction-preview.json"), "direction preview").directions.find((direction) => direction.id === choice)?.screenshot?.path
       : state.deliverable === "web" ? (SUB_WORKFLOWS.web.reviewedCaptures(root)?.desktop ? "evidence/refs.png" : null)
-      : String(state.decisions.delivered || "").match(/[^\s"'`,;()]+\.(?:png|jpe?g|webp)\b/i)?.[0];
+      : onlyPicture(state.decisions.delivered);
     return named && fs.existsSync(resolveInside(root, named, "judged picture", { scope: "workflow" })) ? named : null;
   } catch {
     return null;
@@ -760,18 +766,19 @@ function recordTaste(root, state, stage, options, statements, scope, forecast) {
   if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? { ...noneTaken(root, state), ...tasteStore.gradeForecast(forecast, []) } : {}) });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
+  // The pick or the acceptance itself, not the remarks recorded beside it: it is the one that gets the picture.
+  let main = stage === "review" && options.verdict === "accept" ? items[0] : null;
   // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
   // director's pick is the strongest kind.
   if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
-    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice), ...tasteStore.gradeForecast(forecast, String(state.decisions.concept || choice).split(",")) });
+    main = { verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice), ...tasteStore.gradeForecast(forecast, String(state.decisions.concept || choice).split(",")) };
+    items.push(main);
   }
   if (!items.length) return null;
   try {
     const taken = String(state.decisions.concept || choice);
-    const picture = (stage === "concept" && !options.verdict) || (stage === "review" && options.verdict === "accept") ? judgedPicture(root, state, stage, taken) : null;
-    // The pick or the acceptance itself, not the remarks recorded beside it.
-    const main = items.findIndex((item) => item.verdict === "accept" && item.about === about);
-    const results = items.map((item, index) => recordWithPicture(root, { ...context, ...item }, index === main ? picture : null));
+    const picture = main && judgedPicture(root, state, stage, taken);
+    const results = items.map((item) => recordWithPicture(root, { ...context, ...item }, item === main ? picture : null));
     const graded = results.find((result) => result.verdict.forecast);
     return { recorded: results.map((result) => result.verdict.id), ...(graded ? { forecast: tasteStore.forecastAnswer(graded) } : {}) };
   } catch (error) {

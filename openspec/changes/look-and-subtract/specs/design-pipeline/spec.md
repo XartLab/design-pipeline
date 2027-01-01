@@ -29,7 +29,8 @@ diligence statement SHALL carry it. An account without it SHALL be asked for aga
 ### Requirement: The workflow keeps the picture of what the owner takes
 
 When the owner picks one rendered direction or accepts the final work, `decide` SHALL keep its picture with the
-verdict when a contained picture exists. The picture SHALL stay in the project's store when a rule is confirmed
+verdict when a contained picture exists. For work delivered with a note, the note names the picture only when
+it names exactly one. The picture SHALL stay in the project's store when a rule is confirmed
 for every project. A picture that is missing or cannot be kept SHALL NOT stop the verdict.
 
 #### Scenario: Accepted with a screenshot
@@ -44,5 +45,5 @@ for every project. A picture that is missing or cannot be kept SHALL NOT stop th
 
 #### Scenario: No picture
 
-- **WHEN** no picture exists, or the owner combined several directions
+- **WHEN** no picture exists, the delivery note names more than one, or the owner combined several directions
 - **THEN** the verdict SHALL be recorded without one.

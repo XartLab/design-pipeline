@@ -4472,6 +4472,8 @@ test("an owner pick says why, keeps what the director recommended beside it, and
   // A bare "b" teaches nothing: the pick says what was taken, what it beat and what it was for.
   assert.deepEqual([verdict.verdict, verdict.reason], ["accept", "B feels less crowded"]);
   assert.match(verdict.about, /^B: Thesis b; reference: A prize-winning site .*hero giant type.*; measured dark page/);
+  assert.match(String(verdict.sample), /\.png$/, "the picture of the direction taken is kept");
+  assert.equal(verdict.sampleStays, true);
   assert.deepEqual(verdict.over.map((item) => [item.about.split(":")[0], item.recommended === true]), [["A", true], ["C", false]]);
   assert.ok(verdict.occasion.length > 10 && PLAYBACK.replace(/\s+/g, " ").startsWith(verdict.occasion.slice(0, 40)), verdict.occasion);
   decide(root, { by: "owner", stage: "concept", choice: "c", answer: "C after all, calmer" });
@@ -4602,6 +4604,7 @@ test("the picture of the work the owner accepts is kept in the project, and a mi
     initState(ui, { deliverable: "ui", tier: "quick" });
     touch(ui, "index.html", "<!doctype html><title>Desk</title>");
     touch(ui, "shots/desk.png", "the picture");
+    touch(ui, "refs/linear.png", "someone else's work");
     decide(ui, { by: "agent", stage: "deliver", answer: evidence, files: ["index.html"] });
     const taste = decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "one number leads, the rest is quiet" }).taste;
     assert.equal(taste.error, undefined);
@@ -4615,7 +4618,8 @@ test("the picture of the work the owner accepts is kept in the project, and a mi
     assert.match(kept.verdict.sample, /\.png$/);
     assert.equal(kept.verdict.sampleStays, true, "nobody chose to let it leave the project");
     assert.equal(fs.readFileSync(path.join(kept.ui, ".design-pipeline/taste", kept.verdict.sample), "utf8"), "the picture");
-    for (const evidence of ["checked in the browser", "shots/gone.png", "../outside.png"]) {
+    // A note that names two pictures does not say which one is the work.
+    for (const evidence of ["checked in the browser", "shots/gone.png", "../outside.png", "compared beside refs/linear.png; result in shots/desk.png"]) {
       const { ui, verdict } = accept(evidence);
       roots.push(ui);
       assert.equal("sample" in verdict, false);
