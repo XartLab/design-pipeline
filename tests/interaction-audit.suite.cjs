@@ -3132,6 +3132,13 @@ test("chart scale: a minimum bar length is named as one, not as an axis that sta
   assert.match(messages[2], /the axis starts at about -20, not 0$/);
 });
 
+test("chart scale: bars that were all drawn without a length are reported, not crashed on", { skip: tools.skip }, async (t) => {
+  const html = hazPage("", bars("flat", [[100, 0], [40, 0]]));
+  const scale = (await readOnce(t, html, hazProbe({ charts: [lengthChart("#flat")] }))).outcome.checks["audit.chart-scale"];
+  assert.equal(scale.failed.length, 1);
+  assert.doesNotMatch(scale.failed[0].message, /minimum length/);
+});
+
 test("chart scale: 3000 path symbols are compared by area in under 2 seconds", { skip: tools.skip }, async (t) => {
   const circle = (i) => { const r = 1 + (i % 5); return `<path transform="translate(${6 + (i % 150) * 11} ${6 + 11 * Math.floor(i / 150)})" d="M${r},0A${r},${r},0,1,1,${-r},0A${r},${r},0,1,1,${r},0" data-value="${r * r}" fill="#2563eb"/>`; };
   const html = hazPage("", `<svg id="many" width="1700" height="240">${Array.from({ length: 3000 }, (_, i) => circle(i)).join("")}</svg>`);
