@@ -234,6 +234,10 @@ function replaceLiteral(text, value, replacement) {
   return result;
 }
 
+// A short word in one casing, possibly hyphenated: what follows a "Password:" label in a sentence. Digits,
+// symbols, mixed case, a long run, a quoted value or a key=value assignment still count as a secret.
+const PLAIN_WORD = /^(?:[A-Z]?[a-z]{1,14}|[A-Z]{1,15})(?:-[a-z]{1,14})?[.!?:)\]"']*$/;
+
 function redactText(value, options) {
   let text = String(value || "")
     .replace(/\r\n?/g, "\n")
@@ -262,8 +266,8 @@ function redactText(value, options) {
     "$1[REDACTED]",
   );
   text = text.replace(
-    /((?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*)[^\s,;]+/gi,
-    "$1[REDACTED]",
+    /((?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*)([^\s,;]+)/gi,
+    (match, key, secret) => (options.prose && key.includes(":") && PLAIN_WORD.test(secret) ? match : `${key}[REDACTED]`),
   );
   return text.trim();
 }
