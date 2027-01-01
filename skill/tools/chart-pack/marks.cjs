@@ -134,7 +134,8 @@ function timeLabels(names, x, y) {
   return short.map((name, at) => (at === 0 || at === last || clear(at) ? text(x(at), y, name, { at: at === 0 ? "start" : at === last ? "end" : "middle" }) : "")).join("");
 }
 
-const cut = (value, width) => { if (textWidth(value) <= width) return value; let out = [...value]; while (out.length > 1 && textWidth(`${out.join("")}…`) > width) out = out.slice(0, -1); return `${out.join("")}…`; };
+// What exactly fits stays whole: widths are sums of fractions, so they are compared with a little slack.
+const cut = (value, width) => { if (textWidth(value) <= width + 0.01) return value; let out = [...value]; while (out.length > 1 && textWidth(`${out.join("")}…`) > width) out = out.slice(0, -1); return `${out.join("")}…`; };
 const signed = (n, exact) => `${n > 0 ? "+" : ""}${exact(n)}`;
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2; };
 

@@ -90,6 +90,19 @@ test("what is counted is what the answer says", () => {
   for (const type of ["paths", "calendar", "forecast", "funnel"]) assert.ok(problems({ ...example(type), data: [null, ...example(type).data.slice(1)] }).length, type);
 });
 
+test("a word that fits is never shortened", () => {
+  const words = "The memory of summer weights Google on Monday a an is fulfil MMORPG 上午 drift, signal; (beta) 3.14 re-entry Wagner quarterly x".split(" ");
+  const shownIn = (svg) => [...svg.matchAll(/<div class="tag[^>]*><span>(.*?)<\/span>/g)].map((match) => match[1]);
+  for (const width of [390, 768, 1280]) {
+    const svg = draw(prepare({ type: "tokens", title: "t", sample: true, data: words.map((text, n) => ({ text, value: n / 10 })) }), { width }).svg;
+    assert.deepEqual(shownIn(svg), words);
+  }
+  for (const word of words) {
+    const svg = draw(prepare({ type: "paths", title: "t", sample: true, data: ["a", "b"].map((name) => ({ name, steps: [word, "end"] })) }), { width: 900 }).svg;
+    assert.ok(shownIn(svg).includes(word), word);
+  }
+});
+
 test("a bad spec gets every problem at once, and none draws", () => {
   const found = problems({ type: "funnel", theme: "neon", data: [{ name: "a", value: 1 }, { name: "a", value: 2 }] });
   for (const word of [/theme/, /title/, /source/, /repeats a/, /only narrows/]) assert.ok(found.some((text) => word.test(text)), String(word));
