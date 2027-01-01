@@ -1,0 +1,1 @@
+- Taste verdicts are also kept in a personal store, so `taste match` applies the owner's rules in other projects (`taste distill|delete|check --personal`).

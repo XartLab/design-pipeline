@@ -1,0 +1,4 @@
+- [x] 1.1 proposal and spec delta.
+- [x] 2.1 personal store, merged match and `--personal` in `taste-core.cjs` and `cli-core.cjs`.
+- [x] 2.2 tests in `tests/taste-rules.test.cjs`.
+- [x] 3.1 `references/taste-rules.md`, the `SKILL.md` route row and the changelog fragment.

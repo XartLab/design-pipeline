@@ -80,6 +80,7 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |
 | --- | --- | --- |
+| The user accepts or rejects something on taste, in any project | `designer-pipeline taste verdict` in their words, then `taste match` before asking about the same kind of thing | `references/taste-rules.md` |
 | A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` (starts at rung 2, quick) | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | The user gave a reference page or screenshot to follow | `designer-pipeline next --project-root <project> --deliverable web\|ui --mode replicate` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | One supporting job: drawing, image placement, text fitting, comparison, motion maps | `tools/README.md` | one selected guide → its implementation/example |

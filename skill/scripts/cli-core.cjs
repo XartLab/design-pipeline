@@ -172,7 +172,7 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--personal", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated"]);
 const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
@@ -548,9 +548,9 @@ function publicHelp() {
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
     "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
     "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--component <name>] [--tag a,b] [--artifact <file>] [--measured name=value ...] [--finding <critique finding id>] [--source owner|critique] [--stated]   (records one owner verdict in .design-pipeline/taste/verdicts.json; a reject needs --reason; --stated when the owner said it as a rule)",
-    "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated; quote from a cited reason; no reversal of a rule; no deleted rule without newer verdicts) and writes rules.json and TASTE.md; exit 2 when one is refused)",
+    "  taste distill --project-root <dir>|--personal [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated; quote from a cited reason; no reversal of a rule; no deleted rule without newer verdicts) and writes rules.json and TASTE.md; exit 2 when one is refused)",
     "  taste match --project-root <dir> --command <command> [--component <name>] [--tag a,b]   (the rules that decide judged items of this command, with their ids and cited verdicts)",
-    "  taste delete --project-root <dir> --id <tr-...|tv-...> | taste check --project-root <dir>   (delete a rule, or a verdict and any rule left without support; check validates both files)",
+    "  taste delete --project-root <dir>|--personal --id <tr-...|tv-...> | taste check --project-root <dir>|--personal   (delete a rule, or a verdict and any rule left without support; check validates both files)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
     "  tunables list|check|sync --project-root <dir>   (list: params with defaults and values; check: tunables.json is sound, tunables.js is current and first in index.html, every param is read by the project, every tunable() id is declared; sync: rewrite tunables.js from the effective values; exit 2 on findings)",
     "  tunables set --project-root <dir> --param <id>=<value> [--param ...] | tunables reset --project-root <dir> --param <id> [--param ...] | --all   (validates against the param, writes values and re-syncs; nothing else changes)",
@@ -3236,7 +3236,7 @@ function sourceAddCommand() {
 
 // taste: the owner's verdicts and the rules distilled from them (OpenSpec change taste-rules).
 function tasteCommand(parsed, root, action) {
-  const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
+  const project = option(parsed, "--personal") === true && ["distill", "delete", "check"].includes(action) ? taste.personalHome() : contained(root, requireOption(parsed, "--project-root"), "--project-root");
   const at = option(parsed, "--timestamp") || undefined;
   if (action === "verdict") {
     return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, at }), exitCode: 0 };
@@ -3401,7 +3401,7 @@ const COMMANDS = {
   },
   project: { actions: { inspect: { run: ({ parsed, root }) => projectInspectCommand(parsed, root) } } },
   taste: {
-    actions: Object.fromEntries(["verdict", "distill", "match", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
+    actions: Object.fromEntries(["verdict", "distill", "match", "delete", "check"].map((name) => [name, { required: [], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
   },
   tunables: {
     actions: Object.fromEntries(["init", "list", "check", "sync", "set", "reset", "probe", "panel"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tunablesCommand(parsed, root, action) }])),

@@ -9,6 +9,10 @@ const taste = require("../skill/scripts/taste-core.cjs");
 
 const fixtures = path.join(__dirname, "fixtures", "taste-rules");
 const cli = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
+// A fixed empty personal store: these tests never read or write the real one.
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "taste-home-"));
+process.env.DESIGN_PIPELINE_TASTE_HOME = home;
+test.after(() => fs.rmSync(home, { recursive: true, force: true }));
 const proposals = () => JSON.parse(fs.readFileSync(path.join(fixtures, "proposals.json"), "utf8"));
 
 function project(t, { withFixture = true } = {}) {
@@ -277,4 +281,28 @@ test("only commands that make, stress or review a surface carry the Owner taste 
     assert.equal(text.includes("Owner taste:"), c.kind !== "computed" && TASTE_COMMANDS.has(c.name), c.name);
   }
   for (const name of ["name-it", "eng-words", "spark", "learn", "measure"]) assert.ok(!fs.readFileSync(path.join(__dirname, "..", "skill", "commands", `${name}.md`), "utf8").includes("Owner taste:"), name);
+});
+
+test("taste follows the owner: two rejects in two projects make a personal rule that a third project matches", (t) => {
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), "taste-own-"));
+  t.after(() => fs.rmSync(own, { recursive: true, force: true }));
+  process.env.DESIGN_PIPELINE_TASTE_HOME = own;
+  t.after(() => { process.env.DESIGN_PIPELINE_TASTE_HOME = home; });
+  const [first, second, third] = [0, 1, 2].map(() => project(t, { withFixture: false }));
+  const ids = [[first, "pill button in the toolbar"], [second, "pill tabs on the settings page"]].map(([root, about]) => {
+    fs.writeFileSync(path.join(root, "a.css"), "a{}");
+    return taste.recordVerdict(root, { verdict: "reject", about, reason: "no pills", command: "review", artifact: "a.css" }).personal.id;
+  });
+  assert.equal(taste.loadVerdicts(own).verdicts.some((item) => item.artifact), false);
+  const applied = taste.applyProposals(own, { schema: taste.PROPOSALS_SCHEMA, rules: [{ when: { command: "review" }, prefer: "square corners", over: "pill shapes", because: "the owner rejects pills", quote: "no pills", cites: ids }] });
+  assert.equal(applied.refused.length, 0, JSON.stringify(applied.refused));
+  const matched = taste.matchRules(third, { command: "review" });
+  assert.deepEqual(matched.rules.map((rule) => [rule.scope, rule.prefer]), [["personal", "square corners"]]);
+});
+
+test("without an override, a scratch project under the temp directory never feeds the personal store", (t) => {
+  delete process.env.DESIGN_PIPELINE_TASTE_HOME;
+  t.after(() => { process.env.DESIGN_PIPELINE_TASTE_HOME = home; });
+  const result = taste.recordVerdict(project(t, { withFixture: false }), { verdict: "accept", about: "x", command: "review" });
+  assert.equal(result.personal, undefined);
 });

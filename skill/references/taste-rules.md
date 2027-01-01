@@ -31,6 +31,17 @@ The folder is meant to be committed, so the rules travel with the project. When 
 !.design-pipeline/taste/
 ```
 
+## Across projects
+
+Every verdict is also kept in the owner's personal store, `~/.design-pipeline/taste/`
+(`DESIGN_PIPELINE_TASTE_HOME` moves it), without the artifact path. Projects under the system temp
+directory are skipped. `taste match` adds the personal rules, marked `scope: personal`, after the
+project's own; the project's rules, deletions and `DESIGN.md` win.
+
+Personal rules are distilled from that store, so two projects that met the same rejection can support
+one rule: `designer-pipeline taste distill --personal --json`, then `--input` as for a project.
+`taste delete --personal` and `taste check --personal` work the same way.
+
 ## Verdicts
 
 Record each answer the owner gives on a judged item, accept or reject, right after they give it:

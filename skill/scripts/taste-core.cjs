@@ -6,6 +6,7 @@
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
+const os = require("node:os");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const { fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
@@ -37,6 +38,34 @@ const lower = (text) => squash(text).toLowerCase();
 const list = (value) => [].concat(value ?? []).flatMap((item) => String(item).split(",")).map(squash).filter(Boolean);
 const uniqueSorted = (items) => [...new Set(items)].sort();
 const hash12 = (value) => sha256(JSON.stringify(value)).slice(0, 12);
+
+// The owner's taste follows them across projects: every verdict is also kept in this folder's store.
+const personalHome = () => path.resolve(process.env.DESIGN_PIPELINE_TASTE_HOME || os.homedir());
+
+// Scratch projects under the temp directory never feed the real personal store.
+function feedsPersonal(project) {
+  if (path.resolve(project) === personalHome()) return false;
+  if (process.env.DESIGN_PIPELINE_TASTE_HOME) return true;
+  return path.relative(os.tmpdir(), path.resolve(project)).startsWith("..") || path.isAbsolute(path.relative(os.tmpdir(), path.resolve(project)));
+}
+
+// The artifact path means nothing outside its project, so the personal copy drops it. A broken
+// personal store is reported and never costs the project its verdict.
+function keepPersonal(record) {
+  const { artifact, ...content } = record;
+  const home = personalHome();
+  try {
+    const store = loadVerdicts(home);
+    const id = `tv-${verdictDigest(content)}`;
+    if (!store.verdicts.some((item) => item.id === id)) {
+      store.verdicts.push({ id, ...content });
+      atomicWrite(files(home).verdicts, `${JSON.stringify(store, null, 2)}\n`);
+    }
+    return { status: "kept", id, path: files(home).verdicts };
+  } catch (error) {
+    return { status: "failed", reason: error.message, path: files(home).verdicts };
+  }
+}
 
 function now(at) {
   const raw = at || process.env.DESIGN_PIPELINE_NOW || new Date().toISOString();
@@ -155,11 +184,12 @@ function recordVerdict(project, options) {
   const store = loadVerdicts(project);
   const id = `tv-${verdictDigest(record)}`;
   const existing = store.verdicts.find((item) => item.id === id);
-  if (existing) return { status: "exists", verdict: existing, path: files(project).verdicts };
+  const personal = feedsPersonal(project) ? keepPersonal(record) : null;
+  if (existing) return { status: "exists", verdict: existing, path: files(project).verdicts, ...(personal ? { personal } : {}) };
   const saved = { id, ...record };
   store.verdicts.push(saved);
   atomicWrite(files(project).verdicts, `${JSON.stringify(store, null, 2)}\n`);
-  return { status: "recorded", verdict: saved, path: files(project).verdicts, next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
+  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(personal ? { personal } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
 }
 
 // Every dimension the rule names must hold for the context; tags are all required.
@@ -292,6 +322,7 @@ function designBlock(rules) {
 
 // Only the marked block in DESIGN.md is ours; a missing section goes after the official ones, before the local extensions.
 function writeDesign(project, rules) {
+  if (path.resolve(project) === personalHome()) return { status: "skipped", reason: "personal rules are not written into a DESIGN.md" };
   const file = path.join(project, "DESIGN.md");
   if (!fs.existsSync(file)) return { status: "skipped", reason: "no DESIGN.md in the project; the rules are in .design-pipeline/taste/TASTE.md" };
   const text = fs.readFileSync(file, "utf8");
@@ -398,12 +429,7 @@ function applyProposals(project, proposals, options = {}) {
   return { status: refused.length ? "partial" : "applied", added, merged, refused, path: files(project).rules, markdown: files(project).markdown, ...saved };
 }
 
-function matchRules(project, query = {}) {
-  const { rules: file } = files(project);
-  if (!fs.existsSync(file)) return { status: "none", rules: [], instruction: "No taste rules in this project: hand every judged item to the owner and record each answer with `designer-pipeline taste verdict`." };
-  const { store } = loadRules(project);
-  const context = { command: lower(query.command), component: squash(query.component), tags: uniqueSorted(list(query.tags).map(lower)) };
-  if (!context.command) fail("taste", "--command is required: the command whose judged items are being decided", { code: "OPTION_REQUIRED" });
+function rulesFor(store, context) {
   const rules = [];
   for (const rule of store.rules) {
     const pending = [];
@@ -419,11 +445,32 @@ function matchRules(project, query = {}) {
     }
     rules.push(publicRule(rule, pending.length ? { pending } : {}));
   }
+  return rules;
+}
+
+// A rule the project already has, or deleted, is the project's call; its own rules come first.
+function matchRules(project, query = {}) {
+  const context = { command: lower(query.command), component: squash(query.component), tags: uniqueSorted(list(query.tags).map(lower)) };
+  if (!context.command) fail("taste", "--command is required: the command whose judged items are being decided", { code: "OPTION_REQUIRED" });
+  const { store } = loadRules(project);
+  const rules = rulesFor(store, context);
+  let personalProblem;
+  if (path.resolve(project) !== personalHome()) {
+    try {
+      const own = new Set([...store.rules.map((rule) => rule.id), ...store.deleted.map((entry) => entry.id)]);
+      rules.push(...rulesFor(loadRules(personalHome()).store, context).filter((rule) => !own.has(rule.id)).map((rule) => ({ ...rule, scope: "personal" })));
+    } catch (error) {
+      personalProblem = error.message;
+    }
+  }
+  const extra = personalProblem ? { personalProblem } : {};
+  if (!rules.length && !fs.existsSync(files(project).rules)) return { status: "none", rules, ...extra, instruction: "No taste rules in this project or in the personal store: hand every judged item to the owner and record each answer with `designer-pipeline taste verdict`." };
   return {
+    ...extra,
     status: rules.length ? "matched" : "none",
     context,
     rules,
-    instruction: "Apply each rule to the judged items it covers (a rule with pending applies only to items whose component or tags match) and report each such item as decided by its rule id; for a rule with edited: true say \"owner-edited rule\". Hand the rest to the owner, and record each answer with `designer-pipeline taste verdict`.",
+    instruction: "Apply each rule to the judged items it covers (a rule with pending applies only to items whose component or tags match) and report each such item as decided by its rule id; for a rule with edited: true say \"owner-edited rule\". A rule with scope personal comes from the owner's other projects; this project's rules and DESIGN.md win over it. Hand the rest to the owner, and record each answer with `designer-pipeline taste verdict`.",
   };
 }
 
@@ -475,4 +522,4 @@ function checkStore(project) {
   return { status: "passed", verdicts: verdicts.verdicts.length, rules: store.rules.length, edited: store.rules.filter((rule) => rule.edited).map((rule) => ({ id: rule.id, diff: rule.diff })), sharing: sharing(project) };
 }
 
-module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals, checkStore, contextMatches, deleteEntry, distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict, ruleText };
+module.exports = { personalHome, DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals, checkStore, contextMatches, deleteEntry, distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict, ruleText };
