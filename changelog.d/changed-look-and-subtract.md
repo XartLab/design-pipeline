@@ -1,0 +1,3 @@
+- The build guide no longer asks for a number of decorative details. Agents look at the strongest outside work of the same kind before making anything, compare their render with it instead of scoring themselves, and take away what is not missed (#301, #525).
+- The agent's account before the final review also says what it took away: `next --weakest … --gave-up … --unsure … --removed …`, all four together (#301).
+- The picture of the direction the owner takes and of the work they accept is kept with their verdict, inside the project (#450).

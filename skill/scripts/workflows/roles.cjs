@@ -160,7 +160,7 @@ function selfReport(state) {
   const reviewed = (state.decisions?.drafts || []).at(-1);
   const older = reviewed && canonicalJson(reviewed.inputHashes ?? null) !== canonicalJson(report.inputHashes ?? null);
   const line = (text) => text.replace(/\s*\r?\n\s*/g, " / ");
-  return [`- Weakest: ${line(report.weakest)}`, `- Given up: ${line(report.gaveUp)}`, `- Could not judge: ${line(report.unsure)}`, ...(older ? ["- This account was about an earlier version than the one last reviewed"] : [])];
+  return [`- Weakest: ${line(report.weakest)}`, `- Given up: ${line(report.gaveUp)}`, `- Could not judge: ${line(report.unsure)}`, ...(report.removed ? [`- Taken away: ${line(report.removed)}`] : []), ...(older ? ["- This account was about an earlier version than the one last reviewed"] : [])];
 }
 
 function renderStatement(state, { delivered = null, deliveryCurrent = false, gates = {} } = {}) {

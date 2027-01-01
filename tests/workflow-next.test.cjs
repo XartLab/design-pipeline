@@ -4569,11 +4569,11 @@ test("the agent's own account goes with the final review, is bound to the versio
   const ui = tmp();
   try {
     initState(ui, { deliverable: "ui", tier: "quick" });
-    const report = { weakest: "the empty state of the order list", gaveUp: "dropped the animated total", unsure: "whether the red reads as alarm" };
+    const report = { weakest: "the empty state of the order list", gaveUp: "dropped the animated total", unsure: "whether the red reads as alarm", removed: "the second row of filter chips" };
     touch(ui, "index.html", "<!doctype html><title>Desk</title>");
     assert.throws(() => recordSelfReport(ui, report), /final review/, "there is nothing to report on before the work is recorded");
     const asked = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
-    assert.match(asked.selfReportMissing, /--weakest .* --gave-up .* --unsure/);
+    assert.match(asked.selfReportMissing, /--weakest .* --gave-up .* --unsure .* --removed/);
     assert.equal("selfReport" in asked, false);
     assert.throws(() => recordSelfReport(ui, { ...report, unsure: "nothing" }), /--unsure needs at least three words/);
     assert.throws(() => recordSelfReport(ui, { weakest: report.weakest }), /--gave-up needs at least three words/);
@@ -4591,6 +4591,45 @@ test("the agent's own account goes with the final review, is bound to the versio
     assert.ok(again.selfReportMissing && !again.selfReport);
     decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "the <button> looks right now" });
     const text = diligence(ui).statement || fs.readFileSync(path.join(ui, ".design-pipeline/diligence.md"), "utf8");
-    assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- This account was about an earlier version/);
+    assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- Taken away: the second row of filter chips\n- This account was about an earlier version/);
+  } finally { fs.rmSync(ui, { recursive: true, force: true }); }
+});
+
+test("the picture of the work the owner accepts is kept in the project, and a missing one costs nothing", () => {
+  const store = require("../skill/scripts/taste-core.cjs");
+  const accept = (evidence) => {
+    const ui = tmp();
+    initState(ui, { deliverable: "ui", tier: "quick" });
+    touch(ui, "index.html", "<!doctype html><title>Desk</title>");
+    touch(ui, "shots/desk.png", "the picture");
+    decide(ui, { by: "agent", stage: "deliver", answer: evidence, files: ["index.html"] });
+    const taste = decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "one number leads, the rest is quiet" }).taste;
+    assert.equal(taste.error, undefined);
+    const verdict = store.loadVerdicts(ui).verdicts.find((item) => taste.recorded.includes(item.id));
+    return { ui, verdict };
+  };
+  const roots = [];
+  try {
+    const kept = accept("checked in the browser, shots/desk.png");
+    roots.push(kept.ui);
+    assert.match(kept.verdict.sample, /\.png$/);
+    assert.equal(kept.verdict.sampleStays, true, "nobody chose to let it leave the project");
+    assert.equal(fs.readFileSync(path.join(kept.ui, ".design-pipeline/taste", kept.verdict.sample), "utf8"), "the picture");
+    for (const evidence of ["checked in the browser", "shots/gone.png", "../outside.png"]) {
+      const { ui, verdict } = accept(evidence);
+      roots.push(ui);
+      assert.equal("sample" in verdict, false);
+      assert.equal(verdict.verdict, "accept");
+    }
+  } finally { for (const root of roots) fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the build step sends the agent to outside work and to taking away", () => {
+  const ui = tmp();
+  try {
+    initState(ui, { deliverable: "ui", tier: "quick" });
+    const built = nextAction(ui);
+    assert.equal(built.stage, "work");
+    assert.match(built.instruction, /outside works that do the same job.*take away everything that is not missed/);
   } finally { fs.rmSync(ui, { recursive: true, force: true }); }
 });

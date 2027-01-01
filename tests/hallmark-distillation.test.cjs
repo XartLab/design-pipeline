@@ -79,3 +79,10 @@ test("the distilled methods land in the existing guides", () => {
   assert.match(read("anti-slop-review.md"), /three consecutive changes/);
   assert.match(read("interface-defaults.md"), /minmax\(0, 1fr\)/);
 });
+
+test("the build guide sets no quota of details, looks outside and takes away", () => {
+  const guide = read("craft-density-and-review-loop.md");
+  assert.doesNotMatch(guide, /at least (?:three|four|five|\d+)\b/i);
+  assert.match(guide, /in the world outside this\s+repository/);
+  assert.match(guide, /\*\*Take away\.\*\*/);
+});

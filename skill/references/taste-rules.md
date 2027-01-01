@@ -73,6 +73,10 @@ designer-pipeline taste verdict --project-root <project> --verdict reject \
 - `--keep-sample` with `--artifact` also copies the file into `samples/`, so a later step can look at the
   work as it was judged. Images, HTML, SVG, CSS and source files up to 5 MB. Keep what the owner clearly
   liked, and the one they rejected most clearly; not every screenshot.
+  When they praise something in conversation, take the picture then and keep it: words alone do not show
+  the next agent what good looked like. The workflow keeps the picture of the direction they take and of the
+  work they accept by itself. Those show the project, so they stay in it; only a picture kept with
+  `--keep-sample` goes along with a rule confirmed for every project.
 - `--source edit` when the owner changed or reverted a value without a word: put the old and new value in
   `--reason`. `--source notes` for a preference read from notes the owner pointed you to, quoted. Neither
   is the owner's own explanation, so neither can be `--stated`.
@@ -193,7 +197,8 @@ Commands that make, stress or review a surface carry this step; think and finish
   `--outcome overruled` (they agreed with leaving it) or `broken` (they wanted it kept). The next distill
   turns that into an `unless` or a narrower `when`.
 - Look at `samples` (up to three accepted and one rejected, with the
-  owner's reasons). They show what was liked; do not copy them.
+  owner's reasons). Open the pictures: see what leads, what was
+  left out and how much space it took. They show what was liked; do not copy them.
 - Rules come from the project and, marked `scope: user`, from every project. A project rule that says the
   reverse for the same `when` wins; the user rule is listed under `overridden`. The project's `DESIGN.md`
   tokens win over a user rule. At most 20 rules are returned, the narrowest first; `omitted` counts the rest.

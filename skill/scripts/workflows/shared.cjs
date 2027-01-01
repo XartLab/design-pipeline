@@ -288,4 +288,7 @@ const reason = (answer, what, flag) => meaningful(answer, 2, what, flag, { cjkWe
 // An owner's pick and final acceptance say why: the reason is what Discernment and taste rules rest on.
 const ownerReason = (answer, what, flag) => meaningful(answer, 3, what, flag, { cjkWeight: 1, unit: "each CJK character counts as one" });
 
-module.exports = { ownerReason, cliCommand, CONCEPTS, INTAKE, REVIEW, TOKEN_SOURCES, changedDeliveredFiles, componentDecisionDigest, deliveryRecorded, exists, shellPath, gatePassed, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reference, reviewInputHashes, statement };
+// What raises a design above correct, at every build step that makes something visible.
+const LOOK_AND_TAKE_AWAY = "Before you make anything visible, look at the strongest outside works that do the same job and at the owner's kept samples; when it is made, take away everything that is not missed (references/craft-density-and-review-loop.md).";
+
+module.exports = { LOOK_AND_TAKE_AWAY, ownerReason, cliCommand, CONCEPTS, INTAKE, REVIEW, TOKEN_SOURCES, changedDeliveredFiles, componentDecisionDigest, deliveryRecorded, exists, shellPath, gatePassed, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reference, reviewInputHashes, statement };

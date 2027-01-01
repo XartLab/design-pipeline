@@ -823,3 +823,15 @@ test("only an accept is picked over something, and the command records both side
   const { verdict } = JSON.parse(run.stdout);
   assert.deepEqual([verdict.over, verdict.occasion], [[{ about: "a card per total" }, { about: "a ring chart" }], "read while trading"]);
 });
+
+test("a picture the workflow kept stays in its project when the rule goes to every project", (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  fs.writeFileSync(path.join(a, "button.css"), "a{}");
+  const rule = pillsProject(a, { artifact: "button.css", keepSample: "project" });
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "yes, everywhere", at });
+  const shared = JSON.parse(fs.readFileSync(path.join(user, "verdicts.json"), "utf8")).verdicts;
+  assert.ok(shared.length);
+  assert.equal(shared.some((item) => "sample" in item || "sampleStays" in item), false);
+  assert.equal(fs.existsSync(path.join(user, "samples")) && fs.readdirSync(path.join(user, "samples")).length > 0, false);
+});

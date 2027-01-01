@@ -32,7 +32,7 @@ const MODES = ["brief", "replicate"];
 
 // Sub-workflows by deliverable (Q5, Q7): film, edit and web have their own stage modules and
 // guides.
-const { ownerReason, cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
+const { LOOK_AND_TAKE_AWAY, ownerReason, cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
 const roles = require("./workflows/roles.cjs");
 const rules = require("./workflows/rules.cjs");
 const tasteStore = require("./taste-core.cjs");
@@ -60,7 +60,7 @@ function codeStages(state) {
     finished: (state, root) => deliveryRecorded(state, root) && (mode !== "replicate" || state.decisions.deliveredExtraction === extractionDigest(state)),
     action: (state, root) => ({
       type: "run",
-      instruction: `${tier === "full" ? "Open an OpenSpec change under openspec/changes/<id>/ and follow references/pipeline-reference.md" : `Follow references/pipeline-reference.md at the ${tier} tier (no OpenSpec; at standard create DESIGN.md/MOTION.md if missing, and for ui and web deliverables the design-system package per references/design-system-package.md; a replicate run already has them from its confirmed extraction, which the build follows)`}${mode === "replicate" ? "; reproduce the reference and its invariants" : ""}.${mode === "replicate" ? ` ${replicate.tasteBuild(root)}`.trimEnd() : ""} In tasks.md isolate one visual goal per task: source/reference region or applicable scene node, goal and invariants, inputs, literal modification scope, outputs, runtime/comparison checks and failure return step. For references, start a bounded graybox for structure and occlusion; once it exists, read the complete results of reference check, reconstruction check and applicable scene check. If required prerequisite stages are not ready, repair their findings before material, polish or motion that depends on them; follow the stage-specific permissions in references/reconstruction-spec.md, including optical work when graybox is ready but geometry is blocked. Verify the rendered surface; file delivery and engineering checks do not grant visual acceptance. When verified, run the command to record the delivery (replace <evidence>).`,
+      instruction: `${tier === "full" ? "Open an OpenSpec change under openspec/changes/<id>/ and follow references/pipeline-reference.md" : `Follow references/pipeline-reference.md at the ${tier} tier (no OpenSpec; at standard create DESIGN.md/MOTION.md if missing, and for ui and web deliverables the design-system package per references/design-system-package.md; a replicate run already has them from its confirmed extraction, which the build follows)`}${mode === "replicate" ? "; reproduce the reference and its invariants" : ""}.${mode === "replicate" ? ` ${replicate.tasteBuild(root)}`.trimEnd() : ""} In tasks.md isolate one visual goal per task: source/reference region or applicable scene node, goal and invariants, inputs, literal modification scope, outputs, runtime/comparison checks and failure return step. For references, start a bounded graybox for structure and occlusion; once it exists, read the complete results of reference check, reconstruction check and applicable scene check. If required prerequisite stages are not ready, repair their findings before material, polish or motion that depends on them; follow the stage-specific permissions in references/reconstruction-spec.md, including optical work when graybox is ready but geometry is blocked. Verify the rendered surface; file delivery and engineering checks do not grant visual acceptance. When verified, run the command to record the delivery (replace <evidence>).${state.deliverable === "ui" && mode !== "replicate" ? ` ${LOOK_AND_TAKE_AWAY}` : ""}`,
       command: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage deliver --answer <evidence>${deliveryFileArgs(state, root)}`,
       ...(mode === "replicate" ? { guide: "references/pipeline-reference.md" } : {}),
       why: tier === "full" ? "Full tier keeps OpenSpec lineage." : "Lighter tiers skip specification ceremony but keep the gates.",
@@ -386,10 +386,10 @@ function nextAction(root, { deferral = true } = {}) {
     // The owner judges better knowing where the agent itself is unsure (AI Fluency: discernment).
     if (stage.id === "review" && action.type === "ask") {
       const report = state.selfReport;
-      const current = report && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
-      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure };
-      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"\`. Tell the owner these three with the question.`;
-      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, and what you cannot judge.`;
+      const current = report?.removed && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
+      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure, removed: report.removed };
+      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>" --removed "<what you took away, and what you tried without and put back>"\`. Take things away first, since the account is bound to this version. Tell the owner these with the question.`;
+      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, what you cannot judge, and what you took away.`;
     }
     // An owner ask tells the owner first what happened since their last recorded answer.
     const caughtUp = key ? away.catchUp(state, action.question) : null;
@@ -728,6 +728,30 @@ function comparison(root, state, choice) {
 
 // The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
 // never blocks a decision; the result says what failed.
+// The picture of what the owner took, so a later step can look at it instead of reading about it.
+// Null when there is none that stands for the answer: a mix was never rendered.
+function judgedPicture(root, state, stage, choice) {
+  try {
+    const named = stage === "concept"
+      ? readJson(path.join(root, "direction-preview.json"), "direction preview").directions.find((direction) => direction.id === choice)?.screenshot?.path
+      : state.deliverable === "web" ? (SUB_WORKFLOWS.web.reviewedCaptures(root)?.desktop ? "evidence/refs.png" : null)
+      : String(state.decisions.delivered || "").match(/[^\s"'`,;()]+\.(?:png|jpe?g|webp)\b/i)?.[0];
+    return named && fs.existsSync(resolveInside(root, named, "judged picture", { scope: "workflow" })) ? named : null;
+  } catch {
+    return null;
+  }
+}
+
+// A picture that cannot be kept (too large, an odd format) never costs the verdict.
+function recordWithPicture(root, item, picture) {
+  if (!picture) return tasteStore.recordVerdict(root, item);
+  try {
+    return tasteStore.recordVerdict(root, { ...item, artifact: picture, keepSample: "project" });
+  } catch {
+    return tasteStore.recordVerdict(root, item);
+  }
+}
+
 function recordTaste(root, state, stage, options, statements, scope, forecast) {
   const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
   const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage, ...String(options.tags || "").split(",")], source: "decide" };
@@ -743,7 +767,11 @@ function recordTaste(root, state, stage, options, statements, scope, forecast) {
   }
   if (!items.length) return null;
   try {
-    const results = items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }));
+    const taken = String(state.decisions.concept || choice);
+    const picture = (stage === "concept" && !options.verdict) || (stage === "review" && options.verdict === "accept") ? judgedPicture(root, state, stage, taken) : null;
+    // The pick or the acceptance itself, not the remarks recorded beside it.
+    const main = items.findIndex((item) => item.verdict === "accept" && item.about === about);
+    const results = items.map((item, index) => recordWithPicture(root, { ...context, ...item }, index === main ? picture : null));
     const graded = results.find((result) => result.verdict.forecast);
     return { recorded: results.map((result) => result.verdict.id), ...(graded ? { forecast: tasteStore.forecastAnswer(graded) } : {}) };
   } catch (error) {
@@ -1216,18 +1244,18 @@ function decideVisualTask(changeRoot, options = {}) {
 
 // Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
 // the stages the larger tier adds come up in next as not done. Never moves down.
-const SELF_REPORT = [["weakest", "--weakest"], ["gaveUp", "--gave-up"], ["unsure", "--unsure"]];
+const SELF_REPORT = [["weakest", "--weakest"], ["gaveUp", "--gave-up"], ["unsure", "--unsure"], ["removed", "--removed"]];
 
 // The agent's own account of the work before the owner looks at it: the weakest part, what was given
-// up to get here, and what it cannot judge. Bound to the version under review.
+// up to get here, what it cannot judge and what it took away. Bound to the version under review.
 function recordSelfReport(root, given) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state to report on. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
-  if (nextAction(root, { deferral: false }).stage !== "review") fail("workflow", "--weakest, --gave-up and --unsure describe the finished work, so they go with the final review. Fix: run next and finish the stage it names first");
+  if (nextAction(root, { deferral: false }).stage !== "review") fail("workflow", "--weakest, --gave-up, --unsure and --removed describe the finished work, so they go with the final review. Fix: run next and finish the stage it names first");
   const report = {};
   for (const [key, flag] of SELF_REPORT) {
     const text = String(given[key] ?? "").trim();
-    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the three options go together`);
+    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the four options go together`);
     report[key] = text;
   }
   state.selfReport = { ...report, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)) };

@@ -231,11 +231,14 @@ const redact = (text, project) => redactText(text, { root: project, feedbackRoot
 
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
 // What was shown, what was passed over and what it was for describe the project's work, so they stay there.
+// A picture the workflow kept shows the project; one kept with --keep-sample was chosen to travel.
+const travels = (verdict) => Boolean(verdict.sample) && !verdict.sampleStays;
+
 function withoutProject(verdict, project) {
-  const { artifact, sample, finding, occasion, over, mixed, forecast, ...rest } = verdict;
+  const { artifact, sample, sampleStays, finding, occasion, over, mixed, forecast, ...rest } = verdict;
   // The workflow's direction verdicts name the project's versions.
   if (rest.source === "decide" && rest.context.tags.includes("concept")) rest.about = `${rest.context.surface} direction the owner judged`;
-  return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
+  return { ...redactDeep(rest, project), project: projectId(project), ...(travels(verdict) ? { sample } : {}) };
 }
 
 function redactDeep(value, project) {
@@ -402,6 +405,7 @@ function recordVerdict(project, options) {
   if (options.keepSample) {
     if (!record.artifact) fail("taste", "--keep-sample needs --artifact: the file to keep", { code: "OPTION_REQUIRED" });
     record.sample = sampleName(path.join(project, record.artifact.path), record.artifact.sha256);
+    if (options.keepSample === "project") record.sampleStays = true;
   }
   const measured = parseMeasured(options.measured);
   if (Object.keys(measured).length) record.measured = measured;
@@ -417,15 +421,15 @@ function recordVerdict(project, options) {
   const store = loadVerdicts(project);
   const id = `tv-${verdictDigest(record)}`;
   const existing = store.verdicts.find((item) => item.id === id);
-  if (existing && (existing.sample || !record.sample)) return { status: "exists", verdict: existing, path: files(project).verdicts };
-  const saved = existing ? Object.assign(existing, { sample: record.sample }) : { id, ...record };
+  if (existing && (!record.sample || (existing.sample && !(existing.sampleStays && !record.sampleStays)))) return { status: "exists", verdict: existing, path: files(project).verdicts };
+  const saved = existing ? Object.assign(existing, { sample: record.sample, sampleStays: record.sampleStays }) : { id, ...record };
   if (!existing) store.verdicts.push(saved);
   if (saved.sample) keepSample(path.join(project, record.artifact.path), project, saved.sample);
   writeVerdicts(project, store);
   if (judged?.shared) {
     const shared = loadVerdicts(judged.shared);
     if (!shared.verdicts.some((item) => item.id === id)) {
-      if (saved.sample) keepSample(path.join(files(project).dir, saved.sample), judged.shared, saved.sample);
+      if (travels(saved)) keepSample(path.join(files(project).dir, saved.sample), judged.shared, saved.sample);
       shared.verdicts.push(withoutProject(saved, project));
       writeVerdicts(judged.shared, shared);
     }
@@ -880,7 +884,7 @@ function confirmRule(project, options = {}) {
     const newest = shared.verdicts.verdicts.filter((item) => item.confirms === id).reduce((last, item) => (last && last.at > item.at ? last : item), null);
     for (const cited of own ? rule.cites.map((cited) => byId.get(cited)) : []) {
       if (shared.byId.has(cited.id)) continue;
-      if (cited.sample && fs.existsSync(path.join(files(project).dir, cited.sample))) samples.push(cited.sample);
+      if (travels(cited) && fs.existsSync(path.join(files(project).dir, cited.sample))) samples.push(cited.sample);
       const copy = withoutProject(cited, project);
       shared.verdicts.verdicts.push(copy);
       shared.byId.set(copy.id, copy);
