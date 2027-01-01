@@ -630,7 +630,7 @@ The computable part of Choosing One Chart in [xy-charting.md](xy-charting.md). D
 | --- | --- |
 | `audit.chart-scale`, `length` | a bar's visible length differs from its share of the largest value's bar by more than max(1px, 1% of the longest). When the bars lie on a line that misses 0, the finding names the value the axis starts at. What an ancestor's overflow or a rectangular `clip-path` cuts off does not count as length; what a scroll container hides does |
 | `audit.chart-scale`, `area` | the square root of a mark's area differs from its share by more than max(2px, 2% of the largest). A rectangle that is cut off counts by what shows |
-| `audit.chart-hues` | the categories use more than `thresholds.maxCategoryHues` (6) hues. Colours within 15° of OKLCH hue count as one, and greys (chroma below 0.03) as none. A hollow dot counts by its stroke |
+| `audit.chart-hues` | the categories use more than `thresholds.maxCategoryHues` (6) hues. Colours within 15° of OKLCH hue count as one, and greys (chroma below 0.03) as none. A hollow dot counts by its stroke, also when its near-black or near-white fill has a tint |
 
 Each selector match is its own chart with its own scale, so declare small multiples by the selector of
 one panel. A chart is `indeterminate`, which fails the audit, when it is drawn on a canvas, a mark

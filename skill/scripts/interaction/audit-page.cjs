@@ -2396,11 +2396,55 @@ async function auditPage(options, pass) {
       }
       return outlines.get(el);
     };
+    // A path's commands, or a polygon's points, with every coordinate as a share of the element's own
+    // box; null when the data does not parse. Equal signatures are one shape at two sizes, which spares
+    // sampling each outline: getPointAtLength on thousands of paths takes seconds.
+    const ARGS = { m: "xy", l: "xy", h: "x", v: "y", c: "xyxyxy", s: "xyxy", q: "xyxy", t: "xy", a: "wh-ffxy", z: "" };
+    const signatures = new Map();
+    const signatureOf = (el) => {
+      if (signatures.has(el)) return signatures.get(el);
+      const box = el.getBBox();
+      const polygon = el instanceof SVGPolygonElement;
+      const text = el.getAttribute(polygon ? "points" : "d") || "";
+      const number = /[\s,]*([+-]?(?:\d*\.\d+|\d+\.?)(?:[eE][+-]?\d+)?)/y;
+      const flag = /[\s,]*([01])/y;
+      const command = /[\s,]*([a-zA-Z])/y;
+      let at = 0;
+      const take = (pattern) => { pattern.lastIndex = at; const found = pattern.exec(text); if (found) at = pattern.lastIndex; return found?.[1]; };
+      let letters = "";
+      const values = [];
+      let letter = polygon ? "L" : null;
+      while (!/^[\s,]*$/.test(text.slice(at))) {
+        letter = (!polygon && take(command)) || letter;
+        const kinds = letter && ARGS[letter.toLowerCase()];
+        if (kinds === undefined || kinds === null) break;
+        const absolute = letter !== letter.toLowerCase() || !letters;
+        letters += letter;
+        for (const kind of kinds) {
+          const raw = take(kind === "f" ? flag : number);
+          if (raw === undefined) { signatures.set(el, null); return null; }
+          const value = Number(raw);
+          if (kind === "x") values.push((value - (absolute ? box.x : 0)) / box.width);
+          else if (kind === "y") values.push((value - (absolute ? box.y : 0)) / box.height);
+          else if (kind === "w") values.push(value / box.width);
+          else if (kind === "h") values.push(value / box.height);
+          else values.push(value);
+        }
+        if (!kinds) letter = null;
+        else if (letter === "m") letter = "l";
+        else if (letter === "M") letter = "L";
+      }
+      const result = /^[\s,]*$/.test(text.slice(at)) && letters ? { letters, values } : null;
+      signatures.set(el, result);
+      return result;
+    };
+    const sameSignature = (a, b) => a && b && a.letters === b.letters && a.values.length === b.values.length && a.values.every((value, at) => Math.abs(value - b.values[at]) <= OUTLINE_SLACK / 10);
     const sameShape = (a, b) => {
       if (a.el.localName !== b.el.localName) return false;
       if (Math.abs(b.full.x - (b.full.y * a.full.x) / a.full.y) > Math.max(tolerance.chartAreaPx, b.full.x * tolerance.chartAreaRatio)) return false;
       if (a.el instanceof SVGCircleElement || a.el instanceof SVGEllipseElement) return true;
       if (!(a.el instanceof SVGPathElement || a.el instanceof SVGPolygonElement)) return false;
+      if (sameSignature(signatureOf(a.el), signatureOf(b.el))) return true;
       const other = outlineOf(b.el);
       return outlineOf(a.el).every(([x, y], at) => Math.hypot(x - other[at][0], y - other[at][1]) <= OUTLINE_SLACK);
     };
@@ -2425,13 +2469,44 @@ async function auditPage(options, pass) {
       }
       return plain;
     };
+    // A hollow dot's fill may be a near-black or near-white with a tint of its own, which has a hue and
+    // names no category: on such marks the hued stroke or border is also counted apart, and the larger
+    // count stands. The bounds are relative luminance, about OKLab lightness 0.3 and 0.9.
+    const nearBlackOrWhite = (color) => { const ratio = contrastRatio(color, { r: 0, g: 0, b: 0, a: 1 }); return ratio < 1.54 || ratio > 15.6; };
+    const edgeHued = (el) => {
+      const style = styleOf(el);
+      const drawn = el instanceof SVGElement
+        ? parseFloat(style.strokeWidth) > 0 && Number(style.strokeOpacity) > 0 && style.stroke
+        : parseFloat(style.borderTopWidth) > 0 && style.borderTopColor;
+      const color = drawn && drawn !== "none" ? parseColor(drawn) : null;
+      return color && color.a > 0 && hueOf(color) !== null ? color : null;
+    };
+    const hueCount = (colors) => {
+      const hues = [...colors].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
+      const starts = [];
+      for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
+      if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
+      return starts.length;
+    };
+    // SMIL clock value ("02:30", "500ms", "2min", "10") in seconds, NaN for anything else.
+    const clockSeconds = (text) => {
+      const m = /^\s*(?:(?:(\d+):)?([0-5]\d):([0-5]\d(?:\.\d+)?)|(\d+(?:\.\d+)?)(h|min|ms|s)?)\s*$/.exec(text || "");
+      if (!m) return NaN;
+      return m[4] ? m[4] * { h: 3600, min: 60, s: 1, ms: 0.001 }[m[5] || "s"] : Number(m[1] || 0) * 3600 + m[2] * 60 + Number(m[3]);
+    };
     // SMIL is not in getAnimations(): an element whose interval has begun and not ended is still moving.
     const smilRuns = (chart, marks) => [...chart.querySelectorAll("animate, animateTransform, animateMotion")].some((node) => {
       if (!node.targetElement || !marks.some((el) => node.targetElement.contains(el) || el.contains(node.targetElement))) return false;
       try {
-        const repeat = node.getAttribute("repeatCount");
-        const times = repeat === "indefinite" || node.getAttribute("repeatDur") === "indefinite" ? Infinity : Number(repeat) || 1;
-        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + node.getSimpleDuration() * times;
+        // The active duration is the shorter of repeatCount simple durations and repeatDur; with
+        // neither it is one simple duration.
+        const count = node.getAttribute("repeatCount");
+        const span = node.getAttribute("repeatDur");
+        const times = count === "indefinite" ? Infinity : Number(count) || NaN;
+        const total = span === "indefinite" ? Infinity : clockSeconds(span);
+        const simple = node.getSimpleDuration();
+        const active = Number.isNaN(times) && Number.isNaN(total) ? simple : Math.min(Number.isNaN(times) ? Infinity : simple * times, Number.isNaN(total) ? Infinity : total);
+        return node.ownerSVGElement.getCurrentTime() < node.getStartTime() + active;
       } catch { return false; } // it has no interval: it never begins by itself, or it is over
     });
 
@@ -2451,22 +2526,24 @@ async function auditPage(options, pass) {
 
         if (entry.category) {
           const colors = new Map();
+          const edges = new Map();
           let unread = null;
           for (const el of marks) {
             const category = el.getAttribute(entry.category)?.trim();
             const color = category ? paintOf(el) : null;
             if (!category) unread ||= [el, `the mark has no ${entry.category}`];
             else if (!color) unread ||= [el, "the mark has no solid colour"];
-            else if (!colors.has(category)) colors.set(category, color);
+            else {
+              if (!colors.has(category)) colors.set(category, color);
+              const edge = edges.has(category) || !nearBlackOrWhite(color) ? null : edgeHued(el);
+              if (edge) edges.set(category, edge);
+            }
           }
           if (unread) cannot("audit.chart-hues", ...unread);
           else {
             chartHues.checked += 1;
-            const hues = [...colors.values()].map(hueOf).filter((hue) => hue !== null).sort((a, b) => a - b);
-            const starts = [];
-            for (const hue of hues) if (!starts.length || hue - starts.at(-1) > HUE_STEP) starts.push(hue);
-            if (starts.length > 1 && starts[0] + 360 - starts.at(-1) <= HUE_STEP) starts.pop();
-            if (starts.length > thresholds.maxCategoryHues) failed("audit.chart-hues", chart, { expected: `at most ${thresholds.maxCategoryHues} hues telling categories apart`, actual: `${starts.length} hues for ${colors.size} categories`, message: `${colors.size} categories are told apart by ${starts.length} hues, more than ${thresholds.maxCategoryHues}`, fix: FIX.chartHues });
+            const hues = Math.max(hueCount(colors.values()), hueCount(edges.values()));
+            if (hues > thresholds.maxCategoryHues) failed("audit.chart-hues", chart, { expected: `at most ${thresholds.maxCategoryHues} hues telling categories apart`, actual: `${hues} hues for ${colors.size} categories`, message: `${colors.size} categories are told apart by ${hues} hues, more than ${thresholds.maxCategoryHues}`, fix: FIX.chartHues });
           }
         }
 
@@ -2516,7 +2593,13 @@ async function auditPage(options, pass) {
           const [midSize, midLength] = [mean((mark) => mark.size), mean((mark) => mark.length)];
           const spread = mean((mark) => (mark.size - midSize) ** 2);
           const slope = spread > 0 ? mean((mark) => (mark.size - midSize) * (mark.length - midLength)) / spread : 0;
-          if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
+          // A minimum bar length: every bar that is off is longer than its value gives, all of them equally
+          // short beside the longest. The rest are on the scale from 0.
+          const padded = read.filter((mark) => off(mark) > slack);
+          const floor = padded[0].length;
+          if (floor <= longest * 0.1 && padded.every((mark) => mark.length > top.length * share(mark) && Math.abs(mark.length - floor) <= tolerance.chartLengthPx)) {
+            why = `the mark for ${worst.value} is drawn at a minimum length of ${round2(floor)}px, where the scale of the mark for ${top.value} (${round2(top.length)}px) gives ${round2(top.length * share(worst))}px`;
+          } else if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
             const start = (midSize - midLength / slope) * (read.some((mark) => mark.value < 0) ? -1 : 1);
             why = `the axis starts at about ${Number(start.toPrecision(3))}, not 0`;
           }
