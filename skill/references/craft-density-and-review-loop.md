@@ -69,7 +69,7 @@ Render, critique, refine. A single round is a gamble.
 4. **Take away.** Go through what is on the screen, one thing after another: hide it, render, look. If nothing
    is lost for the task or the character, it stays out; merge what says the same thing twice. Go on until each
    thing left is missed when it is gone. What the brief asks for, states, focus and accessible names are not
-   candidates. Then look again: what remains often needs more size or space, not company.
+   candidates. In a replicate the reference decides what belongs: skip this step. Then look again: what remains often needs more size or space, not company.
 5. **Round two.** Repair what the critique named, worst first. No rebuild and no unrequested redesign.
    Re-render, re-check, then deliver. Tell the owner what you took away (`next --removed`).
 

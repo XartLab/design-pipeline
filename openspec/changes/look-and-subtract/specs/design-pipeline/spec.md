@@ -20,6 +20,7 @@ to take away what is not missed afterwards. The build guide SHALL NOT require a 
 
 `next` SHALL take `--removed` together with `--weakest`, `--gave-up` and `--unsure`. The review ask and the
 diligence statement SHALL carry it. An account without it SHALL be asked for again and SHALL NOT block the review.
+A replicate SHALL NOT be asked to take anything away, and its account SHALL be complete without `--removed`.
 
 #### Scenario: The account is complete
 

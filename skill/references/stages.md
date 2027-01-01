@@ -310,7 +310,8 @@ tier ends with the owner's final review (`decide --stage review --by owner`, wit
 evidence with `decide --stage deliver --by agent`, then the owner accepts or rejects the delivered
 interface, and a rejection returns to the work stage. Before that review the agent gives its own
 account with `next --weakest … --gave-up … --unsure … --removed …`: the weakest part and where, what it
-dropped or settled for, what it cannot judge, and what it took away. `next` shows it with the ask while the work is unchanged, and
+dropped or settled for, what it cannot judge, and what it took away
+(not in a replicate, where the reference decides). `next` shows it with the ask while the work is unchanged, and
 asks for a new one when the work moved. It is no gate: without it the review goes on, and the
 statement says it was not given. Before the owner picks a
 direction, the agent locks which one it expects them to take (`next --forecast <id|none> --because …`)

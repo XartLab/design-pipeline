@@ -386,10 +386,12 @@ function nextAction(root, { deferral = true } = {}) {
     // The owner judges better knowing where the agent itself is unsure (AI Fluency: discernment).
     if (stage.id === "review" && action.type === "ask") {
       const report = state.selfReport;
-      const current = report?.removed && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
-      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure, removed: report.removed };
-      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>" --removed "<what you took away, and what you tried without and put back>"\`. Take things away first, since the account is bound to this version. Tell the owner these with the question.`;
-      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, what you cannot judge, and what you took away.`;
+      // In a replicate the reference decides what belongs, so nothing is taken away from it.
+      const subtracts = state.mode !== "replicate";
+      const current = report && (report.removed || !subtracts) && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
+      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure, ...(report.removed ? { removed: report.removed } : {}) };
+      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"${subtracts ? ` --removed "<what you took away, and what you tried without and put back>"` : ""}\`.${subtracts ? " Take things away first, since the account is bound to this version." : ""} Tell the owner these with the question.`;
+      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, what you cannot judge${report.removed ? ", and what you took away" : ""}.`;
     }
     // An owner ask tells the owner first what happened since their last recorded answer.
     const caughtUp = key ? away.catchUp(state, action.question) : null;
@@ -1262,7 +1264,8 @@ function recordSelfReport(root, given) {
   const report = {};
   for (const [key, flag] of SELF_REPORT) {
     const text = String(given[key] ?? "").trim();
-    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the four options go together`);
+    if (key === "removed" && !text && state.mode === "replicate") continue;
+    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the ${state.mode === "replicate" ? "first three" : "four"} options go together`);
     report[key] = text;
   }
   state.selfReport = { ...report, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)) };
