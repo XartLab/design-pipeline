@@ -32,7 +32,7 @@ const MODES = ["brief", "replicate"];
 
 // Sub-workflows by deliverable (Q5, Q7): film, edit and web have their own stage modules and
 // guides.
-const { cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
+const { ownerReason, cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
 const roles = require("./workflows/roles.cjs");
 const rules = require("./workflows/rules.cjs");
 const tasteStore = require("./taste-core.cjs");
@@ -391,7 +391,7 @@ function nextAction(root, { deferral = true } = {}) {
   }
   const up = TIERS[TIERS.indexOf(state.tier) + 1];
   const raise = up ? { raise: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --tier ${up}` } : {};
-  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), ...stageTaste(root, state, "done"), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
+  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), ...stageTaste(root, state, "done"), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), ...retrospective(state), line: `${state.deliverable}/${state.tier}: done` };
 }
 
 // A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; a ui
@@ -603,9 +603,9 @@ function decide(root, options = {}) {
   } else if (stage === "review") {
     assertEnum(options.verdict, ["accept", "reject"], "verdict", "workflow");
     if (options.verdict === "reject") reason(options.answer, "say in one sentence what is wrong; it becomes a rule");
-    // The owner's web acceptance is their own words from the conversation, never a bare record.
-    if (state.deliverable === "web" && options.verdict === "accept" && role.by === "owner") {
-      reason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
+    // The owner's acceptance is their own words from the conversation, never a bare record.
+    if (options.verdict === "accept" && role.by === "owner") {
+      ownerReason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
       if (/<[^<>]*>/.test(options.answer)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
     }
     const next = nextAction(root, ANSWERING);
@@ -698,12 +698,24 @@ function recordTaste(root, state, stage, options, statements, scope) {
   if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
+  // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
+  // director's pick is the strongest kind.
+  if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
+    const recommended = state.decisions.roles.at(-1)?.recommended?.choice;
+    items.push({ verdict: "accept", about: recommended && recommended !== choice ? `${about} over the recommended ${recommended}` : about, reason: options.answer || "" });
+  }
   if (!items.length) return null;
   try {
     return { recorded: items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }).verdict.id) };
   } catch (error) {
     return { error: error.message };
   }
+}
+
+// One optional question after the owner accepted; an unanswered one changes nothing.
+function retrospective(state) {
+  const accepted = (state.decisions?.roles || []).filter(entry => entry.stage === "review" && entry.by === "owner").at(-1)?.verdict === "accept";
+  return accepted ? { retrospective: { optional: true, question: "Anything about how we worked together you'd change next time?", record: `If the owner answers, write it as a design-pipeline.adaptation-experience.v1 file and run \`${cliCommand()} adaptation record\` (references/adaptation.md); it stays a shadow candidate. No answer: record nothing.` } } : {};
 }
 
 // The diligence statement on demand: rendered from the current state, written only with write.

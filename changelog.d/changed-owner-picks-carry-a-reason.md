@@ -1,0 +1,1 @@
+- An owner's direction pick and final acceptance need a reason of at least three words; the pick becomes a taste verdict, a director's recommendation is kept beside the owner's choice, and `done` offers one optional retrospective question.
