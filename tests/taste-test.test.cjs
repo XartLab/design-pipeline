@@ -95,3 +95,18 @@ test("the command asks and grades, and writes nothing to the store", (t) => {
   assert.equal((graded.result || graded).all.agreed, 3);
   assert.deepEqual(fs.readdirSync(path.join(root, taste.DIR)).map((name) => [name, fs.statSync(path.join(root, taste.DIR, name)).mtimeMs]), before);
 });
+
+test("a verdict behind a rule kept for all projects is not counted as unseen, and that store can be tested", (t) => {
+  const { root, first, unseen, wrong, rule } = judged(t);
+  t.after(() => fs.rmSync(process.env.DESIGN_PIPELINE_TASTE, { recursive: true, force: true }));
+  taste.confirmRule(root, { id: rule, scope: "user", answer: "yes, use this everywhere" });
+  const all = { [first]: ["reject"], [unseen]: ["reject"], [wrong]: ["accept"] };
+  assert.equal(grade(root, answers(quiz(root), all)).unseen.cases, 2);
+  const shared = quiz(taste.userStore());
+  assert.deepEqual(shared.cases.map((one) => one.id), [first]);
+  assert.equal(shared.cases[0].rules.length, 1);
+  const graded = grade(taste.userStore(), answers(shared, { [first]: ["reject"] }));
+  assert.equal(graded.unseen.cases, 0);
+  assert.match(graded.oneSided, /Every verdict here is a reject/);
+  assert.equal("oneSided" in grade(root, answers(quiz(root), all)), false);
+});

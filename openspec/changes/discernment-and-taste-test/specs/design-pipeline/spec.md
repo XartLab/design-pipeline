@@ -24,16 +24,22 @@ account or say how to give one. The diligence statement SHALL print it or say it
 
 ### Requirement: Taste rules can be tested against the owner's past verdicts
 
-`taste test` SHALL return the project's verdicts without the owner's answer or reason, each with the
-rules that match it. With `--input` it SHALL compare one answer per verdict with the owner's. It SHALL
+`taste test` SHALL return the store's verdicts, except those that only confirm a rule, without the
+owner's answer or reason, each with the rules that match it. With `--input` it SHALL compare one answer per verdict with the owner's. It SHALL
 write nothing and SHALL NOT claim Visual Acceptance.
 
 #### Scenario: Grading
 
 - **WHEN** every case is answered with accept, reject or unsure
 - **THEN** the result SHALL count agreement apart for verdicts a rule cites and verdicts none cites
+- **AND** treat a verdict cited by a rule kept for all projects as cited
 - **AND** give the share of always giving the more common answer, and the owner's reason for each
   disagreement.
+
+#### Scenario: Every verdict is the same
+
+- **WHEN** the store holds only accepts or only rejects
+- **THEN** the result SHALL say that the test cannot tell rules from habit.
 
 #### Scenario: Answers that cannot be graded
 

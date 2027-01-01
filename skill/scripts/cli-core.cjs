@@ -551,7 +551,7 @@ function publicHelp() {
     "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--surface web|ui|film|edit] [--component <name>] [--tag a,b] [--artifact <file> [--keep-sample]] [--measured name=value ...] [--finding <id>] [--source owner|critique|decide|edit|notes] [--stated] [--rule <tr-...> --outcome broken|overruled]   (records the owner's answer on a judged item; a reject needs a reason; edit and notes are an agent's reading and never count as stated)",
     "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated or from notes; the owner's words as the quote) and writes rules.json and TASTE.md; exit 2 when a proposal is refused)",
     "  taste match --project-root <dir> --command <command> [--surface <deliverable>] [--component <name>] [--tag a,b]   (the project's and the user's rules for this command, with their ids, and samples of judged work; the surface defaults to the project's deliverable)",
-    "  taste test --project-root <dir> [--without-rules] [--input <answers.json>]   (the owner's past verdicts without their answers, for an agent that has not read them; with --input: how often it decided as the owner did)",
+    "  taste test --project-root <dir> [--scope project|user] [--without-rules] [--input <answers.json>]   (the owner's past verdicts without their answers, for an agent that has not read them; with --input: how often it decided as the owner did)",
     "  taste confirm --project-root <dir> --id <tr-...> --answer <owner words> [--scope project|user]   (the owner's yes: makes a candidate rule active; with --scope user the rule holds in every project, from ~/.design-pipeline/taste/)",
     "  taste delete --project-root <dir> --id <tr-...|tv-...> [--scope project|user] | taste check --project-root <dir>   (delete a rule, or a verdict and any rule left without support; check validates both stores and counts how often each rule was broken or overruled)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
@@ -3263,8 +3263,9 @@ function tasteCommand(parsed, root, action) {
   if (action === "match") return { result: taste.matchRules(project, { command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), surface: option(parsed, "--surface") || projectSurface(project) }), exitCode: 0 };
   if (action === "test") {
     const input = option(parsed, "--input");
-    if (input) return { result: tasteTest.grade(project, readJson(contained(root, input, "--input"), "taste")), exitCode: 0 };
-    return { result: tasteTest.quiz(project, { withRules: option(parsed, "--without-rules") !== true }), exitCode: 0 };
+    const target = tasteTarget(project, option(parsed, "--scope"));
+    if (input) return { result: tasteTest.grade(target, readJson(contained(root, input, "--input"), "taste")), exitCode: 0 };
+    return { result: tasteTest.quiz(target, { withRules: option(parsed, "--without-rules") !== true }), exitCode: 0 };
   }
   if (action === "confirm") return { result: taste.confirmRule(project, { id: requireOption(parsed, "--id"), scope: option(parsed, "--scope"), answer: option(parsed, "--answer"), at }), exitCode: 0 };
   if (action === "delete") return { result: taste.deleteEntry(tasteTarget(project, option(parsed, "--scope")), requireOption(parsed, "--id"), { at }), exitCode: 0 };

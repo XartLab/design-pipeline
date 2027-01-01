@@ -195,17 +195,22 @@ A rule store that only grows proves nothing. Test it after a round of distilling
 it to spare the owner questions:
 
 1. `designer-pipeline taste test --project-root <project> --json` returns the owner's past verdicts
-   without their answers and reasons, each with the rules that match it.
+   without their answers and reasons, each with the rules that match it. Verdicts that only confirm a
+   rule are left out: their text is the rule.
 2. Give the cases to an agent that has not read `verdicts.json`, `TASTE.md` or this conversation. It
    answers `accept`, `reject` or `unsure` for each and names the rule that decided it. Answering them
    yourself after reading the verdicts tests your memory, not the rules.
 3. `designer-pipeline taste test --project-root <project> --input <answers.json> --json` compares the
    answers with the owner's. Read `unseen` first: verdicts no rule cites. A rule agreeing with the
    verdicts it was made from says little. `alwaysOneAnswer` is what giving one answer every time would
-   have earned; rules that do no better decide nothing.
+   have earned; rules that do no better decide nothing. `oneSided` appears when every verdict is the same; record
+   what the owner liked as well as what they turned down.
 4. For each line in `disagreed`, narrow the rule, add its `unless`, or distill the owner's reason.
 5. To see whether the rules help at all, repeat with `--without-rules` and another fresh agent, and
    compare the two results.
+
+`--scope user` tests the preferences kept for all projects. Those verdicts were copied there by the rules
+they made, so `unseen` is usually empty; compare with `--without-rules`, or test a project's own verdicts.
 
 The test reads the stores and writes nothing. A good result lets rules decide more repeated items; it
 never accepts the work.

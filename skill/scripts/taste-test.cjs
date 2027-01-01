@@ -19,8 +19,11 @@ const QUIZ_SCHEMA = "design-pipeline.taste-test.v1";
 const ANSWERS_SCHEMA = "design-pipeline.taste-test-answers.v1";
 const ANSWERS = ["accept", "reject", "unsure"];
 
+// A verdict that confirms a rule is about the rule itself: asking it would print the answer.
+const judged = (project) => taste.loadVerdicts(project).verdicts.filter((verdict) => !verdict.confirms);
+
 function cases(project, withRules) {
-  return taste.loadVerdicts(project).verdicts.map((verdict) => {
+  return judged(project).map((verdict) => {
     const { command, component, tags, surface } = verdict.context;
     const rules = withRules ? taste.matchRules(project, { command, component, tags, surface }).rules.filter((rule) => !rule.pending) : [];
     return {
@@ -64,8 +67,9 @@ function readAnswers(input, project) {
 
 function grade(project, input) {
   const { withRules, items, byId } = readAnswers(input, project);
-  const verdicts = new Map(taste.loadVerdicts(project).verdicts.map((verdict) => [verdict.id, verdict]));
-  const cited = new Set(taste.loadRules(project).store.rules.flatMap((rule) => rule.cites));
+  const verdicts = new Map(judged(project).map((verdict) => [verdict.id, verdict]));
+  // A rule promoted to all projects lives in the user store and still cites this project's verdicts.
+  const cited = new Set([project, taste.userStore()].flatMap((store) => taste.loadRules(store).store.rules.flatMap((rule) => rule.cites)));
   const tally = (list) => {
     const count = { cases: list.length, agreed: 0, disagreed: 0, unsure: 0 };
     for (const { id } of list) {
@@ -90,6 +94,7 @@ function grade(project, input) {
     cited: tally(items.filter(({ id }) => cited.has(id))),
     alwaysOneAnswer: { verdict: accepts * 2 > items.length ? "accept" : "reject", agreed: Math.max(accepts, items.length - accepts) },
     disagreed,
+    ...(accepts === 0 || accepts === items.length ? { oneSided: `Every verdict here is ${accepts ? "an accept" : "a reject"}, so always answering that is right each time and this test cannot tell good rules from habit. Record what the owner ${accepts ? "turned down" : "liked"} too, then test again.` } : {}),
     note: "Read `unseen` first, against `alwaysOneAnswer`. This measures how well the rules stand in for the owner's past answers; it accepts no work.",
   };
 }
