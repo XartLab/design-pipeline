@@ -1,0 +1,1 @@
+- A decision an art director records now asks for the director's reason instead of "the owner's exact words" (#110).

@@ -1388,6 +1388,18 @@ test("art director mode routes the concept and review asks to the director", () 
   assert.match(nextAction(dir).director, /claude-opus-5-5/);
 });
 
+test("a decision the director records asks for its own reason, never for the owner's words", () => {
+  for (const director of ["claude-opus", undefined]) {
+    const dir = tmp();
+    initState(dir, { deliverable: "web", tier: "standard", ...(director ? { director } : {}) });
+    decide(dir, { by: "owner", stage: "intake", answer: "default" });
+    const state = readState(dir);
+    const { record } = require("../skill/scripts/workflow-core.cjs").withRoles({ type: "ask", record: 'decide --root . --stage concept --choice a --answer "<the owner\'s exact words>"'.replace(/^/, "node x ") }, state);
+    if (director) { assert.match(record, /--by agent/); assert.doesNotMatch(record, /the owner's exact words/); assert.match(record, /--answer "<why, in the words of whoever decided/); }
+    else { assert.match(record, /--by owner/); assert.match(record, /<the owner's exact words>/); }
+  }
+});
+
 test("state is validated and not silently replaced", () => {
   const dir = tmp();
   initState(dir, { deliverable: "film" });

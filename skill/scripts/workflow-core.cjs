@@ -382,7 +382,7 @@ function nextAction(root, { deferral = true } = {}) {
       const report = state.selfReport;
       const current = report && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
       if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure };
-      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root . --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"\`. Tell the owner these three with the question.`;
+      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"\`. Tell the owner these three with the question.`;
       if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, and what you cannot judge.`;
     }
     // An owner ask tells the owner first what happened since their last recorded answer.
@@ -417,6 +417,8 @@ function withRoles(action, state) {
     const entry = state.delegation?.[checkpoint];
     const role = entry ? (entry.to === "agent" ? "agent" : "owner") : action.type === "ask" ? "owner" : "agent";
     out[key] = out[key].replace(/ --stage /, ` --by ${role} --stage `);
+    // An agent that decides gives its own reason; asking it for the owner's words would invite making them up.
+    if (role === "agent") out[key] = out[key].replaceAll("<the owner's exact words>", "<why, in the words of whoever decided, not the owner's>");
   }
   return out;
 }
@@ -1223,4 +1225,4 @@ function raiseTier(root, tier, options = {}) {
   return state;
 }
 
-module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordSelfReport, stateDesignSystem };
+module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordSelfReport, stateDesignSystem, withRoles };
