@@ -295,6 +295,6 @@ test("an answer to the retrospective question becomes an experience and a shadow
   const recorded = execute(["adaptation", "record", "--root", root, "--experience", answer, "--scope", "task", "--recorder", "owner", "--json"]);
   assert.equal(recorded.exitCode, 0);
   const candidate = adaptation.propose(root, { experience: recorded.output.experience.hash, evidenceHashes: [recorded.output.experience.hash], scope: "task", proposer: "agent", ...declaration(), rules: [{ op: "add", id: "evidence-first", rule: { dimension: "evidence-order", value: "evidence-first" } }] }).candidate;
-  assert.equal(candidate.status, "task-shadow");
+  assert.equal(adaptation.check(root, {}).candidates.find((item) => item.id === candidate.id)?.status, "task-shadow");
   assert.throws(() => adaptation.promote(root, { candidate: candidate.id, receipt: "none", skill: write(root, "skill.json", skill()), approve: true, approval: "approved" }));
 });
