@@ -146,6 +146,7 @@
     "scripts/control-runtime-core.cjs",
     "scripts/record-feedback.cjs",
     "scripts/taste-core.cjs",
+    "scripts/taste-test.cjs",
     "scripts/design-synthesis-core.cjs",
     "scripts/motion-foundation-core.cjs",
     "scripts/contract-utils.cjs",

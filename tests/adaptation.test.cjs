@@ -287,3 +287,14 @@ test("actor labels and review reasons are hash-only in the local ledger", (t) =>
   assert.doesNotMatch(ledger, /alice|bob|carol|dave|erin|@example\.com/i);
   assert.match(ledger, /recorderHash|proposerHash|evaluatorHash|approvalHash/);
 });
+
+// The optional question after an owner's acceptance (adopt-ai-fluency-decision-roles, Decision 7).
+test("an answer to the retrospective question becomes an experience and a shadow candidate, never an active rule", (t) => {
+  const root = fixture(t);
+  const answer = write(root, "retrospective.json", experience({ evidence: ["ask me about colour before building, not after"] }));
+  const recorded = execute(["adaptation", "record", "--root", root, "--experience", answer, "--scope", "task", "--recorder", "owner", "--json"]);
+  assert.equal(recorded.exitCode, 0);
+  const candidate = adaptation.propose(root, { experience: recorded.output.experience.hash, evidenceHashes: [recorded.output.experience.hash], scope: "task", proposer: "agent", ...declaration(), rules: [{ op: "add", id: "evidence-first", rule: { dimension: "evidence-order", value: "evidence-first" } }] }).candidate;
+  assert.equal(candidate.status, "task-shadow");
+  assert.throws(() => adaptation.promote(root, { candidate: candidate.id, receipt: "none", skill: write(root, "skill.json", skill()), approve: true, approval: "approved" }));
+});

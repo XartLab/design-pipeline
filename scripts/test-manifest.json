@@ -197,6 +197,7 @@
     "composition-ground.test.cjs",
     "art-motion-tools.test.cjs",
     "taste-skill.test.cjs",
+    "taste-test.test.cjs",
     "art-motion-voice.test.cjs",
     "film-sources.test.cjs",
     "ui-craft-sources.test.cjs",

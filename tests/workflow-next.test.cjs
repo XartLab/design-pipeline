@@ -4458,3 +4458,32 @@ test("an owner pick says why, keeps what the director recommended beside it, and
   const verdict = require("../skill/scripts/taste-core.cjs").loadVerdicts(root).verdicts.find(item => item.id === result.taste.recorded.at(-1));
   assert.deepEqual([verdict.verdict, verdict.about, verdict.reason], ["accept", "web concept b over the recommended a", "B feels less crowded"]);
 });
+
+test("the agent's own account goes with the final review, is bound to the version and reaches the statement", () => {
+  const { recordSelfReport, diligence, nextAction } = require("../skill/scripts/workflow-core.cjs");
+  const ui = tmp();
+  try {
+    initState(ui, { deliverable: "ui", tier: "quick" });
+    const report = { weakest: "the empty state of the order list", gaveUp: "dropped the animated total", unsure: "whether the red reads as alarm" };
+    touch(ui, "index.html", "<!doctype html><title>Desk</title>");
+    assert.throws(() => recordSelfReport(ui, report), /final review/, "there is nothing to report on before the work is recorded");
+    const asked = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
+    assert.match(asked.selfReportMissing, /--weakest .* --gave-up .* --unsure/);
+    assert.equal("selfReport" in asked, false);
+    assert.throws(() => recordSelfReport(ui, { ...report, unsure: "nothing" }), /--unsure needs at least three words/);
+    assert.throws(() => recordSelfReport(ui, { weakest: report.weakest }), /--gave-up needs at least three words/);
+    recordSelfReport(ui, report);
+    const ready = nextAction(ui);
+    assert.deepEqual(ready.selfReport, report);
+    assert.match(ready.instruction, /Tell the owner the selfReport/);
+    assert.equal("selfReportMissing" in ready, false);
+    // The work is sent back and changed: the old account no longer describes it.
+    decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The list is too dense" });
+    touch(ui, "index.html", "<!doctype html><title>Desk 2</title>");
+    const again = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
+    assert.ok(again.selfReportMissing && !again.selfReport);
+    decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
+    const text = diligence(ui).statement || fs.readFileSync(path.join(ui, ".design-pipeline/diligence.md"), "utf8");
+    assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- This account was about an earlier version/);
+  } finally { fs.rmSync(ui, { recursive: true, force: true }); }
+});

@@ -150,6 +150,16 @@ function unauthoredScalars(state, roles) {
   return Object.entries(SCALARS).filter(([key, checkpoint]) => state.decisions?.[key] !== undefined && state.decisions[key] !== null && !recorded.has(checkpoint)).length;
 }
 
+// What the agent said of its own work before the final review, and whether it was about this version.
+function selfReport(state) {
+  const report = state.selfReport;
+  if (!report) return ["- Not given: the agent did not say what was weakest, given up or unsure"];
+  const reviewed = (state.decisions?.drafts || []).at(-1);
+  const older = reviewed && canonicalJson(reviewed.inputHashes ?? null) !== canonicalJson(report.inputHashes ?? null);
+  const line = (text) => text.replace(/\s*\r?\n\s*/g, " / ");
+  return [`- Weakest: ${line(report.weakest)}`, `- Given up: ${line(report.gaveUp)}`, `- Could not judge: ${line(report.unsure)}`, ...(older ? ["- This account was about an earlier version than the one last reviewed"] : [])];
+}
+
 function renderStatement(state, { delivered = null, deliveryCurrent = false, gates = {} } = {}) {
   const roles = Array.isArray(state.decisions?.roles) ? state.decisions.roles : [];
   const assisted = state.assistedBy || "unspecified";
@@ -196,6 +206,9 @@ function renderStatement(state, { delivered = null, deliveryCurrent = false, gat
     "",
     "## Technical checks (not creative acceptance)",
     list(checks, "none recorded"),
+    "",
+    "## The agent's own account",
+    ...selfReport(state),
     "",
     "## Owner acceptance",
     `- ${accepted ? `Final acceptance recorded by the owner at ${accepted.at}${accepted.version ? ` on page version ${accepted.version}` : ""}${accepted.via ? ", given on the page" : ""}${accepted.answer ? `: "${accepted.answer}"` : ""}` : reviewed ? `No owner acceptance stands: their latest review (${reviewed.at}) was a rejection` : "No owner acceptance recorded yet"}`,

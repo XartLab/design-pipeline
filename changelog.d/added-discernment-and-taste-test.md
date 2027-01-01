@@ -1,0 +1,2 @@
+- Before the final review the agent says what is weakest, what it gave up and what it cannot judge (`next --weakest … --gave-up … --unsure …`); the owner sees it with the question and in `diligence.md` (#110).
+- `taste test` checks whether the taste rules decide as the owner did: past verdicts are handed out without their answers, and the grade keeps verdicts no rule was made from apart (#450, #462).
