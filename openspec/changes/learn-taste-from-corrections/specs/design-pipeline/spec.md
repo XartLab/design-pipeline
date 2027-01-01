@@ -107,12 +107,17 @@ A rule SHALL accept `unless`, the case where it does not hold, and `check`, an e
 
 ### Requirement: Later verdicts show whether a taste rule works
 
-A verdict SHALL accept the rule it concerns and the outcome `broken` or `overruled`, and `taste check` SHALL report both counts per rule since the rule became active. A rule overruled twice SHALL be contested: `taste match` SHALL return its items to the owner. Counts SHALL NOT claim Visual Acceptance.
+A verdict SHALL accept the rule it concerns and the outcome `broken` or `overruled`, and `taste check` SHALL report both counts per rule since the rule became active or was last confirmed, across projects for a user rule. A rule overruled twice SHALL be contested: `taste match` SHALL return its items to the owner. Counts SHALL NOT claim Visual Acceptance.
 
 #### Scenario: A mistake comes back
 
 - **WHEN** the owner rejects a pill button after a rule against pills became active
 - **THEN** the verdict SHALL count as one `broken` for that rule.
+
+#### Scenario: A shared rule is overruled where it came from
+
+- **WHEN** a rule confirmed for every project is overruled twice, in its original project or others
+- **THEN** it SHALL be contested in every project.
 
 #### Scenario: A contested rule
 

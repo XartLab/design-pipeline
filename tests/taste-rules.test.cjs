@@ -439,6 +439,24 @@ test("later answers show whether a rule works: broken and overruled are counted 
   assert.throws(() => say(b, { rule: "tr-0000000000aa", outcome: "broken" }), /no rule tr-0000000000aa/);
 });
 
+test("overruling a shared rule in the project it came from reaches every project; confirming it again starts the count over", (t) => {
+  const { make, user } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const rule = pillsProject(a);
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const overrule = (root, day) => say(root, { rule: rule.id, outcome: "overruled", stated: false, source: "owner", command: "review", about: `button ${day}`, at: `2026-12-${day}T00:00:00.000Z` });
+  const contested = (root) => (taste.matchRules(root, { command: "build", surface: "web" }).contested || []).map((item) => [item.id, item.overruled]);
+  overrule(a, "12");
+  overrule(b, "13");
+  for (const root of [a, b]) assert.deepEqual(contested(root), [[rule.id, 2]], "one overrule in each project counts in both");
+  assert.deepEqual(taste.checkStore(a).outcomes, taste.checkStore(a).user.outcomes);
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "no, keep it everywhere", at: "2026-12-14T00:00:00.000Z" });
+  for (const root of [a, b]) assert.deepEqual(contested(root), []);
+  fs.writeFileSync(path.join(user, "rules.json"), "{");
+  const kept = taste.recordVerdict(a, { verdict: "reject", about: "pill", reason: PILLS, command: "review", surface: "web", rule: rule.id, outcome: "broken", at: "2026-12-15T00:00:00.000Z" });
+  assert.deepEqual([kept.status, /cannot parse/.test(kept.userError)], ["recorded", true]);
+});
+
 test("more than 20 rules: the narrowest and then the latest are returned, with the number left out", (t) => {
   const root = fresh(t).make("a");
   const cites = Array.from({ length: 22 }, (_, at2) => say(root, { component: at2 === 0 ? "Card" : undefined, about: `thing ${at2}`, at: `2026-12-${String(at2 + 1).padStart(2, "0")}T00:00:00.000Z` }).id);

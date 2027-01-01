@@ -71,7 +71,8 @@ was liked; they are never copied into output.
 ## Does it work
 
 `taste verdict --rule tr-… --outcome broken|overruled` links a later correction to a rule. `taste check` counts
-both per rule since it became active. Two overrules make a rule `contested`: `match` hands its items to the owner
+both per rule since it became active or was last confirmed. A rule that holds in every project is counted in
+the user store wherever the answer was given, its original project included. Two overrules make a rule `contested`: `match` hands its items to the owner
 again. These counts come from real use and need no experiment.
 
 The ablation layer `owner-taste` removes the guide and the step, so the layer can be compared as a whole. The

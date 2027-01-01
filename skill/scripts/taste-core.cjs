@@ -168,16 +168,24 @@ function withoutProject(verdict, project) {
   return { ...rest, project: projectId(project), ...(sample ? { sample } : {}) };
 }
 
-// The store that holds the rule an outcome is about.
+// Where an outcome is counted beside the project: the user store when the rule holds in every project,
+// also where the project keeps its own copy. An unreadable user store does not stop a project's own rule.
 function outcomeStore(project, { rule, outcome }) {
   if (!RULE_ID.test(rule) || !OUTCOMES.includes(outcome)) fail("taste", `--rule tr-<12 hex> and --outcome ${OUTCOMES.join("|")} go together: which rule the owner's answer is about, and whether the work broke it or the owner overruled it`, { code: "OPTION_REQUIRED" });
-  for (const target of [project, userStore()]) {
-    const { store, byId } = loadRules(target);
-    const found = store.rules.find((item) => item.id === rule);
-    if (found && isCandidate(found, byId)) fail("taste", `${rule} is a candidate and has decided nothing yet; confirm it or delete it`);
-    if (found) return target;
+  const { store, byId } = loadRules(project);
+  const own = store.rules.find((item) => item.id === rule);
+  const user = userStore();
+  let shared = false;
+  let userError;
+  try {
+    shared = loadRules(user).store.rules.some((item) => item.id === rule);
+  } catch (error) {
+    if (!own) throw error;
+    userError = error.message;
   }
-  fail("taste", `no rule ${rule} in this project or at the user level`, { code: "NOT_FOUND" });
+  if (!own && !shared) fail("taste", `no rule ${rule} in this project or at the user level`, { code: "NOT_FOUND" });
+  if (own && !shared && isCandidate(own, byId)) fail("taste", `${rule} is a candidate and has decided nothing yet; confirm it or delete it`);
+  return { shared: shared ? user : null, userError };
 }
 
 function recordVerdict(project, options) {
@@ -224,15 +232,14 @@ function recordVerdict(project, options) {
   if (!existing) store.verdicts.push(saved);
   if (saved.sample) keepSample(path.join(project, record.artifact.path), project, saved.sample);
   writeVerdicts(project, store);
-  // A user rule is counted where it lives, so its count covers every project.
-  if (judged?.user) {
-    const shared = loadVerdicts(judged);
+  if (judged?.shared) {
+    const shared = loadVerdicts(judged.shared);
     if (!shared.verdicts.some((item) => item.id === id)) {
       shared.verdicts.push(withoutProject(saved, project));
-      writeVerdicts(judged, shared);
+      writeVerdicts(judged.shared, shared);
     }
   }
-  return { status: "recorded", verdict: saved, path: files(project).verdicts, next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
+  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(judged?.userError ? { userError: judged.userError } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
 }
 
 // Every dimension the rule names must hold for the context; tags are all required.
@@ -493,9 +500,12 @@ function applyProposals(project, proposals, options = {}) {
   return { status: refused.length ? "partial" : "applied", added, merged, refused, path: files(project).rules, markdown: files(project).markdown, ...saved };
 }
 
-// Outcomes the owner gave a rule since it became a rule.
-function outcomes(rule, verdicts) {
-  const about = verdicts.filter((verdict) => verdict.rule === rule.id && verdict.at >= (rule.createdAt || ""));
+// Outcomes the owner gave a rule since it became a rule or they last confirmed it. A rule that holds in
+// every project is judged on all of them, so a project's copy counts the user store's verdicts too.
+function outcomes(rule, ...lists) {
+  const verdicts = [...new Map(lists.flat().map((verdict) => [verdict.id, verdict])).values()];
+  const since = verdicts.filter((verdict) => verdict.confirms === rule.id).reduce((latest, verdict) => (verdict.at > latest ? verdict.at : latest), rule.createdAt || "");
+  const about = verdicts.filter((verdict) => verdict.rule === rule.id && verdict.at >= since);
   const count = (outcome) => about.filter((verdict) => verdict.outcome === outcome).length;
   const overruled = count("overruled");
   return { broken: count("broken"), overruled, contested: overruled >= CONTESTED_AT };
@@ -549,6 +559,7 @@ function collect(project, query) {
   let userError = null;
   try { stores.push(read(userStore(), "user")); } catch (error) { userError = error.message; }
   const own = stores[0].rules;
+  const shared = stores[1]?.verdicts || [];
   const matched = [];
   const contested = [];
   const overridden = [];
@@ -562,7 +573,7 @@ function collect(project, query) {
         if (by) { overridden.push({ ...publicRule(rule), scope, by: by.id }); continue; }
       }
       const item = publicRule(rule, { scope, ...(pending.length ? { pending } : {}) });
-      const counts = outcomes(rule, verdicts);
+      const counts = outcomes(rule, verdicts, shared);
       if (counts.contested) contested.push({ ...item, contested: true, overruled: counts.overruled });
       else matched.push(item);
     }
@@ -715,7 +726,7 @@ function deleteEntry(project, id, options = {}) {
 }
 
 function checkStore(project) {
-  const summary = (target) => {
+  const summary = (target, shared = []) => {
     const verdicts = loadVerdicts(target);
     const { store, byId } = loadRules(target, verdicts);
     const known = checkCodes();
@@ -724,15 +735,19 @@ function checkStore(project) {
       rules: store.rules.length,
       edited: store.rules.filter((rule) => rule.edited).map((rule) => ({ id: rule.id, diff: rule.diff })),
       candidates: store.rules.filter((rule) => isCandidate(rule, byId)).map((rule) => rule.id),
-      outcomes: store.rules.map((rule) => ({ id: rule.id, ...outcomes(rule, verdicts.verdicts) })).filter((item) => item.broken || item.overruled),
+      outcomes: store.rules.map((rule) => ({ id: rule.id, ...outcomes(rule, verdicts.verdicts, shared) })).filter((item) => item.broken || item.overruled),
       unknownChecks: store.rules.filter((rule) => rule.check && !known.has(rule.check)).map((rule) => ({ id: rule.id, check: rule.check })),
       // Recorded before the surface had its own field: no command carries these names, so nothing matches them.
       misfiled: verdicts.verdicts.filter((verdict) => !verdict.context.surface && DELIVERABLES.includes(verdict.context.command)).map((verdict) => verdict.id),
     };
   };
-  const own = summary(project);
   let user;
-  try { user = { path: files(userStore()).dir, ...summary(userStore()) }; } catch (error) { user = { error: error.message }; }
+  let shared;
+  try {
+    user = { path: files(userStore()).dir, ...summary(userStore()) };
+    shared = loadVerdicts(userStore()).verdicts;
+  } catch (error) { user = { error: error.message }; }
+  const own = summary(project, shared);
   return { status: "passed", ...own, sharing: sharing(project), user };
 }
 
