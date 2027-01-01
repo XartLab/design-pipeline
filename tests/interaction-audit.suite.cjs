@@ -110,10 +110,10 @@ function webProject(t) {
   return dir;
 }
 
-test("the audit contract has 50 codes, thirty-two optional checks and the documented defaults", () => {
-  assert.equal(audit.AUDIT_CODES.length, 50);
+test("the audit contract has 52 codes, thirty-four optional checks and the documented defaults", () => {
+  assert.equal(audit.AUDIT_CODES.length, 52);
   assert.deepEqual([audit.AUDIT_CODES[0], audit.AUDIT_CODES[5], audit.AUDIT_CODES[11], audit.AUDIT_CODES[16]], ["audit.font-family", "audit.text-contrast", "audit.target-size", "audit.nested-radius"]);
-  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.view-transition-names", "audit.error-reference", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced"]);
+  assert.deepEqual(audit.AUDIT_CODES.slice(17), ["audit.line-length", "audit.line-height", "audit.heading-levels", "audit.reduced-motion", "audit.state-contrast", "audit.motion-properties", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.page-metadata", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.view-transition-names", "audit.error-reference", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced", "audit.chart-scale", "audit.chart-hues"]);
   assert.equal(audit.OPTIONAL_CODES.includes("audit.motion-properties"), false, "the motion check always runs");
   const { essential, layout, blur } = audit.MOTION_PROPERTIES;
   assert.equal(essential, audit.STILL_MOVING.essential, "loading indicators are exempt by the reduced-motion definition");
@@ -122,12 +122,13 @@ test("the audit contract has 50 codes, thirty-two optional checks and the docume
   assert.deepEqual([...blur], ["filter", "backdrop-filter"]);
   assert.deepEqual(audit.auditPass("audit").motion, { essential, layout: [...layout], blur: [...blur] }, "the page receives the one definition");
   assert.equal(Object.hasOwn(audit.auditPass("reduced-motion"), "motion"), false);
-  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced"]);
+  assert.deepEqual(audit.OPTIONAL_CODES, ["audit.tabular-numbers", "audit.content-overflow", "audit.control-inset", "audit.layout-gap", "audit.layout-alignment", "audit.nested-radius", "audit.line-length", "audit.line-height", "audit.state-room", "audit.feedback-entry", "audit.overlay-room", "audit.scale-adherence", "audit.primary-count", "audit.neutral-gray", "audit.text-wrap", "audit.last-line", "audit.touch-hover", "audit.transition-continuity", "audit.metamorphic", "audit.share-card", "audit.dead-zone", "audit.boundary-contrast", "audit.focus-obscured", "audit.label-proximity", "audit.cursor", "audit.even-inset", "audit.type-curve", "audit.skeleton-match", "audit.keyboard-walk", "audit.accessible-name", "audit.role-match", "audit.state-announced", "audit.chart-scale", "audit.chart-hues"]);
   const { minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, contrastMax, maxLineCh, minLineHeight, fontSizes, tolerances } = audit.AUDIT_DEFAULTS;
   assert.deepEqual([minFontPx, minTargetPx, minControlGapPx, minControlInsetPx, minLayoutGapPx, contrastNormal, contrastLarge, contrastFocus, contrastBoundary, maxLineCh, minLineHeight], [12, 24, 8, 8, 8, 4.5, 3, 3, 3, 80, 1.3]);
   assert.equal(contrastMax, null, "the contrast cap is the owner's number and has no default");
   assert.deepEqual([...fontSizes], []);
-  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05 });
+  assert.deepEqual({ ...tolerances }, { alignmentPx: 1, radiusPx: 1, boundsPx: 1, fontSizePx: 0.1, digitWidthPx: 0.5, lineCh: 0.1, lineHeight: 0.005, roomPx: 0.5, skeletonPx: 4, skeletonRatio: 0.05, chartLengthPx: 1, chartLengthRatio: 0.01, chartAreaPx: 2, chartAreaRatio: 0.02 });
+  assert.equal(audit.AUDIT_DEFAULTS.maxCategoryHues, 6);
   assert.deepEqual(Object.keys(audit.STATE_PSEUDO_CLASSES), ["hover", "focus-visible"], ":active is not measured");
   assert.equal(audit.REDUCED_MOTION_SETTLE_MS, 1000);
   assert.equal(audit.STILL_MOVING.settleMs, 1000);
@@ -160,7 +161,7 @@ test("audit options are plain JSON with defaults applied, lists replaced and the
   assert.equal(options.thresholds.minFontPx, 12);
   assert.deepEqual(options.thresholds.fontSizes, [14, 18]);
   assert.deepEqual(options.thresholds.fonts, ["Inter"]);
-  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [], skeletons: [], keyboard: null, a11yTree: null, announce: [], typeCurve: [] });
+  assert.deepEqual(options.declare, { numbers: [], stacks: [".list"], controlContainers: [], contentBoxes: [], bodyText: [], alignGroups: [], radiusPairs: [], stateRooms: [], feedbackEntry: null, overlays: [], scales: [], primaryZones: [], neutralSurfaces: [], wrapText: [], headings: [], touch: [], transitions: [], metamorphic: [], metadata: null, hoverLists: [], boundaries: [], scrollers: [], fieldGroups: [], cursors: [], evenBoxes: [], skeletons: [], keyboard: null, a11yTree: null, announce: [], charts: [], typeCurve: [] });
   assert.equal(options.thresholds.contrastMax, null, "no cap unless the probe sets one");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { boundaries: [{ selector: ".check" }], scrollers: [{ container: ".tabs", items: "a", fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] } }).declare, { ...options.declare, stacks: [], boundaries: [{ selector: ".check", within: null }], scrollers: [{ container: ".tabs", items: "a", covers: [], fadePx: 24 }], alignGroups: [{ selector: "header", items: "a, h1", edge: "start", measure: "text" }] }, "optional keys become null or empty, and an alignment group measures boxes unless it says text");
   assert.deepEqual(audit.auditOptions({ id: "a", kind: "audit", thresholds: { fonts: ["Inter"] }, declare: { feedbackEntry: { selector: "#report" } } }).declare.feedbackEntry, { selector: "#report", panel: null }, "an undeclared panel is null, not undefined, so the options stay plain JSON");
@@ -448,7 +449,7 @@ test("summaries fail on failed and indeterminate results, report not-declared wi
   // A result from a page function that lacks a check is rejected, never passed without it.
   const short = passing();
   delete short["audit.motion-properties"];
-  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 50 audit checks/);
+  assert.throws(() => audit.summarizeAudit("page-audit", [entry(short)], project), /did not report exactly the 52 audit checks/);
   const rejected = audit.summarizeAudit("page-audit", [{ viewport, result: { viewport, contractErrors: ['declare.stacks[0] "[" is not a selector this page accepts'] } }], project);
   assert.equal(rejected.status, "failed");
   assert.equal(rejected.contractErrors.length, 1);
@@ -2961,6 +2962,139 @@ test("Haz's measured rules: each violation fails by its measurement, each fix pa
   assert.match(evenItems[1][1], /^1[2-5](\.\d+)?px before the icon, 8px above it$/);
   assert.equal(evenItems[2][1], "not measurable: a transform is set on the box or an ancestor");
   assert.equal(evenItems[3][1], "not measurable: the box has no rendered text");
+});
+
+const bars = (id, rows, { more = "", wrap = "" } = {}) => `<svg id="${id}" width="300" height="120" ${more}>${wrap ? `<g ${wrap}>` : ""}${rows.map(([value, height, extra = ""], at) => `<rect x="${at * 40}" y="${120 - height}" width="30" height="${height}" data-value="${value}" fill="#2563eb" ${extra}/>`).join("")}${wrap ? "</g>" : ""}</svg>`;
+const dots = (id, rows) => `<svg id="${id}" width="400" height="120">${rows.map(([value, r], at) => `<circle cx="${50 + at * 100}" cy="60" r="${r}" data-value="${value}" fill="#2563eb"/>`).join("")}</svg>`;
+const swatches = (id, colors) => `<svg id="${id}" width="400" height="20">${colors.map((color, at) => `<circle cx="${10 + at * 20}" cy="10" r="5" data-series="s${at}" fill="${color}"/>`).join("")}</svg>`;
+const lengthChart = (selector, more = {}) => ({ selector, marks: "[data-value]", encoding: "length", axis: "y", value: "data-value", ...more });
+const areaChart = (selector, more = {}) => ({ selector, marks: "[data-value]", encoding: "area", value: "data-value", ...more });
+const hueChart = (selector) => ({ selector, marks: "circle", encoding: "position", category: "data-series" });
+
+test("chart scale: bars that do not start at 0 and circles sized by radius fail with the cause, honest charts pass", { skip: tools.skip }, async (t) => {
+  const html = hazPage(".hbar { height: 12px; background: #2563eb; } .cut { width: 120px; overflow: hidden; } .cut .hbar { white-space: nowrap; } .tile { display: inline-block; background: #2563eb; } .scroller { width: 100px; overflow-x: auto; } .turned { transform: rotate(10deg); }", `
+${bars("honest", [[100, 100], [50, 50], [25, 25], [0, 0]])}
+${bars("rounded", [[100, 100], [51, 50], [33.3, 34]])}
+${bars("signed", [[100, 50], [-60, 30]])}
+${bars("broken", [[100, 100], [60, 33.33], [40, 0]])}
+${bars("near", [[100, 100], [98, 90], [92, 60]])}
+${bars("one-off", [[100, 100], [50, 50], [20, 60]])}
+<svg width="0" height="0"><clipPath id="plot"><rect x="0" y="40" width="300" height="80"/></clipPath><clipPath id="round"><circle cx="60" cy="60" r="60"/></clipPath></svg>
+${bars("clipped", [[100, 100], [60, 60], [30, 30]], { wrap: 'clip-path="url(#plot)"' })}
+${bars("clip-fits", [[80, 80], [40, 40]], { wrap: 'clip-path="url(#plot)"' })}
+${bars("clip-round", [[100, 100], [50, 50]], { wrap: 'clip-path="url(#round)"' })}
+${bars("overrun", [[200, 200], [50, 50]])}
+${bars("scaled", [[100, 100], [50, 50]], { more: 'viewBox="0 0 600 240"' })}
+${bars("tilted", [[100, 100], [50, 50]], { wrap: 'transform="rotate(5)"' })}
+${bars("unvalued", [["n/a", 100], [50, 50]])}
+${bars("single", [[100, 100], [0, 0]])}
+<div id="html"><div class="hbar" data-value="200" style="width:200px"></div><div class="hbar" data-value="50" style="width:50px"></div></div>
+<div id="torn" class="cut"><div class="hbar" data-value="200" style="width:200px"></div><div class="hbar" data-value="50" style="width:50px"></div></div>
+<div id="scrolled" class="scroller"><div class="hbar" data-value="200" style="width:200px"></div><div class="hbar" data-value="50" style="width:50px"></div></div>
+<div id="turned-html" class="turned"><div class="hbar" data-value="200" style="width:200px"></div><div class="hbar" data-value="50" style="width:50px"></div></div>
+${dots("by-area", [[100, 40], [25, 20], [4, 8]])}
+${dots("by-radius", [[100, 40], [25, 10], [50, 20]])}
+<div id="tiles"><span class="tile" data-value="100" style="width:100px;height:40px"></span><span class="tile" data-value="50" style="width:40px;height:50px"></span></div>
+<svg id="shapes" width="300" height="100"><path d="M0 0H80V40H0Z" data-value="100" fill="#2563eb"/><path d="M100 0H120V80H100Z" data-value="50" fill="#2563eb"/></svg>
+<div id="torn-tiles" style="height:50px;overflow:hidden;white-space:nowrap"><span class="tile" data-value="100" style="width:100px;height:100px;vertical-align:top"></span><span class="tile" data-value="25" style="width:50px;height:50px;vertical-align:top"></span></div>
+<svg id="torn-dots" width="300" height="60"><circle cx="50" cy="50" r="40" data-value="100" fill="#2563eb"/><circle cx="150" cy="30" r="20" data-value="25" fill="#2563eb"/></svg>
+<svg id="same-box" width="300" height="100"><path d="M0 0H100V100H0Z" data-value="50" fill="#2563eb"/><path d="M150 0L250 100H150Z" data-value="50" fill="#2563eb"/></svg>
+<svg id="symbols" width="300" height="100"><path d="M0 0L80 80H0Z" data-value="100" fill="#2563eb"/><path d="M0 0L40 40H0Z" transform="translate(150 0)" data-value="25" fill="#2563eb"/></svg>
+<svg id="polygons" width="300" height="100"><polygon points="40,0 80,80 0,80" data-value="100" fill="#2563eb"/><polygon points="150,0 170,40 130,40" data-value="50" fill="#2563eb"/></svg>
+<div id="painted"><canvas width="100" height="50"></canvas></div>`);
+  const { outcome, unchanged } = await readOnce(t, html, hazProbe({ charts: [
+    ...["honest", "rounded", "signed", "broken", "near", "one-off", "clipped", "clip-fits", "clip-round", "overrun", "scaled", "tilted", "unvalued", "single"].map((id) => lengthChart(`#${id}`)),
+    ...["html", "torn", "scrolled", "turned-html"].map((id) => lengthChart(`#${id}`, { axis: "x" })),
+  ] }));
+  assert.equal(unchanged, true);
+  const scale = outcome.checks["audit.chart-scale"];
+  const found = (check) => Object.fromEntries(check.failed.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.message]));
+  const failures = found(scale);
+  assert.deepEqual(Object.keys(failures), ["#broken", "#near", "#one-off", "#clipped", "#overrun", "#torn"], "one finding per dishonest chart; zero, negative, rounded, scaled, scrolled and unclipped bars pass");
+  assert.match(failures["#broken"], /the axis starts at about 40, not 0$/, "a bar the axis cut to nothing still counts");
+  assert.match(failures["#near"], /the axis starts at about 80, not 0$/);
+  assert.match(failures["#one-off"], /the mark for 20 is 60px, where the scale of the mark for 100 \(100px\) gives 20px$/);
+  assert.match(failures["#clipped"], /1 of 3 bars are cut off$/, "a clip-path that tears the longest bar is measured by what shows");
+  assert.match(failures["#overrun"], /1 of 2 bars are cut off$/, "an svg, inline by default, cuts what its viewport does not hold");
+  assert.match(failures["#torn"], /1 of 2 bars are cut off$/);
+  assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
+    ["#clip-round", "not measurable: it is cut by a clip-path that is not one plain rectangle"],
+    ["#tilted", "not measurable: it is rotated or skewed"],
+    ["#unvalued", 'not measurable: its data-value is "n/a", not a number'],
+    ["#single", "not measurable: fewer than two marks have a value other than 0, so there is nothing to compare"],
+    ["#turned-html", "not measurable: it is rotated or skewed"],
+  ], "what cannot be read is never a pass");
+
+  const areas = (await readOnce(t, html, hazProbe({ charts: ["by-area", "by-radius", "tiles", "shapes", "torn-tiles", "torn-dots", "same-box", "symbols", "polygons", "painted"].map((id) => areaChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(Object.keys(found(areas)), ["#by-radius", "#torn-tiles", "#polygons"], "square-root radii, equal-density tiles and one path shape at two sizes pass");
+  assert.match(found(areas)["#torn-tiles"], /; 1 of 2 marks are cut off$/, "a cut tile counts by the area that shows");
+  assert.match(found(areas)["#by-radius"], /the side or radius follows the value itself, so the area grows with its square$/);
+  assert.deepEqual(areas.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
+    ["#shapes", "not measurable: its marks are different shapes, whose areas a box does not compare"],
+    ["#torn-dots", "not measurable: it is cut off, and only a rectangle's remaining area can be read"],
+    ["#same-box", "not measurable: its marks are different shapes, whose areas a box does not compare"],
+    ["#painted", "not measurable: the chart is drawn on a canvas, whose marks are pixels"],
+  ]);
+});
+
+test("chart hues: categories told apart by more hues than the maximum fail; shades of one hue, greys and a raised maximum pass", { skip: tools.skip }, async (t) => {
+  const seven = ["#dc2626", "#d97706", "#65a30d", "#059669", "#0891b2", "#2563eb", "#c026d3"];
+  const html = hazPage("", `${swatches("many", seven)}${swatches("few", seven.slice(0, 6))}${swatches("tail", [...seven.slice(0, 6), "#a1a1aa", "#71717a"])}${swatches("shades", ["#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#1e40af"])}${swatches("gradient", ["url(#none)", "#2563eb"])}`);
+  const charts = ["many", "few", "tail", "shades", "gradient"].map((id) => hueChart(`#${id}`));
+  const { outcome } = await readOnce(t, html, hazProbe({ charts }));
+  const hues = outcome.checks["audit.chart-hues"];
+  assert.equal(outcome.checks["audit.chart-scale"].declared, false, "a position chart declares no scale to check");
+  assert.equal(hues.checked, 5);
+  assert.deepEqual(hues.failed.map((item) => [item.selector, item.actual]), [["#many", "7 hues for 7 categories"]]);
+  assert.deepEqual(hues.indeterminate.map((item) => item.actual), ["not measurable: the mark has no solid colour"]);
+  const raised = (await readOnce(t, html, hazProbe({ charts: charts.slice(0, 1) }, { maxCategoryHues: 7 }))).outcome.checks["audit.chart-hues"];
+  assert.equal(raised.failedCount, 0);
+});
+
+test("chart hues: a hollow or see-through dot counts by its coloured stroke or border", { skip: tools.skip }, async (t) => {
+  const seven = ["#dc2626", "#d97706", "#65a30d", "#059669", "#0891b2", "#2563eb", "#c026d3"];
+  const ring = (id, paint) => `<svg id="${id}" width="400" height="20">${seven.map((color, at) => `<circle cx="${10 + at * 20}" cy="10" r="5" data-series="s${at}" ${paint(color)}/>`).join("")}</svg>`;
+  const html = hazPage("", `${ring("hollow", (color) => `fill="#fff" stroke="${color}" stroke-width="2"`)}
+${ring("clear", (color) => `fill="#000" fill-opacity="0" stroke="${color}"`)}
+${ring("edged", (color) => `fill="#2563eb" stroke="${color}"`)}
+${ring("unstroked", (color) => `fill="#a1a1aa" stroke="${color}" stroke-width="0"`)}
+<div id="html-dots">${seven.map((color, at) => `<i class="dot" data-series="s${at}" style="display:inline-block;width:10px;height:10px;background:#fff;border:2px solid ${color}"></i>`).join("")}</div>`);
+  const charts = [...["hollow", "clear", "edged", "unstroked"].map((id) => hueChart(`#${id}`)), { ...hueChart("#html-dots"), marks: ".dot" }];
+  const hues = (await readOnce(t, html, hazProbe({ charts }))).outcome.checks["audit.chart-hues"];
+  assert.deepEqual(hues.failed.map((item) => [item.selector, item.actual]), [["#hollow", "7 hues for 7 categories"], ["#clear", "7 hues for 7 categories"], ["#html-dots", "7 hues for 7 categories"]]);
+  assert.equal(hues.indeterminateCount, 0);
+});
+
+test("chart scale: a hidden, moving or cut round chart is not judged", { skip: tools.skip }, async (t) => {
+  const moving = (id, timing) => `<svg id="${id}" width="100" height="100"><rect y="0" width="30" height="100" data-value="100"/><rect x="40" y="50" width="30" height="50" data-value="50"><animate attributeName="height" from="0" to="50" ${timing}/></rect></svg>`;
+  const html = hazPage(".ball { display: inline-block; border-radius: 50%; background: #2563eb; vertical-align: top; }", `
+<div style="height:0;overflow:hidden">${bars("collapsed", [[100, 100], [50, 50]])}</div>
+${moving("grows", 'dur="1000s"')}${moving("loops", 'dur="1s" repeatCount="indefinite"')}${moving("waits", 'dur="1000s" begin="indefinite"')}
+<div id="cut-balls" style="height:50px;overflow:hidden"><span class="ball" data-value="100" style="width:100px;height:100px"></span><span class="ball" data-value="25" style="width:50px;height:50px"></span></div>
+<div id="balls"><span class="ball" data-value="100" style="width:100px;height:100px"></span><span class="ball" data-value="25" style="width:50px;height:50px"></span></div>`);
+  const scale = (await readOnce(t, html, hazProbe({ charts: [...["collapsed", "grows", "loops", "waits"].map((id) => lengthChart(`#${id}`)), areaChart("#cut-balls"), areaChart("#balls")] }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(scale.failed, []);
+  assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
+    ["#collapsed", "not measurable: all its marks are cut off; open or scroll to the chart before the audit"],
+    ["#grows", "not measurable: its marks are still animating"],
+    ["#loops", "not measurable: its marks are still animating"],
+    ["#cut-balls", "not measurable: it is cut off, and only a rectangle's remaining area can be read"],
+  ]);
+});
+
+test("chart declarations that measure nothing are refused before a browser starts", () => {
+  const errors = (entry) => audit.validateAuditProbe(hazProbe({ charts: [entry] })).join("\n");
+  assert.equal(errors(lengthChart("#a")), "");
+  assert.equal(errors(areaChart("#a", { category: "data-series" })), "");
+  assert.equal(errors(hueChart("#a")), "");
+  assert.match(errors(lengthChart("#a", { axis: "up" })), /charts\[0\]\.axis must be one of x, y/);
+  assert.match(errors(areaChart("#a", { axis: "x" })), /axis belongs to encoding length only/);
+  assert.match(errors({ selector: "#a", marks: "rect", encoding: "length", axis: "x" }), /is missing value/);
+  assert.match(errors({ selector: "#a", marks: "rect", encoding: "position" }), /is missing category/);
+  assert.match(errors(lengthChart("#a", { value: "data value" })), /must be an attribute name/);
+  assert.match(errors(lengthChart("#a", { encoding: "angle" })), /encoding must be one of length, area, position/);
+  assert.match(errors(lengthChart("#a", { ignore: true })), /unsupported properties: ignore/);
+  assert.match(audit.validateAuditProbe(hazProbe({ charts: [] })).join("\n"), /declare\.charts must be a list of 1 to 20/);
 });
 
 test("type curve: tracking and leading off the declared curves fail at the element's size, on-curve text passes, normal leading is indeterminate", { skip: tools.skip }, async (t) => {

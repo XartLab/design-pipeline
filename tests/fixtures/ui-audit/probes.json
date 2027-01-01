@@ -55,6 +55,7 @@
       "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }],
       "keyboard": true,
       "a11yTree": true,
+      "charts": [{ "selector": "#orders", "marks": "rect", "encoding": "length", "axis": "y", "value": "data-value", "category": "data-region" }],
       "announce": [
         { "selector": ".toolbar .secondary", "states": [{ "name": "closed" }, { "name": "open", "attributes": { "aria-expanded": "true" } }], "expect": { "expanded": true } },
         { "message": ".offscreen", "live": true }
@@ -127,6 +128,7 @@
       "skeletons": [{ "selector": ".feed", "loading": { "classes": ["is-loading"] } }, { "selector": ".no-such-skeleton", "loading": { "classes": ["is-loading"] } }],
       "keyboard": true,
       "a11yTree": true,
+      "charts": [{ "selector": ".chart", "marks": "rect", "encoding": "length", "axis": "y", "value": "data-value", "category": "data-region" }],
       "announce": [
         { "selector": ".tab", "states": [{ "name": "rest" }, { "name": "selected", "attributes": { "data-state": "selected" } }], "expect": { "selected": true } },
         { "message": ".toast", "live": true }

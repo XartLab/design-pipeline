@@ -11,7 +11,7 @@ input outside its domain and never throws.
 | Class | Evidence | Reported as |
 | --- | --- | --- |
 | Property | Property tests of these functions, and the tests a project writes for its own use of them | Component Conformance |
-| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match`, `audit.keyboard-walk`, `audit.accessible-name`, `audit.role-match` and `audit.state-announced`; and the web font bytes of `verify shift` | Component Conformance |
+| Measured | `verify interaction` audit results, including `audit.state-room`, `audit.feedback-entry`, `audit.overlay-room`, `audit.scale-adherence`, `audit.primary-count`, `audit.neutral-gray`, `audit.text-wrap`, `audit.last-line`, `audit.touch-hover`, `audit.transition-continuity`, `audit.metamorphic`, `audit.dead-zone`, `audit.boundary-contrast`, `audit.focus-obscured`, `audit.label-proximity`, `audit.cursor`, `audit.even-inset`, `audit.type-curve`, `audit.skeleton-match`, `audit.keyboard-walk`, `audit.accessible-name`, `audit.role-match`, `audit.state-announced`, `audit.chart-scale` and `audit.chart-hues`; and the web font bytes of `verify shift` | Component Conformance |
 | Visual | Owner acceptance of rendered evidence | Visual Acceptance |
 
 List the three separately. Visual reads "not verified" until the owner accepts rendered evidence;
@@ -612,6 +612,37 @@ It reads the tree through the driver of `verify interaction`; a bare in-page cal
 
 Fix: set the state on the element that has the role, and put messages in a region that exists first.
 Class: Measured.
+
+## `audit.chart-scale`, `audit.chart-hues`
+
+The computable part of Choosing One Chart in [xy-charting.md](xy-charting.md). Declare each chart in
+`declare.charts` and put the number, and the category if there is one, on every mark:
+
+```json
+"charts": [
+  { "selector": "#orders", "marks": "rect", "encoding": "length", "axis": "y", "value": "data-value" },
+  { "selector": "#cities", "marks": "circle", "encoding": "area", "value": "data-value" },
+  { "selector": "#trend", "marks": "path.series", "encoding": "position", "category": "data-series" }
+]
+```
+
+| Check | Fails when |
+| --- | --- |
+| `audit.chart-scale`, `length` | a bar's visible length differs from its share of the largest value's bar by more than max(1px, 1% of the longest). When the bars lie on a line that misses 0, the finding names the value the axis starts at. What an ancestor's overflow or a rectangular `clip-path` cuts off does not count as length; what a scroll container hides does |
+| `audit.chart-scale`, `area` | the square root of a mark's area differs from its share by more than max(2px, 2% of the largest). A rectangle that is cut off counts by what shows |
+| `audit.chart-hues` | the categories use more than `thresholds.maxCategoryHues` (6) hues. Colours within 15° of OKLCH hue count as one, and greys (chroma below 0.03) as none. A hollow dot counts by its stroke |
+
+Each selector match is its own chart with its own scale, so declare small multiples by the selector of
+one panel. A chart is `indeterminate`, which fails the audit, when it is drawn on a canvas, a mark
+has no number, a mark is rotated or cut by another shape, its marks are still animating by CSS, Web
+Animations or SMIL, all its marks are cut off (a collapsed panel), area marks have different shapes (paths and polygons are compared by outline), an area mark
+other than a rectangle is cut off, or fewer than two values differ from 0.
+
+Not measured: whether the declared number is the true one or matches the printed label, whether a negative bar points
+the other way, a line chart's axis range, pie and ring angles, the area rounded corners take off an HTML box or `rect`, and a script animation that is still running at the measurement. Set
+the attribute from the same data the chart draws.
+
+Class: Measured (Component Conformance). Whether the chart is the right one, and reads well, is Visual.
 
 ## Font bytes in `verify shift`
 
