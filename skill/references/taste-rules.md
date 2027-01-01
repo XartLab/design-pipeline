@@ -10,19 +10,22 @@ Measured results come first and are not rules: a value a check computes is decid
 Rules cover only judged items. A rule never grants Visual Acceptance; it narrows what the owner is
 asked.
 
-Store, per project, in `.design-pipeline/taste/`:
+There are two stores with the same files. The project's, in `.design-pipeline/taste/`, holds what the
+owner said here. The user's, in `~/.design-pipeline/taste/`, holds the rules the owner confirmed for every
+project; it stays on their machine and is never written to a project's files or `DESIGN.md`. Each has:
 
 - `verdicts.json`: every verdict the owner gave, with its context.
 - `rules.json`: the rules, each citing the verdicts it came from, with a count and the last date.
 - `TASTE.md`: the same rules for people, rewritten on every change.
+- `samples/`: judged work kept to look at, under its SHA-256.
 
-`rules.json` is the source of truth. On every change the rules are also written into the project's
+`rules.json` is the source of truth. On every change the project's active rules are also written into the project's
 `DESIGN.md`, under `## Do's and Don'ts`, between the `taste-rules:start` and `taste-rules:end`
 markers; nothing outside the markers is touched. A missing section is created after the official
 sections, before Product Context and Source Decisions. Without a `DESIGN.md` this step is skipped and
 the result says so.
 
-The folder is meant to be committed, so the rules travel with the project. When the project's
+The project folder is meant to be committed, so the rules travel with the project. When the project's
 `.gitignore` hides it, the result's `sharing` says so with the lines to append:
 
 ```gitignore
@@ -33,7 +36,8 @@ The folder is meant to be committed, so the rules travel with the project. When 
 
 ## Verdicts
 
-Record each answer the owner gives on a judged item, accept or reject, right after they give it:
+Record each answer the owner gives on a judged item, accept or reject, right after they give it, and each
+correction they make in passing ("smaller", "not like that"), in the same turn:
 
 ```bash
 designer-pipeline taste verdict --project-root <project> --verdict reject \
@@ -49,11 +53,20 @@ designer-pipeline taste verdict --project-root <project> --verdict reject \
   why, and if they will not say, do not record it.
 - `--command` is the command whose judged step produced the item (`review`, `polish`, `type` ...).
   Add `--component` and `--tag` (comma-separated, such as `elevation,motion`) when they apply.
+- `--surface` is the deliverable (`web`, `ui`, `film`, `edit`). It defaults to the project's own.
 - `--artifact` stores the path and SHA-256 of a file inside the project at the time of the verdict
   (a path outside the project is refused); `--measured name=value`
   stores the measured values the owner saw, so a later rule can name a number.
 - `--stated` when the owner said it as a rule ("from now on", "always", "never"). One stated verdict
   is enough for a rule; otherwise a rule needs two.
+- `--keep-sample` with `--artifact` also copies the file into `samples/`, so a later step can look at the
+  work as it was judged. Images, HTML, SVG, CSS and source files up to 5 MB. Keep what the owner clearly
+  liked, and the one they rejected most clearly; not every screenshot.
+- `--source edit` when the owner changed or reverted a value without a word: put the old and new value in
+  `--reason`. `--source notes` for a preference read from notes the owner pointed you to, quoted. Neither
+  is the owner's own explanation, so neither can be `--stated`.
+- `--rule <tr-…> --outcome broken` when the work made the mistake an active rule is about;
+  `--outcome overruled` when the owner decided against the rule.
 - `--source critique --finding <id>` when the item came from a multi-model critique
   (`anti-slop-review` section `multi-model-critique`).
 
@@ -62,8 +75,9 @@ returns the first one.
 
 The workflow's `decide` records the owner's answers itself, with source `decide`: the verdict and
 answer, each anti-goal and each `--taste` statement as stated, and a `--scope project` "no" as stated.
-The command is the deliverable (`web`, `ui` ...), the tag is the stage, and a section review names the
-section as the component.
+The surface is the deliverable (`web`, `ui` ...), the command is `decide`, the tag is the stage, and a
+section review names the section as the component. Scope a rule from them by surface or component, not by
+`decide` or the stage tag: neither names the work the rule should reach.
 
 ## Distill
 
@@ -84,9 +98,12 @@ yours, the reasons are the owner's.
    solid border`).
 5. `quote` is copied from a cited verdict's reason, verbatim. `because` restates it for an agent that
    was not here, adding nothing the owner did not say. No reason in the verdicts means no rule.
-6. Cite at least two verdicts, or one with `stated: true`. Verdicts that point both ways are a
+6. Add `unless` when the owner named a case the rule does not cover, or a convention it would break ("red
+   and green for buy and sell stay as the market uses them"). Add `check` when an audit or design-lint
+   code already measures it, such as `audit.target-size`; then the check decides and the rule explains.
+7. Cite at least two verdicts, or one with `stated: true`. Verdicts that point both ways are a
    conflict: do not propose a rule; ask the owner and record the answer as a new verdict.
-7. Write the proposals file and apply it:
+8. Write the proposals file and apply it:
 
 ```json
 {
@@ -117,9 +134,30 @@ merges its cites; component names compare case-insensitively here, so `card` is 
 Then tell the owner, in one short list, each new rule with its id and the verdicts it came from. They
 delete what they disagree with; you do not wait for approval.
 
+## Confirming
+
+Two things need the owner's yes. Ask once, as one list, at delivery or when they ask to learn:
+
+- **Candidates.** A rule cited only by `edit` or `notes` verdicts rests on your reading. It is stored as a
+  candidate and applies to nothing until they agree.
+- **Every project.** A project rule stays in its project. Ask which ones hold everywhere.
+
+```bash
+designer-pipeline taste confirm --project-root <project> --id tr-… --answer "<the owner's words>"
+designer-pipeline taste confirm --project-root <project> --id tr-… --scope user --answer "<the owner's words>"
+```
+
+`--answer` is what they said, recorded as a stated verdict the rule cites. Never confirm for them. When they
+decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
+copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
+again: the newly confirmed words replace the ones every project reads.
+
+To start from preferences the owner already wrote down, read the notes they point to, record each as a
+`--source notes` verdict, distill, and show the candidates as one list.
+
 ## Using rules in a judged step
 
-Before handing a command's judged items to the owner:
+Before the first step of a command, and again before handing its judged items to the owner:
 
 ```bash
 designer-pipeline taste match --project-root <project> --command <command> [--component <name>] [--tag a,b] --json
@@ -127,26 +165,39 @@ designer-pipeline taste match --project-root <project> --command <command> [--co
 
 Commands that make, stress or review a surface carry this step; think and finish commands do not.
 
+- While making, follow the rules and look at `samples` (up to three accepted and one rejected, with the
+  owner's reasons). They show what was liked; do not copy them.
+- Rules come from the project and, marked `scope: user`, from every project. A project rule that says the
+  reverse for the same `when` wins; the user rule is listed under `overridden`. The project's `DESIGN.md`
+  tokens win over a user rule. At most 20 rules are returned, the narrowest first; `omitted` counts the rest.
+- Leave the case named in `unless` alone. Where a rule's `check` measured the item, the check decides.
+- Rules under `contested` were overruled twice: hand their items to the owner.
 - Apply each returned rule to the items it covers. A rule with `pending` names what you still check
   per item (its component or its tags).
 - In the report, mark each item a rule decided as `decided by tr-… (n verdicts, last <date>)` and keep
   those items apart from the ones for the owner.
 - Hand the owner only the uncovered items, and any item where you doubt a rule fits. Record each
   answer with `taste verdict`.
-- When the owner overrules a rule, record the verdict; the next distill will refuse the old rule's
+- When the owner overrules a rule, record the verdict with `--rule` and `--outcome overruled`; the next distill will refuse the old rule's
   reversal, so show both and let the owner delete one.
 
-No rules file means nothing is decided yet: every judged item goes to the owner.
+No rules means nothing is decided yet: every judged item goes to the owner.
+
+In the workflow, `next` carries the same rules and samples as `taste` for every stage that makes something,
+and at review and delivery the candidates and the number of verdicts no rule cites (`open`).
 
 ## Editing and deleting
 
 - `designer-pipeline taste delete --project-root <project> --id tr-…` removes a rule. It stays out
   until verdicts recorded after the deletion support it again. A rule that fails validation can be
-  deleted the same way.
+  deleted the same way. Add `--scope user` for a rule that holds in every project.
 - `--id tv-…` removes a verdict and every rule it leaves without support.
 - The owner may edit a rule's words in `rules.json`. Each rule keeps the words last validated
   (`validated`); an edited rule is kept, must still cite existing verdicts, and `taste check` lists it
   with the diff against those words. `taste match` returns it with `edited: true`: say "owner-edited
   rule" when you apply it. Agents do not edit `rules.json` by hand.
-- `designer-pipeline taste check --project-root <project>` validates both files. A broken file fails
-  closed with the fix; it is never reset.
+- `designer-pipeline taste check --project-root <project>` validates both stores. A broken file fails
+  closed with the fix; it is never reset. A broken user store does not stop a project: `match` and `next`
+  report it as `userError` and the project's rules apply.
+- `taste check` also counts, per rule, how often it was `broken` and `overruled`. Show the owner a rule that
+  is broken again and again (it needs a check or clearer words) or overruled (it may be wrong).

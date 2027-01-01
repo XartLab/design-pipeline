@@ -2318,9 +2318,9 @@ test("the owner's decide answers are recorded as taste verdicts with source deci
   const root = webProject(t);
   decideCli(root, "--stage", "intake", "--verdict", "accept", "--answer", PLAYBACK, "--anti-goal", "Never look like a delivery app");
   const { verdicts } = JSON.parse(fs.readFileSync(path.join(root, ".design-pipeline", "taste", "verdicts.json"), "utf8"));
-  assert.deepEqual(verdicts.map(v => [v.source, v.verdict, v.context.command, v.context.tags, Boolean(v.stated)]), [
-    ["decide", "accept", "web", ["intake"], false],
-    ["decide", "reject", "web", ["intake"], true],
+  assert.deepEqual(verdicts.map(v => [v.source, v.verdict, v.context.command, v.context.surface, v.context.tags, Boolean(v.stated)]), [
+    ["decide", "accept", "decide", "web", ["intake"], false],
+    ["decide", "reject", "decide", "web", ["intake"], true],
   ]);
   assert.equal(verdicts[1].reason, "Never look like a delivery app");
 });
