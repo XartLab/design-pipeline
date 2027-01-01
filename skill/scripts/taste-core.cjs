@@ -519,7 +519,8 @@ function publicRule(rule, extra = {}) {
 // Among the same versions, for the same work, only the owner's latest pick stands; an earlier one is a mind they changed.
 function standing(verdicts) {
   const last = new Map();
-  const table = (verdict) => JSON.stringify([verdict.occasion, ...[verdict.about, ...verdict.over.map((item) => item.about)].sort()]);
+  // The command is left out: a mind can change at a later step about the same piece.
+  const table = ({ context: { surface, component, tags }, ...verdict }) => JSON.stringify([surface, component, tags, verdict.occasion, ...[verdict.about, ...verdict.over.map((item) => item.about)].sort()]);
   for (const verdict of verdicts) if (verdict.over && !verdict.mixed && !(last.get(table(verdict))?.at > verdict.at)) last.set(table(verdict), verdict);
   return verdicts.filter((verdict) => !verdict.over || verdict.mixed || last.get(table(verdict)) === verdict);
 }

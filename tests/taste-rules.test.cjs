@@ -662,6 +662,17 @@ test("a later pick replaces an earlier one only for the same work", (t) => {
   assert.deepEqual(standing(), [elsewhere, changed].sort());
 });
 
+test("the same versions judged for another component, surface or tag are another choice", (t) => {
+  const root = fresh(t).make("a");
+  const pick = (about, over, more, hour) => taste.recordVerdict(root, { verdict: "accept", about, over: [over], occasion: "the daily report", command: "review", surface: "ui", component: "transactions", ...more, at: `2027-01-02T0${hour}:00:00.000Z` }).verdict.id;
+  const first = pick("dense table", "card grid", {}, 1);
+  const others = [{ component: "accounts" }, { surface: "web" }, { tags: "print" }].map((more, index) => pick("card grid", "dense table", more, index + 2));
+  const standing = () => taste.standing(taste.loadVerdicts(root).verdicts).map((item) => item.id).sort();
+  assert.deepEqual(standing(), [first, ...others].sort());
+  const changed = pick("card grid", "dense table", { command: "polish" }, 6);
+  assert.deepEqual(standing(), [...others, changed].sort(), "a mind changed at a later step about the same piece");
+});
+
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");
