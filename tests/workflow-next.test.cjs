@@ -4492,12 +4492,13 @@ test("the agent's own account goes with the final review, is bound to the versio
     assert.match(ready.instruction, /Tell the owner the selfReport/);
     assert.equal("selfReportMissing" in ready, false);
     // The work is sent back and changed: the old account no longer describes it.
-    for (const left of ["<the owner's words, at least three>", "<reason> too dense"]) assert.throws(() => decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: left }), /still holds the placeholder/);
-    decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The list is too dense" });
+    const unfilled = ["<the owner's words, at least three>", "<reason> too dense", "<what is wrong, in the owner's words>", "<why, in the words of whoever decided, not the owner's>", "<what the page should say>", "It is wrong: <what is wrong, in their words>"];
+    for (const verdict of ["accept", "reject"]) for (const left of unfilled) assert.throws(() => decide(ui, { by: "owner", stage: "review", verdict, answer: left }), /still holds the placeholder/);
+    decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The <button> list is too dense" });
     touch(ui, "index.html", "<!doctype html><title>Desk 2</title>");
     const again = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
     assert.ok(again.selfReportMissing && !again.selfReport);
-    decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
+    decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "the <button> looks right now" });
     const text = diligence(ui).statement || fs.readFileSync(path.join(ui, ".design-pipeline/diligence.md"), "utf8");
     assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- This account was about an earlier version/);
   } finally { fs.rmSync(ui, { recursive: true, force: true }); }

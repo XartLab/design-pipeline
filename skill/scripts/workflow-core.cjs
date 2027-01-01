@@ -616,7 +616,6 @@ function decide(root, options = {}) {
     // The owner's acceptance is their own words from the conversation, never a bare record.
     if (options.verdict === "accept" && role.by === "owner") {
       ownerReason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
-      if (/<[^<>]*>/.test(options.answer)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
     }
     const next = nextAction(root, ANSWERING);
     const rejectCurrent = options.verdict === "reject" && ["deliver", "done"].includes(next.stage) && REVIEW.finished(state, root);

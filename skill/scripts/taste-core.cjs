@@ -91,13 +91,17 @@ let lockDepth = 0;
 const locked = (change) => (...args) => {
   if (lockDepth) return change(...args);
   // Where that folder cannot be written, neither can the user store, so only the project's own store is
-  // left to guard, by a lock beside it.
+  // left to guard, by a lock beside it. A change to the user store itself has nowhere else to go.
   const beside = `${files(userStore()).dir}.lock`;
   const fallback = `${files(args[0]).dir}.lock`;
-  const useFallback = () => { file = fallback; fs.mkdirSync(path.dirname(file), { recursive: true }); };
+  const useFallback = (cause) => {
+    if (fallback === file) fail("taste", `cannot write ${path.dirname(file)} (${cause.code}). Fix: give this account write access to that folder, or set DESIGN_PIPELINE_TASTE to one it can write`, { code: "TASTE_UNWRITABLE" });
+    file = fallback;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+  };
   let file = beside;
   let refusedSince = 0;
-  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch { useFallback(); }
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch (error) { useFallback(error); }
   const started = Date.now();
   for (;;) {
     try {
@@ -108,7 +112,7 @@ const locked = (change) => (...args) => {
       const held = fs.statSync(file, { throwIfNoEntry: false });
       // Windows also answers EPERM for the moment a lock takes to disappear, so wait before giving up on the folder.
       refusedSince = error.code === "EEXIST" || held ? 0 : refusedSince || Date.now();
-      if (refusedSince && file === beside && Date.now() - refusedSince > 1000) { useFallback(); continue; }
+      if (refusedSince && Date.now() - refusedSince > 1000) { useFallback(error); continue; }
       if (held && Date.now() - held.mtimeMs > LOCK_STALE) fs.rmSync(file, { force: true });
       else if (Date.now() - started > LOCK_WAIT) fail("taste", `another process is changing the taste store. Fix: run the command again; if nothing else is running, delete ${file}`, { code: "TASTE_BUSY" });
       else sleep(20);
