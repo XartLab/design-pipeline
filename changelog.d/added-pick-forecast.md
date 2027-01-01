@@ -1,0 +1,4 @@
+- Before the owner picks a direction, the agent locks which one it expects them to take and why (`next --forecast … --because …`), and keeps it to itself; `decide` grades it, and `taste check` shows across projects whether the guesses get better than chance (#450, #462).
+- The same for versions shown in conversation: `taste forecast --shown … --expect …` locks the guess, and `taste verdict --forecast <id> --took <number>` records the owner's pick from it and adds to the same count (#450).
+- `next` no longer sends each instruction twice, and help on one command prints that command only (28,695 characters before, under 900 for `next`).
+- Agents are asked to record what the owner chooses and likes, not only what they correct, also outside the workflow (#450).

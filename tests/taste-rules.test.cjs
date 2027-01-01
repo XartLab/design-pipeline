@@ -641,13 +641,13 @@ test("a change to the user store fails at once when its folder cannot be written
 test("the user store keeps the owner's words and nothing that describes one project's work", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");
-  const picked = say(a, { verdict: "accept", about: "ledger wall thesis", over: ["orbit map thesis"], occasion: "playback of the merger desk", reason: "the numbers have to lead for me" });
+  const picked = say(a, { verdict: "accept", about: "ledger wall thesis", over: ["orbit map thesis"], occasion: "playback of the merger desk", reason: "the numbers have to lead for me", forecast: { guess: "the orbit guess", because: "they like the merger map", of: 2, right: false } });
   const told = say(a, { verdict: "accept", about: "one line of totals", over: ["a ring chart"], occasion: "read at the open", reason: "one line is enough for me", command: "review", source: "owner", tags: "" });
   const rule = propose(a, pillRule(picked.id, { cites: [picked.id, told.id], quote: "the numbers have to lead" })).added[0];
   taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
   const kept = ["verdicts.json", "rules.json", "TASTE.md"].map((name) => fs.readFileSync(path.join(user, name), "utf8")).join("\n");
   const asked = JSON.stringify(require("../skill/scripts/taste-test.cjs").quiz(taste.userStore()));
-  for (const local of ["merger desk", "ledger wall", "orbit map", "read at the open", "a ring chart"]) assert.ok(!kept.includes(local) && !asked.includes(local), local);
+  for (const local of ["merger desk", "ledger wall", "orbit map", "read at the open", "a ring chart", "orbit guess", "merger map"]) assert.ok(!kept.includes(local) && !asked.includes(local), local);
   for (const own of ["the numbers have to lead for me", "one line is enough for me", "web direction the owner judged"]) assert.ok(kept.includes(own), own);
 });
 
@@ -660,6 +660,96 @@ test("a later pick replaces an earlier one only for the same work", (t) => {
   assert.deepEqual(standing(), [first, elsewhere].sort());
   const changed = pick("card grid", "dense table", "a trading desk", 3);
   assert.deepEqual(standing(), [elsewhere, changed].sort());
+});
+
+test("a guess made in conversation is locked, kept from the owner, graded once and counted with the workflow's", (t) => {
+  const { make, user } = fresh(t);
+  const root = make("a");
+  const shown = ["one large number with a line", "six equal cards", "a ring chart"];
+  const ask = { shown, occasion: "a glance during the session", because: "they want one thing to lead", command: "review", surface: "ui", tags: "chart" };
+  const lock = taste.lockForecast(root, { ...ask, shown: [...shown].reverse(), expect: "3" });
+  assert.throws(() => taste.lockForecast(root, { ...ask, expect: "2" }), /first guess stands/, "the same question in another order");
+  assert.throws(() => taste.lockForecast(root, { ...ask, expect: "2", tags: "table", component: "totals" }), /first guess stands/, "another tag does not buy a second guess");
+  assert.ok(!JSON.stringify(lock).includes("one large number") && !JSON.stringify(lock).includes("one thing to lead"), "the answer does not carry the guess");
+  const open = taste.checkStore(root).openForecasts;
+  assert.deepEqual(open.map((item) => [item.id, item.occasion]), [[lock.id, ask.occasion]]);
+  assert.ok(!JSON.stringify(open).includes("one thing to lead"));
+  const done = taste.answerForecast(root, { forecast: lock.id, took: "3", reason: "one look is enough" });
+  assert.deepEqual([done.verdict.verdict, done.verdict.about, done.verdict.over.map((item) => item.about), done.verdict.occasion, done.verdict.context.tags], ["accept", shown[0], [shown[2], shown[1]], ask.occasion, ["chart"]]);
+  assert.deepEqual([done.forecast.right, done.forecast.because, done.forecast.ownerSaid, done.forecast.record], [true, ask.because, "one look is enough", { made: 1, right: 1, byChance: 0.3 }]);
+  assert.throws(() => taste.answerForecast(root, { forecast: lock.id, took: "1" }), /answered already/);
+  assert.throws(() => taste.lockForecast(root, { ...ask, expect: "1" }), /already chosen/, "the agent knows their answer now");
+  assert.equal("openForecasts" in taste.checkStore(root), false);
+  assert.ok(!fs.readFileSync(path.join(user, "forecasts.json"), "utf8").includes("number"), "the count holds no words");
+  assert.ok(!fs.readFileSync(path.join(root, ".design-pipeline", "open-forecasts.json"), "utf8").includes("number"), "an answered question leaves only its id");
+});
+
+test("a conversation's none, mix, known answer and dropped question are each handled for what they are", (t) => {
+  const { make } = fresh(t);
+  const root = make("a");
+  const lock = (shown, expect, more = {}) => taste.lockForecast(root, { shown, expect, because: "they turn down crowded screens", command: "review", surface: "ui", ...more }).id;
+  const none = lock(["pills", "a button wall"], "none");
+  assert.throws(() => taste.answerForecast(root, { forecast: none, took: "none" }), /needs --reason/);
+  const refused = taste.answerForecast(root, { forecast: none, took: "none", reason: "too many buttons" });
+  assert.deepEqual([refused.verdict.verdict, refused.verdict.about, refused.forecast.right], ["reject", "none taken: pills | a button wall", true]);
+  const mixed = taste.answerForecast(root, { forecast: lock(["a table", "a chart", "a list"], "1"), took: "1,2", reason: "both together" });
+  assert.deepEqual([mixed.verdict.about, mixed.verdict.mixed, "right" in mixed.forecast, taste.checkStore(root).forecasts.made], ["a table + a chart", true, false, 1]);
+  taste.recordVerdict(root, { verdict: "accept", about: "dark", over: ["light"], command: "review" });
+  assert.throws(() => lock(["light", "dark"], "2"), /already chosen/, "a pick recorded before the guess");
+  const dropped = lock(["wide", "narrow"], "1");
+  assert.equal(taste.deleteEntry(root, dropped).status, "deleted");
+  assert.throws(() => taste.answerForecast(root, { forecast: dropped, took: "1" }), /no open forecast/);
+  assert.throws(() => lock(["narrow", "wide"], "1"), /guessed and dropped/, "dropping is no way to guess again");
+  assert.throws(() => taste.deleteEntry(root, none), /its verdict is tv-/);
+  for (const [shown, expect, error] of [[["one"], "1", /two or more/], [["a", "a"], "1", /two or more/], [["a", "b"], "3", /1 to 2/], [["a", "b"], "", /1 to 2/]]) assert.throws(() => lock(shown, expect), error);
+  const again = lock(["a", "b"], "1");
+  assert.throws(() => taste.answerForecast(root, { forecast: again, took: "0" }), /Shown: 1 a; 2 b/);
+  assert.throws(() => taste.answerForecast(root, { forecast: again, took: "1,none" }), /--took must be/);
+});
+
+test("a broken count is reported before anything is added to it, and never costs the pick", (t) => {
+  const { make, user } = fresh(t);
+  const root = make("a");
+  const counted = path.join(user, "forecasts.json");
+  const broken = JSON.stringify({ schema: "design-pipeline.taste-forecasts.v1", forecasts: [null] });
+  fs.mkdirSync(user, { recursive: true });
+  fs.writeFileSync(counted, broken);
+  const { id } = taste.lockForecast(root, { shown: ["a", "b"], expect: "1", because: "they read numbers", command: "review" });
+  const done = taste.answerForecast(root, { forecast: id, took: "1", reason: "quick to read" });
+  assert.match(done.forecast.record.error, /not counted: .*entry 0/);
+  assert.equal(fs.readFileSync(counted, "utf8"), broken);
+  assert.equal(taste.loadVerdicts(root).verdicts[0].id, done.verdict.id);
+});
+
+test("a lock that cannot be rewritten costs neither the pick nor a second count", (t) => {
+  const { make, user } = fresh(t);
+  const root = make("a");
+  const { id } = taste.lockForecast(root, { shown: ["a", "b"], expect: "1", because: "they read numbers", command: "review", surface: "Merger desk" });
+  const open = path.join(root, ".design-pipeline", "open-forecasts.json");
+  const rename = fs.renameSync;
+  fs.renameSync = (from, to) => { if (path.resolve(to) === path.resolve(open)) throw Object.assign(new Error("disk full"), { code: "ENOSPC" }); return rename(from, to); };
+  let done;
+  try { done = taste.answerForecast(root, { forecast: id, took: "1", reason: "quick to read" }); } finally { fs.renameSync = rename; }
+  assert.match(done.lockError, /pick is recorded .* disk full/);
+  assert.equal(done.forecast.right, true);
+  assert.throws(() => taste.answerForecast(root, { forecast: id, took: "1", reason: "quick to read" }), /answered already/);
+  const check = taste.checkStore(root);
+  assert.deepEqual([check.forecasts.made, "openForecasts" in check], [1, false]);
+  assert.ok(!/merger/i.test(fs.readFileSync(path.join(user, "forecasts.json"), "utf8")), "a free-text surface may name the project's work");
+});
+
+test("the command locks a guess and records the answer from its id alone", (t) => {
+  const root = fresh(t).make("a");
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [cli, "taste", ...args, "--root", root, "--project-root", root, "--json"], { encoding: "utf8" });
+    return JSON.parse(result.stdout || result.stderr);
+  };
+  const lock = run("forecast", "--shown", "a table", "--shown", "a chart", "--expect", "1", "--because", "they read numbers", "--command", "review", "--surface", "ui");
+  assert.equal(lock.status, "locked");
+  assert.match(run("verdict", "--forecast", lock.id, "--took", "2", "--about", "a chart").error.message, /already holds --about/);
+  assert.match(run("verdict", "--forecast", lock.id).error.message, /go together/);
+  const done = run("verdict", "--forecast", lock.id, "--took", "2", "--reason", "I see the turn at once");
+  assert.deepEqual([done.forecast.right, done.verdict.about, done.verdict.context.surface], [false, "a chart", "ui"]);
 });
 
 test("the same versions judged for another component, surface or tag are another choice", (t) => {

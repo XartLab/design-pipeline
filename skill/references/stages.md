@@ -286,7 +286,8 @@ only an executable command and starts `node <absolute path>/designer-pipeline.cj
 template with `<placeholders>` or `a|b` choices to fill. Everything else the agent must do is the
 `instruction` field (a `run` action with no `command`, such as writing `concepts.md`, carries only
 an instruction, and a blocked action's next step is its `instruction`). The instruction says
-whether the command comes before or after the other work, and `line` summarizes both.
+whether the command comes before or after the other work. `line` only says where the project stands and
+how the step begins; read the fields, not the line.
 
 Project-root film/edit/web checks bind the actual checked file bytes in the existing workflow
 state. Missing or changed inputs, including content changes with unchanged timestamps, reopen
@@ -311,7 +312,9 @@ interface, and a rejection returns to the work stage. Before that review the age
 account with `next --weakest … --gave-up … --unsure …`: the weakest part and where, what it dropped or
 settled for, and what it cannot judge. `next` shows it with the ask while the work is unchanged, and
 asks for a new one when the work moved. It is no gate: without it the review goes on, and the
-statement says it was not given. Reaching done renders
+statement says it was not given. Before the owner picks a
+direction, the agent locks which one it expects them to take (`next --forecast <id|none> --because …`)
+and keeps it to itself; `decide` grades it. Reaching done renders
 `.design-pipeline/diligence.md` from the workflow state: owner decisions with their reasons,
 delegated agent decisions, records without an author, the owner's "no" in their own words with its origin and scope (bound to a section, the sample or the
 result under review, a project rule, or promoted at the final review), the agent's own account, technical checks apart from

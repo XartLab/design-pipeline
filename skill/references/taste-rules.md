@@ -42,7 +42,8 @@ The project folder is meant to be committed, so the rules travel with the projec
 ## Verdicts
 
 Record each answer the owner gives on a judged item, accept or reject, right after they give it, and each
-correction they make in passing ("smaller", "not like that"), in the same turn:
+choice, praise or correction they make in passing ("the left one", "this is calm", "smaller"), in the same
+turn. Most choices are made in conversation, not at a workflow step:
 
 ```bash
 designer-pipeline taste verdict --project-root <project> --verdict reject \
@@ -212,6 +213,46 @@ No rules means nothing is decided yet: every judged item goes to the owner.
 
 In the workflow, `next` carries the same rules and samples as `taste` for every stage that makes something,
 and at review and delivery the candidates and the number of verdicts no rule cites (`open`).
+
+## Forecasts
+
+Whether the owner's taste is being learned shows in choices not seen yet. Before the owner is asked which
+direction to take, `next` asks you to settle which one they will take and why, and to lock it:
+
+```bash
+designer-pipeline next --project-root <project> --forecast b --because "<why this owner takes it here>"
+```
+
+Most choices are made in conversation, where no workflow asks. Before you show the owner two or more versions
+there, lock the guess yourself, and record their answer against its id:
+
+```bash
+designer-pipeline taste forecast --project-root <project> --shown "one large number with a line" --shown "six equal cards" \
+  --expect 1 --because "<why this owner takes it here>" --occasion "<who it is for and when>" --command review --surface ui
+designer-pipeline taste verdict --project-root <project> --forecast <tf-...> --took 2 --reason "<their words>"
+```
+
+The pick, what was passed over and the occasion come from the lock, so the answer needs only the number (`1,3`
+for a mix, `none` for a refusal of all). Both ways share one count. Lock before you show: a guess made after
+the answer tests nothing. In both ways the first guess stands: the same versions for the same occasion are
+guessed once, and a lock cannot be changed. If you have
+already told them which one you would take, skip the forecast and record the pick with `--over`.
+
+- Decide from the rules, the samples and the occasion, as they would, not as you would. `none` says you
+  expect them to turn all of them down; then ask yourself why you are showing these.
+- Never tell or hint it to the owner before they answer. A guess they have heard is no longer a test, and
+  it pulls their choice.
+- `decide` returns `forecast`: whether you were right, your reason beside theirs, and the running count.
+  When it was wrong, tell the owner in one line what you expected and why, and distill the difference
+  between the two reasons. When it was right, compare the reasons all the same.
+- The count is kept for every project in the user's store, without words: date, number of versions, right or
+  wrong. `taste check` prints it: `made`, `right`, `byChance` (what guessing would have earned), and, past ten,
+  `before` and `latest`. `openForecasts` lists the questions still unanswered, without the guess; drop one the
+  owner never answered with `taste delete --id <tf-...>`, and never one you got wrong. Taste is being learned when `latest` beats both. When it falls after a round of
+  distilling or an update of this skill, that change made things worse; look there first.
+- A mix counts neither way. Versions changed after the lock need a new forecast. A forecast is no gate:
+  without one the pick is recorded as before, and with an art director there is none, because the owner has
+  already heard a recommendation.
 
 ## Testing the rules
 

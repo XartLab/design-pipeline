@@ -35,6 +35,7 @@ const SHARE_LINES = ["!.design-pipeline/", ".design-pipeline/*", "!.design-pipel
 const DIMENSIONS = ["command", "component", "tags", "surface"];
 const VERDICT_ID = /^tv-[a-f0-9]{12}$/;
 const RULE_ID = /^tr-[a-f0-9]{12}$/;
+const FORECAST_ID = /^tf-[a-f0-9]{12}$/;
 const MIN_SUPPORT = 2;
 const CONTESTED_AT = 2;
 const MAX_RULES = 20;
@@ -45,9 +46,12 @@ const GUIDE = "designer-pipeline skill --reference taste-rules --section distill
 
 const userStore = () => ({ user: true, dir: process.env.DESIGN_PIPELINE_TASTE ? path.resolve(process.env.DESIGN_PIPELINE_TASTE) : path.join(os.homedir(), ".design-pipeline", "taste") });
 
+const FORECASTS_SCHEMA = "design-pipeline.taste-forecasts.v1";
+const LATEST = 10; // forecasts that show where things stand now
+
 const files = (target) => {
   const dir = target.user ? target.dir : path.join(target, DIR);
-  return { dir, verdicts: path.join(dir, "verdicts.json"), rules: path.join(dir, "rules.json"), markdown: path.join(dir, "TASTE.md") };
+  return { dir, verdicts: path.join(dir, "verdicts.json"), rules: path.join(dir, "rules.json"), markdown: path.join(dir, "TASTE.md"), forecasts: path.join(dir, "forecasts.json"), open: path.join(path.dirname(dir), "open-forecasts.json") };
 };
 
 const squash = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
@@ -190,6 +194,7 @@ function validateVerdict(verdict, label) {
   if (verdict.sample !== undefined && !/^samples\/[a-f0-9]{64}\.[a-z]+$/.test(verdict.sample)) problems.push(`${label} sample must be samples/<sha256>.<ext>`);
   if ((verdict.rule !== undefined || verdict.outcome !== undefined) && !(RULE_ID.test(verdict.rule || "") && OUTCOMES.includes(verdict.outcome))) problems.push(`${label} needs rule (tr-<12 hex>) and outcome (${OUTCOMES.join(" or ")}) together`);
   if (verdict.measured !== undefined && !isObject(verdict.measured)) problems.push(`${label} measured must be an object`);
+  if (verdict.forecast !== undefined && (!isObject(verdict.forecast) || !nonEmpty(verdict.forecast.guess) || !nonEmpty(verdict.forecast.because))) problems.push(`${label} forecast needs guess and because`);
   if (verdict.occasion !== undefined && !nonEmpty(verdict.occasion)) problems.push(`${label} occasion must say what the work was for`);
   if (verdict.over !== undefined && (verdict.verdict !== "accept" || !Array.isArray(verdict.over) || !verdict.over.length || !verdict.over.every((item) => isObject(item) && nonEmpty(item.about)))) problems.push(`${label} over must list what an accept was picked over, each with about`);
   return problems;
@@ -227,7 +232,7 @@ const redact = (text, project) => redactText(text, { root: project, feedbackRoot
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
 // What was shown, what was passed over and what it was for describe the project's work, so they stay there.
 function withoutProject(verdict, project) {
-  const { artifact, sample, finding, occasion, over, mixed, ...rest } = verdict;
+  const { artifact, sample, finding, occasion, over, mixed, forecast, ...rest } = verdict;
   // The workflow's direction verdicts name the project's versions.
   if (rest.source === "decide" && rest.context.tags.includes("concept")) rest.about = `${rest.context.surface} direction the owner judged`;
   return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
@@ -257,6 +262,112 @@ function outcomeStore(project, { rule, outcome }) {
   if (!own && !shared) fail("taste", `no rule ${rule} in this project or at the user level`, { code: "NOT_FOUND" });
   if (own && !shared && isCandidate(own, byId)) fail("taste", `${rule} is a candidate and has decided nothing yet; confirm it or delete it`);
   return { shared: shared ? user : null, userError };
+}
+
+// How often the owner took what the agent expected. One project has a handful of picks, so the count is
+// kept beside the user's rules for every project, and holds no words: when, how many versions, right or not.
+function countStore() {
+  const file = files(userStore()).forecasts;
+  const store = readStore(file, FORECASTS_SCHEMA, "forecasts");
+  const broken = store.forecasts.findIndex((item) => !(item?.of > 1) || typeof item.right !== "boolean");
+  if (broken >= 0) fail("taste", `${file} entry ${broken} needs of (a number) and right (true or false). Fix: repair it by hand; the file is never reset`, { code: "TASTE_INVALID" });
+  return store;
+}
+
+function forecastRecord() {
+  const { forecasts } = countStore();
+  const sum = (list) => ({ made: list.length, right: list.filter((item) => item.right).length, byChance: Math.round(list.reduce((total, item) => total + 1 / item.of, 0) * 10) / 10 });
+  return forecasts.length ? { ...sum(forecasts), ...(forecasts.length > LATEST ? { before: sum(forecasts.slice(0, -LATEST)), latest: sum(forecasts.slice(-LATEST)) } : {}) } : null;
+}
+
+// A mix answers neither way, so it is not counted. A store that cannot be written never costs the verdict.
+function keepForecast(verdict, project) {
+  if (typeof verdict.forecast?.right !== "boolean") return null;
+  try {
+    const store = countStore();
+    // --surface is free text and may name the project's work, so only a known one is kept.
+    store.forecasts.push({ at: verdict.at, project: projectId(project), ...(DELIVERABLES.includes(verdict.context.surface) ? { surface: verdict.context.surface } : {}), of: verdict.forecast.of, right: verdict.forecast.right });
+    atomicWrite(files(userStore()).forecasts, `${JSON.stringify(store, null, 2)}\n`);
+    return forecastRecord();
+  } catch (error) {
+    return { error: `this forecast was not counted: ${error.message}` };
+  }
+}
+
+// Right, wrong, or neither: a mix takes from several versions, so it does not grade one guess.
+function gradeForecast(forecast, taken) {
+  if (!forecast) return {};
+  const { choice, ...kept } = forecast;
+  return { forecast: { ...kept, ...(taken.length > 1 ? {} : { right: taken.length ? taken[0] === choice : choice === "none" }) } };
+}
+
+function forecastAnswer({ verdict, forecasts }) {
+  const { guess, because, right } = verdict.forecast;
+  return {
+    ...(right === undefined ? {} : { right }), guess, because, ownerSaid: verdict.reason, ...(forecasts ? { record: forecasts } : {}),
+    next: right ? "You named the version; compare your reason with theirs, since the right version for another reason is not understanding." : "Tell the owner in one line what you expected and why. Where your reason and theirs part is what the next rule, or an `unless`, should say.",
+  };
+}
+
+// A question is its versions and what they are for, in any order.
+const question = (versions, occasion) => JSON.stringify([occasion || null, ...[...versions].sort()]);
+const openStore = (project) => {
+  const store = readStore(files(project).open, FORECASTS_SCHEMA, "forecasts");
+  if (!store.forecasts.every((item) => FORECAST_ID.test(item?.id))) fail("taste", `${files(project).open} has an entry without an id. Fix: repair it by hand; the file is never reset`, { code: "TASTE_INVALID" });
+  return store;
+};
+const saveOpen = (project, store) => atomicWrite(files(project).open, `${JSON.stringify(store, null, 2)}\n`);
+const numbered = (value, versions) => /^[1-9]\d*$/.test(value) && Number(value) <= versions.length;
+
+// Most choices are made in conversation, where no workflow holds the question. Its id comes from the
+// question, so it is guessed once: nothing here can tell a second thought from one that heard the answer.
+function lockForecast(project, options) {
+  const versions = [].concat(options.shown ?? []).map((item) => redact(item, project));
+  if (versions.length < 2 || versions.some((item) => !item) || new Set(versions).size < versions.length) fail("taste", "--shown names one version you are about to show; give two or more, each in words an agent that was not here understands", { code: "OPTION_REQUIRED" });
+  const choice = squash(options.expect).toLowerCase();
+  if (choice !== "none" && !numbered(choice, versions)) fail("taste", `--expect must be 1 to ${versions.length}, counting the --shown versions in order, or none when you expect the owner to turn all of them down`, { code: "OPTION_REQUIRED" });
+  const because = redact(require("./workflows/shared.cjs").ownerReason(options.because, "say what about this owner and this occasion makes them take it", "--because"), project);
+  const occasion = redact(options.occasion, project);
+  const asked = question(versions, occasion);
+  const id = `tf-${sha256(asked).slice(0, 12)}`;
+  const store = openStore(project);
+  const chosen = loadVerdicts(project).verdicts.find((verdict) => verdict.over && question([verdict.about, ...verdict.over.map((item) => item.about)], verdict.occasion) === asked);
+  const before = store.forecasts.find((item) => item.id === id);
+  if (before && !before.answered) fail("taste", `${id} was already guessed${before.dropped ? " and dropped" : ""}, and the first guess stands: one that can still change after the owner has answered tests nothing`, { code: "TASTE_ANSWERED" });
+  const answeredBy = before?.answered || chosen?.id;
+  if (answeredBy) fail("taste", `the owner has already chosen among these versions for this (${answeredBy}), so a guess now is not one. If they changed their mind, record it with taste verdict and --over`, { code: "TASTE_ANSWERED" });
+  store.forecasts = [...store.forecasts, { id, at: now(options.at), versions, ...(occasion ? { occasion } : {}), context: normalizeContext(options), choice, because }];
+  saveOpen(project, store);
+  return { status: "locked", id, next: `Show the owner the versions without saying or hinting which one you expect. When they have answered: designer-pipeline taste verdict --project-root <project> --forecast ${id} --took <number, or none; 1,3 for a mix> --reason "<their words>"` };
+}
+
+// The pick names the lock it answers, so a question stays closed even when its lock could not be rewritten.
+const pickFor = (project, id) => loadVerdicts(project).verdicts.find((verdict) => verdict.forecast?.id === id)?.id;
+
+// The owner's answer to a locked question: the verdict is built from what was shown, then the guess is graded.
+function answerForecast(project, options) {
+  const store = openStore(project);
+  const id = squash(options.forecast);
+  const open = store.forecasts.find((item) => item.id === id);
+  if (!open || open.dropped) fail("taste", `no open forecast ${id || "given"}. Fix: give --forecast the id that taste forecast returned; taste check lists the open ones`, { code: "NOT_FOUND" });
+  const answeredBy = open.answered || pickFor(project, id);
+  if (answeredBy) fail("taste", `${id} was answered already (${answeredBy}). If the owner changed their mind, record it with taste verdict and --over`, { code: "TASTE_ANSWERED" });
+  const { versions, occasion, context, choice, because } = open;
+  const took = [...new Set(squash(options.took).toLowerCase().split(",").map(squash))];
+  const none = took[0] === "none" && took.length === 1;
+  if (!none && !took.every((item) => numbered(item, versions))) fail("taste", `--took must be 1 to ${versions.length}, several with commas for a mix, or none. Shown: ${versions.map((item, index) => `${index + 1} ${item}`).join("; ")}`, { code: "OPTION_REQUIRED" });
+  const taken = none ? [] : took;
+  const over = versions.filter((_, index) => !taken.includes(String(index + 1)));
+  const result = recordVerdict(project, {
+    ...options, ...context, occasion,
+    ...(none ? { verdict: "reject", about: `none taken: ${versions.join(" | ")}`, over: [] } : { verdict: "accept", about: taken.map((item) => versions[item - 1]).join(" + "), over, mixed: taken.length > 1 }),
+    ...gradeForecast({ id, choice, guess: choice === "none" ? "none of them" : versions[choice - 1], because, of: versions.length }, taken),
+  });
+  store.forecasts = store.forecasts.map((item) => (item.id === id ? { id, at: result.verdict.at, answered: result.verdict.id } : item));
+  let lockError;
+  try { saveOpen(project, store); } catch (error) { lockError = `the pick is recorded and the question is closed, but ${files(project).open} could not be rewritten: ${error.message}`; }
+  const { forecasts, ...rest } = result;
+  return { ...rest, ...(lockError ? { lockError } : {}), ...(result.verdict.forecast ? { forecast: forecastAnswer(result) } : {}) };
 }
 
 function recordVerdict(project, options) {
@@ -302,6 +413,7 @@ function recordVerdict(project, options) {
   if (over.length && verdict !== "accept") fail("taste", "--over goes with --verdict accept: --about is the version the owner took, each --over one they passed over");
   if (over.length) record.over = over;
   if (options.mixed) record.mixed = true;
+  if (options.forecast) record.forecast = { ...options.forecast, guess: redact(options.forecast.guess, project), because: redact(options.forecast.because, project) };
   const store = loadVerdicts(project);
   const id = `tv-${verdictDigest(record)}`;
   const existing = store.verdicts.find((item) => item.id === id);
@@ -318,7 +430,8 @@ function recordVerdict(project, options) {
       writeVerdicts(judged.shared, shared);
     }
   }
-  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(judged?.userError ? { userError: judged.userError } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
+  const kept = keepForecast(saved, project);
+  return { status: "recorded", verdict: saved, path: files(project).verdicts, ...(kept ? { forecasts: kept } : {}), ...(judged?.userError ? { userError: judged.userError } : {}), next: `Run \`designer-pipeline taste distill --project-root <project>\` when verdicts pile up; ${GUIDE}` };
 }
 
 // Every dimension the rule names must hold for the context; tags are all required.
@@ -520,7 +633,7 @@ function publicRule(rule, extra = {}) {
 function standing(verdicts) {
   const last = new Map();
   // The command is left out: a mind can change at a later step about the same piece.
-  const table = ({ context: { surface, component, tags }, ...verdict }) => JSON.stringify([surface, component, tags, verdict.occasion, ...[verdict.about, ...verdict.over.map((item) => item.about)].sort()]);
+  const table = ({ context: { surface, component, tags }, about, over, occasion }) => JSON.stringify([surface, component, tags, question([about, ...over.map((item) => item.about)], occasion)]);
   for (const verdict of verdicts) if (verdict.over && !verdict.mixed && !(last.get(table(verdict))?.at > verdict.at)) last.set(table(verdict), verdict);
   return verdicts.filter((verdict) => !verdict.over || verdict.mixed || last.get(table(verdict)) === verdict);
 }
@@ -851,7 +964,16 @@ function deleteEntry(project, id, options = {}) {
     const saved = fs.existsSync(files(project).rules) ? saveRules(project, rulesStore, byId) : {};
     return { status: "deleted", verdict: value, droppedRules: dropped, ...saved };
   }
-  fail("taste", `--id ${JSON.stringify(id)} is neither a rule (tr-…) nor a verdict (tv-…)`, { code: "OPTION_REQUIRED" });
+  if (FORECAST_ID.test(value)) {
+    const store = openStore(project);
+    const gone = store.forecasts.find((item) => item.id === value);
+    if (!gone || gone.dropped) fail("taste", `no open forecast ${value}`, { code: "NOT_FOUND" });
+    if (gone.answered) fail("taste", `${value} is answered and holds no words; its verdict is ${gone.answered}`);
+    store.forecasts = store.forecasts.map((item) => (item.id === value ? { id: value, at, dropped: true } : item));
+    saveOpen(project, store);
+    return { status: "deleted", forecast: value };
+  }
+  fail("taste", `--id ${JSON.stringify(id)} is neither a rule (tr-…), a verdict (tv-…) nor an open forecast (tf-…)`, { code: "OPTION_REQUIRED" });
 }
 
 function checkStore(project) {
@@ -877,7 +999,11 @@ function checkStore(project) {
     shared = loadVerdicts(userStore()).verdicts;
   } catch (error) { user = { error: error.message }; }
   const own = summary(project, shared);
-  return { status: "passed", ...own, sharing: sharing(project), user };
+  let forecasts;
+  try { forecasts = forecastRecord(); } catch (error) { forecasts = { error: error.message }; }
+  // What is still to be answered, without the guess: this is often read beside the owner.
+  const openForecasts = openStore(project).forecasts.filter((item) => item.versions && !pickFor(project, item.id)).map(({ id, at, versions, occasion }) => ({ id, at, versions, ...(occasion ? { occasion } : {}) }));
+  return { status: "passed", ...own, sharing: sharing(project), user, ...(forecasts ? { forecasts } : {}), ...(openForecasts.length ? { openForecasts } : {}) };
 }
 
-module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict: locked(recordVerdict), ruleText, standing, userStore };
+module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, answerForecast: locked(answerForecast), applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, forecastAnswer, gradeForecast, loadRules, loadVerdicts, lockForecast: locked(lockForecast), matchRules, recordVerdict: locked(recordVerdict), ruleText, standing, userStore };

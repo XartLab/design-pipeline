@@ -1304,7 +1304,8 @@ test("quick film asks for frame review and the owner's verdict before done", () 
     assert.deepEqual(review.completed, ["plan", "build", "check"]);
     assert.match(review.first, /every frame at full size/);
     assert.match(review.first, /qa\.md/);
-    assert.match(review.line, /^film\/quick: review \(4\/4\) - Review the checked draft frame by frame first: .*Then ask the owner: Accept this checked draft, or reject it/);
+    assert.match(review.line, /^film\/quick: review \(4\/4\) - Review the checked draft frame by frame first/);
+    assert.ok(review.line.length < 200, "the line says where the work stands; the fields hold the rest");
     decide(dir, { by: "owner", stage: "review", verdict: "reject", answer: "Labels cross the terminal at 23 s." });
     assert.equal(nextAction(dir).stage, "check", "a rejection reopens the check");
     assert.deepEqual(nextAction(dir).rules, ["Labels cross the terminal at 23 s."]);
@@ -2373,7 +2374,7 @@ test("the playback must be confirmed before concepts; each correction becomes a 
   assert.equal(corrected.type, "ask");
   assert.equal(typeof corrected.first, "string", "the agent plays it back again before it asks");
   assert.ok(corrected.first.includes("It is for florists, not bakeries"), corrected.first);
-  assert.ok(corrected.line.endsWith(`${corrected.first} ${corrected.question}`), corrected.line);
+  assert.equal(corrected.line.includes(corrected.first), false, "what the fields say is not sent twice");
   assert.notEqual(corrected.question, opening.question);
   assert.equal(corrected.questions, undefined);
   // Later work on disk opens nothing while the playback is unconfirmed.
@@ -4495,6 +4496,74 @@ test("a mix, a refusal of every version and the kind of work are kept as what th
   assert.deepEqual(mixed.context.tags, ["chart", "concept", "trading"]);
 });
 
+test("a forecast is locked before the owner answers, kept from them, graded once and counted without words", () => {
+  const { recordForecast } = require("../skill/scripts/workflow-core.cjs");
+  const store = require("../skill/scripts/taste-core.cjs");
+  const counted = path.join(store.userStore().dir, "forecasts.json");
+  fs.rmSync(counted, { force: true });
+  const root = tmp();
+  initState(root, { deliverable: "web", tier: "standard" });
+  confirmPlayback(root);
+  assert.throws(() => recordForecast(root, { choice: "b", because: "they like one number" }), /before they answer it/);
+  decide(root, { by: "owner", stage: "reference", answer: "none" });
+  writeVariants(root);
+  assert.match(nextAction(root).forecastMissing, /--forecast <id, or none> --because/);
+  assert.throws(() => recordForecast(root, { choice: "d", because: "they like one number" }), /must be a, b, c, or none/);
+  assert.throws(() => recordForecast(root, { choice: "b", because: "nice" }), /at least 3 words/);
+  recordForecast(root, { choice: "B", because: "they like one number" });
+  assert.throws(() => recordForecast(root, { choice: "a", because: "on second thought the table" }), /the first one stands/, "nothing tells a second thought from one that heard the answer");
+  const asked = nextAction(root);
+  assert.equal("forecastMissing" in asked, false);
+  assert.match(asked.forecast, /without saying or hinting/);
+  assert.equal(JSON.stringify(asked).includes("they like one number"), false, "the question must not carry the guess to the owner");
+  const missed = decide(root, { by: "owner", stage: "concept", choice: "a", answer: "the table reads quickest" }).taste;
+  assert.deepEqual([missed.forecast.right, missed.forecast.because, missed.forecast.ownerSaid, missed.forecast.record], [false, "they like one number", "the table reads quickest", { made: 1, right: 0, byChance: 0.3 }]);
+  assert.match(missed.forecast.guess, /^B: Thesis b/);
+  assert.deepEqual(readState(root).forecasts, {}, "a guess answers one question once");
+  const again = decide(root, { by: "owner", stage: "concept", choice: "b", answer: "changed my mind about it" }).taste;
+  assert.equal("forecast" in again, false, "the agent already knew their answer");
+  const [line] = JSON.parse(fs.readFileSync(counted, "utf8")).forecasts;
+  assert.deepEqual(Object.keys(line).sort(), ["at", "of", "project", "right", "surface"], "the shared count holds no words");
+  assert.deepEqual(store.checkStore(root).forecasts, { made: 1, right: 0, byChance: 0.3 });
+  fs.rmSync(counted, { force: true });
+});
+
+test("a forecast of none, a mix, changed versions and an unwritable count are each handled for what they are", () => {
+  const { recordForecast } = require("../skill/scripts/workflow-core.cjs");
+  const store = require("../skill/scripts/taste-core.cjs");
+  const counted = path.join(store.userStore().dir, "forecasts.json");
+  const ready = (answer) => {
+    fs.rmSync(counted, { force: true, recursive: true });
+    const root = tmp();
+    initState(root, { deliverable: "web", tier: "standard" });
+    confirmPlayback(root);
+    decide(root, { by: "owner", stage: "reference", answer: "none" });
+    writeVariants(root);
+    recordForecast(root, { choice: answer, because: "all three look too alike" });
+    return root;
+  };
+  const none = decide(ready("none"), { by: "owner", stage: "concept", verdict: "reject", answer: "all look the same age" }).taste;
+  assert.deepEqual([none.forecast.right, none.forecast.guess], [true, "none of them"]);
+  const turned = ready("b");
+  const { next: after } = decide(turned, { by: "owner", stage: "concept", verdict: "reject", answer: "all look the same age" });
+  assert.equal("forecastMissing" in after || "forecast" in after, false, "the same versions are not guessed twice");
+  assert.throws(() => recordForecast(turned, { choice: "a", because: "now it must be a" }), /already answered/);
+  const mixed = decide(ready("a"), { by: "owner", stage: "concept", choice: "a,c", mix: ["layout=a", "colour=c"], answer: "A's layout in C's colours" }).taste;
+  assert.equal("right" in mixed.forecast, false);
+  assert.equal(fs.existsSync(counted), false, "a mix is not counted either way");
+  const moved = ready("a");
+  const receipt = JSON.parse(fs.readFileSync(path.join(moved, "direction-preview.json"), "utf8"));
+  receipt.directions[0].thesis = "another thought";
+  fs.writeFileSync(path.join(moved, "direction-preview.json"), JSON.stringify(receipt));
+  assert.match(nextAction(moved).forecastMissing, /Before you show the owner anything/, "versions changed since make it a guess about something else");
+  const blocked = ready("a");
+  fs.mkdirSync(counted, { recursive: true });
+  const saved = decide(blocked, { by: "owner", stage: "concept", choice: "a", answer: "the table reads quickest" }).taste;
+  assert.equal(saved.forecast.right, true);
+  assert.match(saved.forecast.record.error, /not counted/);
+  fs.rmSync(counted, { force: true, recursive: true });
+});
+
 test("the agent's own account goes with the final review, is bound to the version and reaches the statement", () => {
   const { recordSelfReport, diligence, nextAction } = require("../skill/scripts/workflow-core.cjs");
   const ui = tmp();
@@ -4524,4 +4593,26 @@ test("the agent's own account goes with the final review, is bound to the versio
     const text = diligence(ui).statement || fs.readFileSync(path.join(ui, ".design-pipeline/diligence.md"), "utf8");
     assert.match(text, /## The agent's own account\n- Weakest: the empty state of the order list\n- Given up: dropped the animated total\n- Could not judge: whether the red reads as alarm\n- This account was about an earlier version/);
   } finally { fs.rmSync(ui, { recursive: true, force: true }); }
+});
+
+test("directions changed and then changed back keep the first guess about them", () => {
+  const { recordForecast } = require("../skill/scripts/workflow-core.cjs");
+  const root = tmp();
+  try {
+    initState(root, { deliverable: "web", tier: "standard" });
+    confirmPlayback(root);
+    decide(root, { by: "owner", stage: "reference", answer: "none" });
+    writeVariants(root);
+    const file = path.join(root, "direction-preview.json");
+    const first = fs.readFileSync(file, "utf8");
+    recordForecast(root, { choice: "a", because: "they like one number" });
+    fs.writeFileSync(file, first.replaceAll("Thesis b", "Another thesis b"));
+    assert.ok(nextAction(root).forecastMissing, "changed versions are a new question");
+    recordForecast(root, { choice: "b", because: "the new thesis suits them" });
+    fs.writeFileSync(file, first);
+    assert.match(nextAction(root).forecast, /^Locked/);
+    assert.throws(() => recordForecast(root, { choice: "c", because: "on third thought the map" }), /the first one stands/);
+    const { forecast } = decide(root, { by: "owner", stage: "concept", choice: "a", answer: "the table reads quickest" }).taste;
+    assert.deepEqual([forecast.right, forecast.because], [true, "they like one number"]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

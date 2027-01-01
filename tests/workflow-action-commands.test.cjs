@@ -56,8 +56,9 @@ function check(action, where, seen) {
   if (action.type === "run") assert.ok(action.command || action.instruction, `${where}: a run action has a command, an instruction or both`);
   if (action.instruction !== undefined) assert.equal(typeof action.instruction, "string", `${where}: instruction`);
   if (action.type === "run" && action.line) {
-    assert.ok(action.line.includes(action.instruction || action.command), `${where}: line summarizes the action`);
-    if (action.instruction && action.command) assert.ok(action.line.endsWith(`Command: ${action.command}`), `${where}: line`);
+    const begins = action.line.slice(action.line.indexOf(") - ") + 4).replace(/…$/, "");
+    assert.ok(begins && (action.instruction || action.command).startsWith(begins), `${where}: line says how the step begins`);
+    assert.ok(begins.length <= 140, `${where}: line does not repeat the instruction`);
   }
   seen.push(action);
 }
