@@ -41,6 +41,6 @@
 | 从 CDN 加载图表库和在线字体 | 离线和严格 CSP 下会失败 |
 | 交付时提示署名 | 与图表质量无关 |
 
-## 没做的
+## 后续
 
-断轴、面积编码等可以计算的规则还没有自动检查，本次只写指南。
+柱长、面积和类目色相三条可以计算的规则已接进 `verify interaction` 审计：`audit.chart-scale` 与 `audit.chart-hues`（[#551](https://github.com/XartLab/design-pipeline/issues/551)）。选图是否合适、结论是否清楚仍由人判断。

@@ -130,6 +130,10 @@ table instead of a chart.
   total off, say so; never add units to make it come out even.
 - Decorative marks must not look like data points.
 
+On a built page, `verify interaction` measures the first two rules, and the category limit under Colour,
+for every chart declared in `declare.charts`
+([math-first-rules.md](math-first-rules.md#auditchart-scale-auditchart-hues)).
+
 **One finding per chart**
 
 - The number of findings sets the number of charts, not the number of columns. When two charts say
