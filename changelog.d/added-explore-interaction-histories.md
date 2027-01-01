@@ -1,8 +1,0 @@
-- Explore a disposable local interaction fixture from its entry point and export candidate journeys, divergent histories and coverage limits for review.
-- Trace Web Storage writes during interaction exploration and compare control recovery across isolated browser restarts and key removal.
-- Reuse trusted project tests in disposable backend recovery runs and report observations separately from browser verification.
-- Map qualified product claims to candidate code and same-case observations from isolated tests, with identity checks and counterexamples.
-- Generate observation adapters from reviewed test suites and validate them with baseline, negative controls and source-bound evidence.
-- Rank possible data sources, bind measured numeric relationships under independent changes and negative controls, and report optional full UI restart observations separately.
-- Derive input changes and navigation from reviewed tests, check original assertion failures and reversible UI selections, and separate cold recovery from reconnects.
-- Extract form inputs and nested navigation from reviewed tests, and compare synthetic UI operations with independent receipts and persisted rows after restart.
