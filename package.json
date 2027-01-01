@@ -40,9 +40,9 @@
     "changelog:check": "node scripts/changelog.cjs check"
   },
   "devDependencies": {
-    "@babel/parser": "^8.1.0",
-    "@fission-ai/openspec": "2.4.1",
-    "@rive-app/canvas-advanced": "2.60.0",
+    "@babel/parser": "^8.1.9",
+    "@fission-ai/openspec": "2.5.0",
+    "@rive-app/canvas-advanced": "2.61.0",
     "fast-check": "^4.11.0",
     "typescript": "5.9.3"
   },
