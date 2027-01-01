@@ -107,7 +107,7 @@ const one = (name) => (t) => measure(t, name, probe({ viewports: [{ width: 1280,
 test("an autofocused field after another form still shows the move it causes", { skip: tools.skip, timeout: 120000 }, async (t) => {
   const { findings } = await one("autofocus-after-search")(t);
   assert.equal(findings.length, 1);
-  assert.match(findings[0].actual, /moved 24px/);
+  assert.match(findings[0].actual, /button#go moved \d+px when the field was left as it was/);
 });
 
 test("entrance motion, alerts, self-submitting forms and a control named elements do not disturb the reading", { skip: tools.skip, timeout: 120000 }, async (t) => {
