@@ -2596,7 +2596,7 @@ async function auditPage(options, pass) {
           // A minimum bar length: every bar that is off is longer than its value gives, all of them equally
           // short beside the longest. The rest are on the scale from 0.
           const padded = read.filter((mark) => off(mark) > slack);
-          const floor = padded[0].length;
+          const floor = padded[0]?.length ?? Infinity; // none is off when every bar has no length
           if (floor <= longest * 0.1 && padded.every((mark) => mark.length > top.length * share(mark) && Math.abs(mark.length - floor) <= tolerance.chartLengthPx)) {
             why = `the mark for ${worst.value} is drawn at a minimum length of ${round2(floor)}px, where the scale of the mark for ${top.value} (${round2(top.length)}px) gives ${round2(top.length * share(worst))}px`;
           } else if (oneSign && slope > 0 && read.every((mark) => Math.abs(midLength + slope * (mark.size - midSize) - mark.length) <= slack)) {
