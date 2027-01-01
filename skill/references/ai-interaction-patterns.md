@@ -68,6 +68,57 @@ Any AI surface that affects user content or decisions must make these states leg
 Do not use a disclaimer as a substitute for verification. Do not claim privacy or reversibility
 that the implementation does not provide.
 
+## Attention and anticipatory anxiety
+
+Use this section for background work, notifications, waiting, and progress or status surfaces,
+whether or not a model does the work. A person who cannot tell what is happening keeps checking.
+Anticipatory anxiety comes from that uncertainty more than from bad news. These six rules apply
+together. For how a single toast looks and behaves, see [toast.md](toast.md).
+
+1. **Every running item closes.** It reaches a terminal state (done, failed, cancelled) or states
+   when the person will next hear about it.
+   - Pass: "Import running. Next update at 14:00, or sooner if it finishes or fails."
+   - Fail: a spinner labelled "Running" with no end time and no next update.
+2. **Silence means healthy, and the product keeps that promise.** Anything that breaks is surfaced.
+   Something other than the product watches that the product is still alive.
+   - Pass: an external monitor sees the scheduler's heartbeat stop and alerts the person.
+   - Fail: the scheduler is also the only thing that would report that the scheduler stopped.
+3. **Interruptions have a budget.** Rank messages by the cost of not saying them now, merge repeats
+   about the same item, and hold the rest for a digest at a fixed time. Incidents (harm that grows
+   while nobody acts) bypass the budget.
+   - Pass: twelve retries of one job become one digest line; a leaked key is reported at once.
+   - Fail: each retry sends its own notification.
+4. **State expectations, not only status.** Give the expected time and what happens if it is missed.
+   Then keep that promise. If there is no estimate, say so and give the next check time.
+   - Pass: "About 20 minutes. If it is not done by 10:40, I will tell you."
+   - Fail: "Still running."
+5. **On return, show only what changed** since the person last looked, grouped as needs you, done,
+   and safe to ignore.
+   - Pass: "Needs you: approve 1 release. Done: 4. Safe to ignore: 2 retries that succeeded."
+   - Fail: the full log in time order, including lines the person has already seen.
+6. **Keep the list of open work for the person.** At any time they can ask "what is still open?" and
+   get every open item with its state and next update, including blocked and deferred ones.
+   - Pass: the answer lists 3 running, 1 blocked on the person, and 2 held for the digest.
+   - Fail: the answer lists only what is running, so the person has to remember the blocked item.
+
+Why, and where each source stops (the six rules are this pipeline's, not quotations):
+
+- Weiser and Brown, [Designing Calm Technology](https://calmtech.com/papers/designing-calm-technology)
+  (1995; read 2027-01-02): calm technology engages both the center and the periphery of attention
+  and moves between them. This supports quiet status that the person can bring into focus.
+- Mark, Gudith and Klocke,
+  [The Cost of Interrupted Work: More Speed and Stress](https://ics.uci.edu/~gmark/chi08-mark.pdf)
+  (CHI 2008; read 2027-01-02): in an experiment, interrupted people finished faster with no loss of
+  quality, but reported more stress, frustration, time pressure and effort. This supports rule 3.
+- The Zeigarnik effect is the claim that unfinished tasks are remembered better than finished ones.
+  A [2025 meta-analysis by Ghibellini and Meier](https://www.nature.com/articles/s41599-025-05000-w)
+  (abstract read 2027-01-02) found no such memory advantage, only a tendency to resume interrupted
+  tasks. Do not justify a design with the memory claim.
+- Masicampo and Baumeister,
+  [Consider It Done!](https://users.wfu.edu/masicaej/MasicampoBaumeister2011JPSP.pdf)
+  (2011; abstract read 2027-01-02): making a specific plan removed the intrusive thoughts caused by
+  unfinished goals in their studies. It supports, by inference, rules 1, 4 and 6.
+
 ## Pipeline output contract
 
 For every proposed AI interaction, record:

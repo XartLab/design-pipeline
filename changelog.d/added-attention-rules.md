@@ -1,0 +1,1 @@
+- Attention and anticipatory-anxiety rules in the AI interaction guide: six rules with pass and fail examples, routed for background work, notifications, waiting, progress and status surfaces (#384).
