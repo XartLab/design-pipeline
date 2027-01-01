@@ -191,3 +191,37 @@ test("in a browser: transferred font bytes and rendered characters are reported,
     server.close();
   }
 });
+
+test("a width that painted nothing is unmeasured, not passed; text or any contentful paint counts", () => {
+  const empty = { width: 1366, shifts: [], fonts: { files: [], characters: 0 } };
+  const blank = analyzeWidth({ ...empty, errors: ["boom"] });
+  assert.equal(blank.status, "unmeasured");
+  assert.match(blank.reason, /painted no content/);
+  assert.deepEqual(blank.errors, ["boom"]);
+  assert.equal(analyzeWidth({ ...empty, maxLcp: 2500 }).status, "unmeasured");
+  assert.equal(analyzeWidth({ ...empty, fcp: 120 }).status, "passed", "a canvas has no LCP entry");
+  assert.equal(analyzeWidth({ ...empty, paints: [{ t: 100, size: 10 }] }).status, "passed");
+  assert.equal(analyzeWidth({ ...empty, fonts: { files: [], characters: 3 } }).status, "passed");
+  const out = report([blank]);
+  assert.equal(out.status, "unmeasured");
+  assert.match(out.reason, /1366px/);
+  assert.equal(out.counts.unmeasured, 1);
+});
+
+test("in a browser: a page whose script throws before painting exits 2 as unmeasured; image-only and canvas-only pages pass", { skip: tools.skip }, async () => {
+  const server = await serve();
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const args = ["--network", "none", "--widths", "1366"];
+    const blank = await run(`${base}/blank.html`, args);
+    assert.equal(blank.status, 2, JSON.stringify(blank.result));
+    assert.equal(blank.result.status, "unmeasured");
+    assert.match(blank.result.widths[0].errors.join("\n"), /render crashed/);
+    for (const name of ["image-only.html", "canvas-only.html"]) {
+      const drawn = await run(`${base}/${name}`, args);
+      assert.equal(drawn.status, 0, `${name} ${JSON.stringify(drawn.result)}`);
+    }
+  } finally {
+    server.close();
+  }
+});

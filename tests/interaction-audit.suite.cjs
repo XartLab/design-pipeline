@@ -3106,6 +3106,50 @@ ${moving("grows", 'dur="1000s"')}${moving("loops", 'dur="1s" repeatCount="indefi
   ]);
 });
 
+test("chart hues: a hollow dot whose fill has a tint of its own still counts its stroke colours", { skip: tools.skip }, async (t) => {
+  const seven = ["#dc2626", "#d97706", "#65a30d", "#059669", "#0891b2", "#2563eb", "#c026d3"];
+  const ring = `<svg id="tinted" width="400" height="20">${seven.map((color, at) => `<circle cx="${10 + at * 20}" cy="10" r="5" data-series="s${at}" fill="#0f172a" stroke="${color}" stroke-width="2"/>`).join("")}</svg>`;
+  const dot = `<div id="tinted-html">${seven.map((color, at) => `<i class="dot" data-series="s${at}" style="display:inline-block;width:10px;height:10px;background:#0f172a;border:2px solid ${color}"></i>`).join("")}</div>`;
+  const hues = (await readOnce(t, hazPage("", ring + dot), hazProbe({ charts: [hueChart("#tinted"), { ...hueChart("#tinted-html"), marks: ".dot" }] }))).outcome.checks["audit.chart-hues"];
+  assert.deepEqual(hues.failed.map((item) => [item.selector, item.actual]), [["#tinted", "7 hues for 7 categories"], ["#tinted-html", "7 hues for 7 categories"]]);
+});
+
+test("chart scale: a SMIL repeatDur bounds how long a mark keeps moving", { skip: tools.skip }, async (t) => {
+  const moving = (id, timing) => `<svg id="${id}" width="100" height="100"><rect y="0" width="30" height="100" data-value="100"/><rect x="40" y="50" width="30" height="50" data-value="50"><animate attributeName="height" from="0" to="50" ${timing}/></rect></svg>`;
+  const html = hazPage("", moving("repeats", 'dur="0.001s" repeatDur="1000s"') + moving("clocked", 'dur="0.001s" repeatDur="00:20:00"') + moving("over", 'dur="0.001s" repeatCount="indefinite" repeatDur="2s"'), 'for (const svg of document.querySelectorAll("svg")) svg.setCurrentTime(5)');
+  const scale = (await readOnce(t, html, hazProbe({ charts: ["repeats", "clocked", "over"].map((id) => lengthChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(scale.failed, []);
+  assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [["#repeats", "not measurable: its marks are still animating"], ["#clocked", "not measurable: its marks are still animating"]]);
+  assert.equal(scale.checked, 4, "two refused charts and the two bars of the one whose repeatDur has passed");
+});
+
+test("chart scale: a minimum bar length is named as one, not as an axis that starts below 0", { skip: tools.skip }, async (t) => {
+  const html = hazPage("", bars("floor", [[100, 100], [0.1, 4]]) + bars("floors", [[100, 100], [0.2, 4], [0.1, 4]]) + bars("below", [[100, 100], [40, 50], [10, 25]]));
+  const scale = (await readOnce(t, html, hazProbe({ charts: ["floor", "floors", "below"].map((id) => lengthChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  const messages = scale.failed.map((item) => item.message);
+  assert.equal(messages.length, 3);
+  for (const message of messages.slice(0, 2)) assert.match(message, /is drawn at a minimum length of 4px, where the scale of the mark for 100 \(100px\) gives 0\.[12]px$/);
+  assert.match(messages[2], /the axis starts at about -20, not 0$/);
+});
+
+test("chart scale: bars that were all drawn without a length are reported, not crashed on", { skip: tools.skip }, async (t) => {
+  const html = hazPage("", bars("flat", [[100, 0], [40, 0]]));
+  const scale = (await readOnce(t, html, hazProbe({ charts: [lengthChart("#flat")] }))).outcome.checks["audit.chart-scale"];
+  assert.equal(scale.failed.length, 1);
+  assert.doesNotMatch(scale.failed[0].message, /minimum length/);
+});
+
+test("chart scale: 3000 path symbols are compared by area in under 2 seconds", { skip: tools.skip }, async (t) => {
+  const circle = (i) => { const r = 1 + (i % 5); return `<path transform="translate(${6 + (i % 150) * 11} ${6 + 11 * Math.floor(i / 150)})" d="M${r},0A${r},${r},0,1,1,${-r},0A${r},${r},0,1,1,${r},0" data-value="${r * r}" fill="#2563eb"/>`; };
+  const html = hazPage("", `<svg id="many" width="1700" height="240">${Array.from({ length: 3000 }, (_, i) => circle(i)).join("")}</svg>`);
+  const started = Date.now();
+  const scale = (await readOnce(t, html, hazProbe({ charts: [areaChart("#many")] }))).outcome.checks["audit.chart-scale"];
+  const took = Date.now() - started;
+  t.diagnostic(`${took}ms`);
+  assert.deepEqual([scale.checked, scale.failedCount, scale.indeterminateCount], [3000, 0, 0]);
+  assert.ok(took < (process.env.CI ? 5000 : 2000), `${took}ms`);
+});
+
 test("chart declarations that measure nothing are refused before a browser starts", () => {
   const errors = (entry) => audit.validateAuditProbe(hazProbe({ charts: [entry] })).join("\n");
   assert.equal(errors(lengthChart("#a")), "");

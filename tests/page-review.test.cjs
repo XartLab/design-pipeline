@@ -121,3 +121,18 @@ test("a click inside a numbered element comments on its reference, and one submi
   await page.reload({ waitUntil: "load" });
   assert.equal(await page.evaluate(() => document.querySelector("dp-page-review").shadowRoot.querySelectorAll("[data-list] li").length), 3);
 });
+
+test("the final review on the page asks for as many words as decide does", { skip: BROWSER.skip, timeout: 120000 }, async t => {
+  const dir = project(t);
+  fs.writeFileSync(path.join(dir, "evidence", "review.html"), reviewHtml(PAGE, { ...DATA, ask: { stage: "review", choice: null } }));
+  const browser = await BROWSER.puppeteer.launch({ executablePath: BROWSER.chrome, headless: true, args: ["--allow-file-access-from-files"] });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(path.join(dir, "evidence", "review.html")).href, { waitUntil: "load" });
+  await typeInto(page, "[data-words]", "Looks right");
+  await act(page, "accept");
+  assert.match(await shadow(page, "[data-problem]", "textContent"), /at least three words/);
+  await typeInto(page, "[data-words]", "Looks right to me");
+  await act(page, "accept");
+  assert.equal(JSON.parse(await shadow(page, "[data-block]")).verdict, "accept");
+});

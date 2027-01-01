@@ -2,7 +2,7 @@
 
 Scope: small, mostly CSS and markup defaults that every screen should get right without anyone asking, limited to the ones that [good-css.md](good-css.md) and [ui-craft-sources.md](ui-craft-sources.md) do not already state. Project tokens always win: use the token where one exists, and treat the literal values here as fallbacks. Each rule names the symptom to look for in review.
 
-Source: Distilled from raphaelsalaja/skill `defaults` at 5e98985 (MIT); wording and selection are this repository's.
+Source: Distilled from raphaelsalaja/skill `defaults` at 5e98985 (MIT); wording and selection are this repository's. The rules on button focus while busy and on errors that push the submit button are distilled from thecuvii/skills `controls` at bfd1155 (MIT, Copyright (c) 2026 cuvii).
 
 ## Already covered elsewhere (do not restate)
 
@@ -54,7 +54,8 @@ See [mobile-web.md](mobile-web.md): tap feedback, `touch-action`, zoom, 16px inp
 - **Accept messy input.** Take pasted spaces, brackets, dashes and trailing whitespace. Normalize in code and display the clean value. Never block paste.
 - **Labels share the hit area.** Wrap control and text in one `label`, or link them with `for`, so clicking the text works the control.
 - **Keep submit enabled.** The submit button stays enabled until the request starts; a button disabled until the form is valid gives no reason why. Error placement and focus follow UC-12 in [ui-craft-sources.md](ui-craft-sources.md).
-- **Busy buttons keep their label.** While the request runs, keep the label, add an indicator, disable the button and keep its width. Swapping the label for a bare spinner shrinks the button.
+- **Busy buttons keep their label, width and focus.** While the request runs, keep the label, add an indicator, hold the width, set `aria-disabled="true"` and ignore repeated presses in the handler. Native `disabled` drops keyboard focus; swapping the label for a bare spinner shrinks the button.
+- **Errors never push the submit button.** Pressing the button first takes focus from the field; an error that appears then moves the button between press and release, and the click is lost. Reserve one line under each field that can fail (`min-height: 1lh`) and let the error replace the help text there. A message that must wrap may grow the form only after a submit. Measured by `formErrors` in `verify interaction` ([workflow-web.md](workflow-web.md)).
 - **Announce updates.** Toasts, result counts and inline validation live in a polite region (`role="status"`) that exists empty before its text changes. A region mounted with its text is often not announced.
 - **Keys ignore typing.** Single-key shortcuts must skip `input`, `textarea`, `select` and `[contenteditable]` targets.
 - **One dialog at a time.** Do not open a dialog from a dialog. Use a menu, a popover or a new view.

@@ -1,0 +1,1 @@
+- `verify shift` no longer passes a blank page: a width that painted nothing is `unmeasured` with exit 2, and each width lists the page's uncaught errors (#577). Native-interaction tests that cannot run on Windows are skipped there with the reason (#579).

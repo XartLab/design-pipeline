@@ -324,7 +324,7 @@ test("delivery writes the measured appearance and sources; the next direction st
   assert.equal(readState(root).decisions.ledger.status, "recorded");
 
   // Accepting the delivered interface replaces the same project's entry rather than adding another.
-  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right" });
+  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   assert.equal(ledger.readLedger().length, 1);
   assert.equal(nextAction(root).type, "done", "the project's own entry never reopens its direction");
 

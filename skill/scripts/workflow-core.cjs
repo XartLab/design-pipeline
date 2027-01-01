@@ -12,7 +12,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { assertEnum, canonicalJson, fail, readJson, resolveInside, sha256 } = require("./contract-utils.cjs");
+const { assertEnum, canonicalJson, fail, readJson, resolveInside, sha256, wordCount } = require("./contract-utils.cjs");
 const { validatePlan } = require("./plan-core.cjs");
 const { createArtifactMetadata, validateArtifactMetadata } = require("./artifact-core.cjs");
 const { captureGitSnapshot, inspectGitChanges, samePath } = require("./execution-target-core.cjs");
@@ -32,7 +32,7 @@ const MODES = ["brief", "replicate"];
 
 // Sub-workflows by deliverable (Q5, Q7): film, edit and web have their own stage modules and
 // guides.
-const { cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
+const { ownerReason, cliCommand, shellPath, INTAKE, REVIEW, componentDecisionDigest, deliveryRecorded, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reviewInputHashes, statement } = require("./workflows/shared.cjs");
 const roles = require("./workflows/roles.cjs");
 const rules = require("./workflows/rules.cjs");
 const tasteStore = require("./taste-core.cjs");
@@ -377,6 +377,14 @@ function nextAction(root, { deferral = true } = {}) {
       action.ruleCandidates = offered;
       action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Before or with this review, ask the owner once whether to keep, for the rest of the project, any of the ruleCandidates given about more than one thing or phrased as a principle; add --promote "<from>" to their review record for each one they keep, and nothing for the rest.`;
     }
+    // The owner judges better knowing where the agent itself is unsure (AI Fluency: discernment).
+    if (stage.id === "review" && action.type === "ask") {
+      const report = state.selfReport;
+      const current = report && canonicalJson(report.inputHashes ?? null) === canonicalJson(reviewInputHashes(state, root) ?? null);
+      if (current) action.selfReport = { weakest: report.weakest, gaveUp: report.gaveUp, unsure: report.unsure };
+      else action.selfReportMissing = `Before asking, look at the work once more and run \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --weakest "<the weakest part and where>" --gave-up "<what you dropped or settled for>" --unsure "<what you cannot judge yourself>"\`. Tell the owner these three with the question.`;
+      if (current) action.instruction = `${action.instruction ? `${action.instruction} ` : ""}Tell the owner the selfReport with the question: the weakest part, what was given up, and what you cannot judge.`;
+    }
     // An owner ask tells the owner first what happened since their last recorded answer.
     const caughtUp = key ? away.catchUp(state, action.question) : null;
     if (caughtUp) {
@@ -391,7 +399,7 @@ function nextAction(root, { deferral = true } = {}) {
   }
   const up = TIERS[TIERS.indexOf(state.tier) + 1];
   const raise = up ? { raise: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --tier ${up}` } : {};
-  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), ...stageTaste(root, state, "done"), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
+  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), ...stageTaste(root, state, "done"), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), ...retrospective(state), line: `${state.deliverable}/${state.tier}: done` };
 }
 
 // A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; a ui
@@ -409,6 +417,8 @@ function withRoles(action, state) {
     const entry = state.delegation?.[checkpoint];
     const role = entry ? (entry.to === "agent" ? "agent" : "owner") : action.type === "ask" ? "owner" : "agent";
     out[key] = out[key].replace(/ --stage /, ` --by ${role} --stage `);
+    // An agent that decides gives its own reason; asking it for the owner's words would invite making them up.
+    if (role === "agent") out[key] = out[key].replaceAll("<the owner's exact words>", "<why, in the words of whoever decided, not the owner's>");
   }
   return out;
 }
@@ -603,10 +613,9 @@ function decide(root, options = {}) {
   } else if (stage === "review") {
     assertEnum(options.verdict, ["accept", "reject"], "verdict", "workflow");
     if (options.verdict === "reject") reason(options.answer, "say in one sentence what is wrong; it becomes a rule");
-    // The owner's web acceptance is their own words from the conversation, never a bare record.
-    if (state.deliverable === "web" && options.verdict === "accept" && role.by === "owner") {
-      reason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
-      if (/<[^<>]*>/.test(options.answer)) fail("workflow", "--answer still holds the placeholder. Fix: replace it with the owner's own words from the conversation");
+    // The owner's acceptance is their own words from the conversation, never a bare record.
+    if (options.verdict === "accept" && role.by === "owner") {
+      ownerReason(options.answer, "quote the owner's words of acceptance from the conversation; record only words they gave");
     }
     const next = nextAction(root, ANSWERING);
     const rejectCurrent = options.verdict === "reject" && ["deliver", "done"].includes(next.stage) && REVIEW.finished(state, root);
@@ -698,12 +707,24 @@ function recordTaste(root, state, stage, options, statements, scope) {
   if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
+  // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
+  // director's pick is the strongest kind.
+  if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
+    const recommended = state.decisions.roles.at(-1)?.recommended?.choice;
+    items.push({ verdict: "accept", about: recommended && recommended !== choice ? `${about} over the recommended ${recommended}` : about, reason: options.answer || "" });
+  }
   if (!items.length) return null;
   try {
     return { recorded: items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }).verdict.id) };
   } catch (error) {
     return { error: error.message };
   }
+}
+
+// One optional question after the owner accepted; an unanswered one changes nothing.
+function retrospective(state) {
+  const accepted = (state.decisions?.roles || []).filter(entry => entry.stage === "review" && entry.by === "owner").at(-1)?.verdict === "accept";
+  return accepted ? { retrospective: { optional: true, question: "Anything about how we worked together you'd change next time?", record: `If the owner answers, write it as a design-pipeline.adaptation-experience.v1 file and run \`${cliCommand()} adaptation record\` (references/adaptation.md); it stays a shadow candidate. No answer: record nothing.` } } : {};
 }
 
 // The diligence statement on demand: rendered from the current state, written only with write.
@@ -1165,6 +1186,24 @@ function decideVisualTask(changeRoot, options = {}) {
 
 // Move an existing project up a tier (quick -> standard -> full). Decisions, gates and rules stay;
 // the stages the larger tier adds come up in next as not done. Never moves down.
+const SELF_REPORT = [["weakest", "--weakest"], ["gaveUp", "--gave-up"], ["unsure", "--unsure"]];
+
+// The agent's own account of the work before the owner looks at it: the weakest part, what was given
+// up to get here, and what it cannot judge. Bound to the version under review.
+function recordSelfReport(root, given) {
+  const state = readState(root);
+  if (!state) fail("workflow", "no project state to report on. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
+  if (nextAction(root, { deferral: false }).stage !== "review") fail("workflow", "--weakest, --gave-up and --unsure describe the finished work, so they go with the final review. Fix: run next and finish the stage it names first");
+  const report = {};
+  for (const [key, flag] of SELF_REPORT) {
+    const text = String(given[key] ?? "").trim();
+    if (wordCount(text, { cjkWeight: 1 }) < 3) fail("workflow", `${flag} needs at least three words. Fix: name the place and what is wrong with it; the three options go together`);
+    report[key] = text;
+  }
+  state.selfReport = { ...report, at: new Date().toISOString(), inputHashes: structuredClone(reviewInputHashes(state, root)) };
+  writeState(root, state);
+}
+
 function raiseTier(root, tier, options = {}) {
   const state = readState(root);
   if (!state) fail("workflow", "no project state to raise. Fix: start with next --deliverable film|edit|web|ui", { code: "INPUT_MISSING" });
@@ -1185,4 +1224,4 @@ function raiseTier(root, tier, options = {}) {
   return state;
 }
 
-module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, stateDesignSystem };
+module.exports = { DECISION_FILE, DECISION_STAGES, DELIVERABLES, SCHEMA, STATE, TIERS, bindStateDesignSystem, bindStateJobPlan, raiseTier, decide, decideVisualTask, deferAsk, diligence, initState, nextAction, nextVisualTask, projectJobPlan, readState, recordGate, recordSelfReport, stateDesignSystem, withRoles };

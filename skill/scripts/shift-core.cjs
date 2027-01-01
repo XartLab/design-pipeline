@@ -86,7 +86,9 @@ function fontReport({ files = [], characters = 0 }, maxFontKb = null) {
   };
 }
 
-function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null, events = null, maxInp = null, clicked = 0, fonts = null, maxFontKb = null }) {
+const BLANK_REASON = "The page painted no content: no largest or first contentful paint and no visible characters (a page made only of a frame or a CSS background also reads this way). See errors, fix the page, then retry.";
+
+function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = null, maxLcp = null, events = null, maxInp = null, clicked = 0, fonts = null, maxFontKb = null, fcp = null, errors = [] }) {
   const score = cls(shifts);
   // Apply the noise floor to the session. Preserve the small contributions when they add up.
   const over = maxCls === 0 ? score >= 0.001 : score > maxCls;
@@ -100,17 +102,22 @@ function analyzeWidth({ width, shifts, maxCls = MAX_CLS, paints = [], bytes = nu
   const responsive = events === null ? null : inp(events) ?? (clicked > 0 ? { ms: null, belowMs: EVENT_THRESHOLD_MS, element: null, event: null, interactions: 0 } : null);
   const sluggish = maxInp !== null && events !== null && responsive !== null && responsive.ms !== null && responsive.ms > maxInp;
   const font = fonts ? fontReport(fonts, maxFontKb) : null;
-  return { width, cls: +score.toFixed(4), lcp: largest, inp: responsive, transferBytes: Number.isFinite(bytes) ? bytes : null, status: over || slow || sluggish || font?.status === "failed" ? "failed" : "passed", lcpOver: maxLcp === null ? null : slow, inpOver: maxInp === null || events === null ? null : sluggish, shifts: list, ...(font ? { fonts: font } : {}) };
+  // Nothing painted, so nothing could move: a score of 0 here says nothing about the page. A canvas
+  // produces no largest-contentful-paint entry, so first-contentful-paint counts as content too.
+  const blank = largest === null && fcp === null && fonts?.characters === 0;
+  return { width, cls: +score.toFixed(4), lcp: largest, inp: responsive, transferBytes: Number.isFinite(bytes) ? bytes : null, status: blank ? "unmeasured" : over || slow || sluggish || font?.status === "failed" ? "failed" : "passed", ...(blank ? { reason: BLANK_REASON } : {}), errors, lcpOver: maxLcp === null ? null : slow, inpOver: maxInp === null || events === null ? null : sluggish, shifts: list, ...(font ? { fonts: font } : {}) };
 }
 
 function report(widths, maxCls = MAX_CLS, maxLcp = null, maxInp = null, interacted = false, maxFontKb = null) {
   const failed = widths.filter((w) => w.status === "failed");
+  const unmeasured = widths.filter((w) => w.status === "unmeasured");
   return {
     schema: "design-pipeline.shift-report.v1",
-    status: failed.length ? "failed" : "passed",
+    status: failed.length ? "failed" : unmeasured.length ? "unmeasured" : "passed",
+    ...(unmeasured.length ? { reason: `${unmeasured.map((w) => `${w.width}px`).join(", ")}: ${BLANK_REASON}` } : {}),
     thresholds: { maxCls, maxLcp, maxInp, ...(maxFontKb !== null ? { maxFontKb } : {}), sessionGapMs: GAP_MS, sessionWindowMs: WINDOW_MS },
     notMeasured: interacted ? ["INP from the scripted clicks only, on a 4x slowed CPU; field data covers real users"] : ["INP: pass --inp auto or a selector to click the controls and measure it"],
-    counts: { widths: widths.length, failed: failed.length, shifts: widths.reduce((n, w) => n + w.shifts.length, 0) },
+    counts: { widths: widths.length, failed: failed.length, unmeasured: unmeasured.length, shifts: widths.reduce((n, w) => n + w.shifts.length, 0) },
     widths,
   };
 }

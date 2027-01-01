@@ -78,6 +78,8 @@ answer, each anti-goal and each `--taste` statement as stated, and a `--scope pr
 The surface is the deliverable (`web`, `ui` ...), the command is `decide`, the tag is the stage, and a
 section review names the section as the component. Scope a rule from them by surface or component, not by
 `decide` or the stage tag: neither names the work the rule should reach.
+An owner's direction pick is recorded too, as an accept with their reason (and the director's pick it
+overrules).
 
 ## Distill
 
@@ -150,7 +152,8 @@ designer-pipeline taste confirm --project-root <project> --id tr-… --scope use
 `--answer` is what they said, recorded as a stated verdict the rule cites. Never confirm for them. When they
 decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
 copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
-again: the newly confirmed words replace the ones every project reads.
+again: the newly confirmed words replace the ones every project reads. A copy that lacks a confirmed
+exception or check, or still holds an older one, is refused with the difference; show it to the owner.
 
 To start from preferences the owner already wrote down, read the notes they point to, record each as a
 `--source notes` verdict, distill, and show the candidates as one list.
@@ -185,6 +188,33 @@ No rules means nothing is decided yet: every judged item goes to the owner.
 
 In the workflow, `next` carries the same rules and samples as `taste` for every stage that makes something,
 and at review and delivery the candidates and the number of verdicts no rule cites (`open`).
+
+## Testing the rules
+
+A rule store that only grows proves nothing. Test it after a round of distilling, and before relying on
+it to spare the owner questions:
+
+1. `designer-pipeline taste test --project-root <project> --json` returns the owner's past verdicts
+   without their answers and reasons, each with the rules that match it. Verdicts that only confirm a
+   rule, and those the workflow recorded for a step ("web section hero"), are left out and counted in
+   `leftOut`: the first would print the answer, the second do not say what was judged.
+2. Give the cases to an agent that has not read `verdicts.json`, `TASTE.md` or this conversation. It
+   answers `accept`, `reject` or `unsure` for each and names the rule that decided it. Answering them
+   yourself after reading the verdicts tests your memory, not the rules.
+3. `designer-pipeline taste test --project-root <project> --input <answers.json> --json` compares the
+   answers with the owner's. Read `unseen` first: verdicts no rule cites. A rule agreeing with the
+   verdicts it was made from says little. `alwaysOneAnswer` is what giving one answer every time would
+   have earned; rules that do no better decide nothing. `oneSided` appears when every verdict is the same; record
+   what the owner liked as well as what they turned down.
+4. For each line in `disagreed`, narrow the rule, add its `unless`, or distill the owner's reason.
+5. To see whether the rules help at all, repeat with `--without-rules` and another fresh agent, and
+   compare the two results.
+
+`--scope user` tests the preferences kept for all projects. Those verdicts were copied there by the rules
+they made, so `unseen` is usually empty; compare with `--without-rules`, or test a project's own verdicts.
+
+The test reads the stores and writes nothing. A good result lets rules decide more repeated items; it
+never accepts the work.
 
 ## Editing and deleting
 

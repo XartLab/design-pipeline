@@ -12,7 +12,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
-const { fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
+const { canonicalJson, fail, isObject, nonEmpty, resolveInside, sha256 } = require("./contract-utils.cjs");
 const { redactText } = require("./record-feedback.cjs");
 const { projectId } = require("./appearance-ledger-core.cjs");
 
@@ -86,18 +86,33 @@ const LOCK_STALE = 60000;
 let lockDepth = 0;
 
 // One writer at a time: a change reads a store, edits it and writes it back, and several projects share
-// the user store. The lock is a file in the temporary folder, so a refused change leaves no trace in a store.
+// the user store. The lock is a file beside the user store, so every process finds it whatever its TEMP says,
+// and a refused change leaves no trace in a store.
 const locked = (change) => (...args) => {
   if (lockDepth) return change(...args);
-  const file = path.join(os.tmpdir(), `design-pipeline-taste-${sha256(files(userStore()).dir).slice(0, 16)}.lock`);
+  // Where that folder cannot be written, neither can the user store, so only the project's own store is
+  // left to guard, by a lock beside it. A change to the user store itself has nowhere else to go.
+  const beside = `${files(userStore()).dir}.lock`;
+  const fallback = `${files(args[0]).dir}.lock`;
+  const useFallback = (cause) => {
+    if (fallback === file) fail("taste", `cannot write ${path.dirname(file)} (${cause.code}). Fix: give this account write access to that folder, or set DESIGN_PIPELINE_TASTE to one it can write`, { code: "TASTE_UNWRITABLE" });
+    file = fallback;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+  };
+  let file = beside;
+  let refusedSince = 0;
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch (error) { useFallback(error); }
   const started = Date.now();
   for (;;) {
     try {
       fs.closeSync(fs.openSync(file, "wx"));
       break;
     } catch (error) {
-      if (!["EEXIST", "EPERM", "EACCES"].includes(error.code)) throw error;
+      if (!["EEXIST", "EPERM", "EACCES", "EROFS"].includes(error.code)) throw error;
       const held = fs.statSync(file, { throwIfNoEntry: false });
+      // Windows also answers EPERM for the moment a lock takes to disappear, so wait before giving up on the folder.
+      refusedSince = error.code === "EEXIST" || held ? 0 : refusedSince || Date.now();
+      if (refusedSince && Date.now() - refusedSince > 1000) { useFallback(error); continue; }
       if (held && Date.now() - held.mtimeMs > LOCK_STALE) fs.rmSync(file, { force: true });
       else if (Date.now() - started > LOCK_WAIT) fail("taste", `another process is changing the taste store. Fix: run the command again; if nothing else is running, delete ${file}`, { code: "TASTE_BUSY" });
       else sleep(20);
@@ -204,6 +219,9 @@ function keepSample(from, target, sample) {
   fs.copyFileSync(from, file);
 }
 
+// Taste text is the owner's prose: "Password: above the field" is a label, not a password.
+const redact = (text, project) => redactText(text, { root: project, feedbackRoot: project, prose: true });
+
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
 function withoutProject(verdict, project) {
   const { artifact, sample, finding, ...rest } = verdict;
@@ -211,7 +229,7 @@ function withoutProject(verdict, project) {
 }
 
 function redactDeep(value, project) {
-  if (typeof value === "string") return redactText(value, { root: project, feedbackRoot: project });
+  if (typeof value === "string") return redact(value, project);
   if (Array.isArray(value)) return value.map((item) => redactDeep(item, project));
   return isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactDeep(item, project)])) : value;
 }
@@ -241,8 +259,7 @@ function recordVerdict(project, options) {
   if (!VERDICTS.includes(verdict)) fail("taste", "--verdict must be accept or reject", { code: "OPTION_REQUIRED" });
   const about = squash(options.about);
   if (!about) fail("taste", "--about is required: what the owner judged (the finding, the choice or the element)", { code: "OPTION_REQUIRED" });
-  const redact = (text) => redactText(text, { root: project, feedbackRoot: project });
-  const reason = redact(options.reason);
+  const reason = redact(options.reason, project);
   if (verdict === "reject" && !reason) fail("taste", "a reject needs --reason in the owner's words; a rule is never written without the owner's why", { code: "OPTION_REQUIRED" });
   const source = options.source ? squash(options.source) : "owner";
   if (!SOURCES.includes(source)) fail("taste", `--source must be ${SOURCES.join(", ")}`);
@@ -254,7 +271,7 @@ function recordVerdict(project, options) {
     verdict,
     by: "owner",
     source,
-    about: redact(about),
+    about: redact(about, project),
     reason,
     context: normalizeContext(options),
     ...(options.stated ? { stated: true } : {}),
@@ -351,6 +368,14 @@ function loadRules(project, verdicts = loadVerdicts(project)) {
   const store = readStore(files(project).rules, RULES_SCHEMA, "rules");
   store.deleted = Array.isArray(store.deleted) ? store.deleted : [];
   const byId = new Map(verdicts.verdicts.map((verdict) => [verdict.id, verdict]));
+  const problems = ruleProblems(project, store, byId);
+  const remove = `taste delete ${project.user ? "--scope user " : ""}--id <rule>`;
+  if (problems.length) fail("taste", `${files(project).rules}: ${problems.join("; ")}. Fix: delete the rule (${remove}) or restore what it cites`, { code: "TASTE_INVALID", problems });
+  return { store, byId };
+}
+
+// What loading would refuse. It also marks each rule as loaded: normalized, counted and diffed.
+function ruleProblems(project, store, byId) {
   const problems = [];
   const ids = new Set();
   for (const [index, rule] of store.rules.entries()) {
@@ -373,8 +398,7 @@ function loadRules(project, verdicts = loadVerdicts(project)) {
     if (project.user && !confirmedBy(rule, byId)) problems.push(`${label} has no answer from the owner that confirms it for every project`);
     Object.assign(rule, derive(rule, byId), edited ? { edited: true, diff } : {});
   }
-  if (problems.length) fail("taste", `${files(project).rules}: ${problems.join("; ")}. Fix: delete the rule (taste delete --id <rule>) or restore what it cites`, { code: "TASTE_INVALID", problems });
-  return { store, byId };
+  return problems;
 }
 
 function ruleText(rule) {
@@ -684,7 +708,7 @@ function confirmRule(project, options = {}) {
   if (!RULE_ID.test(id)) fail("taste", "--id must be a rule (tr-...)", { code: "OPTION_REQUIRED" });
   const scope = options.scope ? squash(options.scope) : "project";
   if (!["project", "user"].includes(scope)) fail("taste", "--scope must be project or user");
-  const answer = redactText(options.answer, { root: project, feedbackRoot: project });
+  const answer = redact(options.answer, project);
   if (!answer) fail("taste", "--answer is required: the owner's own words agreeing to this rule; never confirm a rule for them", { code: "OPTION_REQUIRED" });
   const verdicts = loadVerdicts(project);
   const { store, byId } = loadRules(project, verdicts);
@@ -709,15 +733,28 @@ function confirmRule(project, options = {}) {
   };
   let saving = null;
   if (shared) {
+    const samples = [];
+    // Read before this project's verdicts are copied in: what it confirmed for itself alone is not the newest word.
+    const newest = shared.verdicts.verdicts.filter((item) => item.confirms === id).reduce((last, item) => (last && last.at > item.at ? last : item), null);
     for (const cited of own ? rule.cites.map((cited) => byId.get(cited)) : []) {
       if (shared.byId.has(cited.id)) continue;
-      if (cited.sample && fs.existsSync(path.join(files(project).dir, cited.sample))) keepSample(path.join(files(project).dir, cited.sample), user, cited.sample);
+      if (cited.sample && fs.existsSync(path.join(files(project).dir, cited.sample))) samples.push(cited.sample);
       const copy = withoutProject(cited, project);
       shared.verdicts.verdicts.push(copy);
       shared.byId.set(copy.id, copy);
     }
     let held = shared.store.rules.find((item) => item.id === id);
     const { edited, diff, ...plain } = redactDeep(rule, project);
+    // An older copy must not silently take away an exception or a check confirmed since.
+    // This project is behind when the newest confirmation is not among its own verdicts: then a different
+    // exception or check here is the older one, not the owner's change.
+    const behind = !newest || !byId.has(newest.id);
+    const lost = (key) => held[key] !== undefined && (own[key] === undefined || (behind && canonicalJson(plain[key]) !== canonicalJson(held[key])));
+    const dropped = held && own ? ["unless", "check"].filter(lost) : [];
+    if (dropped.length) {
+      const differences = dropped.map((key) => `${key}: ${JSON.stringify(held[key])} at the user level, ${plain[key] === undefined ? "none" : JSON.stringify(plain[key])} in this project`);
+      fail("taste", `confirming ${id} from this project would drop what is confirmed for every project (${differences.join("; ")}). Fix: show the owner the difference; to keep it, copy it word for word into the rule in ${files(project).rules} and confirm again (then change the wording, if they want, and confirm once more); to drop it, run taste delete --scope user --id ${id} and confirm again`, { code: "TASTE_CONFLICT", differences });
+    }
     // The owner just agreed to these words, so they replace the ones confirmed before.
     if (held && own) {
       for (const key of [...WORDS, "check", "validated"]) { if (plain[key] === undefined) delete held[key]; else held[key] = plain[key]; }
@@ -725,6 +762,10 @@ function confirmRule(project, options = {}) {
     } else if (!held) shared.store.rules.push(held = { ...plain, cites: [...rule.cites], createdAt: record.at });
     shared.store.deleted = shared.store.deleted.filter((item) => item.id !== id);
     cite(user, shared.verdicts, held, shared.byId);
+    const result = JSON.parse(JSON.stringify({ rules: shared.store.rules.map(({ edited, diff, ...item }) => item) }));
+    const problems = ruleProblems(user, result, shared.byId);
+    if (problems.length) fail("taste", `confirming ${id} would leave ${files(user).rules} invalid, so nothing was written: ${problems.join("; ")}. Fix: make the rule in ${files(project).rules} match the one confirmed for every project, or delete that one (taste delete --scope user --id ${id}) and confirm again`, { code: "TASTE_INVALID", problems });
+    for (const sample of samples) keepSample(path.join(files(project).dir, sample), user, sample);
     writeVerdicts(user, shared.verdicts);
     saveRules(user, shared.store, shared.byId);
     saving = { path: files(user).rules };

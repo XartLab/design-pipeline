@@ -16,7 +16,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { canonicalJson, fail, resolveInside, sha256 } = require("../contract-utils.cjs");
 const { COMPONENT_SOURCES, PERMISSIVE_LIST, validateComponentManifest } = require("../design-system-catalog-core.cjs");
-const { cliCommand, shellPath, REVIEW, componentDecisionDigest, deliveryRecorded, exists, extractionDigest, gateStatus, invalidateCheckedEvidence, reason, reference, statement } = require("./shared.cjs");
+const { ownerReason, cliCommand, shellPath, REVIEW, componentDecisionDigest, deliveryRecorded, exists, extractionDigest, gateStatus, invalidateCheckedEvidence, reason, reference, statement } = require("./shared.cjs");
 const { projectBrandFindings } = require("../design-system-package-core.cjs");
 const replicate = require("./replicate.cjs");
 const { CLOSING_LINE, RECEIPT, directionAction, pickedIds, pickedMix } = require("./directions.cjs");
@@ -187,7 +187,7 @@ function recordConcept(state, root, options, next) {
   const mix = pickedMix(options.mix);
   if (Object.keys(mix).length && choices.length < 2) fail("workflow", "--mix combines parts of several versions, so --choice names each version it takes from. Fix: for example --choice a,c --mix layout=a --mix colour=c");
   if (Object.values(mix).some(id => !choices.includes(id))) fail("workflow", "--mix may take parts only from the versions --choice names");
-  const notes = reason(options.answer, choices.length > 1 ? "say what to take from each combined variant, in the owner's words" : "record the exact words behind the pick (the owner's, or the art director's reason when delegated)");
+  const notes = (options.by === "owner" ? ownerReason : reason)(options.answer, choices.length > 1 ? "say what to take from each combined variant, in the owner's words" : "record the exact words behind the pick (the owner's, or the art director's reason when delegated)");
   state.decisions.concept = choices.join(",");
   state.decisions.conceptNotes = notes;
   if (Object.keys(mix).length) state.decisions.conceptMix = mix;

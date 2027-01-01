@@ -1,0 +1,2 @@
+- A decision an art director records now asks for the director's reason instead of "the owner's exact words" (#110).
+- Advice an art director gave for a round the owner already answered is no longer kept beside the next pick (#110).

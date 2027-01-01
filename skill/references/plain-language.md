@@ -64,6 +64,19 @@ designed, remove it.
 - Titles name the smallest accurate problem or outcome.
 - Bodies say what happened, what did not happen when that matters, and what the reader can do next.
 - Button labels describe the action that the current interface really performs.
+- Choose the verb by what is left afterwards, read from the handler rather than the mock-up:
+
+  | What the action does | English | 中文 |
+  | --- | --- | --- |
+  | Destroys the record for good | Delete | 删除 |
+  | Detaches it; the record itself stays | Remove | 移除, 移出… |
+  | Hides it and can bring it back | Archive | 归档 |
+
+- Chinese labels: 2–4 characters for a common action (`保存`, `重试`), with the object added when the
+  verb alone is unclear (`删除文件夹`). Leave out a routine `请` and translated frames: `输入邮箱`, not
+  `请输入您的邮箱地址`; `删除`, not `对…进行删除`. No full stop on a label or button.
+- Verb choice and Chinese labels are distilled from thecuvii/skills `wording` at bfd1155 (MIT,
+  Copyright (c) 2026 cuvii).
 - Keep counts, dates, time zones, limits, data-loss posture, and affected plans or roles visible.
 - Replace reporting jargon with the observable action or consequence. Do not add slogans or a
   second explanation of the same point.

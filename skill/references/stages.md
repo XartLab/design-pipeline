@@ -305,12 +305,16 @@ review with the changed paths named, never to `done`. A ui delivery without `--f
 Quick workflows may record delivery after their applicable stages finish. Web component sources,
 the description and section reviews default to the agent: `next` returns them as `selfCheck` runs
 unless the owner kept them with `--keep` at intake. Every deliverable and
-tier ends with the owner's final review (`decide --stage review --by owner`): UI records its work
+tier ends with the owner's final review (`decide --stage review --by owner`, with their words in `--answer`, at least three words for an acceptance; a direction pick also says why): UI records its work
 evidence with `decide --stage deliver --by agent`, then the owner accepts or rejects the delivered
-interface, and a rejection returns to the work stage. Reaching done renders
+interface, and a rejection returns to the work stage. Before that review the agent gives its own
+account with `next --weakest … --gave-up … --unsure …`: the weakest part and where, what it dropped or
+settled for, and what it cannot judge. `next` shows it with the ask while the work is unchanged, and
+asks for a new one when the work moved. It is no gate: without it the review goes on, and the
+statement says it was not given. Reaching done renders
 `.design-pipeline/diligence.md` from the workflow state: owner decisions with their reasons,
 delegated agent decisions, records without an author, the owner's "no" in their own words with its origin and scope (bound to a section, the sample or the
-result under review, a project rule, or promoted at the final review), technical checks apart from
+result under review, a project rule, or promoted at the final review), the agent's own account, technical checks apart from
 owner acceptance, and a suggested `Assisted-by:` trailer. For actual surface
 verification and retained proof, follow [the QA recipe](qa-checklist.md#run-verification).
 

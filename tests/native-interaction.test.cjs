@@ -11,6 +11,8 @@ const { discover, compare } = require("../skill/scripts/interaction/semantic.cjs
 const cli = path.resolve(__dirname, "../skill/scripts/capture-interaction.cjs");
 
 const check = market => "Recovery (sim) " + market + " [1]";
+// Native auto spawns node_modules/.bin/<runner> directly, which native.cjs refuses on win32.
+const direct = { skip: process.platform === "win32" && "native auto is unsupported on win32: no directly executable runner; use a reviewed adapter" };
 function fixture(t, kind = "vite-plus") {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dp-native-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -51,7 +53,7 @@ if(mode==='twice')fs.appendFileSync(process.env.DP_NATIVE_TRACE_FILE,'[]\\n');
   return {root, file, source, map, index: discover(root, map), exe};
 }
 
-test("native discovery and machine case binding keep markets and unreviewed rules apart", t => {
+test("native discovery and machine case binding keep markets and unreviewed rules apart", direct, t => {
   const f = fixture(t);
   const result = discoverNative(f.root, f.index);
   assert.equal(result.kind, "vite-plus");
@@ -70,7 +72,7 @@ test("native discovery and machine case binding keep markets and unreviewed rule
   } finally { delete process.env.DP_NATIVE_TEST_SECRET; }
 });
 
-test("existing capture CLI discovers and executes a declared Vitest without an adapter", t => {
+test("existing capture CLI discovers and executes a declared Vitest without an adapter", direct, t => {
   const f = fixture(t, "vitest");
   const args = [cli, "--map",f.map,"--isolate",f.root,"--native"];
   const discovery = spawnSync(process.execPath,[...args,"discover"],{encoding:"utf8"});
@@ -88,7 +90,7 @@ test("existing capture CLI discovers and executes a declared Vitest without an a
   assert.equal(bound.mapping.traces,2);
 });
 
-test("runner rejection: missing executable, stale source, failed, wrong, duplicate, missing/invalid projection", t => {
+test("runner rejection: missing executable, stale source, failed, wrong, duplicate, missing/invalid projection", direct, t => {
   const f = fixture(t);
   for (const [mode, message] of [
     ["fail",/native case failed/],["wrong",/matching passing/],["duplicate",/matching passing/],
@@ -104,7 +106,7 @@ test("runner rejection: missing executable, stale source, failed, wrong, duplica
   assert.throws(()=>runNative(f.root,f.index),/Install the repository/);
 });
 
-test("native execution refuses a draft binding and a path escape", t => {
+test("native execution refuses a draft binding and a path escape", direct, t => {
   const f = fixture(t);
   const row = f.index.rows[0];
   row.rule.draft=true;
@@ -114,7 +116,7 @@ test("native execution refuses a draft binding and a path escape", t => {
   assert.throws(()=>runNative(f.root,f.index),/not a native unit test/);
 });
 
-test("preflight distinguishes required runner and optional build/browser, and checks exact case", t => {
+test("preflight distinguishes required runner and optional build/browser, and checks exact case", direct, t => {
   const f = fixture(t);
   fs.writeFileSync(path.join(f.root, "Cargo.toml"), "[package]");
   const result = nativePreflight(f.root, f.index);
@@ -130,7 +132,7 @@ test("preflight distinguishes required runner and optional build/browser, and ch
   assert.equal(JSON.parse(blocked.stdout).error.code,"NATIVE_PREFLIGHT_BLOCKED");
 });
 
-test("coverage automatically expands each required market and fails closed on absent cells", t => {
+test("coverage automatically expands each required market and fails closed on absent cells", direct, t => {
   const f = fixture(t);
   const doc = JSON.parse(fs.readFileSync(f.map, "utf8"));
   doc.acceptance = {markets:["CN","Crypto"], scenarios:["units"]};
@@ -151,7 +153,7 @@ test("coverage automatically expands each required market and fails closed on ab
   assert.throws(()=>discover(f.root,f.map),/matching market observation/);
 });
 
-test("all required cells are bound only to fresh machine evidence, never shared market cases", t=>{
+test("all required cells are bound only to fresh machine evidence, never shared market cases", direct, t => {
   const f=fixture(t);
   const doc=JSON.parse(fs.readFileSync(f.map,"utf8"));
   doc.acceptance={markets:["CN","Crypto"]};
@@ -170,7 +172,7 @@ test("all required cells are bound only to fresh machine evidence, never shared 
   assert.ok(shared.cells.some(c=>c.checks.some(x=>x.status==="shared-acceptance-case")));
 });
 
-test("preflight checks a bound case beyond discovery's 200 visible candidates", t => {
+test("preflight checks a bound case beyond discovery's 200 visible candidates", direct, t => {
   const f = fixture(t);
   const extra = Array.from({length:205},(_,i)=>({market:"CN",fullName:"Recovery (sim) CN late "+i}));
   fs.writeFileSync(path.join(f.root,"extra-cases.json"),JSON.stringify(extra));
@@ -183,7 +185,7 @@ test("preflight checks a bound case beyond discovery's 200 visible candidates", 
   assert.ok(suite[0].checks.includes(extra.at(-1).fullName));
 });
 
-test("five markets expand to 15 distinct native cases without the old 12-case ceiling", t => {
+test("five markets expand to 15 distinct native cases without the old 12-case ceiling", direct, t => {
   const f=fixture(t);
   const doc=JSON.parse(fs.readFileSync(f.map,"utf8"));
   const example=doc.rules[0];
@@ -205,4 +207,17 @@ test("five markets expand to 15 distinct native cases without the old 12-case ce
   assert.equal(suites[0].passed,15);
   assert.equal(progress.filter(p=>p.stage==="case-complete").length,15);
   assert.equal(compare(index,suites,{boundOnly:true}).acceptanceCoverage.status,"observed");
+});
+
+test("on win32 native auto reports unsupported and points to a reviewed adapter", t => {
+  const f = fixture(t);
+  const platform = Object.getOwnPropertyDescriptor(process, "platform");
+  Object.defineProperty(process, "platform", { ...platform, value: "win32" });
+  t.after(() => Object.defineProperty(process, "platform", platform));
+  const result = discoverNative(f.root, f.index);
+  assert.equal(result.status, "unsupported");
+  assert.equal(result.kind, "vite-plus");
+  assert.match(result.reason, /reviewed adapter on Windows/);
+  assert.equal(result.preflight.status, "blocked");
+  assert.throws(() => runNative(f.root, f.index), /reviewed adapter on Windows/);
 });

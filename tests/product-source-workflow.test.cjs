@@ -398,7 +398,7 @@ test("the source stage returns admission findings, blocks on a blocked record an
   assert.ok(next.why && next.instruction);
   assert.deepEqual(next.completed, []);
   assert.equal(next.line, `film/quick: source (1/5) - blocked (needs-credentials): ${blocker.reason} Needs: ${blocker.needs}`);
-  for (const options of [{ stage: "review", verdict: "accept" }, { stage: "review", verdict: "reject", answer: "Not the product." }, { stage: "deliver", answer: "out.mp4" }, { stage: "sample", verdict: "accept" }]) {
+  for (const options of [{ stage: "review", verdict: "accept", answer: "Looks right to me" }, { stage: "review", verdict: "reject", answer: "Not the product." }, { stage: "deliver", answer: "out.mp4" }, { stage: "sample", verdict: "accept" }]) {
     assert.throws(() => decide(dir, { by: "owner", ...options }), error => error.code === "WORKFLOW_NOT_READY" && /while source is unfinished/.test(error.message), options.stage);
   }
   assert.deepEqual(fs.readFileSync(stateFile(dir)), before);

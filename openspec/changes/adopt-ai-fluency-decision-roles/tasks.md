@@ -46,17 +46,17 @@ were removed from this change.
 
 ## 4. Phase 3: discernment (Decision 5 reasons, Decision 7)
 
-- [ ] 4.1 Owner variant pick and final acceptance require a three-word reason; `recommended` stored
+- [x] 4.1 Owner variant pick and final acceptance require a three-word reason; `recommended` stored
   beside owner records when a director recommended.
-- [ ] 4.2 Optional retrospective question on the done action; answers go through
+- [x] 4.2 Optional retrospective question on the done action; answers go through
   `adaptation record` only.
-- [ ] 4.3 Tests: `workflow-next`, `web-concept-screening`, adaptation suite for the shadow candidate.
-- [ ] 4.4 Docs and CHANGELOG.
+- [x] 4.3 Tests: `workflow-next`, `web-concept-screening`, adaptation suite for the shadow candidate.
+- [x] 4.4 Docs and CHANGELOG.
 
 ## 5. Verification
 
 - [ ] 5.1 `npm test` passes, including "QA leaves repository status byte-identical".
-- [ ] 5.2 Real CLI smoke in a scratch project: a standard web flow to `done` with `--director`
+- [x] 5.2 Real CLI smoke in a scratch project: a standard web flow to `done` with `--director`
   showing an agent section decision, an owner final acceptance and a rendered `diligence.md`; a
   quick web flow and a ui flow, each ending with the owner's acceptance before delivery.
 - [ ] 5.3 Dogfood on KATANAview: run one standard web change and attach its `diligence.md` to the
