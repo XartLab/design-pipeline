@@ -79,8 +79,10 @@ const placesOf = (values) => {
   return Math.min(most, Math.max(...values.map((n) => (plain(n).split(".")[1] || "").length)));
 };
 const exactly = (values) => { const places = placesOf(values); return (n) => shown(n, places, places); };
-// The width a label needs at SMALL px: a CJK character is one em, a Latin one about 0.58 em.
-const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f ? 1 : 0.6) * size, 0);
+// The width a label needs at SMALL px, never less: a CJK character is one em, a capital up to 0.95 em.
+const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f || /[MW@%—…]/.test(c) ? 1 : /[\p{Lu}mw&]/u.test(c) ? 0.8 : 0.62) * size, 0);
+// A sum of steps without its floating-point tail: −0.3 + 100 × 0.003 is 0.
+const tidy = (n, by) => Number(n.toFixed(clamp(6 - Math.floor(Math.log10(by)), 0, 100))) + 0;
 // A round step that cuts the span into at most `most` parts.
 function step(span, most) {
   const raw = span / most;
@@ -117,7 +119,7 @@ function rangeOf(values, most = 4) {
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const by = step(high - low || Math.abs(high) || 1, most);
   const ends = [Math.floor(low / by) * by, Math.ceil(high / by) * by];
-  return ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]; // one value still needs a scale
+  return (ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]).map((end) => tidy(end, by)); // one value still needs a scale
 }
 const isWeekend = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && [0, 6].includes(new Date(`${x}T00:00:00Z`).getUTCDay());
 // Labels for a time axis: always the first and the last, and between them as many as keep clear of each
@@ -136,4 +138,4 @@ const cut = (value, width) => { if (textWidth(value) <= width) return value; let
 const signed = (n, exact) => `${n > 0 ? "+" : ""}${exact(n)}`;
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2; };
 
-module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
+module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, tidy, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };

@@ -658,20 +658,26 @@ test("generated text is measured for contrast on its own background or the one b
 });
 
 test("text on an embedded picture is held to its darkest and lightest points, text beside a curve to the ink", { skip: tools.skip }, async (t) => {
+  // A white 1×1 PNG that says it is animated (the acTL chunk).
+  const movingPng = () => {
+    const zlib = require("node:zlib");
+    const chunk = (type, body) => { const named = Buffer.concat([Buffer.from(type), body]); const out = Buffer.alloc(8); out.writeUInt32BE(body.length); out.writeUInt32BE(zlib.crc32(named), 4); return Buffer.concat([out.subarray(0, 4), named, out.subarray(4)]); };
+    return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", Buffer.from("00000001000000010800000000", "hex")), chunk("acTL", Buffer.from("0000000100000000", "hex")), chunk("IDAT", zlib.deflateSync(Buffer.from([0, 255]))), chunk("IEND", Buffer.alloc(0))]).toString("base64");
+  };
   const svg = (size, body) => `#fff url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" ${size}>${body}</svg>`)}")`;
   const tile = (...colors) => svg('width="40" height="40"', colors.map((color, n) => `<rect x="${n * 20}" width="20" height="40" fill="${color}"/>`).join(""));
   const html = `<!doctype html><html lang="en" style="background:#fff;color:#18181b;font:16px/1.5 sans-serif"><head>
-<style>p{margin:0;padding:8px}#grain{background:${tile("#f4f4f5", "#e4e4e7")}}#dark{background:${tile("#ffffff", "#52525b")}}#between{color:#71717a;background:${tile("#ffffff", "#000000")}}#fade{background:linear-gradient(#fff,#eee)}#loose{background:${svg('width="100%" height="100%"', '<rect x="600" width="400" height="100%" fill="#18181b"/>')}}#fine{background:${svg('width="8192" height="600"', '<rect width="4" height="600"/>')}}#sized{background:${tile("#f4f4f5")};background-size:cover}svg{display:block}</style>
+<style>p{margin:0;padding:8px}#grain{background:${tile("#f4f4f5", "#e4e4e7")}}#dark{background:${tile("#ffffff", "#52525b")}}#between{color:#71717a;background:${tile("#ffffff", "#000000")}}#fade{background:linear-gradient(#fff,#eee)}#loose{background:${svg('width="100%" height="100%"', '<rect x="600" width="400" height="100%" fill="#18181b"/>')}}#fine{background:${svg('width="8192" height="600"', '<rect width="4" height="600"/>')}}#sized{background:${tile("#f4f4f5")};background-size:cover}#moving{background:#fff url("data:image/png;base64,${movingPng()}")}svg{display:block}</style>
 </head><body style="margin:0;padding:32px">
-<p id="grain">Grain</p><p id="dark">Dark</p><p id="between">Between</p><p id="fade">Fade</p><p id="loose">Loose</p><p id="fine">Fine</p><p id="sized">Sized</p>
+<p id="grain">Grain</p><p id="dark">Dark</p><p id="between">Between</p><p id="fade">Fade</p><p id="loose">Loose</p><p id="fine">Fine</p><p id="sized">Sized</p><p id="moving">Moving</p>
 <svg width="300" height="160"><path d="M10 150A140 140 0 0 1 290 150" fill="none" stroke="#18181b"/><text id="inside" x="120" y="120">Inside</text><text id="struck" x="125" y="16">Struck</text><path d="M100 76.3L200 84.3" stroke="#18181b" stroke-width="0.4"/><text id="thin" x="120" y="85">Thin</text></svg>
 </body></html>`;
   const result = await measure(t, "embedded", [{ id: "embedded", kind: "audit", thresholds: { fonts: ["sans-serif"] } }], { html });
   const seen = Object.fromEntries(result.findings.filter((finding) => finding.code === "audit.text-contrast").map((finding) => [finding.selector, finding.actual]));
-  assert.deepEqual(Object.keys(seen), ["#dark", "#between", "#fade", "#loose", "#fine", "#sized", "#struck", "#thin"]);
+  assert.deepEqual(Object.keys(seen), ["#dark", "#between", "#fade", "#loose", "#fine", "#sized", "#moving", "#struck", "#thin"]);
   assert.match(seen["#dark"], /^2\.\d+:1 \(#18181b on #52525b\)/);
   assert.match(seen["#between"], /^1:1/);
-  for (const id of ["#fade", "#loose", "#fine", "#sized"]) assert.match(seen[id], /background image or gradient/);
+  for (const id of ["#fade", "#loose", "#fine", "#sized", "#moving"]) assert.match(seen[id], /background image or gradient/);
   assert.match(seen["#struck"], /paints over or under the text/);
 });
 

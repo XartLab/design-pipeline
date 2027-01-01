@@ -72,6 +72,11 @@ test("what is counted is what the answer says", () => {
   assert.equal(ask("spread", { at: 1, data: [{ name: "a", values: [0, ...Array(299).fill(1)] }] }).answer.value, "99.6%");
   const interval = ask("interval", { reference: 2.5, data: [{ name: "a", value: 5, low: 2.55, high: 12 }, { name: "b", value: 15, low: 10, high: 29 }] }).answer;
   assert.deepEqual([interval.value, some(interval, "2.5")], ["2 / 2", true]);
+  const across = { data: [{ name: "a", values: [-0.25, -0.1, 0, 0.1, 0.28] }] };
+  assert.equal(ask("spread", across).answer.text, "3 of 5 records reach 0");
+  const pair = { data: [{ name: "a", value: -0.1, low: -0.25, high: -0.02 }, { name: "b", value: 0.1, low: 0, high: 0.28 }] };
+  for (const at of [0, 1e-17, -5.551115123125783e-17]) assert.equal(ask("interval", pair, at).answer.value, "1 / 2");
+  for (let n = 0; n < 200; n += 1) assert.doesNotMatch(ask("spread", across, -0.3 + n * 0.003).answer.text, /\.\d{5}/);
   const records = Array.from({ length: 21 }, (_, n) => ({ text: `r${n}`, value: 100 + n / 2 }));
   const [, count, low, high] = ask("evidence", { data: records }).answer.text.match(/^(\d+) of 21 records lie between ([\d.]+) and ([\d.]+)$/).map(Number);
   assert.equal(records.filter(({ value }) => value >= low && value < high).length, count);
@@ -172,6 +177,12 @@ test("the kit draws in a page of another project, moves by key and by hand, and 
   await view.setViewport({ width: 900, height: 900 });
   assert.match(await openSpec({ title: "ONLY-JSON", theme: "cutout" }), /ONLY-JSON/);
   assert.match(await openSpec({ title: "" }), /title must be/);
+  const words = ["MMORPG", "COMMUNITY", "WMO WHO", "mammoth", "桥塔"];
+  const fits = () => view.evaluate(() => [...document.querySelectorAll(".tag")].filter((tag) => { const inner = tag.firstChild.getBoundingClientRect(); const outer = tag.getBoundingClientRect(); return inner.width > outer.width || inner.height > outer.height; }).map((tag) => tag.textContent));
+  await openSpec({ type: "tokens", data: words.map((text, n) => ({ text, value: n / 5 + 0.1 })) });
+  assert.deepEqual(await fits(), []);
+  await openSpec({ type: "paths", data: ["a", "b"].map((name) => ({ name, steps: ["CUSTOMER MANAGEMENT COMMITTEE", "WWW MMM WWW", `END ${name}`] })) });
+  assert.deepEqual(await fits(), []);
   await view.setContent('<div id="a"></div>');
   await view.evaluate(async (text) => { window.pack = await import(URL.createObjectURL(new Blob([text], { type: "text/javascript" }))); }, script);
   const wait = () => view.evaluate(() => new Promise((done) => setTimeout(done, 60)));

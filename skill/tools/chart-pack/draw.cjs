@@ -4,7 +4,7 @@
 // picture in Node and every later one in the page while the reader drags. Each returns the SVG markup,
 // the computed answer and the control: its range, its value in words and where a pointer lands on it.
 
-const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, tidy, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
 const { SHAPES, START } = require("./shapes.cjs");
 
 function days(spec, width, at) {
@@ -304,7 +304,7 @@ function evidence(spec, width, at) {
   const list = bottom + 62;
   const middle = x(first + span / 2);
   const room = Math.max(...data.map((item) => textWidth(exact(item.value)))) + 18;
-  const edge = (n) => plain(low + n * size);
+  const edge = (n) => plain(tidy(low + n * size, size));
   const parts = [
     ...bins.map((n, index) => (n ? `<rect x="${r1(x(index) + 1)}" y="${r1(y(n))}" width="${r1(Math.max(1, x(1) - x(0) - 2))}" height="${r1(bottom - y(n))}" data-value="${n}" class="bar ${index >= first && index < first + span ? "ink" : "faint"}"/>` : "")),
     line(4, bottom, width - 4, bottom, "hair"),
@@ -380,7 +380,7 @@ function draw(raw, { width, at } = {}) {
   const first = CHARTS[spec.type](spec, wide, startOf(spec), { hundredths });
   const { min, max, step: by } = first.control;
   // The slider's own steps, so a drag and an arrow key reach the same values. A line the author set stays put.
-  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
+  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(tidy(min + Math.round((start - min) / by) * by, by), min, max);
   const out = CHARTS[spec.type](spec, wide, value, { hundredths });
   return { ...out, width: wide, svg: `<svg width="${wide}" height="${Math.ceil(out.height)}" viewBox="0 0 ${wide} ${Math.ceil(out.height)}" role="img" aria-label="${esc(`${spec.title} ${out.answer.value}, ${out.answer.text}`)}">${defsOf(spec)}${out.body}</svg>` };
 }

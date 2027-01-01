@@ -824,9 +824,10 @@ async function auditPage(options, pass) {
   // Only a picture painted at the size it is read at, and standing still, shows the same points.
   const fixedPicture = (source) => {
     const [, kind, encoding, body] = /^data:image\/([a-z+]+)[^,]*?(;base64)?,(.*)$/s.exec(source) || [];
-    if (kind !== "svg+xml") return Boolean(kind) && kind !== "gif";
     let markup;
     try { markup = encoding ? atob(decodeURIComponent(body)) : decodeURIComponent(body); } catch { return false; }
+    if (kind === "jpeg" || kind === "png") return !markup.includes("acTL"); // the chunk that makes a PNG move
+    if (kind !== "svg+xml") return false;
     const size = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
     return ["width", "height"].every((name) => /^\d+(\.\d+)?(px)?$/.test(size.getAttribute(name) || "")) && !/<(animate|set)|animation|transition/i.test(markup);
   };

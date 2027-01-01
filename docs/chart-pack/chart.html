@@ -129,8 +129,10 @@ const placesOf = (values) => {
   return Math.min(most, Math.max(...values.map((n) => (plain(n).split(".")[1] || "").length)));
 };
 const exactly = (values) => { const places = placesOf(values); return (n) => shown(n, places, places); };
-// The width a label needs at SMALL px: a CJK character is one em, a Latin one about 0.58 em.
-const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f ? 1 : 0.6) * size, 0);
+// The width a label needs at SMALL px, never less: a CJK character is one em, a capital up to 0.95 em.
+const textWidth = (text, size = SMALL) => [...String(text)].reduce((width, c) => width + (c.codePointAt(0) > 0x2e7f || /[MW@%—…]/.test(c) ? 1 : /[\p{Lu}mw&]/u.test(c) ? 0.8 : 0.62) * size, 0);
+// A sum of steps without its floating-point tail: −0.3 + 100 × 0.003 is 0.
+const tidy = (n, by) => Number(n.toFixed(clamp(6 - Math.floor(Math.log10(by)), 0, 100))) + 0;
 // A round step that cuts the span into at most `most` parts.
 function step(span, most) {
   const raw = span / most;
@@ -167,7 +169,7 @@ function rangeOf(values, most = 4) {
   const [low, high] = [Math.min(...values), Math.max(...values)];
   const by = step(high - low || Math.abs(high) || 1, most);
   const ends = [Math.floor(low / by) * by, Math.ceil(high / by) * by];
-  return ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]; // one value still needs a scale
+  return (ends[0] < ends[1] ? ends : [low === 0 ? 0 : ends[0] - by, ends[1] + by]).map((end) => tidy(end, by)); // one value still needs a scale
 }
 const isWeekend = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && [0, 6].includes(new Date(`${x}T00:00:00Z`).getUTCDay());
 // Labels for a time axis: always the first and the last, and between them as many as keep clear of each
@@ -186,7 +188,7 @@ const cut = (value, width) => { if (textWidth(value) <= width) return value; let
 const signed = (n, exact) => `${n > 0 ? "+" : ""}${exact(n)}`;
 const median = (values) => { const sorted = [...values].sort((a, b) => a - b); const half = sorted.length >> 1; return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2; };
 
-module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
+module.exports = { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, tidy, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median };
 
 parts["./marks.cjs"] = module.exports;
 })({ exports: {} });
@@ -655,7 +657,7 @@ parts["./shapes.cjs"] = module.exports;
 // picture in Node and every later one in the page while the reader drags. Each returns the SVG markup,
 // the computed answer and the control: its range, its value in words and where a pointer lands on it.
 
-const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { WORDS, defsOf, SMALL, ROW, esc, r1, pct, sum, clamp, tidy, number, placesOf, exactly, textWidth, step, plain, text, line, scaleOf, ticksOf, rangeOf, isWeekend, timeLabels, cut, signed, median } = require("./marks.cjs");
 const { SHAPES, START } = require("./shapes.cjs");
 
 function days(spec, width, at) {
@@ -955,7 +957,7 @@ function evidence(spec, width, at) {
   const list = bottom + 62;
   const middle = x(first + span / 2);
   const room = Math.max(...data.map((item) => textWidth(exact(item.value)))) + 18;
-  const edge = (n) => plain(low + n * size);
+  const edge = (n) => plain(tidy(low + n * size, size));
   const parts = [
     ...bins.map((n, index) => (n ? `<rect x="${r1(x(index) + 1)}" y="${r1(y(n))}" width="${r1(Math.max(1, x(1) - x(0) - 2))}" height="${r1(bottom - y(n))}" data-value="${n}" class="bar ${index >= first && index < first + span ? "ink" : "faint"}"/>` : "")),
     line(4, bottom, width - 4, bottom, "hair"),
@@ -1031,7 +1033,7 @@ function draw(raw, { width, at } = {}) {
   const first = CHARTS[spec.type](spec, wide, startOf(spec), { hundredths });
   const { min, max, step: by } = first.control;
   // The slider's own steps, so a drag and an arrow key reach the same values. A line the author set stays put.
-  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(Number((min + Math.round((start - min) / by) * by).toPrecision(12)), min, max);
+  const value = given !== undefined && ["rungs", "interval", "spread", "tokens"].includes(spec.type) ? clamp(given, min, max) : clamp(tidy(min + Math.round((start - min) / by) * by, by), min, max);
   const out = CHARTS[spec.type](spec, wide, value, { hundredths });
   return { ...out, width: wide, svg: `<svg width="${wide}" height="${Math.ceil(out.height)}" viewBox="0 0 ${wide} ${Math.ceil(out.height)}" role="img" aria-label="${esc(`${spec.title} ${out.answer.value}, ${out.answer.text}`)}">${defsOf(spec)}${out.body}</svg>` };
 }
@@ -1174,7 +1176,7 @@ function css(theme) {
 .chart-pack .orbit { fill: none; stroke: var(--cp-hair); } .chart-pack .ring { fill: none; stroke: var(--cp-accent); stroke-width: 2; }
 .chart-pack .cursor { stroke: var(--cp-accent); stroke-width: 1.5; } .chart-pack .cursor.thin { stroke-width: 1; stroke-opacity: 0.5; }
 .chart-pack .window { fill: none; stroke: var(--cp-accent); stroke-width: 1.5; stroke-dasharray: 3 3; } .chart-pack .window.quiet { stroke: var(--cp-pale); stroke-width: 1; }
-.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .tag { --tone: var(--cp-soft); box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px solid var(--tone); border-radius: 6px; background: color-mix(in srgb, var(--tone) 14%, var(--cp-under)); color: var(--cp-ink); font-size: 13px; line-height: 17px; text-align: center; } .chart-pack .tag.dim { border-color: color-mix(in srgb, var(--tone) 40%, var(--cp-under)); background: color-mix(in srgb, var(--tone) 6%, var(--cp-under)); color: var(--cp-soft); } .chart-pack .tag.word { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--cp-track) 60%, var(--cp-under)); color: var(--cp-soft); font-size: 16px; } .chart-pack .tag.word.on { background: color-mix(in srgb, var(--cp-accent) var(--share), var(--cp-under)); color: var(--cp-ink); } .chart-pack .off { opacity: 0.3; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
+.chart-pack .route { fill: none; stroke-width: 2; stroke-linejoin: round; } .chart-pack .tag { --tone: var(--cp-soft); box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px solid var(--tone); border-radius: 6px; background: color-mix(in srgb, var(--tone) 14%, var(--cp-under)); color: var(--cp-ink); font-size: 13px; line-height: 17px; text-align: center; white-space: nowrap; } .chart-pack .tag.dim { border-color: color-mix(in srgb, var(--tone) 40%, var(--cp-under)); background: color-mix(in srgb, var(--tone) 6%, var(--cp-under)); color: var(--cp-soft); } .chart-pack .tag.word { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--cp-track) 60%, var(--cp-under)); color: var(--cp-soft); font-size: 16px; } .chart-pack .tag.word.on { background: color-mix(in srgb, var(--cp-accent) var(--share), var(--cp-under)); color: var(--cp-ink); } .chart-pack .off { opacity: 0.3; } .chart-pack .lead-line { stroke: var(--cp-soft); stroke-opacity: 0.6; } .chart-pack .press { fill: none; stroke: #141413; }
 ${t.hues.map((hue, n) => `.chart-pack .h${n} { stroke: var(--cp-c${n}); } .chart-pack .tag.h${n} { --tone: var(--cp-c${n}); } .chart-pack .a${n} { fill: var(--cp-c${n}); } .chart-pack .cp-defs .c${n} { fill: var(--cp-c${n}); }`).join("\n")}
 .chart-pack .cp-panel { position: relative; min-width: 0; }
 .chart-pack .cp-control { margin: 8px 0 0; }
