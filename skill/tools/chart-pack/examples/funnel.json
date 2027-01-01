@@ -1,0 +1,13 @@
+{
+ "type": "funnel",
+ "theme": "night",
+ "title": "注册流程在哪一步丢的人最多？",
+ "unit": " 人",
+ "sample": true,
+ "data": [
+  {"name":"看到页面","value":12840},
+  {"name":"开始注册","value":8060},
+  {"name":"填完资料","value":4190},
+  {"name":"用起来","value":2730}
+ ]
+}

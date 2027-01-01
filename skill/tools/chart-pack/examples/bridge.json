@@ -1,0 +1,14 @@
+{
+ "type": "bridge",
+ "theme": "cutout",
+ "title": "这个月的钱是怎么变的？",
+ "unit": " 元",
+ "sample": true,
+ "data": [
+  {"name":"月初","value":42800},
+  {"name":"货款","value":32000},
+  {"name":"房租","value":-18500},
+  {"name":"零售","value":14800},
+  {"name":"税","value":-6400}
+ ]
+}

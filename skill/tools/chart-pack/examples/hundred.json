@@ -1,0 +1,11 @@
+{
+ "type": "hundred",
+ "theme": "paper",
+ "title": "一年的问题，都在哪里得到回答？",
+ "sample": true,
+ "data": [
+  {"name":"公开解答","value":819},
+  {"name":"私下解答","value":253},
+  {"name":"仍待解","value":132}
+ ]
+}

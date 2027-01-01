@@ -1,0 +1,162 @@
+"use strict";
+
+// The chart pack: what each chart answers, what a spec may say, and the page, kit and control it gives.
+
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+
+const pack = path.join(__dirname, "..", "skill", "tools", "chart-pack");
+const { CHARTS, draw, hundredths } = require(path.join(pack, "draw.cjs"));
+const { THEMES, ground, prepare, problems } = require(path.join(pack, "figure.cjs"));
+const { gallery, kit, page, probe, render } = require(path.join(pack, "chart-pack.cjs"));
+const { validateProbeFile } = require("../skill/scripts/interaction-core.cjs");
+const { resolvePuppeteer } = require("../skill/scripts/film-capture-core.cjs");
+const { resolveBrowser } = require("../skill/scripts/browser-locate.cjs");
+
+const example = (type) => JSON.parse(fs.readFileSync(path.join(pack, "examples", `${type}.json`), "utf8"));
+const TYPES = Object.keys(CHARTS);
+function tmp(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "chart-pack-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test("every chart has an example that draws at every width, look and end of its control", () => {
+  assert.deepEqual(fs.readdirSync(path.join(pack, "examples")).sort(), TYPES.map((type) => `${type}.json`).sort());
+  for (const type of TYPES) for (const theme of Object.keys(THEMES)) for (const width of [300, 620, 1040]) {
+    const spec = prepare({ ...example(type), theme });
+    const { control } = draw(spec, { width });
+    for (const at of [control.min, control.value, control.max]) {
+      const out = draw(spec, { width, at });
+      const all = JSON.stringify([out.svg, out.answer, out.facts || [], out.key, out.control]);
+      assert.doesNotMatch(all, /NaN|undefined|Infinity|null/, `${type} ${theme} ${width} at ${at}`);
+      assert.ok(out.control.value >= control.min && out.control.value <= control.max);
+      for (const [x, y] of [[0, 0], [width, out.height], [width / 2, out.height / 2]]) assert.ok(Number.isFinite(control.from(x, y)), `${type} answers a pointer at ${x},${y}`);
+    }
+  }
+});
+
+test("the answer is worked out from the data", () => {
+  const ask = (type, spec, at) => draw(prepare({ type, title: "t", sample: true, ...spec }), { width: 900, at }).answer;
+  const list = (...rows) => rows.map(([name, value]) => ({ name, value }));
+  assert.equal(ask("funnel", { data: list(["a", 100], ["b", 90], ["c", 45]) }).value, "−50%", "starts on the largest loss");
+  assert.equal(ask("bridge", { data: list(["start", 100], ["in", 30], ["out", -50]) }).value, "80");
+  assert.equal(ask("bridge", { data: list(["start", 100], ["in", 30], ["out", -50]) }, 1).value, "130");
+  const months = [100, 110, 121, 133.1].map((y, n) => ({ x: `2026-1${n - 1}`, y }));
+  months[0].x = "2026-09";
+  assert.equal(ask("forecast", { goal: 200, data: months }, 10).value, "2027-05", "133.1 at 10% passes 200 in the fifth month");
+  assert.equal(ask("forecast", { goal: 200, data: months }, 0).value, "还到不了");
+  const two = ask("pairs", { unit: "%", series: ["a", "b"], data: [{ name: "x", a: 94.1, b: 84.5 }] });
+  assert.deepEqual([two.value, two.unit], ["+9.6", "个百分点"], "two percentages differ by points");
+  assert.equal(ask("clock", { data: list(["0", 10], ["6", 40], ["12", 10]) }).text, "6，是平均的 2 倍，在 3 个里排第 1");
+  assert.equal(ask("matrix", { times: ["a", "b"], data: [{ name: "x", values: [10, 20] }, { name: "y", values: [30, null] }] }, 1).value, "20", "a missing cell is not a zero");
+  assert.equal(ask("links", { data: [{ from: "a", to: "b", value: 3 }, { from: "b", to: "c", value: 2 }] }).value, "5");
+  assert.equal(ask("paths", { data: [{ name: "a", steps: ["1", "m", "x"] }, { name: "b", steps: ["2", "m", "y"] }] }).value, "1 / 3");
+  assert.equal(ask("tokens", { data: [0.9, 0.1, 0.5, 0.2].map((value, n) => ({ text: `${n}`, value })) }, 0.5).value, "2 / 4");
+  for (const parts of [[1, 1, 1], [997, 2, 1], [33.3, 33.3, 33.4]]) assert.equal(hundredths(parts.map((value) => ({ value }))).ticks.reduce((a, b) => a + b), 100);
+});
+
+test("a bad spec gets every problem at once, and none draws", () => {
+  const found = problems({ type: "funnel", theme: "neon", data: [{ name: "a", value: 1 }, { name: "a", value: 2 }] });
+  for (const word of [/theme/, /title/, /source/, /repeats a/, /only narrows/]) assert.ok(found.some((text) => word.test(text)), String(word));
+  const bad = (type, change) => problems({ ...example(type), ...change }).join("\n");
+  assert.match(bad("forecast", { goal: 1 }), /goal/);
+  assert.match(bad("calendar", { data: example("calendar").data.toReversed() }), /in order/);
+  assert.match(bad("matrix", { data: [{ name: "a", values: [1] }, { name: "b", values: [2] }] }), /one number for each/);
+  assert.match(bad("links", { data: [{ from: "a", to: "a", value: 1 }, { from: "a", to: "b", value: 1 }] }), /different member/);
+  assert.match(bad("paths", { data: [{ name: "a", steps: ["1", "2"] }, { name: "b", steps: ["1"] }] }), /steps/);
+  assert.match(bad("rungs", { data: [{ name: "a", value: -1 }, { name: "b", value: 2 }] }), /negative/);
+  assert.match(bad("dial", { data: Array.from({ length: 9 }, (_, n) => ({ name: `${n}`, value: 1 })) }), /group/);
+  assert.throws(() => page({ type: "days" }), /title must be/);
+});
+
+test("text keeps 4.5:1 on every look, on the darkest and lightest spot of a paper ground", () => {
+  const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  const light = (rgb) => { const [r, g, b] = rgb.map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const [name, look] of Object.entries(THEMES)) for (const ground of [look.ground, look.under]) for (const tone of ["ink", "soft", "accentText"]) {
+    const base = channels(ground);
+    const spots = look.paper ? [base, base.map((c, n) => c * 0.84 + [77, 64, 43][n] * 0.16)] : [base];
+    for (const spot of spots) assert.ok(ratio(channels(look[tone]), spot) >= 4.5, `${name} ${tone} on ${ground}: ${ratio(channels(look[tone]), spot).toFixed(2)}`);
+  }
+  assert.match(ground("paper", "html"), /^html { background: #faf9f5; } html::before .*data:image\/svg/);
+});
+
+test("a page is one file, escapes its data and keeps the handoff for the owner", (t) => {
+  const dir = tmp(t);
+  const spec = { ...example("rungs"), title: 'A </script><img src=x onerror="1"> & B', handoff: { weakest: "SECRET-WEAK", gaveUp: "", unsure: "SECRET-UNSURE" } };
+  const out = render(spec, path.join(dir, "a.html"));
+  const html = fs.readFileSync(out.html, "utf8");
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.doesNotMatch(html, /SECRET/);
+  assert.doesNotMatch(html.replaceAll("http://www.w3.org/2000/svg", ""), /(?:src|href)="(?!data:)|url\("?https?:|@import/);
+  assert.deepEqual(out.missing, ["gaveUp"]);
+  assert.match(out.next, /weakest.*missing: gaveUp/);
+  assert.deepEqual(out.handoff, { weakest: "SECRET-WEAK", unsure: "SECRET-UNSURE" });
+  assert.throws(() => render(spec, path.join(dir, "a.txt")), /\.html/);
+  const all = gallery(path.join(dir, "all.html"));
+  assert.equal(all.charts, TYPES.length);
+});
+
+test("the probe of every chart is one the interaction audit accepts", () => {
+  for (const type of TYPES) assert.doesNotThrow(() => validateProbeFile(probe(example(type), `${type}.html`, ["Inter"])), type);
+});
+
+test("the command line says how it is used and names what is wrong", (t) => {
+  const run = (...args) => spawnSync(process.execPath, [path.join(pack, "chart-pack.cjs"), ...args], { encoding: "utf8" });
+  const file = path.join(tmp(t), "bad.json");
+  fs.writeFileSync(file, '{"type":"pie"}');
+  assert.match(run().stderr, /Usage/);
+  const bad = run("render", "--spec", file, "--out", file.replace(".json", ".html"));
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /type must be one of/);
+  assert.equal(fs.existsSync(file.replace(".json", ".html")), false);
+});
+
+let tools;
+try { tools = { puppeteer: resolvePuppeteer(path.join(__dirname, ".."), process.env.DESIGN_PIPELINE_PUPPETEER_MODULE), chrome: resolveBrowser() }; } catch (error) { if (error.code !== "TOOL_MISSING") throw error; tools = { skip: error.message }; }
+
+test("the kit draws in a page of another project, moves by key and by hand, and leaves nothing behind", { skip: tools.skip || false, timeout: 60000 }, async (t) => {
+  const dir = tmp(t);
+  const { files } = kit(dir);
+  assert.deepEqual(files.map((file) => path.basename(file)), ["chart-pack.js", "CHART-PACK.md", "Inter-var.woff", "EBGaramond-400.woff"]);
+  const script = fs.readFileSync(files[0], "utf8");
+  const puppeteer = require(process.env.DESIGN_PIPELINE_PUPPETEER_MODULE ? path.resolve(process.env.DESIGN_PIPELINE_PUPPETEER_MODULE) : "puppeteer-core");
+  const browser = await puppeteer.launch({ executablePath: tools.chrome, headless: true });
+  t.after(() => browser.close());
+  const view = await browser.newPage();
+  const errors = [];
+  view.on("pageerror", (error) => errors.push(error.message));
+  await view.setViewport({ width: 900, height: 900 });
+  await view.setContent('<div id="a"></div>');
+  await view.evaluate(async (text) => { window.pack = await import(URL.createObjectURL(new Blob([text], { type: "text/javascript" }))); }, script);
+  const wait = () => view.evaluate(() => new Promise((done) => setTimeout(done, 60)));
+  for (const type of TYPES) {
+    await view.evaluate((spec) => { window.remove = window.pack.mount(document.getElementById("a"), spec); }, example(type));
+    const read = () => view.evaluate(() => [document.querySelector(".cp-answer").textContent, document.querySelector("input").value].join("|"));
+    await wait();
+    const first = await read();
+    await view.focus("#a input");
+    await view.keyboard.press("ArrowLeft");
+    await view.keyboard.press("ArrowLeft");
+    await wait();
+    const keyed = await read();
+    await view.keyboard.press("ArrowRight");
+    await wait();
+    const back = await read();
+    assert.ok(keyed !== first || back !== keyed, `${type} answers the arrow keys`);
+    const box = await view.$eval("#a .cp-plot", (plot) => { const r = plot.getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; });
+    await view.evaluate((y) => scrollTo(0, Math.max(0, y - 100)), box.y);
+    const top = box.y - (await view.evaluate(() => scrollY));
+    const seen = new Set();
+    for (const [x, y] of [[0.12, 0.3], [0.5, 0.55], [0.86, 0.75]]) { await view.mouse.click(box.x + box.width * x, top + Math.min(box.height - 4, box.height * y)); await wait(); seen.add(await read()); }
+    assert.ok(seen.size > 1, `${type} answers the pointer`);
+    await view.evaluate(() => window.remove());
+    assert.equal(await view.$eval("#a", (el) => el.childElementCount), 0);
+  }
+  assert.deepEqual(errors, []);
+});
