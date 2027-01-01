@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { fail, readJson } = require("../contract-utils.cjs");
 const { checkDirectionPreview } = require("../direction-preview-core.cjs");
-const { cliCommand, shellPath, INTAKE, reason, statement } = require("./shared.cjs");
+const { ownerReason, cliCommand, shellPath, INTAKE, reason, statement } = require("./shared.cjs");
 const { CLOSING_LINE, RECEIPT, directionAction, pickedIds, pickedMix } = require("./directions.cjs");
 const { addRule } = require("./rules.cjs");
 
@@ -124,7 +124,7 @@ const DIRECTION = {
 function decideDirection(state, root, options, role) {
   const byDirector = role.by === "agent" && directed(state);
   if (role.by !== "owner" && !byDirector) fail("workflow", "the ui direction is the owner's pick (or the art director's under --director). Fix: ask the owner and record their answer with --by owner");
-  reason(options.answer, byDirector ? "say in a sentence why this direction" : "give the owner's exact words about the pick");
+  (byDirector ? reason : ownerReason)(options.answer, byDirector ? "say in a sentence why this direction" : "give the owner's exact words about the pick");
   const file = receiptPath(root);
   if (!fs.existsSync(file)) fail("workflow", `${RECEIPT} does not exist yet. Fix: follow next`, { code: "WORKFLOW_NOT_READY" });
   const receipt = readJson(file, "direction preview");

@@ -78,6 +78,8 @@ answer, each anti-goal and each `--taste` statement as stated, and a `--scope pr
 The surface is the deliverable (`web`, `ui` ...), the command is `decide`, the tag is the stage, and a
 section review names the section as the component. Scope a rule from them by surface or component, not by
 `decide` or the stage tag: neither names the work the rule should reach.
+An owner's direction pick is recorded too, as an accept with their reason (and the director's pick it
+overrules).
 
 ## Distill
 

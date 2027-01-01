@@ -36,7 +36,7 @@ function project(tier = "quick") {
 }
 
 const deliver = (root, files = ["index.html"], answer = DELIVERY) => decide(root, { by: "agent", stage: "deliver", answer, files });
-const accept = (root) => decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right" });
+const accept = (root) => decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
 const rewrite = (root, rel, text) => fs.writeFileSync(path.join(root, rel), text);
 
 test("a reviewed file changed after the owner accepted reopens the review", () => {

@@ -305,7 +305,7 @@ review with the changed paths named, never to `done`. A ui delivery without `--f
 Quick workflows may record delivery after their applicable stages finish. Web component sources,
 the description and section reviews default to the agent: `next` returns them as `selfCheck` runs
 unless the owner kept them with `--keep` at intake. Every deliverable and
-tier ends with the owner's final review (`decide --stage review --by owner`): UI records its work
+tier ends with the owner's final review (`decide --stage review --by owner`, with their words in `--answer`, at least three words for an acceptance; a direction pick also says why): UI records its work
 evidence with `decide --stage deliver --by agent`, then the owner accepts or rejects the delivered
 interface, and a rejection returns to the work stage. Reaching done renders
 `.design-pipeline/diligence.md` from the workflow state: owner decisions with their reasons,

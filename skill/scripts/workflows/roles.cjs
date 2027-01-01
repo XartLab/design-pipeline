@@ -102,8 +102,17 @@ function stampRecord(state, before, checkpoint, role, options) {
   }
   if (checkpoint === "intake" && state.decisions.intake && typeof state.decisions.intake === "object") Object.assign(state.decisions.intake, stamp);
   const answer = typeof options.answer === "string" && options.answer.trim() ? options.answer.trim().slice(0, 400) : null;
-  state.decisions.roles = [...(Array.isArray(state.decisions.roles) ? state.decisions.roles : []), {
-    stage: checkpoint, ...stamp,
+  const earlier = Array.isArray(state.decisions.roles) ? state.decisions.roles : [];
+  // What an agent had put forward at this checkpoint stays beside what the owner then chose.
+  const advised = role.by === "owner" && ["concept", "review"].includes(checkpoint)
+    ? earlier.filter(entry => entry.stage === checkpoint && entry.by === "agent" && (entry.choice || entry.verdict === "recommend")).at(-1) : null;
+  const recommended = advised ? { recommended: { by: "agent", agent: advised.agent, choice: advised.choice ?? advised.verdict } } : {};
+  if (advised) for (const key of HISTORIES) {
+    const list = state.decisions[key];
+    if (Array.isArray(list) && list.length > (before[key] ?? 0)) Object.assign(list.at(-1), recommended);
+  }
+  state.decisions.roles = [...earlier, {
+    stage: checkpoint, ...stamp, ...recommended,
     ...(options.verdict ? { verdict: options.verdict } : {}),
     ...(options.choice !== undefined && options.choice !== null ? { choice: String(options.choice) } : {}),
     ...(answer ? { answer } : {}),
@@ -130,7 +139,7 @@ const stateHash = state => {
 
 function describe(entry) {
   const what = [entry.verdict, entry.choice && entry.choice !== "skip" ? entry.choice : null, entry.choice === "skip" ? "skipped the questions" : null].filter(Boolean).join(" ");
-  return `${LABELS[entry.stage] || entry.stage}${what ? `: ${what}` : ""}${entry.revision ? ` (${entry.revision} revision)` : ""}${entry.answer ? ` — "${entry.answer.replace(/\s*\r?\n\s*/g, " / ")}"` : ""}${entry.tradeoff ? ` (asked about: "${entry.tradeoff}")` : ""}${entry.via ? " (given on the page)" : ""}`;
+  return `${LABELS[entry.stage] || entry.stage}${what ? `: ${what}` : ""}${entry.revision ? ` (${entry.revision} revision)` : ""}${entry.answer ? ` — "${entry.answer.replace(/\s*\r?\n\s*/g, " / ")}"` : ""}${entry.tradeoff ? ` (asked about: "${entry.tradeoff}")` : ""}${entry.via ? " (given on the page)" : ""}${entry.recommended ? ` (${entry.recommended.agent} recommended ${entry.recommended.choice})` : ""}`;
 }
 
 // Decisions stored as a single value rather than a history: each counts as unauthored when no role

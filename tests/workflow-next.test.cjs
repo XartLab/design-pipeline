@@ -1265,7 +1265,7 @@ test("standard film walks intake, reference, concepts, plan, build, check, revie
   assert.equal(again.stage, "check", "a rejection reopens the check for the rebuilt draft");
   assert.deepEqual(again.rules, ["The logo lands too early."]);
   recordGate(dir, "film", "passed");
-  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   assert.equal(stage(), "deliver");
   touch(dir, "final.mp4");
   decide(dir, { by: "owner", stage: "deliver", answer: "final.mp4" });
@@ -1310,7 +1310,7 @@ test("quick film asks for frame review and the owner's verdict before done", () 
     assert.deepEqual(nextAction(dir).rules, ["Labels cross the terminal at 23 s."]);
     recordGate(dir, "film", "passed");
     assert.equal(nextAction(dir).stage, "review");
-    decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+    decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
     const done = nextAction(dir);
     assert.equal(done.type, "done");
     assert.deepEqual(done.evidence.drafts.map((draft) => draft.verdict), ["reject", "accept"]);
@@ -1423,7 +1423,7 @@ test("a raise reopens the added stages and everything after them; their old evid
   touch(dir, "edit.json", '{"style":"mad"}');
   touch(dir, "renders/edit.mp4");
   recordGate(dir, "edit", "passed");
-  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   assert.equal(nextAction(dir).type, "done");
   settle();
   raiseTier(dir, "standard");
@@ -1449,7 +1449,7 @@ test("a raise reopens the added stages and everything after them; their old evid
   assert.equal(nextAction(dir).stage, "check");
   recordGate(dir, "edit", "passed");
   assert.equal(nextAction(dir).stage, "review", "the accepted review predates the raise");
-  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   assert.equal(nextAction(dir).stage, "deliver");
   decide(dir, { by: "agent", stage: "deliver", answer: "renders/edit.mp4" });
   assert.equal(nextAction(dir).type, "done");
@@ -1457,7 +1457,7 @@ test("a raise reopens the added stages and everything after them; their old evid
 
 test("a raise that adds no stage reopens none; a project never raised is unchanged", () => {
   const dir = checkedWorkflowFixture("film", "standard");
-  decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+  decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   decide(dir, { by: "agent", stage: "deliver", answer: "out.mp4" });
   assert.equal(nextAction(dir).type, "done");
   settle();
@@ -1474,7 +1474,7 @@ test("raising completed ui work to full asks for the OpenSpec change before it i
     decide(dir, { by: "owner", stage: "concept", choice: "waived", answer: "Keep the existing look" });
     fs.writeFileSync(path.join(dir, "index.html"), "<main>Settings</main>");
     decide(dir, { by: "agent", stage: "deliver", answer: "settings page in index.html, checked", files: ["index.html"] });
-    decide(dir, { by: "owner", stage: "review", verdict: "accept" });
+    decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" });
   };
   const standard = tmp();
   initState(standard, { deliverable: "ui", tier: "standard" });
@@ -2972,7 +2972,9 @@ test("film and edit delivery requires an existing contained file and quick may r
     const declared = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
     assert.equal(declared.stage, "review", "ui work ends with the owner's acceptance of the delivered result");
     assert.equal(declared.type, "ask");
-    assert.equal(decide(ui, { by: "owner", stage: "review", verdict: "accept" }).next.type, "done");
+    const finished = decide(ui, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" }).next;
+  assert.equal(finished.type, "done");
+  assert.equal(finished.retrospective.optional, true);
   } finally {
     fs.rmSync(web, { recursive: true, force: true });
     fs.rmSync(ui, { recursive: true, force: true });
@@ -3776,10 +3778,10 @@ test("the web final acceptance needs the owner's own words, names the version, a
   assert.match(review.instruction, /only words the owner gave/);
   assert.match(review.first, /evidence refs --root /);
   for (const answer of [undefined, "ok", "<the owner's words: their acceptance, or what is wrong>"]) refuses(root, { stage: "review", verdict: "accept", answer }, "CONTRACT_INVALID");
-  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以" });
+  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以，就这样" });
   const version = readState(root).decisions.roles.at(-1).version;
   assert.match(version, /^[0-9a-f]{12}$/);
-  assert.match(diligence(root).text, new RegExp(`Final acceptance recorded by the owner at \\S+ on page version ${version}: "可以"`));
+  assert.match(diligence(root).text, new RegExp(`Final acceptance recorded by the owner at \\S+ on page version ${version}: "可以，就这样"`));
   fs.appendFileSync(path.join(root, "index.html"), "<!-- edited after acceptance -->\n");
   passProbe(root);
   const again = nextAction(root);
@@ -3890,7 +3892,7 @@ test("the final review asked again after the owner's acceptance shows the accept
   const root = atProbe(t);
   passProbe(root);
   fakeRefs(root);
-  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以" });
+  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以，就这样" });
   const accepted = readState(root).decisions.drafts.at(-1).captures;
   assert.deepEqual(Object.keys(accepted), ["desktop", "mobile"]);
   fs.appendFileSync(path.join(root, "index.html"), "<!-- edited after acceptance -->\n");
@@ -4026,7 +4028,7 @@ test("the final review asked again after an acceptance lists what changed since"
   const root = atProbe(t);
   passProbe(root);
   fakeRefs(root);
-  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以" });
+  decide(root, { by: "owner", stage: "review", verdict: "accept", answer: "可以，就这样" });
   fs.appendFileSync(path.join(root, "index.html"), "<!-- the footer link reads differently -->\n");
   passProbe(root);
   fakeRefs(root, REFS, ["index.html"], ["desktop", "mobile"], { pixels: { 1: "new footer" } });
@@ -4438,4 +4440,21 @@ test("the documented native start binds its decision through the CLI", t => {
   ok("change", "advance", ...at, "--expected-sha256", sha256(fs.readFileSync(path.join(change, "state.json"))), "--summary", "Bind the design-system decision", "--design-system-decision", "design-system-decision.json");
   assert.equal(JSON.parse(fs.readFileSync(path.join(change, "state.json"), "utf8")).extensions.designSystem.mode, "custom");
   assert.notEqual(runCli("next", ...at).json.findingCode, "DESIGN_SYSTEM_DECISION_REQUIRED");
+});
+
+test("an owner pick says why, keeps what the director recommended beside it, and becomes a taste verdict", () => {
+  const root = tmp();
+  initState(root, { deliverable: "web", tier: "standard", director: "art-model" });
+  confirmPlayback(root);
+  decide(root, { by: "owner", stage: "reference", answer: "none" });
+  writeVariants(root);
+  decide(root, { by: "agent", stage: "concept", choice: "a", answer: "A reads fastest" });
+  assert.throws(() => decide(root, { by: "owner", stage: "concept", choice: "b", answer: "ok" }), /at least 3 words/);
+  const result = decide(root, { by: "owner", stage: "concept", choice: "b", answer: "B feels less crowded" });
+  const recommended = { by: "agent", agent: "art-model", choice: "a" };
+  assert.deepEqual(readState(root).decisions.variants.at(-1).recommended, recommended);
+  assert.deepEqual(readState(root).decisions.roles.at(-1).recommended, recommended);
+  assert.match(diligence(root).text, /art-model recommended a/);
+  const verdict = require("../skill/scripts/taste-core.cjs").loadVerdicts(root).verdicts.find(item => item.id === result.taste.recorded.at(-1));
+  assert.deepEqual([verdict.verdict, verdict.about, verdict.reason], ["accept", "web concept b over the recommended a", "B feels less crowded"]);
 });

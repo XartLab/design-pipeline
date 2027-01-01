@@ -482,7 +482,7 @@ test("editing DESIGN.md after the confirmation reopens it, and a ui delivery and
   const reopened = nextAction(dir);
   assert.deepEqual([reopened.stage, reopened.type], ["extract", "ask"]);
   assert.match(reopened.first, /DESIGN\.md changed/);
-  assert.throws(() => decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right" }), /Cannot record review while extract is unfinished/);
+  assert.throws(() => decide(dir, { by: "owner", stage: "review", verdict: "accept", answer: "Looks right to me" }), /Cannot record review while extract is unfinished/);
   confirmExtraction(dir);
   const rebuilt = nextAction(dir);
   assert.equal(rebuilt.stage, "work", "the delivery was bound to the old extraction");

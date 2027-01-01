@@ -233,7 +233,7 @@ const REVIEW = {
       const latest = state.decisions?.drafts?.at(-1);
       const changed = changedDeliveredFiles(state, root);
       const first = latest?.verdict === "accept" && changed.length ? `The owner accepted an earlier version at ${latest.at}; these reviewed files changed: ${changed.join(", ")}. Show them the current interface and ask again:` : undefined;
-      return { type: "ask", ...(first ? { first } : {}), question: `Look at the delivered interface (${state.decisions.delivered}) in a real browser. Accept it as it is, or reject it with one sentence on what is wrong?`, recommended: "Accept only when it looks and feels the way you want; passing checks show it works, not that it looks right.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: `The owner's final acceptance: visual quality is not something a passing check can accept on the owner's behalf${rejected}.` };
+      return { type: "ask", ...(first ? { first } : {}), question: `Look at the delivered interface (${state.decisions.delivered}) in a real browser. Accept it as it is, or reject it with one sentence on what is wrong?`, instruction: "Record the owner's own words with --answer, at least three words.", recommended: "Accept only when it looks and feels the way you want; passing checks show it works, not that it looks right.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: `The owner's final acceptance: visual quality is not something a passing check can accept on the owner's behalf${rejected}.` };
     }
     const web = state.deliverable === "web";
     const outputs = Object.keys(reviewInputHashes(state, root) || {}).filter(file => (web ? /\.html?$/i : /\.mp4$/i).test(file));
@@ -263,7 +263,7 @@ const REVIEW = {
         why: `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.`,
       };
     }
-    return { type: "ask", question: web ? "Inspect the checked page and its key interactions. Accept it, or reject it with one sentence on what is wrong?" : "Accept this checked draft, or reject it with one sentence on what is wrong?", show, recommended: web ? "Inspect the checked page and its key interactions before accepting." : "Watch the checked draft at full speed with its audio before accepting.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: web ? `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.` : `The owner's final acceptance; a passed check shows the draft works, never that it looks right${rejected}.` };
+    return { type: "ask", question: "Accept this checked draft, or reject it with one sentence on what is wrong?", instruction: "Record the owner's own words with --answer, at least three words.", show, recommended: web ? "Inspect the checked page and its key interactions before accepting." : "Watch the checked draft at full speed with its audio before accepting.", record: `${cliCommand()} decide --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --stage review --verdict accept|reject [--answer "<reason>"]`, why: web ? `Final acceptance of the whole checked page${state.tier === "quick" ? "" : ", after each section was reviewed"}; a passed probe shows the page works, never that it looks right${rejected}.` : `The owner's final acceptance; a passed check shows the draft works, never that it looks right${rejected}.` };
   },
 };
 
@@ -280,4 +280,7 @@ function meaningful(answer, minimum, what, flag = "--answer", { cjkWeight = 0.5,
 const statement = (answer, what, flag) => meaningful(answer, 6, what, flag);
 const reason = (answer, what, flag) => meaningful(answer, 2, what, flag, { cjkWeight: 1, unit: "each CJK character counts as one" });
 
-module.exports = { cliCommand, CONCEPTS, INTAKE, REVIEW, TOKEN_SOURCES, changedDeliveredFiles, componentDecisionDigest, deliveryRecorded, exists, shellPath, gatePassed, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reference, reviewInputHashes, statement };
+// An owner's pick and final acceptance say why: the reason is what Discernment and taste rules rest on.
+const ownerReason = (answer, what, flag) => meaningful(answer, 3, what, flag, { cjkWeight: 1, unit: "each CJK character counts as one" });
+
+module.exports = { ownerReason, cliCommand, CONCEPTS, INTAKE, REVIEW, TOKEN_SOURCES, changedDeliveredFiles, componentDecisionDigest, deliveryRecorded, exists, shellPath, gatePassed, gateStatus, extractionDigest, invalidateCheckedEvidence, reason, reference, reviewInputHashes, statement };
