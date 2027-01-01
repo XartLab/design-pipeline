@@ -818,6 +818,51 @@ async function auditPage(options, pass) {
     }
     return null;
   };
+  // An embedded picture (one data: URI over an opaque color) can be read: its darkest and lightest
+  // points bound what any text on it sits on. Every other picture or gradient stays unmeasured.
+  const pictures = new Map();
+  // Only a picture painted at the size it is read at, and standing still, shows the same points.
+  const fixedPicture = (source) => {
+    const [, kind, encoding, body] = /^data:image\/([a-z+]+)[^,]*?(;base64)?,(.*)$/s.exec(source) || [];
+    let markup;
+    try { markup = encoding ? atob(decodeURIComponent(body)) : decodeURIComponent(body); } catch { return false; }
+    if (kind === "jpeg" || kind === "png") return !markup.includes("acTL"); // the chunk that makes a PNG move
+    if (kind !== "svg+xml") return false;
+    const size = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
+    return ["width", "height"].every((name) => /^\d+(\.\d+)?(px)?$/.test(size.getAttribute(name) || "")) && !/<(animate|set)|animation|transition/i.test(markup);
+  };
+  const pictureKey = (style) => (/^url\("data:image\/[^"]+"\)$/.test(style.backgroundImage) && style.backgroundBlendMode === "normal" && style.backgroundSize === "auto" && parseColor(style.backgroundColor)?.a === 1 ? `${style.backgroundColor} ${style.backgroundImage}` : null);
+  const readPictures = async () => {
+    for (const el of new Set([root, document.body, ...elements])) {
+      const style = styleOf(el);
+      const key = style.backgroundImage === "none" ? null : pictureKey(style);
+      if (!key || pictures.has(key)) continue;
+      pictures.set(key, null);
+      const source = style.backgroundImage.slice(5, -2);
+      if (!fixedPicture(source)) continue;
+      const image = new Image();
+      image.src = source;
+      try { await image.decode(); } catch { continue; }
+      const [width, height] = [image.naturalWidth, image.naturalHeight];
+      if (!(width > 0 && height > 0) || width * height > 4e6) continue; // a smaller copy would blur its points together
+      const surface = new OffscreenCanvas(width, height);
+      const context = surface.getContext("2d", { willReadFrequently: true });
+      context.fillStyle = style.backgroundColor;
+      context.fillRect(0, 0, surface.width, surface.height);
+      context.drawImage(image, 0, 0);
+      let data;
+      try { ({ data } = context.getImageData(0, 0, surface.width, surface.height)); } catch { continue; }
+      const ends = [null, null];
+      // The color itself counts too: the picture may not repeat over the whole box.
+      for (let at = -4; at < data.length; at += 4) {
+        const color = at < 0 ? parseColor(style.backgroundColor) : { r: data[at], g: data[at + 1], b: data[at + 2], a: 1 };
+        const light = luminance(color);
+        if (!ends[0] || light < ends[0].light) ends[0] = { color, light };
+        if (!ends[1] || light > ends[1].light) ends[1] = { color, light };
+      }
+      pictures.set(key, ends);
+    }
+  };
   const resolveBackground = (el, rects) => {
     const effect = groupEffect(el);
     if (effect) return { reason: effect };
@@ -835,7 +880,7 @@ async function auditPage(options, pass) {
       const insetShadow = /\binset\b/.test(style.boxShadow);
       if (!image && !insetShadow && !paintsColor(style.backgroundColor)) continue;
       if (!canvas && !rects.every((rect) => covers(box, rect))) return { reason: `the text crosses the edge of the background of ${selectorOf(node)}` };
-      if (image) return { reason: `${selectorOf(node)} has a background image or gradient` };
+      if (image) return { reason: `${selectorOf(node)} has a background image or gradient`, ends: insetShadow ? null : pictures.get(pictureKey(style)), provider: node };
       if (insetShadow) return { reason: `${selectorOf(node)} has an inset shadow` };
       const color = parseColor(style.backgroundColor);
       if (!color) return { reason: `the background color of ${selectorOf(node)} (${style.backgroundColor}) could not be read` };
@@ -855,6 +900,42 @@ async function auditPage(options, pass) {
   // text placed on its own fill sits in its element's stacking order, so the element's painted
   // descendants count as well, and hit testing, where the pseudo-element answers as its element,
   // decides which side of the text they paint.
+  // An SVG shape paints its fill and its stroke, not its whole box: a curve passes beside a label
+  // that its box holds. Checked point by point, at most one pixel apart and one pixel around the text. A shape
+  // this cannot place exactly (filter, marker, clip, a scaled frame) counts with its whole box.
+  const shapeMatrix = cache((shape) => {
+    for (let node = shape; node instanceof SVGElement; node = node.parentNode) {
+      const style = styleOf(node);
+      if (style.filter !== "none" || style.clipPath !== "none" || style.maskImage !== "none") return null;
+    }
+    const style = styleOf(shape);
+    const matrix = shape.getScreenCTM();
+    if (!matrix || style.vectorEffect !== "none" || [style.markerStart, style.markerMid, style.markerEnd].some((marker) => marker !== "none")) return null;
+    const own = shape.getBBox();
+    const corners = [[own.x, own.y], [own.x + own.width, own.y], [own.x, own.y + own.height], [own.x + own.width, own.y + own.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(matrix));
+    const slack = 1 + (style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) * Math.hypot(matrix.a, matrix.b) * parseFloat(style.strokeMiterlimit || "4"));
+    const box = rectOf(shape);
+    const near = (a, b) => Math.abs(a - b) <= slack;
+    return near(Math.min(...corners.map((c) => c.x)), box.left) && near(Math.max(...corners.map((c) => c.x)), box.right) && near(Math.min(...corners.map((c) => c.y)), box.top) && near(Math.max(...corners.map((c) => c.y)), box.bottom) ? matrix.inverse() : null;
+  });
+  const drawsOn = (shape, rect) => {
+    if (!(shape instanceof SVGGeometryElement) || (rect.right - rect.left) * (rect.bottom - rect.top) > 40000) return true;
+    const back = shapeMatrix(shape);
+    if (!back) return true;
+    const style = styleOf(shape);
+    const box = rectOf(shape);
+    const [left, top, right, bottom] = [Math.max(rect.left, box.left) - 1, Math.max(rect.top, box.top) - 1, Math.min(rect.right, box.right) + 1, Math.min(rect.bottom, box.bottom) + 1];
+    // Closer together than the stroke is wide, so a hairline cannot pass between two points.
+    const apart = Math.min(1, style.stroke === "none" ? 1 : (parseFloat(style.strokeWidth) / Math.hypot(back.a, back.b)) * 0.7);
+    if (!(apart > 0) || ((right - left) * (bottom - top)) / apart ** 2 > 200000) return true;
+    for (let y = top; y <= bottom; y += apart) {
+      for (let x = left; x <= right; x += apart) {
+        const point = new DOMPoint(x, y).matrixTransform(back);
+        if ((style.fill !== "none" && shape.isPointInFill(point)) || (style.stroke !== "none" && shape.isPointInStroke(point))) return true;
+      }
+    }
+    return false;
+  };
   const paintBounds = cache((el) => clippedRect(rectOf(el), contextFor(el).clips, el, false));
   const overlappingPaint = (el, rects, provider, generated = false) => {
     for (const other of painters) {
@@ -863,7 +944,7 @@ async function auditPage(options, pass) {
       const bounds = rectOf(other);
       if (!rects.some((rect) => intersects(rect, bounds))) continue;
       const box = paintBounds(other);
-      const hit = rects.find((rect) => intersects(rect, box));
+      const hit = rects.find((rect) => intersects(rect, box) && drawsOn(other, rect));
       if (!hit) continue;
       if (generated || !provider.contains(other)) {
         const x = (Math.max(hit.left, box.left) + Math.min(hit.right, box.right)) / 2;
@@ -892,6 +973,12 @@ async function auditPage(options, pass) {
     if (!color) return unsure(`its text color could not be read`);
     if (color.a === 0) return unsure("its text color is transparent");
     const background = resolved || resolveBackground(el, rects);
+    if (background.ends && !background.color) {
+      const light = luminance(color);
+      const [dark, bright] = background.ends;
+      // Text between the two ends meets its own tone somewhere on the picture.
+      background.color = color.a < 1 ? null : light > dark.light && light < bright.light ? color : contrastRatio(color, dark.color) < contrastRatio(color, bright.color) ? dark.color : bright.color;
+    }
     if (!background.color) return unsure(background.reason);
     const covering = rects.length ? overlappingPaint(el, rects, background.provider, background.generated) : null;
     if (covering) return unsure(covering);
@@ -1160,6 +1247,7 @@ async function auditPage(options, pass) {
     }
     return stateCheck;
   }
+  await readPictures();
   for (const el of elements) {
     if (decorative(el) || el.closest(':disabled, [aria-disabled="true"]')) continue;
     const style = styleOf(el);
