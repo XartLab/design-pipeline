@@ -172,7 +172,7 @@ const {
 } = require("./guide-core.cjs");
 
 const referencesRoot = path.resolve(__dirname, "../references");
-const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--personal", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated"]);
+const BOOLEAN_OPTIONS = new Set(["--json", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated", "--keep-sample"]);
 const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
@@ -547,10 +547,11 @@ function publicHelp() {
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
     "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
-    "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--component <name>] [--tag a,b] [--artifact <file>] [--measured name=value ...] [--finding <critique finding id>] [--source owner|critique] [--stated]   (records one owner verdict in .design-pipeline/taste/verdicts.json; a reject needs --reason; --stated when the owner said it as a rule)",
-    "  taste distill --project-root <dir>|--personal [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated; quote from a cited reason; no reversal of a rule; no deleted rule without newer verdicts) and writes rules.json and TASTE.md; exit 2 when one is refused)",
-    "  taste match --project-root <dir> --command <command> [--component <name>] [--tag a,b]   (the rules that decide judged items of this command, with their ids and cited verdicts)",
-    "  taste delete --project-root <dir>|--personal --id <tr-...|tv-...> | taste check --project-root <dir>|--personal   (delete a rule, or a verdict and any rule left without support; check validates both files)",
+    "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--surface web|ui|film|edit] [--component <name>] [--tag a,b] [--artifact <file> [--keep-sample]] [--measured name=value ...] [--finding <id>] [--source owner|critique|decide|edit|notes] [--stated] [--rule <tr-...> --outcome broken|overruled]   (records the owner's answer on a judged item; a reject needs a reason; edit and notes are an agent's reading and never count as stated)",
+    "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated or from notes; the owner's words as the quote) and writes rules.json and TASTE.md; exit 2 when a proposal is refused)",
+    "  taste match --project-root <dir> --command <command> [--surface <deliverable>] [--component <name>] [--tag a,b]   (the project's and the user's rules for this command, with their ids, and samples of judged work; the surface defaults to the project's deliverable)",
+    "  taste confirm --project-root <dir> --id <tr-...> --answer <owner words> [--scope project|user]   (the owner's yes: makes a candidate rule active; with --scope user the rule holds in every project, from ~/.design-pipeline/taste/)",
+    "  taste delete --project-root <dir> --id <tr-...|tv-...> [--scope project|user] | taste check --project-root <dir>   (delete a rule, or a verdict and any rule left without support; check validates both stores and counts how often each rule was broken or overruled)",
     "  tunables init --project-root <dir> [--replace]   (adds tunables.json and the generated tunables.js to a film or web page project; index.html is not edited, the include line is printed)",
     "  tunables list|check|sync --project-root <dir>   (list: params with defaults and values; check: tunables.json is sound, tunables.js is current and first in index.html, every param is read by the project, every tunable() id is declared; sync: rewrite tunables.js from the effective values; exit 2 on findings)",
     "  tunables set --project-root <dir> --param <id>=<value> [--param ...] | tunables reset --project-root <dir> --param <id> [--param ...] | --all   (validates against the param, writes values and re-syncs; nothing else changes)",
@@ -3234,12 +3235,22 @@ function sourceAddCommand() {
   fail("cli", "source add is intentionally deferred; record an attributed source-evidence artifact instead", { code: "COMMAND_DEFERRED" });
 }
 
+// The deliverable a project's workflow is making; a project without readable state names none.
+function projectSurface(project) {
+  try { return workflow.readState(project)?.deliverable; } catch { return undefined; }
+}
+
+function tasteTarget(project, scope) {
+  if (scope && !["project", "user"].includes(scope)) fail("taste", "--scope must be project or user");
+  return scope === "user" ? taste.userStore() : project;
+}
+
 // taste: the owner's verdicts and the rules distilled from them (OpenSpec change taste-rules).
 function tasteCommand(parsed, root, action) {
-  const project = option(parsed, "--personal") === true && ["distill", "delete", "check"].includes(action) ? taste.personalHome() : contained(root, requireOption(parsed, "--project-root"), "--project-root");
+  const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
   const at = option(parsed, "--timestamp") || undefined;
   if (action === "verdict") {
-    return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, at }), exitCode: 0 };
+    return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, surface: option(parsed, "--surface") || projectSurface(project), keepSample: option(parsed, "--keep-sample") === true, rule: option(parsed, "--rule"), outcome: option(parsed, "--outcome"), at }), exitCode: 0 };
   }
   if (action === "distill") {
     const input = option(parsed, "--input");
@@ -3247,8 +3258,9 @@ function tasteCommand(parsed, root, action) {
     const result = taste.applyProposals(project, readJson(contained(root, input, "--input"), "taste"), { at });
     return { result, exitCode: result.refused.length ? 2 : 0 };
   }
-  if (action === "match") return { result: taste.matchRules(project, { command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag") }), exitCode: 0 };
-  if (action === "delete") return { result: taste.deleteEntry(project, requireOption(parsed, "--id"), { at }), exitCode: 0 };
+  if (action === "match") return { result: taste.matchRules(project, { command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), surface: option(parsed, "--surface") || projectSurface(project) }), exitCode: 0 };
+  if (action === "confirm") return { result: taste.confirmRule(project, { id: requireOption(parsed, "--id"), scope: option(parsed, "--scope"), answer: option(parsed, "--answer"), at }), exitCode: 0 };
+  if (action === "delete") return { result: taste.deleteEntry(tasteTarget(project, option(parsed, "--scope")), requireOption(parsed, "--id"), { at }), exitCode: 0 };
   return { result: taste.checkStore(project), exitCode: 0 };
 }
 
@@ -3401,7 +3413,7 @@ const COMMANDS = {
   },
   project: { actions: { inspect: { run: ({ parsed, root }) => projectInspectCommand(parsed, root) } } },
   taste: {
-    actions: Object.fromEntries(["verdict", "distill", "match", "delete", "check"].map((name) => [name, { required: [], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
+    actions: Object.fromEntries(["verdict", "distill", "match", "confirm", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
   },
   tunables: {
     actions: Object.fromEntries(["init", "list", "check", "sync", "set", "reset", "probe", "panel"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tunablesCommand(parsed, root, action) }])),

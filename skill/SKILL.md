@@ -80,7 +80,6 @@ Pick one row, open what it names, and open nothing else until the task needs it.
 
 | The task | Start here | Then |
 | --- | --- | --- |
-| The user accepts or rejects something on taste, in any project | `designer-pipeline taste verdict` in their words, then `taste match` before asking about the same kind of thing | `references/taste-rules.md` |
 | A complete deliverable (UI, web page, film, edit) | `designer-pipeline next --project-root <project>` (starts at rung 2, quick) | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | The user gave a reference page or screenshot to follow | `designer-pipeline next --project-root <project> --deliverable web\|ui --mode replicate` | [Follow `next`](#follow-next-for-a-complete-deliverable) |
 | One supporting job: drawing, image placement, text fitting, comparison, motion maps | `tools/README.md` | one selected guide → its implementation/example |
@@ -133,6 +132,11 @@ already spelled `node <absolute path>/designer-pipeline.cjs ...` (the CLI is not
 prior user rejections in `rules`; apply each gate finding's `fix` and rerun its check before
 showing a draft. A returned `blocked` action (exit 2) names what is missing in `blocker` and
 `instruction`; ask the user for it and never work around it.
+
+- **Owner taste:** follow the `taste` that `next` returns. When the owner corrects how something looks,
+  moves or reads, in any command, record it in the same turn with `designer-pipeline taste verdict`, in
+  their words, adding `--stated` when they said it as a rule, so the next piece and the next project avoid
+  the same mistake ([taste-rules.md](references/taste-rules.md)).
 
 For a new complete deliverable, choose its kind and tier from the request; let the user override.
 Omitted, the tier is `quick` (a film with a bound Stage 0 plan is `standard`); raise it with

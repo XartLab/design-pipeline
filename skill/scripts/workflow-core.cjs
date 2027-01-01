@@ -298,6 +298,14 @@ function openSpecOutstanding(state, root, stage) {
   catch { return true; }
 }
 
+// Stages that read the brief or measure the result make nothing, so they carry no taste.
+const NO_TASTE_STAGES = new Set(["intake", "reference", "extract", "analyze", "source", "check", "probe"]);
+function stageTaste(root, state, stageId) {
+  if (NO_TASTE_STAGES.has(stageId)) return {};
+  const taste = tasteStore.brief(root, { surface: state.deliverable, settle: ["review", "deliver", "done"].includes(stageId) });
+  return taste ? { taste } : {};
+}
+
 // `deferral: false` returns the owner ask a deferral holds back (decide --later re-defers it).
 function nextAction(root, { deferral = true } = {}) {
   const state = readState(root);
@@ -376,14 +384,14 @@ function nextAction(root, { deferral = true } = {}) {
       action.first = [away.catchUpLine(caughtUp), action.first].filter(Boolean).join(" ");
     }
     const guide = SUB_WORKFLOWS[state.deliverable] ? { guide: `references/workflow-${state.deliverable}.md#${stage.id}` } : {};
-    const result = { ...action, ...guide, ...directed, ...ruleTexts, ...(verification ? { verification } : {}), stage: stage.id, deliverable: state.deliverable, tier: state.tier, completed: done, remaining: stages.length - done.length, line: `${state.deliverable}/${state.tier}: ${stage.id} (${done.length + 1}/${stages.length}) - ${actionLine(action)}` };
+    const result = { ...action, ...guide, ...directed, ...ruleTexts, ...stageTaste(root, state, stage.id), ...(verification ? { verification } : {}), stage: stage.id, deliverable: state.deliverable, tier: state.tier, completed: done, remaining: stages.length - done.length, line: `${state.deliverable}/${state.tier}: ${stage.id} (${done.length + 1}/${stages.length}) - ${actionLine(action)}` };
     // Not printed: what decide --later records as the ask it defers.
     if (key) Object.defineProperty(result, "askKey", { value: key, enumerable: false });
     return result;
   }
   const up = TIERS[TIERS.indexOf(state.tier) + 1];
   const raise = up ? { raise: `${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --tier ${up}` } : {};
-  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
+  return { type: "done", stage: "done", deliverable: state.deliverable, tier: state.tier, completed: done, ...raise, ...SUB_WORKFLOWS[state.deliverable]?.doneFields?.(state, root), ...stageTaste(root, state, "done"), evidence: { delivered: state.decisions.delivered || null, gates: state.gates, drafts: state.decisions.drafts || [] }, diligence: roles.statementStatus(root, state, deliveryCurrent(state, root)), line: `${state.deliverable}/${state.tier}: done` };
 }
 
 // A delivery recorded for a deliverable with a deliver stage must still match what was reviewed; a ui
@@ -684,7 +692,7 @@ function decide(root, options = {}) {
 // never blocks a decision; the result says what failed.
 function recordTaste(root, state, stage, options, statements, scope) {
   const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
-  const context = { command: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage], source: "decide" };
+  const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage], source: "decide" };
   const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
   const items = [];
   if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });

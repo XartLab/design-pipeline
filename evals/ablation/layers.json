@@ -154,6 +154,23 @@
         "rule model",
         "design-lint"
       ]
+    },
+    {
+      "id": "owner-taste",
+      "title": "Owner taste memory (verdicts, rules, samples and the step that reads them)",
+      "remove": [
+        "references/taste-rules.md"
+      ],
+      "keptCode": [
+        {
+          "path": "scripts/taste-core.cjs",
+          "reason": "required by cli-core.cjs and workflow-core.cjs; with an empty store it returns no rules"
+        }
+      ],
+      "pointers": [
+        "Owner taste",
+        "taste verdict"
+      ]
     }
   ]
 }

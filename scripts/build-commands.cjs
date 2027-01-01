@@ -26,8 +26,8 @@ const TASTE_COMMANDS = new Set([
 ]);
 function tasteStep(c) {
   if (c.kind === "computed" || !TASTE_COMMANDS.has(c.name)) return [];
-  return ["Owner taste: before handing judged items to the owner, run `designer-pipeline taste match --project-root <project> --command " + c.name + " [--component <name>] [--tag <tags>] --json`. " +
-    "Apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
+  return ["Owner taste: before the first step, run `designer-pipeline taste match --project-root <project> --command " + c.name + " [--component <name>] [--tag <tags>] --json`. " +
+    "Follow the rules it returns while you work, and look at its samples. Before handing judged items to the owner, apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
 }
 
 function procedure(c) {
@@ -36,10 +36,10 @@ function procedure(c) {
     "",
     KIND[c.kind],
     "",
+    ...tasteStep(c).flatMap(line => [line, ""]),
     "Steps:",
     "",
     ...c.steps.map((step, i) => (i + 1) + ". " + step),
-    ...tasteStep(c).flatMap(line => ["", line]),
   ];
 }
 
@@ -61,7 +61,8 @@ function render(c, route) {
     lines.push(
       "## Focused edit", "",
       "For a requested UI change, implement it in the project and test it in the caller. Keep active workflow decisions. " + c.edit,
-      "A review alone stays read-only.", ""
+      "A review alone stays read-only.", "",
+      ...tasteStep(c).flatMap(line => [line, ""])
     );
     const topic = route.practices.find(item => item.basis === "public");
     if (topic) {
@@ -76,7 +77,6 @@ function render(c, route) {
       "Read the indicated check only for the affected behavior. Report the change and the evidence available. For a requested audit, specification or broader deliverable use " +
       "`designer-pipeline skill --reference frontend-procedures --section " + c.name + "`."
     );
-    for (const line of tasteStep(c)) lines.push("", line);
   } else {
     lines.push(...procedure(c));
   }
