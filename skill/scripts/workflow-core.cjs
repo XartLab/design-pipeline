@@ -252,7 +252,7 @@ function initState(root, options = {}) {
 const LINE = 140;
 function actionLine(action) {
   if (action.type === "blocked") return `blocked (${action.blocker.kind}): ${action.blocker.reason} Needs: ${action.blocker.needs}`;
-  const text = action.type === "ask" ? action.question : action.instruction || action.command;
+  const text = action.type === "ask" ? action.first || action.question : action.instruction || action.command;
   const sentence = String(text).split(/(?<=[.?!:])\s|(?<=[。？！：])/)[0];
   return sentence.length > LINE ? `${sentence.slice(0, LINE - 1).trimEnd()}…` : sentence;
 }

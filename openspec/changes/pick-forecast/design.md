@@ -16,5 +16,5 @@
   do that.
 - **A missing or unwritable count never costs the pick.** The verdict is saved first.
 - **`line` is a pointer.** An agent that reads the fields does not need them again. Measured over the first
-  five answers of a web project: 27,041 characters before, 20,494 after.
+  five answers of a web project: 27,041 characters before, 20,480 after.
 - **Unknown names still get the whole help,** so a mistyped command finds its neighbours.

@@ -1304,7 +1304,7 @@ test("quick film asks for frame review and the owner's verdict before done", () 
     assert.deepEqual(review.completed, ["plan", "build", "check"]);
     assert.match(review.first, /every frame at full size/);
     assert.match(review.first, /qa\.md/);
-    assert.match(review.line, /^film\/quick: review \(4\/4\) - .*Accept this checked draft, or reject it/);
+    assert.match(review.line, /^film\/quick: review \(4\/4\) - Review the checked draft frame by frame first/);
     assert.ok(review.line.length < 200, "the line says where the work stands; the fields hold the rest");
     decide(dir, { by: "owner", stage: "review", verdict: "reject", answer: "Labels cross the terminal at 23 s." });
     assert.equal(nextAction(dir).stage, "check", "a rejection reopens the check");

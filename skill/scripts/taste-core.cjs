@@ -229,8 +229,11 @@ function keepSample(from, target, sample) {
 const redact = (text, project) => redactText(text, { root: project, feedbackRoot: project, prose: true });
 
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
+// What was shown, what was passed over and what it was for describe the project's work, so they stay there.
 function withoutProject(verdict, project) {
-  const { artifact, sample, finding, forecast, ...rest } = verdict;
+  const { artifact, sample, finding, occasion, over, mixed, forecast, ...rest } = verdict;
+  // The workflow's direction verdicts name the project's versions.
+  if (rest.source === "decide" && rest.context.tags.includes("concept")) rest.about = `${rest.context.surface} direction the owner judged`;
   return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
 }
 
@@ -540,10 +543,10 @@ function publicRule(rule, extra = {}) {
   return { id: rule.id, text: ruleText(rule), when: rule.when, prefer: rule.prefer, over: rule.over, because: rule.because, quote: rule.quote, ...(rule.unless ? { unless: rule.unless } : {}), ...(rule.check ? { check: rule.check } : {}), cites: rule.cites, count: rule.count, lastAt: rule.lastAt, ...(rule.edited ? { edited: true, diff: rule.diff } : {}), ...extra };
 }
 
-// Among the same versions only the owner's latest pick stands; an earlier one is a mind they changed.
+// Among the same versions, for the same work, only the owner's latest pick stands; an earlier one is a mind they changed.
 function standing(verdicts) {
   const last = new Map();
-  const table = (verdict) => [verdict.about, ...verdict.over.map((item) => item.about)].sort().join("\n");
+  const table = (verdict) => JSON.stringify([verdict.occasion, ...[verdict.about, ...verdict.over.map((item) => item.about)].sort()]);
   for (const verdict of verdicts) if (verdict.over && !verdict.mixed && !(last.get(table(verdict))?.at > verdict.at)) last.set(table(verdict), verdict);
   return verdicts.filter((verdict) => !verdict.over || verdict.mixed || last.get(table(verdict)) === verdict);
 }
