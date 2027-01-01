@@ -5,10 +5,11 @@
  * focus from the field being edited, which is when many forms check it. An error that appears at
  * that moment and pushes the button away moves it between press and release, and the click is lost.
  *
- * At each viewport the page is loaded afresh. Every visible text field that has a submit button is
- * left twice: once as it was, once holding the single letter "a". Focus goes to the button, as a
- * press would send it, and the button's place in the window is compared before and after. Nothing
- * is submitted: the button is never clicked and Enter is never pressed.
+ * At each viewport the page is loaded afresh for every visible text field that has a submit button,
+ * so no field sees what leaving another one did. The field is left twice: once as it was, once
+ * holding the single letter "a". Focus goes to the button, as a press would send it, and the button's
+ * place in the window is compared before and after. The button is never clicked and Enter is never
+ * pressed; a page that submits by itself when a field changes is stopped from doing so.
  *
  * Reported as `audit.form-error-shift` findings, a code of its own like `audit.layout-shift`: the
  * audit's fixed check list is unchanged. Findings name elements, never their text.
@@ -28,7 +29,7 @@ const MAX_SETTLE_MS = 5000;
 const MIN_MOVE_PX = 4;
 const TRIES = Object.freeze(["left as it was", "left holding one letter"]);
 // What this measurement cannot see; a pass never claims these were measured.
-const BLIND = Object.freeze(["errors shown only after submit", "errors that arrive after the settle time", "choice, number and date fields", "fields in frames or shadow roots", "fields hidden after load"]);
+const BLIND = Object.freeze(["errors shown only after submit", "errors that arrive after the settle time", "choice, number and date fields", "fields in frames or shadow roots", "fields hidden or inert after load", "fields outside a form with a submit button", "errors shown only once a prefilled field is emptied", "submit buttons after the first in a form"]);
 const FIX = "Reserve one line under the field for its message (min-height: 1lh), and let the error replace the help text in that line. Keep the message short enough for the line at the narrowest width.";
 
 function validateFormErrors(formErrors, error) {
@@ -53,27 +54,44 @@ function formErrorOptions(probe) {
 function formErrorStep(step, index) {
   const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
   const part = (el) => {
-    const id = el.id ? `#${CSS.escape(el.id)}` : "";
-    const name = !el.id && el.getAttribute("name") ? `[name="${CSS.escape(el.getAttribute("name"))}"]` : "";
-    const classes = typeof el.className === "string" ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, 3).map((one) => `.${CSS.escape(one)}`).join("") : "";
+    // A control named "id" or "elements" replaces that property on its form, so attributes are read instead.
+    const own = el.getAttribute("id");
+    const id = own ? `#${CSS.escape(own)}` : "";
+    const name = !own && el.getAttribute("name") ? `[name="${CSS.escape(el.getAttribute("name"))}"]` : "";
+    const classes = el.getAttribute("class") ? el.getAttribute("class").trim().split(/\s+/).filter(Boolean).slice(0, 3).map((one) => `.${CSS.escape(one)}`).join("") : "";
     return `${el.localName}${id}${name}${classes}`;
   };
   const path = (el) => {
     const parts = [];
     for (let node = el, depth = 0; node && depth < 3; node = node.parentElement, depth += 1) {
       parts.unshift(part(node));
-      if (node.id) break;
+      if (node.getAttribute("id")) break;
     }
     return parts.join(" > ");
   };
   const TYPED = new Set(["text", "email", "tel", "url", "password", "search"]);
-  const pairs = () => [...document.forms].flatMap((form) => {
-    const submit = [...form.elements, ...form.querySelectorAll('input[type="image"]')].find((el) => (el.type === "submit" || el.type === "image") && shown(el));
+  const usable = (el) => shown(el) && !el.closest("[inert]");
+  // While a modal dialog is open everything outside it is inert, which no attribute shows.
+  const modal = [...document.querySelectorAll("dialog:modal")].at(-1);
+  const pairs = () => [...document.forms].filter((form) => !modal || modal.contains(form) || form.contains(modal)).flatMap((form) => {
+    const controls = [...document.querySelectorAll("button, input, textarea")].filter((el) => el.form === form);
+    const submit = controls.find((el) => (el.type === "submit" || el.type === "image") && usable(el));
     if (!submit) return [];
-    return [...form.elements]
-      .filter((el) => (el.localName === "textarea" || (el.localName === "input" && TYPED.has(el.type))) && !el.disabled && !el.readOnly && shown(el))
+    return controls
+      .filter((el) => (el.localName === "textarea" || (el.localName === "input" && TYPED.has(el.type))) && !el.matches(":disabled") && !el.readOnly && usable(el))
       .map((field) => ({ field, submit }));
   });
+  if (step === "guard") {
+    // Typing and leaving a field fires change, which some forms answer by submitting themselves.
+    window.addEventListener("submit", (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
+    HTMLFormElement.prototype.submit = function () {};
+    return true;
+  }
+  if (step === "motion") {
+    // Finite animations run to their end, at most 3 s; endless ones are decoration and are left alone.
+    const running = document.getAnimations().filter((one) => one.playState === "running" && Number.isFinite(one.effect?.getComputedTiming().endTime));
+    return Promise.race([Promise.allSettled(running.map((one) => one.finished)), new Promise((done) => setTimeout(done, 3000))]).then(() => true);
+  }
   if (step === "list") {
     const found = pairs();
     window.__designPipelineFormErrors = found;
@@ -115,9 +133,9 @@ function summarizeFormErrors(probeId, where, recorded) {
   if (!recorded.fields.length) {
     findings.push({
       ...base, selector: "document",
-      expected: "at least one visible text field in a form with a visible submit button", actual: "none on the page after load",
+      expected: "at least one visible text field the visitor can reach, in a form with a visible submit button", actual: "none on the page after load",
       message: `${label}: there is no form to measure`,
-      fix: "Put the fields and their submit button in one <form>, or point the probe at a page that shows the form after load.",
+      fix: "Put the fields and their submit button in one <form>, or point the probe at a page that shows the form after load, with no dialog over it.",
     });
   }
   for (const field of recorded.fields) {
@@ -128,8 +146,8 @@ function summarizeFormErrors(probeId, where, recorded) {
     findings.push({
       ...base, selector: field.selector,
       expected: "the submit button stays where it is when the visitor leaves the field",
-      actual: unread < 0 ? `${field.submit} moved ${px(worst.move)}px when the field was ${TRIES[worst.n]}` : `the field or ${field.submit} could not be followed when the field was ${TRIES[unread]}`,
-      message: `${label}: ${unread < 0 ? "leaving a field moves the submit button, so a press on it can miss" : "the submit button was not there after the field was left"}`,
+      actual: unread < 0 ? `${field.submit} moved ${px(worst.move)}px when the field was ${TRIES[worst.n]}` : `the field did not keep focus, or ${field.submit} went away, when the field was ${TRIES[unread]}`,
+      message: `${label}: ${unread < 0 ? "leaving a field moves the submit button, so a press on it can miss" : "the field could not be measured"}`,
       fix: FIX,
     });
   }

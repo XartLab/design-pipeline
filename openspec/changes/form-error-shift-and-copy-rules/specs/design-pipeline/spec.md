@@ -5,7 +5,7 @@
 An audit probe MAY declare `formErrors`. The verifier SHALL then leave every visible text field that
 has a submit button, at each viewport, and compare the button's place in the window before and after.
 Movement of 4 px or more SHALL be an `audit.form-error-shift` finding. The verifier SHALL NOT click
-the button or press Enter.
+the button or press Enter, and SHALL stop a form that submits itself while it is measured.
 
 #### Scenario: An error pushes the button
 
@@ -19,9 +19,15 @@ the button or press Enter.
 - **THEN** the coverage SHALL pass at every viewport with the number of fields measured and a `blind`
   list of what was not.
 
+#### Scenario: The page moves, warns or submits on its own
+
+- **WHEN** the page autofocuses a field, animates the form in, opens a browser dialog, or submits the
+  form when a field changes
+- **THEN** the pass SHALL finish and report only movement caused by leaving a field.
+
 #### Scenario: Nothing to measure
 
-- **WHEN** the page shows no text field in a form with a visible submit button
+- **WHEN** the page shows no text field in a form with a visible submit button, or a modal dialog covers the form
 - **THEN** the pass SHALL fail and say so.
 
 #### Scenario: Declaration is malformed or absent

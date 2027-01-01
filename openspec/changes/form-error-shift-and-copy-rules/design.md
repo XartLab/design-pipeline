@@ -9,6 +9,11 @@
   by typing out of the result.
 - **Window coordinates.** Scroll anchoring may hold the button still while the page grows above it;
   the press lands by window position, so that is what is compared.
+- **One load per field.** An autofocused field, or an error left by another field, would otherwise
+  already have moved the button before the first reading.
+- **Submission is blocked, not assumed.** Typing and leaving a field fires `change`, and some forms
+  submit themselves on it; the pass cancels `submit` events and `form.submit()`.
+- **Motion is waited out.** Finite animations finish and the button must hold still before a reading.
 - **No form is a failure.** A declared pass that measured nothing must not read as held.
 
 ## Risks

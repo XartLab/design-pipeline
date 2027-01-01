@@ -612,29 +612,56 @@ async function recordProbe(page, probe, url, recordedRequests, timeoutMs, viewpo
   }
 }
 
-// The form-error pass: a fresh load, then every text field is left twice (see interaction/form-errors.cjs)
-// and the submit button's place is read before and after. Typing is real key input, so the page's
-// own handlers run; the button is never clicked and Enter is never pressed.
+// The form-error pass (interaction/form-errors.cjs). Each field gets a fresh load, so an autofocused
+// field or an error left by another field cannot hide a move. Typing is real key input, so the page's
+// own handlers run. Browser dialogs the page opens (alert, leave-page warnings) are closed as they come.
 async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarget) {
-  await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
-  assertLocalTarget();
-  await page.evaluate(() => document.fonts.ready);
-  const fields = await page.evaluate(formErrorStep, "list");
-  for (const [index, field] of fields.entries()) {
-    field.moves = [];
-    for (const [n] of TRIES.entries()) {
-      const entered = await page.evaluate(formErrorStep, "enter", index);
-      if (entered && n === 1) await page.keyboard.type("a");
-      await sleep(checking.settleMs);
-      const before = entered ? await page.evaluate(formErrorStep, "place", index) : null;
-      await page.evaluate(formErrorStep, "leave", index);
-      await sleep(checking.settleMs);
-      assertLocalTarget();
-      const after = await page.evaluate(formErrorStep, "place", index);
-      field.moves.push(before && after ? Math.hypot(after.x - before.x, after.y - before.y) : null);
+  const closeDialog = (dialog) => { (dialog.type() === "beforeunload" ? dialog.accept() : dialog.dismiss()).catch(() => {}); };
+  page.on("dialog", closeDialog);
+  const guard = await page.evaluateOnNewDocument(`(${formErrorStep})("guard")`);
+  // Entrance and scroll-reveal motion is over when the button keeps its place for a few readings.
+  const settled = async (index) => {
+    await sleep(checking.settleMs);
+    let place = await page.evaluate(formErrorStep, "place", index);
+    for (let still = 0, left = 40; place && still < 3 && left > 0; left -= 1) {
+      await sleep(50);
+      const next = await page.evaluate(formErrorStep, "place", index);
+      still = next && Math.hypot(next.x - place.x, next.y - place.y) < 0.5 ? still + 1 : 0;
+      place = next;
     }
+    return place;
+  };
+  const load = async () => {
+    await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+    assertLocalTarget();
+    await page.evaluate(() => document.fonts.ready);
+    return page.evaluate(formErrorStep, "list");
+  };
+  try {
+    const fields = await load();
+    for (const [index, field] of fields.entries()) {
+      if (index) await load();
+      // Delayed entrance motion has started by the time every finite animation is done.
+      await page.evaluate(formErrorStep, "motion");
+      field.moves = [];
+      for (const [n] of TRIES.entries()) {
+        const entered = await page.evaluate(formErrorStep, "enter", index);
+        if (entered && n === 1) await page.keyboard.type("a");
+        await page.evaluate(formErrorStep, "motion");
+        const before = entered ? await settled(index) : null;
+        await page.evaluate(formErrorStep, "leave", index);
+        const after = await settled(index);
+        assertLocalTarget();
+        field.moves.push(before && after ? Math.hypot(after.x - before.x, after.y - before.y) : null);
+      }
+    }
+    return { fields, settleMs: checking.settleMs };
+  } finally {
+    if (guard?.identifier) await page.removeScriptToEvaluateOnNewDocument(guard.identifier).catch(() => {});
+    // Leave the page while the handler is still here to answer its leave-page warning.
+    await page.goto("about:blank").catch(() => {});
+    page.off("dialog", closeDialog);
   }
-  return { fields, settleMs: checking.settleMs };
 }
 
 // Audit probes of a local file cannot affect each other, so each gets a browser of its own (focus,

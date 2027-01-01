@@ -64,7 +64,7 @@ test("a field is a finding from 4px, or when its button cannot be followed", () 
   const moved = sum(field([4, 24]), field([0, 0]));
   assert.equal(moved.findings.length, 1);
   assert.match(moved.findings[0].actual, /button#b moved 24px when the field was left holding one letter/);
-  assert.match(sum(field([0, null])).findings[0].actual, /could not be followed/);
+  assert.match(sum(field([0, null])).findings[0].actual, /did not keep focus/);
   assert.match(sum().findings[0].message, /no form to measure/);
   assert.throws(() => forms.summarizeFormErrors("p", "390x844", undefined), /has no form-error measurement/);
   assert.throws(() => sum(field([0])), /incomplete form-error record/);
@@ -77,27 +77,50 @@ test("native completion needs a passing record that names what it cannot see", (
 });
 
 test("errors that push the button fail for each field and width, and nothing is submitted", { skip: tools.skip, timeout: 120000 }, async (t) => {
-  for (const name of ["pushed", "pushed-disabled"]) {
-    const { row, findings } = await measure(t, name);
+  const names = ["pushed", "pushed-disabled"];
+  const runs = await Promise.all(names.map((name) => measure(t, name)));
+  for (const [n, { row, findings }] of runs.entries()) {
+    const name = names[n];
     assert.equal(row.status, "failed");
     assert.equal(findings.length, 4, `${name}: ${JSON.stringify(findings.map((one) => one.actual))}`);
     assert.ok(findings.some((one) => one.selector.endsWith("input#name") && /button#send moved 24px when the field was left as it was/.test(one.actual)), JSON.stringify(findings));
     assert.ok(findings.some((one) => one.selector.endsWith("input#email") && /left holding one letter/.test(one.actual)));
     // The fixture removes its form on submit, which would have left the button unreadable.
-    assert.ok(findings.every((one) => !/could not be followed/.test(one.actual)));
+    assert.ok(findings.every((one) => !/did not keep focus/.test(one.actual)));
   }
 });
 
 test("a reserved line passes, a page without a form does not, and no declaration leaves no record", { skip: tools.skip, timeout: 120000 }, async (t) => {
-  const held = await measure(t, "reserved");
+  const [held, none, plain] = await Promise.all([measure(t, "reserved"), measure(t, "no-form"), measure(t, "pushed", probe({ formErrors: undefined }))]);
   assert.deepEqual(held.findings, []);
   for (const entry of held.row.coverage) {
     assert.equal(entry.formErrors.status, "passed");
     assert.equal(entry.formErrors.fields, 2);
     assert.equal(forms.formErrorCoverageFailure(entry), null);
   }
-  const none = await measure(t, "no-form");
   assert.equal(none.findings.length, 2);
-  const plain = await measure(t, "pushed", probe({ formErrors: undefined }));
   assert.ok(plain.row.coverage.every((entry) => !("formErrors" in entry)));
+});
+
+// Pages from the review of this pass: each once hid a move, invented one, hung or crashed.
+const one = (name) => (t) => measure(t, name, probe({ viewports: [{ width: 1280, height: 800 }] }));
+test("an autofocused field after another form still shows the move it causes", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const { findings } = await one("autofocus-after-search")(t);
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].actual, /moved 24px/);
+});
+
+test("entrance motion, alerts, self-submitting forms and a control named elements do not disturb the reading", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const names = ["reveal", "alert", "submits-itself", "control-named-elements"];
+  const results = await Promise.all(names.map((name) => one(name)(t)));
+  for (const [n, { row, findings }] of results.entries()) {
+    assert.deepEqual(findings, [], names[n]);
+    assert.equal(row.coverage[0].formErrors.fields, 1, names[n]);
+  }
+});
+
+test("a leave-page warning does not stop the next width, and a form under a modal dialog is not measured", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const [warned, covered] = await Promise.all([measure(t, "leave-warning"), one("under-dialog")(t)]);
+  assert.deepEqual(warned.row.coverage.map((entry) => entry.formErrors.status), ["passed", "passed"]);
+  assert.match(covered.findings[0].message, /no form to measure/);
 });
