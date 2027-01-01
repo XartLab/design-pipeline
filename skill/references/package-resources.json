@@ -174,6 +174,7 @@
     "scripts/interaction/audit-page.cjs",
     "scripts/interaction/stress.cjs",
     "scripts/interaction/explore.cjs",
+    "scripts/interaction/form-errors.cjs",
     "scripts/interaction/isolate.cjs",
     "scripts/interaction/native.cjs",
     "scripts/interaction/semantic.cjs",

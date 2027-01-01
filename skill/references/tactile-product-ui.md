@@ -174,8 +174,8 @@ hover and colour included; durations hover 150 ms, swap 200 ms, modal 240 ms, mo
 | Destructive | the trigger is white with red text; solid red only on the final confirm inside its dialog |
 | Press | `scale(.97)` in 150 ms; smaller targets squeeze more (.92 at 22 px), cards less (.99) |
 | Disabled | .6 on buttons, switches and fields; .4 on icon buttons |
-| Loading | the label swaps in place to a spinner and a verb, in the same button |
-| Field error | 1 px red ring, a 12/16 red message under it, validate on blur and submit |
+| Loading | the label stays, a spinner joins it, and the button keeps its width and focus |
+| Field error | 1 px red ring, a 12/16 red message in a line kept free under it, validate on blur and submit |
 
 No grey filled button in light (it reads as disabled). In a "give something up" dialog the keep
 option is the primary. Confirm buttons name the action. Cancel is white and sits left of the

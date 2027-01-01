@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Form</title>
+<style>
+  body { margin: 0; padding: 24px; font: 16px/1.5 sans-serif; }
+  input { display: block; height: 44px; font: inherit; }
+  button { height: 44px; padding: 0 16px; font: inherit; }
+  .error { margin: 0; }
+</style>
+<body>
+<form id="join" novalidate>
+  <label for="name">Name</label><input id="name" name="name" required><p class="error" id="name-error"></p>
+  <label for="email">Email</label><input id="email" name="email" type="email" value="sam@example.com"><p class="error" id="email-error"></p>
+  <button id="send" type="submit" disabled>Join</button>
+</form>
+<script>
+  const form = document.getElementById("join");
+  form.addEventListener("submit", (event) => { event.preventDefault(); document.title = "submitted"; form.remove(); });
+  for (const input of form.querySelectorAll("input")) input.addEventListener("blur", () => {
+    document.getElementById(`${input.id}-error`).textContent = input.validity.valid ? "" : "Check this field";
+  });
+</script>
+</body></html>
