@@ -1,8 +1,13 @@
 # Taste rules
 
 The owner is the only visual reviewer. Every judged item that waits for them is a queue. This guide
-turns the owner's past answers into rules that decide the same kind of item next time, so only new
-questions reach the owner. It follows Emil Kowalski's `learn-taste`
+learns from what the owner takes and turns down in ordinary work, so that the next piece starts closer
+to them and only new questions reach them.
+
+Taste is choosing the better of several workable versions for an occasion and being able to say why. A
+rule holds a piece of that and is never the whole of it: it opens the thinking and does not end it. What
+is right on a trading desk can be wrong on a landing page, and a page that breaks no rule can still be
+flat. It follows Emil Kowalski's `learn-taste`
 (`vendor/emil-skills/upstream/skills/learn-taste/UPSTREAM-SKILL.md`): only the owner's taste, never
 an invented why, the narrowest level that would have prevented the mistake.
 
@@ -53,6 +58,11 @@ designer-pipeline taste verdict --project-root <project> --verdict reject \
   why, and if they will not say, do not record it.
 - `--command` is the command whose judged step produced the item (`review`, `polish`, `type` ...).
   Add `--component` and `--tag` (comma-separated, such as `elevation,motion`) when they apply.
+- `--over` is a version the owner passed over, one per option, when they chose between versions; `--about`
+  then describes the one they took. Describe each so an agent that never saw them can tell them apart.
+  A choice teaches more than a yes: it says what was better than what.
+- `--occasion` says in a sentence what the work is for and who uses it when. The same owner can want
+  opposite things on two occasions; without this the rule cannot tell them apart.
 - `--surface` is the deliverable (`web`, `ui`, `film`, `edit`). It defaults to the project's own.
 - `--artifact` stores the path and SHA-256 of a file inside the project at the time of the verdict
   (a path outside the project is refused); `--measured name=value`
@@ -78,8 +88,10 @@ answer, each anti-goal and each `--taste` statement as stated, and a `--scope pr
 The surface is the deliverable (`web`, `ui` ...), the command is `decide`, the tag is the stage, and a
 section review names the section as the component. Scope a rule from them by surface or component, not by
 `decide` or the stage tag: neither names the work the rule should reach.
-An owner's direction pick is recorded too, as an accept with their reason (and the director's pick it
-overrules).
+An owner's direction pick is recorded too, as an accept with their reason, the version they took, each
+version they passed over (`recommended: true` on the one the director wanted) and the occasion from the
+confirmed playback. Turning all of them down records what all of them were. Add `--tag` to `decide` with
+the kind of work (`trading,chart`), so a rule can be scoped by it.
 
 ## Distill
 
@@ -95,12 +107,16 @@ yours, the reasons are the owner's.
 3. Pick the narrowest `when` that would have prevented each mistake on a different component: name
    the component when every verdict is about it, use tags when the verdicts span components of one
    kind, and never leave `when` empty. Every cited verdict must fall inside the `when`.
+   For a pick with `over`, ask what the taken version does for that `occasion` that the others do not;
+   the difference is the evidence, not everything the taken version happened to have.
 4. Write `prefer` and `over` as concrete alternatives with this project's values or tokens where the
    verdicts' measured values give them (`200ms or less` over `400ms`, `shadow-raised` over `1px
    solid border`).
 5. `quote` is copied from a cited verdict's reason, verbatim. `because` restates it for an agent that
    was not here, adding nothing the owner did not say. No reason in the verdicts means no rule.
-6. Add `unless` when the owner named a case the rule does not cover, or a convention it would break ("red
+6. Try the rule on the other picks in the store. Where it would have taken a version the owner passed
+   over, the occasion differs: narrow `when` by tags, name the case in `unless`, or drop the rule.
+   Add `unless` also when the owner named a case the rule does not cover, or a convention it would break ("red
    and green for buy and sell stay as the market uses them"). Add `check` when an audit or design-lint
    code already measures it, such as `audit.target-size`; then the check decides and the rule explains.
 7. Cite at least two verdicts, or one with `stated: true`. Verdicts that point both ways are a
@@ -151,7 +167,7 @@ designer-pipeline taste confirm --project-root <project> --id tr-… --scope use
 
 `--answer` is what they said, recorded as a stated verdict the rule cites. Never confirm for them. When they
 decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
-copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
+copied with its verdicts, without project paths; the\nuser store keeps the owner's words, the context and the rule, never what was shown, passed over or built for. After you change its exception, check or words, confirm it
 again: the newly confirmed words replace the ones every project reads. A copy that lacks a confirmed
 exception or check, or still holds an older one, is refused with the difference; show it to the owner.
 
@@ -168,14 +184,22 @@ designer-pipeline taste match --project-root <project> --command <command> [--co
 
 Commands that make, stress or review a surface carry this step; think and finish commands do not.
 
-- While making, follow the rules and look at `samples` (up to three accepted and one rejected, with the
+- While making, say first what this work is for and what it must do; then take from the rules what
+  serves that. Each rule has a `basis`. `said`: the owner's own word; when the work needs something
+  else, show them the place and let them decide. `learned`: read out of `count` of their answers; leave
+  it when this occasion calls for something else. Do not add a thing only because a rule names it.
+- Say which rule you left and why when you show the work, and record the owner's answer with `--rule` and
+  `--outcome overruled` (they agreed with leaving it) or `broken` (they wanted it kept). The next distill
+  turns that into an `unless` or a narrower `when`.
+- Look at `samples` (up to three accepted and one rejected, with the
   owner's reasons). They show what was liked; do not copy them.
 - Rules come from the project and, marked `scope: user`, from every project. A project rule that says the
   reverse for the same `when` wins; the user rule is listed under `overridden`. The project's `DESIGN.md`
   tokens win over a user rule. At most 20 rules are returned, the narrowest first; `omitted` counts the rest.
 - Leave the case named in `unless` alone. Where a rule's `check` measured the item, the check decides.
 - Rules under `contested` were overruled twice: hand their items to the owner.
-- Apply each returned rule to the items it covers. A rule with `pending` names what you still check
+- A rule decides a judged item only when the item is the same kind of thing, for the same kind of use, as
+  the answers behind the rule. A rule with `pending` names what you still check
   per item (its component or its tags).
 - In the report, mark each item a rule decided as `decided by tr-… (n verdicts, last <date>)` and keep
   those items apart from the ones for the owner.
@@ -195,16 +219,19 @@ A rule store that only grows proves nothing. Test it after a round of distilling
 it to spare the owner questions:
 
 1. `designer-pipeline taste test --project-root <project> --json` returns the owner's past verdicts
-   without their answers and reasons, each with the rules that match it. Verdicts that only confirm a
-   rule, and those the workflow recorded for a step ("web section hero"), are left out and counted in
-   `leftOut`: the first would print the answer, the second do not say what was judged.
+   without their answers and reasons, each with the rules that match it. A pick comes back as its
+   `versions`, numbered in an order that says nothing, with the `occasion`. Nothing has to be prepared:
+   the questions are the choices the owner makes in ordinary work, and grow with them. Verdicts that only
+   confirm a rule, mixes, picks the owner later changed, and steps recorded without saying what was judged
+   ("web section hero") are left out and counted in `leftOut`.
 2. Give the cases to an agent that has not read `verdicts.json`, `TASTE.md` or this conversation. It
-   answers `accept`, `reject` or `unsure` for each and names the rule that decided it. Answering them
+   answers `accept`, `reject` or `unsure`, or for a pick the number of the version the owner took, and
+   names the rule that decided it. Answering them
    yourself after reading the verdicts tests your memory, not the rules.
 3. `designer-pipeline taste test --project-root <project> --input <answers.json> --json` compares the
    answers with the owner's. Read `unseen` first: verdicts no rule cites. A rule agreeing with the
    verdicts it was made from says little. `alwaysOneAnswer` is what giving one answer every time would
-   have earned; rules that do no better decide nothing. `oneSided` appears when every verdict is the same; record
+   have earned, and `byChance` under `picks` is what guessing would; rules that do no better decide nothing. `oneSided` appears when every verdict is the same; record
    what the owner liked as well as what they turned down.
 4. For each line in `disagreed`, narrow the rule, add its `unless`, or distill the owner's reason.
 5. To see whether the rules help at all, repeat with `--without-rules` and another fresh agent, and

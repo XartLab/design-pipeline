@@ -638,6 +638,41 @@ test("a change to the user store fails at once when its folder cannot be written
   refused({ code: "TASTE_UNWRITABLE" });
 });
 
+test("the user store keeps the owner's words and nothing that describes one project's work", (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  const picked = say(a, { verdict: "accept", about: "ledger wall thesis", over: ["orbit map thesis"], occasion: "playback of the merger desk", reason: "the numbers have to lead for me" });
+  const told = say(a, { verdict: "accept", about: "one line of totals", over: ["a ring chart"], occasion: "read at the open", reason: "one line is enough for me", command: "review", source: "owner", tags: "" });
+  const rule = propose(a, pillRule(picked.id, { cites: [picked.id, told.id], quote: "the numbers have to lead" })).added[0];
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const kept = ["verdicts.json", "rules.json", "TASTE.md"].map((name) => fs.readFileSync(path.join(user, name), "utf8")).join("\n");
+  const asked = JSON.stringify(require("../skill/scripts/taste-test.cjs").quiz(taste.userStore()));
+  for (const local of ["merger desk", "ledger wall", "orbit map", "read at the open", "a ring chart"]) assert.ok(!kept.includes(local) && !asked.includes(local), local);
+  for (const own of ["the numbers have to lead for me", "one line is enough for me", "web direction the owner judged"]) assert.ok(kept.includes(own), own);
+});
+
+test("a later pick replaces an earlier one only for the same work", (t) => {
+  const root = fresh(t).make("a");
+  const pick = (about, over, occasion, hour) => say(root, { verdict: "accept", about, over: [over], occasion, command: "review", source: "owner", at: `2027-01-02T0${hour}:00:00.000Z` }).id;
+  const first = pick("dense table", "card grid", "a trading desk", 1);
+  const elsewhere = pick("card grid", "dense table", "a landing page", 2);
+  const standing = () => taste.standing(taste.loadVerdicts(root).verdicts).map((item) => item.id).sort();
+  assert.deepEqual(standing(), [first, elsewhere].sort());
+  const changed = pick("card grid", "dense table", "a trading desk", 3);
+  assert.deepEqual(standing(), [elsewhere, changed].sort());
+});
+
+test("the same versions judged for another component, surface or tag are another choice", (t) => {
+  const root = fresh(t).make("a");
+  const pick = (about, over, more, hour) => taste.recordVerdict(root, { verdict: "accept", about, over: [over], occasion: "the daily report", command: "review", surface: "ui", component: "transactions", ...more, at: `2027-01-02T0${hour}:00:00.000Z` }).verdict.id;
+  const first = pick("dense table", "card grid", {}, 1);
+  const others = [{ component: "accounts" }, { surface: "web" }, { tags: "print" }].map((more, index) => pick("card grid", "dense table", more, index + 2));
+  const standing = () => taste.standing(taste.loadVerdicts(root).verdicts).map((item) => item.id).sort();
+  assert.deepEqual(standing(), [first, ...others].sort());
+  const changed = pick("card grid", "dense table", { command: "polish" }, 6);
+  assert.deepEqual(standing(), [...others, changed].sort(), "a mind changed at a later step about the same piece");
+});
+
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {
   const { make, user } = fresh(t);
   const a = make("a");
@@ -664,4 +699,37 @@ test("writers with different TEMP folders share one lock", async (t) => {
   }));
   assert.deepEqual(codes, roots.map(() => 0));
   assert.equal(JSON.parse(fs.readFileSync(path.join(user, "verdicts.json"), "utf8")).verdicts.filter((item) => item.outcome === "broken").length, 16);
+});
+
+test("a rule says whether the owner said it or it was read out of their picks, and is a default, not an order", (t) => {
+  const root = project(t);
+  const pick = (about, over, reason) => taste.recordVerdict(root, { verdict: "accept", about, over, occasion: "a trader scans it at the open", reason, command: "decide", surface: "web", tags: ["concept"], source: "decide" }).verdict;
+  const picks = [pick("a dense table", ["a big hero"], "I see every row at once"), pick("a packed board", ["three large cards"], "I see more rows here too")];
+  const stated = taste.recordVerdict(root, { verdict: "reject", about: "pill buttons", reason: "never use pills", stated: true, command: "review", surface: "web" }).verdict;
+  const packet = taste.distillPacket(root);
+  assert.deepEqual(packet.open.flatMap((group) => group.verdicts).find((verdict) => verdict.id === picks[0].id).over, [{ about: "a big hero" }], "distilling sees what the pick beat");
+  const applied = taste.applyProposals(root, { schema: taste.PROPOSALS_SCHEMA, rules: [
+    { when: { surface: ["web"] }, prefer: "many rows in view", over: "one big opening", because: "every row is seen at once", quote: "I see every row at once", unless: "the page introduces a product", cites: picks.map((verdict) => verdict.id) },
+    { when: { surface: ["web"] }, prefer: "plain buttons", over: "pill buttons", because: "pills are ruled out", quote: "never use pills", cites: [stated.id] },
+  ] });
+  assert.deepEqual(applied.refused, [], JSON.stringify(applied.refused));
+  const brief = taste.brief(root, { surface: "web" });
+  const byText = (part) => brief.rules.find((rule) => rule.text.includes(part));
+  assert.deepEqual([byText("many rows").basis, byText("many rows").count], ["learned", 2]);
+  assert.equal(byText("plain buttons").basis, "said");
+  for (const text of [brief.instruction, taste.matchRules(root, { command: "review", surface: "web" }).instruction]) {
+    assert.match(text, /first say what this work is for/);
+    assert.match(text, /leave it when this occasion calls for something else/);
+    assert.doesNotMatch(text, /[Ff]ollow (it|each rule)/);
+  }
+});
+
+test("only an accept is picked over something, and the command records both sides", (t) => {
+  const root = project(t);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "reject", about: "A", over: ["B"], reason: "too loud for me", command: "review" }), /--over goes with --verdict accept/);
+  assert.throws(() => taste.recordVerdict(root, { verdict: "accept", about: "A", over: [" "], command: "review" }), /--over names one version/);
+  const run = spawnSync(process.execPath, [cli, "taste", "verdict", "--root", root, "--project-root", root, "--verdict", "accept", "--about", "one line of totals", "--over", "a card per total", "--over", "a ring chart", "--occasion", "read while trading", "--reason", "one glance is enough", "--command", "layout", "--json"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+  const { verdict } = JSON.parse(run.stdout);
+  assert.deepEqual([verdict.over, verdict.occasion], [[{ about: "a card per total" }, { about: "a ring chart" }], "read while trading"]);
 });

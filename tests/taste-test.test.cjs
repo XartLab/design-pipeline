@@ -58,7 +58,7 @@ test("the grade separates unseen verdicts, shows the owner's reason for each mis
   assert.deepEqual(result.all, { cases: 3, agreed: 2, disagreed: 1, unsure: 0 });
   assert.deepEqual(result.cited, { cases: 1, agreed: 1, disagreed: 0, unsure: 0 });
   assert.deepEqual(result.unseen, { cases: 2, agreed: 1, disagreed: 1, unsure: 0 });
-  assert.deepEqual(result.alwaysOneAnswer, { verdict: "reject", agreed: 2 });
+  assert.deepEqual(result.alwaysOneAnswer, { verdict: "reject", cases: 3, agreed: 2 });
   assert.equal(result.disagreed.length, 1);
   assert.equal(result.disagreed[0].reason, "a table needs its edge");
   assert.match(result.disagreed[0].next, new RegExp(`Rule ${rule} points the other way`));
@@ -123,4 +123,36 @@ test("verdicts that only name a workflow step are left out, and a broken user st
   const result = grade(root, answers(packet, { [first]: ["reject"], [unseen]: ["reject"], [wrong]: ["accept"] }));
   assert.equal(result.all.agreed, 3);
   assert.match(result.userStoreUnread, /could not be read/);
+});
+
+test("a pick is asked as its versions, without saying which was taken, and only the latest pick stands", (t) => {
+  const root = project(t);
+  const shown = ["Ledger: one table, dark", "Poster: one huge number, light", "Atlas: a map of sectors"];
+  const pick = (index, at, reason) => taste.recordVerdict(root, { verdict: "accept", about: shown[index], over: shown.filter((_, other) => other !== index), occasion: "a trader glances at it at the open", reason, command: "decide", surface: "web", tags: ["concept"], source: "decide", at }).verdict.id;
+  pick(0, "2027-01-01T00:00:00.000Z", "the table reads quickest");
+  const last = pick(1, "2027-01-02T00:00:00.000Z", "one number is all I need then");
+  const packet = quiz(root);
+  assert.equal(packet.cases.length, 1);
+  assert.equal(packet.leftOut, 1);
+  const [item] = packet.cases;
+  assert.equal(item.id, last);
+  assert.equal(item.occasion, "a trader glances at it at the open");
+  assert.deepEqual(Object.values(item.versions).sort(), [...shown].sort());
+  assert.equal(JSON.stringify(packet).includes("one number is all I need"), false, "the reason would give the answer away");
+  assert.equal("about" in item, false);
+  const right = Object.keys(item.versions).find((key) => item.versions[key] === shown[1]);
+  const other = Object.keys(item.versions).find((key) => key !== right);
+  const say2 = (verdict) => grade(root, { schema: ANSWERS_SCHEMA, quiz: packet.quiz, answers: [{ id: last, verdict }] });
+  assert.deepEqual(say2(right).picks, { cases: 1, agreed: 1, disagreed: 0, unsure: 0, byChance: 0.3 });
+  assert.equal("oneSided" in say2(right), false, "a pick always has something it was better than");
+  const missed = say2(other).disagreed[0];
+  assert.deepEqual([missed.took, missed.insteadOf, missed.reason], [shown[1], item.versions[other], "one number is all I need then"]);
+  assert.throws(() => say2("accept"), /verdict must be 1, 2, 3, unsure/);
+});
+
+test("where the taken version sits among the numbers does not give it away", (t) => {
+  const root = project(t);
+  for (let index = 0; index < 24; index += 1) taste.recordVerdict(root, { verdict: "accept", about: `taken ${index}`, over: [`left ${index}`, `other ${index}`], reason: "reads better to me", command: "review" });
+  const at = quiz(root).cases.map((item) => Object.keys(item.versions).find((key) => item.versions[key].startsWith("taken")));
+  assert.deepEqual([...new Set(at)].sort(), ["1", "2", "3"]);
 });

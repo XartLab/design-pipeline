@@ -190,6 +190,8 @@ function validateVerdict(verdict, label) {
   if (verdict.sample !== undefined && !/^samples\/[a-f0-9]{64}\.[a-z]+$/.test(verdict.sample)) problems.push(`${label} sample must be samples/<sha256>.<ext>`);
   if ((verdict.rule !== undefined || verdict.outcome !== undefined) && !(RULE_ID.test(verdict.rule || "") && OUTCOMES.includes(verdict.outcome))) problems.push(`${label} needs rule (tr-<12 hex>) and outcome (${OUTCOMES.join(" or ")}) together`);
   if (verdict.measured !== undefined && !isObject(verdict.measured)) problems.push(`${label} measured must be an object`);
+  if (verdict.occasion !== undefined && !nonEmpty(verdict.occasion)) problems.push(`${label} occasion must say what the work was for`);
+  if (verdict.over !== undefined && (verdict.verdict !== "accept" || !Array.isArray(verdict.over) || !verdict.over.length || !verdict.over.every((item) => isObject(item) && nonEmpty(item.about)))) problems.push(`${label} over must list what an accept was picked over, each with about`);
   return problems;
 }
 
@@ -223,8 +225,11 @@ function keepSample(from, target, sample) {
 const redact = (text, project) => redactText(text, { root: project, feedbackRoot: project, prose: true });
 
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
+// What was shown, what was passed over and what it was for describe the project's work, so they stay there.
 function withoutProject(verdict, project) {
-  const { artifact, sample, finding, ...rest } = verdict;
+  const { artifact, sample, finding, occasion, over, mixed, ...rest } = verdict;
+  // The workflow's direction verdicts name the project's versions.
+  if (rest.source === "decide" && rest.context.tags.includes("concept")) rest.about = `${rest.context.surface} direction the owner judged`;
   return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
 }
 
@@ -289,6 +294,14 @@ function recordVerdict(project, options) {
   }
   const measured = parseMeasured(options.measured);
   if (Object.keys(measured).length) record.measured = measured;
+  // A pick teaches by comparison: what it was for, and what was on the table and not taken.
+  const occasion = redact(options.occasion, project);
+  if (occasion) record.occasion = occasion;
+  const over = [].concat(options.over ?? []).map((item) => (isObject(item) ? { ...item, about: redact(item.about, project) } : { about: redact(item, project) }));
+  if (over.some((item) => !item.about)) fail("taste", "--over names one version the owner passed over, in words an agent that was not here understands");
+  if (over.length && verdict !== "accept") fail("taste", "--over goes with --verdict accept: --about is the version the owner took, each --over one they passed over");
+  if (over.length) record.over = over;
+  if (options.mixed) record.mixed = true;
   const store = loadVerdicts(project);
   const id = `tv-${verdictDigest(record)}`;
   const existing = store.verdicts.find((item) => item.id === id);
@@ -326,6 +339,10 @@ const sameWhen = (a, b) => JSON.stringify(identityWhen(a.when)) === JSON.stringi
 const reverses = (a, b) => sameWhen(a, b) && lower(a.prefer) === lower(b.over) && lower(a.over) === lower(b.prefer);
 const isCandidate = (rule, byId) => rule.cites.every((id) => INFERRED.includes(byId.get(id)?.source));
 const confirmedBy = (rule, byId) => rule.cites.some((id) => byId.get(id)?.confirms === rule.id);
+
+// Whether the owner said the rule themself or it was read out of their answers: `said` holds until they
+// say otherwise, `learned` is a default the work at hand may outweigh.
+const basisOf = (rule, byId) => (rule.edited || confirmedBy(rule, byId) || rule.cites.some((id) => byId.get(id)?.stated) ? "said" : "learned");
 
 // What changed since the rule was last validated; empty when it was not edited by hand.
 function editDiff(rule) {
@@ -499,11 +516,20 @@ function publicRule(rule, extra = {}) {
   return { id: rule.id, text: ruleText(rule), when: rule.when, prefer: rule.prefer, over: rule.over, because: rule.because, quote: rule.quote, ...(rule.unless ? { unless: rule.unless } : {}), ...(rule.check ? { check: rule.check } : {}), cites: rule.cites, count: rule.count, lastAt: rule.lastAt, ...(rule.edited ? { edited: true, diff: rule.diff } : {}), ...extra };
 }
 
+// Among the same versions, for the same work, only the owner's latest pick stands; an earlier one is a mind they changed.
+function standing(verdicts) {
+  const last = new Map();
+  // The command is left out: a mind can change at a later step about the same piece.
+  const table = ({ context: { surface, component, tags }, ...verdict }) => JSON.stringify([surface, component, tags, verdict.occasion, ...[verdict.about, ...verdict.over.map((item) => item.about)].sort()]);
+  for (const verdict of verdicts) if (verdict.over && !verdict.mixed && !(last.get(table(verdict))?.at > verdict.at)) last.set(table(verdict), verdict);
+  return verdicts.filter((verdict) => !verdict.over || verdict.mixed || last.get(table(verdict)) === verdict);
+}
+
 function distillPacket(project) {
   const verdicts = loadVerdicts(project);
   const { store, byId } = loadRules(project, verdicts);
   const cited = new Set(store.rules.flatMap((rule) => rule.cites));
-  const open = verdicts.verdicts.filter((verdict) => !cited.has(verdict.id));
+  const open = standing(verdicts.verdicts).filter((verdict) => !cited.has(verdict.id));
   const groups = new Map();
   for (const verdict of open) {
     const key = [verdict.context.command, verdict.context.component || "", verdict.context.tags.join("+"), ...(verdict.context.surface ? [`on ${verdict.context.surface}`] : [])].join(" | ");
@@ -625,7 +651,7 @@ function collect(project, query) {
   const read = (target, scope) => {
     const verdicts = loadVerdicts(target);
     const { store, byId } = loadRules(target, verdicts);
-    return { target, scope, verdicts: verdicts.verdicts, rules: store.rules.filter((rule) => !isCandidate(rule, byId)), candidates: store.rules.filter((rule) => isCandidate(rule, byId)) };
+    return { target, scope, byId, verdicts: verdicts.verdicts, rules: store.rules.filter((rule) => !isCandidate(rule, byId)), candidates: store.rules.filter((rule) => isCandidate(rule, byId)) };
   };
   const stores = [read(project, "project")];
   // A user-level file never blocks a project: its error is reported and the project's rules still apply.
@@ -636,7 +662,7 @@ function collect(project, query) {
   const matched = [];
   const contested = [];
   const overridden = [];
-  for (const { scope, rules, verdicts } of stores) {
+  for (const { scope, rules, verdicts, byId } of stores) {
     for (const rule of rules) {
       const pending = pendingFor(rule.when, context);
       if (!pending) continue;
@@ -645,7 +671,7 @@ function collect(project, query) {
         const by = own.find((other) => reverses(other, rule));
         if (by) { overridden.push({ ...publicRule(rule), scope, by: by.id }); continue; }
       }
-      const item = publicRule(rule, { scope, ...(pending.length ? { pending } : {}) });
+      const item = publicRule(rule, { scope, basis: basisOf(rule, byId), ...(pending.length ? { pending } : {}) });
       const counts = outcomes(rule, verdicts, shared);
       if (counts.contested) contested.push({ ...item, contested: true, overruled: counts.overruled });
       else matched.push(item);
@@ -665,6 +691,9 @@ function collect(project, query) {
   };
 }
 
+// How a preference is used. Taste depends on the occasion, so a rule opens the thinking and never ends it.
+const WEIGH = "Start from these preferences, not from a checklist: first say what this work is for and what it must do, then take what serves that. `basis: said` is the owner's own word: when the work needs something else, show them that place and let them decide. `basis: learned` was read out of their picks: leave it when this occasion calls for something else. Never add something only because a preference names it. Whenever you leave one, say which and why when you show the work, and record the owner's answer with `designer-pipeline taste verdict --rule <id> --outcome broken|overruled`: that is how a rule learns its limits.";
+
 function matchRules(project, query = {}) {
   if (!lower(query.command)) fail("taste", "--command is required: the command whose judged items are being decided", { code: "OPTION_REQUIRED" });
   const { stores, ...found } = collect(project, query);
@@ -672,7 +701,7 @@ function matchRules(project, query = {}) {
   return {
     status: found.rules.length ? "matched" : "none",
     ...found,
-    instruction: "Follow each rule while making, and apply it to the judged items it covers (a rule with pending applies only to items whose named dimensions match; where a rule has unless, leave that case alone; where its check has measured the item, the check decides). Report each such item as decided by its rule id; for a rule with edited: true say \"owner-edited rule\". Look at samples for what the owner accepted and rejected, and do not copy them. Hand the rest to the owner, contested rules' items included, and record each answer with `designer-pipeline taste verdict`; when the answer is about a rule, add --rule <id> --outcome broken|overruled.",
+    instruction: `${WEIGH} At review a rule decides a judged item only when the item is the same kind of thing, for the same kind of use, as the answers behind the rule (a rule with pending applies only to items whose named dimensions match; where a rule has unless, leave that case alone; where its check has measured the item, the check decides). Report each such item as decided by its rule id; for a rule with edited: true say "owner-edited rule". Look at samples for what the owner accepted and rejected, and do not copy them. Hand the rest to the owner, contested rules' items included, and record each answer with \`designer-pipeline taste verdict\`.`,
   };
 }
 
@@ -682,8 +711,8 @@ function brief(project, { surface, settle = false } = {}) {
     const { stores, context, samples, ...found } = collect(project, { surface });
     const [own] = stores;
     const cited = new Set([...own.rules, ...own.candidates].flatMap((rule) => rule.cites));
-    const open = own.verdicts.filter((verdict) => !cited.has(verdict.id)).length;
-    const short = ({ id, text, scope, pending, check }) => ({ id, text, scope, ...(pending ? { pending } : {}), ...(check ? { check } : {}) });
+    const open = standing(own.verdicts).filter((verdict) => !cited.has(verdict.id)).length;
+    const short = ({ id, text, scope, basis, count, pending, check }) => ({ id, text, scope, ...(basis ? { basis } : {}), ...(basis === "learned" ? { count } : {}), ...(pending ? { pending } : {}), ...(check ? { check } : {}) });
     const out = {
       ...(found.rules.length ? { rules: found.rules.map(short) } : {}),
       ...(found.omitted ? { omitted: found.omitted } : {}),
@@ -696,7 +725,7 @@ function brief(project, { surface, settle = false } = {}) {
     };
     if (!Object.keys(out).length) return null;
     const asks = out.candidates || out.open ? ` Distill the open verdicts (${GUIDE}), then ask the owner once, in one list: which candidates are right, and which rules hold in every project. Record each yes with \`designer-pipeline taste confirm\`.` : "";
-    return { ...out, instruction: `The owner's taste from earlier answers: follow it in this stage, and treat samples as what they liked, not as material to copy.${asks}` };
+    return { ...out, instruction: `${out.rules || out.contested ? `${WEIGH} ` : ""}Samples show what they liked and turned down; do not copy them.${asks}` };
   } catch (error) {
     return { error: error.message };
   }
@@ -851,4 +880,4 @@ function checkStore(project) {
   return { status: "passed", ...own, sharing: sharing(project), user };
 }
 
-module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict: locked(recordVerdict), ruleText, userStore };
+module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict: locked(recordVerdict), ruleText, standing, userStore };

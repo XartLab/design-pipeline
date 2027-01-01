@@ -1,0 +1,3 @@
+- Taste is learned from the owner's ordinary choices: a direction pick now keeps what was taken, what it was taken over and what the work was for, instead of a bare letter; `taste verdict` takes `--over` and `--occasion`, and `decide` takes `--tag` (#450).
+- Taste rules are a starting point, not orders: each says whether the owner said it or it was learned from their picks, and an agent may leave a learned one when the occasion calls for it, saying which and why (#450, #462).
+- `taste test` asks the owner's own picks back as numbered versions, so its questions come from real work and grow with it (#462).

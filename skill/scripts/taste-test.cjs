@@ -20,16 +20,32 @@ const ANSWERS_SCHEMA = "design-pipeline.taste-test-answers.v1";
 const ANSWERS = ["accept", "reject", "unsure"];
 
 // A verdict that confirms a rule is about the rule itself: asking it would print the answer. One the
-// workflow recorded names only the step ("web section hero"), so nobody could judge it from its text.
-const askable = (verdict) => !verdict.confirms && verdict.source !== "decide";
-const judged = (project) => taste.loadVerdicts(project).verdicts.filter(askable);
+// workflow recorded names only the step ("web section hero"), so nobody could judge it from its text,
+// unless it is a pick, which says what was on the table. A mix was none of the versions shown.
+const isPick = (verdict) => Boolean(verdict.over?.length) && !verdict.mixed;
+const askable = (verdict) => !verdict.confirms && !verdict.mixed && (verdict.source !== "decide" || isPick(verdict));
+const judged = (project) => taste.standing(taste.loadVerdicts(project).verdicts).filter(askable);
+
+// A pick's versions in an order that says nothing about which one was taken.
+const versions = (verdict) => [verdict.about, ...verdict.over.map((item) => item.about)].map((about) => ({ about, key: sha256(`${verdict.id}|${about}`) })).sort((a, b) => a.key.localeCompare(b.key)).map(({ about }) => about);
+// The owner's answer in the words the case is answered with.
+const ownerAnswer = (verdict) => (isPick(verdict) ? String(versions(verdict).indexOf(verdict.about) + 1) : verdict.verdict);
+const answersFor = (item) => (item.versions ? [...Object.keys(item.versions), "unsure"] : ANSWERS);
 
 function cases(project, withRules) {
   return judged(project).map((verdict) => {
     const { command, component, tags, surface } = verdict.context;
+    if (isPick(verdict)) {
+      const rules = withRules ? taste.brief(project, { surface })?.rules || [] : [];
+      return {
+        id: verdict.id, which: "Which version did the owner take?", versions: Object.fromEntries(versions(verdict).map((about, index) => [String(index + 1), about])),
+        ...(verdict.occasion ? { occasion: verdict.occasion } : {}), context: verdict.context,
+        ...(withRules ? { rules: rules.map(({ id, text, pending }) => ({ id, text, ...(pending ? { pending } : {}) })) } : {}),
+      };
+    }
     const rules = withRules ? taste.matchRules(project, { command, component, tags, surface }).rules.filter((rule) => !rule.pending) : [];
     return {
-      id: verdict.id, about: verdict.about, context: verdict.context,
+      id: verdict.id, about: verdict.about, ...(verdict.occasion ? { occasion: verdict.occasion } : {}), context: verdict.context,
       ...(verdict.measured ? { measured: verdict.measured } : {}),
       ...(withRules ? { rules: rules.map(({ id, text }) => ({ id, text })) } : {}),
     };
@@ -45,7 +61,7 @@ function quiz(project, { withRules = true } = {}) {
   if (!items.length) return { schema: QUIZ_SCHEMA, status: "empty", cases: [], leftOut, instruction: "No verdict here says what was judged; record verdicts first with `designer-pipeline taste verdict`." };
   return {
     schema: QUIZ_SCHEMA, status: "ready", quiz: digest(items), withRules, leftOut, cases: items,
-    answer: { schema: ANSWERS_SCHEMA, quiz: digest(items), answers: [{ id: items[0].id, verdict: ANSWERS.join("|"), rule: "tr-… (the rule that decided it; leave out when none did)" }] },
+    answer: { schema: ANSWERS_SCHEMA, quiz: digest(items), answers: [{ id: items[0].id, verdict: "accept|reject|unsure, or for a case with versions the number of the one the owner took", rule: "tr-… (the rule that decided it; leave out when none did)" }] },
     instruction: "Give the cases to an agent that has not read verdicts.json, TASTE.md or this conversation. It answers every case; `unsure` is an honest answer and beats a guess. Grade with the same command and --input <answers.json>.",
   };
 }
@@ -59,7 +75,7 @@ function readAnswers(input, project) {
   for (const answer of input.answers) {
     const item = items.find((one) => one.id === answer?.id);
     if (!item || byId.has(answer.id)) fail("taste", `answer ${JSON.stringify(answer?.id ?? null)} is ${item ? "given twice" : "not one of the cases"}`);
-    if (!ANSWERS.includes(answer.verdict)) fail("taste", `${answer.id}: verdict must be ${ANSWERS.join(", ")}`);
+    if (!answersFor(item).includes(String(answer.verdict))) fail("taste", `${answer.id}: verdict must be ${answersFor(item).join(", ")}`);
     if (answer.rule !== undefined && !(item.rules || []).some((rule) => rule.id === answer.rule)) fail("taste", `${answer.id}: rule ${JSON.stringify(answer.rule)} was not offered for this case`);
     byId.set(answer.id, answer);
   }
@@ -70,7 +86,8 @@ function readAnswers(input, project) {
 
 function grade(project, input) {
   const { withRules, items, byId } = readAnswers(input, project);
-  const verdicts = new Map(judged(project).map((verdict) => [verdict.id, verdict]));
+  const verdicts = new Map(judged(project).map((verdict) => [verdict.id, { ...verdict, answer: ownerAnswer(verdict) }]));
+  const saidOn = (id) => String(byId.get(id).verdict);
   // A rule promoted to all projects lives in the user store and still cites this project's verdicts.
   const cites = (store) => taste.loadRules(store).store.rules.flatMap((rule) => rule.cites);
   const cited = new Set(cites(project));
@@ -79,17 +96,20 @@ function grade(project, input) {
   const tally = (list) => {
     const count = { cases: list.length, agreed: 0, disagreed: 0, unsure: 0 };
     for (const { id } of list) {
-      const said = byId.get(id).verdict;
-      count[said === "unsure" ? "unsure" : said === verdicts.get(id).verdict ? "agreed" : "disagreed"] += 1;
+      const said = saidOn(id);
+      count[said === "unsure" ? "unsure" : said === verdicts.get(id).answer ? "agreed" : "disagreed"] += 1;
     }
     return count;
   };
-  const accepts = items.filter(({ id }) => verdicts.get(id).verdict === "accept").length;
-  const disagreed = items.filter(({ id }) => byId.get(id).verdict !== "unsure" && byId.get(id).verdict !== verdicts.get(id).verdict).map(({ id, about }) => {
-    const { verdict, reason } = verdicts.get(id);
-    const { verdict: said, rule } = byId.get(id);
+  const picks = items.filter((item) => item.versions);
+  const single = items.filter((item) => !item.versions);
+  const accepts = single.filter(({ id }) => verdicts.get(id).verdict === "accept").length;
+  const disagreed = items.filter(({ id }) => saidOn(id) !== "unsure" && saidOn(id) !== verdicts.get(id).answer).map(({ id, about, versions: shown }) => {
+    const { answer, reason } = verdicts.get(id);
+    const said = saidOn(id);
+    const { rule } = byId.get(id);
     return {
-      id, about, owner: verdict, ...(reason ? { reason } : {}), answered: said, ...(rule ? { rule } : {}),
+      id, ...(shown ? { took: shown[answer], insteadOf: shown[said] } : { about }), owner: answer, ...(reason ? { reason } : {}), answered: said, ...(rule ? { rule } : {}),
       next: rule ? `Rule ${rule} points the other way here: narrow its when, or add unless for this case.` : "No rule decided this: see whether the owner's reason belongs in one (`taste distill`).",
     };
   });
@@ -98,11 +118,12 @@ function grade(project, input) {
     all: tally(items),
     unseen: tally(items.filter(({ id }) => !cited.has(id))),
     cited: tally(items.filter(({ id }) => cited.has(id))),
-    alwaysOneAnswer: { verdict: accepts * 2 > items.length ? "accept" : "reject", agreed: Math.max(accepts, items.length - accepts) },
+    ...(single.length ? { alwaysOneAnswer: { verdict: accepts * 2 > single.length ? "accept" : "reject", cases: single.length, agreed: Math.max(accepts, single.length - accepts) } } : {}),
+    ...(picks.length ? { picks: { ...tally(picks), byChance: Math.round(picks.reduce((sum, item) => sum + 1 / Object.keys(item.versions).length, 0) * 10) / 10 } } : {}),
     disagreed,
-    ...(accepts === 0 || accepts === items.length ? { oneSided: `Every verdict here is ${accepts ? "an accept" : "a reject"}, so always answering that is right each time and this test cannot tell good rules from habit. Record what the owner ${accepts ? "turned down" : "liked"} too, then test again.` } : {}),
+    ...(!picks.length && (accepts === 0 || accepts === single.length) ? { oneSided: `Every verdict here is ${accepts ? "an accept" : "a reject"}, so always answering that is right each time and this test cannot tell good rules from habit. Record what the owner ${accepts ? "turned down" : "liked"} too, then test again.` } : {}),
     ...(unread ? { userStoreUnread: `The rules kept for all projects could not be read, so verdicts behind them count as unseen here: ${unread}` } : {}),
-    note: "Read `unseen` first, against `alwaysOneAnswer`. This measures how well the rules stand in for the owner's past answers; it accepts no work.",
+    note: "Read `unseen` first, against `alwaysOneAnswer` and the `byChance` of the picks: a handful of cases can be luck. This measures how well the rules stand in for the owner's past answers; it accepts no work.",
   };
 }
 

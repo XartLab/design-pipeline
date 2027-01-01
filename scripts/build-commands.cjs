@@ -27,7 +27,7 @@ const TASTE_COMMANDS = new Set([
 function tasteStep(c) {
   if (c.kind === "computed" || !TASTE_COMMANDS.has(c.name)) return [];
   return ["Owner taste: before the first step, run `designer-pipeline taste match --project-root <project> --command " + c.name + " [--component <name>] [--tag <tags>] --json`. " +
-    "Follow the rules it returns while you work, and look at its samples. Before handing judged items to the owner, apply each rule to the items it covers and mark them `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
+    "Start from what it returns and weigh it against what this work is for, as its instruction says; look at its samples. Before handing judged items to the owner, let a rule decide an item only when it is the same kind of thing for the same kind of use, and mark those `decided by <rule id>` (say `owner-edited rule` when it returns edited); hand only the rest to the owner, and record each answer with `taste verdict` (`designer-pipeline skill --reference taste-rules --section using-rules-in-a-judged-step`)."];
 }
 
 function procedure(c) {
