@@ -50,7 +50,7 @@ were removed from this change.
   beside owner records when a director recommended.
 - [x] 4.2 Optional retrospective question on the done action; answers go through
   `adaptation record` only.
-- [x] 4.3 Tests: `workflow-next`, `web-concept-screening`, adaptation suite for the shadow candidate.
+- [ ] 4.3 Tests: `workflow-next`, `web-concept-screening`, adaptation suite for the shadow candidate. (workflow-next done; the shadow-candidate test is still open.)
 - [x] 4.4 Docs and CHANGELOG.
 
 ## 5. Verification
