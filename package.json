@@ -43,7 +43,7 @@
     "@babel/parser": "^8.1.0",
     "@fission-ai/openspec": "2.4.1",
     "@rive-app/canvas-advanced": "2.60.0",
-    "fast-check": "^4.11.0",
+    "fast-check": "^5.0.1",
     "typescript": "5.9.3"
   },
   "overrides": {
