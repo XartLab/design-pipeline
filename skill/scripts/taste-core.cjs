@@ -67,8 +67,50 @@ function atomicWrite(file, text) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
   fs.writeFileSync(temporary, text, { encoding: "utf8", flag: "wx" });
-  fs.renameSync(temporary, file);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      fs.renameSync(temporary, file);
+      return;
+    } catch (error) {
+      // Windows refuses to replace a file another process is reading at that moment.
+      if (attempt < 40 && ["EPERM", "EACCES", "EBUSY"].includes(error.code)) { sleep(25); continue; }
+      fs.rmSync(temporary, { force: true });
+      throw error;
+    }
+  }
 }
+
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const LOCK_WAIT = 15000;
+const LOCK_STALE = 60000;
+let lockDepth = 0;
+
+// One writer at a time: a change reads a store, edits it and writes it back, and several projects share
+// the user store. The lock is a file in the temporary folder, so a refused change leaves no trace in a store.
+const locked = (change) => (...args) => {
+  if (lockDepth) return change(...args);
+  const file = path.join(os.tmpdir(), `design-pipeline-taste-${sha256(files(userStore()).dir).slice(0, 16)}.lock`);
+  const started = Date.now();
+  for (;;) {
+    try {
+      fs.closeSync(fs.openSync(file, "wx"));
+      break;
+    } catch (error) {
+      if (!["EEXIST", "EPERM", "EACCES"].includes(error.code)) throw error;
+      const held = fs.statSync(file, { throwIfNoEntry: false });
+      if (held && Date.now() - held.mtimeMs > LOCK_STALE) fs.rmSync(file, { force: true });
+      else if (Date.now() - started > LOCK_WAIT) fail("taste", `another process is changing the taste store. Fix: run the command again; if nothing else is running, delete ${file}`, { code: "TASTE_BUSY" });
+      else sleep(20);
+    }
+  }
+  lockDepth += 1;
+  try {
+    return change(...args);
+  } finally {
+    lockDepth -= 1;
+    fs.rmSync(file, { force: true });
+  }
+};
 
 function readStore(file, schema, key) {
   if (!fs.existsSync(file)) return { schema, [key]: [] };
@@ -165,7 +207,13 @@ function keepSample(from, target, sample) {
 // A verdict as the user store keeps it: the owner's words and the context, and a hash for the project.
 function withoutProject(verdict, project) {
   const { artifact, sample, finding, ...rest } = verdict;
-  return { ...rest, project: projectId(project), ...(sample ? { sample } : {}) };
+  return { ...redactDeep(rest, project), project: projectId(project), ...(sample ? { sample } : {}) };
+}
+
+function redactDeep(value, project) {
+  if (typeof value === "string") return redactText(value, { root: project, feedbackRoot: project });
+  if (Array.isArray(value)) return value.map((item) => redactDeep(item, project));
+  return isObject(value) ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactDeep(item, project)])) : value;
 }
 
 // Where an outcome is counted beside the project: the user store when the rule holds in every project,
@@ -235,6 +283,7 @@ function recordVerdict(project, options) {
   if (judged?.shared) {
     const shared = loadVerdicts(judged.shared);
     if (!shared.verdicts.some((item) => item.id === id)) {
+      if (saved.sample) keepSample(path.join(files(project).dir, saved.sample), judged.shared, saved.sample);
       shared.verdicts.push(withoutProject(saved, project));
       writeVerdicts(judged.shared, shared);
     }
@@ -639,10 +688,12 @@ function confirmRule(project, options = {}) {
   if (!answer) fail("taste", "--answer is required: the owner's own words agreeing to this rule; never confirm a rule for them", { code: "OPTION_REQUIRED" });
   const verdicts = loadVerdicts(project);
   const { store, byId } = loadRules(project, verdicts);
-  const rule = store.rules.find((item) => item.id === id);
-  if (!rule) fail("taste", `no rule ${id} in this project`, { code: "NOT_FOUND" });
+  const own = store.rules.find((item) => item.id === id);
   const user = userStore();
   const shared = scope === "user" ? { verdicts: loadVerdicts(user), ...loadRules(user) } : null;
+  // A rule that already holds in every project can be confirmed again from any of them.
+  const rule = own || shared?.store.rules.find((item) => item.id === id);
+  if (!rule) fail("taste", `no rule ${id} in this project${scope === "user" ? " or at the user level" : ""}`, { code: "NOT_FOUND" });
   const conflict = shared?.store.rules.find((other) => reverses(other, rule));
   if (conflict) fail("taste", `${id} reverses ${conflict.id}, which the owner confirmed for every project. Fix: show both to the owner and delete the one they drop (taste delete --scope user --id ${conflict.id})`, { code: "TASTE_CONFLICT" });
   const record = {
@@ -658,7 +709,7 @@ function confirmRule(project, options = {}) {
   };
   let saving = null;
   if (shared) {
-    for (const cited of rule.cites.map((cited) => byId.get(cited))) {
+    for (const cited of own ? rule.cites.map((cited) => byId.get(cited)) : []) {
       if (shared.byId.has(cited.id)) continue;
       if (cited.sample && fs.existsSync(path.join(files(project).dir, cited.sample))) keepSample(path.join(files(project).dir, cited.sample), user, cited.sample);
       const copy = withoutProject(cited, project);
@@ -666,14 +717,18 @@ function confirmRule(project, options = {}) {
       shared.byId.set(copy.id, copy);
     }
     let held = shared.store.rules.find((item) => item.id === id);
-    const { edited, diff, ...plain } = rule;
-    if (held) held.cites = uniqueSorted([...held.cites, ...rule.cites]);
-    else shared.store.rules.push(held = { ...plain, cites: [...rule.cites], createdAt: record.at });
+    const { edited, diff, ...plain } = redactDeep(rule, project);
+    // The owner just agreed to these words, so they replace the ones confirmed before.
+    if (held && own) {
+      for (const key of [...WORDS, "check", "validated"]) { if (plain[key] === undefined) delete held[key]; else held[key] = plain[key]; }
+      held.cites = uniqueSorted([...held.cites, ...rule.cites]);
+    } else if (!held) shared.store.rules.push(held = { ...plain, cites: [...rule.cites], createdAt: record.at });
     shared.store.deleted = shared.store.deleted.filter((item) => item.id !== id);
     cite(user, shared.verdicts, held, shared.byId);
     writeVerdicts(user, shared.verdicts);
     saveRules(user, shared.store, shared.byId);
     saving = { path: files(user).rules };
+    if (!own) return { status: "confirmed", scope, rule: publicRule(held), verdict: saved.id, user: saving };
   }
   cite(project, verdicts, rule, byId);
   writeVerdicts(project, verdicts);
@@ -695,7 +750,11 @@ function deleteEntry(project, id, options = {}) {
     atomicWrite(files(project).rules, `${JSON.stringify(raw, null, 2)}\n`);
     const { store, byId } = loadRules(project, verdicts);
     const removed = shapeProblems(rule, value).length ? rule : publicRule({ ...rule, when: normalizeWhen(rule.when), ...derive(rule, byId) });
-    return { status: "deleted", rule: removed, ...saveRules(project, store, byId) };
+    const result = { status: "deleted", rule: removed, ...saveRules(project, store, byId) };
+    if (project.user) return result;
+    let shared = false;
+    try { shared = loadRules(userStore()).store.rules.some((item) => item.id === value); } catch { /* taste check reports a broken user store */ }
+    return shared ? { ...result, next: `${value} still holds in every project, this one included. To delete it there too: designer-pipeline taste delete --scope user --id ${value}` } : result;
   }
   if (VERDICT_ID.test(value)) {
     const store = loadVerdicts(project);
@@ -751,4 +810,4 @@ function checkStore(project) {
   return { status: "passed", ...own, sharing: sharing(project), user };
 }
 
-module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals, brief, checkStore, confirmRule, contextMatches, deleteEntry, distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict, ruleText, userStore };
+module.exports = { DESIGN_END, DESIGN_START, DIR, SHARE_LINES, MIN_SUPPORT, PROPOSALS_SCHEMA, applyProposals: locked(applyProposals), brief, checkStore, confirmRule: locked(confirmRule), contextMatches, deleteEntry: locked(deleteEntry), distillPacket, loadRules, loadVerdicts, matchRules, recordVerdict: locked(recordVerdict), ruleText, userStore };

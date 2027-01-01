@@ -149,7 +149,8 @@ designer-pipeline taste confirm --project-root <project> --id tr-… --scope use
 
 `--answer` is what they said, recorded as a stated verdict the rule cites. Never confirm for them. When they
 decline, delete the candidate: it stays out until newer verdicts support it. With `--scope user` the rule is
-copied with its verdicts, without project paths.
+copied with its verdicts, without project paths. After you change its exception, check or words, confirm it
+again: the newly confirmed words replace the ones every project reads.
 
 To start from preferences the owner already wrote down, read the notes they point to, record each as a
 `--source notes` verdict, distill, and show the candidates as one list.

@@ -3,9 +3,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const test = require("node:test");
 const taste = require("../skill/scripts/taste-core.cjs");
+
+// No test may read or write the real user store.
+const noStore = fs.mkdtempSync(path.join(os.tmpdir(), "taste-none-"));
+process.env.DESIGN_PIPELINE_TASTE = path.join(noStore, "user");
+test.after(() => fs.rmSync(noStore, { recursive: true, force: true }));
 
 const fixtures = path.join(__dirname, "fixtures", "taste-rules");
 const cli = path.join(__dirname, "..", "skill", "scripts", "designer-pipeline.cjs");
@@ -455,6 +460,45 @@ test("overruling a shared rule in the project it came from reaches every project
   fs.writeFileSync(path.join(user, "rules.json"), "{");
   const kept = taste.recordVerdict(a, { verdict: "reject", about: "pill", reason: PILLS, command: "review", surface: "web", rule: rule.id, outcome: "broken", at: "2026-12-15T00:00:00.000Z" });
   assert.deepEqual([kept.status, /cannot parse/.test(kept.userError)], ["recorded", true]);
+});
+
+test("confirming a shared rule again takes its new exception, check and words to every project, also from a project without it", (t) => {
+  const { make, user } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const { id } = say(a, { measured: [`file=${a}/x.css`] });
+  const rule = propose(a, pillRule(id, { because: `seen in ${a}/x.css` })).added[0];
+  const confirm = (root, answer, day) => taste.confirmRule(root, { id: rule.id, scope: "user", answer, at: `2026-12-${day}T00:00:00.000Z` });
+  confirm(a, "everywhere", "11");
+  for (const name of ["rules.json", "verdicts.json"]) assert.ok(!fs.readFileSync(path.join(user, name), "utf8").includes(path.basename(path.dirname(a))), `${name} names no project path`);
+  propose(a, pillRule(id, { unless: "the market's own convention", check: "audit.target-size" }));
+  confirm(a, "yes, except market colours", "12");
+  const seen = () => taste.matchRules(b, { command: "build", surface: "web" }).rules[0];
+  assert.deepEqual([seen().unless, seen().check], ["the market's own convention", "audit.target-size"]);
+  const again = confirm(b, "still right", "13");
+  assert.deepEqual([again.status, seen().count, seen().unless, fs.existsSync(path.join(b, taste.DIR))], ["confirmed", 4, "the market's own convention", false]);
+  assert.throws(() => taste.confirmRule(b, { id: rule.id, answer: "here only" }), /no rule/);
+  assert.match(taste.deleteEntry(a, rule.id).next, /still holds in every project/);
+});
+
+test("a sample kept with an outcome on a shared rule reaches the other projects", (t) => {
+  const { make } = fresh(t);
+  const [a, b] = [make("a"), make("b")];
+  const rule = pillsProject(a);
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  fs.writeFileSync(path.join(a, "bad.svg"), "<svg/>");
+  say(a, { rule: rule.id, outcome: "broken", stated: false, source: "owner", artifact: "bad.svg", keepSample: true });
+  assert.equal(taste.matchRules(b, { command: "build", surface: "web" }).samples.length, 1);
+});
+
+test("projects that answer at the same moment all keep their answer in the user store", async (t) => {
+  const { make, user } = fresh(t);
+  const a = make("a");
+  const rule = pillsProject(a);
+  taste.confirmRule(a, { id: rule.id, scope: "user", answer: "everywhere", at });
+  const roots = Array.from({ length: 8 }, (_, n) => make(`p${n}`));
+  const codes = await Promise.all(roots.map((root, n) => new Promise((resolve) => spawn(process.execPath, [cli, "taste", "verdict", "--project-root", root, "--root", root, "--verdict", "reject", "--about", `button ${n}`, "--reason", PILLS, "--command", "review", "--surface", "web", "--rule", rule.id, "--outcome", "broken"], { stdio: "ignore" }).on("close", resolve))));
+  assert.deepEqual(codes, roots.map(() => 0));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(user, "verdicts.json"), "utf8")).verdicts.filter((item) => item.outcome === "broken").length, 8);
 });
 
 test("more than 20 rules: the narrowest and then the latest are returned, with the number left out", (t) => {

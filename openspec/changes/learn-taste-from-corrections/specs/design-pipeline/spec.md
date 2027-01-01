@@ -65,7 +65,7 @@ Verdicts, rules and `taste match` SHALL accept a `surface`, the deliverable a ju
 
 ### Requirement: Taste is read before a surface is made
 
-`workflow next` SHALL return the matching rules and samples for a stage that makes a surface, and every generated make command SHALL run `taste match` as its first step. At delivery `next` SHALL list the candidates and the verdicts that no rule cites, for one question to the owner. An empty or broken taste store SHALL NOT block a stage.
+`workflow next` SHALL return the matching rules and samples for a stage that makes a surface, and every generated make command SHALL run `taste match` as its first step. At delivery `next` SHALL list the candidates and the number of verdicts that no rule cites, for one question to the owner. An empty or broken taste store SHALL NOT block a stage.
 
 #### Scenario: A new project
 
