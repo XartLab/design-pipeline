@@ -253,7 +253,7 @@ const LINE = 140;
 function actionLine(action) {
   if (action.type === "blocked") return `blocked (${action.blocker.kind}): ${action.blocker.reason} Needs: ${action.blocker.needs}`;
   const text = action.type === "ask" ? action.first || action.question : action.instruction || action.command;
-  const sentence = String(text).split(/(?<=[.?!:])\s|(?<=[。？！：])/)[0];
+  const sentence = String(text).split(/(?<=[.?!])\s|(?<=[。？！])/)[0];
   return sentence.length > LINE ? `${sentence.slice(0, LINE - 1).trimEnd()}…` : sentence;
 }
 
@@ -733,19 +733,19 @@ function recordTaste(root, state, stage, options, statements, scope, forecast) {
   const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage, ...String(options.tags || "").split(",")], source: "decide" };
   const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
   const items = [];
-  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? { ...noneTaken(root, state), ...answered(forecast, []) } : {}) });
+  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? { ...noneTaken(root, state), ...tasteStore.gradeForecast(forecast, []) } : {}) });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
   // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
   // director's pick is the strongest kind.
   if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
-    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice), ...answered(forecast, String(state.decisions.concept || choice).split(",")) });
+    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice), ...tasteStore.gradeForecast(forecast, String(state.decisions.concept || choice).split(",")) });
   }
   if (!items.length) return null;
   try {
     const results = items.map((item) => tasteStore.recordVerdict(root, { ...context, ...item }));
     const graded = results.find((result) => result.verdict.forecast);
-    return { recorded: results.map((result) => result.verdict.id), ...(graded ? { forecast: forecastAnswer(graded) } : {}) };
+    return { recorded: results.map((result) => result.verdict.id), ...(graded ? { forecast: tasteStore.forecastAnswer(graded) } : {}) };
   } catch (error) {
     return { error: error.message };
   }
@@ -1245,41 +1245,34 @@ function recordForecast(root, given) {
   const choice = String(given.choice ?? "").trim().toLowerCase();
   const ids = action.directions.map((direction) => direction.id);
   if (![...ids, "none"].includes(choice)) fail("workflow", `--forecast must be ${ids.join(", ")}, or none when you expect the owner to turn all of them down`);
+  const shown = shownVersions(root, state);
+  if (!shown) fail("workflow", "--forecast needs the directions to be readable side by side. Fix: run direction preview again", { code: "WORKFLOW_NOT_READY" });
+  if (state.forecast?.shown === shownDigest(shown)) fail("workflow", "a forecast is already locked for these versions, and the first one stands: one that can still change after the owner has answered tests nothing", { code: "TASTE_ANSWERED" });
+  if (state.answeredVersions?.includes(shownDigest(shown))) fail("workflow", "the owner has already answered on these versions, so a guess now is not one", { code: "TASTE_ANSWERED" });
   const because = ownerReason(given.because, "say what about this owner and this occasion makes them take it", "--because");
-  state.forecast = { choice, because, at: new Date().toISOString(), shown: shownDigest(shownVersions(root, state)) };
+  state.forecast = { choice, because, at: new Date().toISOString(), shown: shownDigest(shown) };
   writeState(root, state);
 }
 
 function forecastNote(state, root) {
   const shown = shownVersions(root, state);
-  if (!shown) return {};
+  if (!shown || state.answeredVersions?.includes(shownDigest(shown))) return {};
   if (state.forecast?.shown === shownDigest(shown)) return { forecast: "Locked. Show the owner the versions without saying or hinting which one you expect; decide gives the answer." };
   return { forecastMissing: `Before you show the owner anything, settle which version they will take and why, from what you know of them and what this is for, and lock it: \`${cliCommand()} next --root ${shellPath(path.resolve(root))} --project-root ${shellPath(path.resolve(root))} --forecast <id, or none> --because "<why this owner takes it here>"\`. Keep it to yourself until they have answered: an owner who hears the guess first is no longer choosing alone.` };
 }
 
-// A forecast answers one question once; versions changed since make it a guess about something else.
+// A forecast answers one question once; versions changed since make it a guess about something else. Once the
+// owner has answered on these versions, whatever they said, nobody can guess it any more.
 function takeForecast(state, root) {
   const { forecast } = state;
   delete state.forecast;
-  const shown = forecast ? shownVersions(root, state) : null;
-  if (!shown || forecast.shown !== shownDigest(shown)) return null;
+  const shown = shownVersions(root, state);
+  if (!shown) return null;
+  const digest = shownDigest(shown);
+  state.answeredVersions = [...new Set([...(state.answeredVersions || []), digest])];
+  if (forecast?.shown !== digest) return null;
   const guess = shown.versions.find((version) => version.id === forecast.choice);
   return { choice: forecast.choice, guess: guess ? guess.about : "none of them", because: forecast.because, of: shown.versions.length };
-}
-
-// A mix takes from several versions, so it neither confirms nor refutes one guess.
-function answered(forecast, taken) {
-  if (!forecast) return {};
-  const { choice, ...kept } = forecast;
-  return { forecast: { ...kept, ...(taken.length > 1 ? {} : { right: taken.length ? taken[0] === choice : choice === "none" }) } };
-}
-
-function forecastAnswer({ verdict, forecasts }) {
-  const { guess, because, right } = verdict.forecast;
-  return {
-    ...(right === undefined ? {} : { right }), guess, because, ownerSaid: verdict.reason, ...(forecasts ? { record: forecasts } : {}),
-    next: right ? "You named the version; compare your reason with theirs, since the right version for another reason is not understanding." : "Tell the owner in one line what you expected and why. Where your reason and theirs part is what the next rule, or an `unless`, should say.",
-  };
 }
 
 function raiseTier(root, tier, options = {}) {

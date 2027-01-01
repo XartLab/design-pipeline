@@ -174,7 +174,7 @@ const {
 
 const referencesRoot = path.resolve(__dirname, "../references");
 const BOOLEAN_OPTIONS = new Set(["--json", "--without-rules", "--help", "-h", "--write", "--refresh", "--require-files", "--require-lifecycle", "--dry-run", "--unlock", "--legacy-events", "--replace", "--record-feedback", "--allow-canary", "--approve", "--all", "--study", "--later", "--shots", "--browser", "--commercial-use", "--discover", "--ablate", "--list", "--dark-ink", "--stress", "--commands", "--stated", "--keep-sample"]);
-const REPEATABLE_OPTIONS = new Set(["--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured", "--over"]);
+const REPEATABLE_OPTIONS = new Set(["--shown", "--set", "--param", "--mix", "--taste", "--anti-goal", "--delegate", "--keep", "--promote", "--blocker", "--changed-file", "--construction-fixture", "--evidence", "--evidence-hash", "--file", "--next-action", "--ref", "--validation", "--tone", "--track", "--measured", "--over"]);
 const KNOWN_OPTIONS = new Set([
   ...BOOLEAN_OPTIONS,
   ...REPEATABLE_OPTIONS,
@@ -185,7 +185,7 @@ const KNOWN_OPTIONS = new Set([
   "--direction-lock", "--providers", "--storyboard", "--from-reference", "--video", "--timeline", "--runs", "--composition", "--composition-id", "--chrome", "--puppeteer-module", "--image", "--elements", "--profile", "--allow", "--seek", "--audio", "--target", "--input", "--fade-out", "--tag", "--type", "--template", "--pattern", "--bpm", "--key", "--params", "--engine", "--blender", "--style", "--duration", "--sources", "--width", "--height", "--deliverable", "--tier", "--mode", "--director", "--stage", "--choice", "--verdict", "--job-plan", "--bundle",
   "--occasion", "--outcome", "--path", "--plan", "--probe", "--provider", "--provider-cli-path", "--query", "--receipt", "--registry", "--repository", "--request", "--review", "--root", "--route", "--severity", "--sidecar", "--skill",
   "--scope", "--selection", "--snapshot", "--source", "--source-evidence", "--stage", "--status", "--summary", "--surface", "--timeout-ms", "--timestamp", "--title", "--type", "--url", "--width", "--min-score",
-  "--start", "--end", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--forecast", "--because", "--weakest", "--gave-up", "--unsure", "--tradeoff", "--revision", "--affects",
+  "--start", "--end", "--expect", "--took", "--min-pause", "--script", "--fps", "--max-frames", "--cut-threshold", "--min-shot", "--frames", "--region", "--ink", "--ink-color", "--ink-tolerance", "--min-hold", "--gap", "--by", "--page-review", "--until", "--assisted-by", "--forecast", "--because", "--weakest", "--gave-up", "--unsure", "--tradeoff", "--revision", "--affects",
   "--spec", "--stills", "--ffmpeg", "--ffprobe", "--medium", "--second", "--pool", "--east-pool",
   "--family", "--selector", "--size", "--seed", "--png", "-o", "--font-dir", "--images", "--annotations", "--compare",
   "--state", "--experience", "--rules", "--rule", "--recorder", "--actor", "--proposer", "--candidate", "--replay", "--held-out", "--evaluator", "--reason", "--promotion", "--target-version", "--evaluation-manifest-sha256", "--primary-metric", "--metric-direction", "--construction-fixture", "--evidence-hash", "--id", "--gate", "--to",
@@ -548,6 +548,8 @@ function publicHelp() {
     "  film blocks --project-root <dir> [--query <action words>] [--tag 3d|shader|transition|...] [--type block|component] [--refresh]",
     "  film cut-sheet --project-root <dir> [--from-reference <shots-analysis report.json>]   (writes cut-sheet.html from storyboard.json cuts; --from-reference first seeds one cut per detected shot, descriptions left empty, never overwrites existing cuts)",
     "  film check --project-root <dir> [--allow code,code]   (runs storyboard, timeline, render and composition gates; each finding carries a fix; --allow accepts named composition warnings; a project with tunables.json adds a tunables step and fails a render older than the values)",
+    "  taste forecast --project-root <dir> --shown <version> --shown <version> ... --expect <number>|none --because <why this owner takes it here> --command <command> [--occasion <what the work is for>] [--surface web|ui|film|edit] [--component <name>] [--tag a,b]   (before you show the owner versions in conversation: locks your guess; keep it from them)",
+    "  taste verdict --project-root <dir> --forecast <tf-...> --took <number>|none|1,3 [--reason <owner words>] [--artifact <file> [--keep-sample]] [--measured name=value ...] [--stated]   (the owner's answer to a locked forecast: records the pick and grades the guess)",
     "  taste verdict --project-root <dir> --verdict accept|reject --about <what was judged> --command <command> [--reason <owner words>] [--surface web|ui|film|edit] [--component <name>] [--tag a,b] [--artifact <file> [--keep-sample]] [--measured name=value ...] [--over <a version the owner passed over> ...] [--occasion <what the work is for>] [--finding <id>] [--source owner|critique|decide|edit|notes] [--stated] [--rule <tr-...> --outcome broken|overruled]   (records the owner's answer on a judged item; a reject needs a reason; edit and notes are an agent's reading and never count as stated)",
     "  taste distill --project-root <dir> [--input <proposals.json>]   (without --input: the open verdicts, current rules and the proposal contract; with it: validates each proposed rule (2+ cited verdicts in its context, or 1 stated or from notes; the owner's words as the quote) and writes rules.json and TASTE.md; exit 2 when a proposal is refused)",
     "  taste match --project-root <dir> --command <command> [--surface <deliverable>] [--component <name>] [--tag a,b]   (the project's and the user's rules for this command, with their ids, and samples of judged work; the surface defaults to the project's deliverable)",
@@ -3251,7 +3253,15 @@ function tasteTarget(project, scope) {
 function tasteCommand(parsed, root, action) {
   const project = contained(root, requireOption(parsed, "--project-root"), "--project-root");
   const at = option(parsed, "--timestamp") || undefined;
+  const context = () => ({ command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), surface: option(parsed, "--surface") || projectSurface(project) });
+  if (action === "forecast") return { result: taste.lockForecast(project, { ...context(), shown: optionList(parsed, "--shown"), expect: option(parsed, "--expect"), because: option(parsed, "--because"), occasion: option(parsed, "--occasion"), at }), exitCode: 0 };
   if (action === "verdict") {
+    const [forecast, took] = [option(parsed, "--forecast"), option(parsed, "--took")];
+    if (forecast || took) {
+      const held = ["--verdict", "--about", "--occasion", "--command", "--component", "--surface", "--tag"].filter((name) => option(parsed, name)).concat(optionList(parsed, "--over").length ? "--over" : []);
+      if (!forecast || !took || held.length) fail("taste", held.length ? `the locked forecast already holds ${held.join(", ")}; give only --forecast, --took and --reason` : "--forecast and --took go together: the id that taste forecast returned, and what the owner took", { code: "OPTION_REQUIRED" });
+      return { result: taste.answerForecast(project, { forecast, took, reason: option(parsed, "--reason"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), stated: option(parsed, "--stated") === true, keepSample: option(parsed, "--keep-sample") === true, at }), exitCode: 0 };
+    }
     return { result: taste.recordVerdict(project, { verdict: option(parsed, "--verdict"), about: option(parsed, "--about"), reason: option(parsed, "--reason"), command: option(parsed, "--command"), component: option(parsed, "--component"), tags: option(parsed, "--tag"), artifact: option(parsed, "--artifact"), measured: optionList(parsed, "--measured"), over: optionList(parsed, "--over"), occasion: option(parsed, "--occasion"), finding: option(parsed, "--finding"), source: option(parsed, "--source"), stated: option(parsed, "--stated") === true, surface: option(parsed, "--surface") || projectSurface(project), keepSample: option(parsed, "--keep-sample") === true, rule: option(parsed, "--rule"), outcome: option(parsed, "--outcome"), at }), exitCode: 0 };
   }
   if (action === "distill") {
@@ -3421,7 +3431,7 @@ const COMMANDS = {
   },
   project: { actions: { inspect: { run: ({ parsed, root }) => projectInspectCommand(parsed, root) } } },
   taste: {
-    actions: Object.fromEntries(["verdict", "distill", "match", "test", "confirm", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
+    actions: Object.fromEntries(["forecast", "verdict", "distill", "match", "test", "confirm", "delete", "check"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tasteCommand(parsed, root, action) }])),
   },
   tunables: {
     actions: Object.fromEntries(["init", "list", "check", "sync", "set", "reset", "probe", "panel"].map((name) => [name, { required: ["--project-root"], run: ({ parsed, root, action }) => tunablesCommand(parsed, root, action) }])),

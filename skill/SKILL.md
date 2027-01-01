@@ -137,7 +137,8 @@ showing a draft. A returned `blocked` action (exit 2) names what is missing in `
   Whenever the owner takes one version over another, says they like something, or corrects how it looks,
   moves or reads, record it in the same turn with `designer-pipeline taste verdict`, in their words, inside
   or outside the workflow: `--over` for what they passed over, `--occasion` for what it is for, `--stated`
-  when they said it as a rule. Corrections alone teach what to avoid and never what is good
+  when they said it as a rule. Corrections alone teach what to avoid and never what is good. Before showing
+  them two or more versions in conversation, lock which one they will take with `taste forecast`
   ([taste-rules.md](references/taste-rules.md)).
 
 For a new complete deliverable, choose its kind and tier from the request; let the user override.

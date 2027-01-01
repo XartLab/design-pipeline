@@ -16,6 +16,9 @@ and compare with and without before keeping a change (When to fold subagents int
 
 - Before the owner picks a direction, `next` asks the agent to lock which one they will take and why
   (`--forecast`, `--because`). `decide` grades it and sets the two reasons side by side.
+- The same for versions shown in conversation, where most choices are made: `taste forecast` locks the guess
+  and `taste verdict --forecast <id> --took <number>` records the pick from the lock and grades it. In 75 days
+  of local sessions, 1 of 72 that worked on the owner's main product used the workflow.
 - A count without words is kept for all projects and printed by `taste check`, with what chance would earn.
 - `line` says where the work stands and no longer repeats the fields. `<command> --help` and `help <command>`
   print that command's entry.

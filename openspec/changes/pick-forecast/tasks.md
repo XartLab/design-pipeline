@@ -6,4 +6,5 @@
 - [x] 2.3 `line` without repeats; help for one command.
 - [x] 2.4 `SKILL.md`, `stages.md`, `taste-rules.md`.
 - [x] 3.1 Tests: `workflow-next`, `guide-section-reads`, `taste-rules`.
+- [x] 2.5 `taste forecast` and `taste verdict --forecast` for choices made in conversation.
 - [ ] 4.1 Ten real forecasts, then read `latest` against `byChance`.
