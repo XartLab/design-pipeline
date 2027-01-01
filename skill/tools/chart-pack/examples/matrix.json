@@ -1,0 +1,18 @@
+{
+ "type": "matrix",
+ "theme": "night",
+ "title": "新来的人，几周后还在？",
+ "unit": "%",
+ "sample": true,
+ "times": ["第 0 周","第 1 周","第 2 周","第 3 周","第 4 周","第 5 周","第 6 周","第 7 周"],
+ "data": [
+  {"name":"11/09","values":[100,66,48,38,33,30,27,25]},
+  {"name":"11/16","values":[100,68,49,40,35,31,29,null]},
+  {"name":"11/23","values":[100,71,51,42,35,31,null,null]},
+  {"name":"11/30","values":[100,72,53,41,36,null,null,null]},
+  {"name":"12/07","values":[100,73,53,42,null,null,null,null]},
+  {"name":"12/14","values":[100,76,54,null,null,null,null,null]},
+  {"name":"12/21","values":[100,77,null,null,null,null,null,null]},
+  {"name":"12/28","values":[100,null,null,null,null,null,null,null]}
+ ]
+}

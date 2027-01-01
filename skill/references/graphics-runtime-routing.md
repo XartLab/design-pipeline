@@ -46,6 +46,9 @@ Whatever the `vector-data` runtime, a dashboard or chart page follows the compos
 `xy-charting.md#dashboard-and-chart-composition` (one decision, headline figures, a shape for the
 job, a chart chosen from the shape of the data, measured layout, states that keep their place).
 
+For a single explanatory chart from a small table, start from the [chart pack](chart-pack.md): one JSON
+spec becomes a page the reader can move, with its audit probe.
+
 ## Families
 
 | Family | Typical route | Primary fit |
