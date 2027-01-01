@@ -12,7 +12,9 @@
   misleads as much as a shifted axis. Overflow and one-rectangle clip-paths are intersected; any other
   shape is indeterminate. A scroll container cuts nothing, since its content can be reached.
 - **Area is compared by its square root**, so the tolerance is in px as for length. Width times height
-  stands for the area only among marks of one shape; rectangles may differ in proportion.
+  stands for the area only among marks of one shape; rectangles may differ in proportion. Paths
+  and polygons count as one shape when their outlines match as shares of their boxes, since a matching
+  box alone does not fix the area. A cut rectangle counts by what shows; any other cut shape is indeterminate.
 - **Hues, not colours.** Shades of one hue and greys do not tell categories apart by hue. Only marks
   with a declared category are counted, so a sequential heatmap scale is not judged.
 - **Tolerances**: length max(1px, 1%), area max(2px, 2%, for gutters and strokes). They are part of the

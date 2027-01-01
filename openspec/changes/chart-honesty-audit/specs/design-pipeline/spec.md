@@ -18,6 +18,17 @@ report `not-declared`.
 - **WHEN** the areas of a declared chart's marks are not proportional to their values
 - **THEN** `audit.chart-scale` SHALL fail.
 
+#### Scenario: An area mark is cut off
+
+- **WHEN** an ancestor or a clip-path cuts an area mark
+- **THEN** a rectangle SHALL be measured by the area that shows
+- **AND** any other shape SHALL be `indeterminate`.
+
+#### Scenario: Area marks share a box but not a shape
+
+- **WHEN** area marks that are not rectangles have different outlines
+- **THEN** `audit.chart-scale` SHALL be `indeterminate`, even when their bounding boxes match.
+
 #### Scenario: Too many hues
 
 - **WHEN** the declared categories use more hues than `thresholds.maxCategoryHues`

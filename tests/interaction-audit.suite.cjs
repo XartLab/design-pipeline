@@ -2983,6 +2983,7 @@ ${bars("one-off", [[100, 100], [50, 50], [20, 60]])}
 ${bars("clipped", [[100, 100], [60, 60], [30, 30]], { wrap: 'clip-path="url(#plot)"' })}
 ${bars("clip-fits", [[80, 80], [40, 40]], { wrap: 'clip-path="url(#plot)"' })}
 ${bars("clip-round", [[100, 100], [50, 50]], { wrap: 'clip-path="url(#round)"' })}
+${bars("overrun", [[200, 200], [50, 50]])}
 ${bars("scaled", [[100, 100], [50, 50]], { more: 'viewBox="0 0 600 240"' })}
 ${bars("tilted", [[100, 100], [50, 50]], { wrap: 'transform="rotate(5)"' })}
 ${bars("unvalued", [["n/a", 100], [50, 50]])}
@@ -2995,20 +2996,26 @@ ${dots("by-area", [[100, 40], [25, 20], [4, 8]])}
 ${dots("by-radius", [[100, 40], [25, 10], [50, 20]])}
 <div id="tiles"><span class="tile" data-value="100" style="width:100px;height:40px"></span><span class="tile" data-value="50" style="width:40px;height:50px"></span></div>
 <svg id="shapes" width="300" height="100"><path d="M0 0H80V40H0Z" data-value="100" fill="#2563eb"/><path d="M100 0H120V80H100Z" data-value="50" fill="#2563eb"/></svg>
+<div id="torn-tiles" style="height:50px;overflow:hidden;white-space:nowrap"><span class="tile" data-value="100" style="width:100px;height:100px;vertical-align:top"></span><span class="tile" data-value="25" style="width:50px;height:50px;vertical-align:top"></span></div>
+<svg id="torn-dots" width="300" height="60"><circle cx="50" cy="50" r="40" data-value="100" fill="#2563eb"/><circle cx="150" cy="30" r="20" data-value="25" fill="#2563eb"/></svg>
+<svg id="same-box" width="300" height="100"><path d="M0 0H100V100H0Z" data-value="50" fill="#2563eb"/><path d="M150 0L250 100H150Z" data-value="50" fill="#2563eb"/></svg>
+<svg id="symbols" width="300" height="100"><path d="M0 0L80 80H0Z" data-value="100" fill="#2563eb"/><path d="M0 0L40 40H0Z" transform="translate(150 0)" data-value="25" fill="#2563eb"/></svg>
+<svg id="polygons" width="300" height="100"><polygon points="40,0 80,80 0,80" data-value="100" fill="#2563eb"/><polygon points="150,0 170,40 130,40" data-value="50" fill="#2563eb"/></svg>
 <div id="painted"><canvas width="100" height="50"></canvas></div>`);
   const { outcome, unchanged } = await readOnce(t, html, hazProbe({ charts: [
-    ...["honest", "rounded", "signed", "broken", "near", "one-off", "clipped", "clip-fits", "clip-round", "scaled", "tilted", "unvalued", "single"].map((id) => lengthChart(`#${id}`)),
+    ...["honest", "rounded", "signed", "broken", "near", "one-off", "clipped", "clip-fits", "clip-round", "overrun", "scaled", "tilted", "unvalued", "single"].map((id) => lengthChart(`#${id}`)),
     ...["html", "torn", "scrolled", "turned-html"].map((id) => lengthChart(`#${id}`, { axis: "x" })),
   ] }));
   assert.equal(unchanged, true);
   const scale = outcome.checks["audit.chart-scale"];
   const found = (check) => Object.fromEntries(check.failed.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.message]));
   const failures = found(scale);
-  assert.deepEqual(Object.keys(failures), ["#broken", "#near", "#one-off", "#clipped", "#torn"], "one finding per dishonest chart; zero, negative, rounded, scaled, scrolled and unclipped bars pass");
+  assert.deepEqual(Object.keys(failures), ["#broken", "#near", "#one-off", "#clipped", "#overrun", "#torn"], "one finding per dishonest chart; zero, negative, rounded, scaled, scrolled and unclipped bars pass");
   assert.match(failures["#broken"], /the axis starts at about 40, not 0$/, "a bar the axis cut to nothing still counts");
   assert.match(failures["#near"], /the axis starts at about 80, not 0$/);
   assert.match(failures["#one-off"], /the mark for 20 is 60px, where the scale of the mark for 100 \(100px\) gives 20px$/);
   assert.match(failures["#clipped"], /1 of 3 bars are cut off$/, "a clip-path that tears the longest bar is measured by what shows");
+  assert.match(failures["#overrun"], /1 of 2 bars are cut off$/, "an svg, inline by default, cuts what its viewport does not hold");
   assert.match(failures["#torn"], /1 of 2 bars are cut off$/);
   assert.deepEqual(scale.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
     ["#clip-round", "not measurable: it is cut by a clip-path that is not one plain rectangle"],
@@ -3018,11 +3025,14 @@ ${dots("by-radius", [[100, 40], [25, 10], [50, 20]])}
     ["#turned-html", "not measurable: it is rotated or skewed"],
   ], "what cannot be read is never a pass");
 
-  const areas = (await readOnce(t, html, hazProbe({ charts: ["by-area", "by-radius", "tiles", "shapes", "painted"].map((id) => areaChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
-  assert.deepEqual(Object.keys(found(areas)), ["#by-radius"], "square-root radii and equal-density tiles pass");
+  const areas = (await readOnce(t, html, hazProbe({ charts: ["by-area", "by-radius", "tiles", "shapes", "torn-tiles", "torn-dots", "same-box", "symbols", "polygons", "painted"].map((id) => areaChart(`#${id}`)) }))).outcome.checks["audit.chart-scale"];
+  assert.deepEqual(Object.keys(found(areas)), ["#by-radius", "#torn-tiles", "#polygons"], "square-root radii, equal-density tiles and one path shape at two sizes pass");
+  assert.match(found(areas)["#torn-tiles"], /; 1 of 2 marks are cut off$/, "a cut tile counts by the area that shows");
   assert.match(found(areas)["#by-radius"], /the side or radius follows the value itself, so the area grows with its square$/);
-  assert.deepEqual(areas.indeterminate.map((item) => [item.selector, item.actual]), [
+  assert.deepEqual(areas.indeterminate.map((item) => [/^#[\w-]+/.exec(item.selector)[0], item.actual]), [
     ["#shapes", "not measurable: its marks are different shapes, whose areas a box does not compare"],
+    ["#torn-dots", "not measurable: it is cut off, and only a rectangle's remaining area can be read"],
+    ["#same-box", "not measurable: its marks are different shapes, whose areas a box does not compare"],
     ["#painted", "not measurable: the chart is drawn on a canvas, whose marks are pixels"],
   ]);
 });

@@ -2283,7 +2283,8 @@ async function auditPage(options, pass) {
         const clip = clipRect(node, style);
         if (typeof clip === "string") return { reason: clip };
         if (clip) shown = cross(shown, clip);
-        if (node === el || node === document.body || node === root || ["inline", "contents"].includes(style.display)) continue;
+        // An inline box does not clip, but an <svg> is inline by default and clips to its viewport.
+        if (node === el || node === document.body || node === root || style.display === "contents" || (style.display === "inline" && !(node instanceof SVGSVGElement))) continue;
         if (scrolls(node, "X") || scrolls(node, "Y")) { scrolled = true; continue; }
         const bounds = node instanceof HTMLElement ? clientBounds(node) : node instanceof SVGSVGElement ? viewportOf(node) : null;
         const cuts = (axis) => bounds && /^(hidden|clip)$/.test(style[`overflow${axis}`]);
@@ -2292,6 +2293,28 @@ async function auditPage(options, pass) {
       }
       const size = (box) => ({ x: Math.max(0, box.right - box.left), y: Math.max(0, box.bottom - box.top) });
       return { full: size(full), shown: size(shown) };
+    };
+    const isCut = ({ full, shown }) => ["x", "y"].some((axis) => full[axis] - shown[axis] > Math.max(tolerance.chartAreaPx, full[axis] * tolerance.chartAreaRatio));
+    // Whether two marks are one shape at two sizes, so their boxes compare as their areas do. Circles and
+    // ellipses are by their element; a path or polygon is when its outline, as shares of its own box, is.
+    const OUTLINE_POINTS = 24;
+    const OUTLINE_SLACK = 0.03;
+    const outlines = new Map();
+    const outlineOf = (el) => {
+      if (!outlines.has(el)) {
+        const box = el.getBBox();
+        const total = el.getTotalLength();
+        outlines.set(el, Array.from({ length: OUTLINE_POINTS }, (_, at) => { const point = el.getPointAtLength((total * at) / OUTLINE_POINTS); return [(point.x - box.x) / box.width, (point.y - box.y) / box.height]; }));
+      }
+      return outlines.get(el);
+    };
+    const sameShape = (a, b) => {
+      if (a.el.localName !== b.el.localName) return false;
+      if (Math.abs(b.full.x - (b.full.y * a.full.x) / a.full.y) > Math.max(tolerance.chartAreaPx, b.full.x * tolerance.chartAreaRatio)) return false;
+      if (a.el instanceof SVGCircleElement || a.el instanceof SVGEllipseElement) return true;
+      if (!(a.el instanceof SVGPathElement || a.el instanceof SVGPolygonElement)) return false;
+      const other = outlineOf(b.el);
+      return outlineOf(a.el).every(([x, y], at) => Math.hypot(x - other[at][0], y - other[at][1]) <= OUTLINE_SLACK);
     };
     const numberOf = (el, name) => { const text = el.getAttribute(name)?.trim(); return text ? Number(text) : NaN; };
     const paintOf = (el) => {
@@ -2350,16 +2373,17 @@ async function auditPage(options, pass) {
         const bad = read.find((mark) => !Number.isFinite(mark.value) || mark.reason || (area && mark.value < 0));
         if (bad) { cannot(code, bad.el, !Number.isFinite(bad.value) ? `its ${entry.value} is ${JSON.stringify(bad.el.getAttribute(entry.value))}, not a number` : bad.reason || "a negative value has no area"); continue; }
         if (area) {
-          // Width times height stands for the area of one shape at several sizes; only rectangles may differ in proportion.
+          // Width times height stands for the area of one shape at several sizes; only rectangles may differ in
+          // proportion. A cut rectangle is still one, so what shows of it counts; a cut circle is another shape.
           const boxed = (el) => el instanceof SVGRectElement || el instanceof HTMLElement;
-          const kinds = new Set(marks.map((el) => (el instanceof SVGElement ? el.localName : "box")));
           const drawn = read.filter((mark) => mark.full.x > 0 && mark.full.y > 0);
-          const aspect = drawn.length ? drawn[0].full.x / drawn[0].full.y : 1;
-          if (kinds.size > 1 || (!marks.every(boxed) && drawn.some(({ full }) => Math.abs(full.x - full.y * aspect) > Math.max(tolerance.chartAreaPx, full.x * tolerance.chartAreaRatio)))) { cannot(code, chart, "its marks are different shapes, whose areas a box does not compare"); continue; }
+          if (!marks.every(boxed) && !drawn.every((mark) => sameShape(drawn[0], mark))) { cannot(code, chart, "its marks are different shapes, whose areas a box does not compare"); continue; }
+          const torn = drawn.find((mark) => !boxed(mark.el) && isCut(mark));
+          if (torn) { cannot(code, torn.el, "it is cut off, and only a rectangle's remaining area can be read"); continue; }
         }
         for (const mark of read) {
           mark.size = Math.abs(mark.value);
-          mark.length = area ? Math.sqrt(mark.full.x * mark.full.y) : mark.shown[entry.axis];
+          mark.length = area ? Math.sqrt(mark.shown.x * mark.shown.y) : mark.shown[entry.axis];
         }
         const top = read.reduce((best, mark) => (mark.size > best.size ? mark : best));
         if (read.filter((mark) => mark.size > 0).length < 2) { cannot(code, chart, "fewer than two marks have a value other than 0, so there is nothing to compare"); continue; }
@@ -2373,7 +2397,9 @@ async function auditPage(options, pass) {
         const what = area ? "side" : "length";
         let why = `the mark for ${worst.value} is ${round2(worst.length)}px, where the scale of the mark for ${top.value} (${round2(top.length)}px) gives ${round2(top.length * share(worst))}px`;
         if (area) {
-          if (read.every((mark) => Math.abs(mark.length - (top.length * mark.size) / top.size) <= slack)) why = "the side or radius follows the value itself, so the area grows with its square";
+          const cut = read.filter(isCut).length;
+          if (cut) why += `; ${cut} of ${read.length} marks are cut off`;
+          else if (read.every((mark) => Math.abs(mark.length - (top.length * mark.size) / top.size) <= slack)) why = "the side or radius follows the value itself, so the area grows with its square";
         } else {
           const cut = read.filter((mark) => mark.full[entry.axis] - mark.shown[entry.axis] > slack).length;
           const oneSign = read.every((mark) => mark.value >= 0) || read.every((mark) => mark.value <= 0);
