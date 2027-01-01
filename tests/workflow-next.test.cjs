@@ -4468,9 +4468,31 @@ test("an owner pick says why, keeps what the director recommended beside it, and
   assert.deepEqual(readState(root).decisions.roles.at(-1).recommended, recommended);
   assert.match(diligence(root).text, /art-model recommended a/);
   const verdict = require("../skill/scripts/taste-core.cjs").loadVerdicts(root).verdicts.find(item => item.id === result.taste.recorded.at(-1));
-  assert.deepEqual([verdict.verdict, verdict.about, verdict.reason], ["accept", "web concept b over the recommended a", "B feels less crowded"]);
+  // A bare "b" teaches nothing: the pick says what was taken, what it beat and what it was for.
+  assert.deepEqual([verdict.verdict, verdict.reason], ["accept", "B feels less crowded"]);
+  assert.match(verdict.about, /^B: Thesis b; reference: A prize-winning site .*hero giant type.*; measured dark page/);
+  assert.deepEqual(verdict.over.map((item) => [item.about.split(":")[0], item.recommended === true]), [["A", true], ["C", false]]);
+  assert.ok(verdict.occasion.length > 10 && PLAYBACK.replace(/\s+/g, " ").startsWith(verdict.occasion.slice(0, 40)), verdict.occasion);
   decide(root, { by: "owner", stage: "concept", choice: "c", answer: "C after all, calmer" });
   assert.equal(readState(root).decisions.roles.at(-1).recommended, undefined, "advice the owner already answered is not about the next pick");
+});
+
+test("a mix, a refusal of every version and the kind of work are kept as what they were", () => {
+  const store = require("../skill/scripts/taste-core.cjs");
+  const root = tmp();
+  initState(root, { deliverable: "web", tier: "standard" });
+  confirmPlayback(root);
+  decide(root, { by: "owner", stage: "reference", answer: "none" });
+  writeVariants(root);
+  const read = (result) => store.loadVerdicts(root).verdicts.find((item) => item.id === result.taste.recorded.at(-1));
+  const none = read(decide(root, { by: "owner", stage: "concept", verdict: "reject", answer: "all three look the same age" }));
+  assert.match(none.about, /^none taken: A: .* \| B: .* \| C: /);
+  assert.equal(none.over, undefined);
+  const mixed = read(decide(root, { by: "owner", stage: "concept", choice: "a,c", mix: ["layout=a", "colour=c"], answer: "A's layout in C's colours", tags: "trading,chart" }));
+  assert.match(mixed.about, /^A: .* \+ C: .*\(layout from A, colour from C\)$/);
+  assert.equal(mixed.mixed, true);
+  assert.deepEqual(mixed.over.map((item) => item.about[0]), ["B"]);
+  assert.deepEqual(mixed.context.tags, ["chart", "concept", "trading"]);
 });
 
 test("the agent's own account goes with the final review, is bound to the version and reaches the statement", () => {

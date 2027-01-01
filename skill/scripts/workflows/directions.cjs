@@ -27,7 +27,7 @@ const MAKE = (root, waiver) => [
   `2. Run \`${cliCommand()} direction draw --root ${shellPath(path.resolve(root))} --medium <medium>\` (add --pool and --east-pool, the numbers compatible with a named context) and open both specimens it names. It takes the current second S and draws S % count + 1 in the medium's section and S % 12 + 1 in east, skipping what the appearance ledger's last three deliveries used.`,
   "3. Write six cards in `cards`, two per logic. designer: a named studio or designer whose thinking (not appearance) fits this brief, one bold and one restrained or one western and one east asian. reference: a real work in the same medium (verify it exists with a search), captured with `composition capture --url <url> --output <dir>`, the board image kept in the project and bound as source.board; if it cannot be captured set seen to false with source.unseenReason, never claim a view you did not have. roulette: the two draws, copied as printed, with source.degrades when fidelity is under 70. Every card has the six columns: logic and source, borrowed (concrete rules: grid, type ratio, colour proportion, image/text relation), hero material, skeleton (one sentence), boldness (the one bold place), contentForm (which part of the content the form comes from).",
   "4. Give every card a key screen with real type, colour, skeleton and headline on the shared content fixture: the three you build in full are their versions; each other card gets one page (record it as the card's `screen`, e.g. direction-previews/alt-<card id>.html).",
-  "5. Pick three cards for full versions: each good on its own; different from the other two in skeleton, temperature and appearance family; not colliding with the recent deliveries (recentLooks, when this action carries it, lists their measured looks as advice); at most one prop, metaphor or everything-maxed version. Build direction-previews/dir-1.html to dir-3.html with the same real content and write direction-previews/brief.md. Record each version's `card`, `overdone`, `reasons` (alone, distinct, ledger, restraint) and axes.",
+  "5. Pick three cards for full versions: each good on its own; different from the other two in skeleton, temperature and appearance family; not colliding with the recent deliveries (recentLooks, when this action carries it, lists their measured looks as advice); at most one prop, metaphor or everything-maxed version. Build direction-previews/dir-1.html to dir-3.html with the same real content and write direction-previews/brief.md. Record each version's `card`, `overdone`, `reasons` (alone, distinct, ledger, restraint) and axes. When `taste` carries preferences, do not make three versions of the same preference: let one version answer something they leave open, and never spend it on what the owner said they do not want.",
   `6. Write ${RECEIPT} at the project root with changeId "${path.basename(path.resolve(root))}" (cards, directions, comparison with brief, viewport and stateCoverage; hashes may be placeholders), then run \`${cliCommand()} direction board --root ${shellPath(path.resolve(root))} --change-root ${shellPath(path.resolve(root))} --fixture <content fixture>\`: it writes direction-previews/thumbs.html and index.html, captures the board and the three versions at the viewport, binds every sha256 and runs ${checkCommand(root)}. Look at direction-previews/thumbs/screenshot.png and redraw a cell whose source is wrong; rerun the board after any edit.${waiver ? " For a narrow repair or an extension of an established surface, write a waiver with its reason instead." : ""}`,
 ].join(" ");
 
@@ -42,6 +42,8 @@ function recentLookList(root) {
     return null;
   }
 }
+
+const OCCASION = 400; // characters of the brief kept beside a pick
 
 // A version's own look, measured from the elements.json its capture wrote, and what recent looks it repeats.
 function versionLook(root, direction, recent) {
@@ -60,6 +62,27 @@ function cardLine(card) {
   const source = card.source || {};
   const from = card.logic === "designer" ? source.name : card.logic === "reference" ? `${source.name} (${source.seen ? "board captured" : `not seen: ${source.unseenReason}`})` : `${source.style} (${source.section}/${String(source.number).padStart(2, "0")}, drawn at second ${source.second})`;
   return `${card.logic}: ${from}; borrows ${card.borrowed}; hero ${card.hero}; form from ${card.contentForm}`;
+}
+
+// What a pick is worth to the taste store: what the versions were for, and each one described so that
+// someone who never saw them can tell them apart. Null when there is nothing to compare.
+function shownVersions(root, state) {
+  try {
+    const receipt = readJson(receiptPath(root), "direction preview");
+    const cards = new Map(receipt.cards.map((card) => [card.id, card]));
+    const versions = receipt.directions.map((direction) => {
+      const { look } = versionLook(root, direction, null);
+      const measured = look ? `; measured ${[`${look.theme} page`, look.hero && `${look.hero} hero`, look.displayFont && `${look.displayFont} headline`, look.bodyFont && `${look.bodyFont} text`, look.accent && `accent ${look.accent}`].filter(Boolean).join(", ")}` : "";
+      return { id: direction.id, about: `${direction.name}: ${direction.thesis}; ${cardLine(cards.get(direction.card))}${measured}` };
+    });
+    const { playback, intake } = state.decisions || {};
+    // A bare "default" says nothing about the work, so the written brief does.
+    const brief = playback || (intake?.answer?.length > 20 ? intake.answer : "") || fs.readFileSync(path.resolve(root, receipt.comparison.brief.path), "utf8");
+    const occasion = String(brief).replace(/\s+/g, " ").trim().slice(0, OCCASION);
+    return versions.length > 1 ? { versions, ...(occasion ? { occasion } : {}) } : null;
+  } catch {
+    return null;
+  }
 }
 
 // The ask shown to the owner: three full captures with their cards, the thumbnail board, the alternates.
@@ -143,4 +166,4 @@ function selectedSources(root, ids) {
   }
 }
 
-module.exports = { CLOSING_LINE, RECEIPT, directionAction, pickedIds, pickedMix, receiptPath, selectedSources };
+module.exports = { CLOSING_LINE, RECEIPT, directionAction, pickedIds, pickedMix, receiptPath, selectedSources, shownVersions };

@@ -40,6 +40,7 @@ const away = require("./workflows/away.cjs");
 const ui = require("./workflows/ui.cjs");
 const replicate = require("./workflows/replicate.cjs");
 const directions = require("./workflows/directions.cjs");
+const { shownVersions } = directions;
 const { recordDelivery } = require("./appearance-ledger-core.cjs");
 const SUB_WORKFLOWS = { film: require("./workflows/film.cjs"), edit: require("./workflows/edit.cjs"), web: require("./workflows/web.cjs") };
 
@@ -698,21 +699,42 @@ function decide(root, options = {}) {
   return { status: "recorded", stage, next, ...(tasteVerdicts ? { taste: tasteVerdicts } : {}) };
 }
 
+// Every version turned down at once: each one is what the reason is about.
+function noneTaken(root, state) {
+  const shown = shownVersions(root, state);
+  return shown ? { about: `none taken: ${shown.versions.map((version) => version.about).join(" | ")}`, ...(shown.occasion ? { occasion: shown.occasion } : {}) } : {};
+}
+
+// What the owner took, what they passed over and what it was for: a bare "b" teaches nothing later.
+function comparison(root, state, choice) {
+  const shown = shownVersions(root, state);
+  const taken = String(state.decisions.concept || choice).split(",");
+  const recommended = String(state.decisions.roles.at(-1)?.recommended?.choice || "").toLowerCase().split(",");
+  if (!shown || !taken.every((id) => shown.versions.some((version) => version.id === id))) return {};
+  const mix = Object.entries(state.decisions.conceptMix || {}).map(([part, id]) => `${part} from ${shown.versions.find((version) => version.id === id)?.about.split(":")[0]}`);
+  const over = shown.versions.filter((version) => !taken.includes(version.id)).map(({ id, about }) => ({ about, ...(recommended.includes(id) ? { recommended: true } : {}) }));
+  return {
+    about: `${shown.versions.filter((version) => taken.includes(version.id)).map((version) => version.about).join(" + ")}${mix.length ? ` (${mix.join(", ")})` : ""}`,
+    ...(taken.length > 1 ? { mixed: true } : {}),
+    ...(over.length ? { over } : {}),
+    ...(shown.occasion ? { occasion: shown.occasion } : {}),
+  };
+}
+
 // The owner's answers here are taste verdicts too (OpenSpec change taste-rules). A broken taste store
 // never blocks a decision; the result says what failed.
 function recordTaste(root, state, stage, options, statements, scope) {
   const choice = options.choice === undefined || options.choice === null ? "" : String(options.choice);
-  const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage], source: "decide" };
+  const context = { command: "decide", surface: state.deliverable, component: stage === "section" && choice ? `section ${choice}` : undefined, tags: [stage, ...String(options.tags || "").split(",")], source: "decide" };
   const about = `${state.deliverable} ${stage}${choice ? ` ${choice}` : ""}`;
   const items = [];
-  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project" });
+  if (["accept", "reject"].includes(options.verdict) && (options.verdict === "accept" || String(options.answer || "").trim())) items.push({ verdict: options.verdict, about, reason: options.answer || "", stated: scope === "project", ...(stage === "concept" && options.verdict === "reject" ? noneTaken(root, state) : {}) });
   for (const text of [].concat(options.antiGoals ?? [])) items.push({ verdict: "reject", about: `${about}: anti-goal`, reason: text, stated: true });
   for (const text of statements) items.push({ verdict: options.verdict === "reject" ? "reject" : "accept", about: `${about}: direction taste`, reason: text, stated: true });
   // The owner's direction pick carries their reason, so it is a taste verdict; overruling the
   // director's pick is the strongest kind.
   if (stage === "concept" && ["ui", "web"].includes(state.deliverable) && !options.verdict && choice && choice !== "waived") {
-    const recommended = state.decisions.roles.at(-1)?.recommended?.choice;
-    items.push({ verdict: "accept", about: recommended && recommended !== choice ? `${about} over the recommended ${recommended}` : about, reason: options.answer || "" });
+    items.push({ verdict: "accept", about, reason: options.answer || "", ...comparison(root, state, choice) });
   }
   if (!items.length) return null;
   try {
