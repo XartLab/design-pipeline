@@ -181,8 +181,18 @@ test("the kit draws in a page of another project, moves by key and by hand, and 
   const fits = () => view.evaluate(() => [...document.querySelectorAll(".tag")].filter((tag) => { const inner = tag.firstChild.getBoundingClientRect(); const outer = tag.getBoundingClientRect(); return inner.width > outer.width || inner.height > outer.height; }).map((tag) => tag.textContent));
   await openSpec({ type: "tokens", data: words.map((text, n) => ({ text, value: n / 5 + 0.1 })) });
   assert.deepEqual(await fits(), []);
-  await openSpec({ type: "paths", data: ["a", "b"].map((name) => ({ name, steps: ["CUSTOMER MANAGEMENT COMMITTEE", "WWW MMM WWW", `END ${name}`] })) });
-  assert.deepEqual(await fits(), []);
+  const long = ["Authentication", "Configuration", "Recommendation", "Personalization", "Confirmation"];
+  const routes = [["CUSTOMER MANAGEMENT COMMITTEE", "WWW MMM WWW"], long, ["Donaudampfschifffahrtsgesellschaft", ...long]];
+  for (const width of [1280, 820, 768, 390]) {
+    await view.setViewport({ width, height: 900 });
+    for (const steps of routes) {
+      await openSpec({ type: "paths", data: ["a", "b", "c"].map((name) => ({ name, steps: [...steps.slice(0, -1), `${steps.at(-1)} ${name}`] })) });
+      assert.deepEqual(await fits(), [], `${width}`);
+    }
+    await openSpec({ type: "tokens", data: [...words, ...routes[2], "x".repeat(70)].map((text, n) => ({ text, value: n / 20 + 0.1 })) });
+    assert.deepEqual(await fits(), [], `${width}`);
+  }
+  await view.setViewport({ width: 1280, height: 900 });
   await view.setContent('<div id="a"></div>');
   await view.evaluate(async (text) => { window.pack = await import(URL.createObjectURL(new Blob([text], { type: "text/javascript" }))); }, script);
   const wait = () => view.evaluate(() => new Promise((done) => setTimeout(done, 60)));

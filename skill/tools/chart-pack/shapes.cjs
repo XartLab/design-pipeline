@@ -3,7 +3,7 @@
 // Charts whose shape is not a row of bars: funnel, bridge, calendar, forecast, paths, tokens, dial,
 // links, matrix and clock. The same contract as draw.cjs.
 
-const { esc, r1, pct, sum, clamp, number, exactly, textWidth, plain, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
+const { esc, r1, pct, sum, clamp, number, exactly, textWidth, SMALL, plain, text, line, scaleOf, ticksOf, rangeOf, timeLabels, cut, signed, median } = require("./marks.cjs");
 
 // Members that differ in kind get a colour each where the look has one for them (hues), else one tone.
 const member = (tone, index) => `class="bar ${tone} c${index % 6}"`;
@@ -214,7 +214,8 @@ const wrap = (value, width, most) => {
     if (lines.at(-1) && textWidth((lines.at(-1) + piece).trimEnd()) > width) lines.push("");
     lines[lines.length - 1] += piece;
   }
-  return lines.length <= most ? lines.map((line) => line.trim()) : [...lines.slice(0, most - 1), cut(lines.slice(most - 1).join(""), width)].map((line) => line.trim());
+  // No line is wider than its box, a long single word included.
+  return (lines.length <= most ? lines : [...lines.slice(0, most - 1), lines.slice(most - 1).join("")]).map((line) => cut(line.trim(), width));
 };
 // A line with square turns and rounded corners through the points.
 function elbow(points, radius = 7) {
@@ -234,14 +235,16 @@ function elbow(points, radius = 7) {
 function paths(spec, width, at) {
   const { data, words } = spec;
   const count = data[0].steps.length;
-  const across = width >= 620; // steps run left to right, or down the page when it is narrow
+  // Steps run left to right, with room for their longest word, or down the page when that does not fit.
+  const room = Math.max(...data.flatMap((route) => route.steps).flatMap((name) => String(name).split(/\s+|(?=[\u2e80-\uffff])/)).map((word) => textWidth(word))) + 17;
+  const across = width >= 620 && room <= (width / count) * 0.8;
   const columns = Array.from({ length: count }, (_, step) => {
     const nodes = new Map();
     data.forEach((route, r) => { const name = route.steps[step]; nodes.set(name, [...(nodes.get(name) || []), r]); });
     return [...nodes].map(([name, routes]) => ({ name, routes })).sort((a, b) => sum(a.routes) / a.routes.length - sum(b.routes) / b.routes.length);
   });
   const most = Math.max(...columns.map((nodes) => nodes.length));
-  const box = across ? [Math.min(168, (width / count) * 0.68), 48] : [Math.min(200, width / most - 12), 48];
+  const box = across ? [Math.max(room, Math.min(168, (width / count) * 0.68)), 48] : [Math.min(200, width / most - 12), 48];
   const lane = across ? 68 : width / most;
   const pace = across ? (width - box[0] - 2) / (count - 1) : 104;
   const size = across ? [width, lane * most + 12] : [width, pace * (count - 1) + box[1] + 12];
@@ -306,7 +309,7 @@ function tokens(spec, width, at) {
   const best = data.reduce((a, b) => (b.value > a.value ? b : a));
   return {
     height: y + row,
-    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return tag(left, head, wide, 28, esc(item.text), on ? `word on" style="--share: ${Math.round(12 + 36 * (item.value / most))}%` : "word"); }).join(""),
+    body: spots.map(({ item, x: left, y: head, wide }) => { const on = reached(item); return tag(left, head, wide, 28, esc(cut(item.text, ((wide - 10) * SMALL) / 16)), on ? `word on" style="--share: ${Math.round(12 + 36 * (item.value / most))}%` : "word"); }).join(""),
     answer: { value: `${over.length} / ${data.length}`, text: words.tokens({ over: over.length, line: plain(at), best: best.text, value: exact(best.value) }) },
     control: { min: 0, max: under(most), step, value: at, text: plain(at), left: 0, right: width, from: (px, py) => under(spots.reduce((a, b) => { const far = (s) => Math.hypot(Math.max(s.x - px, 0, px - s.x - s.wide), Math.max(s.y - py, 0, py - s.y - 28)); return far(b) < far(a) ? b : a; }).item.value) },
     key: [words.key.tokens],
