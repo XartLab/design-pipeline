@@ -90,24 +90,25 @@ let lockDepth = 0;
 // and a refused change leaves no trace in a store.
 const locked = (change) => (...args) => {
   if (lockDepth) return change(...args);
-  // Where that folder cannot be written, neither can the user store, so only this computer's temporary
-  // folder is left to keep writers of a project store apart.
+  // Where that folder cannot be written, neither can the user store, so only the project's own store is
+  // left to guard, by a lock beside it.
   const beside = `${files(userStore()).dir}.lock`;
-  const fallback = path.join(os.tmpdir(), `design-pipeline-taste-${sha256(beside).slice(0, 16)}.lock`);
+  const fallback = `${files(args[0]).dir}.lock`;
+  const useFallback = () => { file = fallback; fs.mkdirSync(path.dirname(file), { recursive: true }); };
   let file = beside;
   let refusedSince = 0;
-  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch { file = fallback; }
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch { useFallback(); }
   const started = Date.now();
   for (;;) {
     try {
       fs.closeSync(fs.openSync(file, "wx"));
       break;
     } catch (error) {
-      if (!["EEXIST", "EPERM", "EACCES"].includes(error.code)) throw error;
+      if (!["EEXIST", "EPERM", "EACCES", "EROFS"].includes(error.code)) throw error;
       const held = fs.statSync(file, { throwIfNoEntry: false });
       // Windows also answers EPERM for the moment a lock takes to disappear, so wait before giving up on the folder.
       refusedSince = error.code === "EEXIST" || held ? 0 : refusedSince || Date.now();
-      if (refusedSince && file === beside && Date.now() - refusedSince > 1000) { file = fallback; continue; }
+      if (refusedSince && file === beside && Date.now() - refusedSince > 1000) { useFallback(); continue; }
       if (held && Date.now() - held.mtimeMs > LOCK_STALE) fs.rmSync(file, { force: true });
       else if (Date.now() - started > LOCK_WAIT) fail("taste", `another process is changing the taste store. Fix: run the command again; if nothing else is running, delete ${file}`, { code: "TASTE_BUSY" });
       else sleep(20);
@@ -729,6 +730,8 @@ function confirmRule(project, options = {}) {
   let saving = null;
   if (shared) {
     const samples = [];
+    // Read before this project's verdicts are copied in: what it confirmed for itself alone is not the newest word.
+    const newest = shared.verdicts.verdicts.filter((item) => item.confirms === id).reduce((last, item) => (last && last.at > item.at ? last : item), null);
     for (const cited of own ? rule.cites.map((cited) => byId.get(cited)) : []) {
       if (shared.byId.has(cited.id)) continue;
       if (cited.sample && fs.existsSync(path.join(files(project).dir, cited.sample))) samples.push(cited.sample);
@@ -741,13 +744,12 @@ function confirmRule(project, options = {}) {
     // An older copy must not silently take away an exception or a check confirmed since.
     // This project is behind when the newest confirmation is not among its own verdicts: then a different
     // exception or check here is the older one, not the owner's change.
-    const newest = held ? shared.verdicts.verdicts.filter((item) => item.confirms === id).reduce((last, item) => (last && last.at > item.at ? last : item), null) : null;
     const behind = !newest || !byId.has(newest.id);
     const lost = (key) => held[key] !== undefined && (own[key] === undefined || (behind && canonicalJson(plain[key]) !== canonicalJson(held[key])));
     const dropped = held && own ? ["unless", "check"].filter(lost) : [];
     if (dropped.length) {
       const differences = dropped.map((key) => `${key}: ${JSON.stringify(held[key])} at the user level, ${plain[key] === undefined ? "none" : JSON.stringify(plain[key])} in this project`);
-      fail("taste", `confirming ${id} from this project would drop what is confirmed for every project (${differences.join("; ")}). Fix: show the owner the difference; to keep it, add it to the rule in ${files(project).rules} and confirm again; to drop it, run taste delete --scope user --id ${id} and confirm again`, { code: "TASTE_CONFLICT", differences });
+      fail("taste", `confirming ${id} from this project would drop what is confirmed for every project (${differences.join("; ")}). Fix: show the owner the difference; to keep it, copy it word for word into the rule in ${files(project).rules} and confirm again (then change the wording, if they want, and confirm once more); to drop it, run taste delete --scope user --id ${id} and confirm again`, { code: "TASTE_CONFLICT", differences });
     }
     // The owner just agreed to these words, so they replace the ones confirmed before.
     if (held && own) {

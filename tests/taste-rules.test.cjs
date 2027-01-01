@@ -596,11 +596,13 @@ test("an older exception cannot replace the one confirmed since; the project tha
   assert.equal(held(), "a modal or a dragged card", "the project that holds the newest confirmation may change it");
   const before = userFiles(user);
   assert.throws(() => confirm(b, 3), (error) => error.code === "TASTE_CONFLICT" && /"a modal or a dragged card" at the user level, "a modal" in this project/.test(error.message));
+  taste.confirmRule(b, { id: rule.id, answer: "yes, here", at: "2027-01-02T04:00:00.000Z" });
+  assert.throws(() => confirm(b, 5), { code: "TASTE_CONFLICT" }, "confirming it for this project alone does not make it the newest word");
   assert.deepEqual(userFiles(user), before);
   setUnless(b, "a modal or a dragged card");
-  confirm(b, 4);
+  confirm(b, 6);
   setUnless(b, "a dragged card");
-  confirm(b, 5);
+  confirm(b, 7);
   assert.equal(held(), "a dragged card", "once it has the newest words, this project may change them too");
 });
 
@@ -613,6 +615,7 @@ test("a home that cannot be written still lets a project keep its own verdicts",
   say(a);
   assert.ok(Date.now() - started < 5000);
   assert.equal(taste.loadVerdicts(a).verdicts.length, 1);
+  assert.equal(fs.existsSync(`${path.join(a, taste.DIR)}.lock`), false, "the lock beside the project store is gone again");
 });
 
 test("ordinary words after a Password label are kept; values that look like secrets are not", (t) => {

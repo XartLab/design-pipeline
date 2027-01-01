@@ -272,8 +272,11 @@ const REVIEW = {
 // the owner's own feedback and is taken as given: "首屏太暗了", "太挤" or "too dark" is a complete
 // reason, so it needs only two words with each CJK character counting as one, which still refuses a
 // bare "no" or "ok". When a short reason is ambiguous, ask about the real ambiguity, never for length.
+// What the returned commands print where an answer goes; kept as it is, it would be recorded as someone's words.
+const PLACEHOLDER = /<(?:reason|(?:the owner's|why, in the words of)[^<>]*)>/i;
 function meaningful(answer, minimum, what, flag = "--answer", { cjkWeight = 0.5, unit = "two CJK characters count as one" } = {}) {
   const text = typeof answer === "string" ? answer.trim() : "";
+  if (PLACEHOLDER.test(text)) fail("workflow", `${flag} still holds the placeholder of the returned command. Fix: replace it with what was really said or decided`);
   if (wordCount(text, { cjkWeight }) < minimum) fail("workflow", `${flag} must ${what} (at least ${minimum} words; ${unit})`);
   return text;
 }

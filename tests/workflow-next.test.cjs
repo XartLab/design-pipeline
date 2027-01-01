@@ -4492,6 +4492,7 @@ test("the agent's own account goes with the final review, is bound to the versio
     assert.match(ready.instruction, /Tell the owner the selfReport/);
     assert.equal("selfReportMissing" in ready, false);
     // The work is sent back and changed: the old account no longer describes it.
+    for (const left of ["<the owner's words, at least three>", "<reason> too dense"]) assert.throws(() => decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: left }), /still holds the placeholder/);
     decide(ui, { by: "owner", stage: "review", verdict: "reject", answer: "The list is too dense" });
     touch(ui, "index.html", "<!doctype html><title>Desk 2</title>");
     const again = decide(ui, { by: "agent", stage: "deliver", answer: "evidence.png", files: ["index.html"] }).next;
