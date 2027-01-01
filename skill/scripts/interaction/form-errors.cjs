@@ -85,11 +85,19 @@ function formErrorStep(step, index) {
     // Typing and leaving a field fires change, which some forms answer by submitting themselves.
     window.addEventListener("submit", (event) => { event.preventDefault(); event.stopImmediatePropagation(); }, true);
     HTMLFormElement.prototype.submit = function () {};
+    // A page that alerts on leaving a field and focuses it again would alert without end.
+    window.alert = () => {};
+    window.confirm = () => false;
+    window.prompt = () => null;
     return true;
   }
   if (step === "motion") {
-    // Finite animations run to their end, at most 3 s; endless ones are decoration and are left alone.
-    const running = document.getAnimations().filter((one) => one.playState === "running" && Number.isFinite(one.effect?.getComputedTiming().endTime));
+    // Finite animations run to their end, at most 3 s. Endless ones are held still, or a pulsing button
+    // would be read as moving.
+    const finite = (one) => Number.isFinite(one.effect?.getComputedTiming().endTime);
+    const active = document.getAnimations().filter((one) => one.playState === "running");
+    for (const one of active) if (!finite(one)) one.pause();
+    const running = active.filter(finite);
     return Promise.race([Promise.allSettled(running.map((one) => one.finished)), new Promise((done) => setTimeout(done, 3000))]).then(() => true);
   }
   if (step === "list") {
@@ -98,7 +106,9 @@ function formErrorStep(step, index) {
     return found.map(({ field, submit }) => ({ selector: path(field), submit: path(submit) }));
   }
   // A framework may have replaced the elements since they were listed; take the one in the same place.
-  let pair = window.__designPipelineFormErrors[index];
+  // The list is gone when the page went elsewhere by itself.
+  let pair = window.__designPipelineFormErrors?.[index];
+  if (!pair) return null;
   if (!pair.field.isConnected || !pair.submit.isConnected) pair = pairs()[index] || null;
   if (!pair) return null;
   const { field, submit } = pair;
@@ -108,6 +118,7 @@ function formErrorStep(step, index) {
     field.select();
     return document.activeElement === field;
   }
+  if (step === "held") return document.activeElement === field;
   if (step === "leave") {
     submit.focus({ preventScroll: true });
     // A disabled button takes no focus; the field is still left.
@@ -146,7 +157,7 @@ function summarizeFormErrors(probeId, where, recorded) {
     findings.push({
       ...base, selector: field.selector,
       expected: "the submit button stays where it is when the visitor leaves the field",
-      actual: unread < 0 ? `${field.submit} moved ${px(worst.move)}px when the field was ${TRIES[worst.n]}` : `the field did not keep focus, or ${field.submit} went away, when the field was ${TRIES[unread]}`,
+      actual: unread < 0 ? `${field.submit} moved ${px(worst.move)}px when the field was ${TRIES[worst.n]}` : `the field did not keep focus, or ${field.submit} went away, or the page changed by itself, when the field was ${TRIES[unread]}`,
       message: `${label}: ${unread < 0 ? "leaving a field moves the submit button, so a press on it can miss" : "the field could not be measured"}`,
       fix: FIX,
     });

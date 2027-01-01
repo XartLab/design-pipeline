@@ -111,7 +111,7 @@ test("an autofocused field after another form still shows the move it causes", {
 });
 
 test("entrance motion, alerts, self-submitting forms and a control named elements do not disturb the reading", { skip: tools.skip, timeout: 120000 }, async (t) => {
-  const names = ["reveal", "alert", "submits-itself", "control-named-elements"];
+  const names = ["reveal", "alert", "submits-itself", "control-named-elements", "pulsing-button", "alert-refocus"];
   const results = await Promise.all(names.map((name) => one(name)(t)));
   for (const [n, { row, findings }] of results.entries()) {
     assert.deepEqual(findings, [], names[n]);
@@ -123,4 +123,11 @@ test("a leave-page warning does not stop the next width, and a form under a moda
   const [warned, covered] = await Promise.all([measure(t, "leave-warning"), one("under-dialog")(t)]);
   assert.deepEqual(warned.row.coverage.map((entry) => entry.formErrors.status), ["passed", "passed"]);
   assert.match(covered.findings[0].message, /no form to measure/);
+});
+
+test("a page that navigates, changes its fields or takes the focus is reported, not crashed on or passed", { skip: tools.skip, timeout: 120000 }, async (t) => {
+  const names = ["navigates-itself", "fewer-later", "late-focus"];
+  const results = await Promise.all(names.map((name) => one(name)(t)));
+  for (const [n, { findings }] of results.entries()) assert.ok(findings.length, names[n]);
+  assert.match(results[0].findings[0].message, /could not be measured/);
 });

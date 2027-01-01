@@ -619,13 +619,18 @@ async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarge
   const closeDialog = (dialog) => { (dialog.type() === "beforeunload" ? dialog.accept() : dialog.dismiss()).catch(() => {}); };
   page.on("dialog", closeDialog);
   const guard = await page.evaluateOnNewDocument(`(${formErrorStep})("guard")`);
+  // A page may navigate by itself when a field changes; what was asked of the old page has no answer.
+  const ask = (...step) => page.evaluate(formErrorStep, ...step).catch((error) => {
+    if (/context was destroyed|cannot find context|detached|navigat/i.test(error.message)) return null;
+    throw error;
+  });
   // Entrance and scroll-reveal motion is over when the button keeps its place for a few readings.
   const settled = async (index) => {
     await sleep(checking.settleMs);
-    let place = await page.evaluate(formErrorStep, "place", index);
+    let place = await ask("place", index);
     for (let still = 0, left = 40; place && still < 3 && left > 0; left -= 1) {
       await sleep(50);
-      const next = await page.evaluate(formErrorStep, "place", index);
+      const next = await ask("place", index);
       still = next && Math.hypot(next.x - place.x, next.y - place.y) < 0.5 ? still + 1 : 0;
       place = next;
     }
@@ -635,21 +640,27 @@ async function recordFormErrors(page, url, checking, timeoutMs, assertLocalTarge
     await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
     assertLocalTarget();
     await page.evaluate(() => document.fonts.ready);
-    return page.evaluate(formErrorStep, "list");
+    return (await ask("list")) || [];
   };
   try {
     const fields = await load();
     for (const [index, field] of fields.entries()) {
-      if (index) await load();
+      // A page that remembers the last visit can list other fields now; never report one as another.
+      const listed = index ? (await load())[index] : field;
+      if (!listed || listed.selector !== field.selector || listed.submit !== field.submit) {
+        field.moves = TRIES.map(() => null);
+        continue;
+      }
       // Delayed entrance motion has started by the time every finite animation is done.
-      await page.evaluate(formErrorStep, "motion");
+      await ask("motion");
       field.moves = [];
       for (const [n] of TRIES.entries()) {
-        const entered = await page.evaluate(formErrorStep, "enter", index);
+        const entered = await ask("enter", index);
         if (entered && n === 1) await page.keyboard.type("a");
-        await page.evaluate(formErrorStep, "motion");
-        const before = entered ? await settled(index) : null;
-        await page.evaluate(formErrorStep, "leave", index);
+        await ask("motion");
+        const place = entered ? await settled(index) : null;
+        const before = place && (await ask("held", index)) ? place : null;
+        await ask("leave", index);
         const after = await settled(index);
         assertLocalTarget();
         field.moves.push(before && after ? Math.hypot(after.x - before.x, after.y - before.y) : null);
