@@ -1,0 +1,256 @@
+{
+  "uicrit": {
+    "n_rows": 2981,
+    "n_clean": 2980,
+    "n_screens": 1000,
+    "icc": {
+      "aesthetics_rating": {
+        "ICC_1_1": 0.0188,
+        "CI95": [
+          -0.0172,
+          0.0538
+        ],
+        "within_rater_variance_share": 0.9812,
+        "mean": 5.747,
+        "sd": 1.086
+      },
+      "learnability": {
+        "ICC_1_1": -0.0112,
+        "CI95": [
+          -0.0484,
+          0.0271
+        ],
+        "within_rater_variance_share": 1.0,
+        "mean": 3.009,
+        "sd": 0.611
+      },
+      "efficency": {
+        "ICC_1_1": -0.0017,
+        "CI95": [
+          -0.037,
+          0.0334
+        ],
+        "within_rater_variance_share": 1.0,
+        "mean": 3.019,
+        "sd": 0.651
+      },
+      "usability_rating": {
+        "ICC_1_1": 0.0455,
+        "CI95": [
+          0.011,
+          0.0859
+        ],
+        "within_rater_variance_share": 0.9545,
+        "mean": 5.815,
+        "sd": 1.064
+      },
+      "design_quality_rating": {
+        "ICC_1_1": 0.022,
+        "CI95": [
+          -0.0113,
+          0.0583
+        ],
+        "within_rater_variance_share": 0.978,
+        "mean": 5.816,
+        "sd": 1.019
+      }
+    },
+    "pca_var_ratio": [
+      0.798,
+      0.1093,
+      0.0604,
+      0.0251,
+      0.0072
+    ],
+    "discordant_screens": {
+      "hi_aest_lo_eff": 3,
+      "hi_eff_lo_aest": 49,
+      "hi_eff_lo_learn": 10
+    },
+    "comment_source_stats": {
+      "human": {
+        "n": 8390,
+        "mean_words": 62.4,
+        "median_words": 60.0,
+        "clutter_rate": 0.0538,
+        "excess_text_rate": 0.0002,
+        "pill_border_rate": 0.035,
+        "hierarchy_rate": 0.0775,
+        "craft_align_rate": 0.4482,
+        "craft_feedback_rate": 0.0156,
+        "craft_affordance_rate": 0.385
+      },
+      "llm": {
+        "n": 1058,
+        "mean_words": 67.0,
+        "median_words": 63.0,
+        "clutter_rate": 0.1815,
+        "excess_text_rate": 0.0019,
+        "pill_border_rate": 0.0246,
+        "hierarchy_rate": 0.0718,
+        "craft_align_rate": 0.2836,
+        "craft_feedback_rate": 0.0198,
+        "craft_affordance_rate": 0.1938
+      },
+      "both": {
+        "n": 1893,
+        "mean_words": 62.76,
+        "median_words": 60.0,
+        "clutter_rate": 0.1743,
+        "excess_text_rate": 0.0026,
+        "pill_border_rate": 0.0053,
+        "hierarchy_rate": 0.0697,
+        "craft_align_rate": 0.4945,
+        "craft_feedback_rate": 0.01,
+        "craft_affordance_rate": 0.1204
+      }
+    },
+    "human_vs_llm_theme_tests": {
+      "has_clutter": {
+        "human_rate": 0.0538,
+        "llm_rate": 0.1815,
+        "llm_vs_human_OR": 3.903,
+        "p": 4.7395113682512426e-54
+      },
+      "has_excess_text": {
+        "human_rate": 0.0002,
+        "llm_rate": 0.0019,
+        "llm_vs_human_OR": 7.943,
+        "p": 0.09521779473848342
+      },
+      "has_pill_border": {
+        "human_rate": 0.035,
+        "llm_rate": 0.0246,
+        "llm_vs_human_OR": 0.694,
+        "p": 0.0922935637370877
+      },
+      "has_hierarchy": {
+        "human_rate": 0.0775,
+        "llm_rate": 0.0718,
+        "llm_vs_human_OR": 0.922,
+        "p": 0.5566816312112113
+      },
+      "has_craft_align": {
+        "human_rate": 0.4482,
+        "llm_rate": 0.2836,
+        "llm_vs_human_OR": 0.487,
+        "p": 3.0318287543783338e-24
+      },
+      "has_craft_feedback": {
+        "human_rate": 0.0156,
+        "llm_rate": 0.0198,
+        "llm_vs_human_OR": 1.277,
+        "p": 0.36700940665569926
+      },
+      "has_craft_affordance": {
+        "human_rate": 0.385,
+        "llm_rate": 0.1938,
+        "llm_vs_human_OR": 0.384,
+        "p": 5.673794858095428e-34
+      }
+    },
+    "verbosity_ratio_llm_over_human": 1.074,
+    "groupkfold_r2_task_only": 0.0771,
+    "groupkfold_r2_critique_text": 0.306
+  },
+  "webdevjudge": {
+    "n_pairwise_labels": 654,
+    "model_a_wins": 269,
+    "model_b_wins": 276,
+    "model_a_share": 0.4936,
+    "model_a_binom_p": 0.7972,
+    "n_unique_webs": 105,
+    "n_unit_tasks": 502,
+    "mean_pass_rate": 0.557,
+    "tabular_nums_share": 0.0095,
+    "spearman_corrs": {
+      "html_bytes": {
+        "spearman_r": -0.0476,
+        "p": 0.63
+      },
+      "n_nodes": {
+        "spearman_r": -0.1346,
+        "p": 0.1711
+      },
+      "n_words": {
+        "spearman_r": -0.1799,
+        "p": 0.0663
+      },
+      "total_pills": {
+        "spearman_r": -0.1866,
+        "p": 0.0566
+      },
+      "hint_nodes": {
+        "spearman_r": 0.01,
+        "p": 0.9192
+      },
+      "def_chrome_density": {
+        "spearman_r": -0.0569,
+        "p": 0.5641
+      },
+      "earned_craft_raw": {
+        "spearman_r": 0.1377,
+        "p": 0.1613
+      },
+      "m_fg_dom": {
+        "spearman_r": 0.0045,
+        "p": 0.9639
+      },
+      "n_controls": {
+        "spearman_r": 0.0617,
+        "p": 0.5316
+      },
+      "type_scale_ratio": {
+        "spearman_r": -0.0277,
+        "p": 0.7791
+      },
+      "event_bindings": {
+        "spearman_r": 0.2545,
+        "p": 0.0088
+      },
+      "aria_nodes": {
+        "spearman_r": 0.1217,
+        "p": 0.2161
+      }
+    },
+    "two_lines_controls": {
+      "bp": 11.0,
+      "s1": 0.010445359488825518,
+      "p1": 0.390751617964158,
+      "s2": -0.00478653353446831,
+      "p2": 0.4854519161102668,
+      "n1": 80,
+      "n2": 29,
+      "score": 0.4854519161102668
+    },
+    "two_lines_log_nodes": {
+      "bp": 4.207655636547994,
+      "s1": 0.1288447395920274,
+      "p1": 0.15069738215346984,
+      "s2": -0.20423422630007246,
+      "p2": 0.059426292056788274,
+      "n1": 58,
+      "n2": 47,
+      "score": 0.15069738215346984
+    }
+  },
+  "katanaview": {
+    "n_panels": 48,
+    "total_loc": 153177,
+    "totals": {
+      "pills_badges": 106,
+      "buttons": 739,
+      "menus_popovers": 500,
+      "hints_tooltips": 1321,
+      "local_headers_pickers": 195,
+      "coupled_hooks": 24,
+      "tabular_mono": 37,
+      "flash_anim": 34,
+      "chrome_tax_raw": 2122
+    },
+    "top20pct_chrome_share": 0.7403,
+    "top20pct_pill_share": 1.0,
+    "zero_coupled_panels": 47,
+    "zero_tabular_panels": 45
+  }
+}

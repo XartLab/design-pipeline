@@ -1,0 +1,1 @@
+- 新增[品味的计算理论（研究项目 G）](../docs/research/computational-theory-of-taste/paper.md)研究包（`docs/research/computational-theory-of-taste/`），包含独立论文 v2.1、36→12 假设台账、四轮实证与自我反驳记录、两轮独立审稿意见与逐条答复、15 份实证与仿真数据集、6 组出版级图表、可复现 Python 套件（`code/run_all.py --mode verify`）、离线可拖动 `KATANAview` 样张，以及面向 `design-pipeline` 下一版的 11 步保留/修改/删除方案与 `KATANAview` 按 ROI 排序改造蓝图（仅增补研究文档与复现材料，未修改产品源码）。

@@ -1,0 +1,13 @@
+pair,scenario,win_arm,win_slot,delta_s_def,delta_s_struct,delta_s_craft,delta_m_fg_v2,delta_avrd_eff,delta_bytes
+order-ticket/p1,order-ticket,bare,A,0.1509,0.0,-0.0828,-0.1106,-0.2748,-1507
+order-ticket/p2,order-ticket,taste,A,0.9464,0.0,-0.8355,-1.1607,-1.5423,458
+order-ticket/p3,order-ticket,taste,B,1.761,0.0,-0.4971,-1.0045,-0.8215,2383
+order-ticket/p4,order-ticket,taste,A,2.2045,0.25,0.2951,-0.0592,-1.248,1001
+watchlist/p1,watchlist,taste,B,1.0304,0.5,0.3401,-0.3478,-1.4971,944
+watchlist/p2,watchlist,taste,A,0.6551,-1.0,1.1224,-0.8308,-0.9624,4066
+watchlist/p3,watchlist,taste,A,0.0,-0.25,0.4725,-0.2579,0.4421,905
+watchlist/p4,watchlist,bare,A,-1.2267,0.25,-0.4587,0.1215,1.4622,-514
+param-explorer/p1,param-explorer,taste,B,-8.4031,0.0,1.6987,0.6934,1.2639,6668
+param-explorer/p2,param-explorer,taste,B,8.3466,7.0,1.6636,0.4282,-1.4951,3916
+param-explorer/p3,param-explorer,bare,A,2.4707,1.5,-1.3319,-0.0532,-1.4681,2102
+param-explorer/p4,param-explorer,bare,B,-2.5617,3.5,-1.1676,0.4271,0.8586,5057
