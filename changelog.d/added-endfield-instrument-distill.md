@@ -1,0 +1,1 @@
+- 研究：工业仪器感界面的手法、提示词和常见做砸（`docs/research/endfield-instrument-ui-distill-2027-01.md`）。

@@ -7,6 +7,7 @@
 - [代理为什么不用我们的技能](research/command-routing-2026-12-31.md)：触发与命令路由的消融，关键词、命令菜单和技能描述各自的效果。
 - [ignoredone's space 材料索引](research/ignoredone-index.md)：2026-11 对该站的调研、官方图测量研究、模板库与消融评测各在哪里，哪些没进仓库。
 - [设计信息源](research/design-feed-sources.md)：主人关注的十位设计师公开内容里能落成检查的规则、已有覆盖和候选名单。
+- [工业仪器感界面：手法、提示词和参数化素材](research/endfield-instrument-ui-distill-2027-01.md)：从终末地界面参考、地图制图和仪器界面蒸馏的 15 条手法（带数值和出处）、可复制提示词和常见做砸。
 - [A 股看盘：每个问题用什么数据回答](research/a-share-data-questions.md)：把 288 个看盘组件归成 9 个问题，写明要的数据、看完决定什么和还缺什么，附可打开的样例。
 - [lieflat-charts 研究](research/lieflat-charts-study.md)：图表按数据形状选、诚实编码、图数与交互取舍，采纳和不采纳的逐项说明。
 - [图表包研究](research/chart-pack-study.md)：19 种能动的图和 6 种样式从哪里学来，取了什么结构，没取什么。
