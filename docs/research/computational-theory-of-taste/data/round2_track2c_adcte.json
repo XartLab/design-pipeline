@@ -1,0 +1,182 @@
+{
+  "n_sims": 2000,
+  "continuous_peeking_type1_error": {
+    "naive_binom_alpha05": 0.1105,
+    "taste_test_cjs_rule": 0.145,
+    "adcte_binary_eprocess": 0.0145,
+    "adcte_graded_eprocess": 0.0005
+  },
+  "unsure_gaming_false_pass_rate": {
+    "taste_test_cjs_4hygiene_4rand_12unsure": 0.3165,
+    "adcte_zero_nat_4rand_12unsure": 0.0,
+    "taste_test_cjs_4hygiene_12rand_8unsure": 0.1795,
+    "adcte_zero_nat_12rand_8unsure": 0.0
+  },
+  "power_curves": {
+    "0.50": {
+      "taste_cjs_N14_p09": 0.0925,
+      "exact_binom_N14_a05": 0.033,
+      "adcte_binary_e_N14": 0.0155,
+      "adcte_graded_e_N14": 0.0,
+      "adcte_graded_overconf_N14": 0.0,
+      "adcte_graded_shrunk_N14": 0.0,
+      "exact_binom_N24_a05": 0.031,
+      "adcte_graded_e_N24": 0.0,
+      "adcte_graded_overconf_N24": 0.0,
+      "adcte_graded_shrunk_N24": 0.0,
+      "median_N_adcte_binary": 61.0,
+      "median_N_adcte_graded": 61.0,
+      "median_N_adcte_shrunk_overconf": 61.0
+    },
+    "0.60": {
+      "taste_cjs_N14_p09": 0.3485,
+      "exact_binom_N14_a05": 0.176,
+      "adcte_binary_e_N14": 0.0865,
+      "adcte_graded_e_N14": 0.0005,
+      "adcte_graded_overconf_N14": 0.048,
+      "adcte_graded_shrunk_N14": 0.0,
+      "exact_binom_N24_a05": 0.28,
+      "adcte_graded_e_N24": 0.033,
+      "adcte_graded_overconf_N24": 0.1815,
+      "adcte_graded_shrunk_N24": 0.057,
+      "median_N_adcte_binary": 61.0,
+      "median_N_adcte_graded": 59.0,
+      "median_N_adcte_shrunk_overconf": 58.0
+    },
+    "0.65": {
+      "taste_cjs_N14_p09": 0.4195,
+      "exact_binom_N14_a05": 0.2015,
+      "adcte_binary_e_N14": 0.108,
+      "adcte_graded_e_N14": 0.006,
+      "adcte_graded_overconf_N14": 0.0905,
+      "adcte_graded_shrunk_N14": 0.008,
+      "exact_binom_N24_a05": 0.362,
+      "adcte_graded_e_N24": 0.1495,
+      "adcte_graded_overconf_N24": 0.2965,
+      "adcte_graded_shrunk_N24": 0.136,
+      "median_N_adcte_binary": 57.0,
+      "median_N_adcte_graded": 39.0,
+      "median_N_adcte_shrunk_overconf": 42.0
+    },
+    "0.70": {
+      "taste_cjs_N14_p09": 0.567,
+      "exact_binom_N14_a05": 0.3425,
+      "adcte_binary_e_N14": 0.1985,
+      "adcte_graded_e_N14": 0.0535,
+      "adcte_graded_overconf_N14": 0.189,
+      "adcte_graded_shrunk_N14": 0.0265,
+      "exact_binom_N24_a05": 0.56,
+      "adcte_graded_e_N24": 0.3755,
+      "adcte_graded_overconf_N24": 0.4785,
+      "adcte_graded_shrunk_N24": 0.3,
+      "median_N_adcte_binary": 34.0,
+      "median_N_adcte_graded": 28.0,
+      "median_N_adcte_shrunk_overconf": 31.0
+    },
+    "0.75": {
+      "taste_cjs_N14_p09": 0.754,
+      "exact_binom_N14_a05": 0.5365,
+      "adcte_binary_e_N14": 0.3475,
+      "adcte_graded_e_N14": 0.2065,
+      "adcte_graded_overconf_N14": 0.3385,
+      "adcte_graded_shrunk_N14": 0.092,
+      "exact_binom_N24_a05": 0.771,
+      "adcte_graded_e_N24": 0.6725,
+      "adcte_graded_overconf_N24": 0.7045,
+      "adcte_graded_shrunk_N24": 0.5245,
+      "median_N_adcte_binary": 20.0,
+      "median_N_adcte_graded": 20.0,
+      "median_N_adcte_shrunk_overconf": 24.0
+    },
+    "0.80": {
+      "taste_cjs_N14_p09": 0.8575,
+      "exact_binom_N14_a05": 0.685,
+      "adcte_binary_e_N14": 0.5,
+      "adcte_graded_e_N14": 0.446,
+      "adcte_graded_overconf_N14": 0.509,
+      "adcte_graded_shrunk_N14": 0.2,
+      "exact_binom_N24_a05": 0.9085,
+      "adcte_graded_e_N24": 0.8905,
+      "adcte_graded_overconf_N24": 0.853,
+      "adcte_graded_shrunk_N24": 0.7445,
+      "median_N_adcte_binary": 15.5,
+      "median_N_adcte_graded": 15.0,
+      "median_N_adcte_shrunk_overconf": 19.0
+    },
+    "0.85": {
+      "taste_cjs_N14_p09": 0.933,
+      "exact_binom_N14_a05": 0.821,
+      "adcte_binary_e_N14": 0.6225,
+      "adcte_graded_e_N14": 0.6075,
+      "adcte_graded_overconf_N14": 0.6375,
+      "adcte_graded_shrunk_N14": 0.323,
+      "exact_binom_N24_a05": 0.9695,
+      "adcte_graded_e_N24": 0.957,
+      "adcte_graded_overconf_N24": 0.9205,
+      "adcte_graded_shrunk_N24": 0.87,
+      "median_N_adcte_binary": 14.0,
+      "median_N_adcte_graded": 13.0,
+      "median_N_adcte_shrunk_overconf": 16.0
+    }
+  },
+  "ppi_debiasing": {
+    "biased_aligned_judge": {
+      "true_human_winrate": 0.501,
+      "biased_llm_winrate": 0.6116,
+      "pop_corr_y_f": 0.2359,
+      "n_human_12": {
+        "naive_llm_CI95_coverage": 0.1305,
+        "human_wilson_CI95_coverage": 0.961,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.95,
+        "human_wilson_width": 0.4754,
+        "ppi_pp_crossfit_t_width": 0.6263,
+        "mean_crossfit_lam_star": 0.2986
+      },
+      "n_human_16": {
+        "naive_llm_CI95_coverage": 0.124,
+        "human_wilson_CI95_coverage": 0.9255,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.9495,
+        "human_wilson_width": 0.4289,
+        "ppi_pp_crossfit_t_width": 0.5258,
+        "mean_crossfit_lam_star": 0.2991
+      },
+      "n_human_24": {
+        "naive_llm_CI95_coverage": 0.1035,
+        "human_wilson_CI95_coverage": 0.9345,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.941,
+        "human_wilson_width": 0.3647,
+        "ppi_pp_crossfit_t_width": 0.4174,
+        "mean_crossfit_lam_star": 0.2675
+      }
+    },
+    "true_sign_flipped_judge": {
+      "true_human_winrate": 0.4975,
+      "biased_llm_winrate": 0.6588,
+      "pop_corr_y_f": -0.4479,
+      "n_human_12": {
+        "naive_llm_CI95_coverage": 0.001,
+        "human_wilson_CI95_coverage": 0.959,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.959,
+        "human_wilson_width": 0.4757,
+        "ppi_pp_crossfit_t_width": 0.6381,
+        "mean_crossfit_lam_star": 0.0217
+      },
+      "n_human_16": {
+        "naive_llm_CI95_coverage": 0.0005,
+        "human_wilson_CI95_coverage": 0.923,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.9255,
+        "human_wilson_width": 0.4285,
+        "ppi_pp_crossfit_t_width": 0.5342,
+        "mean_crossfit_lam_star": 0.0107
+      },
+      "n_human_24": {
+        "naive_llm_CI95_coverage": 0.0,
+        "human_wilson_CI95_coverage": 0.932,
+        "ppi_pp_crossfit_t_CI95_coverage": 0.9325,
+        "human_wilson_width": 0.3645,
+        "ppi_pp_crossfit_t_width": 0.4223,
+        "mean_crossfit_lam_star": 0.0025
+      }
+    }
+  }
+}

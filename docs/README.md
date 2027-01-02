@@ -11,6 +11,7 @@
 - [lieflat-charts 研究](research/lieflat-charts-study.md)：图表按数据形状选、诚实编码、图数与交互取舍，采纳和不采纳的逐项说明。
 - [图表包研究](research/chart-pack-study.md)：19 种能动的图和 6 种样式从哪里学来，取了什么结构，没取什么。
 - [品味记忆研究](research/taste-memory-study.md)：怎么让主人纠正过的问题跨项目不再犯，AgentFigureGallery 与 Emil 文章的取舍。
+- [品味的计算理论（研究项目 G）](research/computational-theory-of-taste/paper.md)（[目录导航与复现说明](research/computational-theory-of-taste/README.md)）：对 `design-pipeline` 进行四轮实证与理论拆解，提出 `AVRD-FG` v2.1、`GDS-RD`、`F-HLCP` 与 `AD-CTE`，给出 11 步保留/修改/删除方案、可复现代码、可拖动离线 `KATANAview` 样张与按 ROI 排序的产品改造路线。
 - [前端 A/B 对比](https://xartlab.github.io/design-pipeline/#frontend/market) · [全部命令](https://xartlab.github.io/design-pipeline/#commands) · [本地源码](skills/index.html)。直接点选报价、切换排序或让一次保存失败。每个例子都能复制指令。演示数据和请求都留在页面内。
 - [安装与第一次运行](install.md)、[功能详解](features.md)：从 README 移来的详细说明。
 - [项目视觉规范](../DESIGN.md)：遵循 [Google DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)，描述视觉语言与设计理由。

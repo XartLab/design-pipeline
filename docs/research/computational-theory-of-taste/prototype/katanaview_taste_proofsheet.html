@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KATANAview Taste Proof-Sheet — Draggable Offline AVRD-FG v2.1 &amp; F-HLCP Prototype</title>
+<style>
+  :root {
+    --bg-0: #0b0e14;
+    --bg-1: #111620;
+    --bg-2: #171d2a;
+    --hairline: #232c3d;
+    --text-1: #eef2f7;
+    --text-2: #94a3b8;
+    --text-3: #64748b;
+    --bid: #10b981;
+    --bid-soft: rgba(16, 185, 129, 0.16);
+    --ask: #ef4444;
+    --ask-soft: rgba(239, 68, 68, 0.16);
+    --entry: #e2e8f0;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; background: var(--bg-0); color: var(--text-1);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+
+  /* Tabular numerals enforced in Taste & Slop, stripped in Blind Minimalism (Owner Pref #7 counterexample) */
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  body.mode-blind .num { font-variant-numeric: normal; font-feature-settings: normal; font-family: Georgia, serif; }
+  body.mode-blind * { transition: none !important; animation: none !important; }
+  body.mode-blind .ticker-hero, body.mode-blind .price-hero { font-size: 14px; font-weight: 400; }
+
+  .workspace {
+    display: grid;
+    grid-template-rows: 42px auto 1fr 34px;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; background: var(--bg-1); border-bottom: 1px solid var(--hairline); gap: 12px;
+  }
+  .brand-group { display: flex; align-items: baseline; gap: 12px; }
+  .ticker-hero { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-1); }
+  .price-hero { font-size: 18px; font-weight: 700; color: var(--bid); transition: color 180ms var(--spring); }
+  .delta-hero { font-size: 12px; color: var(--bid); }
+  .sim-tag { font-size: 11px; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; border-left: 1px solid var(--hairline); padding-left: 10px; }
+
+  /* Segmented text switcher (zero pills/capsules: crisp 0px/2px architectural edges) */
+  .mode-bar { display: flex; align-items: center; gap: 2px; background: var(--bg-0); border: 1px solid var(--hairline); padding: 2px; }
+  .mode-btn {
+    background: transparent; color: var(--text-2); border: none; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 180ms var(--spring), color 180ms var(--spring);
+  }
+  .mode-btn:hover { color: var(--text-1); }
+  .mode-btn.active { background: var(--bg-2); color: var(--text-1); border-bottom: 2px solid var(--accent); }
+  .mode-btn.active[data-mode="slop"] { border-bottom-color: var(--ask); }
+  .mode-btn.active[data-mode="blind"] { border-bottom-color: var(--warn); }
+
+  .action-bar { display: flex; align-items: center; gap: 8px; }
+  .text-cmd {
+    background: transparent; color: var(--text-2); border: 1px solid var(--hairline); padding: 4px 9px;
+    font-size: 12px; cursor: pointer; transition: border-color 160ms var(--spring), color 160ms var(--spring);
+  }
+  .text-cmd:hover { border-color: var(--text-2); color: var(--text-1); }
+  .text-cmd.active { border-color: var(--accent); color: var(--accent); }
+
+  /* AI-Slop injected defensive chrome (strictly hidden in Taste & Blind modes) */
+  .slop-only { display: none; }
+  body.mode-slop .slop-only { display: flex; }
+  .slop-pill-strip {
+    flex-wrap: wrap; gap: 8px; padding: 8px 14px;
+    background: linear-gradient(90deg, #131b2e, #1e293b);
+    border-bottom: 2px solid #475569; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .pill {
+    border-radius: 999px; padding: 3px 11px; font-size: 11px; font-weight: 600;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff;
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
+  }
+  .pill.alt { background: linear-gradient(135deg, #7c2d12, #ea580c); }
+  .slop-hint-banner {
+    display: none; padding: 8px 14px; background: #1e293b; border-bottom: 1px dashed #64748b;
+    color: #cbd5e1; font-size: 12px; line-height: 1.45; gap: 16px; align-items: center;
+  }
+  body.mode-slop .slop-hint-banner { display: flex; }
+  .hint, .disclaimer { font-size: 12px; color: #94a3b8; }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 244px 248px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.mode-slop .main-grid { gap: 12px; padding: 12px; background: #090d16; }
+
+  .pane {
+    position: relative; display: flex; flex-direction: column; min-height: 0;
+    background: var(--bg-0); border-right: 1px solid var(--hairline);
+  }
+  .pane:last-child { border-right: none; }
+  body.mode-slop .pane {
+    border: 2px solid #334155; border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    background: linear-gradient(180deg, #111827, #0b1120);
+  }
+
+  .pane-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; border-bottom: 1px solid var(--hairline);
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2);
+    background: var(--bg-1);
+  }
+
+  .chart-wrap { position: relative; flex: 1; min-height: 0; user-select: none; cursor: crosshair; }
+  body.mode-slop .chart-wrap, body.mode-blind .chart-wrap { cursor: default; }
+  #chartSvg { width: 100%; height: 100%; display: block; }
+  .drag-line { cursor: ns-resize; }
+  .drag-handle { cursor: ns-resize; transition: opacity 140ms var(--spring); }
+  .drag-handle:focus { outline: 2px solid var(--accent); }
+  .drag-handle:hover { filter: brightness(1.18); }
+
+  .ohlc-strip {
+    position: absolute; top: 8px; left: 10px; display: flex; gap: 12px;
+    font-size: 12px; color: var(--text-2); pointer-events: none;
+    background: rgba(11, 14, 20, 0.80); padding: 3px 6px;
+  }
+  .ohlc-strip span b { color: var(--text-1); font-weight: 600; }
+
+  @keyframes originPulse {
+    0% { background: rgba(56, 189, 248, 0.30); transform: translateX(-3px); }
+    100% { background: transparent; transform: translateX(0); }
+  }
+  .pulse-origin { animation: originPulse 240ms var(--spring); }
+
+  /* Linked DOM Depth Ladder */
+  .dom-wrap { flex: 1; overflow-y: auto; min-height: 0; }
+  .dom-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .dom-table th {
+    padding: 4px 6px; font-size: 10px; font-weight: 600; color: var(--text-3);
+    border-bottom: 1px solid var(--hairline); text-align: right; text-transform: uppercase;
+    position: sticky; top: 0; background: var(--bg-1); z-index: 3;
+  }
+  .dom-table th.center { text-align: center; }
+  .dom-row {
+    cursor: pointer; border-bottom: 1px solid rgba(35, 44, 61, 0.45);
+    transition: background 120ms var(--spring);
+  }
+  body.mode-slop .dom-row, body.mode-blind .dom-row { cursor: default; }
+  body.mode-taste .dom-row:hover { background: rgba(56, 189, 248, 0.12); }
+  .dom-row.is-hover { background: rgba(56, 189, 248, 0.22); }
+  .dom-row.is-entry { outline: 1px solid var(--entry); background: rgba(226, 232, 240, 0.10); }
+  .dom-row.is-tp { outline: 1px solid var(--bid); background: rgba(16, 185, 129, 0.12); }
+  .dom-row.is-sl { outline: 1px solid var(--ask); background: rgba(239, 68, 68, 0.12); }
+  .dom-cell { position: relative; padding: 3px 5px; text-align: right; white-space: nowrap; }
+  .dom-cell.price { text-align: center; font-weight: 600; color: var(--text-1); }
+  .dom-bar { position: absolute; top: 1px; bottom: 1px; pointer-events: none; transition: width 140ms var(--spring); }
+  .dom-bar.bid { right: 0; background: var(--bid-soft); }
+  .dom-bar.ask { left: 0; background: var(--ask-soft); }
+  body.mode-blind .dom-bar { display: none; }
+  .dom-val { position: relative; z-index: 1; }
+  .dom-tags { display: inline-flex; gap: 2px; margin-left: 3px; }
+  .dom-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.03em; padding: 0 2px; }
+  .dom-tag.e { color: var(--entry); border: 1px solid rgba(226, 232, 240, 0.45); }
+  .dom-tag.tp { color: var(--bid); border: 1px solid rgba(16, 185, 129, 0.55); }
+  .dom-tag.sl { color: var(--ask); border: 1px solid rgba(239, 68, 68, 0.55); }
+
+  /* Visible inline micro-buttons for discoverable Entry/TP/SL setting (Taste mode only) */
+  .dom-micro {
+    display: none; position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+    gap: 2px; z-index: 4; background: var(--bg-0); padding: 1px;
+  }
+  body.mode-taste .dom-row:hover .dom-micro,
+  body.mode-taste .dom-row:focus-within .dom-micro { display: inline-flex; }
+  .micro-btn {
+    border: 1px solid var(--hairline); background: var(--bg-2); color: var(--text-2);
+    font-size: 9px; font-weight: 700; padding: 1px 3px; cursor: pointer;
+  }
+  .micro-btn:hover { color: var(--text-1); border-color: var(--accent); }
+  .micro-btn.tp:hover { color: var(--bid); border-color: var(--bid); }
+  .micro-btn.sl:hover { color: var(--ask); border-color: var(--ask); }
+
+  /* Order & Risk Panel */
+  .ticket-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; }
+  .side-switch { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--hairline); }
+  .side-btn {
+    padding: 7px 0; border: none; background: transparent; font-size: 12px; font-weight: 700;
+    cursor: pointer; color: var(--text-2); letter-spacing: 0.04em;
+    transition: background 160ms var(--spring), color 160ms var(--spring);
+  }
+  .side-btn.buy.active { background: rgba(16, 185, 129, 0.22); color: var(--bid); border-bottom: 2px solid var(--bid); }
+  .side-btn.sell.active { background: rgba(239, 68, 68, 0.22); color: var(--ask); border-bottom: 2px solid var(--ask); }
+
+  .kv-grid { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; column-gap: 8px; align-items: baseline; }
+  .kv-label { color: var(--text-2); font-size: 12px; }
+  .kv-val { font-size: 13px; font-weight: 600; color: var(--text-1); text-align: right; }
+  .kv-val.hero { font-size: 17px; font-weight: 700; }
+  .kv-val.pos { color: var(--bid); }
+  .kv-val.neg { color: var(--ask); }
+
+  .divider { height: 1px; background: var(--hairline); margin: 2px 0; }
+
+  .qty-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .qty-input {
+    width: 86px; background: var(--bg-1); border: 1px solid var(--hairline); color: var(--text-1);
+    padding: 4px 6px; text-align: right; font-size: 13px;
+  }
+  .qty-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .rr-bar { display: flex; height: 6px; width: 100%; background: var(--bg-2); overflow: hidden; }
+  .rr-risk { background: var(--ask); transition: width 100ms linear; }
+  .rr-reward { background: var(--bid); transition: width 100ms linear; }
+  body.mode-blind .rr-bar { display: none; }
+
+  /* Decoupled manual-sync notice shown ONLY in Slop & Blind modes */
+  .decoupled-box {
+    display: none; padding: 7px 8px; border: 1px solid var(--warn); background: rgba(245, 158, 11, 0.08);
+    font-size: 11px; color: var(--warn); line-height: 1.4;
+  }
+  body.mode-slop .decoupled-box, body.mode-blind .decoupled-box { display: block; }
+  .manual-sync-btn {
+    margin-top: 6px; width: 100%; padding: 5px 8px; background: var(--bg-2);
+    border: 1px solid var(--hairline); color: var(--text-1); font-size: 11px; cursor: pointer;
+  }
+  .manual-sync-btn:hover { border-color: var(--warn); }
+
+  .slop-card-nest { display: none; }
+  body.mode-slop .slop-card-nest {
+    display: block; padding: 8px; border: 2px dashed #475569; border-radius: 8px;
+    background: linear-gradient(135deg, #1e293b, #0f172a); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Bottom Live Computed-Style AVRD-FG v2.1 Telemetry Bar */
+  .telemetry-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; background: var(--bg-1); border-top: 1px solid var(--hairline);
+    font-size: 11px; color: var(--text-2);
+  }
+  .metric-group { display: flex; gap: 14px; align-items: center; }
+  .metric-item b { color: var(--text-1); margin-left: 4px; }
+  .metric-item b.good { color: var(--bid); }
+  .metric-item b.bad { color: var(--ask); }
+  .metric-item b.mid { color: var(--warn); }
+
+  /* Slide-over F-HLCP & AD-CTE Interactive Lab */
+  .drawer {
+    position: fixed; top: 42px; right: 0; bottom: 34px; width: 430px;
+    background: var(--bg-1); border-left: 1px solid var(--hairline);
+    transform: translateX(100%); transition: transform 240ms var(--spring);
+    z-index: 40; display: flex; flex-direction: column; overflow-y: auto; padding: 14px; gap: 12px;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+  .drawer h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+  .probe-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .probe-opt {
+    background: var(--bg-2); border: 1px solid var(--hairline); padding: 9px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .probe-opt h4 { font-size: 12px; color: var(--text-1); }
+  .probe-opt ul { list-style: none; font-size: 11px; color: var(--text-2); line-height: 1.5; }
+  .probe-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .p-btn {
+    background: var(--bg-2); color: var(--text-1); border: 1px solid var(--hairline);
+    padding: 6px 4px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .p-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .yaml-box {
+    background: var(--bg-0); border: 1px solid var(--hairline); padding: 8px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #cbd5e1;
+    white-space: pre; overflow-x: auto; line-height: 1.45;
+  }
+</style>
+</head>
+<body class="mode-taste">
+<div class="workspace" id="workspaceRoot">
+  <!-- TOP COMMAND STRIP -->
+  <header class="topbar">
+    <div class="brand-group">
+      <h1 class="ticker-hero">NVDA</h1>
+      <span id="heroPrice" class="price-hero num">138.40</span>
+      <span id="heroDelta" class="delta-hero num">+2.14 (+1.57%)</span>
+      <span class="sim-tag">Offline Proof-Sheet · Synthetic Feed · Zero Real Orders</span>
+    </div>
+
+    <div class="mode-bar" role="tablist" aria-label="Interface Mode">
+      <button class="mode-btn active" data-mode="taste" role="tab" aria-selected="true">Earned Craft (AVRD-FG)</button>
+      <button class="mode-btn" data-mode="slop" role="tab" aria-selected="false">Bare AI Slop (T3)</button>
+      <button class="mode-btn" data-mode="blind" role="tab" aria-selected="false">Blind Minimalist (S2)</button>
+    </div>
+
+    <div class="action-bar">
+      <button id="btnReset" class="text-cmd" aria-label="Reset levels">Reset Levels</button>
+      <button id="btnDrawer" class="text-cmd" aria-label="Toggle F-HLCP Lab">F-HLCP / AD-CTE Lab</button>
+    </div>
+  </header>
+
+  <!-- SLOP-ONLY DEFENSIVE CHROME (hidden via display:none in Taste & Blind modes) -->
+  <div id="slopZone">
+    <div class="slop-only slop-pill-strip" aria-hidden="true">
+      <span class="pill">LIVE STREAM</span>
+      <span class="pill alt">AI ENHANCED</span>
+      <span class="pill">PRO TERMINAL</span>
+      <span class="pill alt">LOW LATENCY</span>
+      <span class="pill">ORDERFLOW SYNCED</span>
+      <span class="pill alt">SMART RISK</span>
+    </div>
+    <div class="slop-hint-banner" aria-hidden="true">
+      <p class="hint" title="Helpful hint">Tip: Switch to Earned Craft mode to drag chart handles directly; in uncoupled modes click Manual Sync below to refresh ticket numbers.</p>
+      <p class="disclaimer" title="Disclaimer">Disclaimer: Simulated mock market data for UI testing only. Please verify all inputs before clicking buttons.</p>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="main-grid" id="mainGrid">
+    <!-- PROTAGONIST: INTERACTIVE COUPLED CHART -->
+    <section class="pane" aria-label="NVDA Price Chart">
+      <div class="pane-head">
+        <span id="chartHeadLabel">Chart · 1m Footprint · Drag Entry / TP / SL Directly (or Focus + ↑/↓)</span>
+        <span id="dragOriginStatus" class="num">Origin: Chart</span>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div class="ohlc-strip num" id="ohlcStrip">
+          <span>O <b id="oVal">138.10</b></span>
+          <span>H <b id="hVal">138.85</b></span>
+          <span>L <b id="lVal">137.90</b></span>
+          <span>C <b id="cVal">138.40</b></span>
+          <span>Vol <b id="vVal">41,280</b></span>
+        </div>
+        <svg id="chartSvg" role="img" aria-label="Interactive candlestick chart with Entry, Take Profit, and Stop Loss levels"></svg>
+      </div>
+    </section>
+
+    <!-- COUPLED DOM DEPTH LADDER -->
+    <section class="pane" aria-label="Depth of Market">
+      <div class="pane-head">
+        <span>DOM Ladder</span>
+        <span class="num">Tick 0.20 · Spread 0.05</span>
+      </div>
+      <div class="dom-wrap">
+        <table class="dom-table num" id="domTable">
+          <thead>
+            <tr><th>Bid</th><th class="center">Price</th><th>Ask</th></tr>
+          </thead>
+          <tbody id="domBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COUPLED ORDER & RISK NUMBERS -->
+    <section class="pane" aria-label="Order and Risk Readout">
+      <div class="pane-head">
+        <span>Coupled Risk Readout</span>
+        <span class="num" id="occLabel">Execution</span>
+      </div>
+      <div class="ticket-body">
+        <div class="side-switch" role="group" aria-label="Order Side">
+          <button id="btnLong" class="side-btn buy active" aria-pressed="true">LONG</button>
+          <button id="btnShort" class="side-btn sell" aria-pressed="false">SHORT</button>
+        </div>
+
+        <div class="decoupled-box" id="decoupledNotice">
+          Live cross-panel drag &amp; crosshair sync is <b>OFF</b> in this mode (mirrors KATANAview's 42/48 uncoupled panels). Ticket numbers lag until manual refresh.
+          <button id="btnManualSync" class="manual-sync-btn">Manual Refresh Ticket</button>
+        </div>
+
+        <div class="kv-grid num">
+          <span class="kv-label">Risk : Reward</span>
+          <span id="valRR" class="kv-val hero pos">1 : 2.13</span>
+          <span class="kv-label">Max Reward</span>
+          <span id="valReward" class="kv-val pos">+$1,700</span>
+          <span class="kv-label">Max Risk</span>
+          <span id="valRisk" class="kv-val neg">-$800</span>
+        </div>
+
+        <div class="rr-bar" aria-label="Risk to Reward Ratio">
+          <div id="barRisk" class="rr-risk" style="width: 32%"></div>
+          <div id="barReward" class="rr-reward" style="width: 68%"></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="kv-grid num">
+          <span class="kv-label">Entry Price</span>
+          <span id="valEntry" class="kv-val">138.40</span>
+          <span class="kv-label">Take Profit</span>
+          <span id="valTP" class="kv-val pos">140.10 (+1.70)</span>
+          <span class="kv-label">Stop Loss</span>
+          <span id="valSL" class="kv-val neg">137.60 (-0.80)</span>
+          <span class="kv-label">Hover Price</span>
+          <span id="valHover" class="kv-val">—</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="qty-row num">
+          <span class="kv-label">Shares</span>
+          <input id="qtyNum" class="qty-input num" type="number" min="50" max="5000" step="50" value="1000" aria-label="Share quantity" />
+        </div>
+        <input id="qtyRange" class="qty-slider" type="range" min="50" max="5000" step="50" value="1000" aria-label="Share quantity slider" />
+
+        <div class="kv-grid num">
+          <span class="kv-label">Notional</span>
+          <span id="valNotional" class="kv-val">$138,400</span>
+          <span class="kv-label">Est. Margin (25%)</span>
+          <span id="valMargin" class="kv-val">$34,600</span>
+        </div>
+
+        <!-- Slop-only nested defensive card -->
+        <div class="card slop-card-nest" aria-hidden="true">
+          <div class="card" style="border:1px solid #64748b;padding:6px;border-radius:6px;">
+            <span class="hint" title="Margin helper">Need help? Drag slider or type a share count above. Margin estimates are approximate.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIVE COMPUTED-STYLE AVRD-FG v2.1 TELEMETRY BAR -->
+  <footer class="telemetry-bar num" id="telemetryBar" aria-label="Live Computed-Style AVRD-FG v2.1 Telemetry">
+    <div class="metric-group">
+      <span class="metric-item">LIVE DOM AVRD-FG v2.1:</span>
+      <span class="metric-item">S_def<b id="mSdef" class="good">0.00</b></span>
+      <span class="metric-item">S_struct<b id="mSstruct">2.75</b></span>
+      <span class="metric-item">S_craft<b id="mScraft" class="good">4.50</b></span>
+      <span class="metric-item">M_FG v2<b id="mMfg" class="good">+1.42</b></span>
+      <span class="metric-item">AVRD-Eff<b id="mEff" class="good">5.00</b></span>
+    </div>
+    <div class="metric-group">
+      <span id="mCoupling">Coupling: <b class="good">LIVE (&lt;1 ms)</b></span>
+      <span id="mGate">Pareto Gate: <b class="good">PASS (0 pills, Craft OK)</b></span>
+    </div>
+  </footer>
+</div>
+
+<!-- SLIDE-OVER F-HLCP & AD-CTE INTERACTIVE LAB -->
+<aside class="drawer" id="labDrawer" aria-label="F-HLCP and AD-CTE Interactive Lab">
+  <div class="drawer-head">
+    <h3>F-HLCP Active Probe &amp; AD-CTE e-Process</h3>
+    <button id="btnLabReset" class="text-cmd" style="padding:2px 7px;font-size:11px;">Reset Lab</button>
+  </div>
+  <p style="font-size:11.5px;color:var(--text-2);line-height:1.45;">
+    Compare pure A/B picks against <b>attribute-attributed mixed picks</b> (e.g., layout from A + craft from B),
+    and test <b>AD-CTE</b> graded Kelly e-process updates with zero-nat <code>unsure</code> protection (Ville threshold E &ge; 20).
+  </p>
+
+  <div class="probe-pair" id="probePair">
+    <div class="probe-opt">
+      <h4>Candidate A</h4>
+      <ul id="optAList"></ul>
+    </div>
+    <div class="probe-opt">
+      <h4>Candidate B</h4>
+      <ul id="optBList"></ul>
+    </div>
+  </div>
+
+  <div class="probe-btns">
+    <button class="p-btn" id="pickA">Pick A</button>
+    <button class="p-btn" id="pickMixed">Mixed Pick</button>
+    <button class="p-btn" id="pickB">Pick B</button>
+  </div>
+  <div class="probe-btns">
+    <button class="p-btn" id="forecastRight">Forecast Hit (q=0.78)</button>
+    <button class="p-btn" id="forecastUnsure">Unsure (q=0.50, 0 nats)</button>
+    <button class="p-btn" id="forecastMiss">Forecast Miss (q=0.78)</button>
+  </div>
+
+  <div class="kv-grid num" style="background:var(--bg-0);padding:8px;border:1px solid var(--hairline);">
+    <span class="kv-label">AD-CTE Ville e-Value</span>
+    <span id="labEVal" class="kv-val">1.00 (need &ge; 20.0)</span>
+    <span class="kv-label">Queries / Mixed Picks</span>
+    <span id="labCounts" class="kv-val">0 / 0</span>
+  </div>
+
+  <h3>Exported Human-Editable Taste Rules (Valid YAML)</h3>
+  <div class="yaml-box" id="yamlOut"></div>
+</aside>
+
+<script>
+(() => {
+  // === 1. Deterministic Synthetic 1m Candlestick Data (NVDA mock) ===
+  const bars = [];
+  let p = 136.45;
+  let seed = 42;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (let i = 0; i < 48; i++) {
+    const drift = i < 20 ? 0.04 : (i < 34 ? 0.06 : 0.01);
+    const o = p;
+    const delta = (rand() - 0.45) * 0.48 + drift;
+    const c = Math.max(135.2, Math.min(140.9, o + delta));
+    const h = Math.max(o, c) + rand() * 0.28;
+    const l = Math.min(o, c) - rand() * 0.26;
+    const vol = Math.round(14000 + rand() * 38000);
+    bars.push({ i, o, h, l, c, vol });
+    p = c;
+  }
+  bars[bars.length - 1].c = 138.40;
+  bars[bars.length - 1].h = Math.max(bars[bars.length - 1].h, 138.65);
+  bars[bars.length - 1].l = Math.min(bars[bars.length - 1].l, 138.15);
+
+  // === 2. Shared Reactive State ===
+  const state = {
+    mode: "taste", // "taste" | "slop" | "blind"
+    side: "LONG",
+    entry: 138.40,
+    tp: 140.10,
+    sl: 137.60,
+    qty: 1000,
+    // Separate displayed ticket snapshot for uncoupled modes ("slop" & "blind")
+    ticketEntry: 138.40,
+    ticketTp: 140.10,
+    ticketSl: 137.60,
+    ticketQty: 1000,
+    hoverPrice: null,
+    hoverBar: bars.length - 1,
+    dragging: null,
+    minP: 135.60,
+    maxP: 141.20,
+    lastOrigin: "Chart",
+  };
+
+  const domLevels = [];
+  for (let pr = 140.60; pr >= 136.00 - 1e-6; pr -= 0.20) {
+    const price = Math.round(pr * 100) / 100;
+    const dist = Math.abs(price - 138.40);
+    const bid = price <= 138.40 ? Math.round(280 + rand() * 950 + (dist < 0.5 ? 500 : 0)) : 0;
+    const ask = price >= 138.45 ? Math.round(260 + rand() * 920 + (dist < 0.5 ? 480 : 0)) : 0;
+    domLevels.push({ price, bid, ask });
+  }
+  const maxDomVol = Math.max(...domLevels.map(d => Math.max(d.bid, d.ask)));
+
+  const svg = document.getElementById("chartSvg");
+  const chartWrap = document.getElementById("chartWrap");
+  const domBody = document.getElementById("domBody");
+  const originStatus = document.getElementById("dragOriginStatus");
+
+  const snap5 = v => Math.round(v * 20) / 20;
+  const clampP = v => Math.max(state.minP + 0.10, Math.min(state.maxP - 0.10, snap5(v)));
+  const isLiveCoupled = () => state.mode === "taste";
+
+  // Enforce strict LONG/SHORT bracket geometry (TP & SL never cross Entry)
+  function enforceBracket(changedKey) {
+    const minGap = 0.05;
+    if (state.side === "LONG") {
+      if (changedKey === "tp") {
+        state.tp = Math.max(state.entry + minGap, clampP(state.tp));
+      } else if (changedKey === "sl") {
+        state.sl = Math.min(state.entry - minGap, clampP(state.sl));
+      } else {
+        state.entry = Math.max(state.minP + 0.15, Math.min(state.maxP - 0.15, clampP(state.entry)));
+        state.tp = Math.max(state.entry + minGap, clampP(state.tp));
+        state.sl = Math.min(state.entry - minGap, clampP(state.sl));
+      }
+    } else {
+      if (changedKey === "tp") {
+        state.tp = Math.min(state.entry - minGap, clampP(state.tp));
+      } else if (changedKey === "sl") {
+        state.sl = Math.max(state.entry + minGap, clampP(state.sl));
+      } else {
+        state.entry = Math.max(state.minP + 0.15, Math.min(state.maxP - 0.15, clampP(state.entry)));
+        state.tp = Math.min(state.entry - minGap, clampP(state.tp));
+        state.sl = Math.max(state.entry + minGap, clampP(state.sl));
+      }
+    }
+    if (isLiveCoupled()) {
+      state.ticketEntry = state.entry;
+      state.ticketTp = state.tp;
+      state.ticketSl = state.sl;
+      state.ticketQty = state.qty;
+    }
+  }
+
+  function shiftEntryPreservingBracket(newEntry) {
+    const tpOff = state.tp - state.entry;
+    const slOff = state.sl - state.entry;
+    const loBound = state.minP + 0.10 - Math.min(0, tpOff, slOff);
+    const hiBound = state.maxP - 0.10 - Math.max(0, tpOff, slOff);
+    const bounded = Math.max(loBound, Math.min(hiBound, snap5(newEntry)));
+    state.entry = bounded;
+    state.tp = snap5(bounded + tpOff);
+    state.sl = snap5(bounded + slOff);
+    enforceBracket("entry");
+  }
+
+  function pulseEl(id) {
+    if (!isLiveCoupled()) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("pulse-origin");
+    void el.offsetWidth;
+    el.classList.add("pulse-origin");
+  }
+
+  function calcPnL(targetPrice, refEntry = state.entry, refQty = state.qty) {
+    const sign = state.side === "LONG" ? 1 : -1;
+    return sign * (targetPrice - refEntry) * refQty;
+  }
+
+  // === 3. rAF-Coalesced SVG Chart Rendering ===
+  let rafId = null;
+  function scheduleRender(includeTelemetry = false) {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      renderAll(includeTelemetry);
+    });
+  }
+
+  function renderChart() {
+    const rect = chartWrap.getBoundingClientRect();
+    const W = Math.max(320, rect.width);
+    const H = Math.max(240, rect.height);
+    const padL = 12, padR = 64, padT = 32, padB = 24;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const pToY = pr => padT + ((state.maxP - pr) / (state.maxP - state.minP)) * plotH;
+    const xStep = plotW / bars.length;
+
+    let out = "";
+    for (let pr = 136.0; pr <= 141.0 + 1e-6; pr += 0.5) {
+      const y = pToY(pr);
+      out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>`;
+      out += `<text x="${W - padR + 6}" y="${(y + 4).toFixed(1)}" fill="#64748b" font-size="10.5" font-family="ui-monospace,Menlo,monospace">${pr.toFixed(2)}</text>`;
+    }
+
+    if (state.mode !== "blind") {
+      const maxVol = Math.max(...bars.map(b => b.vol));
+      bars.forEach((b, idx) => {
+        const x = padL + idx * xStep + xStep * 0.18;
+        const bw = Math.max(2, xStep * 0.64);
+        const vh = (b.vol / maxVol) * (plotH * 0.16);
+        const col = b.c >= b.o ? "rgba(16,185,129,0.22)" : "rgba(239,68,68,0.22)";
+        out += `<rect x="${x.toFixed(1)}" y="${(padT + plotH - vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${col}"/>`;
+      });
+    }
+
+    const yE = pToY(state.entry), yTP = pToY(state.tp), ySL = pToY(state.sl);
+    if (state.mode !== "blind") {
+      out += `<rect x="${padL}" y="${Math.min(yE, yTP).toFixed(1)}" width="${plotW}" height="${Math.abs(yTP - yE).toFixed(1)}" fill="rgba(16,185,129,0.08)"/>`;
+      out += `<rect x="${padL}" y="${Math.min(yE, ySL).toFixed(1)}" width="${plotW}" height="${Math.abs(ySL - yE).toFixed(1)}" fill="rgba(239,68,68,0.08)"/>`;
+    }
+
+    bars.forEach((b, idx) => {
+      const cx = padL + idx * xStep + xStep * 0.5;
+      const bw = Math.max(3, xStep * 0.56);
+      const up = b.c >= b.o;
+      const col = up ? "#10b981" : "#ef4444";
+      const yH = pToY(b.h), yL = pToY(b.l), yO = pToY(b.o), yC = pToY(b.c);
+      out += `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`;
+      out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Math.min(yO, yC).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, Math.abs(yC - yO)).toFixed(1)}" fill="${col}"/>`;
+    });
+
+    // Live Crosshair ONLY when coupled ("taste")
+    if (state.hoverPrice !== null && isLiveCoupled()) {
+      const yHov = pToY(state.hoverPrice);
+      const xBar = padL + state.hoverBar * xStep + xStep * 0.5;
+      out += `<line x1="${padL}" y1="${yHov.toFixed(1)}" x2="${W - padR}" y2="${yHov.toFixed(1)}" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3,3" opacity="0.78"/>`;
+      out += `<line x1="${xBar.toFixed(1)}" y1="${padT}" x2="${xBar.toFixed(1)}" y2="${padT + plotH}" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3,3" opacity="0.55"/>`;
+    }
+
+    // Order lines: draggable & keyboard-focusable ONLY in Earned Craft mode
+    const levels = [
+      { key: "tp", label: "TP", price: state.tp, y: yTP, color: "#10b981", pnl: calcPnL(state.tp) },
+      { key: "entry", label: state.side, price: state.entry, y: yE, color: "#e2e8f0", pnl: null },
+      { key: "sl", label: "SL", price: state.sl, y: ySL, color: "#ef4444", pnl: calcPnL(state.sl) },
+    ];
+    levels.forEach(lv => {
+      const pnlTxt = lv.pnl === null ? `${state.qty.toLocaleString()} sh` : `${lv.pnl >= 0 ? "+" : "-"}$${Math.abs(Math.round(lv.pnl)).toLocaleString()}`;
+      const tagStr = `${lv.label} ${lv.price.toFixed(2)} · ${pnlTxt}`;
+      const tagW = Math.max(142, tagStr.length * 7.2 + 16);
+      const interactiveAttrs = isLiveCoupled()
+        ? `class="drag-handle" data-level="${lv.key}" tabindex="0" role="slider" aria-label="${lv.label} level ${lv.price.toFixed(2)}" aria-valuenow="${lv.price.toFixed(2)}"`
+        : `class="static-level"`;
+      out += `<g ${interactiveAttrs}>`;
+      out += `<line x1="${padL}" y1="${lv.y.toFixed(1)}" x2="${W - padR}" y2="${lv.y.toFixed(1)}" stroke="${lv.color}" stroke-width="${state.dragging === lv.key ? 2.4 : 1.5}" stroke-dasharray="${lv.key === 'entry' ? '' : '6,3'}"/>`;
+      if (isLiveCoupled()) {
+        out += `<line class="drag-line" x1="${padL}" y1="${lv.y.toFixed(1)}" x2="${W - padR}" y2="${lv.y.toFixed(1)}" stroke="transparent" stroke-width="14"/>`;
+      }
+      out += `<rect x="${padL + 4}" y="${(lv.y - 10).toFixed(1)}" width="${tagW.toFixed(0)}" height="20" fill="#0b0e14" stroke="${lv.color}" stroke-width="1"/>`;
+      out += `<text x="${padL + 10}" y="${(lv.y + 4).toFixed(1)}" fill="${lv.color}" font-size="11" font-weight="700" font-family="ui-monospace,Menlo,monospace">${tagStr}</text>`;
+      out += `<rect x="${W - padR + 2}" y="${(lv.y - 9).toFixed(1)}" width="58" height="18" fill="${lv.color}"/>`;
+      out += `<text x="${W - padR + 7}" y="${(lv.y + 4).toFixed(1)}" fill="#0b0e14" font-size="10.5" font-weight="700" font-family="ui-monospace,Menlo,monospace">${lv.price.toFixed(2)}</text>`;
+      out += `</g>`;
+    });
+
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = out;
+  }
+
+  // === 4. Render Linked DOM Ladder (handles multi-badge tick collisions + inline E/TP/SL micro-buttons) ===
+  function renderDOM() {
+    let html = "";
+    const nearest = pr => Math.round(pr * 5) / 5;
+    const eSnap = nearest(state.entry), tpSnap = nearest(state.tp), slSnap = nearest(state.sl);
+    const hovSnap = (state.hoverPrice !== null && isLiveCoupled()) ? nearest(state.hoverPrice) : null;
+
+    domLevels.forEach(lv => {
+      const cls = ["dom-row"];
+      const tags = [];
+      if (Math.abs(lv.price - eSnap) < 0.05) { cls.push("is-entry"); tags.push(`<span class="dom-tag e">E</span>`); }
+      if (Math.abs(lv.price - tpSnap) < 0.05) { cls.push("is-tp"); tags.push(`<span class="dom-tag tp">TP</span>`); }
+      if (Math.abs(lv.price - slSnap) < 0.05) { cls.push("is-sl"); tags.push(`<span class="dom-tag sl">SL</span>`); }
+      if (hovSnap !== null && Math.abs(lv.price - hovSnap) < 0.05) cls.push("is-hover");
+
+      const bw = lv.bid ? (lv.bid / maxDomVol * 92).toFixed(1) : 0;
+      const aw = lv.ask ? (lv.ask / maxDomVol * 92).toFixed(1) : 0;
+      const tagHtml = tags.length ? `<span class="dom-tags">${tags.join("")}</span>` : "";
+      const microHtml = isLiveCoupled()
+        ? `<span class="dom-micro"><button class="micro-btn" data-act="entry" data-p="${lv.price.toFixed(2)}" aria-label="Set Entry ${lv.price.toFixed(2)}">E</button><button class="micro-btn tp" data-act="tp" data-p="${lv.price.toFixed(2)}" aria-label="Set TP ${lv.price.toFixed(2)}">TP</button><button class="micro-btn sl" data-act="sl" data-p="${lv.price.toFixed(2)}" aria-label="Set SL ${lv.price.toFixed(2)}">SL</button></span>`
+        : "";
+      html += `<tr class="${cls.join(" ")}" data-price="${lv.price.toFixed(2)}" tabindex="${isLiveCoupled() ? 0 : -1}">
+        <td class="dom-cell" style="color:var(--bid)">${lv.bid ? `<div class="dom-bar bid" style="width:${bw}%"></div><span class="dom-val">${lv.bid}</span>` : ""}</td>
+        <td class="dom-cell price">${lv.price.toFixed(2)}${tagHtml}</td>
+        <td class="dom-cell" style="color:var(--ask)">${lv.ask ? `<div class="dom-bar ask" style="width:${aw}%"></div><span class="dom-val">${lv.ask}</span>` : ""}${microHtml}</td>
+      </tr>`;
+    });
+    domBody.innerHTML = html;
+  }
+
+  // === 5. Render Ticket (Live in Taste mode; Stale until manual refresh in Slop/Blind) ===
+  function renderTicket() {
+    const eUse = isLiveCoupled() ? state.entry : state.ticketEntry;
+    const tpUse = isLiveCoupled() ? state.tp : state.ticketTp;
+    const slUse = isLiveCoupled() ? state.sl : state.ticketSl;
+    const qUse = isLiveCoupled() ? state.qty : state.ticketQty;
+
+    const reward = calcPnL(tpUse, eUse, qUse);
+    const risk = calcPnL(slUse, eUse, qUse);
+    const absRisk = Math.max(1, Math.abs(risk));
+    const rr = Math.max(0, reward) / absRisk;
+
+    document.getElementById("valEntry").textContent = eUse.toFixed(2);
+    const dTP = tpUse - eUse;
+    const dSL = slUse - eUse;
+    document.getElementById("valTP").textContent = `${tpUse.toFixed(2)} (${dTP >= 0 ? "+" : ""}${dTP.toFixed(2)})`;
+    document.getElementById("valSL").textContent = `${slUse.toFixed(2)} (${dSL >= 0 ? "+" : ""}${dSL.toFixed(2)})`;
+    document.getElementById("valReward").textContent = `${reward >= 0 ? "+" : "-"}$${Math.abs(Math.round(reward)).toLocaleString()}`;
+    document.getElementById("valRisk").textContent = `${risk >= 0 ? "+" : "-"}$${Math.abs(Math.round(risk)).toLocaleString()}`;
+    document.getElementById("valRR").textContent = `1 : ${rr.toFixed(2)}`;
+    document.getElementById("valRR").className = `kv-val hero ${rr >= 1.5 ? "pos" : (rr >= 1.0 ? "" : "neg")}`;
+    document.getElementById("valHover").textContent = (state.hoverPrice !== null && isLiveCoupled()) ? state.hoverPrice.toFixed(2) : "—";
+
+    const notional = eUse * qUse;
+    document.getElementById("valNotional").textContent = `$${Math.round(notional).toLocaleString()}`;
+    document.getElementById("valMargin").textContent = `$${Math.round(notional * 0.25).toLocaleString()}`;
+
+    const riskShare = Math.min(90, Math.max(10, (absRisk / (absRisk + Math.max(1, Math.abs(reward)))) * 100));
+    document.getElementById("barRisk").style.width = `${riskShare.toFixed(1)}%`;
+    document.getElementById("barReward").style.width = `${(100 - riskShare).toFixed(1)}%`;
+
+    const b = bars[isLiveCoupled() ? state.hoverBar : bars.length - 1] || bars[bars.length - 1];
+    document.getElementById("oVal").textContent = b.o.toFixed(2);
+    document.getElementById("hVal").textContent = b.h.toFixed(2);
+    document.getElementById("lVal").textContent = b.l.toFixed(2);
+    document.getElementById("cVal").textContent = b.c.toFixed(2);
+    document.getElementById("vVal").textContent = b.vol.toLocaleString();
+    originStatus.textContent = isLiveCoupled() ? `Origin: ${state.lastOrigin}` : "Origin: Uncoupled";
+    document.getElementById("chartHeadLabel").textContent = isLiveCoupled()
+      ? "Chart · 1m Footprint · Drag Entry / TP / SL Directly (or Focus + ↑/↓)"
+      : "Chart · 1m Footprint · Static (Drag & Crosshair Sync Disabled)";
+  }
+
+  // === 6. Genuine Computed-Style Live DOM AVRD-FG v2.1 Telemetry (ZERO hardcoded mode numbers!) ===
+  function updateLiveAVRD() {
+    const scopeEls = [...document.querySelectorAll("#workspaceRoot > header *, #slopZone *, #mainGrid *")];
+    const isVisible = el => {
+      const cs = window.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+
+    let visPills = 0, visHints = 0, visShadows = 0, visGradients = 0, visNestedCards = 0;
+    let visTables = 0, visBigSvgs = 0, visInputs = 0;
+    let visTabular = 0, visTransitions = 0, visAria = 0, visInteractiveDrag = 0;
+    let nContentNodes = 0;
+    const fontSizes = [];
+    let maxFontSize = 0;
+
+    scopeEls.forEach(el => {
+      if (!isVisible(el)) return;
+      const cs = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const tag = el.tagName.toLowerCase();
+
+      if (["h1","h2","h3","p","span","td","th","button","input","svg","table","section"].includes(tag)) {
+        nContentNodes++;
+      }
+      const fs = parseFloat(cs.fontSize);
+      if (!Number.isNaN(fs) && fs > 0 && el.textContent && el.textContent.trim().length > 0) {
+        fontSizes.push(fs);
+        if (fs > maxFontSize) maxFontSize = fs;
+      }
+
+      // Defensive Noise S_def via live computed styles
+      const br = parseFloat(cs.borderTopLeftRadius) || 0;
+      if ((br >= 50 || el.classList.contains("pill")) && Math.max(r.width, r.height) > 16) visPills++;
+      if (el.matches(".hint, .disclaimer") || (el.getAttribute("title") && el.getAttribute("title").trim().length > 0)) visHints++;
+      if (cs.boxShadow && cs.boxShadow !== "none") visShadows++;
+      if (cs.backgroundImage && /gradient\(/i.test(cs.backgroundImage)) visGradients++;
+      if (el.classList.contains("card") && el.parentElement && el.parentElement.closest(".card, .pane")) visNestedCards++;
+
+      // Structural Data Ink S_struct
+      if (tag === "table" && el.querySelectorAll("tr").length >= 2) visTables++;
+      if (tag === "svg" && r.width > 24 && r.height > 24) visBigSvgs++;
+      if (tag === "input" || tag === "select") visInputs++;
+
+      // Earned Craft S_craft via live computed styles & DOM bindings
+      if (cs.fontVariantNumeric && cs.fontVariantNumeric.includes("tabular-nums")) visTabular++;
+      if (cs.transitionDuration && cs.transitionDuration !== "0s") visTransitions++;
+      if ((el.getAttribute("aria-label") || el.getAttribute("role") || "").trim().length > 0) visAria++;
+      if (el.classList.contains("drag-handle") || el.classList.contains("rr-bar") || el.classList.contains("dom-bar")) visInteractiveDrag++;
+    });
+
+    fontSizes.sort((a, b) => a - b);
+    const mid = Math.floor(fontSizes.length / 2);
+    const medFs = fontSizes.length === 0 ? 13 : (fontSizes.length % 2 === 1 ? fontSizes[mid] : 0.5 * (fontSizes[mid - 1] + fontSizes[mid]));
+    const typeScale = medFs > 0 ? Math.min(6.0, maxFontSize / medFs) : 1.0;
+
+    // Exact AVRD-FG v2.1 formula matching code/avrd_metrics.py
+    const sDef = 1.5 * visPills + 1.0 * visHints + 0.75 * visShadows + 1.0 * visGradients + 1.25 * visNestedCards;
+    const sStruct = 1.0 * visTables + 1.5 * visBigSvgs + 0.25 * visInputs;
+    const hasTabular = visTabular > 0 ? 1.0 : 0.0;
+    const hasProtagonist = typeScale >= 1.35 ? 1.0 : 0.0;
+    const sCraft =
+      1.2 * Math.log1p(Math.max(0, typeScale - 1.0)) +
+      1.0 * hasTabular +
+      0.5 * Math.log1p(Math.min(8, visTransitions)) +
+      0.6 * Math.log1p(Math.min(12, visAria)) +
+      0.7 * Math.log1p(Math.min(12, visInteractiveDrag));
+
+    const eff = (sCraft + 0.35 * Math.log1p(sStruct)) / (1.0 + sDef);
+    const denomNodes = Math.max(15, nContentNodes);
+    const sDefDensity = sDef / Math.max(10, nContentNodes);
+    const tier1 = 1.0 * Math.log1p(Math.max(0, typeScale - 1.0)) + 0.6 * hasProtagonist + 0.4 * Math.log1p(sStruct);
+    const tier3 = 1.2 * Math.log1p(sDef) / Math.log1p(denomNodes) + 0.4 * sDefDensity;
+    const mfg = sStruct > 0 ? (tier1 - tier3) : 0.0;
+
+    const paretoPass = sCraft >= 3.0 && sStruct >= 1.0 && visPills === 0;
+    const setM = (id, txt, cls) => { const e = document.getElementById(id); e.textContent = txt; e.className = cls; };
+    setM("mSdef", sDef.toFixed(2), sDef === 0 ? "good" : "bad");
+    setM("mSstruct", sStruct.toFixed(2), sStruct >= 1.0 ? "" : "bad");
+    setM("mScraft", sCraft.toFixed(2), sCraft >= 3.0 ? "good" : "bad");
+    setM("mMfg", (mfg >= 0 ? "+" : "") + mfg.toFixed(2), mfg >= 1.0 ? "good" : (mfg >= 0.4 ? "mid" : "bad"));
+    setM("mEff", eff.toFixed(2), eff >= 3.0 ? "good" : (eff >= 1.5 ? "mid" : "bad"));
+
+    let gateText = "PASS (0 pills, Craft ≥ 3.0)";
+    let gateCls = "good";
+    if (visPills > 0) { gateText = `FAIL (${visPills} pills veto)`; gateCls = "bad"; }
+    else if (sCraft < 3.0) { gateText = `FAIL (Craft ${sCraft.toFixed(2)} < 3.0)`; gateCls = "bad"; }
+    document.getElementById("mGate").innerHTML = `Pareto Gate: <b class="${gateCls}">${gateText}</b>`;
+  }
+
+  function renderAll(includeTelemetry = false) {
+    const t0 = performance.now();
+    renderChart();
+    renderDOM();
+    renderTicket();
+    if (includeTelemetry) updateLiveAVRD();
+    const dt = performance.now() - t0;
+    document.getElementById("mCoupling").innerHTML = isLiveCoupled()
+      ? `Coupling: <b class="${dt < 16 ? "good" : "bad"}">LIVE (${dt.toFixed(1)} ms)</b>`
+      : `Coupling: <b class="bad">UNCOUPLED (manual)</b>`;
+  }
+
+  // === 7. Unified Pointer & Keyboard Events ===
+  function yToPrice(clientY) {
+    const rect = chartWrap.getBoundingClientRect();
+    const padT = 32, padB = 24;
+    const plotH = Math.max(100, rect.height - padT - padB);
+    const frac = (clientY - rect.top - padT) / plotH;
+    return clampP(state.maxP - frac * (state.maxP - state.minP));
+  }
+
+  chartWrap.addEventListener("pointerdown", e => {
+    if (!isLiveCoupled()) return;
+    const handle = e.target.closest(".drag-handle");
+    if (handle) {
+      state.dragging = handle.dataset.level;
+      state.lastOrigin = `Chart Drag (${state.dragging.toUpperCase()})`;
+      chartWrap.setPointerCapture(e.pointerId);
+      scheduleRender(false);
+    }
+  });
+
+  chartWrap.addEventListener("pointermove", e => {
+    if (!isLiveCoupled()) return;
+    const rect = chartWrap.getBoundingClientRect();
+    const pr = yToPrice(e.clientY);
+    state.hoverPrice = pr;
+    const plotW = Math.max(100, rect.width - 76);
+    state.hoverBar = Math.max(0, Math.min(bars.length - 1, Math.floor(((e.clientX - rect.left - 12) / plotW) * bars.length)));
+
+    if (state.dragging) {
+      if (state.dragging === "entry") {
+        shiftEntryPreservingBracket(pr);
+      } else {
+        state[state.dragging] = pr;
+        enforceBracket(state.dragging);
+      }
+      pulseEl("valRR");
+    }
+    scheduleRender(false);
+  });
+
+  chartWrap.addEventListener("pointerup", () => {
+    if (!state.dragging) return;
+    state.dragging = null;
+    scheduleRender(false);
+  });
+
+  chartWrap.addEventListener("pointerleave", () => {
+    if (!state.dragging && isLiveCoupled()) {
+      state.hoverPrice = null;
+      scheduleRender(false);
+    }
+  });
+
+  // Keyboard accessibility for chart drag handles (ArrowUp/Down = ±0.05, Shift+Arrow = ±0.25)
+  svg.addEventListener("keydown", e => {
+    if (!isLiveCoupled()) return;
+    const handle = e.target.closest(".drag-handle");
+    if (!handle) return;
+    const step = e.shiftKey ? 0.25 : 0.05;
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const delta = e.key === "ArrowUp" ? step : -step;
+      const lvl = handle.dataset.level;
+      state.lastOrigin = `Keyboard (${lvl.toUpperCase()})`;
+      if (lvl === "entry") shiftEntryPreservingBracket(state.entry + delta);
+      else { state[lvl] = clampP(state[lvl] + delta); enforceBracket(lvl); }
+      pulseEl("valRR");
+      renderAll(false);
+      const ref = svg.querySelector(`.drag-handle[data-level="${lvl}"]`);
+      if (ref) ref.focus();
+    }
+  });
+
+  // DOM hover & explicit micro-button / click coupling (Taste mode only)
+  domBody.addEventListener("pointermove", e => {
+    if (!isLiveCoupled()) return;
+    const tr = e.target.closest("tr.dom-row");
+    if (!tr) return;
+    state.hoverPrice = parseFloat(tr.dataset.price);
+    state.lastOrigin = "DOM Hover";
+    scheduleRender(false);
+  });
+  domBody.addEventListener("pointerleave", () => {
+    if (!isLiveCoupled()) return;
+    state.hoverPrice = null;
+    scheduleRender(false);
+  });
+  domBody.addEventListener("click", e => {
+    if (!isLiveCoupled()) return;
+    const mbtn = e.target.closest(".micro-btn");
+    if (mbtn) {
+      e.stopPropagation();
+      const pr = parseFloat(mbtn.dataset.p);
+      const act = mbtn.dataset.act;
+      if (act === "entry") { shiftEntryPreservingBracket(pr); state.lastOrigin = "DOM [E] → Entry"; }
+      else if (act === "tp") { state.tp = pr; enforceBracket("tp"); state.lastOrigin = "DOM [TP] → TP"; }
+      else if (act === "sl") { state.sl = pr; enforceBracket("sl"); state.lastOrigin = "DOM [SL] → SL"; }
+      pulseEl("valRR");
+      renderAll(false);
+      return;
+    }
+    const tr = e.target.closest("tr.dom-row");
+    if (!tr) return;
+    const pr = parseFloat(tr.dataset.price);
+    if (e.shiftKey) { state.tp = pr; enforceBracket("tp"); state.lastOrigin = "DOM Shift+Click → TP"; }
+    else if (e.altKey) { state.sl = pr; enforceBracket("sl"); state.lastOrigin = "DOM Alt+Click → SL"; }
+    else { shiftEntryPreservingBracket(pr); state.lastOrigin = "DOM Click → Entry"; }
+    pulseEl("valEntry");
+    pulseEl("valRR");
+    renderAll(false);
+  });
+
+  // Side toggles with strict bracket mirror enforcement
+  function setSide(newSide) {
+    if (state.side === newSide) return;
+    const tpDist = Math.abs(state.tp - state.entry);
+    const slDist = Math.abs(state.sl - state.entry);
+    state.side = newSide;
+    if (newSide === "LONG") {
+      state.tp = clampP(state.entry + tpDist);
+      state.sl = clampP(state.entry - slDist);
+    } else {
+      state.tp = clampP(state.entry - tpDist);
+      state.sl = clampP(state.entry + slDist);
+    }
+    enforceBracket("entry");
+    document.getElementById("btnLong").classList.toggle("active", newSide === "LONG");
+    document.getElementById("btnLong").setAttribute("aria-pressed", newSide === "LONG" ? "true" : "false");
+    document.getElementById("btnShort").classList.toggle("active", newSide === "SHORT");
+    document.getElementById("btnShort").setAttribute("aria-pressed", newSide === "SHORT" ? "true" : "false");
+    state.lastOrigin = `Side → ${newSide}`;
+    pulseEl("valRR");
+    renderAll(false);
+  }
+  document.getElementById("btnLong").addEventListener("click", () => setSide("LONG"));
+  document.getElementById("btnShort").addEventListener("click", () => setSide("SHORT"));
+
+  // Fixed qtyNum keystroke handling (never clobbers partial typing mid-keystroke!)
+  const qtyNumEl = document.getElementById("qtyNum");
+  const qtyRangeEl = document.getElementById("qtyRange");
+  qtyRangeEl.addEventListener("input", e => {
+    const parsed = Math.max(50, Math.min(5000, parseInt(e.target.value, 10) || 1000));
+    state.qty = parsed;
+    if (isLiveCoupled()) state.ticketQty = parsed;
+    qtyNumEl.value = parsed;
+    state.lastOrigin = "Qty Slider";
+    pulseEl("valReward");
+    pulseEl("valRisk");
+    scheduleRender(false);
+  });
+  qtyNumEl.addEventListener("input", e => {
+    const raw = parseInt(e.target.value, 10);
+    if (!Number.isNaN(raw) && raw >= 50 && raw <= 5000) {
+      state.qty = raw;
+      if (isLiveCoupled()) state.ticketQty = raw;
+      qtyRangeEl.value = raw;
+      state.lastOrigin = "Qty Input";
+      scheduleRender(false);
+    }
+  });
+  qtyNumEl.addEventListener("change", () => {
+    const clamped = Math.max(50, Math.min(5000, parseInt(qtyNumEl.value, 10) || state.qty));
+    state.qty = clamped;
+    if (isLiveCoupled()) state.ticketQty = clamped;
+    qtyNumEl.value = clamped;
+    qtyRangeEl.value = clamped;
+    renderAll(false);
+  });
+
+  document.getElementById("btnManualSync").addEventListener("click", () => {
+    state.ticketEntry = state.entry;
+    state.ticketTp = state.tp;
+    state.ticketSl = state.sl;
+    state.ticketQty = state.qty;
+    renderAll(false);
+  });
+
+  // Mode Switcher (recomputes genuine computed-style DOM AVRD telemetry after layout)
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.body.className = `mode-${state.mode}`;
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      if (isLiveCoupled()) {
+        state.ticketEntry = state.entry;
+        state.ticketTp = state.tp;
+        state.ticketSl = state.sl;
+        state.ticketQty = state.qty;
+      } else {
+        state.dragging = null;
+        state.hoverPrice = null;
+      }
+      state.lastOrigin = `Mode → ${state.mode}`;
+      requestAnimationFrame(() => renderAll(true));
+    });
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    state.side = "LONG"; state.entry = 138.40; state.tp = 140.10; state.sl = 137.60; state.qty = 1000;
+    state.ticketEntry = 138.40; state.ticketTp = 140.10; state.ticketSl = 137.60; state.ticketQty = 1000;
+    qtyNumEl.value = 1000; qtyRangeEl.value = 1000;
+    document.getElementById("btnLong").classList.add("active");
+    document.getElementById("btnShort").classList.remove("active");
+    state.lastOrigin = "Reset";
+    renderAll(true);
+  });
+
+  // === 8. Interactive F-HLCP & AD-CTE Mini-Lab (Fixed Signed Mixed Picks + Strictly Valid YAML) ===
+  const drawer = document.getElementById("labDrawer");
+  document.getElementById("btnDrawer").addEventListener("click", () => {
+    const open = drawer.classList.toggle("open");
+    document.getElementById("btnDrawer").classList.toggle("active", open);
+  });
+
+  function initialLabState() {
+    return {
+      queries: 0, mixed: 0, eVal: 1.0,
+      vetoes: { no_pills: 4.50, color_polarity: 4.50 },
+      weights: { single_protagonist: 0.80, coupled_drag: 0.90, minimal_text: 0.65, earned_craft: 0.85, causal_motion: 0.55 },
+      occExecution: { minimal_text: 0.35, coupled_drag: 0.40, earned_craft: -0.10 },
+      pairIdx: 0,
+    };
+  }
+  let lab = initialLabState();
+
+  const probes = [
+    {
+      a: ["1 protagonist chart (72%)", "Live drag sync", "Basic flat bars (low craft)"],
+      b: ["Split 4-card grid", "Static symbol link", "Rich footprint + tabular craft"],
+      mixedLabel: "Mixed: Layout A + Craft B",
+      dx: { single_protagonist: +1, coupled_drag: +1, earned_craft: -1 },
+      mixedTarget: { single_protagonist: +1, coupled_drag: +1, earned_craft: +1 }, // take A's layout/drag, B's craft
+    },
+    {
+      a: ["Inline text controls", "Zero hints/tooltips", "Instant snap (no motion)"],
+      b: ["Dropdown menu", "2 onboarding tips", "Spring causal motion (220ms)"],
+      mixedLabel: "Mixed: Text A + Motion B",
+      dx: { minimal_text: +1, causal_motion: -1 },
+      mixedTarget: { minimal_text: +1, causal_motion: +1 }, // take A's minimal text, B's causal motion
+    },
+    {
+      a: ["Compact DOM ladder", "No depth bars", "Minimal header text"],
+      b: ["Live DOM depth bars", "Live R:R proportion bar", "Verbose helper subtitle"],
+      mixedLabel: "Mixed: Text A + Craft B",
+      dx: { earned_craft: -1, minimal_text: +1 },
+      mixedTarget: { earned_craft: +1, minimal_text: +1 },
+    },
+  ];
+
+  function renderLab() {
+    const pr = probes[lab.pairIdx % probes.length];
+    document.getElementById("optAList").innerHTML = pr.a.map(s => `<li>• ${s}</li>`).join("");
+    document.getElementById("optBList").innerHTML = pr.b.map(s => `<li>• ${s}</li>`).join("");
+    document.getElementById("pickMixed").textContent = pr.mixedLabel;
+    document.getElementById("labEVal").textContent = `${lab.eVal.toFixed(2)} (${lab.eVal >= 20 ? "PASS: H0 rejected" : "need ≥ 20.0"})`;
+    document.getElementById("labEVal").className = `kv-val ${lab.eVal >= 20 ? "pos" : ""}`;
+    document.getElementById("labCounts").textContent = `${lab.queries} / ${lab.mixed}`;
+
+    // Strictly valid YAML (parseable by PyYAML / js-yaml)
+    const yaml = [
+      "veto_gate:",
+      `  no_pills: ${lab.vetoes.no_pills.toFixed(2)}  # non-compensatory hard reject`,
+      `  color_polarity: ${lab.vetoes.color_polarity.toFixed(2)}  # non-compensatory hard reject`,
+      "global_weights:",
+      ...Object.entries(lab.weights).map(([k, v]) => `  ${k}: ${v.toFixed(2)}`),
+      "occasion_deltas:",
+      "  execution:",
+      ...Object.entries(lab.occExecution).map(([k, v]) => `    ${k}: ${v.toFixed(2)}`),
+    ].join("\n");
+    document.getElementById("yamlOut").textContent = yaml;
+  }
+
+  function applyPick(kind) {
+    const pr = probes[lab.pairIdx % probes.length];
+    lab.queries += 1;
+    if (kind === "A") {
+      Object.entries(pr.dx).forEach(([k, d]) => { lab.weights[k] = Math.max(-2.0, Math.min(2.5, lab.weights[k] + 0.18 * d)); });
+    } else if (kind === "B") {
+      Object.entries(pr.dx).forEach(([k, d]) => { lab.weights[k] = Math.max(-2.0, Math.min(2.5, lab.weights[k] - 0.18 * d)); });
+    } else {
+      lab.mixed += 1;
+      // Signed attribute-specific update (only reinforces the explicitly attributed axes!)
+      Object.entries(pr.mixedTarget).forEach(([k, sgn]) => {
+        lab.weights[k] = Math.max(-2.0, Math.min(2.5, lab.weights[k] + 0.22 * sgn));
+      });
+    }
+    lab.pairIdx += 1;
+    renderLab();
+  }
+  document.getElementById("pickA").addEventListener("click", () => applyPick("A"));
+  document.getElementById("pickB").addEventListener("click", () => applyPick("B"));
+  document.getElementById("pickMixed").addEventListener("click", () => applyPick("MIXED"));
+  document.getElementById("btnLabReset").addEventListener("click", () => { lab = initialLabState(); renderLab(); });
+
+  // Graded Kelly e-process update matching code/adcte_exam.py: e_t = 1 + 0.75 * (2q - 1) * (2y - 1)
+  document.getElementById("forecastRight").addEventListener("click", () => { lab.eVal *= (1 + 0.75 * (2 * 0.78 - 1)); renderLab(); });
+  document.getElementById("forecastUnsure").addEventListener("click", () => { lab.eVal *= 1.0; renderLab(); });
+  document.getElementById("forecastMiss").addEventListener("click", () => { lab.eVal *= Math.max(0.05, 1 - 0.75 * (2 * 0.78 - 1)); renderLab(); });
+
+  window.addEventListener("resize", () => scheduleRender(true));
+  renderAll(true);
+  renderLab();
+})();
+</script>
+</body>
+</html>
